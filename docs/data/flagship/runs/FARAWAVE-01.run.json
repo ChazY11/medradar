@@ -1,0 +1,356 @@
+{
+  "status": "completed",
+  "product": "FARAWAVE-01",
+  "product_id": "FLAGSHIP-001-01",
+  "run_id": "run:FARAWAVE-01:20261219T070824Z",
+  "stage_status": {
+    "resolve": "ok",
+    "collect": "ok",
+    "build": "ok",
+    "verify": "ok"
+  },
+  "artifact": "docs/data/flagship/FARAWAVE-01.contract-v1.json",
+  "content_hash": "0acad7263a6d10afa378743344db6bee25c538034dc3777ac2c6246b3777adc9",
+  "input_fingerprint": "cdd0ef094fdcef5781c67bf79e4cda120c5dade3f6e68b8f70b35d024631b41b",
+  "created": true,
+  "cached": false,
+  "verify": {
+    "version": "flagship-001.verify.v1",
+    "product_id": "FLAGSHIP-001-01",
+    "slug": "farawave-01",
+    "passed": true,
+    "checks_passed": 14,
+    "checks_total": 14,
+    "checks": [
+      {
+        "name": "schema_valid",
+        "passed": true,
+        "detail": "0 errors; {'entities': 131, 'claims': 105, 'relationships': 52, 'coverage': 24}"
+      },
+      {
+        "name": "target_variant_exists",
+        "passed": true,
+        "detail": "target_id=variant:farawave-01"
+      },
+      {
+        "name": "exact_identifiers",
+        "passed": true,
+        "detail": "target identifiers=[('nct', 'NCT04612244'), ('pma', 'P230030'), ('product_code', 'QZI'), ('recall_number', 'Z-2278-2025'), ('ref', 'M004PF41M401'), ('udi_di', '00191506043148')]; required={'ref': 'M004PF41M401', 'udi_di': '00191506043148', 'pma': 'P230030', 'product_code': 'QZI'}"
+      },
+      {
+        "name": "target_variant_not_nav_or_wrong_size",
+        "passed": true,
+        "detail": "label=31 mm, size_mm=31, forbidden=['NAV'], extra_targets=[]"
+      },
+      {
+        "name": "required_relations",
+        "passed": true,
+        "detail": "missing=[]"
+      },
+      {
+        "name": "pma_system_scope",
+        "passed": true,
+        "detail": "pma_rels=1, bad_scope=0"
+      },
+      {
+        "name": "official_document_sources",
+        "passed": true,
+        "detail": "29 source documents; has PMA/official technical source=True"
+      },
+      {
+        "name": "technical_specs_with_units",
+        "passed": true,
+        "detail": "specs=15, with_unit=7"
+      },
+      {
+        "name": "trial_and_system_scope",
+        "passed": true,
+        "detail": "trials=['NCT04612244', 'NCT05443594']; target_system_trial_relations=2"
+      },
+      {
+        "name": "recall_exact",
+        "passed": true,
+        "detail": "recalls=['Z-2278-2025']; subject_of_recall=1"
+      },
+      {
+        "name": "patent_candidate_only",
+        "passed": true,
+        "detail": "patents=1, candidate_rels=1, confirmed_rels=0"
+      },
+      {
+        "name": "maude_evidence_boundary",
+        "passed": true,
+        "detail": "claims=2, caveat_ok=True"
+      },
+      {
+        "name": "section_quarantine_respected",
+        "passed": true,
+        "detail": "quarantined=['21', '22', '23', '24']; violating_claims=[]"
+      },
+      {
+        "name": "claims_present",
+        "passed": true,
+        "detail": "claims=105"
+      }
+    ],
+    "content_hash": "0acad7263a6d10afa378743344db6bee25c538034dc3777ac2c6246b3777adc9",
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "error_count": 0,
+      "counts": {
+        "entities": 131,
+        "claims": 105,
+        "relationships": 52,
+        "coverage": 24
+      }
+    }
+  },
+  "stages": [
+    {
+      "name": "resolve",
+      "status": "ok",
+      "finished_at": "2026-12-19T07:08:24Z",
+      "detail": {
+        "status": "resolved",
+        "selected": "variant:FARAWAVE-01",
+        "candidates": 1
+      }
+    },
+    {
+      "name": "collect",
+      "status": "ok",
+      "finished_at": "2026-12-19T07:08:24Z",
+      "detail": {
+        "coverage_rows": 14,
+        "dossier": true
+      }
+    },
+    {
+      "name": "build",
+      "status": "ok",
+      "finished_at": "2026-12-19T07:08:24Z",
+      "detail": {
+        "content_hash": "0acad7263a6d10afa378743344db6bee25c538034dc3777ac2c6246b3777adc9",
+        "entities": {
+          "Manufacturer": 1,
+          "Company": 1,
+          "ProductFamily": 2,
+          "Product": 5,
+          "ProductVariant": 6,
+          "DeviceIdentifier": 16,
+          "RegulatorySubmission": 27,
+          "TechnicalSpecification": 15,
+          "Component": 6,
+          "Material": 1,
+          "VerificationTest": 3,
+          "ClinicalTrial": 2,
+          "Publication": 1,
+          "Patent": 1,
+          "Recall": 1,
+          "SafetyNotice": 2,
+          "SourceDocument": 29,
+          "ResearchQuestion": 10,
+          "ResearchReport": 1,
+          "ResearchRun": 1
+        },
+        "claims": 105
+      }
+    },
+    {
+      "name": "verify",
+      "status": "ok",
+      "finished_at": "2026-12-19T07:08:24Z",
+      "detail": {
+        "passed": true,
+        "checks_passed": 14,
+        "checks_total": 14
+      }
+    }
+  ],
+  "changes": {
+    "schema": "flagship-001.diff.v1",
+    "change_type": "changed",
+    "entities_added": {
+      "ResearchRun": [
+        "run:FARAWAVE-01:20261219T070824Z"
+      ]
+    },
+    "entities_removed": {
+      "ResearchRun": [
+        "run:FARAWAVE-01:20261219T070805Z"
+      ]
+    },
+    "entities_changed": {
+      "ClinicalTrial": [
+        "trial:NCT04612244",
+        "trial:NCT05443594"
+      ],
+      "Company": [
+        "company:farapulse-inc"
+      ],
+      "Component": [
+        "component:3c919cfc7ec05c11",
+        "component:433885d60d8f2cf8",
+        "component:4fe8f761189feee6",
+        "component:9f848276bb258121",
+        "component:a573b7a42a980bf8",
+        "component:f7ed04dd3ffc6372"
+      ],
+      "DeviceIdentifier": [
+        "identifier:nct:nct04612244",
+        "identifier:pma:p230030",
+        "identifier:product_code:qzi",
+        "identifier:recall:z-2278-2025",
+        "identifier:ref:m004pf41m401",
+        "identifier:ref:m004pf41m402",
+        "identifier:ref:m004pf41m411",
+        "identifier:ref:m004pf41m412",
+        "identifier:ref:m004pf41m431",
+        "identifier:ref:m004pf41m432",
+        "identifier:udi_di:00191506043148",
+        "identifier:udi_di:00191506043155",
+        "identifier:udi_di:00191506043193",
+        "identifier:udi_di:00191506043209",
+        "identifier:udi_di:00191506043216",
+        "identifier:udi_di:00191506043223"
+      ],
+      "Manufacturer": [
+        "manufacturer:boston-scientific-corporation"
+      ],
+      "Material": [
+        "material:cobalt"
+      ],
+      "Patent": [
+        "patent:WO2018201037A1"
+      ],
+      "Product": [
+        "product:1e6c7a6b1d01298b",
+        "product:ae67f1a8cd5d675e",
+        "product:farawave-01",
+        "product:farawave-01:nav",
+        "product:system:farapulse-pulsed-field-ablation-system"
+      ],
+      "ProductFamily": [
+        "family:farawave-01",
+        "family:farawave-01:nav"
+      ],
+      "ProductVariant": [
+        "variant:farawave-01",
+        "variant:ref:M004PF41M402",
+        "variant:ref:M004PF41M411",
+        "variant:ref:M004PF41M412",
+        "variant:ref:M004PF41M431",
+        "variant:ref:M004PF41M432"
+      ],
+      "Publication": [
+        "publication:pmid:40412875"
+      ],
+      "Recall": [
+        "recall:Z-2278-2025"
+      ],
+      "RegulatorySubmission": [
+        "submission:P230030:ORIGINAL",
+        "submission:P230030:S001",
+        "submission:P230030:S002",
+        "submission:P230030:S003",
+        "submission:P230030:S004",
+        "submission:P230030:S005",
+        "submission:P230030:S006",
+        "submission:P230030:S007",
+        "submission:P230030:S008",
+        "submission:P230030:S009",
+        "submission:P230030:S010",
+        "submission:P230030:S011",
+        "submission:P230030:S012",
+        "submission:P230030:S013",
+        "submission:P230030:S014",
+        "submission:P230030:S015",
+        "submission:P230030:S016",
+        "submission:P230030:S017",
+        "submission:P230030:S018",
+        "submission:P230030:S019",
+        "submission:P230030:S021",
+        "submission:P230030:S022",
+        "submission:P230030:S023",
+        "submission:P230030:S024",
+        "submission:P230030:S025",
+        "submission:P230030:S026",
+        "submission:P230030:S027"
+      ],
+      "ResearchQuestion": [
+        "question:02e6eaec39361a87",
+        "question:169bc29657c74ffa",
+        "question:23848e10b619b393",
+        "question:667d9f0373352dba",
+        "question:8f30a83208de4682",
+        "question:8feea852b840be54",
+        "question:98a453b7342d8880",
+        "question:da686d361bb133a1",
+        "question:dc545597d2467ec4",
+        "question:f4ce28b5e21bc4ba"
+      ],
+      "SourceDocument": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S17",
+        "S18",
+        "S19",
+        "S20",
+        "S21",
+        "S22",
+        "S23",
+        "S24",
+        "S25",
+        "SRC-SEED"
+      ],
+      "TechnicalSpecification": [
+        "spec:2324b65713c16049",
+        "spec:26209c5d6d89d523",
+        "spec:3d819acce51f1d35",
+        "spec:65350711793c8f04",
+        "spec:7a5b699a6b6be8f5",
+        "spec:866a46761bf87ddd",
+        "spec:9421ea8f34767593",
+        "spec:b2e192aee0a7c0d6",
+        "spec:b7981ef3cf8c2ace",
+        "spec:bf4a9afa25da144c",
+        "spec:c1b53a847ce9dd4e",
+        "spec:e2b7f4ee0823ac65",
+        "spec:e6694ea3807d0ed2",
+        "spec:f280891a84c7bbda",
+        "spec:fb0fd8c1046858e9"
+      ],
+      "VerificationTest": [
+        "test:5f1248b36493f04f",
+        "test:6b8dcf08c706fb49",
+        "test:7d045dce7d090381"
+      ]
+    },
+    "claims_added": 0,
+    "claims_removed": 0,
+    "claims_changed": 103,
+    "relationships_added": 0,
+    "relationships_removed": 0,
+    "relationships_changed": 0,
+    "coverage_changed": 0,
+    "coverage_changed_sources": [],
+    "data_quality_findings_added": [],
+    "data_quality_findings_removed": []
+  },
+  "generated_at": "2026-12-19T07:08:24Z"
+}

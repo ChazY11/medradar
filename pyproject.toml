@@ -46,7 +46,7 @@ include = ["medradar*"]
 # `share/medradar/config` location; the demo snapshot rides along so
 # `medradar demo` also works from an installed copy (fully offline).
 [tool.setuptools.data-files]
-"share/medradar/config" = ["config/*.json", "config/*.csv"]
+"share/medradar/config" = ["config/*.json", "config/*.csv", "config/flagship/*.json"]
 "share/medradar/docs" = ["docs/metrics.json"]
 # PRODUCT-001: the reviewed identity registry ships with the package, and the snapshot is installed so `medradar web` works from a wheel.
 # Round 199: `share/medradar/web` is gone with the retired React workbench - the server-rendered site needs no build artefact.

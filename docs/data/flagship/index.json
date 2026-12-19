@@ -1,0 +1,290 @@
+{
+  "schema": "flagship-001.index.v1",
+  "generated_at": "2026-12-19T07:08:25Z",
+  "products": [
+    {
+      "product_id": "FLAGSHIP-001-01",
+      "slug": "farawave-01",
+      "title_zh": "Boston Scientific FARAWAVE 1.0 脉冲电场消融导管（31 mm）",
+      "title_en": "Boston Scientific FARAWAVE 1.0 Pulsed Field Ablation Catheter, 31 mm",
+      "contract_version": "flagship-001.contract.v1",
+      "generated_at": "2026-12-19T07:08:24Z",
+      "identity": {
+        "target_variant_id": "variant:farawave-01",
+        "ref": "M004PF41M401",
+        "udi_di": "00191506043148",
+        "pma": "P230030",
+        "product_code": "QZI"
+      },
+      "verify": {
+        "passed": true,
+        "checks_passed": 14,
+        "checks_total": 14
+      },
+      "counts": {
+        "claims": 105,
+        "coverage": 24,
+        "entities": 131,
+        "relationships": 52,
+        "research_questions": 10,
+        "sources": 29
+      },
+      "coverage_status": {
+        "found": 13,
+        "inaccessible": 1,
+        "no_data": 6,
+        "not_connected": 4
+      },
+      "auto_sourced_ratio": 0.905,
+      "data_quality": {
+        "finding_codes": {
+          "section_empty_body": 1,
+          "section_pma_code_mismatch": 3,
+          "section_product_name_absent": 1
+        },
+        "high_severity_findings": 3,
+        "quarantined_sections": 4,
+        "section_count": 4,
+        "usable_sections": 0
+      },
+      "gaps": {
+        "claims_without_page_or_section": 41,
+        "claims_without_source": 4,
+        "inaccessible_count": 1,
+        "no_data_count": 6,
+        "not_connected_count": 4,
+        "section_quarantined_count": 4
+      },
+      "content_hash": "0acad7263a6d10afa378743344db6bee25c538034dc3777ac2c6246b3777adc9",
+      "artifact": "FARAWAVE-01.contract-v1.json"
+    },
+    {
+      "product_id": "FLAGSHIP-001-02",
+      "slug": "micra-av2",
+      "title_zh": "Medtronic Micra AV2",
+      "title_en": "Medtronic Micra AV2",
+      "contract_version": "flagship-001.contract.v1",
+      "generated_at": "2026-12-19T07:08:24Z",
+      "identity": {
+        "target_variant_id": "variant:micra-av2",
+        "ref": "MC2AVR1",
+        "udi_di": "00763000078645",
+        "pma": "P150033",
+        "product_code": "PNJ"
+      },
+      "verify": {
+        "passed": true,
+        "checks_passed": 14,
+        "checks_total": 14
+      },
+      "counts": {
+        "claims": 27,
+        "coverage": 19,
+        "entities": 284,
+        "relationships": 37,
+        "research_questions": 7,
+        "sources": 8
+      },
+      "coverage_status": {
+        "found": 11,
+        "no_data": 5,
+        "not_connected": 3
+      },
+      "auto_sourced_ratio": 0.815,
+      "data_quality": {
+        "finding_codes": {},
+        "high_severity_findings": 0,
+        "quarantined_sections": 0,
+        "section_count": 0,
+        "usable_sections": 0
+      },
+      "gaps": {
+        "claims_without_page_or_section": 27,
+        "claims_without_source": 21,
+        "inaccessible_count": 0,
+        "no_data_count": 5,
+        "not_connected_count": 3,
+        "section_quarantined_count": 0
+      },
+      "content_hash": "a991bff716660d34af43e6e32adc5473ff680bdfd1df3fa8184de798deccb20d",
+      "artifact": "MICRA-AV2.contract-v1.json"
+    }
+  ],
+  "candidates": [
+    {
+      "number": "02",
+      "slug": "MICRA-AV2",
+      "name": "Medtronic Micra AV2",
+      "manufacturer": "Medtronic, Inc.",
+      "status": "specific_identity_locked_initial_dossier",
+      "target_ready_for_seed": true,
+      "anchors": {
+        "udi_di": "00763000078645",
+        "ref": "MC2AVR1",
+        "brand_name": "Micra™ AV2",
+        "product_codes": [
+          "PNJ"
+        ],
+        "pma": "P150033",
+        "pma_scope": "family/follow-up supplements mention MC2AVR1; not variant-exclusive"
+      }
+    },
+    {
+      "number": "03",
+      "slug": "TRICLIP-G4",
+      "name": "Abbott TriClip G4",
+      "manufacturer": "Abbott Medical",
+      "status": "regulatory_anchor_locked",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "pma": "P230007",
+        "product_codes": [
+          "NPS"
+        ],
+        "trade_name": "TriClip Systems / TriClip Delivery System"
+      }
+    },
+    {
+      "number": "04",
+      "slug": "EVOQUE",
+      "name": "Edwards EVOQUE",
+      "manufacturer": "Edwards Lifesciences LLC",
+      "status": "regulatory_anchor_locked",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "pma": "P230013",
+        "product_codes": [
+          "NPW",
+          "QWA"
+        ],
+        "system_model": "9850EV"
+      }
+    },
+    {
+      "number": "05",
+      "slug": "VOLUSON-SIGNATURE-20",
+      "name": "GE HealthCare Voluson Signature 20",
+      "manufacturer": "GE HealthCare",
+      "status": "regulatory_anchor_locked",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "brand": "Voluson",
+        "company_observed": "GE Healthcare Austria GmbH & Co OG"
+      }
+    },
+    {
+      "number": "06",
+      "slug": "INTELLIVUE-MX850",
+      "name": "Philips IntelliVue MX850",
+      "manufacturer": "Philips Medizin Systeme Böblingen GmbH",
+      "status": "regulatory_anchor_locked",
+      "target_ready_for_seed": true,
+      "anchors": {
+        "udi_di": "00884838070790",
+        "ref": "866470",
+        "model": "IntelliVue Patient Monitor MX850",
+        "brand_name": "IntelliVue Patient Monitor MX850",
+        "product_codes": [
+          "MHX"
+        ]
+      }
+    },
+    {
+      "number": "07",
+      "slug": "EVITA-V800",
+      "name": "Dräger Evita V800",
+      "manufacturer": "Drägerwerk AG & Co. KGaA",
+      "status": "regulatory_anchor_locked",
+      "target_ready_for_seed": true,
+      "anchors": {
+        "udi_di": "04048675542148",
+        "ref": "8422500",
+        "brand_name": "Evita V800",
+        "product_codes": [
+          "CBK"
+        ]
+      }
+    },
+    {
+      "number": "08",
+      "slug": "HUGO-RAS",
+      "name": "Medtronic Hugo RAS",
+      "manufacturer": "Medtronic",
+      "status": "regulatory_anchor_locked",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "trials": [
+          "NCT05715827",
+          "NCT05696444",
+          "NCT06445504"
+        ]
+      }
+    },
+    {
+      "number": "09",
+      "slug": "HARMONIC-1100",
+      "name": "Ethicon HARMONIC 1100",
+      "manufacturer": "Ethicon Endo-Surgery, LLC",
+      "status": "regulatory_anchor_locked",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "brand": "Harmonic",
+        "company_observed": "ETHICON ENDO-SURGERY, LLC",
+        "model_refs": [
+          "HAR1120",
+          "HAR1136"
+        ],
+        "product_codes": [
+          "GEI"
+        ]
+      }
+    },
+    {
+      "number": "10",
+      "slug": "MASIMO-ROOT",
+      "name": "Masimo Root",
+      "manufacturer": "Masimo Corporation",
+      "status": "regulatory_anchor_locked",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "product_codes": [
+          "MWI"
+        ],
+        "company": "MASIMO CORPORATION"
+      }
+    }
+  ],
+  "seeds": [
+    {
+      "slug": "FARAWAVE-01",
+      "product_id": "FLAGSHIP-001-01",
+      "title_zh": "Boston Scientific FARAWAVE 1.0 脉冲电场消融导管（31 mm）",
+      "ref": "M004PF41M401",
+      "udi_di": "00191506043148",
+      "pma": "P230030",
+      "seed_version": "flagship-001.seed.v1",
+      "confirmation": null
+    },
+    {
+      "slug": "MICRA-AV2",
+      "product_id": "FLAGSHIP-001-02",
+      "title_zh": "Medtronic Micra AV2",
+      "ref": "MC2AVR1",
+      "udi_di": "00763000078645",
+      "pma": "P150033",
+      "seed_version": "flagship-001.seed.v1",
+      "confirmation": {
+        "status": "industry_confirmed",
+        "confirmed_by": "industry-agent(#1414)",
+        "confirmed_at": "2026-12-19T07:02:05Z"
+      }
+    }
+  ],
+  "summary": {
+    "products": 2,
+    "verified_products": 2,
+    "candidates": 9,
+    "candidates_ready_for_seed": 3,
+    "seeds": 2
+  }
+}

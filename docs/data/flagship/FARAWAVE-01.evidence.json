@@ -1,0 +1,3027 @@
+{
+  "schema": "flagship-001.evidence.v1",
+  "product_id": "FLAGSHIP-001-01",
+  "slug": "farawave-01",
+  "counts": {
+    "claims": 105,
+    "sources": 29,
+    "sources_with_claims": 23
+  },
+  "claims": [
+    {
+      "claim_id": "claim:00269ed2d47feecd",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "generation_evolution",
+      "value_preview": "FARAWAVE 1.0 (31/35 mm): current target",
+      "unit": null,
+      "conditions": "relation_scope=current target; status=declared",
+      "source_id": "S01",
+      "source_ids": [
+        "S01",
+        "S03",
+        "S05"
+      ],
+      "source_url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+      "page_or_section": null,
+      "evidence_excerpt": "current target",
+      "match_method": "dossier_evolution_extraction",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:025be478787ebc7d",
+      "subject_id": "trial:NCT04612244",
+      "claim_type": "clinical_primary_safety",
+      "value_preview": "{\"endpoint\": \"Composite Safety Endpoint (CSE) in MITT\", \"events\": \"PFA 6/305 vs thermal 4/302\", \"noninferiority\": \"8% margin; posterior probability >0.999 > prespecified 0.966 (SSED)\", \"note\": \"counts from CT.gov results; SSED narrative confirms primary safety met\"}",
+      "unit": null,
+      "conditions": "system-level ADVENT; do not attribute to one variant",
+      "source_id": "S08",
+      "source_ids": [
+        "S08",
+        "S04"
+      ],
+      "source_url": "https://clinicaltrials.gov/study/NCT04612244",
+      "page_or_section": null,
+      "evidence_excerpt": "{'endpoint': 'Composite Safety Endpoint (CSE) in MITT', 'events': 'PFA 6/305 vs thermal 4/302', 'noninferiority': '8% margin; posterior probability >0.999 > prespecified 0.966 (SSED)', 'note': 'counts from CT.gov results; SSED narrative confirms primary safety met'}",
+      "match_method": "dossier_trial_extraction",
+      "evidence_grade": "A",
+      "verification_status": "supported",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:04d53e28e9e82117",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "60",
+      "unit": "°C",
+      "conditions": "doc=P230030C; page=24; confidence=heuristic_unreviewed; review_status=unreviewed; context=Storage Store in a cool, dry, dark place, with temperature excursions between -29 °C and",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.24",
+      "evidence_excerpt": "Storage Store in a cool, dry, dark place, with temperature excursions between -29 °C and",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:069979fc54db81e8",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "115",
+      "unit": "cm",
+      "conditions": "doc=P230030C; page=1; confidence=heuristic_unreviewed; review_status=unreviewed; context=with four electrodes located on each spline, twenty electrodes total. 1 12F (4mm) 2 3",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.1",
+      "evidence_excerpt": "with four electrodes located on each spline, twenty electrodes total. 1 12F (4mm) 2 3",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:09943cd17aaf8d37",
+      "subject_id": "notice:ev_9e68b96cff2691658757a4e7",
+      "claim_type": "safety_notice",
+      "value_preview": "德国 BfArM · 现场安全通告 · Farapulse, Inc. · FARAWAVE Pulsed Field Ablation Catheter",
+      "unit": null,
+      "conditions": "source=bfarm_fsn; first_detected_at=2026-12-16T21:13:10+00:00",
+      "source_id": "S12",
+      "source_ids": [
+        "S12"
+      ],
+      "source_url": null,
+      "page_or_section": null,
+      "evidence_excerpt": "德国 BfArM · 现场安全通告 · Farapulse, Inc. · FARAWAVE Pulsed Field Ablation Catheter",
+      "match_method": "radar_intel_event_query",
+      "evidence_grade": "B",
+      "verification_status": "supported",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_EXISTING",
+      "observed_at": "2026-12-16T21:13:10+00:00"
+    },
+    {
+      "claim_id": "claim:0a5397951df9ed77",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "30",
+      "unit": "cm",
+      "conditions": "doc=P230030C; page=39; confidence=heuristic_unreviewed; review_status=unreviewed; context=netic Interference (EMI) is high. • Do not use the FARASTAR PFA Generator no closer than",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.39",
+      "evidence_excerpt": "netic Interference (EMI) is high. • Do not use the FARASTAR PFA Generator no closer than",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:0defe388c226866e",
+      "subject_id": "spec:65350711793c8f04",
+      "claim_type": "technical_specification",
+      "value_preview": "0.035\"；最小长度 180",
+      "unit": "inch / cm",
+      "conditions": "applies_to=over-the-wire; condition=product page technical specifications",
+      "source_id": "S01",
+      "source_ids": [
+        "S01"
+      ],
+      "source_url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+      "page_or_section": null,
+      "evidence_excerpt": "导丝兼容: 0.035\"；最小长度 180 inch / cm (over-the-wire / product page technical specifications)",
+      "match_method": "dossier_specification_extraction",
+      "evidence_grade": "C",
+      "verification_status": "supported",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:0ef5e287e3345222",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "2.1",
+      "unit": "%",
+      "conditions": "doc=P230030B; page=21; confidence=heuristic_unreviewed; review_status=unreviewed; context=events; the estimated incidence was",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.21",
+      "evidence_excerpt": "events; the estimated incidence was",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:0f001e6384b1261b",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "-29",
+      "unit": "°C",
+      "conditions": "doc=P230030C; page=24; confidence=heuristic_unreviewed; review_status=unreviewed; context=ndling and Storage Store in a cool, dry, dark place, with temperature excursions between",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.24",
+      "evidence_excerpt": "ndling and Storage Store in a cool, dry, dark place, with temperature excursions between",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:10960802c35cfc2c",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "premarket_verification",
+      "value_preview": "SSED section VIII/IX narrative reviewed: sterilization studies show SAL 10^-6 and EO residuals within acceptable ranges; other bench/animal/software categories in SSED; exact test values pending full extraction",
+      "unit": null,
+      "conditions": "nonclinical/bench",
+      "source_id": "S04",
+      "source_ids": [
+        "S04"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": null,
+      "evidence_excerpt": "SSED section VIII/IX narrative reviewed: sterilization studies show SAL 10^-6 and EO residuals within acceptable ranges; other bench/animal/software categories in SSED; exact test values pending full extraction",
+      "match_method": "dossier_premarket_extraction",
+      "evidence_grade": "B",
+      "verification_status": "supported",
+      "conflict_status": "none",
+      "automation_origin": "AGENT_RESEARCH",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:129be99308e3f022",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "12",
+      "unit": "F",
+      "conditions": "doc=P230030C; page=2; confidence=heuristic_unreviewed; review_status=unreviewed; context=yed Partially deployed (“basket”) Fully deployed (“flower”) The FARAWAVE Catheter is a",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.2",
+      "evidence_excerpt": "yed Partially deployed (“basket”) Fully deployed (“flower”) The FARAWAVE Catheter is a",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:13c19a054fe0956f",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "technology_not_disclosed",
+      "value_preview": "waveform voltage, pulse width, pulse interval, total pulse count and energy settings",
+      "unit": null,
+      "conditions": "not publicly disclosed; do not infer engineering values",
+      "source_id": null,
+      "source_ids": [],
+      "source_url": null,
+      "page_or_section": null,
+      "evidence_excerpt": "waveform voltage, pulse width, pulse interval, total pulse count and energy settings",
+      "match_method": "dossier_gap_extraction",
+      "evidence_grade": "E",
+      "verification_status": "unknown",
+      "conflict_status": "none",
+      "automation_origin": "AGENT_RESEARCH",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:16b46be2ed8a9796",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "35",
+      "unit": "mm",
+      "conditions": "doc=P230030B; page=7; confidence=heuristic_unreviewed; review_status=unreviewed; context=chronic (30-day) safety and efficacy endpoints after treatment with either the 31mm and",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.7",
+      "evidence_excerpt": "chronic (30-day) safety and efficacy endpoints after treatment with either the 31mm and",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:179a5bfaa6fe0c73",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "15",
+      "unit": "°C",
+      "conditions": "doc=P230030C; page=41; confidence=heuristic_unreviewed; review_status=unreviewed; context=ronmental conditions outside of the following ranges: Operating Conditions Temperature:",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.41",
+      "evidence_excerpt": "ronmental conditions outside of the following ranges: Operating Conditions Temperature:",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:258aff37b43179e2",
+      "subject_id": "spec:2324b65713c16049",
+      "claim_type": "technical_specification",
+      "value_preview": "M004PF41M401",
+      "unit": null,
+      "conditions": "applies_to=31 mm FARAWAVE 1.0 catheter; condition=UDI/IFU cover",
+      "source_id": "S03",
+      "source_ids": [
+        "S03",
+        "S05",
+        "S07"
+      ],
+      "source_url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00191506043148&limit=5",
+      "page_or_section": null,
+      "evidence_excerpt": "型号/REF（31 mm）: M004PF41M401  (31 mm FARAWAVE 1.0 catheter / UDI/IFU cover)",
+      "match_method": "dossier_specification_extraction",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:2e2c4292a9995df4",
+      "subject_id": "spec:26209c5d6d89d523",
+      "claim_type": "technical_specification",
+      "value_preview": "-29 至 60",
+      "unit": "°C",
+      "conditions": "applies_to=FARAWAVE; condition=IFU Handling and Storage",
+      "source_id": "S05",
+      "source_ids": [
+        "S05"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf",
+      "page_or_section": "P230030C p.24; P230030C p.32",
+      "evidence_excerpt": "储存温度: -29 至 60 °C (FARAWAVE / IFU Handling and Storage)",
+      "match_method": "dossier_specification_extraction",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:2e3819b0ecc1c69a",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "95",
+      "unit": "%",
+      "conditions": "doc=P230030B; page=22; confidence=heuristic_unreviewed; review_status=unreviewed; context=ith Treatment Success [Incomplete Subjects without Treatment Failure] Incidence (%)",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.22",
+      "evidence_excerpt": "ith Treatment Success [Incomplete Subjects without Treatment Failure] Incidence (%)",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:2e38dc823d14cc89",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "4.0",
+      "unit": "cm",
+      "conditions": "doc=P230030C; page=20; confidence=heuristic_unreviewed; review_status=unreviewed; context=ient. Mean age was 62.3 years and 61.1% were male. Mean LVEF was 60.8 % and mean LAD was",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.20",
+      "evidence_excerpt": "ient. Mean age was 62.3 years and 61.1% were male. Mean LVEF was 60.8 % and mean LAD was",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:37c5c82bfdc3e9e6",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "generation_evolution",
+      "value_preview": "FARAPULSE system / FARAPOINT: system family names in later supplements; do not call them predecessor/successor of exact catheter without documentation",
+      "unit": null,
+      "conditions": "relation_scope=system family names in later supplements; do not call them predecessor/successor of exact catheter without documentation; status=hypothesis/unknown",
+      "source_id": "S06",
+      "source_ids": [
+        "S06"
+      ],
+      "source_url": "https://api.fda.gov/device/pma.json?search=pma_number:P230030&limit=100",
+      "page_or_section": null,
+      "evidence_excerpt": "system family names in later supplements; do not call them predecessor/successor of exact catheter without documentation",
+      "match_method": "dossier_evolution_extraction",
+      "evidence_grade": "B",
+      "verification_status": "unknown",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:38ffe45cf9d6d7e3",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "competitor_landscape",
+      "value_preview": "Abbott Volt PFA system (Volt PFA Catheter, Sensor Enabled; Current PFA Generator)",
+      "unit": null,
+      "conditions": "competitor_status=verified core regulatory identity and peer-reviewed VOLT-AF results; UDI/REF pending; evidence_grade=A; not a head-to-head clinical claim unless explicitly stated",
+      "source_id": "S23",
+      "source_ids": [
+        "S23",
+        "S24",
+        "S25"
+      ],
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/41649432/",
+      "page_or_section": null,
+      "evidence_excerpt": "{\"competitor\": \"Abbott Volt PFA system (Volt PFA Catheter, Sensor Enabled; Current PFA Generator)\", \"status\": \"verified core regulatory identity and peer-reviewed VOLT-AF results; UDI/REF pending\", \"manufacturer\": \"Abbott Medical\", \"brand\": \"Volt™ PFA System\", \"pma\": \"P250022 (original 2025-12-19; 13 openFDA records as of query)\", \"product_code\": \"QZI\", \"indications\": \"symptomatic, recurrent, drug-refractory paroxysmal or persistent atrial fibrillation (episode duration <1 year) when used with a compatible PFA generator; catheter compatible with EnSite X EP System\", \"specs_vendor_snippets\": [\"balloon-in-basket catheter\", \"12.5F over-the-wire\", \"8 electrode splines (balloon-filled basket)\", \"",
+      "match_method": "dossier_competitor_extraction",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "AGENT_RESEARCH",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:39c9b6abf6cc762c",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "-29",
+      "unit": "°C",
+      "conditions": "doc=P230030C; page=32; confidence=heuristic_unreviewed; review_status=unreviewed; context=ndling and Storage Store in a cool, dry, dark place, with temperature excursions between",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.32",
+      "evidence_excerpt": "ndling and Storage Store in a cool, dry, dark place, with temperature excursions between",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:3ae4bbbd9cdc7a39",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "73.3",
+      "unit": "%",
+      "conditions": "doc=P230030B; page=22; confidence=heuristic_unreviewed; review_status=unreviewed; context=ciated visit windows are not formally considered, the numerical estimates agree closely:",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.22",
+      "evidence_excerpt": "ciated visit windows are not formally considered, the numerical estimates agree closely:",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:3b145cee45bbf528",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "5",
+      "unit": "mm",
+      "conditions": "doc=P230030C; page=56; confidence=heuristic_unreviewed; review_status=unreviewed; context=AR RSM Specifications Voltage 120V/60Hz, 1.5A External Fuses Two 10A, 250V delay fuses,",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.56",
+      "evidence_excerpt": "AR RSM Specifications Voltage 120V/60Hz, 1.5A External Fuses Two 10A, 250V delay fuses,",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:3d83ee6be4261014",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "95",
+      "unit": "%",
+      "conditions": "doc=P230030B; page=21; confidence=heuristic_unreviewed; review_status=unreviewed; context=mary Safety Endpoint Primary Safety Endpoint Subjects with Events (N) Incidence (%)",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.21",
+      "evidence_excerpt": "mary Safety Endpoint Primary Safety Endpoint Subjects with Events (N) Incidence (%)",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:40ac55bdfb91e320",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "1.5",
+      "unit": "cm",
+      "conditions": "doc=P230030B; page=11; confidence=heuristic_unreviewed; review_status=unreviewed; context=ng congestive heart failure iii. Aortic stenosis: if already characterized, valve area <",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.11",
+      "evidence_excerpt": "ng congestive heart failure iii. Aortic stenosis: if already characterized, valve area <",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:4500233a6b7db58f",
+      "subject_id": "trial:NCT04612244",
+      "claim_type": "clinical_primary_effectiveness",
+      "value_preview": "{\"endpoint\": \"Treatment Success at 12 months in MITT\", \"result\": \"73.3% vs 71.3% (Bayesian posterior mean; 95% credible intervals 68.1-78.1 vs 66.0-76.3)\", \"raw\": \"204/305 vs 194/302\", \"noninferiority\": \"15% margin; SSED concludes primary effectiveness noninferiority met\", \"note\": \"do not confuse raw proportions with Bayesian posterior estimates\"}",
+      "unit": null,
+      "conditions": "system-level ADVENT; estimates and raw counts kept distinct",
+      "source_id": "S08",
+      "source_ids": [
+        "S08",
+        "S04"
+      ],
+      "source_url": "https://clinicaltrials.gov/study/NCT04612244",
+      "page_or_section": null,
+      "evidence_excerpt": "{'endpoint': 'Treatment Success at 12 months in MITT', 'result': '73.3% vs 71.3% (Bayesian posterior mean; 95% credible intervals 68.1-78.1 vs 66.0-76.3)', 'raw': '204/305 vs 194/302', 'noninferiority': '15% margin; SSED concludes primary effectiveness noninferiority met', 'note': 'do not confuse raw proportions with Bayesian posterior estimates'}",
+      "match_method": "dossier_trial_extraction",
+      "evidence_grade": "A",
+      "verification_status": "supported",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:455985346bc8b1d3",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "35",
+      "unit": "mm",
+      "conditions": "doc=P230030C; page=2; confidence=heuristic_unreviewed; review_status=unreviewed; context=to as the FARADRIVE Sheath). The FARAWAVE Catheter is available in two sizes, 31 mm and",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.2",
+      "evidence_excerpt": "to as the FARADRIVE Sheath). The FARAWAVE Catheter is available in two sizes, 31 mm and",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:46897155a06349f0",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "8",
+      "unit": "%",
+      "conditions": "doc=P230030B; page=15; confidence=heuristic_unreviewed; review_status=unreviewed; context=afety endpoint. Primary safety noninferiority was tested with a noninferiority margin of",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.15",
+      "evidence_excerpt": "afety endpoint. Primary safety noninferiority was tested with a noninferiority margin of",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:46b03af0bdc08fec",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "15",
+      "unit": "%",
+      "conditions": "doc=P230030B; page=16; confidence=heuristic_unreviewed; review_status=unreviewed; context=test of non-inferiority of the event rate at 12 months using a non- inferiority margin of",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.16",
+      "evidence_excerpt": "test of non-inferiority of the event rate at 12 months using a non- inferiority margin of",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:4eb31adfb49e8e9e",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "30",
+      "unit": "cm",
+      "conditions": "doc=P230030C; page=38; confidence=heuristic_unreviewed; review_status=unreviewed; context=g peripherals such as antenna cables and external antennas) should be used no closer than",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.38",
+      "evidence_excerpt": "g peripherals such as antenna cables and external antennas) should be used no closer than",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:4ebb1ac631915f2a",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "30",
+      "unit": "°C",
+      "conditions": "doc=P230030C; page=41; confidence=heuristic_unreviewed; review_status=unreviewed; context=conditions outside of the following ranges: Operating Conditions Temperature: 15 °C to",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.41",
+      "evidence_excerpt": "conditions outside of the following ranges: Operating Conditions Temperature: 15 °C to",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:5266f84f5a0d5a80",
+      "subject_id": "spec:9421ea8f34767593",
+      "claim_type": "technical_specification",
+      "value_preview": "UNKNOWN",
+      "unit": null,
+      "conditions": "applies_to=product; condition=not disclosed in public docs reviewed",
+      "source_id": null,
+      "source_ids": [],
+      "source_url": null,
+      "page_or_section": null,
+      "evidence_excerpt": "完整 BOM、电极金属比例、导线规格: UNKNOWN  (product / not disclosed in public docs reviewed)",
+      "match_method": "dossier_specification_extraction",
+      "evidence_grade": "E",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AGENT_RESEARCH",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:5321dd1a98e7ee7c",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_document_inventory",
+      "value_preview": "{\"bytes\": 1243542, \"document_id\": 7, \"fetched_at\": \"2026-12-10T02:18:18.525488Z\", \"licence_note\": \"FDA 公开文件（accessdata.fda.gov），仅作事实引用\", \"pages\": 40, \"product_id\": \"P230030\", \"sha256\": \"007713bb554904f81443981658e0fe06baad6dd3ee0d4a39773019df53908952\", \"source_url\": \"https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf\", \"submission_kind\": \"pma_ssed\", \"text_chars\": 112170, \"text_state\": \"ex",
+      "unit": null,
+      "conditions": "submission_kind=pma_ssed; text_state=extracted; sha256-bound source file metadata only",
+      "source_id": "DB-FDA-7",
+      "source_ids": [
+        "DB-FDA-7"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": null,
+      "evidence_excerpt": "FARAPULSE™ Pulsed Field Ablation System (FARAWAVE™ Pulsed Field Ablation Catheter, FARASTAR™ Catheter Connection Cable,",
+      "match_method": "reference_snapshot_query",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_EXISTING",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:54508fadfd781039",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "premarket_verification",
+      "value_preview": "many 30-day notices for process changes (cage formation, shaft manufacturing, electrode subassembly, sterilization, supplier); not clinical evidence",
+      "unit": null,
+      "conditions": "design/process supplements",
+      "source_id": "S04",
+      "source_ids": [
+        "S04"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": null,
+      "evidence_excerpt": "many 30-day notices for process changes (cage formation, shaft manufacturing, electrode subassembly, sterilization, supplier); not clinical evidence",
+      "match_method": "dossier_premarket_extraction",
+      "evidence_grade": "B",
+      "verification_status": "supported",
+      "conflict_status": "none",
+      "automation_origin": "AGENT_RESEARCH",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:57ffa186186b57fa",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "19.5",
+      "unit": "%",
+      "conditions": "doc=P230030B; page=23; confidence=heuristic_unreviewed; review_status=unreviewed; context=ifference was driven by the large reduction in RFA subjects, who had a mean reduction of",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.23",
+      "evidence_excerpt": "ifference was driven by the large reduction in RFA subjects, who had a mean reduction of",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:59cb438c60b01609",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "maude_local_index_coverage",
+      "value_preview": "{\"brand_matches\": 0, \"model_matches\": 0, \"product_code_matches\": 0}",
+      "unit": null,
+      "conditions": "reference_slim.maude_failure_index lookup for brand/model/product_code; zero is not absence",
+      "source_id": "S12",
+      "source_ids": [
+        "S12"
+      ],
+      "source_url": null,
+      "page_or_section": null,
+      "evidence_excerpt": "brand=None; model=None; qzi=None",
+      "match_method": "reference_snapshot_query",
+      "evidence_grade": "B",
+      "verification_status": "unknown",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_EXISTING",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:5c2b6daea166b193",
+      "subject_id": "spec:e2b7f4ee0823ac65",
+      "claim_type": "technical_specification",
+      "value_preview": "STERILE, EO（环氧乙烷）；single use",
+      "unit": null,
+      "conditions": "applies_to=FARAWAVE; condition=IFU/UDI",
+      "source_id": "S03",
+      "source_ids": [
+        "S03",
+        "S05"
+      ],
+      "source_url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00191506043148&limit=5",
+      "page_or_section": null,
+      "evidence_excerpt": "灭菌与使用: STERILE, EO（环氧乙烷）；single use  (FARAWAVE / IFU/UDI)",
+      "match_method": "dossier_specification_extraction",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:5e2be6a0fac77b95",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "20",
+      "unit": "mm",
+      "conditions": "doc=P230030B; page=11; confidence=heuristic_unreviewed; review_status=unreviewed; context=ailure iii. Aortic stenosis: if already characterized, valve area < 1.5cm or gradient >",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.11",
+      "evidence_excerpt": "ailure iii. Aortic stenosis: if already characterized, valve area < 1.5cm or gradient >",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:5f6b04217e47bf98",
+      "subject_id": "notice:ev_1c2569d8b6c9d1741cbac01d",
+      "claim_type": "safety_notice",
+      "value_preview": "德国 BfArM · 现场安全通告 · Farapulse, Inc. · FARAWAVE Pulsed Field Ablation Catheter",
+      "unit": null,
+      "conditions": "source=bfarm_fsn; first_detected_at=2026-12-16T21:13:10+00:00",
+      "source_id": "S12",
+      "source_ids": [
+        "S12"
+      ],
+      "source_url": null,
+      "page_or_section": null,
+      "evidence_excerpt": "德国 BfArM · 现场安全通告 · Farapulse, Inc. · FARAWAVE Pulsed Field Ablation Catheter",
+      "match_method": "radar_intel_event_query",
+      "evidence_grade": "B",
+      "verification_status": "supported",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_EXISTING",
+      "observed_at": "2026-12-16T21:13:10+00:00"
+    },
+    {
+      "claim_id": "claim:6092f1975e8dea7d",
+      "subject_id": "spec:7a5b699a6b6be8f5",
+      "claim_type": "technical_specification",
+      "value_preview": "20（5 splines × 4 electrodes）",
+      "unit": "electrodes",
+      "conditions": "applies_to=FARAWAVE catheter; condition=IFU/device description",
+      "source_id": "S01",
+      "source_ids": [
+        "S01",
+        "S05"
+      ],
+      "source_url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+      "page_or_section": null,
+      "evidence_excerpt": "电极数: 20（5 splines × 4 electrodes） electrodes (FARAWAVE catheter / IFU/device description)",
+      "match_method": "dossier_specification_extraction",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:64feb96c65d52aef",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "8",
+      "unit": "%",
+      "conditions": "doc=P230030B; page=21; confidence=heuristic_unreviewed; review_status=unreviewed; context=f a Thermal MITT subject having one or more CSE events using a non-inferiority margin of",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.21",
+      "evidence_excerpt": "f a Thermal MITT subject having one or more CSE events using a non-inferiority margin of",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:6713be124b6fc1b7",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "5",
+      "unit": "mm",
+      "conditions": "doc=P230030C; page=36; confidence=heuristic_unreviewed; review_status=unreviewed; context=erator Specifications Voltage 120V/60Hz, 8.0A External Fuses Two 10A, 250V delay fuses,",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.36",
+      "evidence_excerpt": "erator Specifications Voltage 120V/60Hz, 8.0A External Fuses Two 10A, 250V delay fuses,",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:6f4200f96008829f",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "generation_evolution",
+      "value_preview": "FARAWAVE NAV Pulsed Field Ablation Catheter: named in PMA supplement S003/S007 as additional system component; not automatically equivalent to target model; exact transition/differences pending",
+      "unit": null,
+      "conditions": "relation_scope=named in PMA supplement S003/S007 as additional system component; not automatically equivalent to target model; exact transition/differences pending; status=declared",
+      "source_id": "S06",
+      "source_ids": [
+        "S06"
+      ],
+      "source_url": "https://api.fda.gov/device/pma.json?search=pma_number:P230030&limit=100",
+      "page_or_section": null,
+      "evidence_excerpt": "named in PMA supplement S003/S007 as additional system component; not automatically equivalent to target model; exact transition/differences pending",
+      "match_method": "dossier_evolution_extraction",
+      "evidence_grade": "B",
+      "verification_status": "supported",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:703191d7d70e326b",
+      "subject_id": "recall:Z-2278-2025",
+      "claim_type": "recall_reason",
+      "value_preview": "potentially impacted units manufactured using specific equipment that may have caused cracks in electrode bands on catheter distal end",
+      "unit": null,
+      "conditions": "dates=2025-06-25..2025-08-08; batches=19",
+      "source_id": "S07",
+      "source_ids": [
+        "S07"
+      ],
+      "source_url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-2278-2025%22&limit=1",
+      "page_or_section": null,
+      "evidence_excerpt": "potentially impacted units manufactured using specific equipment that may have caused cracks in electrode bands on catheter distal end",
+      "match_method": "dossier_recall_extraction",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:7067ee1ab08d6fbf",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "regulatory_anchor_record",
+      "value_preview": "{\"key_supplements\": [{\"date\": \"2024-06-18\", \"reason\": \"Postapproval Study Protocol\", \"s\": \"S002\", \"summary\": \"PAS protocol approval\", \"type\": \"Normal 180 Day Track No User Fee\"}, {\"date\": \"2024-10-18\", \"reason\": \"Change Design/Components/Specifications/Material\", \"s\": \"S003\", \"summary\": \"new/updated components including FARAWAVE Catheter, FARASTAR Mapping System Module, FARASTAR Generator, Recordi",
+      "unit": null,
+      "conditions": "pma=None; supplement=None; decision=None; family/device-level regulatory record",
+      "source_id": "S06",
+      "source_ids": [
+        "S06"
+      ],
+      "source_url": "https://api.fda.gov/device/pma.json?search=pma_number:P230030&limit=100",
+      "page_or_section": null,
+      "evidence_excerpt": "{\"pma_records_count\": 27, \"original_approval\": \"2024-01-30\", \"original_decision\": \"PMA P230030 approved; ADVENT met primary safety and effectiveness objectives\", \"key_supplements\": [{\"s\": \"S002\", \"date\": \"2024-06-18\", \"type\": \"Normal 180 Day Track No User Fee\", \"reason\": \"Postapproval Study Protocol\", \"summary\": \"PAS protocol approval\"}, {\"s\": \"S003\", \"date\": \"2024-10-18\", \"type\": \"Normal 180 Day Track\", \"reason\": \"Change Design/Components/Specifications/Material\", \"summary\": \"new/updated components including FARAWAVE Catheter, FARASTAR Mapping System Module, FARASTAR Generator, Recording System Module\"}, {\"s\": \"S007\", \"date\": \"2025-07-03\", \"type\": \"Panel Track\", \"reason\": \"Labeling Change -",
+      "match_method": "dossier_regulatory_extraction",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:727ac07605ea2d77",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "20",
+      "unit": "mm",
+      "conditions": "doc=P230030C; page=36; confidence=heuristic_unreviewed; review_status=unreviewed; context=tions Voltage 120V/60Hz, 8.0A External Fuses Two 10A, 250V delay fuses, 5 mm diameter x",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.36",
+      "evidence_excerpt": "tions Voltage 120V/60Hz, 8.0A External Fuses Two 10A, 250V delay fuses, 5 mm diameter x",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:731b5c0742294ce9",
+      "subject_id": "spec:3d819acce51f1d35",
+      "claim_type": "technical_specification",
+      "value_preview": "标签未包含 MRI Safety 信息",
+      "unit": null,
+      "conditions": "applies_to=labeling; condition=UDI API field",
+      "source_id": "S03",
+      "source_ids": [
+        "S03"
+      ],
+      "source_url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00191506043148&limit=5",
+      "page_or_section": null,
+      "evidence_excerpt": "MRI 安全信息: 标签未包含 MRI Safety 信息  (labeling / UDI API field)",
+      "match_method": "dossier_specification_extraction",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:747016d960e2c83a",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "71.3",
+      "unit": "%",
+      "conditions": "doc=P230030B; page=22; confidence=heuristic_unreviewed; review_status=unreviewed; context=Success Rate is",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.22",
+      "evidence_excerpt": "Success Rate is",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:757f3e62592556cc",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "postmarket_maude_31mm_analysis_count",
+      "value_preview": "862",
+      "unit": "reports",
+      "conditions": "query_brand=FARAWAVE PULSED FIELD ABLATION CATHETER, 31MM; report-level exact brand-string filter; still not a failure rate/denominator; retrieved=2026-12-19",
+      "source_id": "S11",
+      "source_ids": [
+        "S11"
+      ],
+      "source_url": "https://api.fda.gov/device/event.json?search=device.brand_name:FARAWAVE&limit=5",
+      "page_or_section": null,
+      "evidence_excerpt": "['report counts not incidence/failure rate', 'brand-level query, not UDI-level denominator', 'product_problem codes can overlap and are not mutually exclusive', 'keyword counts are narrative terms, not adjudicated causality', 'Death=12 event_type records require case-level review; cannot attribute automatically']",
+      "match_method": "dossier_external_query",
+      "evidence_grade": "B",
+      "verification_status": "supported",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:787bc54d3a54a5fd",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "8.0",
+      "unit": "%",
+      "conditions": "doc=P230030B; page=13; confidence=heuristic_unreviewed; review_status=unreviewed; context=odify device effect or increase risk, including uncontrolled diabetes mellitus (HgbA1c >",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.13",
+      "evidence_excerpt": "odify device effect or increase risk, including uncontrolled diabetes mellitus (HgbA1c >",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:79385f7a65c21c14",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "31",
+      "unit": "mm",
+      "conditions": "doc=P230030C; page=1; confidence=heuristic_unreviewed; review_status=unreviewed; context=on each spline, twenty electrodes total. 1 12F (4mm) 2 3 115cm 4 8 5 1 2 34 6 107",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.1",
+      "evidence_excerpt": "on each spline, twenty electrodes total. 1 12F (4mm) 2 3 115cm 4 8 5 1 2 34 6 107",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:7a31e085e1469d5d",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "-30",
+      "unit": "°C",
+      "conditions": "doc=P230030C; page=41; confidence=heuristic_unreviewed; review_status=unreviewed; context=Atmospheric Pressure: 80 kPa to 106 kPa Transport and Storage Conditions Temperature:",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.41",
+      "evidence_excerpt": "Atmospheric Pressure: 80 kPa to 106 kPa Transport and Storage Conditions Temperature:",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:7a93091b65ec4bf3",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "postmarket_maude_brand_count",
+      "value_preview": "5665",
+      "unit": "reports",
+      "conditions": "search=openFDA device/event.json?search=device.brand_name:FARAWAVE; broad FARAWAVE brand scope, not variant/UDI-specific; not a failure rate",
+      "source_id": "S11",
+      "source_ids": [
+        "S11"
+      ],
+      "source_url": "https://api.fda.gov/device/event.json?search=device.brand_name:FARAWAVE&limit=5",
+      "page_or_section": null,
+      "evidence_excerpt": "includes all FARAWAVE brand variants and report types; not device-specific UDI/31mm count; cannot calculate failure rate; query date 2026-12-19",
+      "match_method": "dossier_external_query",
+      "evidence_grade": "C",
+      "verification_status": "supported",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:7a93e690684d3d25",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "premarket_verification",
+      "value_preview": "primary safety/effectiveness met; 706 enrolled; MITT 305/302",
+      "unit": null,
+      "conditions": "ADVENT clinical evidence",
+      "source_id": "S04",
+      "source_ids": [
+        "S04"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": null,
+      "evidence_excerpt": "primary safety/effectiveness met; 706 enrolled; MITT 305/302",
+      "match_method": "dossier_premarket_extraction",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "AGENT_RESEARCH",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:7c467cd681a3fe9a",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "technology_not_disclosed",
+      "value_preview": "electrode polarity/sequencing and generator control algorithm",
+      "unit": null,
+      "conditions": "not publicly disclosed; do not infer engineering values",
+      "source_id": null,
+      "source_ids": [],
+      "source_url": null,
+      "page_or_section": null,
+      "evidence_excerpt": "electrode polarity/sequencing and generator control algorithm",
+      "match_method": "dossier_gap_extraction",
+      "evidence_grade": "E",
+      "verification_status": "unknown",
+      "conflict_status": "none",
+      "automation_origin": "AGENT_RESEARCH",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:7d6b5e25d4392022",
+      "subject_id": "spec:866a46761bf87ddd",
+      "claim_type": "technical_specification",
+      "value_preview": "00191506043148",
+      "unit": null,
+      "conditions": "applies_to=M004PF41M401; condition=GS1 Primary DI",
+      "source_id": "S03",
+      "source_ids": [
+        "S03",
+        "S07"
+      ],
+      "source_url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00191506043148&limit=5",
+      "page_or_section": null,
+      "evidence_excerpt": "UDI-DI: 00191506043148  (M004PF41M401 / GS1 Primary DI)",
+      "match_method": "dossier_specification_extraction",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:83fa080dd0883572",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "60",
+      "unit": "°C",
+      "conditions": "doc=P230030C; page=41; confidence=heuristic_unreviewed; review_status=unreviewed; context=ric Pressure: 80 kPa to 106 kPa Transport and Storage Conditions Temperature: -30 °C to",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.41",
+      "evidence_excerpt": "ric Pressure: 80 kPa to 106 kPa Transport and Storage Conditions Temperature: -30 °C to",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:854139d81cf9a023",
+      "subject_id": "spec:bf4a9afa25da144c",
+      "claim_type": "technical_specification",
+      "value_preview": "12F",
+      "unit": "French",
+      "conditions": "applies_to=FARAWAVE catheter (31/35 mm); condition=IFU/product page",
+      "source_id": "S01",
+      "source_ids": [
+        "S01",
+        "S05"
+      ],
+      "source_url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+      "page_or_section": "P230030C p.1; P230030C p.2",
+      "evidence_excerpt": "导管轴外径: 12F French (FARAWAVE catheter (31/35 mm) / IFU/product page)",
+      "match_method": "dossier_specification_extraction",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:85a89fae0ac35e6d",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "20",
+      "unit": "mm",
+      "conditions": "doc=P230030C; page=56; confidence=heuristic_unreviewed; review_status=unreviewed; context=tions Voltage 120V/60Hz, 1.5A External Fuses Two 10A, 250V delay fuses, 5 mm diameter x",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.56",
+      "evidence_excerpt": "tions Voltage 120V/60Hz, 1.5A External Fuses Two 10A, 250V delay fuses, 5 mm diameter x",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:8ce9948b3b15849c",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "pma_record_count",
+      "value_preview": "27",
+      "unit": "records",
+      "conditions": "pma=P230030; system-level PMA records",
+      "source_id": "S06",
+      "source_ids": [
+        "S06"
+      ],
+      "source_url": "https://api.fda.gov/device/pma.json?search=pma_number:P230030&limit=100",
+      "page_or_section": null,
+      "evidence_excerpt": "openFDA pma_approval rows for P230030: 27",
+      "match_method": "reference_snapshot_query",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_EXISTING",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:8e8080ba5c62ce65",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "postmarket_maude_31mm_event_type_count",
+      "value_preview": "248",
+      "unit": "reports",
+      "conditions": "event_type=Injury; exact brand string 31MM; report-level count, not incidence",
+      "source_id": "S11",
+      "source_ids": [
+        "S11"
+      ],
+      "source_url": "https://api.fda.gov/device/event.json?search=device.brand_name:FARAWAVE&limit=5",
+      "page_or_section": null,
+      "evidence_excerpt": "MAUDE exact 31MM event_type Injury=248",
+      "match_method": "maude_31mm_report_count",
+      "evidence_grade": "B",
+      "verification_status": "supported",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:8e9d4a27256aac94",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "73.1",
+      "unit": "%",
+      "conditions": "doc=P230030B; page=22; confidence=heuristic_unreviewed; review_status=unreviewed; context=r estimate of freedom from failures of the primary effectiveness endpoint at 360 days is",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.22",
+      "evidence_excerpt": "r estimate of freedom from failures of the primary effectiveness endpoint at 360 days is",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:91ebbda97c245b67",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "technology_principle_generic",
+      "value_preview": "Pulsed field ablation uses high-voltage pulsed electric fields to create irreversible electroporation of target cardiac tissue; openFDA QZI generic name explicitly includes 'with Irreversible Electroporation' (S14). The catheter's 5-spline basket/flower geometry positions 20 electrodes against pulmonary vein antral tissue for energy delivery (S05/S04).",
+      "unit": null,
+      "conditions": "generic mechanism; not product-specific waveform/algorithm",
+      "source_id": "S04",
+      "source_ids": [
+        "S04",
+        "S05"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": null,
+      "evidence_excerpt": "Pulsed field ablation uses high-voltage pulsed electric fields to create irreversible electroporation of target cardiac tissue; openFDA QZI generic name explicitly includes 'with Irreversible Electroporation' (S14). The catheter's 5-spline basket/flower geometry positions 20 electrodes against pulmonary vein antral tissue for energy delivery (S05/S04).",
+      "match_method": "dossier_technology_extraction",
+      "evidence_grade": "B",
+      "verification_status": "supported",
+      "conflict_status": "none",
+      "automation_origin": "AGENT_RESEARCH",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:938b343caf41e69a",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "30",
+      "unit": "cm",
+      "conditions": "doc=P230030C; page=58; confidence=heuristic_unreviewed; review_status=unreviewed; context=g peripherals such as antenna cables and external antennas) should be used no closer than",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.58",
+      "evidence_excerpt": "g peripherals such as antenna cables and external antennas) should be used no closer than",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:97bca9eeabd6e3f8",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "15",
+      "unit": "%",
+      "conditions": "doc=P230030B; page=22; confidence=heuristic_unreviewed; review_status=unreviewed; context=ity of a Thermal MITT subject having Treatment Success using a non-inferiority margin of",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.22",
+      "evidence_excerpt": "ity of a Thermal MITT subject having Treatment Success using a non-inferiority margin of",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:9f4b6c854260fc73",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "1.5",
+      "unit": "%",
+      "conditions": "doc=P230030B; page=21; confidence=heuristic_unreviewed; review_status=unreviewed; context=jects, four (4) subjects experienced one or more CSE events; the estimated incidence was",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.21",
+      "evidence_excerpt": "jects, four (4) subjects experienced one or more CSE events; the estimated incidence was",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:9fb35cf802838592",
+      "subject_id": "spec:b7981ef3cf8c2ace",
+      "claim_type": "technical_specification",
+      "value_preview": "basket（部分）/ flower（完全）",
+      "unit": null,
+      "conditions": "applies_to=FARAWAVE; condition=IFU device description",
+      "source_id": "S05",
+      "source_ids": [
+        "S05"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf",
+      "page_or_section": null,
+      "evidence_excerpt": "部署形态: basket（部分）/ flower（完全）  (FARAWAVE / IFU device description)",
+      "match_method": "dossier_specification_extraction",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:a3701a06179e1ee6",
+      "subject_id": "spec:c1b53a847ce9dd4e",
+      "claim_type": "technical_specification",
+      "value_preview": "FARADRIVE Steerable Sheath，74 cm，REF M004PF21M402",
+      "unit": "cm",
+      "conditions": "applies_to=FARAWAVE; condition=product page/IFU",
+      "source_id": "S01",
+      "source_ids": [
+        "S01",
+        "S05"
+      ],
+      "source_url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+      "page_or_section": null,
+      "evidence_excerpt": "鞘管兼容: FARADRIVE Steerable Sheath，74 cm，REF M004PF21M402 cm (FARAWAVE / product page/IFU)",
+      "match_method": "dossier_specification_extraction",
+      "evidence_grade": "B/C",
+      "verification_status": "supported",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:a37e6bd715d17de2",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "4",
+      "unit": "mm",
+      "conditions": "doc=P230030C; page=1; confidence=heuristic_unreviewed; review_status=unreviewed; context=ve splines with four electrodes located on each spline, twenty electrodes total. 1 12F (",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.1",
+      "evidence_excerpt": "ve splines with four electrodes located on each spline, twenty electrodes total. 1 12F (",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:a620dc8717469c60",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "30",
+      "unit": "mL",
+      "conditions": "doc=P230030B; page=12; confidence=heuristic_unreviewed; review_status=unreviewed; context=tal oxygen d. Renal insufficiency with an estimated glomerular filtration rate (eGFR) <",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.12",
+      "evidence_excerpt": "tal oxygen d. Renal insufficiency with an estimated glomerular filtration rate (eGFR) <",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:a6c513c0b9e1fae8",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "5",
+      "unit": "mm",
+      "conditions": "doc=P230030B; page=11; confidence=heuristic_unreviewed; review_status=unreviewed; context=0 mm Hg iv. Mitral stenosis: if already characterized, valve area < 1.5cm or gradient >",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.11",
+      "evidence_excerpt": "0 mm Hg iv. Mitral stenosis: if already characterized, valve area < 1.5cm or gradient >",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:aac0bc5bd55c6d8f",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "35",
+      "unit": "mm",
+      "conditions": "doc=P230030C; page=20; confidence=heuristic_unreviewed; review_status=unreviewed; context=were performed using the FARAPULSE Pulsed Field Ablation System, with either the 31mm or",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.20",
+      "evidence_excerpt": "were performed using the FARAPULSE Pulsed Field Ablation System, with either the 31mm or",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:afeb870eab95b4fe",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "35",
+      "unit": "mm",
+      "conditions": "doc=P230030C; page=37; confidence=heuristic_unreviewed; review_status=unreviewed; context=mm Ablation Catheter (Applied part, type CF defibrillation proof) FARAWAVE PFA Catheter,",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.37",
+      "evidence_excerpt": "mm Ablation Catheter (Applied part, type CF defibrillation proof) FARAWAVE PFA Catheter,",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:b0b9175830637bd5",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "3",
+      "unit": "L",
+      "conditions": "doc=P230030B; page=27; confidence=heuristic_unreviewed; review_status=unreviewed; context=were assessed for quality of life changes between baseline and 12 months using the EQ-5D-",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.27",
+      "evidence_excerpt": "were assessed for quality of life changes between baseline and 12 months using the EQ-5D-",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:b17e06b52235f12a",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "15",
+      "unit": "%",
+      "conditions": "doc=P230030B; page=21; confidence=heuristic_unreviewed; review_status=unreviewed; context=inferiority of the Treatment Success rate at 12 months using a non-inferiority margin of",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.21",
+      "evidence_excerpt": "inferiority of the Treatment Success rate at 12 months using a non-inferiority margin of",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:b1b3b6992d3f8935",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "35",
+      "unit": "mm",
+      "conditions": "doc=P230030C; page=1; confidence=heuristic_unreviewed; review_status=unreviewed; context=ach spline, twenty electrodes total. 1 12F (4mm) 2 3 115cm 4 8 5 1 2 34 6 107 31mm",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.1",
+      "evidence_excerpt": "ach spline, twenty electrodes total. 1 12F (4mm) 2 3 115cm 4 8 5 1 2 34 6 107 31mm",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:b407b196446dc2fa",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "60",
+      "unit": "°C",
+      "conditions": "doc=P230030C; page=32; confidence=heuristic_unreviewed; review_status=unreviewed; context=Storage Store in a cool, dry, dark place, with temperature excursions between -29 °C and",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.32",
+      "evidence_excerpt": "Storage Store in a cool, dry, dark place, with temperature excursions between -29 °C and",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:b6d599b756c82f39",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "96.0",
+      "unit": "%",
+      "conditions": "doc=P230030B; page=17; confidence=heuristic_unreviewed; review_status=unreviewed; context=jects in the MITT cohort (305 Pulsed Field, 302 Thermal). Of the 607 MITT subjects, 583 (",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.17",
+      "evidence_excerpt": "jects in the MITT cohort (305 Pulsed Field, 302 Thermal). Of the 607 MITT subjects, 583 (",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:b93e2c751cf651a1",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "3.3",
+      "unit": "%",
+      "conditions": "doc=P230030B; page=23; confidence=heuristic_unreviewed; review_status=unreviewed; context=n of 19.5% in Aggregate PV Cross-Sectional Area. Thermal subjects treated with CBA had a",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.23",
+      "evidence_excerpt": "n of 19.5% in Aggregate PV Cross-Sectional Area. Thermal subjects treated with CBA had a",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:bb7ae1c5eb502313",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "313",
+      "unit": "in",
+      "conditions": "doc=P230030B; page=17; confidence=heuristic_unreviewed; review_status=unreviewed; context=rolled in the study, 80 were assigned to the roll-in cohort and 626 Randomized subjects,",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.17",
+      "evidence_excerpt": "rolled in the study, 80 were assigned to the roll-in cohort and 626 Randomized subjects,",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:bf27427fac47eba7",
+      "subject_id": "spec:e6694ea3807d0ed2",
+      "claim_type": "technical_specification",
+      "value_preview": "含钴（Cobalt; CAS 7440-48-4; EC 231-158-0）",
+      "unit": null,
+      "conditions": "applies_to=FARAWAVE; condition=IFU Materials",
+      "source_id": "S05",
+      "source_ids": [
+        "S05"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf",
+      "page_or_section": null,
+      "evidence_excerpt": "材料成分披露: 含钴（Cobalt; CAS 7440-48-4; EC 231-158-0）  (FARAWAVE / IFU Materials)",
+      "match_method": "dossier_specification_extraction",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:c0c902dbd926fa8e",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "12",
+      "unit": "F",
+      "conditions": "doc=P230030C; page=1; confidence=heuristic_unreviewed; review_status=unreviewed; context=of five splines with four electrodes located on each spline, twenty electrodes total. 1",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.1",
+      "evidence_excerpt": "of five splines with four electrodes located on each spline, twenty electrodes total. 1",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:c137db42742e119a",
+      "subject_id": "spec:f280891a84c7bbda",
+      "claim_type": "technical_specification",
+      "value_preview": "CF 型，除颤防护（defibrillation proof）应用部分",
+      "unit": null,
+      "conditions": "applies_to=FARAWAVE catheter; condition=IFU",
+      "source_id": "S05",
+      "source_ids": [
+        "S05"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf",
+      "page_or_section": null,
+      "evidence_excerpt": "电气安全分类: CF 型，除颤防护（defibrillation proof）应用部分  (FARAWAVE catheter / IFU)",
+      "match_method": "dossier_specification_extraction",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:c4bd60d1689df862",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "40",
+      "unit": "%",
+      "conditions": "doc=P230030B; page=11; confidence=heuristic_unreviewed; review_status=unreviewed; context=tions: a. At baseline: i. New York Heart Association (NYHA) Class III or IV ii. LVEF <",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.11",
+      "evidence_excerpt": "tions: a. At baseline: i. New York Heart Association (NYHA) Class III or IV ii. LVEF <",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:c5d465b175473619",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "5",
+      "unit": "cm",
+      "conditions": "doc=P230030C; page=41; confidence=heuristic_unreviewed; review_status=unreviewed; context=tor’s weight. It is very important that all ventilation outlets on the unit are at least",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.41",
+      "evidence_excerpt": "tor’s weight. It is very important that all ventilation outlets on the unit are at least",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:ca8011804e523525",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "31",
+      "unit": "mm",
+      "conditions": "doc=P230030C; page=20; confidence=heuristic_unreviewed; review_status=unreviewed; context=blations were performed using the FARAPULSE Pulsed Field Ablation System, with either the",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.20",
+      "evidence_excerpt": "blations were performed using the FARAPULSE Pulsed Field Ablation System, with either the",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:cc42e47963cef40d",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "31",
+      "unit": "mm",
+      "conditions": "doc=P230030C; page=2; confidence=heuristic_unreviewed; review_status=unreviewed; context=h referred to as the FARADRIVE Sheath). The FARAWAVE Catheter is available in two sizes,",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.2",
+      "evidence_excerpt": "h referred to as the FARADRIVE Sheath). The FARAWAVE Catheter is available in two sizes,",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:d0a242a05cc4fdd3",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "0.9",
+      "unit": "%",
+      "conditions": "doc=P230030B; page=23; confidence=heuristic_unreviewed; review_status=unreviewed; context=mean change in PV cross-sectional area in Pulsed Field MITT subject PVs (–0.18 cm² or -",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.23",
+      "evidence_excerpt": "mean change in PV cross-sectional area in Pulsed Field MITT subject PVs (–0.18 cm² or -",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:d1aa9282a51c550f",
+      "subject_id": "spec:fb0fd8c1046858e9",
+      "claim_type": "technical_specification",
+      "value_preview": "31 / 35",
+      "unit": "mm",
+      "conditions": "applies_to=two sizes; 31 mm = M004PF41M401 per founder/IFU context; condition=fully deployed diameter",
+      "source_id": "S01",
+      "source_ids": [
+        "S01",
+        "S05"
+      ],
+      "source_url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+      "page_or_section": "P230030C p.1; P230030C p.2; P230030C p.20; P230030C p.37",
+      "evidence_excerpt": "完全展开远端直径（flower）: 31 / 35 mm (two sizes; 31 mm = M004PF41M401 per founder/IFU context / fully deployed diameter)",
+      "match_method": "dossier_specification_extraction",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:d2216dd7ffa88a98",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "technology_not_disclosed",
+      "value_preview": "lesion depth/durability bench thresholds and any proprietary waveform",
+      "unit": null,
+      "conditions": "not publicly disclosed; do not infer engineering values",
+      "source_id": null,
+      "source_ids": [],
+      "source_url": null,
+      "page_or_section": null,
+      "evidence_excerpt": "lesion depth/durability bench thresholds and any proprietary waveform",
+      "match_method": "dossier_gap_extraction",
+      "evidence_grade": "E",
+      "verification_status": "unknown",
+      "conflict_status": "none",
+      "automation_origin": "AGENT_RESEARCH",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:d3889dd358edf581",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "73.3",
+      "unit": "%",
+      "conditions": "doc=P230030B; page=21; confidence=heuristic_unreviewed; review_status=unreviewed; context=s Rate through Bayesian multiple imputation, and the estimated Treatment Success Rate is",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.21",
+      "evidence_excerpt": "s Rate through Bayesian multiple imputation, and the estimated Treatment Success Rate is",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:d665b9535283b41c",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "30",
+      "unit": "cm",
+      "conditions": "doc=P230030C; page=59; confidence=heuristic_unreviewed; review_status=unreviewed; context=Electromagnetic Interference (EMI) is high. • Do not use the FARASTAR RSM no closer than",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.59",
+      "evidence_excerpt": "Electromagnetic Interference (EMI) is high. • Do not use the FARASTAR RSM no closer than",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:d88059b6fe416037",
+      "subject_id": "trial:NCT05443594",
+      "claim_type": "clinical_primary_effectiveness",
+      "value_preview": "{\"endpoint\": \"persistent AF Treatment Success (acute procedural success + chronic success) through Day 360\", \"result\": \"63.5%; one-sided 97.5% lower confidence limit 57.3% > performance goal 40%\", \"acute\": \"259/260 = 99.6% acute procedural success; 93/260 (35.8%) experienced at least one chronic treatment failure modality; 94 total primary effectiveness failures\", \"status\": \"met\"}",
+      "unit": null,
+      "conditions": "system-level ADVANTAGE AF Phase 1; estimates and raw counts kept distinct",
+      "source_id": "S08",
+      "source_ids": [
+        "S08",
+        "S04"
+      ],
+      "source_url": "https://clinicaltrials.gov/study/NCT04612244",
+      "page_or_section": null,
+      "evidence_excerpt": "{'endpoint': 'persistent AF Treatment Success (acute procedural success + chronic success) through Day 360', 'result': '63.5%; one-sided 97.5% lower confidence limit 57.3% > performance goal 40%', 'acute': '259/260 = 99.6% acute procedural success; 93/260 (35.8%) experienced at least one chronic treatment failure modality; 94 total primary effectiveness failures', 'status': 'met'}",
+      "match_method": "dossier_trial_extraction",
+      "evidence_grade": "A",
+      "verification_status": "supported",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:da2995dd3321d0cb",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "indication_original_approval",
+      "value_preview": "2024-01-30, PMA P230030; original SSED indication: isolation of pulmonary veins in paroxysmal atrial fibrillation (PAF)",
+      "unit": null,
+      "conditions": "original PMA/SSED context; not a variant-specific outcome",
+      "source_id": "S04",
+      "source_ids": [
+        "S04"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": null,
+      "evidence_excerpt": "2024-01-30, PMA P230030; original SSED indication: isolation of pulmonary veins in paroxysmal atrial fibrillation (PAF)",
+      "match_method": "dossier_regulatory_extraction",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:da454a0ecc69cbb7",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "postmarket_maude_31mm_event_type_count",
+      "value_preview": "12",
+      "unit": "reports",
+      "conditions": "event_type=Death; exact brand string 31MM; report-level count, not incidence",
+      "source_id": "S11",
+      "source_ids": [
+        "S11"
+      ],
+      "source_url": "https://api.fda.gov/device/event.json?search=device.brand_name:FARAWAVE&limit=5",
+      "page_or_section": null,
+      "evidence_excerpt": "MAUDE exact 31MM event_type Death=12",
+      "match_method": "maude_31mm_report_count",
+      "evidence_grade": "B",
+      "verification_status": "supported",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:e1c17d0a075cbc3c",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "3",
+      "unit": "L",
+      "conditions": "doc=P230030B; page=14; confidence=heuristic_unreviewed; review_status=unreviewed; context=IHSS X X Radiologic examination of diaphragm X X2 X2 X AF symptom assessment X X EQ-5D-",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.14",
+      "evidence_excerpt": "IHSS X X Radiologic examination of diaphragm X X2 X2 X AF symptom assessment X X EQ-5D-",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:e4ed82c1c21ee13f",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "postmarket_maude_31mm_event_type_count",
+      "value_preview": "602",
+      "unit": "reports",
+      "conditions": "event_type=Malfunction; exact brand string 31MM; report-level count, not incidence",
+      "source_id": "S11",
+      "source_ids": [
+        "S11"
+      ],
+      "source_url": "https://api.fda.gov/device/event.json?search=device.brand_name:FARAWAVE&limit=5",
+      "page_or_section": null,
+      "evidence_excerpt": "MAUDE exact 31MM event_type Malfunction=602",
+      "match_method": "maude_31mm_report_count",
+      "evidence_grade": "B",
+      "verification_status": "supported",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:e51c83be90b44696",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "indication_subsequent_labeling",
+      "value_preview": "S007 approved 2025-07-03: FARAWAVE and FARAWAVE NAV catheters indicated for (1) isolation of pulmonary veins in drug-refractory, recurrent, symptomatic PAF; (2) isolation of pulmonary veins and the posterior wall in drug-refractory, symptomatic persistent atrial fibrillation (episode duration less than one year). FDA S007 approval letter and SSED confirmed.",
+      "unit": null,
+      "conditions": "resolved by primary S007 documents: original PAF and later persistent AF (episode duration <1 year) are sequential label states; persistent AF with episode duration >=1 year is not included in this wording",
+      "source_id": "S15",
+      "source_ids": [
+        "S15",
+        "S04",
+        "S06",
+        "S13",
+        "S16",
+        "S17"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030S007A.pdf",
+      "page_or_section": null,
+      "evidence_excerpt": "S007 approved 2025-07-03: FARAWAVE and FARAWAVE NAV catheters indicated for (1) isolation of pulmonary veins in drug-refractory, recurrent, symptomatic PAF; (2) isolation of pulmonary veins and the posterior wall in drug-refractory, symptomatic persistent atrial fibrillation (episode duration less than one year). FDA S007 approval letter and SSED confirmed.",
+      "match_method": "dossier_regulatory_extraction",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "resolved",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:e70691a0a9f33e2f",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "31",
+      "unit": "mm",
+      "conditions": "doc=P230030C; page=37; confidence=heuristic_unreviewed; review_status=unreviewed; context=n/Use FARASTAR PFA Generator PFA Generator Catheter Components: FARAWAVE PFA Catheter,",
+      "source_id": "PDF-P230030C",
+      "source_ids": [
+        "PDF-P230030C"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030C p.37",
+      "evidence_excerpt": "n/Use FARASTAR PFA Generator PFA Generator Catheter Components: FARAWAVE PFA Catheter,",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:ec99c5b9f46768ca",
+      "subject_id": "trial:NCT05443594",
+      "claim_type": "clinical_primary_safety",
+      "value_preview": "{\"endpoint\": \"device/procedure-related composite serious adverse events (CSAE) through Day 360\", \"result\": \"6/260 = 2.3%; one-sided 97.5% upper confidence limit 5.1% < prespecified performance goal 12%\", \"status\": \"met\"}",
+      "unit": null,
+      "conditions": "system-level ADVANTAGE AF Phase 1; do not attribute to one variant",
+      "source_id": "S08",
+      "source_ids": [
+        "S08",
+        "S04"
+      ],
+      "source_url": "https://clinicaltrials.gov/study/NCT04612244",
+      "page_or_section": null,
+      "evidence_excerpt": "{'endpoint': 'device/procedure-related composite serious adverse events (CSAE) through Day 360', 'result': '6/260 = 2.3%; one-sided 97.5% upper confidence limit 5.1% < prespecified performance goal 12%', 'status': 'met'}",
+      "match_method": "dossier_trial_extraction",
+      "evidence_grade": "A",
+      "verification_status": "supported",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:ede853998dbaa5a8",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "31",
+      "unit": "mm",
+      "conditions": "doc=P230030B; page=7; confidence=heuristic_unreviewed; review_status=unreviewed; context=by using chronic (30-day) safety and efficacy endpoints after treatment with either the",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.7",
+      "evidence_excerpt": "by using chronic (30-day) safety and efficacy endpoints after treatment with either the",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:eea08d37e4790380",
+      "subject_id": "spec:b2e192aee0a7c0d6",
+      "claim_type": "technical_specification",
+      "value_preview": "115",
+      "unit": "cm",
+      "conditions": "applies_to=FARAWAVE PFA Catheter; condition=product page technical specifications",
+      "source_id": "S01",
+      "source_ids": [
+        "S01"
+      ],
+      "source_url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+      "page_or_section": "P230030C p.1",
+      "evidence_excerpt": "可用长度: 115 cm (FARAWAVE PFA Catheter / product page technical specifications)",
+      "match_method": "dossier_specification_extraction",
+      "evidence_grade": "C",
+      "verification_status": "supported",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:f0a2124623ea953a",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "-12.0",
+      "unit": "%",
+      "conditions": "doc=P230030B; page=23; confidence=heuristic_unreviewed; review_status=unreviewed; context=ically greater (less negative) than the change in Thermal MITT subject PVs (–1.18 cm² or",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.23",
+      "evidence_excerpt": "ically greater (less negative) than the change in Thermal MITT subject PVs (–1.18 cm² or",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:f71c8d206eae3c39",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "competitor_landscape",
+      "value_preview": "Medtronic PulseSelect PFA loop catheter (PSCC100 / PSG100 system)",
+      "unit": null,
+      "conditions": "competitor_status=verified core regulatory identity; same-caliber comparison pending cross-trial caveat; evidence_grade=A; not a head-to-head clinical claim unless explicitly stated",
+      "source_id": "S19",
+      "source_ids": [
+        "S19",
+        "S20",
+        "S21",
+        "S22"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230017B.pdf",
+      "page_or_section": null,
+      "evidence_excerpt": "{\"competitor\": \"Medtronic PulseSelect PFA loop catheter (PSCC100 / PSG100 system)\", \"status\": \"verified core regulatory identity; same-caliber comparison pending cross-trial caveat\", \"brand\": \"PulseSelect™\", \"manufacturer\": \"Medtronic, Inc.\", \"model_ref\": \"PSCC100 (loop catheter); generator PSG100; UDI-DI PSCC100 00763000617554\", \"pma\": \"P230017 (original 2023-12-13; 13 openFDA records as of query)\", \"product_code\": \"QZI\", \"indications\": \"cardiac electrophysiological mapping and treatment of drug-refractory, recurrent, symptomatic paroxysmal AF or persistent AF (episode duration <1 year) when used with PulseSelect PFA system (P230017B SSED)\", \"specs_vendor_snippets\": [\"9 electrodes\", \"25 mm ",
+      "match_method": "dossier_competitor_extraction",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "AGENT_RESEARCH",
+      "observed_at": "2026-12-19T07:08:05Z"
+    },
+    {
+      "claim_id": "claim:feacfb9ccac4ca68",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "fda_pdf_spec_candidate",
+      "value_preview": "8",
+      "unit": "%",
+      "conditions": "doc=P230030B; page=20; confidence=heuristic_unreviewed; review_status=unreviewed; context=n test of non-inferiority of the CSE rate at 12 months using a non- inferiority margin of",
+      "source_id": "PDF-P230030B",
+      "source_ids": [
+        "PDF-P230030B"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "page_or_section": "P230030B p.20",
+      "evidence_excerpt": "n test of non-inferiority of the CSE rate at 12 months using a non- inferiority margin of",
+      "match_method": "fda_pdf_regex_page_extraction",
+      "evidence_grade": "C",
+      "verification_status": "candidate",
+      "conflict_status": "unresolved_document_footer_pma_conflict",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:08:05Z"
+    }
+  ],
+  "sources": [
+    {
+      "id": "DB-FDA-7",
+      "title": "FARAPULSE™ Pulsed Field Ablation System (FARAWAVE™ Pulsed Field Ablation Catheter, FARASTAR™ Catheter Connection Cable,",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "publisher": "FDA",
+      "source_type": "pma_ssed",
+      "evidence_grade": "A",
+      "automation_origin": "AUTO_EXISTING",
+      "claim_ids": [
+        "claim:5321dd1a98e7ee7c"
+      ],
+      "claim_count": 1
+    },
+    {
+      "id": "PDF-P230030B",
+      "title": "P230030B pma_ssed (page-level audit)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "publisher": "FDA",
+      "source_type": "pma_ssed",
+      "evidence_grade": "A",
+      "automation_origin": "AUTO_NEW",
+      "claim_ids": [
+        "claim:0ef5e287e3345222",
+        "claim:16b46be2ed8a9796",
+        "claim:2e3819b0ecc1c69a",
+        "claim:3ae4bbbd9cdc7a39",
+        "claim:3d83ee6be4261014",
+        "claim:40ac55bdfb91e320",
+        "claim:46897155a06349f0",
+        "claim:46b03af0bdc08fec",
+        "claim:57ffa186186b57fa",
+        "claim:5e2be6a0fac77b95",
+        "claim:64feb96c65d52aef",
+        "claim:747016d960e2c83a",
+        "claim:787bc54d3a54a5fd",
+        "claim:8e9d4a27256aac94",
+        "claim:97bca9eeabd6e3f8",
+        "claim:9f4b6c854260fc73",
+        "claim:a620dc8717469c60",
+        "claim:a6c513c0b9e1fae8",
+        "claim:b0b9175830637bd5",
+        "claim:b17e06b52235f12a",
+        "claim:b6d599b756c82f39",
+        "claim:b93e2c751cf651a1",
+        "claim:bb7ae1c5eb502313",
+        "claim:c4bd60d1689df862",
+        "claim:d0a242a05cc4fdd3",
+        "claim:d3889dd358edf581",
+        "claim:e1c17d0a075cbc3c",
+        "claim:ede853998dbaa5a8",
+        "claim:f0a2124623ea953a",
+        "claim:feacfb9ccac4ca68"
+      ],
+      "claim_count": 30
+    },
+    {
+      "id": "PDF-P230030C",
+      "title": "P230030C ifu (page-level audit)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "publisher": "FDA",
+      "source_type": "ifu",
+      "evidence_grade": "A",
+      "automation_origin": "AUTO_NEW",
+      "claim_ids": [
+        "claim:04d53e28e9e82117",
+        "claim:069979fc54db81e8",
+        "claim:0a5397951df9ed77",
+        "claim:0f001e6384b1261b",
+        "claim:129be99308e3f022",
+        "claim:179a5bfaa6fe0c73",
+        "claim:2e38dc823d14cc89",
+        "claim:39c9b6abf6cc762c",
+        "claim:3b145cee45bbf528",
+        "claim:455985346bc8b1d3",
+        "claim:4eb31adfb49e8e9e",
+        "claim:4ebb1ac631915f2a",
+        "claim:6713be124b6fc1b7",
+        "claim:727ac07605ea2d77",
+        "claim:79385f7a65c21c14",
+        "claim:7a31e085e1469d5d",
+        "claim:83fa080dd0883572",
+        "claim:85a89fae0ac35e6d",
+        "claim:938b343caf41e69a",
+        "claim:a37e6bd715d17de2",
+        "claim:aac0bc5bd55c6d8f",
+        "claim:afeb870eab95b4fe",
+        "claim:b1b3b6992d3f8935",
+        "claim:b407b196446dc2fa",
+        "claim:c0c902dbd926fa8e",
+        "claim:c5d465b175473619",
+        "claim:ca8011804e523525",
+        "claim:cc42e47963cef40d",
+        "claim:d665b9535283b41c",
+        "claim:e70691a0a9f33e2f"
+      ],
+      "claim_count": 30
+    },
+    {
+      "id": "S01",
+      "title": "FARAWAVE™ Pulsed Field Ablation Catheter — Boston Scientific product page",
+      "url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+      "publisher": "Boston Scientific",
+      "source_type": "official_product_page",
+      "evidence_grade": "C",
+      "automation_origin": "AUTO_NEW",
+      "claim_ids": [
+        "claim:00269ed2d47feecd",
+        "claim:0defe388c226866e",
+        "claim:6092f1975e8dea7d",
+        "claim:854139d81cf9a023",
+        "claim:a3701a06179e1ee6",
+        "claim:d1aa9282a51c550f",
+        "claim:eea08d37e4790380"
+      ],
+      "claim_count": 7
+    },
+    {
+      "id": "S02",
+      "title": "AccessGUDID device page 00191506043148",
+      "url": "https://accessgudid.nlm.nih.gov/devices/00191506043148",
+      "publisher": "FDA/NLM AccessGUDID",
+      "source_type": "official_udi_page",
+      "evidence_grade": "A",
+      "automation_origin": "MANUAL_VERIFIED",
+      "claim_ids": [],
+      "claim_count": 0
+    },
+    {
+      "id": "S03",
+      "title": "openFDA Device UDI — identifiers.id 00191506043148",
+      "url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00191506043148&limit=5",
+      "publisher": "FDA openFDA",
+      "source_type": "udi_registry",
+      "evidence_grade": "A",
+      "automation_origin": "AUTO_NEW",
+      "claim_ids": [
+        "claim:00269ed2d47feecd",
+        "claim:258aff37b43179e2",
+        "claim:5c2b6daea166b193",
+        "claim:731b5c0742294ce9",
+        "claim:7d6b5e25d4392022"
+      ],
+      "claim_count": 5
+    },
+    {
+      "id": "S04",
+      "title": "FDA SSED — P230030B.pdf",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "publisher": "FDA",
+      "source_type": "premarket_technical_file",
+      "evidence_grade": "A",
+      "automation_origin": "AUTO_NEW",
+      "claim_ids": [
+        "claim:025be478787ebc7d",
+        "claim:10960802c35cfc2c",
+        "claim:4500233a6b7db58f",
+        "claim:54508fadfd781039",
+        "claim:7a93e690684d3d25",
+        "claim:91ebbda97c245b67",
+        "claim:d88059b6fe416037",
+        "claim:da2995dd3321d0cb",
+        "claim:e51c83be90b44696",
+        "claim:ec99c5b9f46768ca"
+      ],
+      "claim_count": 10
+    },
+    {
+      "id": "S05",
+      "title": "FDA Instructions for Use — P230030C.pdf",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf",
+      "publisher": "FDA",
+      "source_type": "ifu",
+      "evidence_grade": "A",
+      "automation_origin": "AUTO_NEW",
+      "claim_ids": [
+        "claim:00269ed2d47feecd",
+        "claim:258aff37b43179e2",
+        "claim:2e2c4292a9995df4",
+        "claim:5c2b6daea166b193",
+        "claim:6092f1975e8dea7d",
+        "claim:854139d81cf9a023",
+        "claim:91ebbda97c245b67",
+        "claim:9fb35cf802838592",
+        "claim:a3701a06179e1ee6",
+        "claim:bf27427fac47eba7",
+        "claim:c137db42742e119a",
+        "claim:d1aa9282a51c550f"
+      ],
+      "claim_count": 12
+    },
+    {
+      "id": "S06",
+      "title": "openFDA PMA P230030 (original + supplements)",
+      "url": "https://api.fda.gov/device/pma.json?search=pma_number:P230030&limit=100",
+      "publisher": "FDA openFDA",
+      "source_type": "pma_registry",
+      "evidence_grade": "A",
+      "automation_origin": "AUTO_NEW",
+      "claim_ids": [
+        "claim:37c5c82bfdc3e9e6",
+        "claim:6f4200f96008829f",
+        "claim:7067ee1ab08d6fbf",
+        "claim:8ce9948b3b15849c",
+        "claim:e51c83be90b44696"
+      ],
+      "claim_count": 5
+    },
+    {
+      "id": "S07",
+      "title": "FDA Recall Z-2278-2025 / openFDA recall",
+      "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-2278-2025%22&limit=1",
+      "publisher": "FDA",
+      "source_type": "recall",
+      "evidence_grade": "A",
+      "automation_origin": "AUTO_NEW",
+      "claim_ids": [
+        "claim:258aff37b43179e2",
+        "claim:703191d7d70e326b",
+        "claim:7d6b5e25d4392022"
+      ],
+      "claim_count": 3
+    },
+    {
+      "id": "S08",
+      "title": "ClinicalTrials.gov NCT04612244 (ADVENT)",
+      "url": "https://clinicaltrials.gov/study/NCT04612244",
+      "publisher": "NLM ClinicalTrials.gov",
+      "source_type": "clinical_trial_registry",
+      "evidence_grade": "A",
+      "automation_origin": "AUTO_NEW",
+      "claim_ids": [
+        "claim:025be478787ebc7d",
+        "claim:4500233a6b7db58f",
+        "claim:d88059b6fe416037",
+        "claim:ec99c5b9f46768ca"
+      ],
+      "claim_count": 4
+    },
+    {
+      "id": "S09",
+      "title": "PubMed 40412875 — Catheters and Tools with Pulsed Field Ablation: Pentaspline Farawave",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40412875/",
+      "publisher": "NCBI/PubMed",
+      "source_type": "journal_article",
+      "evidence_grade": "B",
+      "automation_origin": "AUTO_NEW",
+      "claim_ids": [],
+      "claim_count": 0
+    },
+    {
+      "id": "S10",
+      "title": "Google Patents WO2018201037A1 (candidate)",
+      "url": "https://patents.google.com/patent/WO2018201037A1",
+      "publisher": "Google Patents / WIPO",
+      "source_type": "patent_candidate",
+      "evidence_grade": "E",
+      "automation_origin": "AUTO_NEW",
+      "claim_ids": [],
+      "claim_count": 0
+    },
+    {
+      "id": "S11",
+      "title": "openFDA MAUDE — device.brand_name:FARAWAVE",
+      "url": "https://api.fda.gov/device/event.json?search=device.brand_name:FARAWAVE&limit=5",
+      "publisher": "FDA openFDA",
+      "source_type": "postmarket_maude",
+      "evidence_grade": "B",
+      "automation_origin": "AUTO_NEW",
+      "claim_ids": [
+        "claim:757f3e62592556cc",
+        "claim:7a93091b65ec4bf3",
+        "claim:8e8080ba5c62ce65",
+        "claim:da454a0ecc69cbb7",
+        "claim:e4ed82c1c21ee13f"
+      ],
+      "claim_count": 5
+    },
+    {
+      "id": "S12",
+      "title": "MedRadar production radar.db — FARAWAVE/FARAPULSE/P230030 events and reports",
+      "url": "internal:///srv/medradar/data/radar/radar.db",
+      "publisher": "MedRadar",
+      "source_type": "existing_internal_db",
+      "evidence_grade": "B",
+      "automation_origin": "AUTO_EXISTING",
+      "claim_ids": [
+        "claim:09943cd17aaf8d37",
+        "claim:59cb438c60b01609",
+        "claim:5f6b04217e47bf98"
+      ],
+      "claim_count": 3
+    },
+    {
+      "id": "S13",
+      "title": "Public media — FDA expands Farapulse label to persistent AF",
+      "url": "https://www.pharmacytimes.com/view/fda-approves-expanded-labeling-of-farapulse-pfa-system-for-persistent-atrial-fibrillation",
+      "publisher": "Pharmacy Times (media)",
+      "source_type": "media_context",
+      "evidence_grade": "D",
+      "automation_origin": "MANUAL_VERIFIED",
+      "claim_ids": [
+        "claim:e51c83be90b44696"
+      ],
+      "claim_count": 1
+    },
+    {
+      "id": "S14",
+      "title": "openFDA Device Classification — product code QZI",
+      "url": "https://api.fda.gov/device/classification.json?search=product_code:QZI&limit=5",
+      "publisher": "FDA openFDA",
+      "source_type": "classification",
+      "evidence_grade": "A",
+      "automation_origin": "AUTO_NEW",
+      "claim_ids": [],
+      "claim_count": 0
+    },
+    {
+      "id": "S15",
+      "title": "FDA P230030/S007 approval letter (P230030S007A.pdf)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030S007A.pdf",
+      "publisher": "FDA",
+      "source_type": "pma_supplement_approval_letter",
+      "evidence_grade": "A",
+      "automation_origin": "AUTO_NEW",
+      "claim_ids": [
+        "claim:e51c83be90b44696"
+      ],
+      "claim_count": 1
+    },
+    {
+      "id": "S16",
+      "title": "FDA P230030/S007 SSED (P230030S007B.pdf)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030S007B.pdf",
+      "publisher": "FDA",
+      "source_type": "pma_supplement_ssed",
+      "evidence_grade": "A",
+      "automation_origin": "AUTO_NEW",
+      "claim_ids": [
+        "claim:e51c83be90b44696"
+      ],
+      "claim_count": 1
+    },
+    {
+      "id": "S17",
+      "title": "FDA P230030/S007 IFU (P230030S007D.pdf)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030S007D.pdf",
+      "publisher": "FDA",
+      "source_type": "ifu",
+      "evidence_grade": "A",
+      "automation_origin": "AUTO_NEW",
+      "claim_ids": [
+        "claim:e51c83be90b44696"
+      ],
+      "claim_count": 1
+    },
+    {
+      "id": "S18",
+      "title": "openFDA MAUDE exact 31MM brand analysis (862 records)",
+      "url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22FARAWAVE%20PULSED%20FIELD%20ABLATION%20CATHETER%2C%2031MM%22",
+      "publisher": "FDA openFDA",
+      "source_type": "postmarket_maude_analysis",
+      "evidence_grade": "B",
+      "automation_origin": "AUTO_NEW",
+      "claim_ids": [],
+      "claim_count": 0
+    },
+    {
+      "id": "S19",
+      "title": "FDA P230017 PulseSelect SSED / approval (P230017B.pdf; P230017A.pdf)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230017B.pdf",
+      "publisher": "FDA",
+      "source_type": "pma_ssed_approval",
+      "evidence_grade": "A",
+      "automation_origin": "AUTO_NEW",
+      "claim_ids": [
+        "claim:f71c8d206eae3c39"
+      ],
+      "claim_count": 1
+    },
+    {
+      "id": "S20",
+      "title": "openFDA PulseSelect PMA P230017 and UDI PSCC100",
+      "url": "https://api.fda.gov/device/pma.json?search=pma_number:P230017&limit=50",
+      "publisher": "FDA openFDA",
+      "source_type": "pma_udi_registry",
+      "evidence_grade": "A",
+      "automation_origin": "AUTO_NEW",
+      "claim_ids": [
+        "claim:f71c8d206eae3c39"
+      ],
+      "claim_count": 1
+    },
+    {
+      "id": "S21",
+      "title": "ClinicalTrials.gov NCT04198701 — PULSED AF",
+      "url": "https://clinicaltrials.gov/study/NCT04198701",
+      "publisher": "NLM",
+      "source_type": "clinical_trial_registry",
+      "evidence_grade": "A",
+      "automation_origin": "AUTO_NEW",
+      "claim_ids": [
+        "claim:f71c8d206eae3c39"
+      ],
+      "claim_count": 1
+    },
+    {
+      "id": "S22",
+      "title": "Medtronic PulseSelect official product/spec sheet snippets",
+      "url": "https://www.medtronic.com/en-ie/l/e/emea/cardiac-rhythm/pulsed-field-ablation.html",
+      "publisher": "Medtronic (vendor)",
+      "source_type": "official_product_spec_snippet",
+      "evidence_grade": "C",
+      "automation_origin": "MANUAL_VERIFIED",
+      "claim_ids": [
+        "claim:f71c8d206eae3c39"
+      ],
+      "claim_count": 1
+    },
+    {
+      "id": "S23",
+      "title": "Verma A et al. Balloon-in-Basket Pulsed Field Ablation for Pulmonary Vein Isolation: 1-Year Outcomes of the VOLT-AF IDE Study. JACC Clin Electrophysiol. 2026 Jun;12(6):1287-1299. PMID 41649432",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41649432/",
+      "publisher": "PubMed / JACC Clin Electrophysiol",
+      "source_type": "peer_reviewed_article",
+      "evidence_grade": "B",
+      "automation_origin": "AUTO_NEW",
+      "claim_ids": [
+        "claim:38ffe45cf9d6d7e3"
+      ],
+      "claim_count": 1
+    },
+    {
+      "id": "S24",
+      "title": "Abbott Volt PFA System official clinical evidence page",
+      "url": "https://www.cardiovascular.abbott/content/cv/cardiovascular/us/en/electrophysiology-clinical-evidence/volt-clinical-evidence.html",
+      "publisher": "Abbott (vendor)",
+      "source_type": "official_product_clinical_page_snippet",
+      "evidence_grade": "C",
+      "automation_origin": "MANUAL_VERIFIED",
+      "claim_ids": [
+        "claim:38ffe45cf9d6d7e3"
+      ],
+      "claim_count": 1
+    },
+    {
+      "id": "S25",
+      "title": "Initial clinical experience with the balloon-in-basket pulsed field ablation system: acute results of the VOLT CE mark feasibility study (Europace)",
+      "url": "https://academic.oup.com/europace/article/26/5/euae118/7664303",
+      "publisher": "Europace / Oxford Academic",
+      "source_type": "peer_reviewed_article_snippet",
+      "evidence_grade": "B/C",
+      "automation_origin": "MANUAL_VERIFIED",
+      "claim_ids": [
+        "claim:38ffe45cf9d6d7e3"
+      ],
+      "claim_count": 1
+    },
+    {
+      "id": "SRC-SEED",
+      "title": "FLAGSHIP-001 confirmed product seed",
+      "url": null,
+      "publisher": "MedRadar",
+      "source_type": "seed",
+      "evidence_grade": "A",
+      "automation_origin": "MANUAL_VERIFIED",
+      "claim_ids": [],
+      "claim_count": 0
+    }
+  ],
+  "by_source": {
+    "S01": [
+      "claim:00269ed2d47feecd",
+      "claim:0defe388c226866e",
+      "claim:6092f1975e8dea7d",
+      "claim:854139d81cf9a023",
+      "claim:a3701a06179e1ee6",
+      "claim:d1aa9282a51c550f",
+      "claim:eea08d37e4790380"
+    ],
+    "S03": [
+      "claim:00269ed2d47feecd",
+      "claim:258aff37b43179e2",
+      "claim:5c2b6daea166b193",
+      "claim:731b5c0742294ce9",
+      "claim:7d6b5e25d4392022"
+    ],
+    "S05": [
+      "claim:00269ed2d47feecd",
+      "claim:258aff37b43179e2",
+      "claim:2e2c4292a9995df4",
+      "claim:5c2b6daea166b193",
+      "claim:6092f1975e8dea7d",
+      "claim:854139d81cf9a023",
+      "claim:91ebbda97c245b67",
+      "claim:9fb35cf802838592",
+      "claim:a3701a06179e1ee6",
+      "claim:bf27427fac47eba7",
+      "claim:c137db42742e119a",
+      "claim:d1aa9282a51c550f"
+    ],
+    "S08": [
+      "claim:025be478787ebc7d",
+      "claim:4500233a6b7db58f",
+      "claim:d88059b6fe416037",
+      "claim:ec99c5b9f46768ca"
+    ],
+    "S04": [
+      "claim:025be478787ebc7d",
+      "claim:10960802c35cfc2c",
+      "claim:4500233a6b7db58f",
+      "claim:54508fadfd781039",
+      "claim:7a93e690684d3d25",
+      "claim:91ebbda97c245b67",
+      "claim:d88059b6fe416037",
+      "claim:da2995dd3321d0cb",
+      "claim:e51c83be90b44696",
+      "claim:ec99c5b9f46768ca"
+    ],
+    "PDF-P230030C": [
+      "claim:04d53e28e9e82117",
+      "claim:069979fc54db81e8",
+      "claim:0a5397951df9ed77",
+      "claim:0f001e6384b1261b",
+      "claim:129be99308e3f022",
+      "claim:179a5bfaa6fe0c73",
+      "claim:2e38dc823d14cc89",
+      "claim:39c9b6abf6cc762c",
+      "claim:3b145cee45bbf528",
+      "claim:455985346bc8b1d3",
+      "claim:4eb31adfb49e8e9e",
+      "claim:4ebb1ac631915f2a",
+      "claim:6713be124b6fc1b7",
+      "claim:727ac07605ea2d77",
+      "claim:79385f7a65c21c14",
+      "claim:7a31e085e1469d5d",
+      "claim:83fa080dd0883572",
+      "claim:85a89fae0ac35e6d",
+      "claim:938b343caf41e69a",
+      "claim:a37e6bd715d17de2",
+      "claim:aac0bc5bd55c6d8f",
+      "claim:afeb870eab95b4fe",
+      "claim:b1b3b6992d3f8935",
+      "claim:b407b196446dc2fa",
+      "claim:c0c902dbd926fa8e",
+      "claim:c5d465b175473619",
+      "claim:ca8011804e523525",
+      "claim:cc42e47963cef40d",
+      "claim:d665b9535283b41c",
+      "claim:e70691a0a9f33e2f"
+    ],
+    "S12": [
+      "claim:09943cd17aaf8d37",
+      "claim:59cb438c60b01609",
+      "claim:5f6b04217e47bf98"
+    ],
+    "PDF-P230030B": [
+      "claim:0ef5e287e3345222",
+      "claim:16b46be2ed8a9796",
+      "claim:2e3819b0ecc1c69a",
+      "claim:3ae4bbbd9cdc7a39",
+      "claim:3d83ee6be4261014",
+      "claim:40ac55bdfb91e320",
+      "claim:46897155a06349f0",
+      "claim:46b03af0bdc08fec",
+      "claim:57ffa186186b57fa",
+      "claim:5e2be6a0fac77b95",
+      "claim:64feb96c65d52aef",
+      "claim:747016d960e2c83a",
+      "claim:787bc54d3a54a5fd",
+      "claim:8e9d4a27256aac94",
+      "claim:97bca9eeabd6e3f8",
+      "claim:9f4b6c854260fc73",
+      "claim:a620dc8717469c60",
+      "claim:a6c513c0b9e1fae8",
+      "claim:b0b9175830637bd5",
+      "claim:b17e06b52235f12a",
+      "claim:b6d599b756c82f39",
+      "claim:b93e2c751cf651a1",
+      "claim:bb7ae1c5eb502313",
+      "claim:c4bd60d1689df862",
+      "claim:d0a242a05cc4fdd3",
+      "claim:d3889dd358edf581",
+      "claim:e1c17d0a075cbc3c",
+      "claim:ede853998dbaa5a8",
+      "claim:f0a2124623ea953a",
+      "claim:feacfb9ccac4ca68"
+    ],
+    "S07": [
+      "claim:258aff37b43179e2",
+      "claim:703191d7d70e326b",
+      "claim:7d6b5e25d4392022"
+    ],
+    "S06": [
+      "claim:37c5c82bfdc3e9e6",
+      "claim:6f4200f96008829f",
+      "claim:7067ee1ab08d6fbf",
+      "claim:8ce9948b3b15849c",
+      "claim:e51c83be90b44696"
+    ],
+    "S23": [
+      "claim:38ffe45cf9d6d7e3"
+    ],
+    "S24": [
+      "claim:38ffe45cf9d6d7e3"
+    ],
+    "S25": [
+      "claim:38ffe45cf9d6d7e3"
+    ],
+    "DB-FDA-7": [
+      "claim:5321dd1a98e7ee7c"
+    ],
+    "S11": [
+      "claim:757f3e62592556cc",
+      "claim:7a93091b65ec4bf3",
+      "claim:8e8080ba5c62ce65",
+      "claim:da454a0ecc69cbb7",
+      "claim:e4ed82c1c21ee13f"
+    ],
+    "S15": [
+      "claim:e51c83be90b44696"
+    ],
+    "S13": [
+      "claim:e51c83be90b44696"
+    ],
+    "S16": [
+      "claim:e51c83be90b44696"
+    ],
+    "S17": [
+      "claim:e51c83be90b44696"
+    ],
+    "S19": [
+      "claim:f71c8d206eae3c39"
+    ],
+    "S20": [
+      "claim:f71c8d206eae3c39"
+    ],
+    "S21": [
+      "claim:f71c8d206eae3c39"
+    ],
+    "S22": [
+      "claim:f71c8d206eae3c39"
+    ]
+  },
+  "by_subject": {
+    "variant:farawave-01": [
+      "claim:00269ed2d47feecd",
+      "claim:04d53e28e9e82117",
+      "claim:069979fc54db81e8",
+      "claim:0a5397951df9ed77",
+      "claim:0ef5e287e3345222",
+      "claim:0f001e6384b1261b",
+      "claim:10960802c35cfc2c",
+      "claim:129be99308e3f022",
+      "claim:13c19a054fe0956f",
+      "claim:16b46be2ed8a9796",
+      "claim:179a5bfaa6fe0c73",
+      "claim:2e3819b0ecc1c69a",
+      "claim:2e38dc823d14cc89",
+      "claim:37c5c82bfdc3e9e6",
+      "claim:38ffe45cf9d6d7e3",
+      "claim:39c9b6abf6cc762c",
+      "claim:3ae4bbbd9cdc7a39",
+      "claim:3b145cee45bbf528",
+      "claim:3d83ee6be4261014",
+      "claim:40ac55bdfb91e320",
+      "claim:455985346bc8b1d3",
+      "claim:46897155a06349f0",
+      "claim:46b03af0bdc08fec",
+      "claim:4eb31adfb49e8e9e",
+      "claim:4ebb1ac631915f2a",
+      "claim:5321dd1a98e7ee7c",
+      "claim:54508fadfd781039",
+      "claim:57ffa186186b57fa",
+      "claim:59cb438c60b01609",
+      "claim:5e2be6a0fac77b95",
+      "claim:64feb96c65d52aef",
+      "claim:6713be124b6fc1b7",
+      "claim:6f4200f96008829f",
+      "claim:7067ee1ab08d6fbf",
+      "claim:727ac07605ea2d77",
+      "claim:747016d960e2c83a",
+      "claim:757f3e62592556cc",
+      "claim:787bc54d3a54a5fd",
+      "claim:79385f7a65c21c14",
+      "claim:7a31e085e1469d5d",
+      "claim:7a93091b65ec4bf3",
+      "claim:7a93e690684d3d25",
+      "claim:7c467cd681a3fe9a",
+      "claim:83fa080dd0883572",
+      "claim:85a89fae0ac35e6d",
+      "claim:8ce9948b3b15849c",
+      "claim:8e8080ba5c62ce65",
+      "claim:8e9d4a27256aac94",
+      "claim:91ebbda97c245b67",
+      "claim:938b343caf41e69a",
+      "claim:97bca9eeabd6e3f8",
+      "claim:9f4b6c854260fc73",
+      "claim:a37e6bd715d17de2",
+      "claim:a620dc8717469c60",
+      "claim:a6c513c0b9e1fae8",
+      "claim:aac0bc5bd55c6d8f",
+      "claim:afeb870eab95b4fe",
+      "claim:b0b9175830637bd5",
+      "claim:b17e06b52235f12a",
+      "claim:b1b3b6992d3f8935",
+      "claim:b407b196446dc2fa",
+      "claim:b6d599b756c82f39",
+      "claim:b93e2c751cf651a1",
+      "claim:bb7ae1c5eb502313",
+      "claim:c0c902dbd926fa8e",
+      "claim:c4bd60d1689df862",
+      "claim:c5d465b175473619",
+      "claim:ca8011804e523525",
+      "claim:cc42e47963cef40d",
+      "claim:d0a242a05cc4fdd3",
+      "claim:d2216dd7ffa88a98",
+      "claim:d3889dd358edf581",
+      "claim:d665b9535283b41c",
+      "claim:da2995dd3321d0cb",
+      "claim:da454a0ecc69cbb7",
+      "claim:e1c17d0a075cbc3c",
+      "claim:e4ed82c1c21ee13f",
+      "claim:e51c83be90b44696",
+      "claim:e70691a0a9f33e2f",
+      "claim:ede853998dbaa5a8",
+      "claim:f0a2124623ea953a",
+      "claim:f71c8d206eae3c39",
+      "claim:feacfb9ccac4ca68"
+    ],
+    "trial:NCT04612244": [
+      "claim:025be478787ebc7d",
+      "claim:4500233a6b7db58f"
+    ],
+    "notice:ev_9e68b96cff2691658757a4e7": [
+      "claim:09943cd17aaf8d37"
+    ],
+    "spec:65350711793c8f04": [
+      "claim:0defe388c226866e"
+    ],
+    "spec:2324b65713c16049": [
+      "claim:258aff37b43179e2"
+    ],
+    "spec:26209c5d6d89d523": [
+      "claim:2e2c4292a9995df4"
+    ],
+    "spec:9421ea8f34767593": [
+      "claim:5266f84f5a0d5a80"
+    ],
+    "spec:e2b7f4ee0823ac65": [
+      "claim:5c2b6daea166b193"
+    ],
+    "notice:ev_1c2569d8b6c9d1741cbac01d": [
+      "claim:5f6b04217e47bf98"
+    ],
+    "spec:7a5b699a6b6be8f5": [
+      "claim:6092f1975e8dea7d"
+    ],
+    "recall:Z-2278-2025": [
+      "claim:703191d7d70e326b"
+    ],
+    "spec:3d819acce51f1d35": [
+      "claim:731b5c0742294ce9"
+    ],
+    "spec:866a46761bf87ddd": [
+      "claim:7d6b5e25d4392022"
+    ],
+    "spec:bf4a9afa25da144c": [
+      "claim:854139d81cf9a023"
+    ],
+    "spec:b7981ef3cf8c2ace": [
+      "claim:9fb35cf802838592"
+    ],
+    "spec:c1b53a847ce9dd4e": [
+      "claim:a3701a06179e1ee6"
+    ],
+    "spec:e6694ea3807d0ed2": [
+      "claim:bf27427fac47eba7"
+    ],
+    "spec:f280891a84c7bbda": [
+      "claim:c137db42742e119a"
+    ],
+    "spec:fb0fd8c1046858e9": [
+      "claim:d1aa9282a51c550f"
+    ],
+    "trial:NCT05443594": [
+      "claim:d88059b6fe416037",
+      "claim:ec99c5b9f46768ca"
+    ],
+    "spec:b2e192aee0a7c0d6": [
+      "claim:eea08d37e4790380"
+    ]
+  }
+}

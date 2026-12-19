@@ -1,0 +1,4364 @@
+{
+  "schema": "flagship-001.pdf-pages.v1",
+  "product_id": "FLAGSHIP-001-01",
+  "generated_at": "2026-12-19T07:06:03Z",
+  "documents": [
+    {
+      "document": {
+        "doc_id": "P230030B",
+        "kind": "pma_ssed",
+        "product_id": "P230030",
+        "title": "FARAPULSE Pulsed Field Ablation System FARAWAVE Catheter",
+        "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+        "file_path_name": "P230030B.pdf",
+        "sha256": "007713bb554904f81443981658e0fe06baad6dd3ee0d4a39773019df53908952",
+        "bytes": 1243542,
+        "pages": 40,
+        "title_tokens": [
+          "FARAPULSE",
+          "FARAWAVE"
+        ]
+      },
+      "audit": {
+        "page_count": 40,
+        "empty_pages": [],
+        "needs_ocr_pages": [],
+        "requires_ocr": false,
+        "pma_mismatch_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40
+        ],
+        "pages_with_product_token": 15,
+        "pages": [
+          {
+            "page": 1,
+            "chars": 1419,
+            "text_sha256": "049b4cf4d57f6f23",
+            "pma_codes": [
+              "P230030",
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 2,
+            "excerpt": "SUMMARY OF SAFETY AND EFFECTIVENESS DATA (SSED) I. GENERAL INFORMATION Device Generic Names: Pulsed Field Ablation System Device Trade Name"
+          },
+          {
+            "page": 2,
+            "chars": 2909,
+            "text_sha256": "def74d2a182aa38d",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 5,
+            "excerpt": "II. INDICATIONS FOR USE The FARAPULSE Pulsed Field Ablation (PFA) System is intended for the isolation of the pul"
+          },
+          {
+            "page": 3,
+            "chars": 2260,
+            "text_sha256": "c187d4e589e33926",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 11,
+            "excerpt": "IV. WARNINGS AND PRECAUTIONS The warnings and precautions can be found in the FARAWAVE Catheter, FARADRIVE Sheath, FARASTAR Catheter Co"
+          },
+          {
+            "page": 4,
+            "chars": 1976,
+            "text_sha256": "1cc7b8a5beedf4ac",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 1,
+            "excerpt": "VI. ALTERNATIVE PRACTICES AND PROCEDURES There are several other alternatives for the"
+          },
+          {
+            "page": 5,
+            "chars": 2032,
+            "text_sha256": "c8fd26e137928108",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 2,
+            "excerpt": "• Surgical and access complications • Thrombus/thrombosis • Muscle spasm • Injury"
+          },
+          {
+            "page": 6,
+            "chars": 1685,
+            "text_sha256": "546467f345789269",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 3,
+            "excerpt": "Table 2. FARASTAR Catheter Connection Cable Test Summary Test Performed"
+          },
+          {
+            "page": 7,
+            "chars": 2571,
+            "text_sha256": "5b303b378c57ddea",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 5,
+            "excerpt": "Test Performed Result ISO Guinea Pig Maximization Sensitization Test ISO"
+          },
+          {
+            "page": 8,
+            "chars": 2780,
+            "text_sha256": "3e1d87a915ea504a",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 4,
+            "excerpt": "Study Study Objective Results Preclinical Validation of FARAPULSE PFA System"
+          },
+          {
+            "page": 9,
+            "chars": 3225,
+            "text_sha256": "5048b23a275f9d3d",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 3,
+            "excerpt": "FARAWAVE catheters, FARASTAR Catheter Connection Cable, and FARADRIVE Sheath are sterilized using ethylene oxide (EO) gas and have been va"
+          },
+          {
+            "page": 10,
+            "chars": 1971,
+            "text_sha256": "8a5b89e7e891fc8a",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "a. Paroxysmal: AF that terminates spontaneously or with intervention within 7 days of onset. b. Fre"
+          },
+          {
+            "page": 11,
+            "chars": 1746,
+            "text_sha256": "4b524e1955a126d9",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "a. Sustained ventricular tachycardia or any ventricular fibrillation b. Hemodynamically si"
+          },
+          {
+            "page": 12,
+            "chars": 2154,
+            "text_sha256": "6f35512975ff3994",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "vii. Gastrointestinal bleeding c. Within the 6 months preceding the Consent Date: i. Heart"
+          },
+          {
+            "page": 13,
+            "chars": 2020,
+            "text_sha256": "62d4b77f56437b58",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 1,
+            "excerpt": "i. Other uncontrolled medical conditions that may modify device effect o"
+          },
+          {
+            "page": 14,
+            "chars": 2294,
+            "text_sha256": "aca4ec4b7accc643",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": ""
+          },
+          {
+            "page": 15,
+            "chars": 1751,
+            "text_sha256": "a2c62aa6c0b00738",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "Early onset: Any of the following with an Onset Date within 7 days of the Index / Rescheduled Inde"
+          },
+          {
+            "page": 16,
+            "chars": 1502,
+            "text_sha256": "cbb565948954e5de",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "i. Re-ablation for AF, AFL or AT (other than for CTI-dependent flutter) ii. Use of amiodarone, except intra-procedurally"
+          },
+          {
+            "page": 17,
+            "chars": 1993,
+            "text_sha256": "560cd8801cac87d1",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "B. Subject Accountability 706 subjects were enrolled in the study. Of those enr"
+          },
+          {
+            "page": 18,
+            "chars": 940,
+            "text_sha256": "1b1c446c0e14c3f1",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "C. Visit and Rhythm Monitoring Compliance Table 9: Compliance Summary – Follow-"
+          },
+          {
+            "page": 19,
+            "chars": 1841,
+            "text_sha256": "e799492c774d84df",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "Table 10. Rhythm Monitoring Compliance"
+          },
+          {
+            "page": 20,
+            "chars": 659,
+            "text_sha256": "7d15494b0b029afc",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "Table 11. Demographics E. Safety and Effectiveness Results 1. Primary Analyses i. Primary Safety Endpoint The primary safety endpoint was the CSE defined as"
+          },
+          {
+            "page": 21,
+            "chars": 2885,
+            "text_sha256": "518038f71ccc9220",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "events; the estimated incidence was 2.1% (posterior mean). In Thermal MITT subjects, four (4"
+          },
+          {
+            "page": 22,
+            "chars": 2488,
+            "text_sha256": "765b19d1ea3fe17b",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "Success Rate is 71.3% (calculated as the mean of the posterior distrib"
+          },
+          {
+            "page": 23,
+            "chars": 1451,
+            "text_sha256": "c5dade527e9d8baa",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "Figure 1: Survival Analysis, Primary Effectiveness Endpoint – MITT Subjects 2. Secondary Analyses The secondary safety endpoint was Aggreg"
+          },
+          {
+            "page": 24,
+            "chars": 1045,
+            "text_sha256": "61a56036e77f1e36",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "Table 14. Aggregate PV Cross-Sectional"
+          },
+          {
+            "page": 25,
+            "chars": 1777,
+            "text_sha256": "bc845c76e3ebef6a",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "Thermal Group Aggregate PV Cross- Sectional Area (cm2) Interval"
+          },
+          {
+            "page": 26,
+            "chars": 1452,
+            "text_sha256": "83cf3c734656cb01",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "Table 15. Adve"
+          },
+          {
+            "page": 27,
+            "chars": 2490,
+            "text_sha256": "6ca0ffe5fda57ac6",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "iii. Secondary Effectiveness Endpoint The secondary effectiveness endpoint was the same as the primary effectiveness endpoint, but it"
+          },
+          {
+            "page": 28,
+            "chars": 1720,
+            "text_sha256": "034a1bdbb7729f75",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "treatment groups. Primary Treatment and Class I/III AAD Failure Subjects There were 328 MITT subjects (328/607 or 54%) that had pr"
+          },
+          {
+            "page": 29,
+            "chars": 2634,
+            "text_sha256": "5f3aca07fd2e5fae",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "4. Sensitivity Analyses Two sensitivity analyses of the primary safety endpoint were performed: a pre- specified analysis using t"
+          },
+          {
+            "page": 30,
+            "chars": 2967,
+            "text_sha256": "311cc2e93912e9b1",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 2,
+            "excerpt": "The applicant has adequately disclosed the financial interest/arrangements with clinical investigators. Statistical analyses were c"
+          },
+          {
+            "page": 31,
+            "chars": 2211,
+            "text_sha256": "156cac288b32bbf5",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "x Pericarditis x Pulmonary edema x Vascular access complications x Heart block x Gastric motility/pyloric sp"
+          },
+          {
+            "page": 32,
+            "chars": 2804,
+            "text_sha256": "70e1b0d22211108f",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 2,
+            "excerpt": "ii. Cardioversion for AF, AFL or AT (excluding for CTI-dependent AFL) iii. Use of any Type I or Type III antiarrhythmic medicat"
+          },
+          {
+            "page": 33,
+            "chars": 2456,
+            "text_sha256": "ae7afcb33fb2e856",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "month visit and are included in this data set. There are 46 subjects continuing to be followed for their 12-mont"
+          },
+          {
+            "page": 34,
+            "chars": 1461,
+            "text_sha256": "fa101680943be455",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "Table 17. FARA-Freedom Proportion of MITT Subjects with One or More CSE"
+          },
+          {
+            "page": 35,
+            "chars": 1959,
+            "text_sha256": "cd7e64bc23d57c01",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "Adverse Events Categories- MITT All Subjects (N 180) n (%) e1 Any procedure-related A"
+          },
+          {
+            "page": 36,
+            "chars": 1724,
+            "text_sha256": "9aae04a0b59b39e3",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "Subjects with Treatment Success [Incomplete Subjects without Treatment Failure] N 180 Incidence (%) 95% BCI Posteri"
+          },
+          {
+            "page": 37,
+            "chars": 2744,
+            "text_sha256": "c2ae2cc2a70b404c",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 1,
+            "excerpt": "XII. CONCLUSIONS DRAWN FROM PRECLINICAL AND CLINICAL STUDIES A. Effectiveness Conclusions The effectiveness results of the ADVENT study"
+          },
+          {
+            "page": 38,
+            "chars": 2644,
+            "text_sha256": "f9c1e23c01ca78e6",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 4,
+            "excerpt": "The probable risks of the device are also based on data collected in a clinical study conducted to support PMA approval as descri"
+          },
+          {
+            "page": 39,
+            "chars": 2538,
+            "text_sha256": "7844248ca25c5af1",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 2,
+            "excerpt": "recurrent, symptomatic, paroxysmal atrial fibrillation (AF). Approximately 336 patients who"
+          },
+          {
+            "page": 40,
+            "chars": 1281,
+            "text_sha256": "cdbb98abf8d071e0",
+            "pma_codes": [
+              "P240030"
+            ],
+            "pma_mismatch": true,
+            "product_token_hits": 0,
+            "excerpt": "x PAS Progress Reports every six (6) months until subject enrollment has been completed, and annually thereafter, from the date"
+          }
+        ],
+        "document_integrity": "pma_footer_conflict"
+      },
+      "spec_candidates": [
+        {
+          "value": "31",
+          "unit": "mm",
+          "context": "by using chronic (30-day) safety and efficacy endpoints after treatment with either the",
+          "page": 7,
+          "locator": "page:7",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "35",
+          "unit": "mm",
+          "context": "chronic (30-day) safety and efficacy endpoints after treatment with either the 31mm and",
+          "page": 7,
+          "locator": "page:7",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "20",
+          "unit": "mm",
+          "context": "ailure iii. Aortic stenosis: if already characterized, valve area < 1.5cm or gradient >",
+          "page": 11,
+          "locator": "page:11",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "5",
+          "unit": "mm",
+          "context": "0 mm Hg iv. Mitral stenosis: if already characterized, valve area < 1.5cm or gradient >",
+          "page": 11,
+          "locator": "page:11",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "1.5",
+          "unit": "cm",
+          "context": "ng congestive heart failure iii. Aortic stenosis: if already characterized, valve area <",
+          "page": 11,
+          "locator": "page:11",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "313",
+          "unit": "in",
+          "context": "rolled in the study, 80 were assigned to the roll-in cohort and 626 Randomized subjects,",
+          "page": 17,
+          "locator": "page:17",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "30",
+          "unit": "mL",
+          "context": "tal oxygen d. Renal insufficiency with an estimated glomerular filtration rate (eGFR) <",
+          "page": 12,
+          "locator": "page:12",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "3",
+          "unit": "L",
+          "context": "IHSS X X Radiologic examination of diaphragm X X2 X2 X AF symptom assessment X X EQ-5D-",
+          "page": 14,
+          "locator": "page:14",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "3",
+          "unit": "L",
+          "context": "were assessed for quality of life changes between baseline and 12 months using the EQ-5D-",
+          "page": 27,
+          "locator": "page:27",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "40",
+          "unit": "%",
+          "context": "tions: a. At baseline: i. New York Heart Association (NYHA) Class III or IV ii. LVEF <",
+          "page": 11,
+          "locator": "page:11",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "8.0",
+          "unit": "%",
+          "context": "odify device effect or increase risk, including uncontrolled diabetes mellitus (HgbA1c >",
+          "page": 13,
+          "locator": "page:13",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "8",
+          "unit": "%",
+          "context": "afety endpoint. Primary safety noninferiority was tested with a noninferiority margin of",
+          "page": 15,
+          "locator": "page:15",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "15",
+          "unit": "%",
+          "context": "test of non-inferiority of the event rate at 12 months using a non- inferiority margin of",
+          "page": 16,
+          "locator": "page:16",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "96.0",
+          "unit": "%",
+          "context": "jects in the MITT cohort (305 Pulsed Field, 302 Thermal). Of the 607 MITT subjects, 583 (",
+          "page": 17,
+          "locator": "page:17",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "8",
+          "unit": "%",
+          "context": "n test of non-inferiority of the CSE rate at 12 months using a non- inferiority margin of",
+          "page": 20,
+          "locator": "page:20",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "1.5",
+          "unit": "%",
+          "context": "jects, four (4) subjects experienced one or more CSE events; the estimated incidence was",
+          "page": 21,
+          "locator": "page:21",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "15",
+          "unit": "%",
+          "context": "inferiority of the Treatment Success rate at 12 months using a non-inferiority margin of",
+          "page": 21,
+          "locator": "page:21",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "2.1",
+          "unit": "%",
+          "context": "events; the estimated incidence was",
+          "page": 21,
+          "locator": "page:21",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "73.3",
+          "unit": "%",
+          "context": "s Rate through Bayesian multiple imputation, and the estimated Treatment Success Rate is",
+          "page": 21,
+          "locator": "page:21",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "8",
+          "unit": "%",
+          "context": "f a Thermal MITT subject having one or more CSE events using a non-inferiority margin of",
+          "page": 21,
+          "locator": "page:21",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "95",
+          "unit": "%",
+          "context": "mary Safety Endpoint Primary Safety Endpoint Subjects with Events (N) Incidence (%)",
+          "page": 21,
+          "locator": "page:21",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "15",
+          "unit": "%",
+          "context": "ity of a Thermal MITT subject having Treatment Success using a non-inferiority margin of",
+          "page": 22,
+          "locator": "page:22",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "71.3",
+          "unit": "%",
+          "context": "Success Rate is",
+          "page": 22,
+          "locator": "page:22",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "73.1",
+          "unit": "%",
+          "context": "r estimate of freedom from failures of the primary effectiveness endpoint at 360 days is",
+          "page": 22,
+          "locator": "page:22",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "73.3",
+          "unit": "%",
+          "context": "ciated visit windows are not formally considered, the numerical estimates agree closely:",
+          "page": 22,
+          "locator": "page:22",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "95",
+          "unit": "%",
+          "context": "ith Treatment Success [Incomplete Subjects without Treatment Failure] Incidence (%)",
+          "page": 22,
+          "locator": "page:22",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "-12.0",
+          "unit": "%",
+          "context": "ically greater (less negative) than the change in Thermal MITT subject PVs (–1.18 cm² or",
+          "page": 23,
+          "locator": "page:23",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "0.9",
+          "unit": "%",
+          "context": "mean change in PV cross-sectional area in Pulsed Field MITT subject PVs (–0.18 cm² or -",
+          "page": 23,
+          "locator": "page:23",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "19.5",
+          "unit": "%",
+          "context": "ifference was driven by the large reduction in RFA subjects, who had a mean reduction of",
+          "page": 23,
+          "locator": "page:23",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "3.3",
+          "unit": "%",
+          "context": "n of 19.5% in Aggregate PV Cross-Sectional Area. Thermal subjects treated with CBA had a",
+          "page": 23,
+          "locator": "page:23",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "95",
+          "unit": "%",
+          "context": "hange (259) (255) (137) (118) -40.7, -55.2, -55.2, -44.5, 65.5 44.3 16.8 44.3 Change [",
+          "page": 24,
+          "locator": "page:24",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "0",
+          "unit": "%",
+          "context": "2 Any device- 4 (0.7%) 4 [0. 0 0 0 related SAE 4 (1.3% 1, (0.0% (0.0%) (0.0 ) 4 3. ) 0",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "0.0",
+          "unit": "%",
+          "context": "SAE 34 ) 23 7. ) 11 9 %) 1] 2 Any device- 4 (0.7%) 4 [0. 0 0 0 related SAE 4 (1.3% 1, (",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "0.7",
+          "unit": "%",
+          "context": "(4.8%) (6.6% 2, (3.0% (4.2%) (1.5 related SAE 34 ) 23 7. ) 11 9 %) 1] 2 Any device- 4 (",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "1.3",
+          "unit": "%",
+          "context": "related SAE 34 ) 23 7. ) 11 9 %) 1] 2 Any device- 4 (0.7%) 4 [0. 0 0 0 related SAE 4 (",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "1012",
+          "unit": "%",
+          "context": "n (%) e1 Any 390 189 [- 201 115 86 adverse (64.3%) (62.0 12 (66.6 (68.9% (63. event",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "103",
+          "unit": "%",
+          "context": "7%) 487 3. 0] 525 204 Any SAE 71 37 [- 34 21 13 (11.7%) (12.1 4. (11.3 (12.6% (9.6",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "11.7",
+          "unit": "%",
+          "context": "9% (63. event 1012 %) .2, %) ) 321 7%) 487 3. 0] 525 204 Any SAE 71 37 [- 34 21 13 (",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "12.6",
+          "unit": "%",
+          "context": ".2, %) ) 321 7%) 487 3. 0] 525 204 Any SAE 71 37 [- 34 21 13 (11.7%) (12.1 4. (11.3 (",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "16",
+          "unit": "%",
+          "context": "y device- 40 21 [- 19 13 6 related AE (6.6%) (6.9% 3. (6.3% (7.8%) (4.4 45 ) 22 4, ) 23",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "288",
+          "unit": "%",
+          "context": "%) 15 Any 191 97 [- 94 58 36 procedure- (31.5%) (31.8 6. (31.1 (34.7% (26. related AE",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "3.0",
+          "unit": "%",
+          "context": ") (4.4 45 ) 22 4, ) 23 16 %) 4. 7 6] Any 29 20 [0. 9 7 2 procedure- (4.8%) (6.6% 2, (",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "31.5",
+          "unit": "%",
+          "context": "(12.6% (9.6 103 %) 51 3, 6. 0] %) 52 ) 37 %) 15 Any 191 97 [- 94 58 36 procedure- (",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "34.7",
+          "unit": "%",
+          "context": "3, 6. 0] %) 52 ) 37 %) 15 Any 191 97 [- 94 58 36 procedure- (31.5%) (31.8 6. (31.1 (",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "37",
+          "unit": "%",
+          "context": "SAE 71 37 [- 34 21 13 (11.7%) (12.1 4. (11.3 (12.6% (9.6 103 %) 51 3, 6. 0] %) 52 )",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "4.2",
+          "unit": "%",
+          "context": "45 ) 22 4, ) 23 16 %) 4. 7 6] Any 29 20 [0. 9 7 2 procedure- (4.8%) (6.6% 2, (3.0% (",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "4.8",
+          "unit": "%",
+          "context": "% 3. (6.3% (7.8%) (4.4 45 ) 22 4, ) 23 16 %) 4. 7 6] Any 29 20 [0. 9 7 2 procedure- (",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "6.3",
+          "unit": "%",
+          "context": ") ) 89 7%) 147 8. 0] 141 52 Any device- 40 21 [- 19 13 6 related AE (6.6%) (6.9% 3. (",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "6.6",
+          "unit": "%",
+          "context": "d AE 288 %) 7, %) ) 89 7%) 147 8. 0] 141 52 Any device- 40 21 [- 19 13 6 related AE (",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "6.9",
+          "unit": "%",
+          "context": "8 %) 7, %) ) 89 7%) 147 8. 0] 141 52 Any device- 40 21 [- 19 13 6 related AE (6.6%) (",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "64.3",
+          "unit": "%",
+          "context": "(%) e1 CB A Sub ject s (N 135 ) n (%) e1 Any 390 189 [- 201 115 86 adverse (",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "68.9",
+          "unit": "%",
+          "context": "ct s (N 135 ) n (%) e1 Any 390 189 [- 201 115 86 adverse (64.3%) (62.0 12 (66.6 (",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "7",
+          "unit": "%",
+          "context": "189 [- 201 115 86 adverse (64.3%) (62.0 12 (66.6 (68.9% (63. event 1012 %) .2, %) ) 321",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "7.8",
+          "unit": "%",
+          "context": "7%) 147 8. 0] 141 52 Any device- 40 21 [- 19 13 6 related AE (6.6%) (6.9% 3. (6.3% (",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "9",
+          "unit": "%",
+          "context": "9 20 [0. 9 7 2 procedure- (4.8%) (6.6% 2, (3.0% (4.2%) (1.5 related SAE 34 ) 23 7. ) 11",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "95",
+          "unit": "%",
+          "context": "ent All Subjects (N 607) n (%) e1 Pulse d Field Subje cts (N 305) n (%) e1",
+          "page": 26,
+          "locator": "page:26",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "71.3",
+          "unit": "%",
+          "context": "ess rate is 73.3%, and in Thermal MITT subjects, the estimated Treatment Success Rate is",
+          "page": 27,
+          "locator": "page:27",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "73.3",
+          "unit": "%",
+          "context": "non-inferiority. In Pulsed Field MITT subjects, the estimated Treatment Success rate is",
+          "page": 27,
+          "locator": "page:27",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "95",
+          "unit": "%",
+          "context": "edural Success was 99.3%. There was not a statistical difference between these results [",
+          "page": 27,
+          "locator": "page:27",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "99.3",
+          "unit": "%",
+          "context": "enosine. The proportion of Pulsed Field MITT subjects with Acute Procedural Success was",
+          "page": 27,
+          "locator": "page:27",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "99.4",
+          "unit": "%",
+          "context": "tion of all ablated PVs with Acute Vein Success in MITT subjects in the Thermal group at",
+          "page": 27,
+          "locator": "page:27",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "99.6",
+          "unit": "%",
+          "context": "f all ablated PVs with Acute Vein Success in MITT subjects in the Pulsed Field group was",
+          "page": 27,
+          "locator": "page:27",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "2.1",
+          "unit": "%",
+          "context": "Class I/III failure PFA subjects experienced one or more CSE events (estimated incidence",
+          "page": 28,
+          "locator": "page:28",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "2.5",
+          "unit": "%",
+          "context": "e Primary Treatment PFA subjects experienced one or more CSE events (estimated incidence",
+          "page": 28,
+          "locator": "page:28",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "46",
+          "unit": "%",
+          "context": "d “Class I/III Failure subjects”. Additionally, there were 279 MITT subjects (279/607 or",
+          "page": 28,
+          "locator": "page:28",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "54",
+          "unit": "%",
+          "context": "Treatment and Class I/III AAD Failure Subjects There were 328 MITT subjects (328/607 or",
+          "page": 28,
+          "locator": "page:28",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "80",
+          "unit": "%",
+          "context": "analyzing only those subjects whose overall event monitoring compliance was greater than",
+          "page": 29,
+          "locator": "page:29",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "95",
+          "unit": "%",
+          "context": "f the posterior probability Pr(HA | data) > 0.975, corresponding to the upper bound of a",
+          "page": 31,
+          "locator": "page:31",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "100",
+          "unit": "%",
+          "context": "hree (103) subjects have completed their 12-month assessments, exited the study, and are",
+          "page": 32,
+          "locator": "page:32",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "95",
+          "unit": "%",
+          "context": "f the posterior probability Pr(HA | data) > 0.975, corresponding to the lower bound of a",
+          "page": 32,
+          "locator": "page:32",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "1.4",
+          "unit": "%",
+          "context": "ubjects experienced one or more CSE events; the estimated incidence through 12 months is",
+          "page": 33,
+          "locator": "page:33",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "14",
+          "unit": "%",
+          "context": "terior probability that the incidence is less than the pre-specified performance goal of",
+          "page": 33,
+          "locator": "page:33",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "3.7",
+          "unit": "%",
+          "context": "the estimated incidence through 12 months is 1.4%, and the upper bound of the 95% BCI is",
+          "page": 33,
+          "locator": "page:33",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "89.1",
+          "unit": "%",
+          "context": "counted as non-compliant. The overall rhythm monitoring weekly compliance was high, with",
+          "page": 33,
+          "locator": "page:33",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "95",
+          "unit": "%",
+          "context": "SE events; the estimated incidence through 12 months is 1.4%, and the upper bound of the",
+          "page": 33,
+          "locator": "page:33",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "96.8",
+          "unit": "%",
+          "context": ", 180 and Day 360. Visit compliance for these study assessments was high (99.3% overall,",
+          "page": 33,
+          "locator": "page:33",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "99.3",
+          "unit": "%",
+          "context": "s 7, 30, 60, 90, 180 and Day 360. Visit compliance for these study assessments was high (",
+          "page": 33,
+          "locator": "page:33",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "11",
+          "unit": "%",
+          "context": "ories- MITT All Subjects (N 180) n (%) e1 Any adverse event 69 (38%) 137 Any SAE 20 (",
+          "page": 34,
+          "locator": "page:34",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "3",
+          "unit": "%",
+          "context": "n (%) e1 Any adverse event 69 (38%) 137 Any SAE 20 (11%) 31 Any device-related AE 6 (",
+          "page": 34,
+          "locator": "page:34",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "38",
+          "unit": "%",
+          "context": "Adverse Events Categories- MITT All Subjects (N 180) n (%) e1 Any adverse event 69 (",
+          "page": 34,
+          "locator": "page:34",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "1",
+          "unit": "%",
+          "context": "jects (N 180) n (%) e1 Any procedure-related AE 26 (14%) 31 Any device-related SAE 1 (",
+          "page": 35,
+          "locator": "page:35",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "14",
+          "unit": "%",
+          "context": "se Events Categories- MITT All Subjects (N 180) n (%) e1 Any procedure-related AE 26 (",
+          "page": 35,
+          "locator": "page:35",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "4",
+          "unit": "%",
+          "context": "ure-related AE 26 (14%) 31 Any device-related SAE 1 (1%) 1 Any procedure-related SAE 7 (",
+          "page": 35,
+          "locator": "page:35",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "50",
+          "unit": "%",
+          "context": "sterior probability that this success rate exceeds the pre-specified performance goal of",
+          "page": 35,
+          "locator": "page:35",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "66.3",
+          "unit": "%",
+          "context": "Endpoint The estimated probability of MITT subjects experiencing Treatment Success was",
+          "page": 35,
+          "locator": "page:35",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "95",
+          "unit": "%",
+          "context": "robability of MITT subjects experiencing Treatment Success was 66.3% (lower bound of the",
+          "page": 35,
+          "locator": "page:35",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "50",
+          "unit": "%",
+          "context": "N 180 Incidence (%) 95% BCI Posterior Probability of Treatment Success Proportion >",
+          "page": 36,
+          "locator": "page:36",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "66.1",
+          "unit": "%",
+          "context": "e rather than Treatment Success at the 12-month visit), but the Kaplan-Meier estimate of",
+          "page": 36,
+          "locator": "page:36",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "66.3",
+          "unit": "%",
+          "context": "month visit), but the Kaplan-Meier estimate of 66.1% at 360 days agrees closely with the",
+          "page": 36,
+          "locator": "page:36",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "95",
+          "unit": "%",
+          "context": "atment Success [Incomplete Subjects without Treatment Failure] N 180 Incidence (%)",
+          "page": 36,
+          "locator": "page:36",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "1.4",
+          "unit": "%",
+          "context": "SE events in the FARA- Freedom study. The estimated incidence of CSE through 12 months is",
+          "page": 37,
+          "locator": "page:37",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "100",
+          "unit": "%",
+          "context": "-specified performance goal of 50% is > 0.999. Acute procedural success was achieved in",
+          "page": 37,
+          "locator": "page:37",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "14",
+          "unit": "%",
+          "context": "terior probability that the incidence is less than the pre-specified performance goal of",
+          "page": 37,
+          "locator": "page:37",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "15",
+          "unit": "%",
+          "context": "ity of a Thermal MITT subject having Treatment Success using a non-inferiority margin of",
+          "page": 37,
+          "locator": "page:37",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "3.7",
+          "unit": "%",
+          "context": "imated incidence of CSE through 12 months is 1.4%, and the upper bound of the 95% BCI is",
+          "page": 37,
+          "locator": "page:37",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "50",
+          "unit": "%",
+          "context": "sterior probability that this success rate exceeds the pre-specified performance goal of",
+          "page": 37,
+          "locator": "page:37",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "66.3",
+          "unit": "%",
+          "context": "t, the probability of a Pulsed Field subject having Treatment Success is estimated to be",
+          "page": 37,
+          "locator": "page:37",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "8",
+          "unit": "%",
+          "context": "f a Thermal MITT subject having one or more CSE events using a non-inferiority margin of",
+          "page": 37,
+          "locator": "page:37",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "95",
+          "unit": "%",
+          "context": "dy. The estimated incidence of CSE through 12 months is 1.4%, and the upper bound of the",
+          "page": 37,
+          "locator": "page:37",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "100",
+          "unit": "%",
+          "context": "of subjects enrolled within 12 months x 50% of subjects enrolled within 18 months x",
+          "page": 39,
+          "locator": "page:39",
+          "document_id": "P230030B",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        }
+      ],
+      "page_directory": [
+        {
+          "page": 1,
+          "chars": 1419,
+          "text_sha256": "049b4cf4d57f6f23",
+          "pma_codes": [
+            "P230030",
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 2,
+          "excerpt": "SUMMARY OF SAFETY AND EFFECTIVENESS DATA (SSED) I. GENERAL INFORMATION Device Generic Names: Pulsed Field Ablation System Device Trade Name"
+        },
+        {
+          "page": 2,
+          "chars": 2909,
+          "text_sha256": "def74d2a182aa38d",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 5,
+          "excerpt": "II. INDICATIONS FOR USE The FARAPULSE Pulsed Field Ablation (PFA) System is intended for the isolation of the pul"
+        },
+        {
+          "page": 3,
+          "chars": 2260,
+          "text_sha256": "c187d4e589e33926",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 11,
+          "excerpt": "IV. WARNINGS AND PRECAUTIONS The warnings and precautions can be found in the FARAWAVE Catheter, FARADRIVE Sheath, FARASTAR Catheter Co"
+        },
+        {
+          "page": 4,
+          "chars": 1976,
+          "text_sha256": "1cc7b8a5beedf4ac",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 1,
+          "excerpt": "VI. ALTERNATIVE PRACTICES AND PROCEDURES There are several other alternatives for the"
+        },
+        {
+          "page": 5,
+          "chars": 2032,
+          "text_sha256": "c8fd26e137928108",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 2,
+          "excerpt": "• Surgical and access complications • Thrombus/thrombosis • Muscle spasm • Injury"
+        },
+        {
+          "page": 6,
+          "chars": 1685,
+          "text_sha256": "546467f345789269",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 3,
+          "excerpt": "Table 2. FARASTAR Catheter Connection Cable Test Summary Test Performed"
+        },
+        {
+          "page": 7,
+          "chars": 2571,
+          "text_sha256": "5b303b378c57ddea",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 5,
+          "excerpt": "Test Performed Result ISO Guinea Pig Maximization Sensitization Test ISO"
+        },
+        {
+          "page": 8,
+          "chars": 2780,
+          "text_sha256": "3e1d87a915ea504a",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 4,
+          "excerpt": "Study Study Objective Results Preclinical Validation of FARAPULSE PFA System"
+        },
+        {
+          "page": 9,
+          "chars": 3225,
+          "text_sha256": "5048b23a275f9d3d",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 3,
+          "excerpt": "FARAWAVE catheters, FARASTAR Catheter Connection Cable, and FARADRIVE Sheath are sterilized using ethylene oxide (EO) gas and have been va"
+        },
+        {
+          "page": 10,
+          "chars": 1971,
+          "text_sha256": "8a5b89e7e891fc8a",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "a. Paroxysmal: AF that terminates spontaneously or with intervention within 7 days of onset. b. Fre"
+        },
+        {
+          "page": 11,
+          "chars": 1746,
+          "text_sha256": "4b524e1955a126d9",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "a. Sustained ventricular tachycardia or any ventricular fibrillation b. Hemodynamically si"
+        },
+        {
+          "page": 12,
+          "chars": 2154,
+          "text_sha256": "6f35512975ff3994",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "vii. Gastrointestinal bleeding c. Within the 6 months preceding the Consent Date: i. Heart"
+        },
+        {
+          "page": 13,
+          "chars": 2020,
+          "text_sha256": "62d4b77f56437b58",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 1,
+          "excerpt": "i. Other uncontrolled medical conditions that may modify device effect o"
+        },
+        {
+          "page": 14,
+          "chars": 2294,
+          "text_sha256": "aca4ec4b7accc643",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": ""
+        },
+        {
+          "page": 15,
+          "chars": 1751,
+          "text_sha256": "a2c62aa6c0b00738",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "Early onset: Any of the following with an Onset Date within 7 days of the Index / Rescheduled Inde"
+        },
+        {
+          "page": 16,
+          "chars": 1502,
+          "text_sha256": "cbb565948954e5de",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "i. Re-ablation for AF, AFL or AT (other than for CTI-dependent flutter) ii. Use of amiodarone, except intra-procedurally"
+        },
+        {
+          "page": 17,
+          "chars": 1993,
+          "text_sha256": "560cd8801cac87d1",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "B. Subject Accountability 706 subjects were enrolled in the study. Of those enr"
+        },
+        {
+          "page": 18,
+          "chars": 940,
+          "text_sha256": "1b1c446c0e14c3f1",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "C. Visit and Rhythm Monitoring Compliance Table 9: Compliance Summary – Follow-"
+        },
+        {
+          "page": 19,
+          "chars": 1841,
+          "text_sha256": "e799492c774d84df",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "Table 10. Rhythm Monitoring Compliance"
+        },
+        {
+          "page": 20,
+          "chars": 659,
+          "text_sha256": "7d15494b0b029afc",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "Table 11. Demographics E. Safety and Effectiveness Results 1. Primary Analyses i. Primary Safety Endpoint The primary safety endpoint was the CSE defined as"
+        },
+        {
+          "page": 21,
+          "chars": 2885,
+          "text_sha256": "518038f71ccc9220",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "events; the estimated incidence was 2.1% (posterior mean). In Thermal MITT subjects, four (4"
+        },
+        {
+          "page": 22,
+          "chars": 2488,
+          "text_sha256": "765b19d1ea3fe17b",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "Success Rate is 71.3% (calculated as the mean of the posterior distrib"
+        },
+        {
+          "page": 23,
+          "chars": 1451,
+          "text_sha256": "c5dade527e9d8baa",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "Figure 1: Survival Analysis, Primary Effectiveness Endpoint – MITT Subjects 2. Secondary Analyses The secondary safety endpoint was Aggreg"
+        },
+        {
+          "page": 24,
+          "chars": 1045,
+          "text_sha256": "61a56036e77f1e36",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "Table 14. Aggregate PV Cross-Sectional"
+        },
+        {
+          "page": 25,
+          "chars": 1777,
+          "text_sha256": "bc845c76e3ebef6a",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "Thermal Group Aggregate PV Cross- Sectional Area (cm2) Interval"
+        },
+        {
+          "page": 26,
+          "chars": 1452,
+          "text_sha256": "83cf3c734656cb01",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "Table 15. Adve"
+        },
+        {
+          "page": 27,
+          "chars": 2490,
+          "text_sha256": "6ca0ffe5fda57ac6",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "iii. Secondary Effectiveness Endpoint The secondary effectiveness endpoint was the same as the primary effectiveness endpoint, but it"
+        },
+        {
+          "page": 28,
+          "chars": 1720,
+          "text_sha256": "034a1bdbb7729f75",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "treatment groups. Primary Treatment and Class I/III AAD Failure Subjects There were 328 MITT subjects (328/607 or 54%) that had pr"
+        },
+        {
+          "page": 29,
+          "chars": 2634,
+          "text_sha256": "5f3aca07fd2e5fae",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "4. Sensitivity Analyses Two sensitivity analyses of the primary safety endpoint were performed: a pre- specified analysis using t"
+        },
+        {
+          "page": 30,
+          "chars": 2967,
+          "text_sha256": "311cc2e93912e9b1",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 2,
+          "excerpt": "The applicant has adequately disclosed the financial interest/arrangements with clinical investigators. Statistical analyses were c"
+        },
+        {
+          "page": 31,
+          "chars": 2211,
+          "text_sha256": "156cac288b32bbf5",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "x Pericarditis x Pulmonary edema x Vascular access complications x Heart block x Gastric motility/pyloric sp"
+        },
+        {
+          "page": 32,
+          "chars": 2804,
+          "text_sha256": "70e1b0d22211108f",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 2,
+          "excerpt": "ii. Cardioversion for AF, AFL or AT (excluding for CTI-dependent AFL) iii. Use of any Type I or Type III antiarrhythmic medicat"
+        },
+        {
+          "page": 33,
+          "chars": 2456,
+          "text_sha256": "ae7afcb33fb2e856",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "month visit and are included in this data set. There are 46 subjects continuing to be followed for their 12-mont"
+        },
+        {
+          "page": 34,
+          "chars": 1461,
+          "text_sha256": "fa101680943be455",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "Table 17. FARA-Freedom Proportion of MITT Subjects with One or More CSE"
+        },
+        {
+          "page": 35,
+          "chars": 1959,
+          "text_sha256": "cd7e64bc23d57c01",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "Adverse Events Categories- MITT All Subjects (N 180) n (%) e1 Any procedure-related A"
+        },
+        {
+          "page": 36,
+          "chars": 1724,
+          "text_sha256": "9aae04a0b59b39e3",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "Subjects with Treatment Success [Incomplete Subjects without Treatment Failure] N 180 Incidence (%) 95% BCI Posteri"
+        },
+        {
+          "page": 37,
+          "chars": 2744,
+          "text_sha256": "c2ae2cc2a70b404c",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 1,
+          "excerpt": "XII. CONCLUSIONS DRAWN FROM PRECLINICAL AND CLINICAL STUDIES A. Effectiveness Conclusions The effectiveness results of the ADVENT study"
+        },
+        {
+          "page": 38,
+          "chars": 2644,
+          "text_sha256": "f9c1e23c01ca78e6",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 4,
+          "excerpt": "The probable risks of the device are also based on data collected in a clinical study conducted to support PMA approval as descri"
+        },
+        {
+          "page": 39,
+          "chars": 2538,
+          "text_sha256": "7844248ca25c5af1",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 2,
+          "excerpt": "recurrent, symptomatic, paroxysmal atrial fibrillation (AF). Approximately 336 patients who"
+        },
+        {
+          "page": 40,
+          "chars": 1281,
+          "text_sha256": "cdbb98abf8d071e0",
+          "pma_codes": [
+            "P240030"
+          ],
+          "pma_mismatch": true,
+          "product_token_hits": 0,
+          "excerpt": "x PAS Progress Reports every six (6) months until subject enrollment has been completed, and annually thereafter, from the date"
+        }
+      ]
+    },
+    {
+      "document": {
+        "doc_id": "P230030C",
+        "kind": "ifu",
+        "product_id": "P230030",
+        "title": "FARAPULSE Pulsed Field Ablation System FARAWAVE Catheter",
+        "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+        "file_path_name": "P230030C.pdf",
+        "sha256": "ad6dabd79c7be1cb098c451e060acf22ef58081b765f42a538df32a12a012ac8",
+        "bytes": 4108155,
+        "pages": 65,
+        "title_tokens": [
+          "FARAPULSE",
+          "FARAWAVE"
+        ]
+      },
+      "audit": {
+        "page_count": 65,
+        "empty_pages": [],
+        "needs_ocr_pages": [],
+        "requires_ocr": false,
+        "pma_mismatch_pages": [],
+        "pages_with_product_token": 47,
+        "pages": [
+          {
+            "page": 1,
+            "chars": 4187,
+            "text_sha256": "74179da37a0384ba",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 8,
+            "excerpt": "FARAWAVE™ Pulsed Field Ablation Catheter M004PF41M401; M004PF41M402 TABLE OF CONTENTS REUSE WARNING ........................................................"
+          },
+          {
+            "page": 2,
+            "chars": 2696,
+            "text_sha256": "8d1463d086b5d021",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 12,
+            "excerpt": "The FARAWAVE Catheter handle features a deployment mechanism that enables the ability to deploy the distal section into multiple configurations, wher"
+          },
+          {
+            "page": 3,
+            "chars": 4490,
+            "text_sha256": "0cbf88b94a662c50",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 3,
+            "excerpt": "• in patients with a bleeding disorder, or who are unable to receive heparin or an acceptable alternative to achieve adequate anticoagulation; • in patients"
+          },
+          {
+            "page": 4,
+            "chars": 4810,
+            "text_sha256": "a511ba7a26bc1d4e",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 4,
+            "excerpt": "• Care must be taken to ensure that any equipment used in connection with the FARAWAVE Catheter be type CF, be defibrillation proof, meet IEC 606"
+          },
+          {
+            "page": 5,
+            "chars": 4742,
+            "text_sha256": "d267be1cc6367d77",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 7,
+            "excerpt": "• Excessive curves or kinking of the catheter may damage internal wires and components, including the flush lumen. This damage may affect mechanical a"
+          },
+          {
+            "page": 6,
+            "chars": 4029,
+            "text_sha256": "afe088e8f7605406",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 6,
+            "excerpt": "• The FARAWAVE Catheter has not been studied clinically in the mitral isthmus or cavotricuspid isthmus areas. Ablations in areas adjacent to coronary art"
+          },
+          {
+            "page": 7,
+            "chars": 2374,
+            "text_sha256": "5cc80acb7b1ba177",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 3,
+            "excerpt": "PRECAUTIONS • Do not attempt to use with devices, including guidewires, larger than the delivery lumen diameter specified on the package label. • Car"
+          },
+          {
+            "page": 8,
+            "chars": 1745,
+            "text_sha256": "1c0717b7829abb2c",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 1,
+            "excerpt": "• Stiff left atrial syndrome • Injury related to tissue damage and/or adjacent structures, for example: • Esophageal injury • Pulmonary injury • Catheter"
+          },
+          {
+            "page": 9,
+            "chars": 2767,
+            "text_sha256": "3096a47a2ce68d09",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 4,
+            "excerpt": "CLINICAL STUDIES ADVENT Clinical Study Study Title The ADVENT Trial – A Prospective Randomized Pivotal Trial of the FARAPULSE Pulsed Field Ablation S"
+          },
+          {
+            "page": 10,
+            "chars": 4417,
+            "text_sha256": "3cf5faa9665fb854",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 1,
+            "excerpt": "Hypothesis The analysis of the primary safety endpoint was a test of non-inferiority of the event rate at 12 months using a non-inferiori"
+          },
+          {
+            "page": 11,
+            "chars": 2972,
+            "text_sha256": "f130e8985bc696e9",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 1,
+            "excerpt": "A total of 706 subjects were enrolled in the study, including 80 Roll-In subjects and 626 Randomized subjects, 313 in the Pulsed Field Group and 313 in the The"
+          },
+          {
+            "page": 12,
+            "chars": 3039,
+            "text_sha256": "28c6a3bd21c46967",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 1,
+            "excerpt": "Table 3. Baseline Demographics and Medical History – MITT Subjects Baseline Perimeter Total Subjects Mean (N) Min, Max Pulsed Field Subjects Mean (N) M"
+          },
+          {
+            "page": 13,
+            "chars": 4001,
+            "text_sha256": "7855d0e0bb720501",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 1,
+            "excerpt": "Procedural Durations The duration of clinically relevant portions of each Index Procedure were recorded and compared descriptively. Procedure time (me"
+          },
+          {
+            "page": 14,
+            "chars": 3274,
+            "text_sha256": "fc43b832b770766e",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 1,
+            "excerpt": "MITT Subjects with One or More CSE Events by Event Type Pulsed Field Group1 % (n / N) Thermal Group % (n / N) Peripheral organ thromboembolism 0.0 ("
+          },
+          {
+            "page": 15,
+            "chars": 3240,
+            "text_sha256": "61fc61de064225fb",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 1,
+            "excerpt": "Note 2: This difference is the comparison of the baseline to Day 90 change in per-subject means between PFA and Thermal group using a posterior mean DQG"
+          },
+          {
+            "page": 16,
+            "chars": 3921,
+            "text_sha256": "e80e63a611963f41",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 1,
+            "excerpt": "Table 8. Related Serious Adverse Events by Category – MITT Subjects Adverse Event All Subjects 1\u0003 \u0003\u0019\u0013\u001a n (%) e1 Pulsed Field Subjects 1\u0003 \u0003\u0016\u0013\u0018 n"
+          },
+          {
+            "page": 17,
+            "chars": 2561,
+            "text_sha256": "45ea4d1e41f4cbc5",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 1,
+            "excerpt": "MITT subject having Treatment Success was non-inferior to the probability of a Thermal MITT subject having Treatment Success using a non-inferiority margin of"
+          },
+          {
+            "page": 18,
+            "chars": 2646,
+            "text_sha256": "e0eba99ba04db645",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 2,
+            "excerpt": "7DEOH\u0003\u0014\u0013\u0011 Earliest Primary Effectiveness Failure Modes – MITT Subjects Earliest Primary Effectiveness Failure Modes Pulsed Field Group 1\u0003 \u0003\u0016\u0013\u0018 Incidence"
+          },
+          {
+            "page": 19,
+            "chars": 3289,
+            "text_sha256": "8c5a0f7665995205",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 5,
+            "excerpt": "Supplemental Clinical Information: FARA-Freedom Post-Market Clinical Follow-Up Study Study Title A Prospective Open-Label Single Arm Post Market Clinic"
+          },
+          {
+            "page": 20,
+            "chars": 4254,
+            "text_sha256": "9fadf4db10bc1084",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 6,
+            "excerpt": "The primary performance endpoint was Treatment Success in MITT subjects through the Month 12 Assessment defined as: 1. Acute Procedural Success A"
+          },
+          {
+            "page": 21,
+            "chars": 2433,
+            "text_sha256": "e07f5976aa787a79",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 1,
+            "excerpt": "a touch up to be performed thereby adding an additional 20-minute wait period as specified per protocol. Total ablation time averaged 17.8 minutes. Mean"
+          },
+          {
+            "page": 22,
+            "chars": 2699,
+            "text_sha256": "4ef54d916024fd9c",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 1,
+            "excerpt": "Serious Adverse Events The following table summarizes the incidence of all SAEs by AE Category. There were 7 device- or procedure- related SAEs reported in"
+          },
+          {
+            "page": 23,
+            "chars": 2235,
+            "text_sha256": "edd77679c5c2988e",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 3,
+            "excerpt": "Figure 3. Survival Analysis, Primary Performance Endpoint The mode of the earliest failure of the primary effectiveness endpoint for each MITT subject is d"
+          },
+          {
+            "page": 24,
+            "chars": 2891,
+            "text_sha256": "1ef62a9d586080ae",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 11,
+            "excerpt": "HOW SUPPLIED Device Details One (1) FARAWAVE Catheter is supplied sterile using an Ethylene Oxide (EO) process. WARNING: Do not use the device"
+          },
+          {
+            "page": 25,
+            "chars": 3349,
+            "text_sha256": "6bb8c880239834a1",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 7,
+            "excerpt": "Note: If a three-dimensional (3-D) catheter navigation and mapping system is going to be used, please follow the standard operating proced"
+          },
+          {
+            "page": 26,
+            "chars": 3388,
+            "text_sha256": "7fc1f6e7416ec2ab",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 8,
+            "excerpt": "5. Under standard imaging guidance (e.g. fluoroscopy or echocardiography), track the guidewire to the target pulmonary vein."
+          },
+          {
+            "page": 27,
+            "chars": 3227,
+            "text_sha256": "fc088994fd9eef23",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 8,
+            "excerpt": "16. Retract the FARAWAVE Catheter over the guidewire. Change the deployment shape and re-advance to the target ablation site. The spli"
+          },
+          {
+            "page": 28,
+            "chars": 2024,
+            "text_sha256": "6dce166ba378d2b6",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 5,
+            "excerpt": "Complaint Reporting In the event that a serious incident occurred in relation to the device, including all patient deaths for procedures where the FARAPU"
+          },
+          {
+            "page": 29,
+            "chars": 406,
+            "text_sha256": "e90c59d98464b76b",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 1,
+            "excerpt": "GWGW Contents Maximum Guidewire OD %RVWRQ\u00036FLHQWLĬF\u0003&RUSRUDWLRQ \u0016\u0013\u0013\u0003%RVWRQ\u00036FLHQWLĬF\u0003:D\\ 0DUOERURXJK\u000f\u00030$\u0003\u0013\u0014\u001a\u0018\u0015\u0003\u000386$ 86$\u0003&XVWRPHU\u00036HUYLFH\u0003\u000e\u0014\u0010\u001b\u001b\u001b\u0010\u0015\u001a\u0015\u0010"
+          },
+          {
+            "page": 30,
+            "chars": 251,
+            "text_sha256": "4f8d54028255b98c",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 0,
+            "excerpt": "FARASTAR™ Catheter Connection Cable M004PF41M424; M004PF41M434; M004PF41M444 en Instructions for Use 2 0%\u0003'UDZLQJ\u0003\u0018\u0013\u0018\u001a\u0016\u0014\u0016\u001b %ODFN\u0003 . \u0003Ɓ(\u0003ž\u0018\u0011\u0013 BSC (MB IFU Te"
+          },
+          {
+            "page": 31,
+            "chars": 6646,
+            "text_sha256": "9cfd77a67042a6e0",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 8,
+            "excerpt": "BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, FARASTAR CATH CONN CBL, en, 51622662-01A_pretrans TABLE OF CONTENTS REUSE WARNING ..........."
+          },
+          {
+            "page": 32,
+            "chars": 3991,
+            "text_sha256": "7213128fe239ab64",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 5,
+            "excerpt": "• Carefully check the condition of all packaging upon receipt of the cable. The cable is Contents provided sterile. Sterility may be compromised"
+          },
+          {
+            "page": 33,
+            "chars": 781,
+            "text_sha256": "8f230a91770d6420",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 0,
+            "excerpt": "BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, FARASTAR CATH CONN CBL, en, 51622662-01A_pretrans %RVWRQ\u00036FLHQWLĬF\u0003$* Ritterquai 8 4500 Solothurn"
+          },
+          {
+            "page": 34,
+            "chars": 220,
+            "text_sha256": "2eb03f0ed3b843fe",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 0,
+            "excerpt": "FARASTAR™ Pulsed Field Ablation Generator M004PF61M401 en User’s Manual 3 0%\u0003'UDZLQJ\u0003\u0018\u0013\u0018\u001a\u0016\u0014\u0016\u001b %ODFN\u0003 . \u0003Ɓ(\u0003ž\u0018\u0011\u0013\u0003\u0012\u0003&0<. BSC (MB IFU Template 8.5 x 11 Global"
+          },
+          {
+            "page": 35,
+            "chars": 7217,
+            "text_sha256": "aaa6c045d1b23a33",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 0,
+            "excerpt": "TABLE OF CONTENTS 16. CYBERSECURITY ................................................................................................................17 BSC (M"
+          },
+          {
+            "page": 36,
+            "chars": 2701,
+            "text_sha256": "7abfaecab61553be",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 5,
+            "excerpt": "FARASTAR™ Pulsed Field Ablation Generator ONLY Federal Law (USA) restricts this device to sale by or on the order of a physician. Note: The equipment docume"
+          },
+          {
+            "page": 37,
+            "chars": 3171,
+            "text_sha256": "8a05b6316a0d7295",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 6,
+            "excerpt": "AUX 1 BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR Generator, en, 51645472-01A 2 4 CA THE TER STIM EGM IN OUT ECG CONSOLE STIM +"
+          },
+          {
+            "page": 38,
+            "chars": 7923,
+            "text_sha256": "29362ad84a400175",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 6,
+            "excerpt": "3. INDICATIONS FOR USE The FARASTAR PFA Generator when used in conjunction with the FARAWAVE PFA Catheter, is indicated for the isolation of pulmonary v"
+          },
+          {
+            "page": 39,
+            "chars": 7310,
+            "text_sha256": "34b19ce62b9c6a97",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 2,
+            "excerpt": "BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR Generator, en, 51645472-01A • Ensure the FARASTAR PFA Generator and FARASTAR RSM are"
+          },
+          {
+            "page": 40,
+            "chars": 2262,
+            "text_sha256": "f69c25a9a4d107d1",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 0,
+            "excerpt": "• Death • Electric shock • Hypotension • Infection/inflammation/exposure to biohazardous material • Procedural related side effects, for example: • Allergi"
+          },
+          {
+            "page": 41,
+            "chars": 5031,
+            "text_sha256": "ca0ce65a55b5009d",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 2,
+            "excerpt": "10. HOW SUPPLIED BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR Generator, en, 51645472-01A The FARASTAR PFA Genera"
+          },
+          {
+            "page": 42,
+            "chars": 1124,
+            "text_sha256": "1d295817f6bed3ed",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 0,
+            "excerpt": "11.4. Generator Power-ON Procedure 1. Move the Mains switch located on the back panel of the unit to the Power ON position (See Section 20 to identify the Powe"
+          },
+          {
+            "page": 43,
+            "chars": 1609,
+            "text_sha256": "58382e9d2280d853",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 2,
+            "excerpt": "5. In the Therapy Screen, connect the FARAWAVE PFA Catheter to enable therapy. BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR Generator, e"
+          },
+          {
+            "page": 44,
+            "chars": 2016,
+            "text_sha256": "311866d8672f7be3",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 0,
+            "excerpt": "4. Upon completion of initialization, the CONFIRM button will be highlighted as shown in Figure 9. Figure 9. Therapy Screen — Asynchronous Mode — Confirm Sta"
+          },
+          {
+            "page": 45,
+            "chars": 2797,
+            "text_sha256": "ab7c8ab9f6080cc9",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 0,
+            "excerpt": "11.6. Delivering Therapy in Synchronous Mode 1. Select Synchronous Mode by pressing the Sync button in the Pacing Control section of the Therapy Screen. Co"
+          },
+          {
+            "page": 46,
+            "chars": 3792,
+            "text_sha256": "29ab28c4fd486332",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 2,
+            "excerpt": "11.8. Ending a Procedure Press the End Procedure button to exit from the Therapy Screen and start a new procedure. A confirmatory dialog box will appear to"
+          },
+          {
+            "page": 47,
+            "chars": 5895,
+            "text_sha256": "814622dbfc856df2",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 2,
+            "excerpt": "BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR Generator, en, 51645472-01A Problem Category System Notic"
+          },
+          {
+            "page": 48,
+            "chars": 4458,
+            "text_sha256": "c2e9e92807c506b6",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 1,
+            "excerpt": "Problem Category System Notice Number System Notice Type Problem Message Parameter Failure A parameter failure message will be displayed if t"
+          },
+          {
+            "page": 49,
+            "chars": 5395,
+            "text_sha256": "cd6f5d9f0be23480",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 7,
+            "excerpt": "13. ELECTROMAGNETIC COMPATIBILITY (EMC) INFORMATION The tables below contain FARAPULSE PFA System compliance information on the electromagnetic emissions a"
+          },
+          {
+            "page": 50,
+            "chars": 4911,
+            "text_sha256": "cb785adbd3c2c39c",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 5,
+            "excerpt": "13.3. Separation distances Recommended separation distances between portable and mobile RF communications equipment and the system. The system is intended f"
+          },
+          {
+            "page": 51,
+            "chars": 655,
+            "text_sha256": "19be177205b4c05b",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 2,
+            "excerpt": "19. WARRANTY For device warranty information, visit (www.bostonscientific.com/warranty). FARAPULSE, FARASTAR, and FARAWAVE are trademarks of Boston Scientif"
+          },
+          {
+            "page": 52,
+            "chars": 634,
+            "text_sha256": "8505068e4a254d5e",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 0,
+            "excerpt": "AC InputAC Input Atmospheric Pressure Limitation Catalog Number Contents Date of Manufacture 'HĬEULOODWLRQ\u0010SURRI\u0003W\\SH\u0003&)\u0003DSSOLHG\u0003SDUW Do not use if packag"
+          },
+          {
+            "page": 53,
+            "chars": 392,
+            "text_sha256": "cd87330fbc4334b0",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 0,
+            "excerpt": "BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR Generator, en, 51645472-01A %RVWRQ\u00036FLHQWLĬF\u0003&RUSRUDWLRQ \u0016\u0013\u0013\u0003%RVWRQ\u00036FLHQWLĬF\u0003:D\\ 0DUOE"
+          },
+          {
+            "page": 54,
+            "chars": 206,
+            "text_sha256": "efbb3fea5055c56c",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 0,
+            "excerpt": "FARASTAR™ Recording System Module M004PF61M407 en User’s Manual 3 0%\u0003'UDZLQJ\u0003\u0018\u0013\u0018\u001a\u0016\u0014\u0016\u001b %ODFN\u0003 . \u0003Ɓ(\u0003ž\u0018\u0011\u0013\u0003\u0012\u0003&0<. BSC (MB IFU Template 8.5 x 11 Global, 923100"
+          },
+          {
+            "page": 55,
+            "chars": 4759,
+            "text_sha256": "936248c8d973c5f7",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 0,
+            "excerpt": "TABLE OF CONTENTS 1. DEVICE DESCRIPTION ........................................................................................................... 3 Figure"
+          },
+          {
+            "page": 56,
+            "chars": 1525,
+            "text_sha256": "585e33f0c35d60fc",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 0,
+            "excerpt": "FARASTAR™ Recording System Module ONLY Federal Law (USA) restricts this device to sale by or on the order of a physician. Note: The equipment documented in"
+          },
+          {
+            "page": 57,
+            "chars": 4541,
+            "text_sha256": "e594c4dc4cc717f3",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 2,
+            "excerpt": "AUX 1.3. System Components The basic connection scheme is shown below: BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR RSM, en, 51645473-0"
+          },
+          {
+            "page": 58,
+            "chars": 4241,
+            "text_sha256": "b2df729e629899eb",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 4,
+            "excerpt": "AUX ECG EGM IN IN OUT OUT CONSOLE AUX STIM CH 1 CH 2 - + POW ER BLA NK TEST NORMAL TI.6AL. 250VAC Figure 3. FARASTAR RSM External Panel Inter"
+          },
+          {
+            "page": 59,
+            "chars": 6312,
+            "text_sha256": "9f5b4edbb3603c58",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 2,
+            "excerpt": "BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR RSM, en, 51645473-01A • Ensure that any additional equipment used with the FARAPULSE"
+          },
+          {
+            "page": 60,
+            "chars": 5924,
+            "text_sha256": "ffe0eedac3464d2f",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 0,
+            "excerpt": "Instructions for Use — Power Supply Cord If not already connected, connect the Power Supply Cord to the FARAST"
+          },
+          {
+            "page": 61,
+            "chars": 4291,
+            "text_sha256": "3cdcea2cfa4de0dc",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 0,
+            "excerpt": "11.2. Electromagnetic Immunity BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR RSM, en, 51645473-01A FARASTAR RSM—Electromagnetic Immunity"
+          },
+          {
+            "page": 62,
+            "chars": 3985,
+            "text_sha256": "44ea4c42bb67b1dd",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 6,
+            "excerpt": "12. DISPOSAL It is important to understand and follow all local laws regarding the safe and proper disposal of electrical instrumentation. The durable porti"
+          },
+          {
+            "page": 63,
+            "chars": 141,
+            "text_sha256": "fff3c0cb82430f34",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 0,
+            "excerpt": "BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR RSM, en, 51645473-01A 10 %ODFN\u0003 . \u0003Ɓ(\u0003ž\u0018\u0011\u0013\u0003\u0012\u0003&0<.\u0003 0%\u0003'UDZLQJ\u0003\u0018\u0013\u0018\u001a\u0016\u0014\u0016\u001b"
+          },
+          {
+            "page": 64,
+            "chars": 623,
+            "text_sha256": "8382e84d3a94c8e0",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 0,
+            "excerpt": "AC InputAC Input Atmospheric Pressure Limitation Catalog Number Contents Date of Manufacture 'HĬEULOODWLRQ\u0010SURRI\u0003W\\SH\u0003&)\u0003DSSOLHG\u0003SDUW Do not use if packag"
+          },
+          {
+            "page": 65,
+            "chars": 386,
+            "text_sha256": "03ad48b78c005ef2",
+            "pma_codes": [],
+            "pma_mismatch": false,
+            "product_token_hits": 0,
+            "excerpt": "BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR RSM, en, 51645473-01A %RVWRQ\u00036FLHQWLĬF\u0003&RUSRUDWLRQ \u0016\u0013\u0013\u0003%RVWRQ\u00036FLHQWLĬF\u0003:D\\ 0DUOERURXJK"
+          }
+        ],
+        "document_integrity": "ok"
+      },
+      "spec_candidates": [
+        {
+          "value": "31",
+          "unit": "mm",
+          "context": "on each spline, twenty electrodes total. 1 12F (4mm) 2 3 115cm 4 8 5 1 2 34 6 107",
+          "page": 1,
+          "locator": "page:1",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "35",
+          "unit": "mm",
+          "context": "ach spline, twenty electrodes total. 1 12F (4mm) 2 3 115cm 4 8 5 1 2 34 6 107 31mm",
+          "page": 1,
+          "locator": "page:1",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "4",
+          "unit": "mm",
+          "context": "ve splines with four electrodes located on each spline, twenty electrodes total. 1 12F (",
+          "page": 1,
+          "locator": "page:1",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "31",
+          "unit": "mm",
+          "context": "h referred to as the FARADRIVE Sheath). The FARAWAVE Catheter is available in two sizes,",
+          "page": 2,
+          "locator": "page:2",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "35",
+          "unit": "mm",
+          "context": "to as the FARADRIVE Sheath). The FARAWAVE Catheter is available in two sizes, 31 mm and",
+          "page": 2,
+          "locator": "page:2",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "31",
+          "unit": "mm",
+          "context": "blations were performed using the FARAPULSE Pulsed Field Ablation System, with either the",
+          "page": 20,
+          "locator": "page:20",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "35",
+          "unit": "mm",
+          "context": "were performed using the FARAPULSE Pulsed Field Ablation System, with either the 31mm or",
+          "page": 20,
+          "locator": "page:20",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "20",
+          "unit": "mm",
+          "context": "tions Voltage 120V/60Hz, 8.0A External Fuses Two 10A, 250V delay fuses, 5 mm diameter x",
+          "page": 36,
+          "locator": "page:36",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "5",
+          "unit": "mm",
+          "context": "erator Specifications Voltage 120V/60Hz, 8.0A External Fuses Two 10A, 250V delay fuses,",
+          "page": 36,
+          "locator": "page:36",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "31",
+          "unit": "mm",
+          "context": "n/Use FARASTAR PFA Generator PFA Generator Catheter Components: FARAWAVE PFA Catheter,",
+          "page": 37,
+          "locator": "page:37",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "35",
+          "unit": "mm",
+          "context": "mm Ablation Catheter (Applied part, type CF defibrillation proof) FARAWAVE PFA Catheter,",
+          "page": 37,
+          "locator": "page:37",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "20",
+          "unit": "mm",
+          "context": "tions Voltage 120V/60Hz, 1.5A External Fuses Two 10A, 250V delay fuses, 5 mm diameter x",
+          "page": 56,
+          "locator": "page:56",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "5",
+          "unit": "mm",
+          "context": "AR RSM Specifications Voltage 120V/60Hz, 1.5A External Fuses Two 10A, 250V delay fuses,",
+          "page": 56,
+          "locator": "page:56",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "115",
+          "unit": "cm",
+          "context": "with four electrodes located on each spline, twenty electrodes total. 1 12F (4mm) 2 3",
+          "page": 1,
+          "locator": "page:1",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "4.0",
+          "unit": "cm",
+          "context": "ient. Mean age was 62.3 years and 61.1% were male. Mean LVEF was 60.8 % and mean LAD was",
+          "page": 20,
+          "locator": "page:20",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "30",
+          "unit": "cm",
+          "context": "g peripherals such as antenna cables and external antennas) should be used no closer than",
+          "page": 38,
+          "locator": "page:38",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "30",
+          "unit": "cm",
+          "context": "netic Interference (EMI) is high. • Do not use the FARASTAR PFA Generator no closer than",
+          "page": 39,
+          "locator": "page:39",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "5",
+          "unit": "cm",
+          "context": "tor’s weight. It is very important that all ventilation outlets on the unit are at least",
+          "page": 41,
+          "locator": "page:41",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "30",
+          "unit": "cm",
+          "context": "g peripherals such as antenna cables and external antennas) should be used no closer than",
+          "page": 58,
+          "locator": "page:58",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "30",
+          "unit": "cm",
+          "context": "Electromagnetic Interference (EMI) is high. • Do not use the FARASTAR RSM no closer than",
+          "page": 59,
+          "locator": "page:59",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "12",
+          "unit": "F",
+          "context": "of five splines with four electrodes located on each spline, twenty electrodes total. 1",
+          "page": 1,
+          "locator": "page:1",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "12",
+          "unit": "F",
+          "context": "yed Partially deployed (“basket”) Fully deployed (“flower”) The FARAWAVE Catheter is a",
+          "page": 2,
+          "locator": "page:2",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "-29",
+          "unit": "°C",
+          "context": "ndling and Storage Store in a cool, dry, dark place, with temperature excursions between",
+          "page": 24,
+          "locator": "page:24",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "60",
+          "unit": "°C",
+          "context": "Storage Store in a cool, dry, dark place, with temperature excursions between -29 °C and",
+          "page": 24,
+          "locator": "page:24",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "-29",
+          "unit": "°C",
+          "context": "ndling and Storage Store in a cool, dry, dark place, with temperature excursions between",
+          "page": 32,
+          "locator": "page:32",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "60",
+          "unit": "°C",
+          "context": "Storage Store in a cool, dry, dark place, with temperature excursions between -29 °C and",
+          "page": 32,
+          "locator": "page:32",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "-30",
+          "unit": "°C",
+          "context": "Atmospheric Pressure: 80 kPa to 106 kPa Transport and Storage Conditions Temperature:",
+          "page": 41,
+          "locator": "page:41",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "15",
+          "unit": "°C",
+          "context": "ronmental conditions outside of the following ranges: Operating Conditions Temperature:",
+          "page": 41,
+          "locator": "page:41",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "30",
+          "unit": "°C",
+          "context": "conditions outside of the following ranges: Operating Conditions Temperature: 15 °C to",
+          "page": 41,
+          "locator": "page:41",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "60",
+          "unit": "°C",
+          "context": "ric Pressure: 80 kPa to 106 kPa Transport and Storage Conditions Temperature: -30 °C to",
+          "page": 41,
+          "locator": "page:41",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "-30",
+          "unit": "°C",
+          "context": "Atmospheric Pressure: 80 kPa to 106 kPa Transport and Storage Conditions Temperature:",
+          "page": 59,
+          "locator": "page:59",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "15",
+          "unit": "°C",
+          "context": "ronmental conditions outside of the following ranges: Operating Conditions Temperature:",
+          "page": 59,
+          "locator": "page:59",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "30",
+          "unit": "°C",
+          "context": "conditions outside of the following ranges: Operating Conditions Temperature: 15 °C to",
+          "page": 59,
+          "locator": "page:59",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "60",
+          "unit": "°C",
+          "context": "ric Pressure: 80 kPa to 106 kPa Transport and Storage Conditions Temperature: -30 °C to",
+          "page": 59,
+          "locator": "page:59",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "313",
+          "unit": "in",
+          "context": "ts were enrolled in the study, including 80 Roll-In subjects and 626 Randomized subjects,",
+          "page": 11,
+          "locator": "page:11",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "3",
+          "unit": "IN",
+          "context": "STAR Generator, en, 51645472-01A 2 4 CA THE TER STIM EGM IN OUT ECG CONSOLE STIM +",
+          "page": 37,
+          "locator": "page:37",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "4",
+          "unit": "IN",
+          "context": "B IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR RSM, en, 51645473-01A 1 2",
+          "page": 57,
+          "locator": "page:57",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "150",
+          "unit": "kHz",
+          "context": "ion in a typical commercial or hospital environment. Conducted RF EN 61000-4-6 3 Vrms",
+          "page": 49,
+          "locator": "page:49",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "5",
+          "unit": "kHz",
+          "context": "st 30%. Electrical Fast Transient/Burst EN 61000-4-4 ± 2 kV AC mains ± 1 kV I/O lines",
+          "page": 49,
+          "locator": "page:49",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "150",
+          "unit": "kHz",
+          "context": "tput power of transmitter Separation distance according to frequency of transmitter W m",
+          "page": 50,
+          "locator": "page:50",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "150",
+          "unit": "kHz",
+          "context": "ion in a typical commercial or hospital environment. Conducted RF EN 61000-4-6 3 Vrms",
+          "page": 61,
+          "locator": "page:61",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "5",
+          "unit": "kHz",
+          "context": "st 30%. Electrical Fast Transient/Burst EN 61000-4-4 ± 2 kV AC mains ± 1 kV I/O lines",
+          "page": 61,
+          "locator": "page:61",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "0.15",
+          "unit": "MHz",
+          "context": "pply RF electromagnetic energy for diagnosis or treatment. 6 Vrms in ISM bands between",
+          "page": 49,
+          "locator": "page:49",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "80",
+          "unit": "MHz",
+          "context": "pical commercial or hospital environment. Conducted RF EN 61000-4-6 3 Vrms 150 kHz to",
+          "page": 49,
+          "locator": "page:49",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "80",
+          "unit": "MHz",
+          "context": "of transmitter Separation distance according to frequency of transmitter W m 150 kHz to",
+          "page": 50,
+          "locator": "page:50",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "800",
+          "unit": "MHz",
+          "context": "paration distance according to frequency of transmitter W m 150 kHz to 80 MHz 80 MHz to",
+          "page": 50,
+          "locator": "page:50",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "0.15",
+          "unit": "MHz",
+          "context": "pply RF electromagnetic energy for diagnosis or treatment. 6 Vrms in ISM Bands between",
+          "page": 61,
+          "locator": "page:61",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "80",
+          "unit": "MHz",
+          "context": "pical commercial or hospital environment. Conducted RF EN 61000-4-6 3 Vrms 150 kHz to",
+          "page": 61,
+          "locator": "page:61",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "800",
+          "unit": "MHz",
+          "context": "paration distance according to frequency of transmitter W m 150 kHz to 80 MHz 80 MHz to",
+          "page": 61,
+          "locator": "page:61",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "60",
+          "unit": "Hz",
+          "context": "Pulsed Field Ablation Generator 1.2. FARASTAR PFA Generator Specifications Voltage 120V/",
+          "page": 36,
+          "locator": "page:36",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "60",
+          "unit": "Hz",
+          "context": "his could cause an increase in leakage currents. • Ensure that equipment is used at 120V/",
+          "page": 39,
+          "locator": "page:39",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "60",
+          "unit": "Hz",
+          "context": "ins interruptions, use an uninterruptible power supply. EN 61000-4-11 25/30 cycles at 50/",
+          "page": 49,
+          "locator": "page:49",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "60",
+          "unit": "Hz",
+          "context": "1) FARASTAR Recording System Module (RSM) 1.2. FARASTAR RSM Specifications Voltage 120V/",
+          "page": 56,
+          "locator": "page:56",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "60",
+          "unit": "Hz",
+          "context": "his could cause an increase in leakage currents. • Ensure that equipment is used at 120V/",
+          "page": 59,
+          "locator": "page:59",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "60",
+          "unit": "Hz",
+          "context": "ins interruptions, use an uninterruptible power supply. EN 61000-4-11 25/30 cycles at 50/",
+          "page": 61,
+          "locator": "page:61",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "39",
+          "unit": "V",
+          "context": "\u0003PLQXWHV\u0003DIWHU\u0003WKH\u0003ODVW\u000339,\u0003OHVLRQ\u0003LV\u0003PDGH\u0003ZLWK\u0003RU\u0003ZLWKRXW\u0003DGHQRVLQH\u0003WHVWLQJ\u0011\u0003$OO\u0003DEODWHG\u0003",
+          "page": 23,
+          "locator": "page:23",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "120",
+          "unit": "V",
+          "context": "STAR Pulsed Field Ablation Generator 1.2. FARASTAR PFA Generator Specifications Voltage",
+          "page": 36,
+          "locator": "page:36",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "250",
+          "unit": "V",
+          "context": ". FARASTAR PFA Generator Specifications Voltage 120V/60Hz, 8.0A External Fuses Two 10A,",
+          "page": 36,
+          "locator": "page:36",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "120",
+          "unit": "V",
+          "context": "ing this could cause an increase in leakage currents. • Ensure that equipment is used at",
+          "page": 39,
+          "locator": "page:39",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "3",
+          "unit": "V",
+          "context": "nt. 6 Vrms in ISM bands between 0.15 MHz and 80 MHz 6 Vrms Radiated RF EN 61000-4-3",
+          "page": 49,
+          "locator": "page:49",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "120",
+          "unit": "V",
+          "context": "One (1) FARASTAR Recording System Module (RSM) 1.2. FARASTAR RSM Specifications Voltage",
+          "page": 56,
+          "locator": "page:56",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "250",
+          "unit": "V",
+          "context": "(RSM) 1.2. FARASTAR RSM Specifications Voltage 120V/60Hz, 1.5A External Fuses Two 10A,",
+          "page": 56,
+          "locator": "page:56",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "120",
+          "unit": "V",
+          "context": "ing this could cause an increase in leakage currents. • Ensure that equipment is used at",
+          "page": 59,
+          "locator": "page:59",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "3",
+          "unit": "V",
+          "context": "nt. 6 Vrms in ISM Bands between 0.15 MHz and 80 MHz 6 Vrms Radiated RF EN 61000-4-3",
+          "page": 61,
+          "locator": "page:61",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "3",
+          "unit": "W",
+          "context": "tina SA, por favor, acceda DO\u0003OLQN\u0003ERVWRQVFLHQWLĬF\u0011FRP\u0012DUJ %RVWRQ\u00036FLHQWLĬF\u0003 $XVWUDOLD \u0003",
+          "page": 33,
+          "locator": "page:33",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "0.1",
+          "unit": "%",
+          "context": "231-158-0. Defined as a 1B according to the European Commission in a concentration above",
+          "page": 2,
+          "locator": "page:2",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "15",
+          "unit": "%",
+          "context": "test of non-inferiority of the event rate at 12 months using a non-inferiority margin of",
+          "page": 10,
+          "locator": "page:10",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "8",
+          "unit": "%",
+          "context": "test of non-inferiority of the event rate at 12 months using a non-inferiority margin of",
+          "page": 10,
+          "locator": "page:10",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "95",
+          "unit": "%",
+          "context": "SVT 14.0 (85/607) 11.8 (36/305) Previous RA Ablation 3.9 (22/562) 3.5 (10/283)",
+          "page": 11,
+          "locator": "page:11",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "96.0",
+          "unit": "%",
+          "context": "ort (305 Pulsed Field, 302 Thermal [167 RFA and 135 CBA]). Of the 607 MITT subjects, 583 (",
+          "page": 11,
+          "locator": "page:11",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "68.7",
+          "unit": "%",
+          "context": "hm monitoring compliance across all assessment methods was 70.0% (71.3% Pulsed Field and",
+          "page": 12,
+          "locator": "page:12",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "70.0",
+          "unit": "%",
+          "context": "-Index Procedure. Overall rhythm monitoring compliance across all assessment methods was",
+          "page": 12,
+          "locator": "page:12",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "71.3",
+          "unit": "%",
+          "context": "Procedure. Overall rhythm monitoring compliance across all assessment methods was 70.0% (",
+          "page": 12,
+          "locator": "page:12",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "95",
+          "unit": "%",
+          "context": "305) 23, 55 Years since first AF diagnosis 3.6 (607) 0, 51.55 3.8 (305) 0, 51.55",
+          "page": 12,
+          "locator": "page:12",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "99.3",
+          "unit": "%",
+          "context": "12) was high and similar across both treatment groups with an overall compliance rate of",
+          "page": 12,
+          "locator": "page:12",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "1.5",
+          "unit": "%",
+          "context": "jects, four (4) subjects experienced one or more CSE events; the estimated incidence was",
+          "page": 13,
+          "locator": "page:13",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "2.1",
+          "unit": "%",
+          "context": "ubjects, six (6) subjects experienced one or more CSE events; the estimated incidence was",
+          "page": 13,
+          "locator": "page:13",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "8",
+          "unit": "%",
+          "context": "n test of non-inferiority of the CSE rate at 12 months using a non-inferiority margin of",
+          "page": 13,
+          "locator": "page:13",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "95",
+          "unit": "%",
+          "context": "point – MITT Subjects Primary Safety Endpoint Subjects with Events (N) Incidence (%)",
+          "page": 13,
+          "locator": "page:13",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "-0.9",
+          "unit": "%",
+          "context": "he mean change in PV cross-sectional area in Pulsed Field MITT subject PVs (–0.18 cm2 or",
+          "page": 14,
+          "locator": "page:14",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "-12.0",
+          "unit": "%",
+          "context": "value) was statistically less than the change in Thermal MITT subject PVs (–1.18 cm2 or",
+          "page": 14,
+          "locator": "page:14",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "19.5",
+          "unit": "%",
+          "context": "difference was driven by the large reduction in RFA subjects, who had a mean reduction of",
+          "page": 14,
+          "locator": "page:14",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "3.3",
+          "unit": "%",
+          "context": "n of 19.5% in Aggregate PV Cross-Sectional Area. Thermal subjects treated with CBA had a",
+          "page": 14,
+          "locator": "page:14",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "95",
+          "unit": "%",
+          "context": ".5 -12.0 (255) -55.2, 44.3 -19.5 (137) -55.2, 16.8 -3.3 (118) -44.5, 44.3 Change [",
+          "page": 14,
+          "locator": "page:14",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "0.0",
+          "unit": "%",
+          "context": ") 23 [0.2, 7.1] 9 (3.0%) 11 Any device- related SAE 4 (0.7%) 4 4 (1.3%) 4 [0.1, 3.0] 0 (",
+          "page": 15,
+          "locator": "page:15",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "0.7",
+          "unit": "%",
+          "context": "elated SAE 29 (4.8%) 34 20 (6.6%) 23 [0.2, 7.1] 9 (3.0%) 11 Any device- related SAE 4 (",
+          "page": 15,
+          "locator": "page:15",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "1.3",
+          "unit": "%",
+          "context": "29 (4.8%) 34 20 (6.6%) 23 [0.2, 7.1] 9 (3.0%) 11 Any device- related SAE 4 (0.7%) 4 4 (",
+          "page": 15,
+          "locator": "page:15",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "1.5",
+          "unit": "%",
+          "context": "16 7 (4.2%) 9 0 (0.0%) 0 86 (63.7%) 204 13 (9.6%) 15 36 (26.7%) 52 6 (4.4%) 7 2 (",
+          "page": 15,
+          "locator": "page:15",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "11.3",
+          "unit": "%",
+          "context": "487 [-12.2, 3.0] 201 (66.6%) 525 Any SAE 71 (11.7%) 103 37 (12.1%) 51 [-4.3, 6.0] 34 (",
+          "page": 15,
+          "locator": "page:15",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "11.7",
+          "unit": "%",
+          "context": "e event 390 (64.3%) 1012 189 (62.0%) 487 [-12.2, 3.0] 201 (66.6%) 525 Any SAE 71 (",
+          "page": 15,
+          "locator": "page:15",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "12.1",
+          "unit": "%",
+          "context": "64.3%) 1012 189 (62.0%) 487 [-12.2, 3.0] 201 (66.6%) 525 Any SAE 71 (11.7%) 103 37 (",
+          "page": 15,
+          "locator": "page:15",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "12.6",
+          "unit": "%",
+          "context": "FA Subjects 1\u0003 \u0003\u0014\u0019\u001a n (%) e1 CBA Subjects 1\u0003 \u0003\u0014\u0016\u0018 n (%) e1 115 (68.9%) 321 21 (",
+          "page": 15,
+          "locator": "page:15",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "26.7",
+          "unit": "%",
+          "context": "58 (34.7%) 89 13 (7.8%) 16 7 (4.2%) 9 0 (0.0%) 0 86 (63.7%) 204 13 (9.6%) 15 36 (",
+          "page": 15,
+          "locator": "page:15",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "3.0",
+          "unit": "%",
+          "context": "4, 4.6] 19 (6.3%) 23 Any procedure- related SAE 29 (4.8%) 34 20 (6.6%) 23 [0.2, 7.1] 9 (",
+          "page": 15,
+          "locator": "page:15",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "31.1",
+          "unit": "%",
+          "context": "4 (11.3%) 52 Any procedure- related AE 191 (31.5%) 288 97 (31.8%) 147 [-6.7, 8.0] 94 (",
+          "page": 15,
+          "locator": "page:15",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "31.5",
+          "unit": "%",
+          "context": "E 71 (11.7%) 103 37 (12.1%) 51 [-4.3, 6.0] 34 (11.3%) 52 Any procedure- related AE 191 (",
+          "page": 15,
+          "locator": "page:15",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "31.8",
+          "unit": "%",
+          "context": "37 (12.1%) 51 [-4.3, 6.0] 34 (11.3%) 52 Any procedure- related AE 191 (31.5%) 288 97 (",
+          "page": 15,
+          "locator": "page:15",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "34.7",
+          "unit": "%",
+          "context": "\u0003 \u0003\u0014\u0019\u001a n (%) e1 CBA Subjects 1\u0003 \u0003\u0014\u0016\u0018 n (%) e1 115 (68.9%) 321 21 (12.6%) 37 58 (",
+          "page": 15,
+          "locator": "page:15",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "4.2",
+          "unit": "%",
+          "context": "cts 1\u0003 \u0003\u0014\u0016\u0018 n (%) e1 115 (68.9%) 321 21 (12.6%) 37 58 (34.7%) 89 13 (7.8%) 16 7 (",
+          "page": 15,
+          "locator": "page:15",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        },
+        {
+          "value": "4.4",
+          "unit": "%",
+          "context": "9 13 (7.8%) 16 7 (4.2%) 9 0 (0.0%) 0 86 (63.7%) 204 13 (9.6%) 15 36 (26.7%) 52 6 (",
+          "page": 15,
+          "locator": "page:15",
+          "document_id": "P230030C",
+          "confidence": "heuristic_unreviewed",
+          "review_status": "unreviewed",
+          "evidence_grade": "C"
+        }
+      ],
+      "page_directory": [
+        {
+          "page": 1,
+          "chars": 4187,
+          "text_sha256": "74179da37a0384ba",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 8,
+          "excerpt": "FARAWAVE™ Pulsed Field Ablation Catheter M004PF41M401; M004PF41M402 TABLE OF CONTENTS REUSE WARNING ........................................................"
+        },
+        {
+          "page": 2,
+          "chars": 2696,
+          "text_sha256": "8d1463d086b5d021",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 12,
+          "excerpt": "The FARAWAVE Catheter handle features a deployment mechanism that enables the ability to deploy the distal section into multiple configurations, wher"
+        },
+        {
+          "page": 3,
+          "chars": 4490,
+          "text_sha256": "0cbf88b94a662c50",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 3,
+          "excerpt": "• in patients with a bleeding disorder, or who are unable to receive heparin or an acceptable alternative to achieve adequate anticoagulation; • in patients"
+        },
+        {
+          "page": 4,
+          "chars": 4810,
+          "text_sha256": "a511ba7a26bc1d4e",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 4,
+          "excerpt": "• Care must be taken to ensure that any equipment used in connection with the FARAWAVE Catheter be type CF, be defibrillation proof, meet IEC 606"
+        },
+        {
+          "page": 5,
+          "chars": 4742,
+          "text_sha256": "d267be1cc6367d77",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 7,
+          "excerpt": "• Excessive curves or kinking of the catheter may damage internal wires and components, including the flush lumen. This damage may affect mechanical a"
+        },
+        {
+          "page": 6,
+          "chars": 4029,
+          "text_sha256": "afe088e8f7605406",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 6,
+          "excerpt": "• The FARAWAVE Catheter has not been studied clinically in the mitral isthmus or cavotricuspid isthmus areas. Ablations in areas adjacent to coronary art"
+        },
+        {
+          "page": 7,
+          "chars": 2374,
+          "text_sha256": "5cc80acb7b1ba177",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 3,
+          "excerpt": "PRECAUTIONS • Do not attempt to use with devices, including guidewires, larger than the delivery lumen diameter specified on the package label. • Car"
+        },
+        {
+          "page": 8,
+          "chars": 1745,
+          "text_sha256": "1c0717b7829abb2c",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 1,
+          "excerpt": "• Stiff left atrial syndrome • Injury related to tissue damage and/or adjacent structures, for example: • Esophageal injury • Pulmonary injury • Catheter"
+        },
+        {
+          "page": 9,
+          "chars": 2767,
+          "text_sha256": "3096a47a2ce68d09",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 4,
+          "excerpt": "CLINICAL STUDIES ADVENT Clinical Study Study Title The ADVENT Trial – A Prospective Randomized Pivotal Trial of the FARAPULSE Pulsed Field Ablation S"
+        },
+        {
+          "page": 10,
+          "chars": 4417,
+          "text_sha256": "3cf5faa9665fb854",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 1,
+          "excerpt": "Hypothesis The analysis of the primary safety endpoint was a test of non-inferiority of the event rate at 12 months using a non-inferiori"
+        },
+        {
+          "page": 11,
+          "chars": 2972,
+          "text_sha256": "f130e8985bc696e9",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 1,
+          "excerpt": "A total of 706 subjects were enrolled in the study, including 80 Roll-In subjects and 626 Randomized subjects, 313 in the Pulsed Field Group and 313 in the The"
+        },
+        {
+          "page": 12,
+          "chars": 3039,
+          "text_sha256": "28c6a3bd21c46967",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 1,
+          "excerpt": "Table 3. Baseline Demographics and Medical History – MITT Subjects Baseline Perimeter Total Subjects Mean (N) Min, Max Pulsed Field Subjects Mean (N) M"
+        },
+        {
+          "page": 13,
+          "chars": 4001,
+          "text_sha256": "7855d0e0bb720501",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 1,
+          "excerpt": "Procedural Durations The duration of clinically relevant portions of each Index Procedure were recorded and compared descriptively. Procedure time (me"
+        },
+        {
+          "page": 14,
+          "chars": 3274,
+          "text_sha256": "fc43b832b770766e",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 1,
+          "excerpt": "MITT Subjects with One or More CSE Events by Event Type Pulsed Field Group1 % (n / N) Thermal Group % (n / N) Peripheral organ thromboembolism 0.0 ("
+        },
+        {
+          "page": 15,
+          "chars": 3240,
+          "text_sha256": "61fc61de064225fb",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 1,
+          "excerpt": "Note 2: This difference is the comparison of the baseline to Day 90 change in per-subject means between PFA and Thermal group using a posterior mean DQG"
+        },
+        {
+          "page": 16,
+          "chars": 3921,
+          "text_sha256": "e80e63a611963f41",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 1,
+          "excerpt": "Table 8. Related Serious Adverse Events by Category – MITT Subjects Adverse Event All Subjects 1\u0003 \u0003\u0019\u0013\u001a n (%) e1 Pulsed Field Subjects 1\u0003 \u0003\u0016\u0013\u0018 n"
+        },
+        {
+          "page": 17,
+          "chars": 2561,
+          "text_sha256": "45ea4d1e41f4cbc5",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 1,
+          "excerpt": "MITT subject having Treatment Success was non-inferior to the probability of a Thermal MITT subject having Treatment Success using a non-inferiority margin of"
+        },
+        {
+          "page": 18,
+          "chars": 2646,
+          "text_sha256": "e0eba99ba04db645",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 2,
+          "excerpt": "7DEOH\u0003\u0014\u0013\u0011 Earliest Primary Effectiveness Failure Modes – MITT Subjects Earliest Primary Effectiveness Failure Modes Pulsed Field Group 1\u0003 \u0003\u0016\u0013\u0018 Incidence"
+        },
+        {
+          "page": 19,
+          "chars": 3289,
+          "text_sha256": "8c5a0f7665995205",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 5,
+          "excerpt": "Supplemental Clinical Information: FARA-Freedom Post-Market Clinical Follow-Up Study Study Title A Prospective Open-Label Single Arm Post Market Clinic"
+        },
+        {
+          "page": 20,
+          "chars": 4254,
+          "text_sha256": "9fadf4db10bc1084",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 6,
+          "excerpt": "The primary performance endpoint was Treatment Success in MITT subjects through the Month 12 Assessment defined as: 1. Acute Procedural Success A"
+        },
+        {
+          "page": 21,
+          "chars": 2433,
+          "text_sha256": "e07f5976aa787a79",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 1,
+          "excerpt": "a touch up to be performed thereby adding an additional 20-minute wait period as specified per protocol. Total ablation time averaged 17.8 minutes. Mean"
+        },
+        {
+          "page": 22,
+          "chars": 2699,
+          "text_sha256": "4ef54d916024fd9c",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 1,
+          "excerpt": "Serious Adverse Events The following table summarizes the incidence of all SAEs by AE Category. There were 7 device- or procedure- related SAEs reported in"
+        },
+        {
+          "page": 23,
+          "chars": 2235,
+          "text_sha256": "edd77679c5c2988e",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 3,
+          "excerpt": "Figure 3. Survival Analysis, Primary Performance Endpoint The mode of the earliest failure of the primary effectiveness endpoint for each MITT subject is d"
+        },
+        {
+          "page": 24,
+          "chars": 2891,
+          "text_sha256": "1ef62a9d586080ae",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 11,
+          "excerpt": "HOW SUPPLIED Device Details One (1) FARAWAVE Catheter is supplied sterile using an Ethylene Oxide (EO) process. WARNING: Do not use the device"
+        },
+        {
+          "page": 25,
+          "chars": 3349,
+          "text_sha256": "6bb8c880239834a1",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 7,
+          "excerpt": "Note: If a three-dimensional (3-D) catheter navigation and mapping system is going to be used, please follow the standard operating proced"
+        },
+        {
+          "page": 26,
+          "chars": 3388,
+          "text_sha256": "7fc1f6e7416ec2ab",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 8,
+          "excerpt": "5. Under standard imaging guidance (e.g. fluoroscopy or echocardiography), track the guidewire to the target pulmonary vein."
+        },
+        {
+          "page": 27,
+          "chars": 3227,
+          "text_sha256": "fc088994fd9eef23",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 8,
+          "excerpt": "16. Retract the FARAWAVE Catheter over the guidewire. Change the deployment shape and re-advance to the target ablation site. The spli"
+        },
+        {
+          "page": 28,
+          "chars": 2024,
+          "text_sha256": "6dce166ba378d2b6",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 5,
+          "excerpt": "Complaint Reporting In the event that a serious incident occurred in relation to the device, including all patient deaths for procedures where the FARAPU"
+        },
+        {
+          "page": 29,
+          "chars": 406,
+          "text_sha256": "e90c59d98464b76b",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 1,
+          "excerpt": "GWGW Contents Maximum Guidewire OD %RVWRQ\u00036FLHQWLĬF\u0003&RUSRUDWLRQ \u0016\u0013\u0013\u0003%RVWRQ\u00036FLHQWLĬF\u0003:D\\ 0DUOERURXJK\u000f\u00030$\u0003\u0013\u0014\u001a\u0018\u0015\u0003\u000386$ 86$\u0003&XVWRPHU\u00036HUYLFH\u0003\u000e\u0014\u0010\u001b\u001b\u001b\u0010\u0015\u001a\u0015\u0010"
+        },
+        {
+          "page": 30,
+          "chars": 251,
+          "text_sha256": "4f8d54028255b98c",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 0,
+          "excerpt": "FARASTAR™ Catheter Connection Cable M004PF41M424; M004PF41M434; M004PF41M444 en Instructions for Use 2 0%\u0003'UDZLQJ\u0003\u0018\u0013\u0018\u001a\u0016\u0014\u0016\u001b %ODFN\u0003 . \u0003Ɓ(\u0003ž\u0018\u0011\u0013 BSC (MB IFU Te"
+        },
+        {
+          "page": 31,
+          "chars": 6646,
+          "text_sha256": "9cfd77a67042a6e0",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 8,
+          "excerpt": "BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, FARASTAR CATH CONN CBL, en, 51622662-01A_pretrans TABLE OF CONTENTS REUSE WARNING ..........."
+        },
+        {
+          "page": 32,
+          "chars": 3991,
+          "text_sha256": "7213128fe239ab64",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 5,
+          "excerpt": "• Carefully check the condition of all packaging upon receipt of the cable. The cable is Contents provided sterile. Sterility may be compromised"
+        },
+        {
+          "page": 33,
+          "chars": 781,
+          "text_sha256": "8f230a91770d6420",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 0,
+          "excerpt": "BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, FARASTAR CATH CONN CBL, en, 51622662-01A_pretrans %RVWRQ\u00036FLHQWLĬF\u0003$* Ritterquai 8 4500 Solothurn"
+        },
+        {
+          "page": 34,
+          "chars": 220,
+          "text_sha256": "2eb03f0ed3b843fe",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 0,
+          "excerpt": "FARASTAR™ Pulsed Field Ablation Generator M004PF61M401 en User’s Manual 3 0%\u0003'UDZLQJ\u0003\u0018\u0013\u0018\u001a\u0016\u0014\u0016\u001b %ODFN\u0003 . \u0003Ɓ(\u0003ž\u0018\u0011\u0013\u0003\u0012\u0003&0<. BSC (MB IFU Template 8.5 x 11 Global"
+        },
+        {
+          "page": 35,
+          "chars": 7217,
+          "text_sha256": "aaa6c045d1b23a33",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 0,
+          "excerpt": "TABLE OF CONTENTS 16. CYBERSECURITY ................................................................................................................17 BSC (M"
+        },
+        {
+          "page": 36,
+          "chars": 2701,
+          "text_sha256": "7abfaecab61553be",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 5,
+          "excerpt": "FARASTAR™ Pulsed Field Ablation Generator ONLY Federal Law (USA) restricts this device to sale by or on the order of a physician. Note: The equipment docume"
+        },
+        {
+          "page": 37,
+          "chars": 3171,
+          "text_sha256": "8a05b6316a0d7295",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 6,
+          "excerpt": "AUX 1 BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR Generator, en, 51645472-01A 2 4 CA THE TER STIM EGM IN OUT ECG CONSOLE STIM +"
+        },
+        {
+          "page": 38,
+          "chars": 7923,
+          "text_sha256": "29362ad84a400175",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 6,
+          "excerpt": "3. INDICATIONS FOR USE The FARASTAR PFA Generator when used in conjunction with the FARAWAVE PFA Catheter, is indicated for the isolation of pulmonary v"
+        },
+        {
+          "page": 39,
+          "chars": 7310,
+          "text_sha256": "34b19ce62b9c6a97",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 2,
+          "excerpt": "BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR Generator, en, 51645472-01A • Ensure the FARASTAR PFA Generator and FARASTAR RSM are"
+        },
+        {
+          "page": 40,
+          "chars": 2262,
+          "text_sha256": "f69c25a9a4d107d1",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 0,
+          "excerpt": "• Death • Electric shock • Hypotension • Infection/inflammation/exposure to biohazardous material • Procedural related side effects, for example: • Allergi"
+        },
+        {
+          "page": 41,
+          "chars": 5031,
+          "text_sha256": "ca0ce65a55b5009d",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 2,
+          "excerpt": "10. HOW SUPPLIED BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR Generator, en, 51645472-01A The FARASTAR PFA Genera"
+        },
+        {
+          "page": 42,
+          "chars": 1124,
+          "text_sha256": "1d295817f6bed3ed",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 0,
+          "excerpt": "11.4. Generator Power-ON Procedure 1. Move the Mains switch located on the back panel of the unit to the Power ON position (See Section 20 to identify the Powe"
+        },
+        {
+          "page": 43,
+          "chars": 1609,
+          "text_sha256": "58382e9d2280d853",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 2,
+          "excerpt": "5. In the Therapy Screen, connect the FARAWAVE PFA Catheter to enable therapy. BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR Generator, e"
+        },
+        {
+          "page": 44,
+          "chars": 2016,
+          "text_sha256": "311866d8672f7be3",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 0,
+          "excerpt": "4. Upon completion of initialization, the CONFIRM button will be highlighted as shown in Figure 9. Figure 9. Therapy Screen — Asynchronous Mode — Confirm Sta"
+        },
+        {
+          "page": 45,
+          "chars": 2797,
+          "text_sha256": "ab7c8ab9f6080cc9",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 0,
+          "excerpt": "11.6. Delivering Therapy in Synchronous Mode 1. Select Synchronous Mode by pressing the Sync button in the Pacing Control section of the Therapy Screen. Co"
+        },
+        {
+          "page": 46,
+          "chars": 3792,
+          "text_sha256": "29ab28c4fd486332",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 2,
+          "excerpt": "11.8. Ending a Procedure Press the End Procedure button to exit from the Therapy Screen and start a new procedure. A confirmatory dialog box will appear to"
+        },
+        {
+          "page": 47,
+          "chars": 5895,
+          "text_sha256": "814622dbfc856df2",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 2,
+          "excerpt": "BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR Generator, en, 51645472-01A Problem Category System Notic"
+        },
+        {
+          "page": 48,
+          "chars": 4458,
+          "text_sha256": "c2e9e92807c506b6",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 1,
+          "excerpt": "Problem Category System Notice Number System Notice Type Problem Message Parameter Failure A parameter failure message will be displayed if t"
+        },
+        {
+          "page": 49,
+          "chars": 5395,
+          "text_sha256": "cd6f5d9f0be23480",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 7,
+          "excerpt": "13. ELECTROMAGNETIC COMPATIBILITY (EMC) INFORMATION The tables below contain FARAPULSE PFA System compliance information on the electromagnetic emissions a"
+        },
+        {
+          "page": 50,
+          "chars": 4911,
+          "text_sha256": "cb785adbd3c2c39c",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 5,
+          "excerpt": "13.3. Separation distances Recommended separation distances between portable and mobile RF communications equipment and the system. The system is intended f"
+        },
+        {
+          "page": 51,
+          "chars": 655,
+          "text_sha256": "19be177205b4c05b",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 2,
+          "excerpt": "19. WARRANTY For device warranty information, visit (www.bostonscientific.com/warranty). FARAPULSE, FARASTAR, and FARAWAVE are trademarks of Boston Scientif"
+        },
+        {
+          "page": 52,
+          "chars": 634,
+          "text_sha256": "8505068e4a254d5e",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 0,
+          "excerpt": "AC InputAC Input Atmospheric Pressure Limitation Catalog Number Contents Date of Manufacture 'HĬEULOODWLRQ\u0010SURRI\u0003W\\SH\u0003&)\u0003DSSOLHG\u0003SDUW Do not use if packag"
+        },
+        {
+          "page": 53,
+          "chars": 392,
+          "text_sha256": "cd87330fbc4334b0",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 0,
+          "excerpt": "BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR Generator, en, 51645472-01A %RVWRQ\u00036FLHQWLĬF\u0003&RUSRUDWLRQ \u0016\u0013\u0013\u0003%RVWRQ\u00036FLHQWLĬF\u0003:D\\ 0DUOE"
+        },
+        {
+          "page": 54,
+          "chars": 206,
+          "text_sha256": "efbb3fea5055c56c",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 0,
+          "excerpt": "FARASTAR™ Recording System Module M004PF61M407 en User’s Manual 3 0%\u0003'UDZLQJ\u0003\u0018\u0013\u0018\u001a\u0016\u0014\u0016\u001b %ODFN\u0003 . \u0003Ɓ(\u0003ž\u0018\u0011\u0013\u0003\u0012\u0003&0<. BSC (MB IFU Template 8.5 x 11 Global, 923100"
+        },
+        {
+          "page": 55,
+          "chars": 4759,
+          "text_sha256": "936248c8d973c5f7",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 0,
+          "excerpt": "TABLE OF CONTENTS 1. DEVICE DESCRIPTION ........................................................................................................... 3 Figure"
+        },
+        {
+          "page": 56,
+          "chars": 1525,
+          "text_sha256": "585e33f0c35d60fc",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 0,
+          "excerpt": "FARASTAR™ Recording System Module ONLY Federal Law (USA) restricts this device to sale by or on the order of a physician. Note: The equipment documented in"
+        },
+        {
+          "page": 57,
+          "chars": 4541,
+          "text_sha256": "e594c4dc4cc717f3",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 2,
+          "excerpt": "AUX 1.3. System Components The basic connection scheme is shown below: BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR RSM, en, 51645473-0"
+        },
+        {
+          "page": 58,
+          "chars": 4241,
+          "text_sha256": "b2df729e629899eb",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 4,
+          "excerpt": "AUX ECG EGM IN IN OUT OUT CONSOLE AUX STIM CH 1 CH 2 - + POW ER BLA NK TEST NORMAL TI.6AL. 250VAC Figure 3. FARASTAR RSM External Panel Inter"
+        },
+        {
+          "page": 59,
+          "chars": 6312,
+          "text_sha256": "9f5b4edbb3603c58",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 2,
+          "excerpt": "BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR RSM, en, 51645473-01A • Ensure that any additional equipment used with the FARAPULSE"
+        },
+        {
+          "page": 60,
+          "chars": 5924,
+          "text_sha256": "ffe0eedac3464d2f",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 0,
+          "excerpt": "Instructions for Use — Power Supply Cord If not already connected, connect the Power Supply Cord to the FARAST"
+        },
+        {
+          "page": 61,
+          "chars": 4291,
+          "text_sha256": "3cdcea2cfa4de0dc",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 0,
+          "excerpt": "11.2. Electromagnetic Immunity BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR RSM, en, 51645473-01A FARASTAR RSM—Electromagnetic Immunity"
+        },
+        {
+          "page": 62,
+          "chars": 3985,
+          "text_sha256": "44ea4c42bb67b1dd",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 6,
+          "excerpt": "12. DISPOSAL It is important to understand and follow all local laws regarding the safe and proper disposal of electrical instrumentation. The durable porti"
+        },
+        {
+          "page": 63,
+          "chars": 141,
+          "text_sha256": "fff3c0cb82430f34",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 0,
+          "excerpt": "BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR RSM, en, 51645473-01A 10 %ODFN\u0003 . \u0003Ɓ(\u0003ž\u0018\u0011\u0013\u0003\u0012\u0003&0<.\u0003 0%\u0003'UDZLQJ\u0003\u0018\u0013\u0018\u001a\u0016\u0014\u0016\u001b"
+        },
+        {
+          "page": 64,
+          "chars": 623,
+          "text_sha256": "8382e84d3a94c8e0",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 0,
+          "excerpt": "AC InputAC Input Atmospheric Pressure Limitation Catalog Number Contents Date of Manufacture 'HĬEULOODWLRQ\u0010SURRI\u0003W\\SH\u0003&)\u0003DSSOLHG\u0003SDUW Do not use if packag"
+        },
+        {
+          "page": 65,
+          "chars": 386,
+          "text_sha256": "03ad48b78c005ef2",
+          "pma_codes": [],
+          "pma_mismatch": false,
+          "product_token_hits": 0,
+          "excerpt": "BSC (MB IFU Template 8.5 x 11 Global, 92310050M), IFU, MB, FARASTAR RSM, en, 51645473-01A %RVWRQ\u00036FLHQWLĬF\u0003&RUSRUDWLRQ \u0016\u0013\u0013\u0003%RVWRQ\u00036FLHQWLĬF\u0003:D\\ 0DUOERURXJK"
+        }
+      ]
+    }
+  ]
+}

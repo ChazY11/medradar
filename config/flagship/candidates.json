@@ -1,0 +1,515 @@
+{
+  "schema": "flagship-001.candidates.v1",
+  "updated_at": "2026-12-19T06:48:42Z",
+  "note": "Unconfirmed candidates evidence; only candidates with target_ready_for_seed=true and industry confirmation may be promoted to config/flagship/<SLUG>.json seeds.",
+  "candidates": [
+    {
+      "number": "02",
+      "slug": "MICRA-AV2",
+      "name": "Medtronic Micra AV2",
+      "manufacturer": "Medtronic, Inc.",
+      "status": "specific_identity_locked_initial_dossier",
+      "target_ready_for_seed": true,
+      "anchors": {
+        "udi_di": "00763000078645",
+        "ref": "MC2AVR1",
+        "brand_name": "Micra™ AV2",
+        "product_codes": [
+          "PNJ"
+        ],
+        "pma": "P150033",
+        "pma_scope": "family/follow-up supplements mention MC2AVR1; not variant-exclusive"
+      },
+      "gaps": [
+        "PMA P150033 is family-level (Micra); no variant-exclusive AV2 pivotal trial verified in snapshot",
+        "openFDA exact 510k none (PMA family)"
+      ],
+      "evidence_file": "docs/data/flagship/candidates-02-10.scan.json",
+      "queries": {
+        "brand_fts": [
+          "MICRA"
+        ],
+        "company_patterns": [
+          "%medtronic%"
+        ],
+        "model_fts": [
+          "MC2AVR1",
+          "MC2AV"
+        ],
+        "terms": [
+          "MICRA AV2",
+          "MICRA"
+        ]
+      },
+      "official_regulatory_anchor": {
+        "type": "PMA",
+        "pma": "P150033",
+        "supplement": "S161",
+        "date": "2023-04-20",
+        "description": "Approval for two new models in the Micra Transcatheter Pacing System family, the Micra VR2 and Micra AV2; model string MC2AVR1 appears in later P150033 records",
+        "product_code": "PNJ",
+        "udi_di": "00763000078645",
+        "brand": "Micra™ AV2",
+        "company": "Medtronic, Inc.",
+        "udi_public_version_date": "2026-05-06"
+      },
+      "official_status": "specific_identity_locked_initial_dossier",
+      "official_open_items": [
+        "region/version commercialization scope",
+        "US UDI description 'TPS MC2AVR1 MICRA AV2 US' indicates US configuration; non-US variants pending",
+        "20-dimension longitudinal dossier (technology, clinical, bench, postmarket, patents)",
+        "MRI condition details from IFU/manual"
+      ],
+      "dossier_path": "docs/flagship-001/02-MICRA-AV2/README.md",
+      "structured_data_path": "docs/data/flagship/02-MICRA-AV2.json"
+    },
+    {
+      "number": "03",
+      "slug": "TRICLIP-G4",
+      "name": "Abbott TriClip G4",
+      "manufacturer": "Abbott Medical",
+      "status": "regulatory_anchor_locked",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "pma": "P230007",
+        "product_codes": [
+          "NPS"
+        ],
+        "trade_name": "TriClip Systems / TriClip Delivery System"
+      },
+      "gaps": [
+        "No TriClip UDI-DI/REF in reference_slim udi_device snapshot",
+        "G4 vs XT/other variant not locked",
+        "FDA PMA confirmed TriClip system; exact G4 REF/UDI needs manufacturer/openFDA live check"
+      ],
+      "evidence_file": "docs/data/flagship/candidates-02-10.scan.json",
+      "queries": {
+        "brand_fts": [
+          "TRICLIP"
+        ],
+        "company_patterns": [
+          "%abbott%"
+        ],
+        "model_fts": [],
+        "terms": [
+          "TRICLIP"
+        ]
+      },
+      "official_regulatory_anchor": {
+        "type": "PMA",
+        "pma": "P230007",
+        "supplement": "original",
+        "date": "2024-04-01",
+        "description": "TriClip G4 System approval; indications improve quality of life/functional status in symptomatic severe tricuspid regurgitation",
+        "product_code": "NPS",
+        "records_count": 24
+      },
+      "official_status": "regulatory_anchor_locked",
+      "official_open_items": [
+        "specific G4 clip model/REF/UDI",
+        "full indications/contraindications from SSED",
+        "clinical trial/registry evidence"
+      ]
+    },
+    {
+      "number": "04",
+      "slug": "EVOQUE",
+      "name": "Edwards EVOQUE",
+      "manufacturer": "Edwards Lifesciences LLC",
+      "status": "regulatory_anchor_locked",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "pma": "P230013",
+        "product_codes": [
+          "NPW",
+          "QWA"
+        ],
+        "system_model": "9850EV"
+      },
+      "gaps": [
+        "Multiple valve sizes/models (44/48/52/56) and system components; target size not specified by Founder",
+        "Stabilizer/Loading System separate UDI rows must not merge",
+        "Trial search NCT07321899 was unrelated Medtronic Intrepid; no EVOQUE trial confirmed in snapshot"
+      ],
+      "evidence_file": "docs/data/flagship/candidates-02-10.scan.json",
+      "queries": {
+        "brand_fts": [
+          "EVOQUE"
+        ],
+        "company_patterns": [
+          "%edwards%"
+        ],
+        "model_fts": [],
+        "terms": [
+          "EVOQUE"
+        ]
+      },
+      "official_regulatory_anchor": {
+        "type": "PMA",
+        "pma": "P230013",
+        "supplement": "original",
+        "date": "2024-02-01",
+        "description": "Edwards EVOQUE Tricuspid Valve Replacement System approval; S004 2024-10-03 added 56 mm valve size",
+        "product_code": "NPW",
+        "records_count": 34
+      },
+      "official_status": "regulatory_anchor_locked",
+      "official_open_items": [
+        "specific valve size/model/REF/UDI",
+        "indications and clinical evidence",
+        "delivery system configuration"
+      ]
+    },
+    {
+      "number": "05",
+      "slug": "VOLUSON-SIGNATURE-20",
+      "name": "GE HealthCare Voluson Signature 20",
+      "manufacturer": "GE HealthCare",
+      "status": "regulatory_anchor_locked",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "brand": "Voluson",
+        "company_observed": "GE Healthcare Austria GmbH & Co OG"
+      },
+      "gaps": [
+        "No Signature/Signature 20 model in reference_slim Voluson UDI rows (only legacy E10/VE8/E6/S8/P8 等)",
+        "No 510k match in fda_510k_page snapshot; exact model/REF/UDI requires live source check"
+      ],
+      "evidence_file": "docs/data/flagship/candidates-02-10.scan.json",
+      "queries": {
+        "brand_fts": [
+          "VOLUSON"
+        ],
+        "company_patterns": [
+          "%ge %",
+          "%general electric%"
+        ],
+        "model_fts": [],
+        "terms": [
+          "VOLUSON SIGNATURE 20",
+          "VOLUSON"
+        ]
+      },
+      "official_regulatory_anchor": {
+        "type": "510(k)",
+        "k_numbers": [
+          {
+            "k": "K233692",
+            "date": "2024-03-07",
+            "device": "Voluson Signature 20, Voluson Signature 18"
+          },
+          {
+            "k": "K262393",
+            "date": "2026-11-17",
+            "device": "Voluson Signature 16; Voluson Signature 18; Voluson Signature 20"
+          }
+        ],
+        "product_code": "IYN",
+        "applicant": "GE Medical Systems Ultrasound and Primary Care Diagnostics"
+      },
+      "official_status": "regulatory_anchor_locked",
+      "official_open_items": [
+        "specific transducer/configuration/REF/UDI",
+        "system vs probe identity",
+        "clinical/technical evidence"
+      ]
+    },
+    {
+      "number": "06",
+      "slug": "INTELLIVUE-MX850",
+      "name": "Philips IntelliVue MX850",
+      "manufacturer": "Philips Medizin Systeme Böblingen GmbH",
+      "status": "regulatory_anchor_locked",
+      "target_ready_for_seed": true,
+      "anchors": {
+        "udi_di": "00884838070790",
+        "ref": "866470",
+        "model": "IntelliVue Patient Monitor MX850",
+        "brand_name": "IntelliVue Patient Monitor MX850",
+        "product_codes": [
+          "MHX"
+        ]
+      },
+      "gaps": [
+        "No exact MX850 510k in fda_510k_page snapshot; older IntelliVue K records exist but not exact model-specific; UDI row is strong identity anchor"
+      ],
+      "evidence_file": "docs/data/flagship/candidates-02-10.scan.json",
+      "queries": {
+        "brand_fts": [
+          "INTELLIVUE"
+        ],
+        "company_patterns": [
+          "%philips%"
+        ],
+        "model_fts": [
+          "MX850"
+        ],
+        "terms": [
+          "MX850",
+          "INTELLIVUE"
+        ]
+      },
+      "official_regulatory_anchor": {
+        "type": "510(k)",
+        "k_numbers": [
+          {
+            "k": "K210906",
+            "date": "2021-10-07"
+          },
+          {
+            "k": "K231671",
+            "date": "2023-12-19"
+          },
+          {
+            "k": "K221348",
+            "date": "2023-02-03"
+          },
+          {
+            "k": "K251702",
+            "date": "2025-11-10"
+          }
+        ],
+        "device": "IntelliVue Patient Monitor MX850; model 866470 appears in K221348/K231671",
+        "applicant": "Philips Medizin Systeme Boeblingen GmbH"
+      },
+      "official_status": "regulatory_anchor_locked",
+      "official_open_items": [
+        "specific model 866470 REF/UDI",
+        "configuration/modules",
+        "clinical/technical evidence"
+      ]
+    },
+    {
+      "number": "07",
+      "slug": "EVITA-V800",
+      "name": "Dräger Evita V800",
+      "manufacturer": "Drägerwerk AG & Co. KGaA",
+      "status": "regulatory_anchor_locked",
+      "target_ready_for_seed": true,
+      "anchors": {
+        "udi_di": "04048675542148",
+        "ref": "8422500",
+        "brand_name": "Evita V800",
+        "product_codes": [
+          "CBK"
+        ]
+      },
+      "gaps": [
+        "No exact Evita V800 510k in fda_510k_page snapshot",
+        "Unicode company name Dräger requires careful normalization"
+      ],
+      "evidence_file": "docs/data/flagship/candidates-02-10.scan.json",
+      "queries": {
+        "brand_fts": [
+          "EVITA"
+        ],
+        "company_patterns": [
+          "%dr%ger%",
+          "%draeger%"
+        ],
+        "model_fts": [
+          "V800"
+        ],
+        "terms": [
+          "EVITA V800"
+        ]
+      },
+      "official_regulatory_anchor": {
+        "type": "510(k)",
+        "k": "K222024",
+        "date": "2023-05-16",
+        "device": "Evita V800, Evita V600",
+        "applicant": "Draegerwerk AG & Co KGaA",
+        "product_code": "CBK"
+      },
+      "official_status": "regulatory_anchor_locked",
+      "official_open_items": [
+        "specific Ventilator configuration/REF/UDI",
+        "software version",
+        "clinical/technical evidence"
+      ]
+    },
+    {
+      "number": "08",
+      "slug": "HUGO-RAS",
+      "name": "Medtronic Hugo RAS",
+      "manufacturer": "Medtronic",
+      "status": "regulatory_anchor_locked",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "trials": [
+          "NCT05715827",
+          "NCT05696444",
+          "NCT06445504"
+        ]
+      },
+      "gaps": [
+        "No Hugo UDI rows in reference_slim udi_device snapshot (FTS+company query 0)",
+        "No Hugo 510k/PMA match in reference tables",
+        "Multiple robot components/configurations; exact system/arm REF/UDI requires deeper source scan"
+      ],
+      "evidence_file": "docs/data/flagship/candidates-02-10.scan.json",
+      "queries": {
+        "brand_fts": [
+          "HUGO"
+        ],
+        "company_patterns": [
+          "%medtronic%"
+        ],
+        "model_fts": [],
+        "terms": [
+          "HUGO"
+        ]
+      },
+      "official_regulatory_anchor": {
+        "type": "510(k)",
+        "k_numbers": [
+          {
+            "k": "K250725",
+            "date": "2025-12-03",
+            "device": "Hugo RAS System"
+          },
+          {
+            "k": "K261444",
+            "date": "2026-11-13",
+            "device": "Hugo RAS System"
+          }
+        ],
+        "applicant": "Covidien, LLC",
+        "product_code": "SCV"
+      },
+      "official_status": "regulatory_anchor_locked",
+      "official_open_items": [
+        "specific arm/instrument configurations/REF/UDI",
+        "region/version",
+        "clinical evidence"
+      ]
+    },
+    {
+      "number": "09",
+      "slug": "HARMONIC-1100",
+      "name": "Ethicon HARMONIC 1100",
+      "manufacturer": "Ethicon Endo-Surgery, LLC",
+      "status": "regulatory_anchor_locked",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "brand": "Harmonic",
+        "company_observed": "ETHICON ENDO-SURGERY, LLC",
+        "model_refs": [
+          "HAR1120",
+          "HAR1136"
+        ],
+        "product_codes": [
+          "GEI"
+        ]
+      },
+      "gaps": [
+        "Exact HARMONIC 1100 Shears models HAR1120/HAR1136 have UDI rows; need industry confirmation of target length/variant before seed"
+      ],
+      "evidence_file": "docs/data/flagship/candidates-02-10.scan.json",
+      "queries": {
+        "brand_fts": [
+          "HARMONIC"
+        ],
+        "company_patterns": [
+          "%ethicon%",
+          "%johnson%"
+        ],
+        "model_fts": [],
+        "terms": [
+          "HARMONIC 1100"
+        ]
+      },
+      "official_regulatory_anchor": {
+        "type": "510(k)",
+        "k": "K254196",
+        "date": "2026-09-17",
+        "device": "HARMONIC 1100 Shears (HAR1120); HARMONIC 1100 Shears (HAR1136)",
+        "applicant": "Ethicon Endo-Surgery, LLC",
+        "product_code": "GEI"
+      },
+      "official_status": "regulatory_anchor_locked",
+      "official_open_items": [
+        "specific shears length/config/REF/UDI",
+        "generator compatibility",
+        "clinical/technical evidence"
+      ],
+      "observed_variants": [
+        {
+          "di": "07613327586565",
+          "ref": "HAR1120",
+          "brand": "N/A"
+        },
+        {
+          "di": "10705036026174",
+          "ref": "HAR1120",
+          "brand": "Harmonic"
+        },
+        {
+          "di": "07613327586589",
+          "ref": "HAR1136",
+          "brand": "N/A"
+        },
+        {
+          "di": "10705036026167",
+          "ref": "HAR1136",
+          "brand": "Harmonic"
+        }
+      ]
+    },
+    {
+      "number": "10",
+      "slug": "MASIMO-ROOT",
+      "name": "Masimo Root",
+      "manufacturer": "Masimo Corporation",
+      "status": "regulatory_anchor_locked",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "product_codes": [
+          "MWI"
+        ],
+        "company": "MASIMO CORPORATION"
+      },
+      "gaps": [
+        "Multiple Root variants/configurations; target model not specified by Founder",
+        "P150004 belongs to Abbott DRG, not Masimo Root — excluded",
+        "No Masimo Root 510k in reference snapshot; exact variant selection required"
+      ],
+      "evidence_file": "docs/data/flagship/candidates-02-10.scan.json",
+      "queries": {
+        "brand_fts": [
+          "ROOT"
+        ],
+        "company_patterns": [
+          "%masimo%"
+        ],
+        "model_fts": [],
+        "terms": [
+          "MASIMO ROOT"
+        ]
+      },
+      "official_regulatory_anchor": {
+        "type": "510(k)",
+        "k_numbers": [
+          {
+            "k": "K151644",
+            "date": "2016-02-12",
+            "device": "Masimo Root Vital Signs Monitoring System and Accessories"
+          },
+          {
+            "k": "K142394",
+            "date": "2014-11-25",
+            "device": "Masimo Root Monitoring System and Accessories"
+          }
+        ],
+        "applicant": "Masimo Corporation"
+      },
+      "official_status": "regulatory_anchor_locked",
+      "official_open_items": [
+        "specific Root model/modules/REF/UDI",
+        "region/configuration",
+        "clinical/technical evidence"
+      ]
+    }
+  ]
+}
