@@ -1636,22 +1636,35 @@ def build_router(service: RadarService | None = None) -> APIRouter:
         return payload
 
     @router.get("/flagship")
-    def flagship(query: str = Query(..., min_length=1, max_length=200)) -> dict[str, Any]:
+    def flagship(query: str = Query(..., min_length=1, max_length=200),
+                 if_none_match: str | None = Header(default=None, alias="If-None-Match")) -> Any:
         """Resolve one query against the unified flagship evidence files (docs/data/flagship/*.json)."""
-        from .flagship_evidence import resolve_flagship
-        return resolve_flagship(query)
+        from .flagship_evidence import cache_headers, resolve_flagship
+        payload = resolve_flagship(query)
+        headers = cache_headers(payload)
+        if if_none_match and if_none_match.strip() == headers["ETag"]:
+            return Response(status_code=304, headers=headers)
+        return JSONResponse(content=payload, headers=headers)
 
     @router.get("/flagship/products")
-    def flagship_products() -> dict[str, Any]:
-        from .flagship_evidence import list_products
+    def flagship_products(if_none_match: str | None = Header(default=None, alias="If-None-Match")) -> Any:
+        from .flagship_evidence import cache_headers, list_products
         products = list_products()
-        return {"schema": "medradar.flagship.products.v1", "count": len(products), "products": products}
+        payload = {"schema": "medradar.flagship.products.v1", "count": len(products), "products": products}
+        headers = cache_headers(payload)
+        if if_none_match and if_none_match.strip() == headers["ETag"]:
+            return Response(status_code=304, headers=headers)
+        return JSONResponse(content=payload, headers=headers)
 
     @router.get("/flagship/audit")
-    def flagship_audit() -> dict[str, Any]:
-        from .flagship_evidence import audit_flagship
+    def flagship_audit(if_none_match: str | None = Header(default=None, alias="If-None-Match")) -> Any:
+        from .flagship_evidence import audit_flagship, cache_headers
         products = audit_flagship()
-        return {"schema": "medradar.flagship.audit.v1", "count": len(products), "products": products}
+        payload = {"schema": "medradar.flagship.audit.v1", "count": len(products), "products": products}
+        headers = cache_headers(payload)
+        if if_none_match and if_none_match.strip() == headers["ETag"]:
+            return Response(status_code=304, headers=headers)
+        return JSONResponse(content=payload, headers=headers)
 
     @router.get("/device")
     def device(query: str = Query(..., min_length=1, max_length=120),

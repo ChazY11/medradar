@@ -66,3 +66,9 @@ Schema: `medradar.flagship.evidence.v1`（resolved payload）/ `medradar.flagshi
 - 供前端 `/flagship` 卡片直接使用，避免硬编码“仅 FARAWAVE 完整”判断；缺失研究包时 has_research_package=false，不伪造。
 
 - 探针更新：`tools/flagship_live_check.py` 现共 18 项（新增 `audit_portfolio_images_metadata`），生产 f2a68104 实测 18/18。
+
+## 缓存与条件请求（ETag / 304）
+
+- `/api/radar/flagship`、`/flagship/products`、`/flagship/audit` 响应带 `ETag`（基于规范化 JSON 的稳定弱 ETag）与 `Cache-Control: public, max-age=60`。
+- 客户端携带 `If-None-Match: <ETag>` 时，命中返回 **304 Not Modified**（无 body），减少前端重复传输；ETag 会随 payload 内容变化。
+- 服务级实现：`flagship_evidence.payload_etag()/cache_headers()`；测试覆盖键序无关与内容变更。
