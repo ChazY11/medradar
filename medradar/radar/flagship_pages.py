@@ -154,7 +154,7 @@ PAGE_CSS = """
 .fp-index-head{padding:32px 40px 24px;border-bottom:1px solid var(--fp-line);background:linear-gradient(180deg,#fbfaf7,#f4f3ee)}.fp-index-head h1{max-width:24ch}.fp-index-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:26px 40px 36px}.fp-card{display:flex;flex-direction:column;min-width:0}.fp-card--featured{border-color:var(--fp-accent);box-shadow:0 4px 18px rgba(13,91,80,.08)}.fp-card--focus{outline:2px solid var(--fp-accent);outline-offset:2px}.fp-card-visual{height:122px;display:flex;align-items:center;justify-content:center;background:#eaf0eb;border-bottom:1px solid var(--fp-line);color:var(--fp-accent)}.fp-mini{width:100%;height:118px}.fp-placeholder{font-size:12px;letter-spacing:.08em;color:var(--fp-muted);text-align:center;line-height:1.6}.fp-card-body{padding:16px}.fp-card-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--fp-muted)}.fp-company{font-weight:700}.fp-tag{display:inline-block;border:1px solid var(--fp-line);border-radius:999px;padding:2px 7px;font-size:11px;color:var(--fp-muted);white-space:nowrap}.fp-tag--live{border-color:#8bb6a6;color:var(--fp-accent);background:#eef7f2}.fp-card h2{font-size:19px;line-height:1.3;margin:10px 0 8px;max-width:none}.fp-card-meta{font-size:12px;color:var(--fp-muted);font-family:ui-monospace,Consolas,monospace;margin:0 0 8px}.fp-card-source{font-size:12px;color:var(--fp-muted);margin:0 0 10px}.fp-meter{height:4px;background:#e2e7e2;overflow:hidden;margin:0 0 14px}.fp-meter span{display:block;height:100%;background:var(--fp-accent)}.fp-card-link{font-weight:700;font-size:13px;text-decoration:none}.fp-card-link--muted{color:var(--fp-muted);font-weight:500}.fp-focusbox{margin:0 40px;border:1px solid var(--fp-line);background:#fff;padding:14px 16px;font-size:13px;line-height:1.7}.fp-focusbox b{color:var(--fp-accent)}.fp-index-search{display:flex;gap:8px;max-width:600px;margin-top:18px}.fp-index-search input{flex:1;min-width:0;min-height:44px;border:1px solid var(--fp-line);padding:8px 12px;font:inherit;background:#fff}.fp-index-search button{min-height:44px;padding:8px 16px;border:1px solid var(--fp-accent);background:var(--fp-accent);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .fp-mobile-toc{display:none;margin:12px 0;border:1px solid var(--fp-line);background:#fff}.fp-mobile-toc summary{padding:12px 14px;cursor:pointer;font-weight:700}.fp-mobile-toc a{display:block;padding:8px 14px;border-top:1px solid var(--fp-line);text-decoration:none}
 .fp-print{display:inline-flex}.fp-json{font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
-@media(max-width:980px){.fp-layout{grid-template-columns:1fr}.fp-side{display:none}.fp-mobile-toc{display:block}.fp-main{padding:2px 20px 28px}.fp-hero,.fp-index-head{padding:24px 20px}.fp-index-grid{padding:20px;grid-template-columns:1fr}.fp-grid{grid-template-columns:1fr}.fp-focusbox{margin:0 20px}}
+.fp-mode{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center}.fp-mode span{font-size:11px;color:var(--fp-muted);letter-spacing:.06em}.fp-mode button{min-height:34px;padding:4px 10px;border:1px solid var(--fp-line);background:#fff;color:var(--fp-ink);font:inherit;font-size:12px;cursor:pointer}.fp-mode button[aria-pressed="true"]{background:var(--fp-accent);border-color:var(--fp-accent);color:#fff}.fp-filter{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.fp-filter button{min-height:34px;padding:4px 10px;border:1px solid var(--fp-line);background:#fff;color:var(--fp-ink);font:inherit;font-size:12px;cursor:pointer}.fp-filter button[aria-pressed="true"]{background:var(--fp-accent);border-color:var(--fp-accent);color:#fff}.fp-filter-count{font-size:12px;color:var(--fp-muted);align-self:center;margin-left:4px}@media(max-width:980px){.fp-layout{grid-template-columns:1fr}.fp-side{display:none}.fp-mobile-toc{display:block}.fp-main{padding:2px 20px 28px}.fp-hero,.fp-index-head{padding:24px 20px}.fp-index-grid{padding:20px;grid-template-columns:1fr}.fp-grid{grid-template-columns:1fr}.fp-focusbox{margin:0 20px}}
 @media(max-width:520px){.fp h1{font-size:31px}.fp h2{font-size:21px}.fp-id{grid-template-columns:1fr}.fp-id div:nth-child(odd){border-right:0}.fp-timeline li{grid-template-columns:1fr;gap:2px}.fp-actions .fp-btn{flex:1 1 auto;justify-content:center}.fp-index-search{flex-direction:column}.fp-index-search button{width:100%}.fp-main{padding-left:14px;padding-right:14px}.fp-hero,.fp-index-head{padding-left:16px;padding-right:16px}}
 @media print{.fp-side,.fp-mobile-toc,.fp-actions,.fp-toggle{display:none!important}.fp{border:0}.fp-layout{display:block}.fp-main{padding:0}.fp-section{break-inside:avoid}.fp{background:#fff}}
 """
@@ -386,6 +386,14 @@ def _unknowns(data):
 
 def _sources(data):
     out=[]
+    def cat(s):
+        st=str(s.get("type") or "").lower()
+        if any(k in st for k in ("recall","maude","safety")): return "safety"
+        if "patent" in st: return "patent"
+        if any(k in st for k in ("pubmed","paper","literature","journal")): return "literature"
+        if any(k in st for k in ("clinical","trial","registry")): return "clinical"
+        if any(k in st for k in ("fda","udi","ifu","premarket","ssed","regulatory")): return "regulatory"
+        return "company"
     for s in data.get("sources") or []:
         if not isinstance(s, dict): continue
         sid=str(s.get("id") or "")
@@ -394,8 +402,9 @@ def _sources(data):
         url=str(s.get("url") or "")
         title=_e(s.get("title") or sid)
         title_html=f'<a href="{_e(url)}" target="_blank" rel="noopener noreferrer">{title} ↗</a>' if url.startswith(("http://","https://")) else title
-        out.append(f'<details class="fp-src-item" id="src-{_e(sid)}"><summary><span class="fp-src-id">{_e(sid)}</span><span class="fp-src-title">{title_html}</span><span class="fp-grade {gcls}">证据 {_e(grade.upper())}</span><span class="fp-src-meta">{_e(s.get("publisher") or "")} · {_e(s.get("type") or "")}</span></summary><div class="fp-src-body"><b>支持内容</b>：{_e(s.get("note") or s.get("supports") or "—")}<br><b>来源 / 读取状态</b>：{_e(s.get("origin") or "—")}</div></details>')
-    return '<div class="fp-src-list">' + ("".join(out) or '<p class="fp-muted">暂无来源。</p>') + '</div>'
+        out.append(f'<details class="fp-src-item" data-cat="{cat(s)}" id="src-{_e(sid)}"><summary><span class="fp-src-id">{_e(sid)}</span><span class="fp-src-title">{title_html}</span><span class="fp-grade {gcls}">证据 {_e(grade.upper())}</span><span class="fp-src-meta">{_e(s.get("publisher") or "")} · {_e(s.get("type") or "")}</span></summary><div class="fp-src-body"><b>支持内容</b>：{_e(s.get("note") or s.get("supports") or "—")}<br><b>来源 / 读取状态</b>：{_e(s.get("origin") or "—")}</div></details>')
+    bar='<div class="fp-filter" role="group" aria-label="证据分类"><button type="button" data-ev="all" aria-pressed="true">全部</button><button type="button" data-ev="regulatory" aria-pressed="false">监管</button><button type="button" data-ev="clinical" aria-pressed="false">临床</button><button type="button" data-ev="literature" aria-pressed="false">论文</button><button type="button" data-ev="patent" aria-pressed="false">专利</button><button type="button" data-ev="safety" aria-pressed="false">安全</button><button type="button" data-ev="company" aria-pressed="false">企业/其他</button><span class="fp-filter-count" id="fp-filter-count"></span></div>'
+    return bar + '<div class="fp-src-list">' + ("".join(out) or '<p class="fp-muted">暂无来源。</p>') + '</div>'
 
 def _sections(data):
     ident=_identity(data)
@@ -418,6 +427,28 @@ def _sections(data):
     body.append(_section("fp-evidence","14 · Evidence center","原始证据中心", _sources(data)))
     return f'<div class="fp-layout"><aside class="fp-side"><b>ON THIS PAGE</b>{toc}</aside><div class="fp-main"><details class="fp-mobile-toc"><summary>本页目录 / 章节</summary>{toc}</details>{"".join(body)}</div></div>'
 
+PRODUCT_JS = r'''<script>
+(function(){
+  var root=document.querySelector('.fp'); if(!root) return;
+  var modeBtns=root.querySelectorAll('[data-depth]'); var sections=Array.from(root.querySelectorAll('.fp-section'));
+  var visible={brief:['fp-overview','fp-identity','fp-postmarket'],study:['fp-overview','fp-visual','fp-identity','fp-specs','fp-trials','fp-postmarket','fp-evidence']};
+  function setDepth(mode){
+    modeBtns.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.depth===mode?'true':'false');});
+    sections.forEach(function(s){ s.hidden = mode!=='all' && !(visible[mode]||[]).includes(s.id); });
+    root.querySelectorAll('.fp-side a,.fp-mobile-toc a').forEach(function(a){ var sec=document.getElementById((a.getAttribute('href')||'').slice(1)); a.hidden=sec?!!sec.hidden:false; });
+  }
+  modeBtns.forEach(function(b){ b.addEventListener('click',function(){setDepth(b.dataset.depth);}); });
+  var fbtns=root.querySelectorAll('[data-ev]'); var items=root.querySelectorAll('.fp-src-item'); var count=document.getElementById('fp-filter-count');
+  function setFilter(cat){
+    fbtns.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.ev===cat?'true':'false');});
+    var n=0; items.forEach(function(el){ var on=cat==='all'||el.dataset.cat===cat; el.hidden=!on; if(on)n++; });
+    if(count) count.textContent='显示 '+n+' / '+items.length+' 条';
+  }
+  fbtns.forEach(function(b){ b.addEventListener('click',function(){setFilter(b.dataset.ev);}); });
+  setFilter('all');
+})();
+</script>'''
+
 def product_html(data) -> str:
     from .pages import layout
     ident=_identity(data)
@@ -428,10 +459,12 @@ def product_html(data) -> str:
   <h1>{_e(title)}</h1>
   <p class="fp-sub">{_e(data.get("title_en") or "")}</p>
   <div class="fp-chips">{_id_links(data, ident)}</div>
-  <div class="fp-actions"><a class="fp-btn" href="#fp-evidence">查看原始证据中心 →</a><a class="fp-btn fp-btn--ghost" href="/flagship">全部旗舰技术档案</a><a class="fp-btn fp-btn--ghost" href="#fp-specs">参数与来源</a></div>
+  <div class="fp-actions"><a class="fp-btn" href="#fp-evidence">查看原始证据中心 →</a><a class="fp-btn fp-btn--ghost" href="/flagship">全部旗舰技术档案</a><a class="fp-btn fp-btn--ghost" href="#fp-specs">参数与来源</a><button class="fp-btn fp-btn--ghost" type="button" onclick="window.print()">打印 / 另存为 PDF</button></div>
+  <div class="fp-mode" role="group" aria-label="阅读深度"><span>阅读深度</span><button type="button" data-depth="brief" aria-pressed="false">30 秒概览</button><button type="button" data-depth="study" aria-pressed="false">5 分钟研究</button><button type="button" data-depth="all" aria-pressed="true">20 分钟深度</button></div>
 </div>
 {_sections(data)}
-</div>'''
+</div>
+{PRODUCT_JS}'''
     return layout(title=str(title) + " · 旗舰技术档案 · MedRadar", body=body, active="flagship", meta='<meta name="medradar-page" content="flagship-product">')
 
 def index_html(q: str = "") -> str:
