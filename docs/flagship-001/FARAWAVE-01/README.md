@@ -200,3 +200,7 @@ openFDA MAUDE 宽口径 device.brand_name:FARAWAVE 查询时点 total = **5,665*
 完整来源表、覆盖矩阵与证据等级见 docs/flagship-001/FARAWAVE-01/sources.md；机器可读记录见 docs/data/flagship/FARAWAVE-01.json；参数与证据表见 docs/flagship-001/FARAWAVE-01/parameters-and-evidence.md；MAUDE 精确分析见 docs/flagship-001/FARAWAVE-01/maude-31mm-analysis.md；英文摘要见 docs/flagship-001/FARAWAVE-01/en-summary.md。
 
 **访问日期**: 2026-12-19（UTC）。**原始文件**: SSED P230030B.pdf、IFU P230030C.pdf 已在服务器端下载并提取文本用于核验；生产服务器只读查询未写入任何数据。**未部署公共前端**。
+
+
+## 2026-12-19 更新：Bench/工程验证
+- 从 SSED P230030B 提取完整 bench/animal 证据：导管 8 类测试全部 PASS（含13.1Fr鞘使用条件）、电缆4项、发生器 IEC60601-1/EMC、12项生物相容性、12项猪研究/49头全部达标、EO灭菌 SAL10^-6。详见 bench-engineering.md；SSED 页脚 PMA 编号 P240030 vs openFDA P230030 的差异已标注。
