@@ -1166,7 +1166,7 @@ def _identifier_chips(ref: Any) -> str:
     if ref.di:
         # Round 231: a DI is what AccessGUDID keys on - one page per device, readable by a person.
         # This is the call site the loose `udi_di` bound is safe at: the field is known to be a DI.
-        parts.append(_chip(f"DI {_first_party_link('udi_di', ref.di)}"))
+        parts.append('<span class="chip">DI ' + _first_party_link('udi_di', ref.di) + '</span>')
     if ref.labeler_duns:
         parts.append(_chip(f"DUNS {ref.labeler_duns}"))
     for code in (ref.product_codes or [])[:4]:
@@ -15244,15 +15244,16 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                                 # outside the harvested slice
                                 "clearances_unlinked": _joined["clearances"] == 0,
                                 "group": _cmp_group,
+                                "group_entities": len(_joined["entities"]),
                             })
                             continue
                         data.append(_company_data(store, name, snapshot=snapshot))
+                        data[-1]["level"] = "entity"
                 # Round 332. **Every column states which basis it was counted on.** Measured on the deployed
                 # service: `/compare?q=Medtronic,Abbott` printed 「美敦力（14 个法人）98,258 对 ABBOTT 14（7018.4
                 # 倍）」 - one column resolved to the group and the other to a single legal entity, and the
                 # verdict scored that as a win. `_compare_verdict` now refuses to rank columns counted on
                 # different bases, and it needs this field to see that they were.
-                data[-1]["level"] = "entity"
                 # A typed name that matched nothing is where a suggestion belongs: the page already says it
                 # did not take part, and every other column is still there to keep. Measured 2026-11-28:
                 # "Medtronic,Strykr" silently compared one company.

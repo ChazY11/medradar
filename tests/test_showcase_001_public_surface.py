@@ -70,13 +70,14 @@ def test_showcase_css_has_44px_mobile_targets_and_no_wide_table_escape():
     assert ".showcase-title" in css
 
 
-def test_library_index_surfaces_flagship_reports_and_track_tabs():
+def test_library_index_surfaces_flagship_reports_and_research_experience():
     from medradar.radar import library_pages
     body = library_pages.index_body()
-    assert 'library-tabs' in body and 'feature-card' in body
-    assert '/library/D01' in body and 'GE HealthCare 高端超声' in body
-    assert 'href="/library?track=A"' in body or 'href="/library?track=A&amp;' in body or 'track=A' in body
-    assert 'MedRadar Research 研究中心' in body
+    assert 'mr-library' in body and 'mr-library__index-hero' in body
+    assert 'mr-library__flagship' in body and 'mr-library__filters' in body
+    assert 'D01' in body and 'GE HealthCare 高端超声' in body
+    assert 'E10' in body and 'MedRadar Research' in body
+    assert 'library-tabs' not in body
 
 
 def test_nav_css_is_scoped_to_header_and_never_hijacks_in_page_nav():
@@ -107,3 +108,30 @@ def test_branded_404_offers_search_and_real_navigation():
 def test_front_ranks_regulatory_approval_as_product_event():
     source = (ROOT / "medradar/radar/front.py").read_text(encoding="utf-8")
     assert '"regulatory_approval"' in source
+
+
+def test_identifier_chips_render_di_link_not_escaped_markup():
+    from types import SimpleNamespace
+    from medradar.radar import pages as _pages
+    ref = SimpleNamespace(di="17290015764756", labeler_duns=None, product_codes=[], gmdn_name="")
+    out = _pages._identifier_chips(ref)
+    assert 'href="https://accessgudid.nlm.nih.gov/devices/17290015764756"' in out
+    assert "&lt;a" not in out and "<span class=\"chip\">DI <a " in out
+
+
+def test_compare_entity_pairs_are_not_mixed_and_group_ratios_are_not_empty():
+    from medradar.radar import pages as _pages
+    entity_items = [
+        {"found": True, "company_name": "A", "query": "A", "level": "entity", "devices": 10, "trials": 2, "patents": 1, "clearances": 0, "failures": 0, "papers": 0, "pma_count": None},
+        {"found": True, "company_name": "B", "query": "B", "level": "entity", "devices": 20, "trials": 3, "patents": 4, "clearances": 0, "failures": 0, "papers": 0, "pma_count": None},
+    ]
+    verdict = _pages._compare_verdict(entity_items, [("注册设备", "devices"), ("在研试验", "trials"), ("专利", "patents")])
+    assert "整个集团" not in verdict and "不评胜负" not in verdict
+    groups = [
+        {"found": True, "company_name": "G1（2 个法人）", "query": "G1", "level": "group", "group": object(), "group_entities": 2, "devices": 10, "clearances": 1, "failures": 2, "trials": 4, "patents": 2, "papers": None, "pma_count": None},
+        {"found": True, "company_name": "G2（4 个法人）", "query": "G2", "level": "group", "group": object(), "group_entities": 4, "devices": 20, "clearances": 1, "failures": 2, "trials": 8, "patents": 4, "papers": None, "pma_count": None},
+    ]
+    html = _pages.compare_page(companies=groups)
+    assert "平摊到每个法人" in html
+    block = html[html.index("平摊到每个法人"):html.index("平摊到每个法人") + 1200]
+    assert '<td class="num">5</td>' in block and '<td class="num">2</td>' in block
