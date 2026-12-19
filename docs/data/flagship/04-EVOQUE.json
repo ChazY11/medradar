@@ -1,6 +1,6 @@
 {
   "schema_version": "flagship-001.product.v1",
-  "generated_at": "2026-12-19T08:45:00Z",
+  "generated_at": "2026-12-19T09:00:00Z",
   "product_id": "FLAGSHIP-001-04",
   "title_zh": "Edwards EVOQUE 经导管三尖瓣置换系统",
   "title_en": "Edwards EVOQUE Tricuspid Valve Replacement System",
@@ -124,11 +124,53 @@
       "nct": "NCT04482062",
       "acronym": "TRISCEND II Pivotal Trial",
       "status": "ACTIVE_NOT_RECRUITING",
-      "enrollment": 864,
+      "registration_enrollment": 864,
       "start": "2021-04-09",
       "primary_completion": "2025-12-05",
       "sponsor": "Edwards Lifesciences",
-      "design_note": "Pivotal trial; published results not yet verified in this round; do not cite outcome numbers yet"
+      "design": "prospective, global, multicenter, randomized 2:1, controlled: EVOQUE + OMT vs OMT alone; full cohort 400 randomized (device 259 / control 133); Breakthrough Pathway Cohort first 150 (153 randomized at 30 sites) used for health-status indication; phased primary analysis",
+      "indication_basis": "Breakthrough Pathway Cohort 6-month results supported health status improvement indication; a future PMA supplement planned for morbidity/mortality expansion based on final Full Cohort results",
+      "breakthrough_cohort_results": {
+        "tr_reduction_moderate_or_less_at_6m": {
+          "device": "98.8% (80/81)",
+          "control": "21.6% (8/37)",
+          "difference": "77.1%",
+          "p_one_sided": "<0.001",
+          "result": "co-primary effectiveness endpoint #1 met (superiority)"
+        },
+        "co_primary_2": {
+          "analysis": "Finkelstein-Schoenfeld hierarchical composite (KCCQ ≥10, NYHA ≥1, 6MWD ≥30m)",
+          "statistic": "5.299",
+          "p_one_sided": "<0.001",
+          "win_ratio": "4.6 (95% CI 2.6–8.0)",
+          "result": "endpoint met (superiority)"
+        },
+        "primary_safety_30d": {
+          "composite_MAE": "27.4% (26/95)",
+          "upper_97_5": "36.9%",
+          "performance_goal": "70%",
+          "result": "met"
+        },
+        "components_30d": {
+          "cardiovascular_mortality": "3.2% (3/95)",
+          "myocardial_infarction": "1.1% (1/95)",
+          "stroke": "0.0% (0/95)",
+          "renal_replacement": "1.1% (1/95)",
+          "severe_bleeding": "10.5% (10/95)",
+          "non_elective_tv_reintervention": "0.0% (0/95)",
+          "major_access_vascular": "3.2% (3/95)",
+          "major_cardiac_structural": "2.1% (2/95)",
+          "device_related_pe": "1.1% (1/95)",
+          "arrhythmia_conduction_requiring_permanent_pacing": "14.7% (14/95); 22.6% (14/62) among patients without pre-existing pacemaker/ICD"
+        },
+        "interpretation": "primary endpoint positive for health-status indication; 30-day MAE and permanent pacemaker need are notable risk signals; full cohort 1-year morbidity/mortality not basis for approved claim in original PMA"
+      },
+      "limitations": [
+        "breakthrough cohort based on first 150 patients; early phased analysis",
+        "full cohort 1-year descriptive results were provided in original SSED; future supplement planned",
+        "single-arm cohort not used in this summary",
+        "all percentages require endpoint definitions"
+      ]
     }
   ],
   "sources": [
@@ -163,6 +205,14 @@
       "publisher": "NLM",
       "grade": "A",
       "note": "ACTIVE_NOT_RECRUITING; enrollment 864; start 2021-04-09; primary completion 2025-12-05; sponsor Edwards Lifesciences"
+    },
+    {
+      "id": "E05",
+      "title": "FDA P230013B SSED — Edwards EVOQUE Tricuspid Valve Replacement System",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230013B.pdf",
+      "publisher": "FDA",
+      "grade": "A",
+      "note": "Original approval SSED; extraction 111,514 chars; Breakthrough Pathway Cohort results: TR reduction 98.8% vs21.6%; MAE 27.4% vs goal70%; permanent pacing 14.7%; Full cohort 400 randomized; indication based on 6-month health-status; future supplement planned"
     }
   ],
   "coverage_matrix": [
@@ -184,7 +234,8 @@
     },
     {
       "source": "PMA SSED/published TRISCEND II results",
-      "status": "not_yet_retrieved"
+      "status": "connected_with_results",
+      "detail": "SSED P230013B extracted; primary cohort results included; published peer-reviewed primary article not yet separately verified"
     },
     {
       "source": "MAUDE/recalls/patents/competitors",
@@ -198,5 +249,19 @@
     "patents/competitors",
     "bench/engineering validation",
     "commercial strategy"
-  ]
+  ],
+  "regulatory": {
+    "pma": "P230013",
+    "original_approval": "2024-02-01",
+    "product_code": "NPW",
+    "records_count": 34,
+    "key_supplements": [
+      {
+        "s": "S004",
+        "date": "2024-10-03",
+        "summary": "added 56 mm valve size"
+      }
+    ],
+    "original_ssed": "FDA P230013B SSED (original approval 2024-02-01; 111,514 chars extracted); Breakthrough Pathway Cohort 153 randomized at 30 sites; indication supported by 6-month results of first 150 patients; Full Cohort 400 randomized (device 259/control 133), 1-year primary endpoints pending future supplement"
+  }
 }

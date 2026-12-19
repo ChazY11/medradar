@@ -86,7 +86,8 @@
         "20-dimension longitudinal dossier (clinical results, bench, patents, postmarket, competitors)",
         "PMA P230013 SSED original/supplements not yet retrieved",
         "TRISCEND II published clinical results not yet verified"
-      ]
+      ],
+      "clinical_evidence_summary": "TRISCEND II SSED A级：Breakthrough cohort 153 randomized; 6m TR<=moderate 98.8% vs21.6%; 30d MAE 27.4% vs goal70%; permanent pacing14.7%; full cohort400"
     },
     {
       "id": "05",
