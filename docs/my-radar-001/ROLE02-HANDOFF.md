@@ -4,7 +4,7 @@
 
 ## 文件清单
 
-- `config/my_radar/companies.json`：27 家 curated canonical 企业、别名、品牌、母子公司/收购有效时间与来源（已补充生产 daily 高频商业企业）；`Catalogs` 自动只读合并现有 `config/companies_device.json`（51 家、178 别名），去重后 106 家 canonical 企业（Covidien 等仍保持独立实体与时间边界）。
+- `config/my_radar/companies.json`：27 家 curated canonical 企业、别名、品牌、母子公司/收购有效时间与来源（已补充生产 daily 高频商业企业）；`Catalogs` 自动只读合并现有 `config/companies_device.json`（51 家、178 别名），去重后 109 家 canonical 企业（Covidien 等仍保持独立实体与时间边界）。
 - `config/my_radar/domains.json`：20 个一级研发领域 + 93 个子方向。
 - `config/my_radar/technologies.json`：26 个跨产品技术方向；`short_token_rules` 记录 AI/RF/CT/US/EP 等缩写上下文规则。
 - `config/my_radar/event_types.json`：31 个标准事件类型及 510k/PMA/专利/试验/不良事件消歧规则。
@@ -38,6 +38,12 @@
 - 直接实例化 `MyRadarService(catalogs, store)`：`save_profile` / `get_profile` / `feed` / `preview` / `frontend_view`。
 - `feed(profile_id, daily_items)` 已串通 ProfileStore→daily_adapter→PersonalizationEngine；缺少 profile 时默认 `ProfileError`，显式 `allow_default=True` 才用默认 profile。
 - `frontend_view(feed)` 输出 `mode/counts/personal/discovery/safety_alerts/platform_feed/classification_version`，各列表分离。
+
+## 与已上线 001B 页面兼容（第 25 轮）
+
+- 工程侧已有 `/daily` 的 My Radar 001B（localStorage key `medradar.myradar.v1`，schema_version 1，21 企业/11 域/17 事件/6 模板）。
+- 新增 `compat_001b.py`：`prefs_001b_to_profile` / `profile_to_prefs_001b` 双向映射；未映射 ID 返回 warnings；建议先影子对比，不直接覆盖 localStorage。
+- 详细差异与语义风险见 `CONTRACT-ALIGNMENT-001B.md`。
 
 ## 工程接口建议（首版）
 
