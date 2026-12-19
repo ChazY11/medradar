@@ -60,3 +60,7 @@
 
 ## 媒体索引审计
 - [MEDIA-INDEX-AUDIT-2026-12-20.md](MEDIA-INDEX-AUDIT-2026-12-20.md)：十款媒体索引资产/usage_status 与真实产品图策略一致性审计。
+
+
+## SCHEMA 迁移
+- [SCHEMA-MIGRATION-MAP-2026-12-20.md](SCHEMA-MIGRATION-MAP-2026-12-20.md)：9 款缺失区块/扩展键/同名 rp 候选映射，供 ROLE02 评估迁移。

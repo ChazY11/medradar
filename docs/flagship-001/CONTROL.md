@@ -474,3 +474,24 @@
 ## 76. Round 123 · 代际演进时间轴中文化
 
 - 将 generation_evolution 的 FARAWAVE 1.0、FARAWAVE NAV、FARAPULSE/FARAPOINT 关系说明改为中文，明确不等同/待核验/不称前后代。
+
+
+## 77. Round 124 · MAUDE 警示与事件类型中文化
+
+- postmarket 读法警示改为中文明确说明；事件类型改为“故障（Malfunction）602 / 伤害（Injury）248 / 死亡（Death）12”，不再输出 Python 字典字符串。
+
+
+## 78. Round 125 · PDF MAUDE 口径中文化
+
+- PDF 同步 MAUDE 中文读法警示与事件类型（故障 602 / 伤害 248 / 死亡 12），移除英文 caveat 与原始 JSON 字典输出。
+- PDF 更新至 14 页、918,963 bytes、22,901 字符、0 空白页。
+
+
+## 79. Round 127 · 内部锚点 CI 测试
+
+- 新增内部锚点解析测试：提取 product_html 中所有 href="#..." 与 id=...，断言目标全部存在；当前生产页 40 个唯一锚点、0 缺失。
+
+
+## 80. Round 128 · 移动端目录选择后自动收起
+
+- 移动端 details 目录中的章节链接点击后自动关闭目录，避免遮挡目标章节。

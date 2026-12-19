@@ -26,3 +26,14 @@
 - media-index 中的 `link_only` 资产仍需 ROLE03 按版权与页面规范决定最终展示；
 - 真实图片登记表未在本轮修改（未新增真实产品图）；如后续下载/登记官方图，应按其 policy 更新 counts 与来源。
 
+
+## 媒体索引链接健康检查（2026-12-20）
+
+- 十款 media-index 共提取 62 个唯一 source_url；只读 GET（8 秒超时、并发 10）。
+- 50 个 HTTP 200；202（AccessGUDID XML）；403（Dräger 产品页、J&J HARMONIC 页面、Masimo 产品页）；若干 TypeError/AbortError（imda.moh.gov.vn、vimda.moh.gov.vn、Google Patents 网络/反爬）；其余为官方文档。
+- **确认 404**：
+  - Evita V800 E03：`https://www.draeger.com/Content/Documents/Products/evita-v800-pi-dmc-100381-en-us.pdf`；
+  - Masimo Root R05：`https://www.masimo.com/globalassets/image/capnography-and-multigas-monitoring/nomoline/lab8343a_sell_sheet_nomoline_adapter.pdf`。
+- 以上两条在媒体条目中新增 `link_status_2026_12_20 = HTTP 404` 并在 notes 记录；URL 保留、未删除证据，使用仍须按原 snippet-only 边界。
+- 未找到同内容可用官方替代链接（搜索仅返回不同范围/语言的 NomoLine 资料）；ROLE03 不应把两条 404 链接作为完整原文展示。
+- 其余 202/403/超时/TypeError 不据此判死链；与来源链接报告解释一致。

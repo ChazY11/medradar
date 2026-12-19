@@ -578,3 +578,27 @@ def test_prefs_export_selects_textarea():
     js = mr.SCRIPT
     for token in ['ta.focus();ta.select();', '已生成备份文本并选中，请复制保存；不要公开分享']:
         assert token in js, token
+
+
+def test_bookmark_and_ignore_aria_pressed():
+    js = mr.SCRIPT
+    for token in ["mark.setAttribute('aria-pressed',_mk?'true':'false');", "no.setAttribute('aria-pressed',_ig?'true':'false');"]:
+        assert token in js, token
+
+
+def test_tech_search_filters_001a_catalog():
+    js = mr.SCRIPT
+    for token in ['data-ta-search', 'mr-tech-a-nohit', "l.style.display=hit?'':'none'", '没有匹配的 001A 技术。', "var _hit=!_taSearch||_hay.indexOf(_taSearch)>=0"]:
+        assert token in js, token
+
+
+def test_bookmarks_and_event_filter_clear_buttons():
+    js = mr.SCRIPT
+    for token in ['data-clear="bookmarks">清空全部收藏（', '条，跨日期）', "if(b.dataset.clear==='bookmarks'){panel.draft.bookmarks=[];", 'data-clear="event-filter">清空已选事件类型', "if(b.dataset.clear==='event-filter'){panel.draft.selected_event_types=[];"]:
+        assert token in js, token
+
+
+def test_tech_search_no_domain_hint():
+    js = mr.SCRIPT
+    for token in ['mr-tech-nohit', '没有匹配的技术方向/领域。', '_visDom', "_nhd.style.display=(t.value&&!_visDom)?'':'none'"]:
+        assert token in js, token

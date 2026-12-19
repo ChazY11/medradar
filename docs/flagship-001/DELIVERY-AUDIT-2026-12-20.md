@@ -71,3 +71,13 @@
 ## 9. 媒体索引一致性审计（2026-12-20）
 
 - 详见 [MEDIA-INDEX-AUDIT-2026-12-20.md](MEDIA-INDEX-AUDIT-2026-12-20.md)：十款共 91 个资产；每款 2 个 original redraw/chart 候选均为 redraw_required；无缺失 source_url；真实产品图登记表为 1 in_use_official / 5 official_image_ready / 4 pending_official_image。
+
+## 10. 第 81 轮生产复检（部署后）
+
+- PROD-CHECK 复检：生产来源计数已更新为最新值（17/12/9/9/9/12/12/8/8）；仍仅 FARAWAVE 为已上线完整产品页，优先产品路由仍 404；详见 PROD-CHECK-2026-12-20.md 第 81 轮复检。
+
+## 11. SCHEMA 迁移映射（2026-12-20）
+
+- 新增 [SCHEMA-MIGRATION-MAP-2026-12-20.md](SCHEMA-MIGRATION-MAP-2026-12-20.md) 与机器可读 `docs/data/flagship/FLAGSHIP-002.schema-migration-map-v1.json`。
+- 9 款有 W002，共缺 140 个区块；10 款有 W003，共 82 个扩展顶层键；严格同名匹配下 research-package 已有 10 个候选区块。
+- 仅作 ROLE02 迁移评估输入，不自动改主档；扩展键不得在消费者确认前删除。

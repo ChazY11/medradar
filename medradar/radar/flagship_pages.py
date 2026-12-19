@@ -498,8 +498,10 @@ def _postmarket(data):
     pm=data.get("postmarket_maude") or {}
     a=pm.get("maude_31mm_analysis") or {}
     ets=a.get("event_type") or {}
-    out=[f'<div class="fp-alert"><b>读法警示</b>：{_e(pm.get("caveat") or "报告数不等于发生率；没有分母，不能计算故障率。")}</div>']
-    out.append(f'<div class="fp-grid" style="margin-top:12px"><div class="fp-card"><h3>宽口径品牌检索</h3><p>总数 <b>{_e(pm.get("total_at_query") or "—")}</b>；包含所有 FARAWAVE 品牌变体与报告类型，不是单一型号计数。</p></div><div class="fp-card"><h3>31 mm 品牌词分析</h3><p>总数 <b>{_e(a.get("total") or "—")}</b> · 事件类型：{_e(_clean(ets) or "—")}</p><p class="fp-small">精确 UDI 命中 {_e(a.get("udi_exact_target") or "—")}；这是报告记录，不是发生率。</p></div></div>')
+    _etmap={"Malfunction":"故障","Injury":"伤害","Death":"死亡","Other":"其他"}
+    ets_zh=" · ".join(f"{_etmap.get(k,k)}（{k}）{v}" for k,v in (ets or {}).items()) if isinstance(ets,dict) else "—"
+    out=[f'<div class="fp-alert"><b>读法警示</b>：报告数不等于发生率；没有分母，不能计算故障率。宽口径包含所有 FARAWAVE 品牌变体与报告类型，不是单一型号计数（查询日期 2026-12-19）。</div>']
+    out.append(f'<div class="fp-grid" style="margin-top:12px"><div class="fp-card"><h3>宽口径品牌检索</h3><p>总数 <b>{_e(pm.get("total_at_query") or "—")}</b>；包含所有 FARAWAVE 品牌变体与报告类型，不是单一型号计数。</p></div><div class="fp-card"><h3>31 mm 品牌词分析</h3><p>总数 <b>{_e(a.get("total") or "—")}</b> · 事件类型：{_e(ets_zh)}</p><p class="fp-small">精确 UDI 命中 {_e(a.get("udi_exact_target") or "—")}；这是报告记录，不是发生率。</p></div></div>')
     for r in data.get("recalls") or []:
         if isinstance(r, dict):
             batches="、".join(str(b) for b in (r.get("batch_numbers") or [])[:6])
@@ -790,6 +792,7 @@ PRODUCT_JS = r'''<script>
   function _initBackTop(){ var _bt=document.getElementById('fp-back-top'); if(!_bt) return; function _upd(){ _bt.classList.toggle('show', window.scrollY>500); } window.addEventListener('scroll', _upd); _bt.addEventListener('click', function(){ window.scrollTo({top:0,behavior:'smooth'}); }); _upd(); } if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', _initBackTop); } else { _initBackTop(); }
   if('IntersectionObserver' in window){ var _secs=Array.from(root.querySelectorAll('.fp-section')); var _obs=new IntersectionObserver(function(entries){ entries.forEach(function(en){ if(en.isIntersecting){ var _id=en.target.id; root.querySelectorAll('.fp-side a').forEach(function(a){ a.classList.toggle('active', a.getAttribute('href')==='#'+_id); }); } }); },{rootMargin:'-16% 0px -72% 0px'}); _secs.forEach(function(s){ _obs.observe(s); }); }
   root.querySelectorAll('.fp-photo img').forEach(function(img){ img.addEventListener('click', function(){ window.open(img.currentSrc||img.src, '_blank', 'noopener'); }); });
+  root.querySelectorAll('.fp-mobile-toc a').forEach(function(a){ a.addEventListener('click', function(){ var d=a.closest('details'); if(d) d.open=false; }); });
 })();
 </script>'''
 
