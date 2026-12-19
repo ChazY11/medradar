@@ -206,7 +206,7 @@
       "id": "08",
       "name": "Medtronic Hugo RAS",
       "direction": "手术机器人",
-      "status": "regulatory_anchor_locked",
+      "status": "system_components_udi_510k_locked_initial_system_dossier",
       "regulatory_anchor": {
         "type": "510(k)",
         "k_numbers": [
@@ -222,7 +222,16 @@
           }
         ],
         "applicant": "Covidien, LLC",
-        "product_code": "SCV"
+        "product_code": "SCV",
+        "component_models": [
+          "MRASC0001",
+          "MRASC0002",
+          "MRASC0003",
+          "MRASI0001",
+          "MRASI0010"
+        ],
+        "dossier_path": "docs/flagship-001/08-HUGO-RAS/README.md",
+        "structured_data_path": "docs/data/flagship/08-HUGO-RAS.json"
       },
       "open_items": [
         "specific arm/instrument configurations/REF/UDI",
