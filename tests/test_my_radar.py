@@ -305,3 +305,12 @@ def test_analysis_and_unknown_do_not_pollute_classification():
     for bad in ('acquisition', 'financial_report', 'financing', 'investment'):
         assert bad not in tags, (bad, tags)
     assert mr.classify_event({'kind': 'other', 'title': '公司发布年度业绩预告', 'summary': '', 'analysis': '', 'unknown': ''})[0] == 'financial_report'
+
+
+def test_guideline_not_demoted_by_clinical_generic():
+    it = {'kind': 'clinical', 'title': 'ADA backs broader use of CGMs in new guidelines', 'summary': 'ADA新指南扩大CGM适用至非胰岛素人群', 'analysis': '', 'unknown': '', 'source': 'PubMed'}
+    et, tags = mr.classify_event(it)
+    assert et == 'guideline_update'
+    assert 'guideline_update' in tags
+    et2, tags2 = mr.classify_event({'kind': 'trial', 'title': 'A Study of X in Adults', 'summary': 'guideline related endpoints', 'analysis': '', 'unknown': '', 'source': 'ClinicalTrials.gov'})
+    assert et2 in ('clinical_trial_started', 'clinical_trial_status_change', 'clinical_trial_results')

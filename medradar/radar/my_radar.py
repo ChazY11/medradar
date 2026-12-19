@@ -258,8 +258,11 @@ def classify_event(item: Mapping[str, Any]) -> tuple[str, list[str]]:
     add(base)
     ordered = [t for t in CANON_ORDER if t in tags] + [t for t in tags if t not in CANON_ORDER]
     generic_primary = {"new_product_launch", "new_model", "product_upgrade", "new_technology_disclosure", "standard_update", "guideline_update", "manufacturing_change", "supply_chain_change", "conference_market", "paper_publication", "patent_publication", "patent_grant"}
-    if clinical_record and not result_signal and ordered and ordered[0] in generic_primary:
-        preferred = ("clinical_trial_started" if (kind == "trial" or ident.startswith("NCT") or source == "ClinicalTrials.gov")
+    _trial_registry = bool(kind == "trial" or ident.startswith("NCT") or source == "ClinicalTrials.gov")
+    if clinical_record and not result_signal and "guideline_update" in ordered and not _trial_registry:
+        ordered = ["guideline_update"] + [t for t in ordered if t != "guideline_update"]
+    if clinical_record and not result_signal and ordered and ordered[0] in generic_primary and ordered[0] != "guideline_update":
+        preferred = ("clinical_trial_started" if _trial_registry
                      else ("clinical_trial_status_change" if STATUS_RE.search(text) else "other"))
         ordered = [preferred] + [t for t in ordered if t != preferred]
     return ordered[0], ordered
