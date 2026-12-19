@@ -1,0 +1,430 @@
+{
+  "schema": "flagship-002.research-package.v1",
+  "contract_compatibility": {
+    "contract_version": "flagship-001.contract.v1",
+    "ui_schema": "flagship-001.ui.v1",
+    "note": "Additive research package for Masimo Root"
+  },
+  "product_id": "FLAGSHIP-001-10",
+  "slug": "masimo-root",
+  "generated_at": "2026-12-19T14:30:00Z",
+  "title_zh": "Masimo Root 多参数患者监护平台",
+  "title_en": "Masimo Root Patient Monitoring Platform",
+  "executive_summary_zh": "Masimo Root是模块化患者监护与连接平台（MWI；K151644/K142394）；Root本体是用户界面/数据通道，NIBP与温度模块整合于本体；K151644无Root本体临床性能测试；MAUDE 245为品牌级，召回查询无匹配；多配置9515/9695/9904/9905。",
+  "technical_intro_zh": [
+    "Root 是 Masimo 的模块化患者监护与连接平台，可整合多种测量技术、模块和系统，提供多模态监护、连接与数据中转。K151644 p11说明 Root 作为用户界面/显示，访问、控制和监测已连接模块；也可作为连接设备与网络系统之间的 pass-through 数据通道。",
+    "K151644 相对主 predicate K142394 的主要差异是增加了内部温度模块与内部 NIBP 模块，并连接相应患者应用部分；Root 本体仍依赖已清关模块的性能与软件。可选模块包括 ISA CO2/AX+/OR+ 旁流气体分析模块、Radical-7 Pulse CO-Oximeter、Radius-7 穿戴式脉搏血氧仪等。Root 平台通过 Masimo Open Connect (MOC-9) 端口扩展。"
+  ],
+  "identity": {
+    "manufacturer": "Masimo Corporation",
+    "brand": "Root / Root™",
+    "product_family": "Masimo Root Monitoring System",
+    "models": [
+      {
+        "model": "9515",
+        "brand": "Root™",
+        "udi_dis": [
+          "00843997008280",
+          "00843997013642"
+        ],
+        "public_version": "2021-11-10"
+      },
+      {
+        "model": "9695",
+        "brand": "Root™ with noninvasive blood pressure and temperature",
+        "udi_dis": [
+          "00843997011907",
+          "00843997013666"
+        ],
+        "public_version": "2021-11-10"
+      },
+      {
+        "model": "9904",
+        "brand": "Root",
+        "description": "UHS Root NIBP, Temp, ISA NomoLine Capnography Kit",
+        "udi_dis": [
+          "00843997014151"
+        ],
+        "public_version": "2021-11-10"
+      },
+      {
+        "model": "9905",
+        "brand": "Root",
+        "description": "UHS Root NIBP, Temp Kit",
+        "udi_dis": [
+          "00843997014168"
+        ],
+        "public_version": "2021-11-10"
+      }
+    ],
+    "related_accessory": {
+      "brand": "ISA AX + Root",
+      "model": "4376",
+      "description": "ISA AX + Root and Mounting Bracket Kit for use with Root",
+      "udi_dis": [
+        "00843997012904"
+      ],
+      "public_version": "2020-07-13"
+    },
+    "k_numbers": [
+      {
+        "k": "K142394",
+        "date": "2014-11-25"
+      },
+      {
+        "k": "K151644",
+        "date": "2016-02-12"
+      }
+    ],
+    "product_code": "MWI",
+    "additional_k151644_codes": [
+      "DXN",
+      "DQA",
+      "FLL"
+    ],
+    "regulation": "21 CFR 870.2300 Cardiac Monitor (K151644 letter)",
+    "device_class": "Class II",
+    "advisory": "Cardiovascular",
+    "udi_company": "MASIMO CORPORATION",
+    "mri_safety": "Labeling does not contain MRI Safety Information",
+    "sterile": false,
+    "single_use": false,
+    "rx": true
+  },
+  "key_parameters": [
+    {
+      "parameter": "功能定位",
+      "value": "多功能患者监护平台；用户界面/显示；pass-through 数据通道",
+      "applies_to": "Root Monitoring System",
+      "condition": "K151644 p7/p11",
+      "source_ids": [
+        "R06"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "K151644相对predicate新增",
+      "value": "内部温度模块与内部NIBP模块；对应患者应用部分连接到Root（主predicate K142394无此二内部模块）",
+      "applies_to": "Root",
+      "condition": "K151644 p8/p12",
+      "source_ids": [
+        "R06"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "尺寸/重量",
+      "value": "11×10.5×5.5 in（27.9×26.7×14 cm）；3.37 kg",
+      "applies_to": "Root",
+      "condition": "K151644 p9 feature specification",
+      "source_ids": [
+        "R06"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "工作/储存环境",
+      "value": "工作温度0–50°C；储存-40至70°C；湿度10–95%非冷凝；连续运行",
+      "applies_to": "Root",
+      "condition": "K151644 p9",
+      "source_ids": [
+        "R06"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "NIBP适用人群",
+      "value": "Newborn birth–1 month；Infant 1mo–2yr；Child 2–12yr；Adolescent 12–21yr；Adult 21+",
+      "applies_to": "optional NIBP module",
+      "condition": "K151644 p5",
+      "source_ids": [
+        "R06"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "可选测量模块",
+      "value": "内部NIBP、温度；Radical-7 Pulse CO-Oximeter；Radius-7 Wearable Pulse Oximeter；ISA CO2/AX+/OR+ sidestream gas analyzers；MOC-9扩展",
+      "applies_to": "Root system",
+      "condition": "K151644 + Masimo MOC/NomoLine snippets",
+      "source_ids": [
+        "R06",
+        "R08"
+      ],
+      "evidence_grade": "A/C",
+      "status": "fact"
+    },
+    {
+      "parameter": "MRI",
+      "value": "标签无MRI Safety信息；非无菌、非single-use、Rx",
+      "applies_to": "Root models",
+      "condition": "openFDA UDI",
+      "source_ids": [
+        "R01"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    }
+  ],
+  "components": [
+    {
+      "component": "Root base unit（9515/9695/9904/9905等配置）",
+      "role": "显示/用户界面/连接/数据通道",
+      "source_ids": [
+        "R01",
+        "R06"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "Internal NIBP / temperature modules",
+      "role": "K151644新增内部测量模块（相对K142394）",
+      "source_ids": [
+        "R06"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "ISA CO2/AX+/OR+ modules & NomoLine kits",
+      "role": "旁流气体监测（CO2、N2O、麻醉气体、O2等）",
+      "source_ids": [
+        "R06",
+        "R08"
+      ],
+      "grade": "A/C"
+    },
+    {
+      "component": "Radical-7 / Radius-7",
+      "role": "Pulse CO-Oximeter / wearable pulse oximeter（可选）",
+      "source_ids": [
+        "R06"
+      ],
+      "grade": "A"
+    }
+  ],
+  "technology_timeline": [
+    {
+      "date": "2014-11-25",
+      "event": "K142394 Root Monitoring System and Accessories original",
+      "source_ids": [
+        "R02"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2016-02-12",
+      "event": "K151644 Root Vital Signs Monitoring System and Accessories; adds internal temperature/NIBP modules",
+      "source_ids": [
+        "R06"
+      ],
+      "grade": "A"
+    }
+  ],
+  "fda_documents": [
+    {
+      "doc_id": "K151644",
+      "type": "510k_clearance_summary",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/K151644.pdf",
+      "pages": 14,
+      "key_pages": [
+        {
+          "page": 1,
+          "excerpt": "February 12, 2016; Masimo; K151644; 21 CFR 870.2300 Cardiac Monitor; Class II; Product Codes MWI, DXN, DQA, FLL; dated Jan 13, 2016; received Jan 15, 2016"
+        },
+        {
+          "page": 3,
+          "excerpt": "Indications: healthcare professionals for monitoring multiple physiological parameters; optional ISA module not for road ambulances; can communicate with network for remote viewing/alarming"
+        },
+        {
+          "page": 5,
+          "excerpt": "optional NIBP module patient population newborn to adult"
+        },
+        {
+          "page": 7,
+          "excerpt": "Root multifunctional device monitors vital signs neonate to adult; SpO2, pulse rate, SpCO, SpMet, SpHb, RRa, gases, brain state..."
+        },
+        {
+          "page": 8,
+          "excerpt": "same as primary predicate K142394 except internal temperature and NIBP modules"
+        },
+        {
+          "page": 9,
+          "excerpt": "dimensions 11x10.5x5.5in; weight3.37kg; operating0-50C; storage -40 to70C; humidity10-95% non-condensing; continuous"
+        },
+        {
+          "page": 11,
+          "excerpt": "Root functions as user interface/access & control/monitoring of connected modules and pass-through network"
+        },
+        {
+          "page": 13,
+          "excerpt": "Alarm testing IEC60601-1-8; usability FDA HF guidance; software verification; Clinical Testing Not applicable"
+        }
+      ]
+    }
+  ],
+  "engineering_verification": [
+    {
+      "test": "报警测试",
+      "acceptance": "IEC60601-1-8",
+      "result": "performed",
+      "doc": "K151644",
+      "page": 13,
+      "grade": "A"
+    },
+    {
+      "test": "可用性/软件",
+      "acceptance": "FDA Human Factors guidance; FDA Software guidance",
+      "result": "performed",
+      "doc": "K151644",
+      "page": 13,
+      "grade": "A"
+    },
+    {
+      "test": "临床性能测试",
+      "acceptance": "Root本体",
+      "result": "Not applicable; no clinical performance testing performed for Root",
+      "doc": "K151644",
+      "page": 13,
+      "grade": "A"
+    }
+  ],
+  "clinical_evidence": {
+    "root_specific": [],
+    "finding": "K151644 p13: Clinical Testing Not applicable; Root substantial equivalence based on predicate/module validation, alarm/usability/software testing",
+    "boundary": "No Root-specific clinical performance trial; module/predicate data not equivalent to Root clinical outcome evidence"
+  },
+  "publications": {
+    "direct": [],
+    "background": [],
+    "status": "No independent peer-reviewed Root-specific clinical article verified in this round"
+  },
+  "patents": {
+    "status": "not searched in this round",
+    "items": []
+  },
+  "postmarket": {
+    "maude": {
+      "query": "device.brand_name:Root AND device.manufacturer_d_name:Masimo",
+      "total": 245,
+      "event_type": {
+        "Death": 2,
+        "Injury": 2,
+        "Malfunction": 241
+      },
+      "sample_100": {
+        "event_type": {
+          "Malfunction": 98,
+          "Injury": 1,
+          "Death": 1
+        },
+        "models": {
+          "9515": 18,
+          "9695": 64,
+          "25062": 3,
+          "26224": 3
+        }
+      },
+      "source_ids": [
+        "R03"
+      ],
+      "note": "brand/manufacturer-level, mixed configurations; report counts not incidence; Death not adjudicated causality"
+    },
+    "recalls": {
+      "query": "Masimo Root recalls",
+      "result": "no matches in executed openFDA queries; not proof of absence",
+      "source_ids": [
+        "R04"
+      ]
+    }
+  },
+  "competitor_comparison": [
+    {
+      "status": "pending; no verified head-to-head data in this round",
+      "note": "do not use unverified competitor claims"
+    }
+  ],
+  "rd_questions": [
+    {
+      "question": "Root本体拥有独立临床性能证据吗？",
+      "core_finding": "K151644 p13明确Clinical Testing Not applicable；Root本体无临床性能测试；SE基于predicate K142394、模块/报警/可用性/软件验证。",
+      "evidence": [
+        "K151644 p13"
+      ],
+      "reasoning": "Root是模块化平台/接口，性能来自已连接模块与该510(k)的工程测试；不是独立临床诊断/治疗终点试验。",
+      "limitations": "各模块/参数有独立清关资料，但Root作为整机的临床结果未做；需查各模块。",
+      "rd_implication": "市场传播不能把Root平台描述为具有独立临床疗效；研发需按每个模块/参数建立临床与工程证据。",
+      "source_ids": [
+        "R06"
+      ]
+    },
+    {
+      "question": "K151644相对K142394真正新增了什么？",
+      "core_finding": "K151644（2016-02-12）主要差异是增加内部温度模块和内部NIBP模块，并连接相应患者应用部分；Root本体作为用户界面/连接pass-through。",
+      "evidence": [
+        "K151644 p8,p11,p12"
+      ],
+      "reasoning": "Root初始K142394没有内部NIBP/Temp；K151644把这些内部模块纳入平台；外部MOC-9/ISA/Radical-7等是可扩展模块。",
+      "limitations": "不同型号9515/9695/9904/9905与模块对应关系、内部/外部模块清单未完全匹配。",
+      "rd_implication": "竞争对比应区分平台连接能力与具体参数模块（NIBP/Temp/SpO2/CO2等）；不能把模块性能笼统归属Root平台。",
+      "source_ids": [
+        "R06"
+      ]
+    },
+    {
+      "question": "MAUDE 245与无召回匹配如何解读？",
+      "core_finding": "品牌/制造者Root 245条（Death2/Injury2/Malfunction241）；抽样100条9695 64/9515 18；openFDA召回查询无匹配（非不存在证明）；无单一目标配置。",
+      "evidence": [
+        "R03",
+        "R04"
+      ],
+      "reasoning": "Root存在多配置/模块，品牌级报告不能定位到9515/9695等具体UDI；召回查询范围有限。",
+      "limitations": "未做UDI/配置级MAUDE审计；召回阴性不代表无全球召回。",
+      "rd_implication": "质量与注册沟通需按配置/模块/软件版本拆分；先确定目标配置再定义性能与安全证据。",
+      "source_ids": [
+        "R03",
+        "R04"
+      ]
+    }
+  ],
+  "presentation_tiers": {
+    "executive_30s": "Masimo Root是模块化患者监护与连接平台（MWI；K151644/K142394）；Root本体是用户界面/数据通道，K151644相对K142394新增内部NIBP与温度模块；p13无Root本体临床性能测试；MAUDE 245品牌级，召回查询无匹配；多配置9515/9695/9904/9905。",
+    "technical_5min": "说明平台定位、MOC-9/ISA/Radical-7/Radius-7模块、K151644/K142394、内部NIBP/Temp新增、尺寸/重量/环境规格、NIBP全年龄段、报警IEC60601-1-8/可用性/软件验证、无Root临床测试、MAUDE/召回边界、多配置选择。",
+    "deep_20min": "展开K151644页码、Indications、NIBP模块人群、Root作为pass-through、predicate对比、MOC-9模块生态、MAUDE抽样、召回查询、目标配置选择与3个研发问题。"
+  },
+  "unknowns": [
+    "选定单一Root目标配置/区域",
+    "全部模块清单/型号/兼容性",
+    "各模块独立临床/工程验证与软件版本",
+    "Root-specific临床证据（K151644 p13无）",
+    "专利与竞品同口径矩阵",
+    "MAUDE UDI/配置级逐条审计",
+    "完整IFU/技术手册"
+  ],
+  "conflicts": [
+    {
+      "topic": "platform vs modules",
+      "detail": "Root本体无临床性能测试(K151644 p13)；参数来自模块（NIBP/Temp/SpO2/CO2等），不能将模块性能统称为Root平台临床证据"
+    },
+    {
+      "topic": "configurations",
+      "detail": "9515/9695/9904/9905 different kits; no single target configuration; UDI public versions vary"
+    },
+    {
+      "topic": "MAUDE",
+      "detail": "245 brand/manufacturer-level mixed configurations; report counts not rates; sample100 9695 64/9515 18"
+    }
+  ],
+  "boundaries": [
+    "Root本体K151644无临床性能测试；模块性能不等同整机临床结果",
+    "MAUDE报告数不是故障率；Death为报告类型非因果",
+    "召回查询阴性不是不存在证明",
+    "不将其他Masimo产品数据移作Root临床证据",
+    "无单一目标配置，规格按型号/配置区分"
+  ],
+  "media_index_ref": "docs/data/flagship/10-MASIMO-ROOT.media-index.json"
+}

@@ -129,6 +129,22 @@
       "grade": "B",
       "note": "No matches; not proof of absence",
       "evidence_grade": "B"
+    },
+    {
+      "id": "R05",
+      "title": "FDA K151644 510(k) clearance/summary (Masimo Root)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/K151644.pdf",
+      "publisher": "FDA",
+      "grade": "A",
+      "note": "14 pages; Feb12 2016; product codes MWI/DXN/DQA/FLL; p3 indications; p7-9 parameters/dimensions; p8 internal NIBP/Temp added vs K142394; p13 alarm/usability/software and Clinical Testing Not applicable"
+    },
+    {
+      "id": "R06",
+      "title": "Masimo Root official product page",
+      "url": "https://www.masimo.com/products/root/",
+      "publisher": "Masimo (vendor)",
+      "grade": "C",
+      "note": "Server HTTP 403; link only"
     }
   ],
   "open_items_note": "No single Root model selected yet; 9515 base with 9695/9904/9905 configurations documented; choose target configuration with engineering team next",
@@ -233,5 +249,7 @@
       "topic": "brand-level MAUDE",
       "detail": "MAUDE query brand Root AND manufacturer Masimo mixes configurations; not UDI/configuration-specific; sample100 included 9695/9515"
     }
-  ]
+  ],
+  "research_package_ref": "docs/data/flagship/10-MASIMO-ROOT.research-package-v1.json",
+  "media_index_ref": "docs/data/flagship/10-MASIMO-ROOT.media-index.json"
 }
