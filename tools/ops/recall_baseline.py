@@ -11,6 +11,12 @@
   · `discovery_rate` —— 世界日期与样本日期相差 ≤ `SAME_EVENT_DAYS` 天，**是同一件事**；
   · `keyword_coverage` —— 只看「同公司 ∩ 同产品」出现在标题里，**不是**同一件事。
 
+时延只在这一对日期**不自相矛盾**时才报：没有公开日期、没有观测时间，或者**观测时间早于公开日期**，都写
+「时延 未核」并说清是哪一种，`latency_days` 为 `null`（2026-12-19 修：早于公开日期的那一行以前印出
+**-14.0 天**，一个负数进了中位数，读起来像「发现得最快」）；日期不带时间或时区时按 **UTC** 解析，不按本机时区
+（同一轮量到：`published_at="2024-02-20"` 在 TZ=Asia/Shanghai 的机器上变成 2024-02-19T16:00Z，世界日期印成
+2024-02-19，时延 1.0 天印成 1.3 天）。
+
 **样本本身是 C 级证据。** `RECALL_BASELINE_V0.json` 里的日期与表述由本会话凭公开知识整理，
 **没有逐条核一手公告**。所以：
   · 「我们发现了吗」——A 级（可直接查库复现）；
@@ -47,7 +53,17 @@ def _ro(db: str) -> sqlite3.Connection:
 
 
 def _moment(text: str) -> datetime:
-    return datetime.fromisoformat(text.replace("Z", "+00:00")).astimezone(timezone.utc)
+    """A row's own timestamp, as UTC. A naive value (a date with no time, or no offset) is **UTC**, never local.
+
+    Measured on this box (TZ=Asia/Shanghai, 2026-12-19): `published_at = "2024-02-20"` parsed as local midnight
+    and became 2024-02-19T16:00Z, so `world_date` printed **2024-02-19** - a date the row does not carry - and a
+    row first observed 2024-02-21T00:00Z printed a latency of **1.3 天** where disclosure to discovery is 1.0.
+    Whichever machine ran the tool was inside the number, and inside the ±90-day `same_event` decision.
+    """
+    moment = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return moment.astimezone(timezone.utc)
 
 
 def _parse_or_none(text) -> datetime | None:
@@ -81,6 +97,10 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
     first observed 2024-02-25 printed **−66.0 天** before this fix, because the sample date was 2024-05-01 -
     a negative latency for a five-day discovery. A row with no date at all still printed a number
     (1,041.0 天) while the same line said 「世界日期未核」.
+
+    A missing public date, a missing observation clock, or an observation **before** the row's own publication
+    date all give `latency_days: null` and name the reason; a negative number is a contradiction in the row, not
+    a fast discovery, and it no longer enters the median.
     """
     date = _moment(event["date"] + "T00:00:00Z")
     rows = connection.execute(
@@ -147,18 +167,30 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
             disclosed_basis = basis_name
             break
     seen = _parse_or_none(best.get("seen_at"))
-    latency = (round((seen - disclosed).total_seconds() / 86400, 1)
-               if disclosed is not None and seen is not None else None)
-    # Why there is no number, so the line can say which date was missing instead of guessing.
-    missing = ("disclosed" if disclosed is None
-               else "observed" if seen is None
-               else None) if latency is None else None
+    latency = conflict = None
+    if disclosed is None:
+        missing = "disclosed"
+    elif seen is None:
+        missing = "observed"
+    elif seen < disclosed:
+        # `first_observed_at` before the row's own publication date: the two dates contradict each other, and a
+        # negative number is a data problem, not a discovery speed. Measured on a synthetic ledger 2026-12-19: a
+        # row read exactly this way printed 「同事件时延中位数 -14.0 天」 and the negative entered the median as if
+        # it were the fastest discovery in the sample. No number, and the line names the two dates that clash.
+        missing = "observed_before_disclosed"
+        conflict = {"disclosed_date": disclosed.strftime("%Y-%m-%d %H:%M UTC"),
+                    "seen_date": seen.strftime("%Y-%m-%d %H:%M UTC"),
+                    "disclosed_basis": disclosed_basis, "seen_basis": best.get("seen_basis")}
+    else:
+        missing = None
+        latency = round((seen - disclosed).total_seconds() / 86400, 1)
     # `world_date` is the *parsed* date (or None): a malformed `event_at` must read as "not verified",
     # not be passed to the report as a raw string that then prints as 「另一件事」.
     return {"id": event["id"], "found": True, "best": best,
             "world_date": world.strftime("%Y-%m-%d") if world is not None else None,
             "latency_days": latency,
             "latency_missing": missing,
+            "latency_conflict": conflict,
             "latency_basis": (f"{disclosed_basis}→{best.get('seen_basis')}"
                               if latency is not None else None),
             "observations": len(hits), "events": len(event_hits),
@@ -189,6 +221,10 @@ def run(db: str, baseline_path: str) -> dict:
             "discovery_rate": round(len(same_event) / total, 3) if total else None,
             "latency_median_days": round(statistics.median(latencies), 1) if latencies else None,
             "latency_n": len(latencies),
+            # Rows carrying no latency number because their two dates contradict each other. Counted rather
+            # than silently dropped: the exclusion is a data finding, not a formatting choice.
+            "latency_inconsistent": sum(1 for item in results
+                                        if item.get("latency_missing") == "observed_before_disclosed"),
             "results": results}
 
 
@@ -212,6 +248,9 @@ def main(argv: list[str] | None = None) -> int:
     median = report["latency_median_days"]
     print(f"同事件时延中位数 {'—' if median is None else f'{median} 天'}（{report['latency_n']} 条可计）"
           f"   ← 披露日 → 首次观测日；无公开日期的行不报时延")
+    if report["latency_inconsistent"]:
+        print(f"时延 未核 {report['latency_inconsistent']} 条：这些行的首次观测时间**早于**它自己的公开日期——"
+              f"两个日期相矛盾，负时延不是发现速度，也不计入中位数")
     print(f"未发现 {report['missed']}")
     for item in report["results"]:
         if item["found"]:
@@ -224,8 +263,15 @@ def main(argv: list[str] | None = None) -> int:
                 agrees = "世界日期未核"
             world = item.get("world_date") or "—"
             if item.get("latency_days") is None:
-                late = ("时延 未核（无观测时间）" if item.get("latency_missing") == "observed"
-                        else "时延 未核（无公开日期）")
+                reason = item.get("latency_missing")
+                clash = item.get("latency_conflict")
+                if reason == "observed_before_disclosed" and clash:
+                    late = (f"时延 未核（观测 {clash['seen_date'][:10]} 早于公开日期"
+                            f" {clash['disclosed_date'][:10]}）")
+                elif reason == "observed":
+                    late = "时延 未核（无观测时间）"
+                else:
+                    late = "时延 未核（无公开日期）"
             else:
                 late = f"时延 {item['latency_days']:>8.1f} 天（{item['latency_basis']}）"
             print(f"  ✓ {item['id']:<26} {best['kind']:<11} {best['source']:<20} "
