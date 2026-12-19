@@ -55,7 +55,7 @@
 - 真实质量标签：见 [QUALITY-LABELS.md](QUALITY-LABELS.md) 与 [quality-labels.md](quality-labels.md)。当前 manifest 36 份 `evidence_verified` 全为 false，保持诚实；D01/A01/A02 标为 `partial_independent_verification`，其余 33 份 `not_independently_verified`。
 - 独立核验结果：D01 5/5 FDA + 2/2 PubMed；A01 8/8 FDA；A02 4/4 FDA；B 旗舰 17 条 FDA 510(k) 实时查询通过。未发现编号不存在，但不代表未查的引用/数字无误。
 - **2026-12-19 12:05 增量核验**：36 份报告 manifest 中 155 个唯一监管/试验编号全部在权威注册库实时查到存在：130 个 FDA K/P 编号（openFDA 510k/pma）、24 个 NCT（ClinicalTrials.gov v2）、1 个 DEN（openFDA 510k 收录）；详见 `REGULATORY-ID-VERIFICATION.md`。这是编号存在性核验，不是报告论断/型号/数字全文核验。
-- **未做/未完成**：未逐篇读取 36 份报告全部 920 个来源 URL；未逐条核对所有数字、型号、图表与结论；未验证 AI 生成参考文献（当前全部 155 个编号存在，但未与每条结论逐句对应）；A 的 `claim_spotcheck_pending`、B 的 `source_link_check_pending`、B10 `missing_method`、D/E 的 `structural=warn` 仍存在。
+- **未做/未完成**：未逐篇读取 36 份报告全部 920 个来源 URL；未逐条核对所有数字、型号、图表与结论；未验证 AI 生成参考文献（当前全部 155 个编号存在，但未与每条结论逐句对应）；A 的 `claim_spotcheck_pending`、B 的 `source_link_check_pending`、D/E 的 `structural=warn` 仍存在（B10 的 `missing_method` 已核实为过时标记并移除：HTML/TOC 有「2. 范围与方法」）。
 
 ## 6. 五分钟浏览 MedRadar 能得到什么（验收问题）
 一位中国医疗器械研发总监用 5 分钟可带走：
@@ -68,7 +68,7 @@
 ## 7. 未解决/下一步（按优先级）
 1. **发布 #1327 并验证首页**：由 DeepSeek 技术整合 Agent 解除/执行统一发布后，验证生产 `/` 首条非 off-topic、`/api/radar/events` 带 `focus` 字段；当前冻结中，未完成线上验证。
 2. **补齐旗舰 B/C**：将 B 外科能量简报升级为正式 library 报告（需技术参数/临床/专利逐条核验）；补 Philips IntelliVue、Mindray BeneVision 官方证据；补 A04/A05/A06 K 号核验。
-3. **报告结构修复**：为 B/D/E 30 份补 source_id 与 HTML 引用；B10 补方法章节；A 6 份完成 claim spotcheck；D/E 逐篇修复 structural warn；之后再升级质量标签。
+3. **报告结构修复**：为 B/D/E 30 份补 source_id 与 HTML 引用；A 6 份完成 claim spotcheck；D/E 逐篇修复 structural warn；之后再升级质量标签。
 4. **来源故障**：openalex PARTIAL 917 与 draeger_official BLOCKED 1987 未恢复；philips_official/uspto_patents/news_* 等陈旧观测需区分上游无更新与解析失败；不宣称健康。
 5. **去重/推荐**：事件级去重（非仅相同标题计数）与按研发领域/角色的展示排序仍是后续工作。
 

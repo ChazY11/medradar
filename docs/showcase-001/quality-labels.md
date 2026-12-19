@@ -1,6 +1,6 @@
 # 36 份研究报告质量标签（机读版）
 
-生成时间：2026-12-19 12:15 CST；manifest 36 份 `evidence_verified` 全为 false；仅 D01/A01/A02 标 `partial_independent_verification`，其余 33 份 `not_independently_verified`；155 个唯一监管/试验编号存在性已全量核验。
+生成时间：2026-12-19 12:30 CST；B10 已确认含 `2. 范围与方法`（HTML+TOC），移除过时 `missing_method`；其余标签不变。
 
 | ID | Track | quality_label | evidence_label |
 |---|---|---|---|
@@ -19,7 +19,7 @@
 | B07 | B | structural_warn_source_link_check_pending | not_independently_verified |
 | B08 | B | structural_warn_source_link_check_pending | not_independently_verified |
 | B09 | B | structural_warn_source_link_check_pending | not_independently_verified |
-| B10 | B | structural_warn_source_link_check_pending_missing_method | not_independently_verified |
+| B10 | B | structural_warn_source_link_check_pending | not_independently_verified |
 | D01 | D | structural_warn | partial_independent_verification |
 | D02 | D | structural_warn | not_independently_verified |
 | D03 | D | structural_warn | not_independently_verified |
@@ -169,7 +169,7 @@
     "id": "B10",
     "track": "B",
     "title": "美国心血管介入下一代技术与并购方向：RDN、IVL、可吸收支架与三尖瓣",
-    "quality_label": "structural_warn_source_link_check_pending_missing_method",
+    "quality_label": "structural_warn_source_link_check_pending",
     "evidence_label": "not_independently_verified",
     "verification_scope": "structural inspection only; no independent claim verification in this pass"
   },

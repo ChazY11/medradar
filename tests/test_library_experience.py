@@ -27,7 +27,7 @@ def test_real_contributors_and_quality_are_not_rewritten():
     d01, a01, b10 = lp.report_body(report_id="D01"), lp.report_body(report_id="A01"), lp.report_body(report_id="B10")
     assert "Kimi Agent 001-D" in d01 and "HERMES 补研" in a01 and "Kimi Agent 001-A (index only)" in a01
     assert "证据待核验" in d01 and "已独立证据核验" not in d01
-    assert "missing_method" in b10 and "方法字段缺失" in b10 and "source_link_check_pending" in b10
+    assert "missing_method" not in b10 and "方法字段缺失" not in b10 and "source_link_check_pending" in b10 and "2. 范围与方法" in b10
 
 def test_mobile_toc_starts_closed_and_core_actions_need_no_javascript():
     body = lp.report_body(report_id="D01")

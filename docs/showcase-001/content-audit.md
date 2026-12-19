@@ -1,7 +1,7 @@
 # 36 份研究报告结构审计数据（机读内容）
 
-生成时间：2026-12-19 12:15 CST；来源：`radar/library_data/manifest.json` 与 36 份 HTML 链接检查。
-2026-12-19 12:15：已在 manifest 为 B/D/E 30 份回填 810 个稳定 source_id（格式 `B01-S01` 等）；现缺号 0/920。来源表由 `library_pages._source_table` 从 manifest 渲染，HTML 正文未直链不等同于来源缺失。
+生成时间：2026-12-19 12:30 CST；来源：`radar/library_data/manifest.json` 与 36 份 HTML 链接检查。
+2026-12-19 12:30：manifest 来源均有 source_id（0/920 缺号）；B10 过时 missing_method 已移除（HTML/TOC 有方法章节）；174 个正文未直链来源仍计入。
 
 | ID | Track | 来源数 | 缺 source_id | HTML 外链数 | 正文未直链来源数 | structural | 质量标签 |
 |---|---|---:|---:|---:|---:|---|---|
@@ -20,7 +20,7 @@
 | B07 | B | 45 | 0 | 43 | 3 | warn | structural_warn_source_link_check_pending |
 | B08 | B | 44 | 0 | 41 | 4 | warn | structural_warn_source_link_check_pending |
 | B09 | B | 46 | 0 | 41 | 6 | warn | structural_warn_source_link_check_pending |
-| B10 | B | 48 | 0 | 35 | 14 | warn | structural_warn_source_link_check_pending_missing_method |
+| B10 | B | 48 | 0 | 35 | 14 | warn | structural_warn_source_link_check_pending |
 | D01 | D | 15 | 0 | 14 | 1 | warn | structural_warn |
 | D02 | D | 14 | 0 | 12 | 2 | warn | structural_warn |
 | D03 | D | 14 | 0 | 11 | 3 | warn | structural_warn |
@@ -46,8 +46,8 @@
 
 ```json
 {
-  "schema": "showcase-001-content-audit/1",
-  "generated_at": "2026-12-19T12:15:00+08:00",
+  "schema": "showcase-001-content-audit/2",
+  "generated_at": "2026-12-19T12:30:00+08:00",
   "summary": {
     "reports": 36,
     "sources": 920,
@@ -72,8 +72,7 @@
           "rebuilt_by_hermes",
           "claim_spotcheck_pending"
         ]
-      },
-      "verification_scope": "FDA 510(k) 8/8; all 155 regulatory/trial IDs existence checked"
+      }
     },
     {
       "id": "A02",
@@ -92,8 +91,7 @@
           "rebuilt_by_hermes",
           "claim_spotcheck_pending"
         ]
-      },
-      "verification_scope": "FDA 510(k) 4/4; all 155 regulatory/trial IDs existence checked"
+      }
     },
     {
       "id": "A03",
@@ -112,8 +110,7 @@
           "rebuilt_by_hermes",
           "claim_spotcheck_pending"
         ]
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "A04",
@@ -132,8 +129,7 @@
           "rebuilt_by_hermes",
           "claim_spotcheck_pending"
         ]
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "A05",
@@ -152,8 +148,7 @@
           "rebuilt_by_hermes",
           "claim_spotcheck_pending"
         ]
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "A06",
@@ -172,8 +167,7 @@
           "rebuilt_by_hermes",
           "claim_spotcheck_pending"
         ]
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "B01",
@@ -191,8 +185,7 @@
         "flags": [
           "source_link_check_pending"
         ]
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "B02",
@@ -210,8 +203,7 @@
         "flags": [
           "source_link_check_pending"
         ]
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "B03",
@@ -229,8 +221,7 @@
         "flags": [
           "source_link_check_pending"
         ]
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "B04",
@@ -248,8 +239,7 @@
         "flags": [
           "source_link_check_pending"
         ]
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "B05",
@@ -267,8 +257,7 @@
         "flags": [
           "source_link_check_pending"
         ]
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "B06",
@@ -286,8 +275,7 @@
         "flags": [
           "source_link_check_pending"
         ]
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "B07",
@@ -305,8 +293,7 @@
         "flags": [
           "source_link_check_pending"
         ]
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "B08",
@@ -324,8 +311,7 @@
         "flags": [
           "source_link_check_pending"
         ]
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "B09",
@@ -343,8 +329,7 @@
         "flags": [
           "source_link_check_pending"
         ]
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "B10",
@@ -354,17 +339,15 @@
       "missing_source_id": 0,
       "html_link_count": 35,
       "unlinked_source_count": 14,
-      "quality_label": "structural_warn_source_link_check_pending_missing_method",
+      "quality_label": "structural_warn_source_link_check_pending",
       "evidence_label": "not_independently_verified",
       "qc": {
         "structural": "warn",
         "evidence_verified": false,
         "flags": [
-          "missing_method",
           "source_link_check_pending"
         ]
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "D01",
@@ -380,8 +363,7 @@
         "structural": "warn",
         "evidence_verified": false,
         "flags": []
-      },
-      "verification_scope": "FDA 510(k) 5/5 + PubMed 2/2; all 155 regulatory/trial IDs existence checked"
+      }
     },
     {
       "id": "D02",
@@ -397,8 +379,7 @@
         "structural": "warn",
         "evidence_verified": false,
         "flags": []
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "D03",
@@ -414,8 +395,7 @@
         "structural": "warn",
         "evidence_verified": false,
         "flags": []
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "D04",
@@ -431,8 +411,7 @@
         "structural": "warn",
         "evidence_verified": false,
         "flags": []
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "D05",
@@ -448,8 +427,7 @@
         "structural": "warn",
         "evidence_verified": false,
         "flags": []
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "D06",
@@ -465,8 +443,7 @@
         "structural": "warn",
         "evidence_verified": false,
         "flags": []
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "D07",
@@ -482,8 +459,7 @@
         "structural": "warn",
         "evidence_verified": false,
         "flags": []
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "D08",
@@ -499,8 +475,7 @@
         "structural": "warn",
         "evidence_verified": false,
         "flags": []
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "D09",
@@ -516,8 +491,7 @@
         "structural": "warn",
         "evidence_verified": false,
         "flags": []
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "D10",
@@ -533,8 +507,7 @@
         "structural": "warn",
         "evidence_verified": false,
         "flags": []
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "E01",
@@ -550,8 +523,7 @@
         "structural": "warn",
         "evidence_verified": false,
         "flags": []
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "E02",
@@ -567,8 +539,7 @@
         "structural": "warn",
         "evidence_verified": false,
         "flags": []
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "E03",
@@ -584,8 +555,7 @@
         "structural": "warn",
         "evidence_verified": false,
         "flags": []
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "E04",
@@ -601,8 +571,7 @@
         "structural": "warn",
         "evidence_verified": false,
         "flags": []
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "E05",
@@ -618,8 +587,7 @@
         "structural": "warn",
         "evidence_verified": false,
         "flags": []
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "E06",
@@ -635,8 +603,7 @@
         "structural": "warn",
         "evidence_verified": false,
         "flags": []
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "E07",
@@ -652,8 +619,7 @@
         "structural": "warn",
         "evidence_verified": false,
         "flags": []
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "E08",
@@ -669,8 +635,7 @@
         "structural": "warn",
         "evidence_verified": false,
         "flags": []
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "E09",
@@ -686,8 +651,7 @@
         "structural": "warn",
         "evidence_verified": false,
         "flags": []
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     },
     {
       "id": "E10",
@@ -703,8 +667,7 @@
         "structural": "warn",
         "evidence_verified": false,
         "flags": []
-      },
-      "verification_scope": "structural inspection only; no independent claim verification in this pass"
+      }
     }
   ]
 }
