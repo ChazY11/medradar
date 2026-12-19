@@ -572,3 +572,9 @@ def test_onboarding_summary_all_dimensions():
     js = mr.SCRIPT
     for token in ['你已设置：', '产品/型号 <b>', '产品族 <b>', '001A技术 <b>', '关键词 <b>', '重点事件类型 <b>', '岗位模板 <b>', '（仅参考，不自动关注）', '尚未选择关注条件；之后可在“我的关注 / 重要性设置”中调整。']:
         assert token in js, token
+
+
+def test_prefs_export_selects_textarea():
+    js = mr.SCRIPT
+    for token in ['ta.focus();ta.select();', '已生成备份文本并选中，请复制保存；不要公开分享']:
+        assert token in js, token
