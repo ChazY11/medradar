@@ -4,9 +4,9 @@
 
 ## 打开
 
-- 直接双击 `index.html`，或打开自包含的 `MedRadar-FARAWAVE.html`。
+- 直接双击 `index.html`：模块化页面已包含 `data.js`，可离线运行。
+- 需要单文件版本时，先运行 `python3 build_single.py`，再双击生成的 `MedRadar-FARAWAVE.html`。
 - HTTP 环境优先读取 `data.json`；`file://` 使用 `data.js`。
-- 修改数据后运行 `python3 build_single.py` 重建离线数据与单文件版。
 - 页面右上角「PDF / 打印」可保存页面 PDF；证据中心可筛选 FDA 原始 PDF。
 
 ## 文件
@@ -16,10 +16,10 @@
 - `app.js`：数据渲染、SVG 几何、交互与工程接口。
 - `data.json`：可替换产品视图模型。
 - `data.js`：离线 file:// 引导数据。
-- `MedRadar-FARAWAVE.html`：完全自包含单文件版本。
 - `assets/medradar-mark.svg`：本地 favicon。
 - `INTEGRATION.md`：DeepSeek / 后续工程 Agent 接入契约。
 - `build_single.py`：仅用 Python 标准库的生成脚本。
+- `MedRadar-FARAWAVE.html`：运行生成脚本后得到的自包含单文件产物。
 
 ## 核心体验
 
@@ -33,6 +33,6 @@ Flower / Basket 双形态与 20 电极联动、6 类组件检查、参数证据�
 
 ## 验证
 
-最终验收 97 项通过、0 失败。覆盖离线 file://、单文件 HTTP、核心交互、375 / 390 / 430 / 768 / 1440px、手机触控与文字、工程接口及零控制台错误。
+本地完整交付验收 97 项通过、0 失败。推送后另从 GitHub 分支下载独立核验：JavaScript 与 JSON 语法、离线 index、生成单文件、20 电极、双形态、召回定位、证据过滤及五档视口全部通过，零控制台错误。
 
 本目录为独立原型，不连接生产数据库，不修改 MedRadar 现有路由或服务器。临床、法规、专利自由实施与投资判断不以此原型替代专业意见。
