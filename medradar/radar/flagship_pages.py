@@ -215,6 +215,8 @@ PAGE_CSS = """
 @media print{.fp-side,.fp-mobile-toc,.fp-actions,.fp-toggle{display:none!important}.fp{border:0}.fp-layout{display:block}.fp-main{padding:0}.fp-section{break-inside:avoid}.fp{background:#fff}}
 
 @media(max-width:640px){.card.mr-product-follow{padding:8px 10px!important;margin:6px 0!important;gap:6px!important;font-size:12px;line-height:1.4}.card.mr-product-follow>span:not(.mr-product-follow-note){display:none}.card.mr-product-follow .mr-product-follow-note{display:none}.card.mr-product-follow .mr-product-follow-btn{min-height:34px!important;padding:4px 10px!important;font-size:12px}.card.mr-product-follow a{min-height:34px!important;font-size:12px}}
+
+.fp-back-top{position:fixed;right:18px;bottom:18px;z-index:60;display:none;min-height:40px;padding:6px 12px;border:1px solid var(--fp-accent);border-radius:4px;background:#fff;color:var(--fp-accent);font:600 12px/1 inherit;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}.fp-back-top.show{display:block}.fp-back-top:hover{background:var(--fp-accent);color:#fff}
 """
 
 def _visual_block(data=None) -> str:
@@ -710,6 +712,7 @@ PRODUCT_JS = r'''<script>
   root.querySelectorAll('[data-back-claim]').forEach(function(b){ b.addEventListener('click', function(){ if(lastClaim){ location.hash=lastClaim; } else if(window.history.length>1){ window.history.back(); } }); });
   function openHashDetails(){ if(!location.hash) return; var el=document.getElementById(location.hash.slice(1)); while(el){ if(el.tagName==='DETAILS'){ el.open=true; } el=el.parentElement; } }
   window.addEventListener('hashchange', openHashDetails); openHashDetails();
+  var _bt=document.getElementById('fp-back-top'); if(_bt){ window.addEventListener('scroll', function(){ _bt.classList.toggle('show', window.scrollY>500); }); _bt.addEventListener('click', function(){ window.scrollTo({top:0,behavior:'smooth'}); }); }
 })();
 </script>'''
 
@@ -776,6 +779,7 @@ def product_html(data) -> str:
     if is_fara:
         share_meta += '<meta property="og:image" content="https://medradar.icu/flagship/assets/farawave-31mm-flower.jpg"><meta property="og:image:alt" content="Boston Scientific FARAWAVE 31 mm 官方产品图（flower 形态）"><meta property="og:url" content="https://medradar.icu/flagship/farawave-31mm"><link rel="canonical" href="https://medradar.icu/flagship/farawave-31mm">'
     preload = '<link rel="preload" as="image" href="/flagship/assets/farawave-31mm-flower.jpg" fetchpriority="high">' if is_fara else ''
+    body += '<button type="button" id="fp-back-top" class="fp-back-top" aria-label="返回页面顶部">↑ 顶部</button>'
     return layout(title=str(title) + " · 旗舰技术档案 · MedRadar", body=body, active="flagship", meta='<meta name="medradar-page" content="flagship-product">' + share_meta + preload, scripts=(_my_radar.PRODUCT_FOLLOW_SCRIPT if _mr_follow else ""))
 
 def index_html(q: str = "") -> str:
