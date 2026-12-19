@@ -363,3 +363,19 @@ def test_product_family_filter_controls():
     js = mr.SCRIPT
     for token in ['selected_product_families:50', 'selected_product_families:[]', "data-family-id", "familyLabel(id)", "eff.families&&eff.families.length", "'你关注的产品族：':'本次筛选产品族：'", "temp.families.forEach", "product_family_matches||[]"]:
         assert token in js, token
+
+
+def test_001a_technology_catalog_filter():
+    catalog = mr.technology_catalog_001a()
+    assert len(catalog) == 26
+    item = {'title': '嵌入式固件 MCU 低功耗设计', 'summary': '', 'analysis': '', 'unknown': '', 'company': '', 'source': ''}
+    p = mr.build_payload(date='2026-12-19', shown=[item], day_total=1, visible_total=1, only='', dates=[])
+    it = p['items'][0]
+    assert 'embedded_software' in it['technology_ids_001a']
+    assert 'embedded_software' in [t['id'] for t in p['technologies_001a']]
+    item2 = {'title': '普通产品公告', 'summary': '', 'analysis': '讨论人工智能与临床试验', 'unknown': '', 'company': '', 'source': ''}
+    it2 = mr.build_payload(date='2026-12-19', shown=[item2], day_total=1, visible_total=1, only='', dates=[])['items'][0]
+    assert it2['technology_ids_001a'] == []
+    js = mr.SCRIPT
+    for token in ['selected_technologies_001a:30', 'data-tech-a-id', 'technology_ids_001a', '你关注的技术方向（001A）：', '本次筛选技术方向（001A）：', '跨领域技术（001A，可选）']:
+        assert token in js, token
