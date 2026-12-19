@@ -124,3 +124,29 @@ def test_canonical_001a_events_templates_and_legacy_map():
     assert cls('New patent granted for catheter electrode') == 'patent_grant'
     assert cls('Mindray launches new SpO2 sensor') == 'new_product_launch'
     assert 'legacy_event_map' in mr.build_payload(date='2026-12-19', shown=[], day_total=0, visible_total=0, only='', dates=[])
+
+
+def test_trial_registry_records_not_mislabelled_in_001a_taxonomy():
+    reg = {'kind': 'trial', 'title': 'A Study of X in Adults', 'summary': 'enrollment changes', 'analysis': '', 'unknown': '', 'source': 'ClinicalTrials.gov'}
+    et, tags = mr.classify_event(reg)
+    assert et == 'clinical_trial_started' and 'clinical_trial_results' not in tags
+    obs = {'kind': 'clinical', 'title': 'Comparison of Monitoring Systems During Sleep', 'summary': 'study protocol, no outcome reported', 'analysis': '', 'unknown': '', 'source': ''}
+    et2, tags2 = mr.classify_event(obs)
+    assert et2 != 'clinical_trial_results' and 'clinical_trial_results' not in tags2
+    res = {'kind': 'clinical', 'title': 'Trial results: primary endpoint met', 'summary': 'Results show reduction', 'analysis': '', 'unknown': '', 'source': ''}
+    et3, tags3 = mr.classify_event(res)
+    assert et3 == 'clinical_trial_results' and 'clinical_trial_results' in tags3
+    follow = {'kind': 'trial', 'title': 'Two-year follow-up results of device study', 'summary': '', 'analysis': '', 'unknown': '', 'source': ''}
+    assert mr.classify_event(follow)[0] == 'clinical_trial_results'
+
+
+def test_clinical_record_not_hijacked_by_generic_tech_words():
+    it = {'kind': 'clinical', 'title': 'A Randomized Study of Device X', 'summary': '研究涉及技术设计、算法优化与材料改进', 'analysis': '', 'unknown': '', 'source': ''}
+    et, tags = mr.classify_event(it)
+    assert et not in ('new_technology_disclosure', 'new_product_launch', 'clinical_trial_results')
+    assert 'clinical_trial_results' not in tags
+    assert 'new_technology_disclosure' in tags
+    res = {'kind': 'clinical', 'title': 'Study X results', 'summary': 'Results: primary endpoint met; 技术改进', 'analysis': '', 'unknown': '', 'source': ''}
+    assert mr.classify_event(res)[0] == 'clinical_trial_results'
+    recall = {'kind': 'clinical', 'title': 'Study device recall', 'summary': '产品召回', 'analysis': '', 'unknown': '', 'source': ''}
+    assert mr.classify_event(recall)[0] == 'product_recall'
