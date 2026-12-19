@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Public evidence of medical-technology change, made auditable &middot; MedRadar</title>
-<meta name="description" content="MedRadar is research infrastructure for public medical-technology evidence: 375,378 events from six free sources, frozen experiments, named baselines and published negative results. Not a validated predictive product.">
+<meta http-equiv="refresh" content="0; url=https://medradar.icu/">
+<title>Medical Device Intelligence &middot; MedRadar</title>
+<meta name="description" content="MedRadar is proactive, evidence-linked technology intelligence for medical-device R&D, product management and strategic decisions. Continue to the live product or Research Center; historical research remains available at stable archive paths.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#081120">
 <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
@@ -15,494 +16,56 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="index.html" aria-current="page">
-      <img src="assets/brand/mark.svg" alt="" width="26" height="26">
-      <span>MedRadar</span>
-    </a>
-    <button class="nav-toggle" type="button" aria-expanded="true" aria-controls="site-nav">
-      <span class="nav-toggle-bars" aria-hidden="true"></span> Menu
-    </button>
-    <nav class="nav" id="site-nav" aria-label="Primary">
-      <ul>
-        <li><a href="research/index.html">Research</a></li>
-        <li><a href="platform/index.html">Platform</a></li>
-        <li><a href="explore/index.html">Explore</a></li>
-        <li><a href="documentation/index.html">Documentation</a></li>
-      </ul>
-    </nav>
-    <div class="header-actions">
-      <a class="pill" href="https://github.com/ChazY11/medradar/blob/main/CHANGELOG.md">v0.5.0</a>
-      <a class="gh" href="https://github.com/ChazY11/medradar">GitHub <span aria-hidden="true">&#8599;</span></a>
-    </div>
+    <a class="brand" href="index.html" aria-current="page"><img src="assets/brand/mark.svg" alt="" width="26" height="26"><span>MedRadar</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="true" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span> Menu</button>
+    <nav class="nav" id="site-nav" aria-label="Primary"><ul>
+      <li><a href="https://medradar.icu/">Live product</a></li>
+      <li><a href="https://medradar.icu/library">Research Center</a></li>
+      <li><a href="research/index.html">Research archive</a></li>
+      <li><a href="documentation/index.html">Documentation</a></li>
+    </ul></nav>
+    <div class="header-actions"><a class="pill" href="https://medradar.icu/">Medical Device Intelligence</a><a class="gh" href="https://github.com/ChazY11/medradar">GitHub <span aria-hidden="true">&#8599;</span></a></div>
   </div>
 </header>
 <main id="main">
-  <section class="hero">
-    <div class="wrap hero-inner">
-      <div>
-        <p class="eyebrow">Research infrastructure &middot; MIT &middot; v0.5.0</p>
-        <h1 class="display">Public evidence of <span class="nowrap">medical-technology</span> change, made auditable.</h1>
-        <p class="hero-copy">MedRadar collects free public regulatory, clinical-trial and
-        corporate-filing evidence about device and drug makers into one event store &mdash; then
-        tests, with frozen experiments, named baselines and published negative results, whether that
-        evidence carries signal before the market notices.</p>
-        <div class="btn-row mt-m">
-          <a class="btn btn--light" href="research/index.html">Read the research</a>
-          <a class="btn btn--outline-light" href="documentation/index.html#quickstart">Reproduce it</a>
-        </div>
-        <p class="hero-meta">
-          <span class="hero-status">Research infrastructure, not a validated predictive product</span>
-          <span>1,160 offline tests &middot; no network, no API key</span>
-        </p>
-      </div>
-      <aside class="snap" aria-labelledby="snapshot-title">
-        <div class="snap-head">
-          <h2 class="snap-title" id="snapshot-title">Event store snapshot</h2>
-          <span class="snap-flag">2026-10-31</span>
-        </div>
-        <div class="snap-row"><span>openFDA device 510(k)</span><b>176,466</b></div>
-        <div class="snap-row"><span>openFDA device recall</span><b>59,646</b></div>
-        <div class="snap-row"><span>openFDA device PMA</span><b>57,372</b></div>
-        <div class="snap-row"><span>ClinicalTrials.gov v2</span><b>55,592</b></div>
-        <div class="snap-row"><span>SEC EDGAR 8-K corpus</span><b>20,976</b></div>
-        <div class="snap-row"><span>openFDA drugsfda</span><b>5,326</b></div>
-        <p class="snap-foot"><b>375,378 events</b> &middot; six public sources &middot; 1.3 GiB SQLite<br>
-        source: docs/metrics.json &rarr; meta.counts</p>
-      </aside>
+  <section class="hero"><div class="wrap hero-inner">
+    <div>
+      <p class="eyebrow">MedRadar &middot; Medical Device Intelligence</p>
+      <h1 class="display">Medical-device change, connected to evidence.</h1>
+      <p class="hero-copy">Proactive technology intelligence for medical-device R&amp;D, product management and strategic decisions. This legacy GitHub Pages address now leads directly to the current product.</p>
+      <div class="btn-row mt-m"><a class="btn btn--light" href="https://medradar.icu/">Open the live product</a><a class="btn btn--outline-light" href="https://medradar.icu/library">Open the Research Center</a></div>
+      <p class="hero-meta"><span class="hero-status">Redirecting to medradar.icu</span><span>If the redirect does not run, use either button above.</span></p>
     </div>
-  </section>
-
-  <section class="section section--flush" aria-label="Dataset at a glance">
-    <div class="wrap">
-      <div class="stats">
-        <div class="stat">
-          <span class="stat-num">375,378</span>
-          <span class="stat-label">events in the store</span>
-          <p class="src">docs/metrics.json &rarr; meta.event_total</p>
-        </div>
-        <div class="stat">
-          <span class="stat-num">6</span>
-          <span class="stat-label">free public sources, no credentials</span>
-          <p class="src">docs/DATA.md &rarr; sources</p>
-        </div>
-        <div class="stat">
-          <span class="stat-num">1966&ndash;2026</span>
-          <span class="stat-label">event-date coverage</span>
-          <p class="src">docs/DATA.md &rarr; coverage window</p>
-        </div>
-        <div class="stat">
-          <span class="stat-num">1,160</span>
-          <span class="stat-label">offline tests (1,157 passed, 3 skipped)</span>
-          <p class="src">PROJECT_STATE.yaml &rarr; tests</p>
-        </div>
-      </div>
+    <aside class="snap" aria-labelledby="gateway-title">
+      <div class="snap-head"><h2 class="snap-title" id="gateway-title">Current destinations</h2><span class="snap-flag">LIVE</span></div>
+      <div class="snap-row"><span>Daily technology intelligence</span><a href="https://medradar.icu/">Open</a></div>
+      <div class="snap-row"><span>Deep research publication</span><a href="https://medradar.icu/library">Open</a></div>
+      <div class="snap-row"><span>Current source coverage</span><a href="https://medradar.icu/sources">Open</a></div>
+      <p class="snap-foot">The formal product is <b>medradar.icu</b>.<br>GitHub Pages is a compatibility entry, not a second product site.</p>
+    </aside>
+  </div></section>
+  <section class="section" id="research-archive"><div class="wrap">
+    <div class="section-head"><p class="eyebrow">Stable research references</p><h2 class="section-title">The historical research record stays online.</h2>
+      <p class="lede">Earlier event studies, replay artefacts, generated dashboards and negative results remain available at their established paths. They are historical research, not a description of the current product's positioning or validated predictive performance.</p></div>
+    <div class="grid grid--2 mt-m">
+      <article class="card"><h3 class="card-title"><a href="research/index.html">Research overview</a></h3><p>Methods, event-study caveats, public-time limits and published negative results.</p></article>
+      <article class="card"><h3 class="card-title"><a href="platform/index.html">Historical platform record</a></h3><p>The earlier source inventory, capability matrix and measured implementation limits.</p></article>
+      <article class="card"><h3 class="card-title"><a href="explore/index.html">Generated artefacts</a></h3><p>The legacy dashboard, static report, replay and research figures remain linked.</p></article>
+      <article class="card"><h3 class="card-title"><a href="documentation/index.html">Documentation archive</a></h3><p>Reproduction routes and canonical repository documents for auditors and contributors.</p></article>
     </div>
-  </section>
-
-  <section class="section" id="mission">
-    <div class="wrap split split--wide-left">
-      <div>
-        <p class="eyebrow">What MedRadar is</p>
-        <h2 class="section-title">Research infrastructure first. Claims last.</h2>
-        <p class="lede mt-s">The deliverable is the engineering and the honest record: an auditable
-        event store, frozen experiment artefacts with named baselines, and negative results published
-        at the same size as the positive ones.</p>
-        <div class="grid grid--2 mt-m">
-          <article class="card">
-            <h3 class="card-title">Frozen artefacts</h3>
-            <p>Experiments are immutable inputs. A rerun that changes a number produces a new artefact;
-            the old one stays and is cited by path.</p>
-          </article>
-          <article class="card">
-            <h3 class="card-title">Named baselines</h3>
-            <p>Every model is scored against a stated base rate &mdash; not against an unnamed default
-            &mdash; so &ldquo;better&rdquo; has a definition.</p>
-          </article>
-          <article class="card">
-            <h3 class="card-title">Explicit negative results</h3>
-            <p>&ldquo;No detectable gain&rdquo; is published as the result, with its measurement, next
-            to the positive table.</p>
-          </article>
-          <article class="card">
-            <h3 class="card-title">Limitations stay visible</h3>
-            <p>Nine limitations are on the repository front page; this site repeats the ones that
-            change how a number may be read.</p>
-          </article>
-        </div>
-        <p class="mt-m"><a class="link-arrow" href="research/index.html#method">How the method is fixed</a></p>
-      </div>
-      <aside class="callout callout--warn">
-        <h3>What it is not</h3>
-        <ul>
-          <li><strong>Not a validated predictive product.</strong> No method in the repository has
-          shown out-of-sample predictive ability.</li>
-          <li><strong>Not point-in-time.</strong> All 375,378 rows carry
-          <code>published_at = available_at = event_date</code>; independent public time is 0 rows.</li>
-          <li><strong>Not causal and not investment advice.</strong> Difference-in-differences and
-          synthetic control are roadmap items, not results.</li>
-          <li><strong>Not a live service.</strong> Every page and screenshot here is a generated
-          artefact from the committed snapshot.</li>
-        </ul>
-        <p class="src">source: README.md &rarr; Validation status and Limitations; docs/DATA.md</p>
-      </aside>
-    </div>
-  </section>
-
-  <section class="section section--soft" id="architecture">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Platform</p>
-        <h2 class="section-title">One event store, explicit boundaries.</h2>
-        <p class="lede">Six sources feed one SQLite event store behind a rate-limited HTTP layer.
-        Registries, analysis, statistics, the bitemporal store and the forecast registry read from it;
-        reports and the dashboard publish from it. Dashed nodes are roadmap drafts and are not wired
-        in.</p>
-      </div>
-      <figure class="figure">
-        <div class="fig-media fig-media--scroll">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcset="assets/architecture/architecture-en-dark.svg">
-            <img src="assets/architecture/architecture-en-light.svg"
-                 alt="MedRadar architecture: six public sources feed a rate-limited HTTP layer and one SQLite event store with an append-only revision ledger; company, track and product-code registries, analysis, statistics, the bitemporal store and the forecast registry read from it; generated reports and the dashboard publish from it. Roadmap drafts are drawn as unconnected dashed nodes."
-                 width="1000" height="590" loading="lazy" decoding="async">
-          </picture>
-        </div>
-        <figcaption class="figcaption">Full architecture. Light and dark variants ship together; the
-        page selects one by colour scheme, and the figure can be panned horizontally on narrow screens.
-        <p class="src">source: docs/assets/architecture/architecture-en-light.svg &middot; generated from the repository tree, not a mock-up</p>
-        </figcaption>
-      </figure>
-      <p class="mt-m"><a class="link-arrow" href="platform/index.html">Platform detail: source inventory, coverage and capability matrix</a></p>
-    </div>
-  </section>
-
-  <section class="section" id="capabilities">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Capabilities</p>
-        <h2 class="section-title">Six capabilities, each with its validation status.</h2>
-        <p class="lede"><strong>implemented</strong> runs on main and is exercised by the offline
-        suite; <strong>limited</strong> works with a measured, named gap; <strong>draft</strong> and
-        <strong>planned</strong> are not shipped.</p>
-      </div>
-      <div class="grid grid--3">
-        <article class="card">
-          <div class="card-head"><span class="status status--implemented"><span class="status-dot" aria-hidden="true"></span>implemented</span><span class="badge">ingest</span></div>
-          <h3 class="card-title">Multi-source ingest</h3>
-          <p>openFDA device 510(k) / PMA / recall / classification, openFDA drug approvals,
-          ClinicalTrials.gov v2 and the SEC EDGAR 8-K corpus land in one event schema; counts
-          reproduce from live sources.</p>
-          <span class="card-path">medradar/collect_device.py &middot; collect_drug.py &middot; clinical.py &middot; corpus.py</span>
-          <div class="card-foot"><a class="link-arrow" href="platform/index.html#sources">Source inventory</a></div>
-        </article>
-        <article class="card">
-          <div class="card-head"><span class="status status--implemented"><span class="status-dot" aria-hidden="true"></span>implemented</span><span class="badge">store</span></div>
-          <h3 class="card-title">Bitemporal event store</h3>
-          <p><code>event_date</code>, <code>available_at</code> and <code>timestamp_quality</code> on
-          every row, plus an append-only revision ledger behind <code>events</code> &mdash; explicitly
-          not tamper-proofing.</p>
-          <span class="card-path">medradar/db.py &middot; medradar/evidence_core/</span>
-          <div class="card-foot"><a class="link-arrow" href="research/index.html#limitations">What the ledger does not prove</a></div>
-        </article>
-        <article class="card">
-          <div class="card-head"><span class="status status--limited"><span class="status-dot" aria-hidden="true"></span>limited</span><span class="badge">resolution</span></div>
-          <h3 class="card-title">Entity resolution</h3>
-          <p>35.2&nbsp;% of events carry a company key and 52.4&nbsp;% a technology track. Unmatched
-          events are counted and reported, never guessed.</p>
-          <span class="card-path">medradar/config.py &middot; config/*.json</span>
-          <div class="card-foot"><a class="link-arrow" href="platform/index.html#coverage">Coverage quality</a></div>
-        </article>
-        <article class="card">
-          <div class="card-head"><span class="status status--limited"><span class="status-dot" aria-hidden="true"></span>limited</span><span class="badge">analytics</span></div>
-          <h3 class="card-title">Descriptive analytics</h3>
-          <p>Track heat (shrinkage-adjusted rate), mix shift (Jensen&ndash;Shannon) and novelty (first
-          occurrence) are descriptive, in-sample scores &mdash; not validated signals.</p>
-          <span class="card-path">medradar/analyze.py</span>
-          <div class="card-foot"><a class="link-arrow" href="research/index.html#event-study">Research results</a></div>
-        </article>
-        <article class="card">
-          <div class="card-head"><span class="status status--implemented"><span class="status-dot" aria-hidden="true"></span>implemented</span><span class="badge">simulation</span></div>
-          <h3 class="card-title">Event study, replay and simulated book</h3>
-          <p>Direction-aligned abnormal returns with a block bootstrap, an event replay and a
-          long-only simulated book. Simulation lane: in-sample, 38 trades, no out-of-sample claim.</p>
-          <span class="card-path">medradar/eventstudy.py &middot; replay.py &middot; paper.py</span>
-          <div class="card-foot"><a class="link-arrow" href="research/index.html#event-study">Event-study table</a></div>
-        </article>
-        <article class="card">
-          <div class="card-head"><span class="status status--implemented"><span class="status-dot" aria-hidden="true"></span>implemented</span><span class="badge">publish</span></div>
-          <h3 class="card-title">Reports and zero-dependency dashboard</h3>
-          <p>A Chinese report, an English one-pager, a CSV and a self-contained dashboard are
-          generated from one <code>metrics.json</code>. Generated artefacts, not a live service.</p>
-          <span class="card-path">medradar/report.py &middot; docs/dashboard.html</span>
-          <div class="card-foot"><a class="link-arrow" href="explore/index.html">Browse the artefacts</a></div>
-        </article>
-      </div>
-      <p class="src">source: README.md &rarr; What is implemented, and how far it is validated;
-      PROJECT_STATE.yaml &rarr; capabilities; docs/DATA.md</p>
-    </div>
-  </section>
-
-  <section class="section section--soft" id="research">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Research</p>
-        <h2 class="section-title">What the research found &mdash; including what it failed to find.</h2>
-        <p class="lede">All results are descriptive and in-sample. The negative results are the
-        deliverable, not a footnote.</p>
-      </div>
-      <div class="grid grid--3">
-        <article class="finding">
-          <div class="finding-head"><span class="badge">event study</span><span class="finding-num">+5.65&nbsp;% at +60&nbsp;d</span></div>
-          <h3>Only the 60-day horizon survives</h3>
-          <p>n = 61, t = 2.45, 95&nbsp;% CI [+1.35&nbsp;%, +10.32&nbsp;%], Holm-corrected over the
-          full category &times; horizon family. In-sample simulation, long-only, 38 simulated trades
-          over ~11 months.</p>
-          <p class="src">docs/metrics.json &rarr; trading.event_study; README table</p>
-          <div class="card-foot"><a class="link-arrow" href="research/index.html#event-study">Read the caveat</a></div>
-        </article>
-        <article class="finding">
-          <div class="finding-head"><span class="badge">negative result</span><span class="finding-num">&Delta; AP +0.0022</span></div>
-          <h3>No added data source produced a ranking gain</h3>
-          <p>Marginal PR-AUC on continuation: financial &minus;0.0013, market &minus;0.0015,
-          publication &minus;0.0001, all sources &minus;0.0068. Model AP 0.7935 against a per-pair
-          base rate of 0.7913. More data improved calibration (ECE 0.0811 &rarr; 0.0628), not
-          ordering.</p>
-          <p class="src">experiments/reverse_rd_v1/, reverse_rd_v2/; README table</p>
-          <div class="card-foot"><a class="link-arrow" href="research/index.html#negative">Negative results</a></div>
-        </article>
-        <article class="finding">
-          <div class="finding-head"><span class="badge">NO-GO</span><span class="finding-num">5 firms</span></div>
-          <h3>The lead-time gate is NO-GO</h3>
-          <p>The five-firm early-signal study returned CONDITIONAL-GO at Phase 0; the gate that
-          matters &mdash; was the change detectable earlier &mdash; did not pass. S-028 / S-029 are
-          branch-only drafts and are not presented as shipped.</p>
-          <p class="src">research/<wbr>studies/<wbr>early_signal_5firms/<wbr>PHASE0_REPORT.md</p>
-          <div class="card-foot"><a class="link-arrow" href="research/index.html#no-go">Read the NO-GO</a></div>
-        </article>
-      </div>
-      <p class="src mt-m">Caveat carried with every return number: the snapshot has no independent
-      public time (0 of 375,378 rows), so these are not point-in-time results and not investment
-      advice.</p>
-    </div>
-  </section>
-
-  <section class="section" id="artefacts">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Artefacts</p>
-        <h2 class="section-title">Generated from the committed snapshot, not a live service.</h2>
-        <p class="lede">Every screenshot on this site is a capture of an artefact the repository
-        generates; none is a mock-up and none is fabricated UI.</p>
-      </div>
-      <figure class="figure">
-        <div class="frame">
-          <div class="frame-bar">
-            <span class="frame-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-            <span class="frame-url">dashboard.html &middot; generated from metrics.json &middot; dataset 2026-10-31 &middot; package v0.5.0</span>
-          </div>
-          <div class="frame-body">
-            <img src="assets/screenshots/dashboard-desktop.png"
-                 alt="MedRadar interactive dashboard, overview view: KPI cards, track heat and company momentum tables, generated from metrics.json, package v0.5.0, dataset snapshot 2026-10-31."
-                 width="1440" height="900" loading="lazy" decoding="async">
-          </div>
-        </div>
-        <figcaption class="figcaption">Committed snapshot &mdash; dataset 2026-10-31, package v0.5.0.
-        It shows the demo views of the generated report; it is not a live service and not a forecast.
-        Rebuild with <code>medradar dashboard</code>.
-        <p class="src">capture: docs/assets/screenshots/dashboard-desktop.png &middot; 1440 &times; 900</p>
-        </figcaption>
-      </figure>
-      <div class="grid grid--3 mt-m">
-        <a class="card card--link" href="explore/index.html">
-          <h3 class="card-title">Explore every artefact</h3>
-          <p>Dashboard, static report, event replay and the research figures, with a note on how to
-          read each one.</p>
-          <span class="link-arrow">Open Explore</span>
-        </a>
-        <a class="card card--link" href="dashboard.html">
-          <h3 class="card-title">Interactive dashboard</h3>
-          <p>Self-contained HTML with all data inlined: tracks, companies, products, cases, replay and
-          the data audit. Opens offline.</p>
-          <span class="link-arrow">Open dashboard.html</span>
-        </a>
-        <a class="card card--link" href="report.html">
-          <h3 class="card-title">Static report</h3>
-          <p>The generated Chinese research report and its English one-pager, rendered as one
-          self-contained page.</p>
-          <span class="link-arrow">Open report.html</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section section--soft" id="quickstart">
-    <div class="wrap split">
-      <div>
-        <p class="eyebrow">Reproduce</p>
-        <h2 class="section-title">Offline in under a minute.</h2>
-        <p class="lede mt-s">The package installs with the standard library only. The test suite needs
-        no network connection and no API key.</p>
-        <ul class="steps mt-m">
-          <li>
-            <h3>Clone and install</h3>
-            <p>Python 3.10, 3.11 and 3.12 are the CI targets.</p>
-          </li>
-          <li>
-            <h3>Run the offline suite</h3>
-            <p>1,160 collected: 1,157 passed, 3 skipped. No network, no credentials.</p>
-          </li>
-          <li>
-            <h3>Build the demo artefact</h3>
-            <p><code>medradar demo</code> writes <code>out/demo/index.html</code> from the committed
-            snapshot in under 60&nbsp;s.</p>
-          </li>
-          <li>
-            <h3>Optional live run</h3>
-            <p><code>medradar run</code> needs network and takes about three minutes; still no API
-            key.</p>
-          </li>
-        </ul>
-        <p class="src">source: README.md &rarr; Reproduce; PROJECT_STATE.yaml &rarr; tests</p>
-        <p class="mt-m"><a class="link-arrow" href="documentation/index.html#quickstart">Full quickstart in Documentation</a></p>
-      </div>
-      <div class="code-wrap">
-        <div class="code-head"><span>shell</span><span>verified commands</span></div>
-        <pre class="code"><code>git clone https://github.com/ChazY11/medradar.git
-cd medradar &amp;&amp; pip install -e .
-
-<span class="c-comment"># 1,160 offline tests &middot; no network &middot; no API key</span>
-<span class="c-cmd">python -m pytest -q -o addopts=""</span>
-
-<span class="c-comment"># offline demo from the committed snapshot</span>
-<span class="c-cmd">medradar demo</span>
-
-<span class="c-comment"># live radar run: network needed, ~3 minutes</span>
-<span class="c-cmd">medradar run --months 24 --with-trade --with-dashboard</span></code></pre>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="roadmap">
-    <div class="wrap split split--wide-left">
-      <div>
-        <p class="eyebrow">Roadmap</p>
-        <h2 class="section-title">Next, and explicitly not done.</h2>
-        <p class="lede mt-s">Each open item carries the blocker that makes it open, so &ldquo;planned&rdquo;
-        cannot be mistaken for &ldquo;shipped&rdquo;.</p>
-        <ol class="steps mt-m">
-          <li>
-            <h3>Re-acquire independent public timestamps</h3>
-            <p>EDGAR first: its acceptance timestamp can carry a true public instant today. Without
-            this, no point-in-time claim is possible.</p>
-          </li>
-          <li>
-            <h3>Mature enough forecast windows</h3>
-            <p>The registry holds registered forecasts with no matured windows, so no calibration
-            claim can be made at all.</p>
-          </li>
-          <li>
-            <h3>Feed graph features into the models</h3>
-            <p>The relation graph currently informs the research agent only, not the scoring models.</p>
-          </li>
-          <li>
-            <h3>Patent features, once a USPTO Open Data Portal key exists</h3>
-            <p>Patents were not evaluated. Procurement is excluded: its snapshot is not
-            point-in-time usable.</p>
-          </li>
-          <li>
-            <h3>NMPA CSV importer and AdCom parsing</h3>
-            <p>NMPA is deliberately not scraped; the AdCom collector parses zero rows because the
-            calendar is rendered client-side.</p>
-          </li>
-        </ol>
-        <p class="src">source: README.md &rarr; Roadmap; ROADMAP.md; PROJECT_STATE.yaml</p>
-      </div>
-      <aside class="callout callout--warn">
-        <h3>Nothing draft is presented as shipped</h3>
-        <p>MedRadar 2.0 (#12), Live Observatory (#13/#14), S-028/S-029 (#15/#16), PHOENIX (#23&ndash;#26)
-        and DATA-EXPANSION / ATLAS / HORIZON / CONVERGENCE (#27&ndash;#30) exist only on draft branches
-        or PRs. They are not wired into this site, the dashboard, or any claim made here.</p>
-        <p class="src">source: README.md &rarr; Not in main, not claimed; PROJECT_STATE.yaml &rarr; capabilities</p>
-      </aside>
-    </div>
-  </section>
-
-  <section class="closing" aria-labelledby="closing-title">
-    <div class="wrap closing-inner">
-      <div>
-        <p class="eyebrow">Start here</p>
-        <h2 id="closing-title">Read the method before the numbers.</h2>
-        <p>The method contract, the schema and the limitation list explain what each number may be
-        used for. Everything else in the repository follows from them.</p>
-      </div>
-      <div class="btn-row">
-        <a class="btn btn--light" href="research/index.html#method">Method</a>
-        <a class="btn btn--outline-light" href="platform/index.html#capabilities">Capability matrix</a>
-        <a class="btn btn--outline-light" href="documentation/index.html">Documentation</a>
-      </div>
-    </div>
-  </section>
+    <div class="callout callout--plain mt-m"><h3>Direct legacy paths are unchanged</h3><p><a href="dashboard.html">dashboard.html</a> &middot; <a href="report.html">report.html</a> &middot; <a href="metrics.json">metrics.json</a>. For the current product, use <a href="https://medradar.icu/">medradar.icu</a> and <a href="https://medradar.icu/library">medradar.icu/library</a>.</p></div>
+  </div></section>
 </main>
-
-<footer class="site-footer">
-  <div class="wrap">
-    <div class="footer-top">
-      <div>
-        <a class="footer-brand" href="index.html">
-          <img src="assets/brand/mark.svg" alt="" width="26" height="26">
-          <span>MedRadar</span>
-        </a>
-        <p class="footer-mission">Research infrastructure for public medical-technology evidence: one
-        auditable event store, frozen experiments with named baselines, and negative results published
-        at the same size as the positive ones. Not a validated predictive product.</p>
-      </div>
-      <div class="footer-cols">
-      <nav aria-labelledby="f-platform">
-        <p class="footer-h" id="f-platform">Platform</p>
-        <ul>
-          <li><a href="platform/index.html">Overview</a></li>
-          <li><a href="platform/index.html#architecture">Architecture</a></li>
-          <li><a href="platform/index.html#sources">Data sources</a></li>
-          <li><a href="platform/index.html#capabilities">Capability matrix</a></li>
-        </ul>
-      </nav>
-      <nav aria-labelledby="f-research">
-        <p class="footer-h" id="f-research">Research</p>
-        <ul>
-          <li><a href="research/index.html">Research overview</a></li>
-          <li><a href="research/index.html#method">Method</a></li>
-          <li><a href="research/index.html#event-study">Event study</a></li>
-          <li><a href="research/index.html#limitations">Limitations</a></li>
-        </ul>
-      </nav>
-      <nav aria-labelledby="f-resources">
-        <p class="footer-h" id="f-resources">Resources</p>
-        <ul>
-          <li><a href="explore/index.html">Explore artefacts</a></li>
-          <li><a href="documentation/index.html">Documentation</a></li>
-          <li><a href="dashboard.html">Dashboard</a></li>
-          <li><a href="report.html">Static report</a></li>
-          <li><a href="metrics.json">Metrics JSON</a></li>
-        </ul>
-      </nav>
-      <nav aria-labelledby="f-repository">
-        <p class="footer-h" id="f-repository">Repository</p>
-        <ul>
-          <li><a href="https://github.com/ChazY11/medradar">GitHub</a></li>
-          <li><a href="https://github.com/ChazY11/medradar/blob/main/CHANGELOG.md">Changelog</a></li>
-          <li><a href="https://github.com/ChazY11/medradar/blob/main/ROADMAP.md">Roadmap</a></li>
-          <li><a href="https://github.com/ChazY11/medradar/blob/main/CONTRIBUTING.md">Contributing</a></li>
-        </ul>
-      </nav>
-      </div>
-    </div>
-    <div class="footer-base">
-      <p>Data snapshot <b>2026-10-31</b> &middot; package <b>v0.5.0</b> &middot; MIT</p>
-      <p><a href="https://github.com/ChazY11/medradar/blob/main/docs/INDEX.md">Documentation index</a> &middot;
-      <a href="https://github.com/ChazY11/medradar/blob/main/CHANGELOG.md">Changelog</a> &middot;
-      research and education, not investment advice.</p>
-    </div>
-  </div>
-</footer>
+<footer class="site-footer"><div class="wrap">
+  <div class="footer-top"><div><a class="footer-brand" href="index.html"><img src="assets/brand/mark.svg" alt="" width="26" height="26"><span>MedRadar</span></a>
+    <p class="footer-mission">MedRadar is Medical Device Intelligence for R&amp;D, product and strategy teams. This GitHub Pages address is a compatibility gateway to the live product and Research Center; the historical research archive remains available for existing citations.</p></div>
+    <div class="footer-cols">
+      <nav aria-labelledby="f-product"><p class="footer-h" id="f-product">Product</p><ul><li><a href="https://medradar.icu/">Live product</a></li><li><a href="https://medradar.icu/library">Research Center</a></li><li><a href="https://medradar.icu/sources">Source coverage</a></li></ul></nav>
+      <nav aria-labelledby="f-archive"><p class="footer-h" id="f-archive">Research archive</p><ul><li><a href="research/index.html">Research overview</a></li><li><a href="platform/index.html">Platform record</a></li><li><a href="explore/index.html">Explore artefacts</a></li><li><a href="dashboard.html">Dashboard</a></li><li><a href="report.html">Static report</a></li></ul></nav>
+      <nav aria-labelledby="f-evidence"><p class="footer-h" id="f-evidence">Evidence</p><ul><li><a href="documentation/index.html">Documentation</a></li><li><a href="https://github.com/ChazY11/medradar/blob/main/docs/METHODS.md">Method contract</a></li><li><a href="https://github.com/ChazY11/medradar/blob/main/docs/DATA.md">Data inventory</a></li><li><a href="https://github.com/ChazY11/medradar/blob/main/docs/product/KNOWN_LIMITATIONS.md">Known limitations</a></li></ul></nav>
+      <nav aria-labelledby="f-repository"><p class="footer-h" id="f-repository">Repository</p><ul><li><a href="https://github.com/ChazY11/medradar">GitHub</a></li><li><a href="https://github.com/ChazY11/medradar/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="https://github.com/ChazY11/medradar/blob/main/ROADMAP.md">Roadmap</a></li><li><a href="https://github.com/ChazY11/medradar/blob/main/CONTRIBUTING.md">Contributing</a></li></ul></nav>
+    </div></div>
+  <div class="footer-base"><p>Historical research data snapshot <b>2026-10-31</b> &middot; package <b>v0.5.0</b> &middot; MIT</p><p><a href="https://github.com/ChazY11/medradar/blob/main/docs/INDEX.md">Documentation index</a> &middot; <a href="https://github.com/ChazY11/medradar/blob/main/CHANGELOG.md">Changelog</a> &middot; research and education, not investment advice.</p></div>
+</div></footer>
 </body>
 </html>

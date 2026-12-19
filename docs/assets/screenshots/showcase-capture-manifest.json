@@ -1,0 +1,11 @@
+{
+  "schema": "medradar.showcase.capture.v1",
+  "captured_at": "2026-12-19T03:37:31.275958+00:00",
+  "method": "Playwright Chromium viewport screenshots; no injected CSS, data or compositing",
+  "captures": [
+    {"file": "docs/assets/screenshots/product-library-desktop.png", "source_url": "https://medradar.icu/library", "final_url": "https://medradar.icu/library", "viewport": {"width": 1440, "height": 1000}, "sha256": "5ee55885c986fb045e507be7ac77548e4d422bd2a3c144ac6454de42913452c9"},
+    {"file": "docs/assets/screenshots/product-home-desktop.png", "source_url": "https://medradar.icu/", "final_url": "https://medradar.icu/", "viewport": {"width": 1440, "height": 1000}, "sha256": "a56afdf2bfec09280e546b1c58b78111d54b2ac74dce9c3bb026a22fb60a6d99"},
+    {"file": "docs/assets/screenshots/product-home-mobile.png", "source_url": "https://medradar.icu/", "final_url": "https://medradar.icu/", "viewport": {"width": 390, "height": 844}, "sha256": "51696ce9bac9f70a7670ca020b3317cce9733c073c198f49c1f0e336ef71e902"}
+  ],
+  "social_preview": {"file": "docs/assets/brand/social-preview.png", "source_svg": "docs/assets/brand/social-preview.svg", "width": 1280, "height": 640, "sha256": "244b2efb95d00e7ab2bc58cb0aa13d771607e7428194027a475e1f904b8c5753"}
+}
