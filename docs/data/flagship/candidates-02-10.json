@@ -87,7 +87,8 @@
         "PMA P230013 SSED original/supplements not yet retrieved",
         "TRISCEND II published clinical results not yet verified"
       ],
-      "clinical_evidence_summary": "TRISCEND II SSED A级：Breakthrough cohort 153 randomized; 6m TR<=moderate 98.8% vs21.6%; 30d MAE 27.4% vs goal70%; permanent pacing14.7%; full cohort400"
+      "clinical_evidence_summary": "TRISCEND II SSED A级：Breakthrough cohort 153 randomized; 6m TR<=moderate 98.8% vs21.6%; 30d MAE 27.4% vs goal70%; permanent pacing14.7%; full cohort400",
+      "postmarket_summary": "MAUDE brand EVOQUE total1121 (Death91/Injury998/Malfunction32); recall Z-2172-2026 delivery system 9850TDS labeling update (not valve recall)"
     },
     {
       "id": "05",
