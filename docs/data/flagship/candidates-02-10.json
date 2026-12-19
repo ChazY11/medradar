@@ -8,20 +8,27 @@
       "id": "02",
       "name": "Medtronic Micra AV2",
       "direction": "无导线起搏",
-      "status": "regulatory_anchor_locked",
+      "status": "specific_identity_locked_initial_dossier",
       "regulatory_anchor": {
         "type": "PMA",
         "pma": "P150033",
         "supplement": "S161",
         "date": "2023-04-20",
         "description": "Approval for two new models in the Micra Transcatheter Pacing System family, the Micra VR2 and Micra AV2; model string MC2AVR1 appears in later P150033 records",
-        "product_code": "PNJ"
+        "product_code": "PNJ",
+        "udi_di": "00763000078645",
+        "brand": "Micra™ AV2",
+        "company": "Medtronic, Inc.",
+        "udi_public_version_date": "2026-05-06"
       },
       "open_items": [
-        "specific model MC2AVR1 REF/UDI-DI",
-        "region/version configuration",
-        "clinical evidence specific to AV2"
-      ]
+        "region/version commercialization scope",
+        "US UDI description 'TPS MC2AVR1 MICRA AV2 US' indicates US configuration; non-US variants pending",
+        "20-dimension longitudinal dossier (technology, clinical, bench, postmarket, patents)",
+        "MRI condition details from IFU/manual"
+      ],
+      "dossier_path": "docs/flagship-001/02-MICRA-AV2/README.md",
+      "structured_data_path": "docs/data/flagship/02-MICRA-AV2.json"
     },
     {
       "id": "03",

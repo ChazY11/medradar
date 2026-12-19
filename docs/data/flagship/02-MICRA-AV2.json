@@ -1,0 +1,130 @@
+{
+  "schema_version": "flagship-001.product.v1",
+  "generated_at": "2026-12-19T07:55:00Z",
+  "product_id": "FLAGSHIP-001-02",
+  "title_zh": "Medtronic Micra AV2 无导线起搏器",
+  "title_en": "Medtronic Micra AV2 Transcatheter Pacing System",
+  "status": "initial_identity_and_regulatory_anchor; full 20-dim dossier pending",
+  "identity": {
+    "manufacturer": "Medtronic, Inc.",
+    "brand": "Micra™ AV2",
+    "product_family": "Micra Transcatheter Pacing System",
+    "specific_model": "MC2AVR1",
+    "udi_di": "00763000078645",
+    "pma": "P150033",
+    "key_supplement": "S161 (2023-04-20) approved two new models Micra VR2 and Micra AV2",
+    "product_code": "PNJ",
+    "regulation": "870.3610",
+    "device_class": "3",
+    "device_description_udi": "TPS MC2AVR1 MICRA AV2 US"
+  },
+  "udi": {
+    "brand": "Micra™ AV2",
+    "model": "MC2AVR1",
+    "company": "Medtronic, Inc.",
+    "description": "TPS MC2AVR1 MICRA AV2 US",
+    "primary_di": "00763000078645",
+    "sterile": true,
+    "single_use": true,
+    "prescription": true,
+    "mri_safety": "MR Conditional",
+    "product_code": "PNJ",
+    "public_version_date": "2026-05-06",
+    "record_status": "Published",
+    "is_combination_product_field": true,
+    "note": "is_combination_product=true is the raw openFDA UDI field; context requires IFU verification"
+  },
+  "regulatory": {
+    "pma": "P150033",
+    "supplement": "S161",
+    "decision_date": "2023-04-20",
+    "type": "Normal 180 Day Track",
+    "reason": "Labeling Change - Indications/instructions/shelf life/tradename",
+    "applicant": "Medtronic, Inc.",
+    "generic_name": "Leadless pacemaker",
+    "trade_name": "Micra VR2 Transcatheter Pacing System, Micra AV2 Transcatheter Pacing System, Micra VR2/AV2 Application Software",
+    "ao_statement": "Approval for two new models in the Micra Transcatheter Pacing System family, the Micra VR2 and the Micra AV2.",
+    "openfda_device_name": "Leadless Pacemaker",
+    "openfda_regulation": "870.3610",
+    "openfda_class": "3",
+    "source": "openFDA PMA API"
+  },
+  "clinical_trial_candidates": [
+    {
+      "nct": "NCT07356505",
+      "title": "Efficacy and Safety of Micra AV2 Transcatheter Pacing System",
+      "status": "RECRUITING",
+      "enrollment": 150,
+      "sponsor": "Universitaire Ziekenhuizen KU Leuven",
+      "note": "not product approval trial; independent registry entry found by CT.gov search"
+    },
+    {
+      "nct": "NCT07344961",
+      "title": "Determinates of Atrial Tracking and Prevalence of Atrial Fibrillation in the Micra AV2 (DANCE AFIB)",
+      "status": "RECRUITING",
+      "enrollment": 50,
+      "sponsor": "Northwell Health",
+      "note": "not product approval trial"
+    }
+  ],
+  "open_items": [
+    "full 20-dim longitudinal dossier",
+    "IFU/MRI conditional conditions and full specifications",
+    "US vs non-US commercialization/configuration details",
+    "clinical evidence specific to Micra AV2 (not Micra VR/legacy)",
+    "bench/engineering verification, postmarket MAUDE, recalls, patents, competitors",
+    "is_combination_product field context"
+  ],
+  "sources": [
+    {
+      "id": "M01",
+      "title": "openFDA UDI MC2AVR1 (Micra AV2)",
+      "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:MC2AVR1&limit=5",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "UDI-DI 00763000078645; brand Micra AV2; model MC2AVR1; company Medtronic; MR Conditional; single use; sterile; Rx; public version 2026-05-06"
+    },
+    {
+      "id": "M02",
+      "title": "openFDA PMA P150033/S161 Micra AV2",
+      "url": "https://api.fda.gov/device/pma.json?search=pma_number:P150033+AND+supplement_number:S161&limit=5",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "Decision 2023-04-20; approval for Micra VR2 and Micra AV2 new models; PNJ; class 3; regulation 870.3610"
+    },
+    {
+      "id": "M03",
+      "title": "ClinicalTrials.gov query Micra AV2",
+      "url": "https://clinicaltrials.gov/api/v2/studies?query.term=Micra%20AV2&pageSize=5",
+      "publisher": "NLM ClinicalTrials.gov",
+      "grade": "B",
+      "note": "NCT07356505 (150, recruiting), NCT07344961 (50, recruiting), other entries; not approval trial"
+    }
+  ],
+  "coverage_matrix": [
+    {
+      "source": "openFDA UDI",
+      "status": "connected_with_result"
+    },
+    {
+      "source": "openFDA PMA",
+      "status": "connected_with_result"
+    },
+    {
+      "source": "ClinicalTrials.gov search",
+      "status": "connected_with_result"
+    },
+    {
+      "source": "FDA SSED/IFU",
+      "status": "not_yet_retrieved"
+    },
+    {
+      "source": "MAUDE/recalls/patents",
+      "status": "not_yet_retrieved"
+    },
+    {
+      "source": "official Medtronic product page",
+      "status": "not_yet_retrieved"
+    }
+  ]
+}
