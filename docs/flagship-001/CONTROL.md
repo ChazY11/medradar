@@ -520,3 +520,8 @@
 ## 85. Round 133 · 当前章节 aria-current
 
 - 侧栏当前章节高亮同时设置 aria-current=true，离开时移除；视觉高亮与辅助技术状态一致。
+
+
+## 86. Round 135 · Micra AV2 复制前边界审计
+
+- 核对 Micra 研究包：legacy P150033B 明确 not AV2-specific；AV2-specific 无已完成大型随机试验；禁止将 legacy 结局归属 AV2。Micra 质量门槛继续不通过，保持 404 研究中，不发布不成熟页面。
