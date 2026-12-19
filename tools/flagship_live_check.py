@@ -11,6 +11,7 @@ import urllib.request
 from typing import Any
 
 REQUIRED_MAUDE = {21, 862, 5665, 28}
+_TIMING: dict[str, Any] = {}
 REQUIRED_SLUGS = {
     "FARAWAVE-01", "02-MICRA-AV2", "03-TRICLIP-G4", "04-EVOQUE", "05-VOLUSON-SIGNATURE-20",
     "06-INTELLIVUE-MX850", "07-EVITA-V800", "08-HUGO-RAS", "09-HARMONIC-1100", "10-MASIMO-ROOT",
@@ -45,13 +46,20 @@ def _get_once(base: str, path: str, timeout: float = 25.0) -> tuple[int, bytes, 
 
 def _get(base: str, path: str, timeout: float = 25.0) -> tuple[int, bytes, dict[str, str]]:
     """GET with bounded retries for cold-start 502/503/504 and connection failures."""
+    _t0 = time.perf_counter()
     last: tuple[int, bytes, dict[str, str]] = (0, b"", {})
+    attempts = 0
     for attempt in range(3):
+        attempts = attempt + 1
         last = _get_once(base, path, timeout)
         if last[0] not in (0, 502, 503, 504):
+            _TIMING["last_request_ms"] = round((time.perf_counter() - _t0) * 1000, 2)
+            _TIMING["last_attempts"] = attempts
             return last
         if attempt < 2:
             time.sleep(1.2)
+    _TIMING["last_request_ms"] = round((time.perf_counter() - _t0) * 1000, 2)
+    _TIMING["last_attempts"] = attempts
     return last
 
 
@@ -60,7 +68,11 @@ def run_check(base: str = "https://medradar.icu") -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
 
     def add(name: str, ok: bool, detail: str = "") -> None:
-        checks.append({"name": name, "ok": bool(ok), "detail": detail})
+        req_ms = _TIMING.get("last_request_ms")
+        attempts = _TIMING.get("last_attempts")
+        _TIMING["last_request_ms"] = None
+        _TIMING["last_attempts"] = None
+        checks.append({"name": name, "ok": bool(ok), "detail": detail, "request_ms": req_ms, "attempts": attempts})
 
     st, body, _ = _get(base, "/api/radar/flagship?query=00191506043148")
     fw: dict[str, Any] = {}
@@ -119,6 +131,7 @@ def run_check(base: str = "https://medradar.icu") -> dict[str, Any]:
     failed = [x for x in checks if not x["ok"]]
     return {"schema": "medradar.flagship.live-check.v1", "base": base, "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "elapsed_ms": round((time.perf_counter() - started) * 1000, 2), "passed": len(checks) - len(failed), "total": len(checks),
+            "slowest_requests": sorted([{"name": c["name"], "request_ms": c.get("request_ms")} for c in checks if c.get("request_ms")], key=lambda x: -x["request_ms"])[:5],
             "ok": not failed, "failed": [x["name"] for x in failed], "checks": checks, "routing_info": info}
 
 
