@@ -12,7 +12,7 @@ def _load(path: Path) -> Any:
     except (OSError, ValueError): return None
 
 
-def build_index(contracts_dir: str | Path, candidates_path: str | Path | None = None, generated_at: str | None = None) -> dict[str, Any]:
+def build_index(contracts_dir: str | Path, candidates_path: str | Path | None = None, generated_at: str | None = None, seeds_dir: str | Path | None = None) -> dict[str, Any]:
     cdir = Path(contracts_dir)
     products = []
     for path in sorted(cdir.glob("*.contract-v1.json")):
@@ -39,10 +39,20 @@ def build_index(contracts_dir: str | Path, candidates_path: str | Path | None = 
         for c in cfg.get("candidates") or []:
             candidates.append({"number": c.get("number"), "slug": c.get("slug"), "name": c.get("name"), "manufacturer": c.get("manufacturer"),
                                "status": c.get("status"), "target_ready_for_seed": c.get("target_ready_for_seed"), "anchors": c.get("anchors") or {}})
+    seeds = []
+    if seeds_dir:
+        for sp in sorted(Path(seeds_dir).glob("*.json")):
+            if sp.name == "candidates.json": continue
+            sd = _load(sp)
+            if not isinstance(sd, dict) or not sd.get("slug"): continue
+            ident = sd.get("identity") or {}
+            seeds.append({"slug": sd.get("slug"), "product_id": sd.get("product_id"), "title_zh": sd.get("title_zh"),
+                          "ref": ident.get("ref"), "udi_di": ident.get("udi_di"), "pma": ident.get("pma"),
+                          "seed_version": sd.get("seed_version"), "confirmation": sd.get("confirmation")})
     return {"schema": "flagship-001.index.v1", "generated_at": generated_at or datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00","Z"),
-            "products": products, "candidates": candidates,
+            "products": products, "candidates": candidates, "seeds": seeds,
             "summary": {"products": len(products), "verified_products": sum(1 for p in products if p["verify"]["passed"]),
-                        "candidates": len(candidates), "candidates_ready_for_seed": sum(1 for c in candidates if c.get("target_ready_for_seed"))}}
+                        "candidates": len(candidates), "candidates_ready_for_seed": sum(1 for c in candidates if c.get("target_ready_for_seed")), "seeds": len(seeds)}}
 
 
 __all__ = ["build_index"]

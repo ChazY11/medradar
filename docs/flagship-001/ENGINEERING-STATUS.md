@@ -11,7 +11,7 @@
 - **通用引擎**: `medradar/flagship/` — `identity.py`（身份解析）、`collect.py`（只读采集/快照/coverage）、`contract.py`（契约构建/校验/验收）、`pipeline.py`（断点/幂等流水线）、`cli.py`（resolve/collect/build/verify/refresh/list）。
 - **CLI 接入**: `medradar/__main__.py` 增加 `flagship` 子命令早分发与顶层入口；`config/flagship/FARAWAVE-01.json` 与算法分离。
 - **数据契约 v1**: `docs/flagship-001/DATA-CONTRACT.md`（24 类实体、EvidenceClaim 字段、关系边界、coverage/自动化口径、seed 规范、验收映射、真实最小样例）。
-- **真实 FARAWAVE 产物**: `docs/data/flagship/FARAWAVE-01.contract-v1.json`（122 实体 / 41 claims / 50 relations / 19 coverage / 23 sources，159 KB）；输入快照 `FARAWAVE-01.db-snapshot.json`（33 KB，生产只读查询）；运行状态 `runs/FARAWAVE-01.run.json`（5 KB）。
+- **真实 FARAWAVE 产物**: `docs/data/flagship/FARAWAVE-01.contract-v1.json`（129 实体 / 44 claims / 50 relations / 23 coverage / 27 sources，159 KB）；输入快照 `FARAWAVE-01.db-snapshot.json`（33 KB，生产只读查询）；运行状态 `runs/FARAWAVE-01.run.json`（5 KB）。
 - **回归测试**: `tests/test_flagship_engine.py`（3 个测试：通用合成器械解析/尺寸/NAV、通用流水线构建+验收+幂等、FARAWAVE 产物验收）。本地 pytest 3 passed。
 
 ## 2. 全项目资源盘点（只读，生产实测）
@@ -43,7 +43,7 @@
 ## 3. 已验证行为（真实运行，不是空壳）
 
 1. **身份解析**（`python -m medradar flagship resolve`）：`FARAWAVE` → ambiguous 6 候选（target M401 + 其他 5 个近缘/NAV），selected=null；`M004PF41M401` / `00191506043148` → resolved target；`FARAWAVE 31 mm` → resolved target；`FARAWAVE NAV`、`FARAWAVE 35 mm` → ambiguous 且不选 target；`P230030` / `NCT04612244` → anchor 说明系统级/研究级，不强行选 31mm。
-2. **全流水线**（`python -m medradar flagship refresh --product FARAWAVE-01 --force --reference-db ""`，真实生产快照 + 最新 dossier + seed）：stages resolve/collect/build/verify=ok；verify **13/13 checks passed**；产物 122 实体，41 claims，50 relationships，19 coverage（found 12 / no_data 2 / not_connected 4 / inaccessible 1）；第二次 refresh cached=true/unchanged；force 重跑 stable content hash 不变、实体/claim 数不增长；离线全链路约 **130 ms**（Windows 本机，快照 ~29 KB；不含网络/首次 DB 查询）。
+2. **全流水线**（`python -m medradar flagship refresh --product FARAWAVE-01 --force --reference-db ""`，真实生产快照 + 最新 dossier + seed）：stages resolve/collect/build/verify=ok；verify **13/13 checks passed**；产物 129 实体，44 claims，52 relationships，23 coverage（found 12 / no_data 2 / not_connected 4 / inaccessible 1）；第二次 refresh cached=true/unchanged；force 重跑 stable content hash 不变、实体/claim 数不增长；离线全链路约 **130 ms**（Windows 本机，快照 ~29 KB；不含网络/首次 DB 查询）。
 3. **通用性验证**：合成器械 `TEST-01`（ACME WIDGET 20mm，同族变体 + NAV、P999001、NCT99999999、Z-9999-0001）使用同一套算法/seed 契约跑通并 13 checks 通过；无 FARAWAVE/P230030/ADVENT 硬编码（已 grep 清理，官方文档检查由 seed.pma 驱动）。测试同时验证错尺寸/NAV 不选中、重复运行幂等。
 4. **证据融合冲突**: 旧 dossier coverage 的 reference_slim “无直接命中”与实时快照（6 UDI/27 PMA/1 trial/1 SSED）冲突，契约保留为 conflicts 条目并以实时查询为当前 coverage；最新 S007 已解决标签扩展，claim 标 resolved/confirmed；MAUDE 保留宽口径 5665 + 精确 31MM 862 分析及“不是故障率”边界。
 

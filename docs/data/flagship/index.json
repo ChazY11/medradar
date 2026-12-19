@@ -1,6 +1,6 @@
 {
   "schema": "flagship-001.index.v1",
-  "generated_at": "2026-12-19T06:51:04Z",
+  "generated_at": "2026-12-19T06:53:35Z",
   "products": [
     {
       "product_id": "FLAGSHIP-001-01",
@@ -8,7 +8,7 @@
       "title_zh": "Boston Scientific FARAWAVE 1.0 脉冲电场消融导管（31 mm）",
       "title_en": "Boston Scientific FARAWAVE 1.0 Pulsed Field Ablation Catheter, 31 mm",
       "contract_version": "flagship-001.contract.v1",
-      "generated_at": "2026-12-19T06:51:04Z",
+      "generated_at": "2026-12-19T06:53:35Z",
       "identity": {
         "target_variant_id": "variant:farawave-01",
         "ref": "M004PF41M401",
@@ -18,24 +18,24 @@
       },
       "verify": {
         "passed": true,
-        "checks_passed": 13,
-        "checks_total": 13
+        "checks_passed": 14,
+        "checks_total": 14
       },
       "counts": {
-        "claims": 41,
-        "coverage": 19,
-        "entities": 122,
-        "relationships": 50,
-        "research_questions": 9,
-        "sources": 23
+        "claims": 44,
+        "coverage": 23,
+        "entities": 129,
+        "relationships": 52,
+        "research_questions": 10,
+        "sources": 27
       },
       "coverage_status": {
         "found": 12,
         "inaccessible": 1,
-        "no_data": 2,
+        "no_data": 6,
         "not_connected": 4
       },
-      "auto_sourced_ratio": 0.805,
+      "auto_sourced_ratio": 0.773,
       "data_quality": {
         "finding_codes": {
           "section_empty_body": 1,
@@ -48,14 +48,14 @@
         "usable_sections": 0
       },
       "gaps": {
-        "claims_without_page_or_section": 41,
+        "claims_without_page_or_section": 44,
         "claims_without_source": 4,
         "inaccessible_count": 1,
-        "no_data_count": 2,
+        "no_data_count": 6,
         "not_connected_count": 4,
         "section_quarantined_count": 4
       },
-      "content_hash": "09929da58003da180a035452564978d2d4a4cabb900e86f782973ce7cbff5654",
+      "content_hash": "d56c66d14fdad3ef9eebfedcdb97b4e9b9f8283d6ed6f2c09e92371beae4c8f5",
       "artifact": "FARAWAVE-01.contract-v1.json"
     }
   ],
@@ -196,10 +196,23 @@
       }
     }
   ],
+  "seeds": [
+    {
+      "slug": "FARAWAVE-01",
+      "product_id": "FLAGSHIP-001-01",
+      "title_zh": "Boston Scientific FARAWAVE 1.0 脉冲电场消融导管（31 mm）",
+      "ref": "M004PF41M401",
+      "udi_di": "00191506043148",
+      "pma": "P230030",
+      "seed_version": "flagship-001.seed.v1",
+      "confirmation": null
+    }
+  ],
   "summary": {
     "products": 1,
     "verified_products": 1,
     "candidates": 9,
-    "candidates_ready_for_seed": 3
+    "candidates_ready_for_seed": 3,
+    "seeds": 1
   }
 }

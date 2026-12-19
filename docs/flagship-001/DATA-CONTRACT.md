@@ -46,7 +46,7 @@
 }
 ```
 
-**FARAWAVE-01 实测**: 122 实体、41 EvidenceClaim、50 Relationship、19 coverage；离线快照构建约 0.13s。完整产物：`docs/data/flagship/FARAWAVE-01.contract-v1.json`。
+**FARAWAVE-01 实测**: 129 实体、44 EvidenceClaim、50 Relationship、23 coverage；离线快照构建约 0.13s。完整产物：`docs/data/flagship/FARAWAVE-01.contract-v1.json`。
 
 ## 4. 实体目录（Founder 24 类）
 
@@ -72,7 +72,7 @@
 | Recall | number, cfres_id, product, udi_di, dates, reason, batches, status | Z-2278-2025 |
 | SafetyNotice | event_id, title, source_id, event_date, first_detected_at | 2 条 BfArM FARAWAVE 安全通告 |
 | ProductImage | 图片 URL/出处/页码/许可（当前为空） | 不复制版权图；当前无合规入库图片 |
-| SourceDocument | title, url, publisher, source_type, evidence_grade, note, automation_origin, accessed_at | 23 个来源（S01–S22 + SRC-SEED） |
+| SourceDocument | title, url, publisher, source_type, evidence_grade, note, automation_origin, accessed_at | 27 个来源（S01–S22 + SRC-SEED + DB-FDA-7 等） |
 | EvidenceClaim | 见 `5 | 顶层 claims，共 41 |
 | Relationship | 见 `6 | 顶层 relationships，共 50 |
 | ResearchQuestion | question, status, priority, basis | 8 个开放问题 |

@@ -14,6 +14,9 @@ from medradar.flagship import load_seed, refresh, resolve, stable_hash, validate
 from medradar.flagship.sections import audit_document_sections
 from medradar.flagship.candidates import scan_candidates, discover
 from medradar.flagship.seeding import draft_seed_from_candidate, write_draft_seeds, promote_seed
+from medradar.flagship.collect import build_snapshot
+from medradar.flagship.seeds import validate_seed
+from medradar.flagship.evidence import build_evidence_index
 from medradar.flagship.quality import summarize_contract
 from medradar.flagship.index import build_index
 from medradar.flagship.diff import diff_contracts
@@ -267,3 +270,55 @@ def test_discover_and_draft_seed_promotion(tmp_path):
     assert ok["status"] == "promoted" and (seeds / "ACME-99.json").is_file()
     promoted = json.loads((seeds / "ACME-99.json").read_text(encoding="utf-8"))
     assert promoted["seed_version"] == "flagship-001.seed.v1" and promoted["confirmation"]["status"] == "industry_confirmed"
+
+
+def test_verify_rejects_claim_from_quarantined_section():
+    artifact = ROOT / "docs" / "data" / "flagship" / "FARAWAVE-01.contract-v1.json"
+    if not artifact.is_file():
+        import pytest
+        pytest.skip("FARAWAVE contract artifact not present")
+    c = json.loads(artifact.read_text(encoding="utf-8"))
+    seed = load_seed("FARAWAVE-01")
+    q = ((c.get("data_quality") or {}).get("section_audit") or {}).get("quarantined_section_ids") or []
+    if not q:
+        import pytest
+        pytest.skip("no quarantined sections in artifact")
+    bad = json.loads(json.dumps(c))
+    bad["claims"].append({"claim_id": "claim:quarantine-test", "subject_id": c["identity"]["target_variant_id"], "claim_type": "document_section_spec_candidate",
+                          "value": "12", "unit": "F", "conditions": "test", "source_id": "S05", "source_ids": ["S05"], "source_url": None,
+                          "page_or_section": f"section_id:{q[0]};section:test chars:0-1", "evidence_excerpt": "test", "match_method": "fda_document_section_regex",
+                          "evidence_grade": "C", "verification_status": "candidate", "observed_at": "2026-12-19T00:00:00Z", "conflict_status": "none", "automation_origin": "AUTO_NEW"})
+    rep = verify_contract(bad, seed)
+    check = [x for x in rep["checks"] if x["name"] == "section_quarantine_respected"][0]
+    assert check["passed"] is False and "claim:quarantine-test" in check["detail"]
+    assert any("competitor_landscape" == cl.get("claim_type") for cl in c["claims"])
+    assert any(r["predicate"] == "competes_with" for r in c["relationships"])
+
+
+def test_build_snapshot_strips_section_bodies(tmp_path):
+    seed, _, db, _ = _fixture(tmp_path)
+    snap = build_snapshot(seed, str(db), None)
+    assert len(snap["udi_device"]) == 3
+    assert len(snap["pma_approval"]) == 1
+    assert snap["fda_document_sections"]["count"] == 1
+    for sec in snap["fda_document_sections"]["sections"]:
+        assert "body" not in sec
+    assert snap["metadata"]["queries"] == "read-only"
+
+
+def test_seed_validation_fda_metadata_and_evidence_index():
+    seed = load_seed("FARAWAVE-01")
+    rep = validate_seed(seed)
+    assert rep["ok"], rep["errors"]
+    bad = json.loads(json.dumps(seed)); bad["other_observed_variants"].append({"ref": seed["identity"]["ref"], "udi_di": "x"})
+    assert not validate_seed(bad)["ok"]
+    artifact = ROOT / "docs" / "data" / "flagship" / "FARAWAVE-01.contract-v1.json"
+    if not artifact.is_file():
+        import pytest
+        pytest.skip("FARAWAVE contract artifact not present")
+    c = json.loads(artifact.read_text(encoding="utf-8"))
+    assert any(cl.get("claim_type") == "fda_document_inventory" for cl in c["claims"])
+    idx = build_evidence_index(c)
+    assert idx["counts"]["claims"] == len(c["claims"])
+    assert idx["counts"]["sources_with_claims"] > 0
+    assert any(s["id"].startswith("DB-FDA-") for s in idx["sources"])

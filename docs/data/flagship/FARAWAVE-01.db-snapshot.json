@@ -837,6 +837,11 @@
     "queried_at": "2026-12-19T06:25:00Z",
     "reference_db": "/srv/medradar/reference_slim.db",
     "radar_db": "/srv/medradar/data/radar/radar.db",
-    "queries": "read-only"
-  }
+    "queries": "read-only",
+    "extended_queries_at": "2026-12-19T07:30:00Z"
+  },
+  "udi_premarket": [],
+  "fda_510k_page": [],
+  "paper_device_link": [],
+  "paper_brand_link": []
 }

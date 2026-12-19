@@ -17,7 +17,7 @@ ENTITY_TYPES = ("Manufacturer","Company","ProductFamily","Product","ProductVaria
     "Relationship","ResearchQuestion","ResearchReport","ResearchRun")
 ALLOWED_PREDICATES = ("manufactured_by","belongs_to_family","variant_of","part_of_system","compatible_with",
     "regulated_under","predicate_of","successor_of","tested_in","studied_in","subject_of_recall","reported_in",
-    "candidate_patent","confirmed_patent","has_component","has_material","has_identifier","owned_by","related_variant")
+    "candidate_patent","confirmed_patent","has_component","has_material","has_identifier","owned_by","related_variant","competes_with")
 ALLOWED_ORIGINS = ("AUTO_EXISTING","AUTO_NEW","AGENT_RESEARCH","MANUAL_VERIFIED","UNKNOWN")
 ALLOWED_VERIFICATION = ("confirmed","supported","candidate","conflict","unknown")
 COVERAGE_STATUSES = ("found","no_data","not_connected","inaccessible","failed")
@@ -139,6 +139,19 @@ def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, coll
     for s in dossier_sources:
         sid = str(s.get("id"))
         E["SourceDocument"].append(_ent("SourceDocument", sid, title=s.get("title"), url=s.get("url"), publisher=s.get("publisher"), source_type=s.get("type"), evidence_grade=s.get("evidence_grade"), note=s.get("note"), automation_origin=_origin(s.get("origin")), accessed_at=generated_at))
+    for doc in reference.get("fda_document") or []:
+        if not isinstance(doc, dict): continue
+        did = str(doc.get("document_id"))
+        dsrc = "DB-FDA-" + did
+        meta = {k: doc.get(k) for k in ("document_id","product_id","submission_kind","source_url","sha256","bytes","pages","text_chars","text_state","fetched_at","licence_note")}
+        E["SourceDocument"].append(_ent("SourceDocument", dsrc, title=doc.get("title"), url=doc.get("source_url"), publisher="FDA",
+                                        source_type=doc.get("submission_kind"), evidence_grade="A", note=f"pages={doc.get('pages')}; text_chars={doc.get('text_chars')}; text_state={doc.get('text_state')}; sha256={doc.get('sha256')}",
+                                        automation_origin="AUTO_EXISTING", accessed_at=doc.get("fetched_at") or generated_at, source_ids=[]))
+        _claim(claims, subject_id=target_id, claim_type="fda_document_inventory", value=meta,
+               conditions=f"submission_kind={doc.get('submission_kind')}; text_state={doc.get('text_state')}; sha256-bound source file metadata only",
+               source_id=dsrc, source_url=doc.get("source_url"), evidence_excerpt=str(doc.get("title") or "")[:500],
+               match_method="reference_snapshot_query", evidence_grade="A", verification_status="confirmed", observed_at=observed_at,
+               automation_origin="AUTO_EXISTING", source_table="reference_slim.fda_document")
     # --- manufacturer/company/family/product/system/variant
     E["Manufacturer"].append(_ent("Manufacturer", manufacturer_id, canonical_name=ident.get("manufacturer"), aliases=[], automation_origin="MANUAL_VERIFIED", source_ids=[seed_src], observed_at=observed_at))
     E["Company"].append(_ent("Company", company_id, canonical_name=ident.get("company") or ident.get("manufacturer"), parent_company_id=manufacturer_id, regulatory_applicant=True, automation_origin="MANUAL_VERIFIED", source_ids=[seed_src], observed_at=observed_at))
@@ -322,6 +335,24 @@ def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, coll
                source_id=official_src, source_url=_src_url(official_src), page_or_section=cand.get("locator"),
                evidence_excerpt=str(cand.get("context") or "")[:500], match_method="fda_document_section_regex",
                evidence_grade="C", verification_status="candidate", observed_at=observed_at, automation_origin="AUTO_NEW", source_table="fda_document_section")
+    for comp in dossier.get("competitors") or []:
+        if not isinstance(comp, dict): continue
+        cname = str(comp.get("competitor") or comp.get("name") or "").strip()
+        if not cname: continue
+        cpid = stable_id("product", sslug, "competitor", cname)
+        csids = _source_ids(comp.get("source") or comp.get("sources") or comp.get("evidence_source"))
+        cgrade = str(comp.get("evidence_grade") or comp.get("grade") or "C")
+        E["Product"].append(_ent("Product", cpid, name=cname, role="competitor", family_id=None, system_id=None,
+                                 status=comp.get("status"), relation_to_target=comp.get("relation"), evidence_grade=cgrade,
+                                 attributes={k: v for k, v in comp.items() if k not in ("competitor", "name")},
+                                 automation_origin="AGENT_RESEARCH", source_ids=csids, observed_at=observed_at))
+        _add_rel(rels, target_id, "competes_with", cpid, scope="market", source_ids=csids, evidence_grade=cgrade,
+                 verification_status=_verification(cgrade, comp.get("status")), note=f"competitor landscape: {comp.get('status') or 'status not stated'}")
+        _claim(claims, subject_id=target_id, claim_type="competitor_landscape", value=cname,
+               conditions=f"competitor_status={comp.get('status')}; evidence_grade={cgrade}; not a head-to-head clinical claim unless explicitly stated",
+               source_id=(csids[0] if csids else None), source_ids=csids, source_url=_src_url(csids[0] if csids else None),
+               evidence_excerpt=json.dumps(comp, ensure_ascii=False)[:700], match_method="dossier_competitor_extraction",
+               evidence_grade=cgrade, verification_status=_verification(cgrade, comp.get("status")), observed_at=observed_at, automation_origin="AGENT_RESEARCH")
     # --- research questions, report, run
     for q in dossier.get("unknowns") or []:
         qid = stable_id("question", sslug, q)
@@ -485,6 +516,15 @@ def verify_contract(contract: dict[str, Any], seed: dict[str, Any], *, previous_
     maude_claims = [c for c in contract.get("claims", []) if c.get("claim_type") in ("postmarket_maude_brand_count","maude_local_index_coverage")]
     caveat_ok = any("not a failure rate" in str(c.get("conditions") or "").casefold() or "not absence" in str(c.get("conditions") or "").casefold() or "not proof of absence" in str(c.get("conditions") or "").casefold() for c in maude_claims)
     add("maude_evidence_boundary", bool(maude_claims) and caveat_ok, f"claims={len(maude_claims)}, caveat_ok={caveat_ok}")
+    # section quarantine must be respected by any section-extracted claim
+    quarantined = set(str(x) for x in (((contract.get("data_quality") or {}).get("section_audit") or {}).get("quarantined_section_ids") or []))
+    bad_section_claims = []
+    for cl in contract.get("claims") or []:
+        if cl.get("match_method") != "fda_document_section_regex": continue
+        m = re.search(r"section_id:(\d+)", str(cl.get("page_or_section") or ""))
+        if m and m.group(1) in quarantined:
+            bad_section_claims.append(cl.get("claim_id"))
+    add("section_quarantine_respected", not bad_section_claims, f"quarantined={sorted(quarantined)}; violating_claims={bad_section_claims}")
     # count/claims threshold
     add("claims_present", len(contract.get("claims") or []) >= int(acc.get("min_claims") or 1), f"claims={len(contract.get('claims') or [])}")
     # idempotence (if previous hash supplied)

@@ -95,7 +95,7 @@ def audit_document_sections(reference: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(body, str): continue
         for m in SPEC_RE.finditer(body):
             ctx = " ".join(body[max(0, m.start()-90):m.start()].split())[-120:]
-            extracted.append({"value": m.group(1), "unit": m.group(2), "context": ctx, "locator": f"section:{s.get('section_name')} chars:{s.get('char_start')}-{s.get('char_end')}",
+            extracted.append({"value": m.group(1), "unit": m.group(2), "context": ctx, "locator": f"section_id:{s.get('section_id')};section:{s.get('section_name')} chars:{s.get('char_start')}-{s.get('char_end')}",
                               "section_id": s.get("section_id"), "confidence": "heuristic_unreviewed", "review_status": "unreviewed", "evidence_grade": "C"})
     return {"section_count": len(out_sections), "usable_section_ids": usable, "quarantined_section_ids": quarantined,
             "documents": [{"document_id": k, "product_id": (docs.get(k) or {}).get("product_id"), "sections": len(v)} for k, v in by_doc.items()],

@@ -7,7 +7,9 @@ from pathlib import Path
 
 from .candidates import discover, load_candidates, scan_candidates
 from .seeding import write_draft_seeds, promote_seed
-from .collect import collect_evidence
+from .seeds import validate_seed
+from .evidence import build_evidence_index
+from .collect import build_snapshot, collect_evidence
 from .contract import verify_contract
 from .identity import list_seeds, load_seed, resolve
 from .pipeline import default_paths, refresh
@@ -84,7 +86,7 @@ def cmd_index(args: argparse.Namespace) -> int:
     args.contracts_dir = args.contracts_dir or str(ROOT / "docs" / "data" / "flagship")
     args.candidates = args.candidates or str(ROOT / "config" / "flagship" / "candidates.json")
     out = args.out or str(ROOT / "docs" / "data" / "flagship" / "index.json")
-    result = build_index(args.contracts_dir, args.candidates)
+    result = build_index(args.contracts_dir, args.candidates, seeds_dir=args.seeds_dir or str(ROOT / "config" / "flagship"))
     if out:
         Path(out).parent.mkdir(parents=True, exist_ok=True)
         Path(out).write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -95,6 +97,52 @@ def cmd_diff(args: argparse.Namespace) -> int:
     old = json.loads(Path(args.old).read_text(encoding="utf-8")) if args.old else None
     new = json.loads(Path(args.new).read_text(encoding="utf-8"))
     _emit(diff_contracts(old, new)); return 0
+
+
+def cmd_snapshot(args: argparse.Namespace) -> int:
+    seed = load_seed(args.product); paths = default_paths(seed.get("slug") or args.product)
+    ref = args.reference_db or paths.get("reference_db")
+    if not ref:
+        raise SystemExit("need --reference-db (path to read-only reference_slim.db)")
+    snap = build_snapshot(seed, ref, args.radar_db or paths.get("radar_db"))
+    out = Path(args.out or paths.get("reference_snapshot") or "")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(snap, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _emit({"out": str(out), "udi_rows": len(snap.get("udi_device") or []), "pma_rows": len(snap.get("pma_approval") or []),
+           "trial_rows": len(snap.get("trial") or []), "fda_documents": len(snap.get("fda_document") or []),
+           "sections": ((snap.get("fda_document_sections") or {}).get("count") or 0), "radar_events": len(snap.get("radar_events") or [])})
+    return 0
+
+
+def cmd_validate_seeds(args: argparse.Namespace) -> int:
+    from .pipeline import ROOT
+    d = Path(args.dir or str(ROOT / "config" / "flagship"))
+    results = []
+    for sp in sorted(d.glob("*.json")):
+        if sp.name == "candidates.json": continue
+        try:
+            seed = json.loads(sp.read_text(encoding="utf-8"))
+        except ValueError as exc:
+            results.append({"file": sp.name, "ok": False, "errors": [f"invalid JSON: {exc}"], "warnings": []}); continue
+        r = validate_seed(seed); r["file"] = sp.name; results.append(r)
+    _emit({"count": len(results), "ok": all(r.get("ok") for r in results), "results": results})
+    return 0 if all(r.get("ok") for r in results) else 1
+
+
+def cmd_evidence(args: argparse.Namespace) -> int:
+    from .pipeline import ROOT
+    if args.product:
+        seed = load_seed(args.product); paths = default_paths(seed.get("slug") or args.product); cpath = args.contract or paths.get("out")
+        out_default = str(ROOT / "docs" / "data" / "flagship" / f"{seed.get('slug')}.evidence.json")
+    else:
+        cpath = args.contract; out_default = None
+    if not cpath: raise SystemExit("need --contract or --product")
+    contract = json.loads(Path(str(cpath)).read_text(encoding="utf-8"))
+    idx = build_evidence_index(contract)
+    out = args.out or (out_default if args.product else None)
+    if out:
+        Path(out).parent.mkdir(parents=True, exist_ok=True); Path(out).write_text(json.dumps(idx, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _emit({"counts": idx["counts"], "out": out}); return 0
 
 
 def cmd_discover(args: argparse.Namespace) -> int:
@@ -150,10 +198,13 @@ def build_parser() -> argparse.ArgumentParser:
     for name in ("--reference-db","--radar-db","--reference-snapshot","--dossier","--out","--state","--query"): p.add_argument(name, default=None)
     p.add_argument("--product", required=True); p.add_argument("--force", action="store_true"); p.set_defaults(func=cmd_refresh)
     p = sub.add_parser("list", help="list seeded products"); p.set_defaults(func=cmd_list)
+    p = sub.add_parser("validate-seeds", help="validate seed configs"); p.add_argument("--dir", default=None); p.set_defaults(func=cmd_validate_seeds)
+    p = sub.add_parser("evidence", help="build claim-to-evidence trace index"); p.add_argument("--contract", default=None); p.add_argument("--product", default=None); p.add_argument("--out", default=None); p.set_defaults(func=cmd_evidence)
+    p = sub.add_parser("snapshot", help="build a body-free snapshot from read-only reference/radar DBs"); p.add_argument("--product", required=True); p.add_argument("--reference-db", default=None); p.add_argument("--radar-db", default=None); p.add_argument("--out", default=None); p.set_defaults(func=cmd_snapshot)
     p = sub.add_parser("discover", help="discover UDI candidates for an unconfigured product name"); p.add_argument("--query", required=True); p.add_argument("--reference-db", required=True); p.set_defaults(func=cmd_discover)
     p = sub.add_parser("draft-seeds", help="generate draft seeds for anchor-ready candidates"); p.add_argument("--config", default=None); p.add_argument("--out-dir", default=None); p.set_defaults(func=cmd_draft_seeds)
     p = sub.add_parser("promote-seed", help="promote a draft seed after explicit industry confirmation"); p.add_argument("--slug", required=True); p.add_argument("--confirm", action="store_true"); p.add_argument("--by", default=None); p.add_argument("--draft-dir", default=None); p.add_argument("--seeds-dir", default=None); p.add_argument("--overwrite", action="store_true"); p.set_defaults(func=cmd_promote_seed)
-    p = sub.add_parser("index", help="build multi-product flagship index"); p.add_argument("--contracts-dir", default=None); p.add_argument("--candidates", default=None); p.add_argument("--out", default=None); p.set_defaults(func=cmd_index)
+    p = sub.add_parser("index", help="build multi-product flagship index"); p.add_argument("--contracts-dir", default=None); p.add_argument("--candidates", default=None); p.add_argument("--seeds-dir", default=None); p.add_argument("--out", default=None); p.set_defaults(func=cmd_index)
     p = sub.add_parser("diff", help="diff two contract JSON files"); p.add_argument("--old", default=None); p.add_argument("--new", required=True); p.set_defaults(func=cmd_diff)
     p = sub.add_parser("quality", help="summarize evidence/coverage quality for a contract"); p.add_argument("--contract", default=None); p.add_argument("--product", default=None); p.set_defaults(func=cmd_quality)
     p = sub.add_parser("candidates", help="show configured candidate scan definitions"); p.add_argument("--config", default=None); p.set_defaults(func=cmd_candidates)

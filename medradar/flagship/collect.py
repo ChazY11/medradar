@@ -8,6 +8,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from .sections import audit_document_sections
+
 DEFAULT_RADAR_DB = os.environ.get("MEDRADAR_RADAR_DB") or "/srv/medradar/data/radar/radar.db"
 
 
@@ -96,6 +98,20 @@ def query_reference(db_path: str | None, seed: dict[str, Any]) -> tuple[dict[str
             got, _ = _rows(db_path, sql, params); m[key] = int((got or [{"n": 0}])[0].get("n") or 0)
         except Exception:
             m[key] = None
+    # premarket links by exact device_key, 510k search hits, paper-device links
+    up, uerr = _rows(db_path, "SELECT * FROM udi_premarket WHERE device_key = ? LIMIT 20", ("di:" + di,)) if di else (None, "no_udi_di")
+    out["udi_premarket"] = up or []
+    cov.append({"source": "reference_slim.udi_premarket", "status": "found" if up else "no_data", "result_count": len(up or []), "last_updated": None, "error_reason": uerr, "automation_origin": "AUTO_EXISTING"})
+    brand_word = brand.split()[0] if brand else ""
+    kp, kerr = _rows(db_path, "SELECT k_number,device_name,applicant,product_code,regulation FROM fda_510k_page WHERE upper(coalesce(device_name,'')||' '||coalesce(applicant,'')) LIKE ? LIMIT 20", ("%" + brand_word + "%",)) if brand_word else (None, "no_brand")
+    out["fda_510k_page"] = kp or []
+    cov.append({"source": "reference_slim.fda_510k_page", "status": "found" if kp else "no_data", "result_count": len(kp or []), "last_updated": None, "error_reason": kerr, "automation_origin": "AUTO_EXISTING", "note": "name/company search hits are candidates, require manual identity verification"})
+    pl, perr = _rows(db_path, "SELECT brand,company,paper_id,pmid,title,year,match_level,source FROM paper_device_link WHERE upper(coalesce(brand,'')) LIKE ? LIMIT 50", ("%" + brand_word + "%",)) if brand_word else (None, "no_brand")
+    out["paper_device_link"] = pl or []
+    cov.append({"source": "reference_slim.paper_device_link", "status": "found" if pl else "no_data", "result_count": len(pl or []), "last_updated": None, "error_reason": perr, "automation_origin": "AUTO_EXISTING"})
+    pb, pberr = _rows(db_path, "SELECT paper_brand,udi_brand,match_rule,evidence FROM paper_brand_link WHERE upper(coalesce(udi_brand,'')||' '||coalesce(paper_brand,'')) LIKE ? LIMIT 50", ("%" + brand_word + "%",)) if brand_word else (None, "no_brand")
+    out["paper_brand_link"] = pb or []
+    cov.append({"source": "reference_slim.paper_brand_link", "status": "found" if pb else "no_data", "result_count": len(pb or []), "last_updated": None, "error_reason": pberr, "automation_origin": "AUTO_EXISTING"})
     out["maude_failure_index"] = m
     cov.append({"source": "reference_slim.maude_failure_index", "status": "found" if any((v or 0) > 0 for v in m.values()) else "no_data", "result_count": sum(v or 0 for v in m.values() if isinstance(v, int)), "last_updated": None, "error_reason": None, "automation_origin": "AUTO_EXISTING", "note": "failure index covers selected product codes/dates; 0 is not proof of absence"})
     return out, cov
@@ -136,7 +152,7 @@ def collect_evidence(seed: dict[str, Any], *, reference_db: str | None = None, r
     radar: dict[str, Any] = {}
     if reference_snapshot and os.path.isfile(reference_snapshot):
         snap = json.loads(Path(reference_snapshot).read_text(encoding="utf-8"))
-        reference = {k: snap.get(k, {}) for k in ("udi_device", "pma_approval", "trial", "fda_document", "fda_document_sections", "maude_failure_index", "radar_events", "radar_reports") if k in snap}
+        reference = {k: snap.get(k, {}) for k in ("udi_device", "pma_approval", "trial", "fda_document", "fda_document_sections", "maude_failure_index", "radar_events", "radar_reports", "udi_premarket", "fda_510k_page", "paper_device_link", "paper_brand_link") if k in snap}
         queried_at = (snap.get("metadata") or {}).get("queried_at")
         udi = reference.get("udi_device") or []; pma_rows = reference.get("pma_approval") or []
         trials = reference.get("trial") or []; docs = reference.get("fda_document") or []
@@ -148,6 +164,10 @@ def collect_evidence(seed: dict[str, Any], *, reference_db: str | None = None, r
             {"source": "reference_slim.fda_document", "status": "found" if docs else "no_data", "result_count": len(docs), "last_updated": queried_at, "error_reason": None, "automation_origin": "AUTO_EXISTING", "note": f"sections={int(secs.get('count') or 0)}"},
             {"source": "reference_slim.fda_document_section", "status": "found" if int(secs.get('count') or 0) else "no_data", "result_count": int(secs.get('count') or 0), "last_updated": queried_at, "error_reason": None, "automation_origin": "AUTO_EXISTING", "note": "section metadata; pollution quarantined (see data_quality)"},
             {"source": "reference_slim.maude_failure_index", "status": "found" if any((v or 0) > 0 for v in maude.values() if isinstance(v, int)) else "no_data", "result_count": sum(v or 0 for v in maude.values() if isinstance(v, int)), "last_updated": queried_at, "error_reason": None, "automation_origin": "AUTO_EXISTING", "note": "index lookup only; zero is not proof of absence"},
+            {"source": "reference_slim.udi_premarket", "status": "found" if reference.get("udi_premarket") else "no_data", "result_count": len(reference.get("udi_premarket") or []), "last_updated": queried_at, "error_reason": None, "automation_origin": "AUTO_EXISTING"},
+            {"source": "reference_slim.fda_510k_page", "status": "found" if reference.get("fda_510k_page") else "no_data", "result_count": len(reference.get("fda_510k_page") or []), "last_updated": queried_at, "error_reason": None, "automation_origin": "AUTO_EXISTING", "note": "name/company search hits; verify identity manually"},
+            {"source": "reference_slim.paper_device_link", "status": "found" if reference.get("paper_device_link") else "no_data", "result_count": len(reference.get("paper_device_link") or []), "last_updated": queried_at, "error_reason": None, "automation_origin": "AUTO_EXISTING"},
+            {"source": "reference_slim.paper_brand_link", "status": "found" if reference.get("paper_brand_link") else "no_data", "result_count": len(reference.get("paper_brand_link") or []), "last_updated": queried_at, "error_reason": None, "automation_origin": "AUTO_EXISTING"},
         ])
         # snapshot may include radar data too; fill radar
         if "radar_events" in snap or "radar_reports" in snap:
@@ -179,4 +199,23 @@ def collect_evidence(seed: dict[str, Any], *, reference_db: str | None = None, r
             "reference_snapshot": reference_snapshot, "dossier": dossier}}
 
 
-__all__ = ["collect_evidence", "query_reference", "query_radar", "utc_now"]
+def build_snapshot(seed: dict[str, Any], reference_db: str, radar_db: str | None = None) -> dict[str, Any]:
+    """Build a reproducible, body-free snapshot from read-only reference/radar DBs."""
+    reference, cov_ref = query_reference(reference_db, seed)
+    radar: dict[str, Any] = {"radar_events": [], "radar_reports": {}}
+    if radar_db:
+        radar, _ = query_radar(radar_db, seed)
+    # sanitize sections: keep audit metadata only (no full text) and never commit bodies
+    audit = audit_document_sections(reference)
+    docs = reference.get("fda_document") or []
+    document = {"document_id": docs[0].get("document_id"), "product_id": docs[0].get("product_id"), "title": docs[0].get("title"),
+                "pages": docs[0].get("pages"), "text_chars": docs[0].get("text_chars")} if docs else {}
+    reference["fda_document_sections"] = {"count": audit.get("section_count", 0), "document": document,
+                                          "sections": audit.get("sections") or [], "queried_at": utc_now()}
+    reference["radar_events"] = radar.get("radar_events") or []
+    reference["radar_reports"] = radar.get("radar_reports") or {}
+    reference["metadata"] = {"queried_at": utc_now(), "reference_db": reference_db, "radar_db": radar_db, "queries": "read-only", "coverage": cov_ref}
+    return reference
+
+
+__all__ = ["collect_evidence", "query_reference", "query_radar", "build_snapshot", "utc_now"]

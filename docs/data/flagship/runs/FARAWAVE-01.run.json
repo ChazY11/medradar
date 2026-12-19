@@ -2,7 +2,7 @@
   "status": "completed",
   "product": "FARAWAVE-01",
   "product_id": "FLAGSHIP-001-01",
-  "run_id": "run:FARAWAVE-01:20261219T065104Z",
+  "run_id": "run:FARAWAVE-01:20261219T065335Z",
   "stage_status": {
     "resolve": "ok",
     "collect": "ok",
@@ -10,8 +10,8 @@
     "verify": "ok"
   },
   "artifact": "docs/data/flagship/FARAWAVE-01.contract-v1.json",
-  "content_hash": "09929da58003da180a035452564978d2d4a4cabb900e86f782973ce7cbff5654",
-  "input_fingerprint": "1b77a0311f2a45197cb941114230c5a5322319f39547dea8360819c342deec5c",
+  "content_hash": "d56c66d14fdad3ef9eebfedcdb97b4e9b9f8283d6ed6f2c09e92371beae4c8f5",
+  "input_fingerprint": "6ddaad84b78863dd37e3aadc53467f47c47a951d0da62a4ae039b4bbd99d9c84",
   "created": true,
   "cached": false,
   "verify": {
@@ -19,13 +19,13 @@
     "product_id": "FLAGSHIP-001-01",
     "slug": "farawave-01",
     "passed": true,
-    "checks_passed": 13,
-    "checks_total": 13,
+    "checks_passed": 14,
+    "checks_total": 14,
     "checks": [
       {
         "name": "schema_valid",
         "passed": true,
-        "detail": "0 errors; {'entities': 122, 'claims': 41, 'relationships': 50, 'coverage': 19}"
+        "detail": "0 errors; {'entities': 129, 'claims': 44, 'relationships': 52, 'coverage': 23}"
       },
       {
         "name": "target_variant_exists",
@@ -55,7 +55,7 @@
       {
         "name": "official_document_sources",
         "passed": true,
-        "detail": "23 source documents; has PMA/official technical source=True"
+        "detail": "27 source documents; has PMA/official technical source=True"
       },
       {
         "name": "technical_specs_with_units",
@@ -83,21 +83,26 @@
         "detail": "claims=2, caveat_ok=True"
       },
       {
+        "name": "section_quarantine_respected",
+        "passed": true,
+        "detail": "quarantined=['21', '22', '23', '24']; violating_claims=[]"
+      },
+      {
         "name": "claims_present",
         "passed": true,
-        "detail": "claims=41"
+        "detail": "claims=44"
       }
     ],
-    "content_hash": "09929da58003da180a035452564978d2d4a4cabb900e86f782973ce7cbff5654",
+    "content_hash": "d56c66d14fdad3ef9eebfedcdb97b4e9b9f8283d6ed6f2c09e92371beae4c8f5",
     "validation": {
       "ok": true,
       "errors": [],
       "error_count": 0,
       "counts": {
-        "entities": 122,
-        "claims": 41,
-        "relationships": 50,
-        "coverage": 19
+        "entities": 129,
+        "claims": 44,
+        "relationships": 52,
+        "coverage": 23
       }
     }
   },
@@ -105,7 +110,7 @@
     {
       "name": "resolve",
       "status": "ok",
-      "finished_at": "2026-12-19T06:51:04Z",
+      "finished_at": "2026-12-19T06:53:35Z",
       "detail": {
         "status": "resolved",
         "selected": "variant:FARAWAVE-01",
@@ -115,23 +120,23 @@
     {
       "name": "collect",
       "status": "ok",
-      "finished_at": "2026-12-19T06:51:04Z",
+      "finished_at": "2026-12-19T06:53:35Z",
       "detail": {
-        "coverage_rows": 9,
+        "coverage_rows": 13,
         "dossier": true
       }
     },
     {
       "name": "build",
       "status": "ok",
-      "finished_at": "2026-12-19T06:51:04Z",
+      "finished_at": "2026-12-19T06:53:35Z",
       "detail": {
-        "content_hash": "09929da58003da180a035452564978d2d4a4cabb900e86f782973ce7cbff5654",
+        "content_hash": "d56c66d14fdad3ef9eebfedcdb97b4e9b9f8283d6ed6f2c09e92371beae4c8f5",
         "entities": {
           "Manufacturer": 1,
           "Company": 1,
           "ProductFamily": 2,
-          "Product": 3,
+          "Product": 5,
           "ProductVariant": 6,
           "DeviceIdentifier": 16,
           "RegulatorySubmission": 27,
@@ -144,22 +149,22 @@
           "Patent": 1,
           "Recall": 1,
           "SafetyNotice": 2,
-          "SourceDocument": 23,
-          "ResearchQuestion": 9,
+          "SourceDocument": 27,
+          "ResearchQuestion": 10,
           "ResearchReport": 1,
           "ResearchRun": 1
         },
-        "claims": 41
+        "claims": 44
       }
     },
     {
       "name": "verify",
       "status": "ok",
-      "finished_at": "2026-12-19T06:51:04Z",
+      "finished_at": "2026-12-19T06:53:35Z",
       "detail": {
         "passed": true,
-        "checks_passed": 13,
-        "checks_total": 13
+        "checks_passed": 14,
+        "checks_total": 14
       }
     }
   ],
@@ -168,12 +173,15 @@
     "change_type": "changed",
     "entities_added": {
       "ResearchRun": [
-        "run:FARAWAVE-01:20261219T065104Z"
+        "run:FARAWAVE-01:20261219T065335Z"
+      ],
+      "SourceDocument": [
+        "DB-FDA-7"
       ]
     },
     "entities_removed": {
       "ResearchRun": [
-        "run:FARAWAVE-01:20261219T065023Z"
+        "run:FARAWAVE-01:20261219T065314Z"
       ]
     },
     "entities_changed": {
@@ -220,6 +228,8 @@
         "patent:WO2018201037A1"
       ],
       "Product": [
+        "product:1e6c7a6b1d01298b",
+        "product:ae67f1a8cd5d675e",
         "product:farawave-01",
         "product:farawave-01:nav",
         "product:system:farapulse-pulsed-field-ablation-system"
@@ -272,6 +282,7 @@
         "submission:P230030:S027"
       ],
       "ResearchQuestion": [
+        "question:02e6eaec39361a87",
         "question:169bc29657c74ffa",
         "question:23848e10b619b393",
         "question:667d9f0373352dba",
@@ -305,6 +316,9 @@
         "S20",
         "S21",
         "S22",
+        "S23",
+        "S24",
+        "S25",
         "SRC-SEED"
       ],
       "TechnicalSpecification": [
@@ -330,9 +344,9 @@
         "test:7d045dce7d090381"
       ]
     },
-    "claims_added": 0,
+    "claims_added": 1,
     "claims_removed": 0,
-    "claims_changed": 39,
+    "claims_changed": 41,
     "relationships_added": 0,
     "relationships_removed": 0,
     "relationships_changed": 0,
@@ -341,5 +355,5 @@
     "data_quality_findings_added": [],
     "data_quality_findings_removed": []
   },
-  "generated_at": "2026-12-19T06:51:04Z"
+  "generated_at": "2026-12-19T06:53:35Z"
 }
