@@ -76,6 +76,24 @@ def _parse_or_none(text) -> datetime | None:
         return None
 
 
+def _first_dated(*values) -> str | None:
+    """The first of these dates that **parses**, so a malformed one falls through to the next.
+
+    `event_at or published_at` fell back only when `event_at` was empty: a non-empty string that is not a date
+    (e.g. `not-a-date`) was kept as the row's world date, `_parse_or_none` then turned it into None, and the row
+    read `世界日期未核` / `另一件事` **while the same row's latency was computed from `published_at`** - the tool
+    called a date unusable in one column and used it in the next. The declared rule
+    (`RECALL_BASELINE_V0.json` → `match_rule.world_date`) says 「缺失或格式不对时退回 published_at」; measured on
+    a synthetic ledger 2026-12-20: event_at `not-a-date`, published_at `2024-02-20`, sample date `2024-05-01`
+    printed `world_date: null`, `same_event: false`, `discovery_rate 0.0` beside `latency 5.0 天`
+    (`published_at→first_observed_at`).
+    """
+    for value in values:
+        if _parse_or_none(value) is not None:
+            return value
+    return None
+
+
 def _matched(title: str, company_any: list[str], product_any: list[str]) -> bool:
     lowered = (title or "").lower()
     company = any(word.lower() in lowered for word in company_any)
@@ -123,14 +141,14 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
         # instead of turning the latency into a blank.
         candidates.append({"kind": "observation", "source": hit["source"], "title": hit["title"][:120],
                            "seen_at": hit["first_observed_at"], "id": hit["observation_id"],
-                           "world_date": hit.get("event_at") or hit.get("published_at"),
+                           "world_date": _first_dated(hit.get("event_at"), hit.get("published_at")),
                            "disclosed": (("published_at", hit.get("published_at")),
                                          ("event_at", hit.get("event_at"))),
                            "seen_basis": "first_observed_at"})
     for hit in event_hits:
         candidates.append({"kind": "event", "source": hit["event_type"], "title": hit["title"][:120],
                            "seen_at": hit["first_detected_at"], "id": hit["event_id"],
-                           "world_date": hit.get("event_date"),
+                           "world_date": _first_dated(hit.get("event_date")),
                            "disclosed": (("event_date", hit.get("event_date")),),
                            "seen_basis": "first_detected_at"})
 
