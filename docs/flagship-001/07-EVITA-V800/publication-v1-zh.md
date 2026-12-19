@@ -16,7 +16,13 @@ Evita V800 面向成人、儿童和新生儿，支持有创（Tube）、无创�
 - MAUDE 品牌 Evita V800（2026-12-19 复核）：168条（Malfunction 152 / Injury 15 / Other 1 / Death 0）；此前归档快照为167条；报告数不是发生率，Death无匹配不等于无死亡报告。
 - **召回 Z-1691-2021**（cfres 187114；res 87819；状态Terminated；发起2021-04-16）：Evita V600/V800与Babylog V600/VN800三类独立软件问题：①通气单元重启；②FiO2高/低报警错误；③SmartCare/PS暂停撤机。根因字段 Software design；2021年4月Urgent Medical Device Correction；18台；2019-01-01至2019-03-31生产批次（FDA原文拼写3/31201保留）；美国多州。Terminated不代表问题没有发生。
 
-### 2. 报警/传感器/运维设计
+### 1.1 2026-12-20 更新：K253647
+- openFDA A 级记录：**K253647**，decision **2026-05-07**，Evita (V800)/Evita (V600)，Product Code CBK，Advisory Committee Anesthesiology，Traditional。
+- K253647 510(k) Summary（Innolitics 镜像 FDA 摘要，B 级）Indications for Use：成人、儿童及新生儿（最小体重 0.4 kg）；需临时或长期呼吸支持；医院/医疗房间固定或院内转运；由合格受训医护人员使用。
+- 摘要列出的增强：自动驱动压计算、可选分钟通气量报警来源、NTP 时间同步、软件更新支持服务器触发交付；实质等同性依据为 bench testing，未要求临床数据。
+- 官方 FDA PDF 本环境未下载，需后续复核：https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253647.pdf
+
+## 2. 报警/传感器/运维设计
 - IFU §9（p183）Alarms与§10（p202）Monitoring：包含光/声报警信号、报警限值（p190）、报警消息最大延迟；技术数据里含报警延迟表。
 - IFU §7.1.4：吸痰与预氧合期间，分钟通气量报警与脱管报警会被停用，必须全程监视患者。这既是工作流效率设计，也形成隐藏风险窗口。
 - 新生儿模式必须使用新生儿流量传感器；若在新生儿模式使用呼气流传感器会影响测量精度。

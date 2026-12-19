@@ -1,6 +1,6 @@
 {
   "schema_version": "flagship-001.schema-audit.v1",
-  "generated_at": "2026-12-19T10:35:00Z",
+  "generated_at": "2026-12-20T00:00:00Z",
   "dimensions": [
     "identity",
     "indications",
@@ -45,7 +45,7 @@
         "clinical_trials": true,
         "regulatory": true,
         "premarket_verification": true,
-        "postmarket": true,
+        "postmarket": false,
         "recalls": true,
         "commercial": true,
         "competitors": true,
@@ -56,14 +56,14 @@
         "sources": true,
         "coverage_matrix": true
       },
-      "missing": [],
-      "source_count": 28,
+      "missing": [
+        "postmarket"
+      ],
+      "source_count": 29,
       "source_grades": {
-        "C": 3,
-        "A": 17,
-        "B": 6,
-        "E": 1,
-        "D": 1
+        "unrated": 23,
+        "B": 2,
+        "A": 4
       },
       "has_postmarket": false
     },
@@ -86,9 +86,9 @@
         "regulatory": true,
         "premarket_verification": false,
         "postmarket": true,
-        "recalls": false,
+        "recalls": true,
         "commercial": false,
-        "competitors": false,
+        "competitors": true,
         "china_implications": false,
         "unknowns": false,
         "conflicts": false,
@@ -107,20 +107,18 @@
         "literature",
         "clinical_trials",
         "premarket_verification",
-        "recalls",
         "commercial",
-        "competitors",
         "china_implications",
         "unknowns",
         "conflicts",
         "source_origin"
       ],
-      "source_count": 13,
+      "source_count": 17,
       "source_grades": {
-        "A": 3,
+        "A": 4,
         "B": 3,
         "D": 1,
-        "C": 5,
+        "C": 8,
         "E": 1
       },
       "has_postmarket": true
@@ -144,7 +142,7 @@
         "regulatory": true,
         "premarket_verification": false,
         "postmarket": true,
-        "recalls": false,
+        "recalls": true,
         "commercial": false,
         "competitors": false,
         "china_implications": false,
@@ -164,7 +162,6 @@
         "patent_candidates",
         "literature",
         "premarket_verification",
-        "recalls",
         "commercial",
         "competitors",
         "china_implications",
@@ -173,10 +170,11 @@
         "source_origin",
         "coverage_matrix"
       ],
-      "source_count": 5,
+      "source_count": 12,
       "source_grades": {
-        "A": 3,
-        "B": 2
+        "A": 4,
+        "B": 6,
+        "C": 2
       },
       "has_postmarket": true
     },
@@ -199,7 +197,7 @@
         "regulatory": true,
         "premarket_verification": false,
         "postmarket": true,
-        "recalls": false,
+        "recalls": true,
         "commercial": false,
         "competitors": false,
         "china_implications": false,
@@ -218,7 +216,6 @@
         "patent_candidates",
         "literature",
         "premarket_verification",
-        "recalls",
         "commercial",
         "competitors",
         "china_implications",
@@ -226,10 +223,12 @@
         "conflicts",
         "source_origin"
       ],
-      "source_count": 7,
+      "source_count": 9,
       "source_grades": {
         "A": 6,
-        "B": 1
+        "B": 1,
+        "A/C": 1,
+        "C": 1
       },
       "has_postmarket": true
     },
@@ -249,15 +248,15 @@
         "patent_candidates": false,
         "literature": false,
         "clinical_trials": false,
-        "regulatory": false,
+        "regulatory": true,
         "premarket_verification": false,
         "postmarket": true,
-        "recalls": false,
+        "recalls": true,
         "commercial": false,
         "competitors": false,
         "china_implications": false,
-        "unknowns": false,
-        "conflicts": false,
+        "unknowns": true,
+        "conflicts": true,
         "source_origin": false,
         "sources": true,
         "coverage_matrix": false
@@ -272,21 +271,17 @@
         "patent_candidates",
         "literature",
         "clinical_trials",
-        "regulatory",
         "premarket_verification",
-        "recalls",
         "commercial",
         "competitors",
         "china_implications",
-        "unknowns",
-        "conflicts",
         "source_origin",
         "coverage_matrix"
       ],
-      "source_count": 6,
+      "source_count": 9,
       "source_grades": {
-        "A": 2,
-        "C": 1,
+        "A": 3,
+        "C": 3,
         "D": 1,
         "B": 2
       },
@@ -311,12 +306,12 @@
         "regulatory": true,
         "premarket_verification": false,
         "postmarket": true,
-        "recalls": false,
+        "recalls": true,
         "commercial": false,
         "competitors": false,
         "china_implications": false,
-        "unknowns": false,
-        "conflicts": false,
+        "unknowns": true,
+        "conflicts": true,
         "source_origin": false,
         "sources": true,
         "coverage_matrix": false
@@ -332,19 +327,16 @@
         "literature",
         "clinical_trials",
         "premarket_verification",
-        "recalls",
         "commercial",
         "competitors",
         "china_implications",
-        "unknowns",
-        "conflicts",
         "source_origin",
         "coverage_matrix"
       ],
-      "source_count": 5,
+      "source_count": 9,
       "source_grades": {
-        "A": 3,
-        "C": 1,
+        "A": 6,
+        "C": 2,
         "B": 1
       },
       "has_postmarket": true
@@ -368,12 +360,12 @@
         "regulatory": true,
         "premarket_verification": false,
         "postmarket": true,
-        "recalls": false,
+        "recalls": true,
         "commercial": false,
         "competitors": false,
         "china_implications": false,
-        "unknowns": false,
-        "conflicts": false,
+        "unknowns": true,
+        "conflicts": true,
         "source_origin": false,
         "sources": true,
         "coverage_matrix": true
@@ -389,19 +381,16 @@
         "literature",
         "clinical_trials",
         "premarket_verification",
-        "recalls",
         "commercial",
         "competitors",
         "china_implications",
-        "unknowns",
-        "conflicts",
         "source_origin"
       ],
-      "source_count": 8,
+      "source_count": 12,
       "source_grades": {
-        "A": 4,
-        "C": 3,
-        "B": 1
+        "A": 6,
+        "C": 4,
+        "B": 2
       },
       "has_postmarket": true
     },
@@ -424,7 +413,7 @@
         "regulatory": false,
         "premarket_verification": false,
         "postmarket": true,
-        "recalls": false,
+        "recalls": true,
         "commercial": false,
         "competitors": true,
         "china_implications": false,
@@ -446,7 +435,6 @@
         "literature",
         "regulatory",
         "premarket_verification",
-        "recalls",
         "commercial",
         "china_implications",
         "unknowns",
@@ -454,11 +442,11 @@
         "source_origin",
         "coverage_matrix"
       ],
-      "source_count": 9,
+      "source_count": 12,
       "source_grades": {
-        "A": 4,
-        "B": 3,
-        "C": 2
+        "A": 5,
+        "B": 4,
+        "C": 3
       },
       "has_postmarket": true
     },
@@ -481,7 +469,7 @@
         "regulatory": false,
         "premarket_verification": false,
         "postmarket": true,
-        "recalls": false,
+        "recalls": true,
         "commercial": false,
         "competitors": false,
         "china_implications": false,
@@ -503,7 +491,6 @@
         "clinical_trials",
         "regulatory",
         "premarket_verification",
-        "recalls",
         "commercial",
         "competitors",
         "china_implications",
@@ -512,9 +499,9 @@
         "source_origin",
         "coverage_matrix"
       ],
-      "source_count": 7,
+      "source_count": 8,
       "source_grades": {
-        "A": 2,
+        "A": 3,
         "C": 3,
         "B": 2
       },
@@ -536,15 +523,15 @@
         "patent_candidates": false,
         "literature": false,
         "clinical_trials": false,
-        "regulatory": false,
+        "regulatory": true,
         "premarket_verification": false,
         "postmarket": true,
-        "recalls": false,
+        "recalls": true,
         "commercial": false,
         "competitors": false,
         "china_implications": false,
-        "unknowns": false,
-        "conflicts": false,
+        "unknowns": true,
+        "conflicts": true,
         "source_origin": false,
         "sources": true,
         "coverage_matrix": false
@@ -560,24 +547,21 @@
         "patent_candidates",
         "literature",
         "clinical_trials",
-        "regulatory",
         "premarket_verification",
-        "recalls",
         "commercial",
         "competitors",
         "china_implications",
-        "unknowns",
-        "conflicts",
         "source_origin",
         "coverage_matrix"
       ],
-      "source_count": 4,
+      "source_count": 8,
       "source_grades": {
-        "A": 2,
-        "B": 2
+        "A": 4,
+        "B": 2,
+        "C": 2
       },
       "has_postmarket": true
     }
   ],
-  "note": "Presence audit only: a present field may be partial; legacy product JSONs vary in naming (postmarket vs postmarket_maude/recalls); sources grade normalization not authoritative"
+  "note": "Presence audit only: mechanically refreshed 2026-12-20 from current main JSONs; a present field may be partial; legacy naming varies; sources grade normalization not authoritative."
 }

@@ -13,7 +13,7 @@
   "executive_summary_zh": "GE Voluson Signature 20 是妇产超声系统，K233692于2024-03-07清除，宣传册披露XDclear单晶探头、Voluson Unity架构与SonoLyst/fetalHS等AI工具；基础版与BT27的MRI标签不同，当前无独立临床验证，宣传效率需谨慎引用。",
   "technical_intro_zh": [
     "Voluson Signature 20 是 GE HealthCare 的专家级妇产超声系统（Track 3），采用移动式主机、键盘控制面板、彩色 LCD/TFT 触摸屏与 DICOM 网络能力；支持 B、M、PW/CW/Color/Power/Tissue Doppler、HD-Flow、Harmonic、3D/4D、Shearwave Elastography、B-Flow、Contrast 等模式（K233692）。",
-    "官方宣传册强调 Voluson Unity 架构、XDclear 单晶探头技术、Shadow Reduction、Radiantflow、Augment、SlowflowHD，以及 SonoLyst/SonoLystX/SonoLystIR/SonoLystlive、fetalHS 等 AI/自动化工具。这些属于厂商描述，尚未在本次检索中找到同行评议的产品级独立验证；采购资料中的主屏23.8英寸、触摸屏14英寸、深度50cm仅作为D级线索。"
+    "官方宣传册强调 Voluson Unity 架构、XDclear 单晶探头技术、Shadow Reduction、Radiantflow、Augment、SlowflowHD，以及 SonoLyst/SonoLystX/SonoLystIR/SonoLystlive、fetalHS 等 AI/自动化工具。这些属于厂商描述，尚未在本次检索中找到同行评议的产品级独立验证；官方宣传册 p16 披露主屏 23.8 英寸/1920×1080、14 英寸电容触摸屏/1920×1080（C 级厂商资料）；工作深度 50 cm 仍为采购 D 级线索，待 IFU 原文核实。"
   ],
   "identity": {
     "manufacturer": "GE HealthCare (UDI company GE Ultrasound Korea Ltd.)",
@@ -151,15 +151,27 @@
       "status": "fact with version distinction"
     },
     {
-      "parameter": "主屏/触摸屏/深度（线索）",
-      "value": "主屏约23.8英寸；触摸屏约14英寸；工作深度可达50cm",
-      "applies_to": "Signature 18/20 procurement specs",
-      "condition": "Spanish public procurement snippets",
+      "parameter": "主机显示与触控（官方宣传册 p16）",
+      "value": "主显示器：LCD 23.8 英寸，1920×1080，可水平旋转 180°；触控面板：电容式彩色触摸屏 14 英寸，1920×1080，支持手势操作；控制面板高度行程 25 cm、水平旋转 60°",
+      "applies_to": "Voluson Signature 20/18 system",
+      "condition": "official RU brochure p16 system specifications",
+      "source_ids": [
+        "G07"
+      ],
+      "page": 16,
+      "evidence_grade": "C",
+      "status": "vendor fact"
+    },
+    {
+      "parameter": "工作深度（采购线索，待IFU核实）",
+      "value": "工作深度可达 50 cm（采购资料线索，非 GE 官方，待 GE IFU 原文核实）",
+      "applies_to": "Voluson Signature 20/18 system",
+      "condition": "public procurement D-level description",
       "source_ids": [
         "G04"
       ],
       "evidence_grade": "D",
-      "status": "lead only; verify GE IFU"
+      "status": "lead"
     }
   ],
   "components": [
@@ -178,7 +190,7 @@
       "source_ids": [
         "G07"
       ],
-      "page": 13,
+      "page": 17,
       "grade": "C"
     },
     {
@@ -345,13 +357,23 @@
   ],
   "clinical_evidence": {
     "product_specific_studies": [],
-    "finding": "本轮到检索未找到 Voluson Signature 20 的同行评议独立临床/AI验证论文或公开临床终点；K233692 为安全/实质等同510(k)，不等于临床优效。",
-    "boundary": "不得将 Voluson 系列或其他机型的研究外推到 Signature 20"
+    "finding": "本轮到检索未找到 Voluson Signature 20 的同行评议独立临床/AI验证论文或公开临床终点；K233692 为安全/实质等同510(k)，不等于临床优效。 2026-12-20 PubMed recheck: exact queries returned 0; no product-specific peer-reviewed validation.",
+    "boundary": "不得将 Voluson 系列或其他机型的研究外推到 Signature 20",
+    "pubmed_search_2026_12_20": {
+      "queries": [
+        "Voluson Signature 20",
+        "Sonolyst"
+      ],
+      "exact_hits": 0,
+      "related_query": "fetalHS OR \"fetal heart\" Voluson",
+      "related_hits": 13,
+      "related_note": "Related hits include legacy Voluson/fetal heart studies and 2024-2026 Fetal HQ (fetal heart quantification) papers. Fetal HQ is a different technique; these do not validate SonoLyst/fetalHS on Signature 20."
+    }
   },
   "publications": {
     "direct": [],
     "background": [],
-    "status": "No verified direct/background article specific to Signature 20 in this round; do not invent citations"
+    "status": "PubMed 2026-12-20 exact queries for Voluson Signature 20 and Sonolyst returned 0; related Fetal HQ/legacy studies are not product-specific validation; do not invent citations"
   },
   "patents": {
     "status": "not searched in this round",
@@ -420,12 +442,12 @@
   "presentation_tiers": {
     "executive_30s": "GE Voluson Signature 20：高端妇产超声，K233692于2024-03-07清除，XDclear单晶探头+Voluson Unity+SonoLyst/fetalHS AI工具；没有独立临床验证，BT27与基础版MRI状态不同，AI效率宣称需标注厂商声明。",
     "technical_5min": "讲清系统定位（Track3、3D/4D、DICOM）、成像模式清单、探头表（C1-6/C2-9/C1-5/11L/RAB6）、影像功能（Radiantflow/Augment/SlowflowHD/Shadow Reduction）、AI工具、K233692 PCCP更正、MAUDE/召回边界和版本MRI冲突。",
-    "deep_20min": "在5分钟上展开：K233692 11页结构、510(k)与PCCP行政更正、K262393后续、官方宣传册的厂商声明与证据等级、探头参数、缺少同行评议验证、采购D级线索、未知项与产品级验证计划。"
+    "deep_20min": "在5分钟上展开：K233692 11页结构、510(k)与PCCP行政更正、K262393后续、官方宣传册的厂商声明与证据等级、探头参数、缺少同行评议验证、采购D级线索、未知项与产品级验证计划。 完整深读见 docs/flagship-001/05-VOLUSON-SIGNATURE-20/deep-read-20min.md"
   },
   "unknowns": [
     "完整GE Signature 20 IFU/技术数据原文页码（越南MOH镜像403）",
     "全部探头型号清单、频率/阵元/深度与生产配置",
-    "主屏/触摸屏/深度等官方核实（当前为采购D级）",
+    "工作深度 50cm 与完整配置需 GE IFU 官方核实（主屏/触摸屏已由官方宣传册 p16 核实，C级厂商资料）",
     "SonoLyst/fetalHS/ Radiantflow 等AI工作流的独立验证与软件版本",
     "完整BOM/工程技术细节",
     "专利与竞品同口径矩阵",
@@ -442,7 +464,7 @@
     },
     {
       "topic": "display/depth",
-      "detail": "采购文件D级规格（23.8in/14in/50cm）尚未由GE IFU核实"
+      "detail": "官方宣传册 p16 已核实主显示器 23.8 英寸/1920×1080、14 英寸电容触摸屏/1920×1080、控制面板高度行程 25cm/水平旋转 60°（C级厂商资料）；工作深度 50cm 仍为采购 D 级线索，待 GE IFU 核实。"
     },
     {
       "topic": "AI claims",
@@ -454,7 +476,8 @@
     "MAUDE精确品牌阴性不等于不存在报告",
     "采购D级规格不得写成A级事实",
     "不得把Voluson其他机型（E8/E10/Expert）数据外推到Signature 20",
-    "2026-12-20 核对官方宣传册 PDF：探头参数表实际位于 p17–18（p16 为主机/显示规格）；原 p13–14 页码引用已修正，探头数值与官方原文一致。"
+    "2026-12-20 核对官方宣传册 PDF：探头参数表实际位于 p17–18（p16 为主机/显示规格）；原 p13–14 页码引用已修正，探头数值与官方原文一致。",
+    "PubMed 2026-12-20 精确查询 “Voluson Signature 20” 与 “Sonolyst” 均为 0 条；“fetalHS OR fetal heart Voluson” 返回 13 条（旧机型/胎儿心脏研究与 2024–2026 Fetal HQ 论文）；Fetal HQ 是不同技术，不等于 SonoLyst/fetalHS 或 Signature 20 的验证。"
   ],
   "media_index_ref": "docs/data/flagship/05-VOLUSON-SIGNATURE-20.media-index.json"
 }

@@ -184,3 +184,101 @@ def test_round92_evidence_center_search():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'fp-src-search' in html and '搜索证据' in html
     assert 'el.textContent' in html and "_evcat" in html
+
+
+def test_round94_evidence_grade_summary():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert '证据总览' in html and '共 29 条来源' in html and 'A 级' in html
+
+
+def test_round95_evidence_empty_state():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'fp-src-empty' in html and '未找到匹配的证据' in html
+
+
+def test_round96_active_sidebar_section_highlight():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'IntersectionObserver' in html and ".fp-side a.active" in html
+
+
+def test_round97_clear_evidence_search():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'fp-src-clear' in html and '清空搜索' in html
+
+
+def test_round98_publication_quality_gate():
+    ok, missing = F._quality_gate(F._load('FARAWAVE-01'))
+    assert ok and not missing
+    ok2, missing2 = F._quality_gate(F._load('02-MICRA-AV2'))
+    assert not ok2 and len(missing2) > 0
+    assert 'micra-av2' in F._SLUGS and F._SLUGS['micra-av2'] == '02-MICRA-AV2'
+
+
+def test_round99_click_official_image_to_enlarge():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert '.fp-photo img{cursor:zoom-in}' in html
+    assert 'window.open(img.currentSrc||img.src' in html
+
+
+def test_round102_engineer_faq_section():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    for needle in ('研发速答','工程师常问：6 个问题快速看懂','31 mm、35 mm 和 FARAWAVE NAV 有什么区别？','ADVENT 和 ADVANTAGE AF 有什么不同？','召回 Z-2278-2025 是什么问题？'):
+        assert needle in html, needle
+
+
+def test_round104_copy_evidence_citation():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'data-copy-src' in html and '复制引用' in html
+    assert 'b.dataset.copySrc' in html and 'b.dataset.copyUrl' in html
+
+
+def test_round106_hero_evidence_freshness_line():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert '证据截止 2026-12-19' in html and '29 条原始来源' in html and '中文为辅助翻译' in html
+
+
+def test_round107_evidence_category_button_counts():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert '全部（29）' in html
+    for cat in ('监管（','临床（','论文（','专利（','安全（','企业/其他（'):
+        assert cat in html, cat
+
+
+def test_round108_parameter_search():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'fp-spec-search' in html and '搜索参数' in html and "spq.addEventListener('input'" in html
+
+
+def test_round109_parameter_search_clear_and_empty():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'fp-spec-clear' in html and '清空参数搜索' in html
+    assert 'fp-spec-empty' in html and '未找到匹配的参数' in html
+
+
+def test_round110_copy_all_source_citations():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'fp-copy-all-src' in html and '复制全部来源' in html
+    assert "lines.join('\\n')" in html
+
+
+def test_round114_china_implications_section():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    for needle in ('中国研发启示','中国研发、注册与质量启示','以可调弯鞘+双形态（basket/flower）覆盖不同肺静脉前庭解剖为系统设计参考','不构成法规或商业建议'):
+        assert needle in html, needle
+
+
+def test_round116_parameter_rows_show_evidence_grade():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert '查看证据 · 等级' in html
+
+
+def test_round117_print_friendly_page():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert '打印本页' in html and '@media print' in html
+    assert 'window.print()' in html and '.fp-section[hidden]{display:block!important}' in html
+
+
+def test_round118_copy_visible_parameter_table():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'fp-copy-specs' in html and '复制参数表' in html
+    assert '分类/参数\\t公开值与解释\\t适用范围/条件' in html

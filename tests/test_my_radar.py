@@ -258,7 +258,7 @@ def test_product_family_metadata_search_and_ui():
 
 def test_relevance_weights_align_001a():
     js = mr.SCRIPT
-    for token in ["REL_W={company:45,product:35,domain:15,tech:10,keyword:10,must:20,high:15,discovery_domain:15,discovery_tech:10,discovery_keyword:10}", 'relevance(x.it,rs,eff)', "itemHas(item,'company_ids',eff.companies||[])"]:
+    for token in ["REL_W={company:45,product:35,domain:15,tech:10,keyword:10,must:20,high:15,discovery_domain:15,discovery_tech:10,discovery_tech_a:10,discovery_keyword:10,role_default:5}", 'relevance(x.it,rs,eff)', "itemHas(item,'company_ids',eff.companies||[])"]:
         assert token in js, token
 
 
@@ -314,3 +314,243 @@ def test_guideline_not_demoted_by_clinical_generic():
     assert 'guideline_update' in tags
     et2, tags2 = mr.classify_event({'kind': 'trial', 'title': 'A Study of X in Adults', 'summary': 'guideline related endpoints', 'analysis': '', 'unknown': '', 'source': 'ClinicalTrials.gov'})
     assert et2 in ('clinical_trial_started', 'clinical_trial_status_change', 'clinical_trial_results')
+
+
+def test_production_license_classified_manufacturing_change():
+    it = {'kind': 'regulatory', 'title': '宜安科技（300328）：宜安科技关于公司可降解镁骨内固定螺钉获得医疗器械生产许可证的公告', 'summary': '宜安科技可降解镁骨内固定螺钉获生产许可证', 'analysis': '', 'unknown': '', 'source': '巨潮资讯（中国）'}
+    et, tags = mr.classify_event(it)
+    assert et == 'manufacturing_change'
+    assert 'regulatory_clearance_other' not in tags
+    et2, tags2 = mr.classify_event({'kind': 'approval', 'title': '某公司取得医疗器械注册证', 'summary': '', 'analysis': '', 'unknown': ''})
+    assert et2 == 'regulatory_clearance_other'
+
+
+def test_8k_item_financial_report():
+    et, tags = mr.classify_event({'kind': 'other', 'title': 'Valion Bio, Inc. 提交 8-K（重大事项）', 'summary': 'Valion Bio提交8-K披露重大事项', 'analysis': '', 'unknown': '', 'source': 'SEC EDGAR 8-K'})
+    assert et == 'financial_report'
+    assert 'financial_report' in tags
+
+
+def test_pref_limits_and_import_size_guard():
+    js = mr.SCRIPT
+    for token in ['MR_LIMITS={selected_company_ids:200', 'selected_keywords:50', '.slice(0,lim)', "k==='selected_keywords'?60:80", 'Object.keys(EVENTS).concat(Object.keys(DATA.legacy_event_map||{}))', 'maxlength="200000"', '备份文本过长（上限 200KB）']:
+        assert token in js, token
+
+
+def test_finance_ipo_word_boundary():
+    et, tags = mr.classify_event({'kind': 'trial', 'title': 'Comparing tVNS to rTMS and tDCS for Patients With Bipolar Depression', 'summary': '双相抑郁tVNS与rTMS/tDCS比较', 'analysis': '', 'unknown': '', 'source': 'ClinicalTrials.gov'})
+    assert 'financing' not in tags and 'investment' not in tags
+    assert et in ('clinical_trial_started', 'clinical_trial_status_change')
+    for title in ('Company files for IPO', 'Company raises $77M to develop device'):
+        et2, tags2 = mr.classify_event({'kind': 'other', 'title': title, 'summary': '', 'analysis': '', 'unknown': ''})
+        assert 'financing' in tags2, (title, tags2)
+
+
+def test_do_not_use_risk_is_safety_alert():
+    et, tags = mr.classify_event({'kind': 'regulatory', 'title': 'MHRA：Do not use heated or frozen tummy belts for baby colic: risk of serious burns (DSI/2026/017)', 'summary': 'MHRA警告勿用加热或冷冻婴儿腹带', 'analysis': '', 'unknown': '', 'source': '英国 MHRA'})
+    assert et == 'safety_alert' and 'safety_alert' in tags
+
+
+def test_spinal_cord_injury_trial_not_adverse_event():
+    et, tags = mr.classify_event({'kind': 'trial', 'title': 'A Study Of Oral Baclofen In Humans With Spinal Cord Injury', 'summary': '口服巴氯芬用于脊髓损伤研究', 'analysis': '', 'unknown': '', 'source': 'ClinicalTrials.gov'})
+    assert 'adverse_event_signal' not in tags
+    assert et in ('clinical_trial_started', 'clinical_trial_status_change')
+    et2, tags2 = mr.classify_event({'kind': 'regulatory', 'title': 'FDA adverse event / injury report for device', 'summary': '', 'analysis': '', 'unknown': ''})
+    assert 'adverse_event_signal' in tags2
+
+
+def test_product_family_filter_controls():
+    js = mr.SCRIPT
+    for token in ['selected_product_families:50', 'selected_product_families:[]', "data-family-id", "familyLabel(id)", "eff.families&&eff.families.length", "'你关注的产品族：':'本次筛选产品族：'", "temp.families.forEach", "product_family_matches||[]"]:
+        assert token in js, token
+
+
+def test_001a_technology_catalog_filter():
+    catalog = mr.technology_catalog_001a()
+    assert len(catalog) == 26
+    item = {'title': '嵌入式固件 MCU 低功耗设计', 'summary': '', 'analysis': '', 'unknown': '', 'company': '', 'source': ''}
+    p = mr.build_payload(date='2026-12-19', shown=[item], day_total=1, visible_total=1, only='', dates=[])
+    it = p['items'][0]
+    assert 'embedded_software' in it['technology_ids_001a']
+    assert 'embedded_software' in [t['id'] for t in p['technologies_001a']]
+    item2 = {'title': '普通产品公告', 'summary': '', 'analysis': '讨论人工智能与临床试验', 'unknown': '', 'company': '', 'source': ''}
+    it2 = mr.build_payload(date='2026-12-19', shown=[item2], day_total=1, visible_total=1, only='', dates=[])['items'][0]
+    assert it2['technology_ids_001a'] == []
+    js = mr.SCRIPT
+    for token in ['selected_technologies_001a:30', 'data-tech-a-id', 'technology_ids_001a', '你关注的技术方向（001A）：', '本次筛选技术方向（001A）：', '跨领域技术（001A，可选）']:
+        assert token in js, token
+
+
+def test_role_defaults_soft_suggestions():
+    rd = mr.role_default_catalog_001a()
+    assert 'clinical_validation' in rd['clinical_research']['technologies']
+    assert 'electronics_hardware' in rd['hardware_engineer']['technologies']
+    assert rd.get('regulatory') == rd.get('regulatory_affairs')
+    p = mr.build_payload(date='2026-12-19', shown=[], day_total=0, visible_total=0, only='', dates=[])
+    assert 'role_defaults' in p and p['role_defaults']['clinical_research']['technologies']
+    ids = {d['id'] for d in p['domains']}
+    for r in p['role_defaults'].values():
+        for d in r['domains']:
+            assert d in ids
+    js = mr.SCRIPT
+    for token in ['role_default:5', 'DATA.role_defaults', '模板建议，不代表你的关注', '你的岗位模板（']:
+        assert token in js, token
+
+
+def test_role_default_hint_and_tech_meta():
+    js = mr.SCRIPT
+    for token in ['mr-tech-meta', '001A技术标签：', 'technology_labels_001a', 'mr-role-default-hint', '当前模板默认参考', '仅用于排序建议，不会自动关注']:
+        assert token in js, token
+    assert '.mr-tech-meta{' in mr.STYLE
+
+
+def test_reason_click_scrolls_to_section():
+    js = mr.SCRIPT
+    for token in ['function reasonSection(text)', 'openPanel(\'settings\',reasonSection(text))', "companies:'mr-sec-companies'", "products:'mr-sec-products'", 'scrollIntoView({block:\'start\'})', "if(/岗位模板|模板建议/.test(text))return 'events';"]:
+        assert token in js, token
+
+
+def test_role_domain_mapping_001a_to_001b():
+    rd = mr.role_default_catalog_001a()
+    assert set(rd['algorithm_engineer']['domains']) == {'medical_software_ai', 'ecg_diagnostics', 'patient_monitoring'}
+    assert set(rd['clinical_research']['domains']) == {'cardiovascular', 'electrophysiology', 'medical_software_ai'}
+    assert rd['hardware_engineer']['domains'] == []
+    assert set(rd['hardware_engineer']['technologies']) >= {'electronics_hardware', 'analog_frontend', 'dsp', 'energy_battery', 'emc'}
+    p = mr.build_payload(date='2026-12-19', shown=[], day_total=0, visible_total=0, only='', dates=[])
+    ids = {d['id'] for d in p['domains']}
+    for r in p['role_defaults'].values():
+        for d in r['domains']:
+            assert d in ids
+    assert mr.ROLE_DOMAIN_MAP_001A_001B['cardiovascular_intervention'] == 'cardiovascular'
+
+
+def test_settings_section_nav():
+    js = mr.SCRIPT
+    for token in ['mr-sec-nav', 'data-sec-nav="products"', 'data-sec-nav="domains"', 'data-sec-nav="companies"', 'data-sec-nav="events"', 'data-sec-nav="backup"', "function scrollSettingsSection(key)", "if(b.dataset.secNav){scrollSettingsSection(b.dataset.secNav);return;}"]:
+        assert token in js, token
+    assert '.mr-sec-nav{' in mr.STYLE and 'position:sticky' in mr.STYLE
+
+
+def test_bookmark_only_filter():
+    js = mr.SCRIPT
+    for token in ['onlyBookmarked:false', 'onlyBookmarked:temp.onlyBookmarked', 'data-quick="bookmarks"', "k==='bookmarks'", "仅看收藏（", '仅看收藏', "prefs.bookmarks||[]).indexOf(item.id)<0"]:
+        assert token in js, token
+
+
+def test_bookmark_empty_state():
+    js = mr.SCRIPT
+    for token in ['bookmark_empty', 'bookmark_other', '还没有收藏的情报。', '当前日报没有你的收藏。', '你共收藏了 ', '可切换到其他日期查看。']:
+        assert token in js, token
+
+
+def test_recent_companies_chips():
+    js = mr.SCRIPT
+    for token in ['mr-co-recent', 'data-recent-co', '最近选择：', 'b.dataset.recentCo', 'selectedToggle(panel.draft.selected_company_ids,_rid']:
+        assert token in js, token
+
+
+def test_ignored_restore_controls():
+    js = mr.SCRIPT
+    for token in ['mr-sec-ignored', 'data-ignored-restore', '恢复全部不感兴趣', '已隐藏 ', 'panel.draft.ignored_event_ids=[]', '(prefs.ignored_event_ids||[]).indexOf(item.id)>=0']:
+        assert token in js, token
+
+def test_search_text_includes_metadata_terms():
+    items = [
+        {'event_id': 'e1', 'title': 'FDA announces Class I recall of Mindray catheter', 'summary': 'Mindray recalls catheter due to risk', 'company': 'Mindray', 'sources': [], 'kind': 'regulatory'},
+        {'event_id': 'e2', 'title': 'Clinical validation of AI ECG algorithm', 'summary': 'A clinical validation study of artificial intelligence ECG.', 'company': 'Philips', 'sources': [], 'kind': 'research'},
+    ]
+    p = mr.build_payload(date='2026-12-19', shown=items, day_total=2, visible_total=2, only='', dates=[])
+    comp = {c['id']: c for c in p['companies']}
+    dlab = {d['id']: d['label'] for d in p['domains']}
+    for it in p['items']:
+        st = it['search_text']
+        assert it['event_type_label'] in st, it['event_type_label']
+        for did in it['domain_ids']:
+            assert dlab[did] in st, dlab[did]
+        for lab in it['tech_labels']:
+            assert lab in st, lab
+        for lab in it['technology_labels_001a']:
+            assert lab in st, lab
+        for cid in it['company_ids']:
+            c = comp[cid]
+            for k in ('zh', 'en'):
+                if c.get(k):
+                    assert c[k].lower() in st, (k, c[k])
+            for alias in c.get('aliases') or []:
+                assert alias.lower() in st, alias
+
+
+def test_8k_regulatory_kind_without_signal_is_financial_report():
+    et, tags = mr.classify_event({'kind': 'regulatory', 'title': 'BIOMERICA INC 提交 8-K：EX-10.1 2 ex10-1.htm EX-10.1 Exhibit 10.1', 'summary': 'EX-10.1 2 ex10-1.htm EX-10.1 Exhibit 10.1 BIOMERICA, INC', 'source': 'SEC EDGAR 8-K'})
+    assert et == 'financial_report'
+    assert 'financial_report' in tags and 'regulatory_change_other' not in tags
+    et2, tags2 = mr.classify_event({'kind': 'regulatory', 'title': 'Company 8-K: FDA approval and label update', 'summary': 'FDA approval of device', 'source': 'SEC EDGAR 8-K'})
+    assert et2 == 'regulatory_clearance_other'
+    assert 'financial_report' not in tags2
+
+
+def test_product_launch_requires_product_context_for_chinese_fabu_tuichu():
+    et, tags = mr.classify_event({'kind': 'other', 'title': '春立醫療：(經修訂)截至2026年6月30日止六個月之中期股息', 'summary': '春立医疗发布经修订的中期股息公告', 'source': '港交所披露易'})
+    assert et == 'financial_report' and 'financial_report' in tags
+    assert 'new_product_launch' not in tags
+    et2, tags2 = mr.classify_event({'kind': 'other', 'title': 'MHRA：Field Safety Notices: 30 November to 4 December 2026', 'summary': 'MHRA发布一周现场安全通告汇总', 'source': '英国 MHRA'})
+    assert et2 in ('product_recall', 'safety_alert') and 'new_product_launch' not in tags2
+    et3, tags3 = mr.classify_event({'kind': 'other', 'title': 'Mindray launches new SpO2 sensor', 'summary': '迈瑞发布新型血氧传感器，提升低灌注测量', 'source': 'MedTech Dive'})
+    assert et3 == 'new_product_launch' and 'new_product_launch' in tags3
+    et4, tags4 = mr.classify_event({'kind': 'other', 'title': '迈瑞发布新一代监护仪', 'summary': '', 'source': ''})
+    assert et4 == 'new_product_launch' and 'new_product_launch' in tags4
+
+
+def test_recent_companies_updated_on_setting_and_onboarding_save():
+    js = mr.SCRIPT
+    assert 'prefs.recent_company_ids=uniq((panel.draft.selected_company_ids||[]).concat(keep||[])).slice(0,12)' in js
+    assert 'prefs.recent_company_ids=uniq((panel.draft.selected_company_ids||[]).concat(prefs.recent_company_ids||[])).slice(0,12)' in js
+
+
+def test_saved_preferences_summary():
+    js = mr.SCRIPT
+    for token in ['mr-saved-summary', '已保存关注：', '尚未保存关注条件；当前“我的情报”显示全部情报。', '岗位模板 ', '（仅参考）', '修改关注', '去设置']:
+        assert token in js, token
+    assert '.mr-saved-summary{' in mr.STYLE
+
+
+
+def test_saved_summary_clickable_sections():
+    js = mr.SCRIPT
+    for token in ['bb.dataset.summarySec', "openPanel('settings',bb.dataset.summarySec)", "['企业 '+", "'companies']", "'products']", "'domains']", "'events']"]:
+        assert token in js, token
+
+
+def test_prefs_backup_textarea_accessible_name():
+    js = mr.SCRIPT
+    assert 'id="mr-prefs-json" aria-label="偏好备份文本（导出/导入）"' in js
+
+
+def test_safety_toggle_and_summary_aria():
+    js = mr.SCRIPT
+    for token in ['role="region" aria-label="已保存关注摘要"', 'data-mr-safety-toggle aria-expanded="', 'aria-controls="mr-safety-list"', 'id="mr-safety-list"']:
+        assert token in js, token
+
+
+def test_reset_all_requires_second_click():
+    js = mr.SCRIPT
+    for token in ['resetAll.dataset.armed', '再点一次确认重置', '重置全部偏好', "toast('已重置全部偏好')"]:
+        assert token in js, token
+
+
+def test_discovery_integrates_001a_technologies():
+    js = mr.SCRIPT
+    for token in ['discovery_tech_a:10', "(prefs.selected_technologies_001a||[]).length||prefs.selected_keywords.length", "itemHas(item,'technology_ids_001a',aa)", "_effTechA", "'001A技术 '+techALabel(id)", "REL_W.discovery_tech_a"]:
+        assert token in js, token
+
+
+def test_discovery_empty_state():
+    js = mr.SCRIPT
+    for token in ['雷达发现暂时没有新的匹配信号。', "emptyBlock(empty,'discovery'", '当前没有符合雷达发现条件的新企业/技术信号。可调整技术方向/关键词，或查看全部情报。', "if(kind==='discovery'){var adj2", '调整关注范围']:
+        assert token in js, token
+
+
+def test_panel_focus_restored_after_render():
+    js = mr.SCRIPT
+    for token in ['function _capturePanelFocus()', 'function _restorePanelFocus()', "_panelFocus={attr:attr,val:ds[k],tag:ae.tagName}", 'try{e.focus();}', "input:not([type=hidden]):not([disabled])", '_capturePanelFocus();']:
+        assert token in js, token

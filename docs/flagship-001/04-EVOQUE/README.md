@@ -63,3 +63,13 @@
 
 ## FLAGSHIP-002 第6轮前端交付（2026-12-19）
 - [research-package-v1.json](../../data/flagship/04-EVOQUE.research-package-v1.json)、[media-index.json](../../data/flagship/04-EVOQUE.media-index.json)、[publication-v1-zh.md](publication-v1-zh.md)、[publication-v1-en-summary.md](publication-v1-en-summary.md)。
+
+## 7.1 20 分钟深读
+- 完整深读稿：[deep-read-20min.md](deep-read-20min.md)（SSED Breakthrough 队列 vs NEJM 400 例、JAMA/EHJ/AV block、eIFU 规格、召回/MAUDE 边界、研发问题与未知项）。
+
+## 8. 2026-12-20 同行评议与真实世界证据
+- **NEJM 2025 主论文（PMID 39475399；DOI 10.1056/NEJMoa2401918）**：TRISCEND II，400 例 2:1（267 TTVR+OMT vs 133 OMT）；1年 win ratio 2.02（95% CI 1.56–2.62，p<0.001），主要由症状/生活质量驱动；死亡胜出 14.8% vs 12.5%、KCCQ-OS≥10 23.1% vs 6.0%、NYHA≥1级 10.2% vs 0.8%；严重出血 15.4% vs 5.3%（p=0.003），新永久起搏器 17.4% vs 2.3%（p<0.001）；Edwards 资助。注意：这是 400 例全随机队列，不能与 SSED Breakthrough Pathway 150 例混合。
+- **JACC 2025 生活质量（PMID 39480380）**：392 例分析队列，TTVR+OMT 的 KCCQ/SF-36 改善在各随访点至 1 年均显著优于 OMT。
+- **JAMA 2026 STS/ACC TVT 真实世界（PMID 41973411）**：1,034 例尝试/82 中心，植入成功 1,017（98.4%）；30天死亡 3.1%、卒中 0.2%、出血 7.9%、无既往 CIED 者新 CIED 15.9%、心衰住院 3.1%；KCCQ-OS +22.4，NYHA I/II 82.7%；回顾性、仅30天、非因果比较。
+- **EHJ 2026 基线 TR 分层（PMID 40878717）**：400 例随机；severe n=172 vs massive/torrential n=220；1年 TR≤mild 95.2% vs 95.3%；win ratio 1.64（1.11–2.43） vs 2.20（1.55–3.14）；18个月死亡率与对照相近（CI 跨0），massive/torrential 组心衰住院更优（-15.2%，CI -28.9 至 -1.5）；post-hoc 分析。
+- **Structural Heart 2025 AV block（PMID 40822378）**：106 例 EVOQUE 中，无既往起搏器的 55 例里 14 例（25%）新发 AV block；中位 26h（IQR 5–60h），最晚 7 天；12/14 用 Micra 处理；提示传导监测，但样本小、非精确总体发生率。

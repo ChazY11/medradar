@@ -1,0 +1,23 @@
+# MY-RADAR-001B · 搜索结果元信息补齐（公司别名/事件/领域/技术中文标签）
+
+- 背景：搜索框「在当前结果中搜索」直接匹配 `search_text`。此前 `search_text` 只包含原始文本（title/summary/analysis/unknown/company/entity_name/source）+ 产品族/产品码元信息；不包含公司目录中文名/英文名/别名、事件类型中文标签、领域中文标签、001B 子技术标签、001A 技术标签。
+- 改进（仅影响 `search_text`，不改展示/分类/计数/筛选/schema）：`build_payload` 为每条情报追加以下元信息并做 `_norm`：
+  - 命中公司的 catalog `zh`、`en`、`aliases`（如 B. Braun → 贝朗、B. Braun、Aesculap 等；搜索不区分大小写）
+  - `EVENT_LABEL[event_type]` 事件类型中文标签（如 产品召回/融资等）
+  - 命中 `domain_ids` 对应领域 `label`（来自 TECH_DOMAINS）
+  - `tech_labels`（001B 子技术中文标签）与 `tech_a_labels`（001A 26 技术中文标签）
+- 效果（2026-12-19 真实日报，本机 local payload 统计）：
+  - 「临床验证」命中 4 条（含 Validation of the JVPClinic Device…）
+  - 「召回」命中 12 条（MHRA/FDA 召回等）
+  - 「人工智能」命中 1 条（A2z Radiology Ai…）
+  - 「心血管介入」命中 10 条；「融资」命中 1 条（Nyra Medical raises $77M）
+  - 当日无迈瑞条目，因此「迈瑞」0 命中属真实数据；单测用 Mindray 样例验证公司别名进入 search_text。
+- 验证：
+  - `tests/test_my_radar.py` **47 passed**：新增 `test_search_text_includes_metadata_terms`（事件类型标签、领域标签、子技术/001A 标签、公司 zh/en/aliases 均在 search_text）。
+  - Chrome CDP 搜索专项 **5/5 通过**：
+    - 「临床验证」可见 4 行 = payload 命中 4；
+    - 「召回」12 = 12；「人工智能」1 = 1；
+    - 「zzzz-no-such」0 行且空状态显示「当前筛选没有匹配结果…」；
+    - 清空搜索恢复 50 行，无横向溢出。
+  - 每日情报 Chrome 回归 **29/29 通过**。
+  - 生产部署待 ROLE03。

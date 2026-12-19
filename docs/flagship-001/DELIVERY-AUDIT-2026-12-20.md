@@ -1,0 +1,65 @@
+# FLAGSHIP-002 交付验收矩阵（2026-12-20）
+
+范围：10 款旗舰产品主 JSON、research-package-v1、media-index、README、publication-v1-zh、publication-v1-en-summary 的结构与交付一致性审计；不是事实审核，也不是发布批准。
+
+## 1. 结构交付矩阵
+
+| 产品 | 主来源数 | 媒体资产数 | 研发问题 | 三层展示键 | 未知项 | 冲突 |
+|---|---:|---:|---:|---|---:|---:|
+| FARAWAVE-01（已上线） | 29 | 12 | 4 | executive_30s / technical_5min / deep_20min | 6 | 5 |
+| 02-MICRA-AV2 | 17 | 9 | 3 | 同左 | 6 | 4 |
+| 03-TRICLIP-G4 | 8 | 10 | 3 | 同左 | 6 | 5 |
+| 04-EVOQUE | 9 | 8 | 3 | 同左 | 6 | 4 |
+| 05-VOLUSON-SIGNATURE-20 | 9 | 11 | 3 | 同左 | 7 | 4 |
+| 06-INTELLIVUE-MX850 | 9 | 10 | 3 | 同左 | 6 | 4 |
+| 07-EVITA-V800 | 12 | 9 | 3 | 同左 | 6 | 4 |
+| 08-HUGO-RAS | 12 | 6 | 3 | 同左 | 7 | 4 |
+| 09-HARMONIC-1100 | 8 | 7 | 3 | 同左 | 6 | 3 |
+| 10-MASIMO-ROOT | 8 | 9 | 3 | 同左 | 7 | 4 |
+
+- 十款全部具备：主 JSON、research-package-v1、media-index、README、中文出版稿、英文摘要。
+- 全部研发问题 ≥3、三层展示键完整（30 秒/5 分钟/20 分钟）。
+- 结构完整 ≠ 事实完备：未知项与冲突仍保留在各产品包中，发布前需继续核验。
+
+## 2. 证据门
+
+- 运行 tools/flagship_evidence_check.py --dir docs/data/flagship：35 文件，**0 fail，24 warn**。
+- 警告：W002×10（schema 覆盖）、W003×10（SCHEMA 外扩展键）、W004×4（prose provenance，MICRA/EVOQUE/EVITA/FARAWAVE）。
+- gate 只判引用可解析性/等级/结构，不判事实与页码正确性。
+
+## 3. 近期证据补强（2026-12-20）
+
+- **Voluson Signature 20**：官方俄语宣传册 20 页 PDF 核对；探头表 p17–18（C1-6/C2-9/C1-5/11L p17，RAB6 p18）；显示/触控 p16（23.8in/1920×1080、14in 电容触控 1920×1080、控制面板 25cm/60°）；50cm 深度仍 D 级线索。
+- **IntelliVue MX850**：修复原 acc.philips.co.uk 失效链接→acc.philips.no 官方页；新增 Philips 2 页官方安全/远程监护宣传册（X09/X10），远程加密/连接为 C 级声明。
+- **Evita V800**：新增 K253647（2026-05-07，openFDA A 级）；Innolitics 摘要镜像（B 级）确认适用人群 ≥0.4kg、医院固定/院内转运，以及驱动压计算、分钟通气报警源、NTP 同步、服务器触发更新等；官方 IFU 下载仍受限。
+- **Micra AV2**：PubMed 核实 6 篇 AV2 专属文献（2024 综述、2025 AVS 建模、2025 寿命建模、2025 HeartRhythm 病例、2026 病例），仍无大规模随机/长期对照结果。
+- **TriClip G4**：NEJM 2023 主论文（win ratio 1.48，p=0.02）与 FDA SSED（1.44，p=0.0311）差异并列；新增 TRI-FR 延长随访、2026 MAUDE 分析、T-TEER vs TTVR 登记比较。
+- **EVOQUE**：NEJM 2025 TRISCEND II 主论文（400 例，1 年 win ratio 2.02；严重出血 15.4% vs 5.3%；新永久起搏器 17.4% vs 2.3%）、JACC 2025 QoL、JAMA 2026 真实世界、EHJ 2026 分层、AV block 病例系列。
+- **Hugo RAS**：BJU International 2026 Expand URO 主论文（144 入组/137 手术，成功率 98.5%，非 RCT）；K261444 摘要镜像确证适应证扩展至普外上腹/腹壁疝/腹股沟疝及阑尾切除；PSR 子集 259 例非随机。
+- **HARMONIC 1100**：多语言官方页确认 360º；Ethicon IFU 索引摘要确认 Advanced Hemostasis ≤7mm、轴连续旋转；Stryker 再处理版不混用。
+- **Masimo Root**：下载官方 Root Operator Manual lab-9274g（172 页）与官方宣传册 plm-11662d（8 页）；提取 IFU p11–12/p136/p138/p139 规格，宣传册 p8 物理规格；IFU 180VA 与宣传册 65W 等差异保留冲突。
+
+## 4. 展示层边界
+
+- research-package 的 presentation_tiers 目前是“内容导航/摘要提纲”，不是完整 20 分钟长文；真正深读材料分布在 research package 各章节、publication、README 与原始来源中。
+- 任何开发页面应使用这些证据等级/页码/边界，不得把厂商声明写成独立临床验证，不得跨试验比较。
+- 公开页面目前仅 FARAWAVE-01 上线；其余 9 款尚未发布，发布由 ROLE03 决定。
+
+## 5. 下一步（ROLE02/ROLE03）
+
+1. ROLE03：从 9 款研究包/媒体索引中选择上线候选，决定是否先将 research-package 的章节映射为页面；需保留 grade/page/conflicts/unknowns。
+2. ROLE02：评估是否需要将主 JSON 迁移到 SCHEMA.md v0.1 的 28 节（当前 W002 警告），或将 research-package 作为正式页面数据源。
+3. 研究侧：优先补各产品 unknowns 中的关键缺页、独立临床/工程验证与专利/竞品同口径矩阵；所有补证走 A/B/C/D/E 等级与页级/章节级出处。
+4. 继续执行双人独立 100 条标注与正式精确率统计（尚未完成）。
+
+## 6. 20 分钟深读稿覆盖（第 67 轮）
+
+- 已合入 9 份非 FARAWAVE 产品的真实深读稿（docs/flagship-001/<产品>/deep-read-20min.md）：
+  - 02-MICRA-AV2、03-TRICLIP-G4、04-EVOQUE、05-VOLUSON-SIGNATURE-20、06-INTELLIVUE-MX850、07-EVITA-V800、08-HUGO-RAS、09-HARMONIC-1100、10-MASIMO-ROOT。
+- FARAWAVE-01 已有上线互动产品页（含既有深读展示），构成第 10 款的展示层。
+- 最新 main 重跑证据门：35 文件，**0 fail，24 warn**（W002×10、W003×10、W004×4）。未新增 fail。
+- 本轮仅补深读稿与来源映射；页面接入/发布仍由 ROLE03 决定。
+
+## 7. 生产旗舰中心只读检查（2026-12-20）
+
+- 详见 [PROD-CHECK-2026-12-20.md](PROD-CHECK-2026-12-20.md)：生产仍只上线 FARAWAVE；9 款显示资料准备中且计数为旧快照（如 Micra 15、Voluson 6、Evita 8），优先产品路由 404；main 新计数与深读稿待 ROLE03 部署/页面接入。

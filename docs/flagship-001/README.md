@@ -45,3 +45,10 @@
 - [机器可读数据目录](../data/flagship/)
 - [统一 Schema](SCHEMA.md)
 - 研究轮次记忆位于本地工作区的 prometheus/ROUNDS.md（不在本仓库，因此不设链接）
+
+## 交付验收
+- [DELIVERY-AUDIT-2026-12-20.md](DELIVERY-AUDIT-2026-12-20.md)：十款结构交付矩阵、证据门 0 fail/24 warn、近期补证摘要与展示层边界。
+
+
+## 深读稿覆盖（2026-12-20）
+- 9 款非 FARAWAVE 产品均已提供 `deep-read-20min.md` 真实深读稿（详见 DELIVERY-AUDIT-2026-12-20.md 第 6 节）；证据门重跑 35 文件 / 0 fail / 24 warn。

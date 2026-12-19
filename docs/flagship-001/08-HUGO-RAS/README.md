@@ -46,3 +46,10 @@
 
 ## FLAGSHIP-002 第7轮前端交付（2026-12-19）
 - [research-package-v1.json](../../data/flagship/08-HUGO-RAS.research-package-v1.json)、[media-index.json](../../data/flagship/08-HUGO-RAS.media-index.json)、[publication-v1-zh.md](publication-v1-zh.md)、[publication-v1-en-summary.md](publication-v1-en-summary.md)。
+
+## 6.1 20 分钟深读
+- 完整深读稿：[deep-read-20min.md](deep-read-20min.md)（K250725/K261444、Expand URO 单臂结果、PSR 子集、MAUDE/竞品边界、研发问题与未知项）。
+
+## 7. 2026-12-20 同行评议与 K261444 更新
+- **Expand URO 主论文**：BJU International 2026 Jul，The first United States prospective trial using the Hugo robot-assisted surgery system，PMID 42132526，DOI 10.1111/bju.70314。144 例入组、137 例手术（55 RP/29 RC/53 肾切除）；转换率 1.5%、手术成功率 98.5%；30 天 ≥CD III 并发症 RP 3.7%、RC 17.9%、肾切除 1.9%；切缘阳性 21.8%/7.1%/2.4%；主要终点达标。单臂、6 中心、对照为性能目标，非与 da Vinci 随机比较。
+- **K261444（2026-11-13，SCV，Traditional）**：Innolitics 镜像的 FDA 摘要（B 级；官方 PDF 未下载）显示适应证从 K250725 的泌尿外科扩展至：上腹部所有普外科、腹壁疝、腹股沟疝修补/阑尾切除等下腹部手术；成人、受训医师、手术室使用。临床证据含 Product Surveillance Registry 普外研究（487 例总；本次递交子集 259：173 胆囊切除+86 RYGB）与系统文献综述；非随机对照。

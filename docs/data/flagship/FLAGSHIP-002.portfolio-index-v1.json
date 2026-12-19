@@ -1,6 +1,6 @@
 {
   "schema": "flagship-002.portfolio-index.v1",
-  "generated_at": "2026-12-19T13:20:00Z",
+  "generated_at": "2026-12-20T00:00:00Z",
   "contract_compatibility": {
     "contract_version": "flagship-001.contract.v1",
     "ui_schema": "flagship-001.ui.v1"
@@ -14,7 +14,7 @@
     "all_media_ref": true,
     "all_zh": true,
     "all_en": true,
-    "media_asset_total": 86,
+    "media_asset_total": 91,
     "rd_questions_total": 31,
     "all_passed": true
   },
@@ -79,13 +79,13 @@
       "metrics": {
         "executive_summary_chars": 145,
         "rd_questions": 3,
-        "key_parameters": 10,
+        "key_parameters": 11,
         "fda_documents": 2,
         "engineering_verification": 3,
         "unknowns": 7,
         "conflicts": 4,
-        "boundaries": 4,
-        "media_assets": 10,
+        "boundaries": 5,
+        "media_assets": 11,
         "redraw_or_generated_assets_marked": 2
       },
       "media_asset_types": {
@@ -94,7 +94,7 @@
         "regulatory_document": 1,
         "regulatory_ifu_link": 1,
         "official_brochure_figure": 3,
-        "official_brochure_table": 1,
+        "official_brochure_table": 2,
         "original_redraw_candidate": 1,
         "original_chart_candidate": 1
       }
@@ -116,13 +116,13 @@
       "metrics": {
         "executive_summary_chars": 145,
         "rd_questions": 3,
-        "key_parameters": 8,
-        "fda_documents": 0,
+        "key_parameters": 9,
+        "fda_documents": 4,
         "engineering_verification": 3,
         "unknowns": 6,
         "conflicts": 4,
-        "boundaries": 5,
-        "media_assets": 9,
+        "boundaries": 6,
+        "media_assets": 10,
         "redraw_or_generated_assets_marked": 2
       },
       "media_asset_types": {
@@ -132,7 +132,8 @@
         "field_safety_notice_pdf": 2,
         "regulatory_ifu_link": 1,
         "original_redraw_candidate": 1,
-        "original_chart_candidate": 1
+        "original_chart_candidate": 1,
+        "official_brochure_pdf": 1
       }
     },
     {
@@ -152,13 +153,13 @@
       "metrics": {
         "executive_summary_chars": 143,
         "rd_questions": 3,
-        "key_parameters": 13,
-        "fda_documents": 2,
+        "key_parameters": 15,
+        "fda_documents": 3,
         "engineering_verification": 3,
         "unknowns": 6,
         "conflicts": 4,
-        "boundaries": 4,
-        "media_assets": 8,
+        "boundaries": 5,
+        "media_assets": 9,
         "redraw_or_generated_assets_marked": 2
       },
       "media_asset_types": {
@@ -169,7 +170,8 @@
         "regulatory_recall_record": 1,
         "ifu_figure": 1,
         "original_redraw_candidate": 1,
-        "original_chart_candidate": 1
+        "original_chart_candidate": 1,
+        "regulatory_510k_summary_mirror": 1
       }
     },
     {
@@ -194,7 +196,7 @@
         "engineering_verification": 3,
         "unknowns": 6,
         "conflicts": 4,
-        "boundaries": 4,
+        "boundaries": 5,
         "media_assets": 9,
         "redraw_or_generated_assets_marked": 2
       },
@@ -230,8 +232,8 @@
         "fda_documents": 2,
         "engineering_verification": 4,
         "unknowns": 6,
-        "conflicts": 4,
-        "boundaries": 6,
+        "conflicts": 5,
+        "boundaries": 7,
         "media_assets": 10,
         "redraw_or_generated_assets_marked": 2
       },
@@ -269,7 +271,7 @@
         "engineering_verification": 4,
         "unknowns": 6,
         "conflicts": 4,
-        "boundaries": 4,
+        "boundaries": 5,
         "media_assets": 8,
         "redraw_or_generated_assets_marked": 2
       },
@@ -306,7 +308,7 @@
         "engineering_verification": 3,
         "unknowns": 7,
         "conflicts": 4,
-        "boundaries": 5,
+        "boundaries": 6,
         "media_assets": 6,
         "redraw_or_generated_assets_marked": 2
       },
@@ -336,12 +338,12 @@
       "metrics": {
         "executive_summary_chars": 150,
         "rd_questions": 3,
-        "key_parameters": 9,
+        "key_parameters": 10,
         "fda_documents": 1,
         "engineering_verification": 3,
         "unknowns": 6,
         "conflicts": 3,
-        "boundaries": 5,
+        "boundaries": 6,
         "media_assets": 7,
         "redraw_or_generated_assets_marked": 2
       },
@@ -372,13 +374,13 @@
       "metrics": {
         "executive_summary_chars": 144,
         "rd_questions": 3,
-        "key_parameters": 7,
+        "key_parameters": 13,
         "fda_documents": 1,
         "engineering_verification": 3,
         "unknowns": 7,
-        "conflicts": 3,
-        "boundaries": 5,
-        "media_assets": 7,
+        "conflicts": 4,
+        "boundaries": 6,
+        "media_assets": 9,
         "redraw_or_generated_assets_marked": 2
       },
       "media_asset_types": {
@@ -387,7 +389,9 @@
         "regulatory_record": 2,
         "official_support_pdf_links": 1,
         "original_redraw_candidate": 1,
-        "original_chart_candidate": 1
+        "original_chart_candidate": 1,
+        "official_ifu_operator_manual": 1,
+        "official_brochure_pdf": 1
       }
     }
   ]

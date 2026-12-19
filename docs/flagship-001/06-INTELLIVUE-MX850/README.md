@@ -24,6 +24,13 @@
 | 尺寸（宽×高×深） | 544×388×217 mm（21.4×15.3×8.5 in） |
 | 端口 | 100BaseT LAN、RS232、4×USB、护士呼叫、模拟 ECG 同步、2×MSL |
 
+## 3.0 20 分钟深读
+- 完整深读稿：[deep-read-20min.md](deep-read-20min.md)（基于 X01/X03/X05/X06/X07/X08/X09；含两条风险链、规格、K210906变更、研发问题与未知项）。
+
+## 3.1 2026-12-20 官方页面与宣传册核验
+- 核验官网：原 `acc.philips.co.uk` 链接返回 not-found 模板；改用并抓取 `https://acc.philips.no/healthcare/product/HC866470`（HTTP 200），Specifications 区块确认 22 英寸/1920×1080/Full HD pCAP、16 waves max、Up to 8 module rack slots with 2 FMX-4 racks、2 independent displays（混合 Active Display/XDS，LAN 加密）、cybersecurity measures。
+- 取得 Philips 官方 2 页宣传册《Patient monitors IntelliVue MX750 IntelliVue MX850 — Build the foundations for cybersecure remote monitoring and diagnosis》（Apr 2022，文档号 4522 991 72911；2,827,270 bytes）：p1–2 声明与 PIC iX 端到端加密、PIC iX Web/Mobile、XDS、Active Display、Philips Medical Tablet 远程连接、IntelliBridge/Capsule 互操作、iPC Windows 应用。上述均为 C 级厂商声明，不等同独立安全/临床验证。
+
 ## 4. 待办
 - 取得 Philips IFU/技术数据原文页码并升级 C 级规格为 A级；
 - 测量模块/FMX-4 配置、报警/软件版本；

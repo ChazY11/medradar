@@ -91,6 +91,26 @@ def _src_links(text, data=None) -> str:
             out.append(_e(part))
     return "".join(out)
 
+_SLUGS={
+ "micra-av2":"02-MICRA-AV2","triclip-g4":"03-TRICLIP-G4","evoque":"04-EVOQUE",
+ "voluson-signature-20":"05-VOLUSON-SIGNATURE-20","intellivue-mx850":"06-INTELLIVUE-MX850",
+ "evita-v800":"07-EVITA-V800","hugo-ras":"08-HUGO-RAS","harmonic-1100":"09-HARMONIC-1100","masimo-root":"10-MASIMO-ROOT",
+}
+def _quality_gate(data):
+    if not isinstance(data, dict): return False, ["data"]
+    missing=[]
+    if len(data.get("sources") or []) < 20: missing.append("sources<20")
+    if len(data.get("specifications") or []) < 8: missing.append("specifications<8")
+    if len(data.get("clinical_trials") or []) < 1: missing.append("no clinical_trials")
+    if len(data.get("premarket_verification") or []) < 3: missing.append("premarket<3")
+    if len(data.get("system_components") or []) < 1: missing.append("no system_components")
+    if not data.get("technology_principle"): missing.append("no technology_principle")
+    if not (data.get("regulatory") or {}).get("original_approval"): missing.append("no regulatory approval")
+    if len(data.get("competitors") or []) < 2: missing.append("competitors<2")
+    if not (data.get("literature") or data.get("patent_candidates")): missing.append("no literature/patents")
+    if not (data.get("unknowns")): missing.append("no unknowns")
+    return len(missing)==0, missing
+
 def _portfolio():
     data = _load("PORTFOLIO") or {}
     return [r for r in (data.get("rows") or []) if isinstance(r, dict)]
@@ -217,6 +237,12 @@ PAGE_CSS = """
 @media(max-width:640px){.card.mr-product-follow{padding:8px 10px!important;margin:6px 0!important;gap:6px!important;font-size:12px;line-height:1.4}.card.mr-product-follow>span:not(.mr-product-follow-note){display:none}.card.mr-product-follow .mr-product-follow-note{display:none}.card.mr-product-follow .mr-product-follow-btn{min-height:34px!important;padding:4px 10px!important;font-size:12px}.card.mr-product-follow a{min-height:34px!important;font-size:12px}}
 
 .fp-back-top{position:fixed;right:18px;bottom:18px;z-index:60;display:none;min-height:40px;padding:6px 12px;border:1px solid var(--fp-accent);border-radius:4px;background:#fff;color:var(--fp-accent);font:600 12px/1 inherit;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}.fp-back-top.show{display:block}.fp-back-top:hover{background:var(--fp-accent);color:#fff}
+
+.fp-side a.active{color:var(--fp-accent)!important;font-weight:700;background:#eef4ff;border-radius:3px}
+
+.fp-photo img{cursor:zoom-in}
+
+@media print{.fp-side,.fp-mobile-toc,.fp-hero-thumbs,.fp-share,.fp-back-top,.fp-filter,.fp-actions,.mr-product-follow{display:none!important}.fp-layout{display:block!important}.fp-section[hidden]{display:block!important}.fp-hero-grid{display:block!important}.fp{background:#fff;border:0}.fp-hero--product{background:#fff}.fp-main{max-width:100%}.fp-spec-row[hidden]{display:table-row!important}.fp-src-item[hidden]{display:block!important}a{color:inherit;text-decoration:none}}
 """
 
 def _visual_block(data=None) -> str:
@@ -315,14 +341,14 @@ def _specs_table(data):
         if isinstance(s,dict):
             c=_spec_category(str(s.get("parameter") or ""))
             if c not in cats: cats.append(c)
-    bar='<div class="fp-filter" role="group" aria-label="参数分类"><button type="button" data-speccat="all" aria-pressed="true">全部</button>'+''.join(f'<button type="button" data-speccat="{_e(c)}" aria-pressed="false">{_e(c)}</button>' for c in cats)+'<span class="fp-filter-count" id="fp-spec-count"></span></div>'
+    bar='<div class="fp-filter" role="group" aria-label="参数分类"><button type="button" data-speccat="all" aria-pressed="true">全部</button>'+''.join(f'<button type="button" data-speccat="{_e(c)}" aria-pressed="false">{_e(c)}</button>' for c in cats)+'<input type="search" id="fp-spec-search" placeholder="搜索参数：电极、导丝、长度…" aria-label="搜索参数"><button type="button" class="fp-orig" id="fp-spec-clear">清空参数搜索</button><button type="button" class="fp-orig" id="fp-copy-specs">复制参数表</button><span class="fp-filter-count" id="fp-spec-count"></span></div>'
     out=[bar,'<div class="fp-table-wrap"><table class="fp-table"><thead><tr><th>参数</th><th>公开值</th><th>适用范围/条件</th><th>证据</th></tr></thead><tbody>']
     for s in specs:
         if not isinstance(s, dict): continue
         pn, vv, uu, ex, en = _spec_cn(s)
         val = _e(vv); unit = (" " + _e(uu)) if uu else ""
         raw_val = _e(s.get("value") or "未披露") + ((" " + _e(s.get("unit"))) if s.get("unit") else "")
-        ev = (f'<details class="fp-fact"><summary>查看证据</summary><div class="fp-fact-body">'
+        ev = (f'<details class="fp-fact"><summary>查看证据 · 等级 {_e(str(s.get("grade") or "—").upper())}</summary><div class="fp-fact-body">'
               f'<b>原始值（英文原文）</b>：{raw_val}<br><b>适用型号</b>：{_e(s.get("applies_to") or "—")}<br>'
               f'<b>条件（原文）</b>：{_e(s.get("condition") or "—")}<br><b>来源</b>：{_src_links(s.get("source") or "未标注", data)}'
               f'<br><b>证据等级</b>：{_e(s.get("grade") or "unknown")} · <b>状态</b>：{_e(s.get("status") or "—")} · <b>核实日期</b>：{_e(str(data.get("generated_at") or "2026-12-19")[:10])}</div></details>')
@@ -330,7 +356,7 @@ def _specs_table(data):
         cat = _spec_category(pn)
         enline = (f'<br><span class="fp-small">English: {_e(en)}</span>') if en else ''
         out.append(f'<tr class="fp-spec-row" data-speccat="{_e(cat)}"><td class="v"><span class="fp-small">{_e(cat)}</span><br>{_e(pn)}{enline}</td><td>{val}{unit}{exline}</td><td>{_e(s.get("applies_to") or "—")}<br><span class="fp-small">{_e(s.get("condition") or "")}</span></td><td>{ev}</td></tr>')
-    out.append('</tbody></table></div><p class="fp-note">每行“查看证据”包含原始值、适用型号、条件、来源与证据等级；来源编号可跳转到下方原始证据中心。未公开项不填入推测数值。</p>')
+    out.append('</tbody></table></div><div id="fp-spec-empty" class="fp-muted" style="display:none;padding:12px 0">未找到匹配的参数，请调整关键词或切换参数分类。</div><p class="fp-note">每行“查看证据”包含原始值、适用型号、条件、来源与证据等级；来源编号可跳转到下方原始证据中心。未公开项不填入推测数值。</p>')
     return "".join(out)
 
 def _components(data):
@@ -579,9 +605,15 @@ def _sources(data):
         if cn: title_html=f'<b style="display:block;font-size:12px;line-height:1.5;color:var(--fp-ink)">中文摘要：{_e(cn)}</b>' + title_html
         typ_cn = _TYPE_CN.get(str(s.get("type") or ""), str(s.get("type") or "—"))
         orig_link = f'<a class="fp-orig" href="{_e(url)}" target="_blank" rel="noopener noreferrer">打开原文 ↗</a>' if url.startswith(("http://","https://")) else ''
-        out.append(f'<details class="fp-src-item" data-cat="{cat(s)}" id="src-{_e(sid)}"><summary><span class="fp-src-id">{_e(sid)}</span><span class="fp-src-title">{title_html}</span><span class="fp-grade {gcls}">证据 {_e(grade.upper())}</span><span class="fp-src-meta">{_e(s.get("publisher") or "")} · {_e(typ_cn)}</span></summary><div class="fp-src-body"><p><b>中文摘要</b>：{_e(SOURCE_CN.get(sid,"—"))}</p><p><b>支持内容</b>：{_e(s.get("note") or s.get("supports") or "—")}</p><p><b>来源 / 读取状态</b>：{_e(s.get("origin") or "—")}</p><p>{orig_link} <button type="button" class="fp-orig" data-back-claim>↑ 返回上一结论</button></p><p class="fp-small">原始链接：<span class="fp-url">{_e(url)}</span></p></div></details>')
-    bar='<div class="fp-filter" role="group" aria-label="证据分类"><button type="button" data-ev="all" aria-pressed="true">全部</button><button type="button" data-ev="regulatory" aria-pressed="false">监管</button><button type="button" data-ev="clinical" aria-pressed="false">临床</button><button type="button" data-ev="literature" aria-pressed="false">论文</button><button type="button" data-ev="patent" aria-pressed="false">专利</button><button type="button" data-ev="safety" aria-pressed="false">安全</button><button type="button" data-ev="company" aria-pressed="false">企业/其他</button><button type="button" class="fp-orig" id="fp-open-all-details">展开全部证据</button><button type="button" class="fp-orig" id="fp-close-all-details">收起全部证据</button><input type="search" id="fp-src-search" placeholder="搜索证据：SSED、召回、PulseSelect…" aria-label="搜索证据"><span class="fp-filter-count" id="fp-filter-count"></span></div>'
-    return bar + '<div class="fp-src-list">' + ("".join(out) or '<p class="fp-muted">暂无来源。</p>') + '</div>'
+        out.append(f'<details class="fp-src-item" data-cat="{cat(s)}" id="src-{_e(sid)}"><summary><span class="fp-src-id">{_e(sid)}</span><span class="fp-src-title">{title_html}</span><span class="fp-grade {gcls}">证据 {_e(grade.upper())}</span><span class="fp-src-meta">{_e(s.get("publisher") or "")} · {_e(typ_cn)}</span></summary><div class="fp-src-body"><p><b>中文摘要</b>：{_e(SOURCE_CN.get(sid,"—"))}</p><p><b>支持内容</b>：{_e(s.get("note") or s.get("supports") or "—")}</p><p><b>来源 / 读取状态</b>：{_e(s.get("origin") or "—")}</p><p>{orig_link} <button type="button" class="fp-orig" data-back-claim>↑ 返回上一结论</button> <button type="button" class="fp-orig" data-copy-src="{_e(sid)}" data-copy-url="{_e(url)}">复制引用</button></p><p class="fp-small">原始链接：<span class="fp-url">{_e(url)}</span></p></div></details>')
+    _srcs=[s for s in (data.get("sources") or []) if isinstance(s,dict)]
+    _cc={k:sum(1 for s in _srcs if cat(s)==k) for k in ("regulatory","clinical","literature","patent","safety","company")}
+    bar=f'<div class="fp-filter" role="group" aria-label="证据分类"><button type="button" data-ev="all" aria-pressed="true">全部（{len(_srcs)}）</button><button type="button" data-ev="regulatory" aria-pressed="false">监管（{_cc["regulatory"]}）</button><button type="button" data-ev="clinical" aria-pressed="false">临床（{_cc["clinical"]}）</button><button type="button" data-ev="literature" aria-pressed="false">论文（{_cc["literature"]}）</button><button type="button" data-ev="patent" aria-pressed="false">专利（{_cc["patent"]}）</button><button type="button" data-ev="safety" aria-pressed="false">安全（{_cc["safety"]}）</button><button type="button" data-ev="company" aria-pressed="false">企业/其他（{_cc["company"]}）</button><button type="button" class="fp-orig" id="fp-open-all-details">展开全部证据</button><button type="button" class="fp-orig" id="fp-close-all-details">收起全部证据</button><input type="search" id="fp-src-search" placeholder="搜索证据：SSED、召回、PulseSelect…" aria-label="搜索证据"><button type="button" class="fp-orig" id="fp-src-clear">清空搜索</button><button type="button" class="fp-orig" id="fp-copy-all-src">复制全部来源</button><span class="fp-filter-count" id="fp-filter-count"></span></div>'
+    def _gc(pred):
+        return sum(1 for s in _srcs if pred(str(s.get("evidence_grade") or s.get("grade") or "").lower()))
+    _ca=_gc(lambda x:x.startswith("a")); _cb=_gc(lambda x:x.startswith("b")); _cc=_gc(lambda x:x.startswith("c")); _co=len(_srcs)-_ca-_cb-_cc
+    summary=f'<div class="fp-alert" style="margin-bottom:10px"><b>证据总览</b>：共 {len(_srcs)} 条来源 · A 级 {_ca} · B 级 {_cb} · C 级 {_cc} · 其他 {_co}。每条来源均附中文摘要与原始链接；A 级为监管/官方原始文件，B 级为论文/候选研究等线索，C 级为厂商公开资料，待核验项单独标注。</div>'
+    return summary + bar + '<div class="fp-src-list">' + ("".join(out) or '<p class="fp-muted">暂无来源。</p>') + '</div><div id="fp-src-empty" class="fp-muted" style="display:none;padding:12px 0">未找到匹配的证据，请调整关键词或切换分类。</div>'
 
 def _original_docs(data):
     items=[]
@@ -593,6 +625,16 @@ def _original_docs(data):
         label=f"{s.get('id','')} · {typ}"
         items.append(f'<a class="fp-btn fp-btn--ghost" href="{_e(url)}" target="_blank" rel="noopener noreferrer">{_e(label)} ↗</a>')
     return '<div class="fp-actions" style="margin-top:0">'+''.join(items)+'</div><p class="fp-note">以上全部直接跳转到原始文件/原始网页；原始标题、原文内容与原始 PDF 均保持不变。完整来源列表及证据等级见“证据中心”。</p>'
+
+def _faq():
+    return """<div class="fp-grid">
+<div class="fp-card"><h3>这是什么产品？</h3><p>波士顿科学 FARAWAVE 1.0 31 mm 脉冲电场消融（PFA）导管，5 条 spline / 20 个电极，需配合 FARASTAR 发生器、连接电缆与 FARADRIVE 可调弯鞘；原始适应证为阵发性 AF 的肺静脉隔离，依据 PMA P230030 与 ADVENT 系统级研究。</p><p class="fp-small">证据：S04、S05、S06、S08。</p></div>
+<div class="fp-card"><h3>31 mm、35 mm 和 FARAWAVE NAV 有什么区别？</h3><p>本页目标为 31 mm，REF <b>M004PF41M401</b>、UDI-DI 00191506043148；35 mm 是另一型号（REF M004PF41M402）；FARAWAVE NAV 是后续/平行系统家族成员，不等同于本型号。三者不能混用参数、临床或召回数据。</p></div>
+<div class="fp-card"><h3>ADVENT 和 ADVANTAGE AF 有什么不同？</h3><p>ADVENT 是 PAF 随机对照非劣效研究（FARAPULSE 系统 vs 热消融），是系统级证据；ADVANTAGE AF Phase 1 是持续性 AF 标签扩展（P230030/S007）支持性单臂研究，不能替代随机对照。</p></div>
+<div class="fp-card"><h3>召回 Z-2278-2025 是什么问题？</h3><p>部分受影响批次的导管远端电极环可能因特定制造设备产生裂纹；公开根因类别为不合格材料/组件，措施为紧急医疗器械移除与退回。召回记录未给出发生率或现场失效率。</p></div>
+<div class="fp-card"><h3>证据等级如何阅读？</h3><p>A 级 = 监管原件/官方注册数据/原始说明书或审评文件；B 级 = 同行评审论文、结构化二次研究或候选专利线索；C 级 = 厂商公开资料；待核验 = 尚未取得原始文件或完成交叉核对。全部 29 条来源可直接跳转原文。</p></div>
+<div class="fp-card"><h3>页面上的中文是官方译本吗？</h3><p>不是。中文为 MedRadar 辅助翻译与中文知识整理，不是 FDA 或制造商官方中文译本；原始英文标题、数值、链接与原始文件全部保留，决策时以原始文件为准。</p></div>
+</div>"""
 
 def _model_scope(data):
     return """<div class="fp-grid">
@@ -633,14 +675,22 @@ def _team_actions():
 </ul></div>
 </div><p class="fp-note">以上为基于公开证据的研究与行动建议，不构成临床、法规或法律意见；所有重要结论请回到原始文件核验。</p>"""
 
+def _china_implications(data):
+    rows=data.get("china_implications") or []
+    out=[]
+    for it in rows:
+        if isinstance(it,dict):
+            out.append(f'<div class="fp-card"><h3>{_e(it.get("area") or "启示")}</h3><p>{_e(it.get("advice") or "—")}</p><p class="fp-small">依据 {_src_links(_clean(it.get("basis") or ""), data)}</p></div>')
+    return '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">尚未整理中国研发启示。</p>') + '</div><p class="fp-note">以上为基于公开资料的中国研发、注册与质量启示，不构成法规或商业建议；需结合中国临床与法规要求另行验证。</p>'
+
 def _sections(data):
     ident=_identity(data)
     groups=[
-        ("A · 产品概览",[("fp-overview","产品概览"),("fp-scope","型号与对象区分"),("fp-identity","精确身份"),("fp-origdocs","原始文件直达"),("fp-glossary","术语与证据等级")]),
+        ("A · 产品概览",[("fp-overview","产品概览"),("fp-scope","型号与对象区分"),("fp-faq","研发速答"),("fp-identity","精确身份"),("fp-origdocs","原始文件直达"),("fp-glossary","术语与证据等级")]),
         ("B · 技术与结构",[("fp-visual","产品外观与结构"),("fp-specs","技术参数数据库"),("fp-system","系统与配套"),("fp-principle","工作原理")]),
         ("C · 监管与工程验证",[("fp-timeline","技术演进与监管"),("fp-premarket","工程验证与 FDA 审评")]),
         ("D · 临床与上市后风险",[("fp-trials","临床证据"),("fp-postmarket","上市后风险与召回")]),
-        ("E · 竞争与技术演进",[("fp-literature","专利与论文"),("fp-competitors","竞争产品"),("fp-insights","研发启示"),("fp-actions","团队行动清单"),("fp-unknowns","未知与争议")]),
+        ("E · 竞争与技术演进",[("fp-literature","专利与论文"),("fp-competitors","竞争产品"),("fp-insights","研发启示"),("fp-actions","团队行动清单"),("fp-china","中国研发启示"),("fp-unknowns","未知与争议")]),
         ("F · 原始证据库",[("fp-evidence","原始证据中心")]),
     ]
     toc="".join('<div class="fp-navgroup"><b>'+_e(group)+'</b>'+''.join(f'<a href="#{sid}">{label}</a>' for sid,label in items)+'</div>' for group,items in groups)
@@ -652,6 +702,7 @@ def _sections(data):
     caveat = "FARAWAVE 1.0 31 mm 是波士顿科学 FARAPULSE PFA 系统的导管组件；ADVENT 为系统级研究，不能等同于单一 31 mm 型号的独立临床结果。未公开的工程细节不会用推测补齐。" if is_fara else "本页由已核验结构化研究数据渲染；正式公开前仍需达到研究覆盖与证据质量门槛，缺失字段不会用推测补齐。"
     body.append(_section("fp-overview","01 · 产品概览", overview_title, f'<p>{_e(overview_text)}</p><div class="fp-chips">{_id_links(data,ident)}</div><div class="fp-alert" style="margin-top:14px"><b>读这篇档案前</b>：{_e(caveat)}</div>'))
     body.append(_section("fp-scope","型号与对象区分","先确认：本页到底在讲哪一台产品", _model_scope(data)))
+    body.append(_section("fp-faq","研发速答","工程师常问：6 个问题快速看懂", _faq()))
     body.append(_section("fp-origdocs","原始文件直达","原始文件、PDF 与官方网站", _original_docs(data)))
     body.append(_section("fp-glossary","术语与证据等级","术语、缩写与证据等级说明", _glossary()))
     body.append(_section("fp-visual","02 · 结构探索","产品外观与结构探索", _visual_block(data)))
@@ -667,6 +718,7 @@ def _sections(data):
     body.append(_section("fp-competitors","12 · 竞争格局","竞争产品与技术路线", _competitors(data)))
     body.append(_section("fp-insights","研发启示","研发启示：从公开证据到可验证工程判断", _insights(data)))
     body.append(_section("fp-actions","团队行动清单","面向研发 / 注册 / 质量 / 产品的行动清单", _team_actions()))
+    body.append(_section("fp-china","中国研发启示","中国研发、注册与质量启示", _china_implications(data)))
     body.append(_section("fp-unknowns","13 · 未知与争议","未知与争议", _unknowns(data)))
     body.append(_section("fp-evidence","14 · 证据中心","原始证据中心", _sources(data)))
     return f'<div class="fp-layout"><aside class="fp-side"><b>本页目录</b>{toc}</aside><div class="fp-main"><details class="fp-mobile-toc"><summary>本页目录 / 章节</summary>{toc}</details>{"".join(body)}</div></div>'
@@ -675,7 +727,7 @@ PRODUCT_JS = r'''<script>
 (function(){
   var root=document.querySelector('.fp'); if(!root) return;
   var modeBtns=root.querySelectorAll('[data-depth]'); var sections=Array.from(root.querySelectorAll('.fp-section'));
-  var visible={brief:['fp-overview','fp-scope','fp-specs','fp-postmarket','fp-origdocs'],study:['fp-overview','fp-scope','fp-visual','fp-identity','fp-specs','fp-system','fp-principle','fp-trials','fp-postmarket','fp-competitors','fp-insights','fp-evidence']};
+  var visible={brief:['fp-overview','fp-scope','fp-faq','fp-specs','fp-postmarket','fp-origdocs'],study:['fp-overview','fp-scope','fp-visual','fp-identity','fp-specs','fp-system','fp-principle','fp-trials','fp-postmarket','fp-competitors','fp-insights','fp-actions','fp-china','fp-evidence']};
   function setDepth(mode){
     modeBtns.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.depth===mode?'true':'false');});
     sections.forEach(function(s){ s.hidden = mode!=='all' && !(visible[mode]||[]).includes(s.id); });
@@ -690,20 +742,30 @@ PRODUCT_JS = r'''<script>
     var q=(sq && sq.value ? sq.value.trim().toLowerCase() : '');
     var n=0; items.forEach(function(el){ var inCat=(cat==='all'||el.dataset.cat===cat); var inText=(!q || (el.textContent||'').toLowerCase().indexOf(q)>=0); var on=inCat&&inText; el.hidden=!on; if(on)n++; });
     if(count) count.textContent='显示 '+n+' / '+items.length+' 条';
+    var _empty=document.getElementById('fp-src-empty'); if(_empty) _empty.style.display=n===0?'block':'none';
   }
   fbtns.forEach(function(b){ b.addEventListener('click',function(){setFilter(b.dataset.ev);}); });
   if(sq) sq.addEventListener('input', function(){ setFilter(_evcat); });
+  var sclr=document.getElementById('fp-src-clear'); if(sclr) sclr.addEventListener('click', function(){ if(sq){ sq.value=''; } setFilter(_evcat); if(sq) sq.focus(); });
+  var call=document.getElementById('fp-copy-all-src'); if(call){ var _ct=call.textContent; call.addEventListener('click', function(){ var lines=[]; root.querySelectorAll('.fp-src-item').forEach(function(it){ var b=it.querySelector('[data-copy-src]'); if(!b) return; var ta=it.querySelector('.fp-src-title a'); lines.push(b.dataset.copySrc+' · '+(ta?ta.textContent.replace(' ↗',''):'')+' · '+(b.dataset.copyUrl||'')); }); var txt=lines.join('\n'); if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ call.textContent='已复制全部来源'; setTimeout(function(){ call.textContent=_ct; },1500); }); } else { window.prompt('复制全部来源', txt); } }); }
   var ob=document.getElementById('fp-open-all-details'), cb=document.getElementById('fp-close-all-details');
   if(ob) ob.addEventListener('click', function(){ items.forEach(function(d){ d.open=true; }); });
   if(cb) cb.addEventListener('click', function(){ items.forEach(function(d){ d.open=false; }); });
   setFilter('all');
   var sbtns=root.querySelectorAll('[data-speccat]'); var srows=root.querySelectorAll('.fp-spec-row'); var scount=document.getElementById('fp-spec-count');
+  var spq=document.getElementById('fp-spec-search'); var _spcat='all';
   function setSpec(cat){
+    _spcat=cat;
     sbtns.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.speccat===cat?'true':'false');});
-    var n=0; srows.forEach(function(el){ var on=cat==='all'||el.dataset.speccat===cat; el.hidden=!on; if(on)n++; });
+    var q=(spq && spq.value ? spq.value.trim().toLowerCase() : '');
+    var n=0; srows.forEach(function(el){ var inCat=(cat==='all'||el.dataset.speccat===cat); var inText=(!q || (el.textContent||'').toLowerCase().indexOf(q)>=0); var on=inCat&&inText; el.hidden=!on; if(on)n++; });
     if(scount) scount.textContent='显示 '+n+' / '+srows.length+' 项';
+    var spe=document.getElementById('fp-spec-empty'); if(spe) spe.style.display=n===0?'block':'none';
   }
   sbtns.forEach(function(b){ b.addEventListener('click',function(){setSpec(b.dataset.speccat);}); });
+  if(spq) spq.addEventListener('input', function(){ setSpec(_spcat); });
+  var spclr=document.getElementById('fp-spec-clear'); if(spclr) spclr.addEventListener('click', function(){ if(spq){ spq.value=''; } setSpec(_spcat); if(spq) spq.focus(); });
+  var cs=document.getElementById('fp-copy-specs'); if(cs){ var _cst=cs.textContent; cs.addEventListener('click', function(){ var lines=['分类/参数	公开值与解释	适用范围/条件']; root.querySelectorAll('.fp-spec-row').forEach(function(tr){ if(tr.hidden) return; var tds=tr.querySelectorAll('td'); var arr=[]; for(var i=0;i<3;i++){ if(tds[i]) arr.push((tds[i].innerText||'').replace(/\s+/g,' ').trim()); } lines.push(arr.join('\t')); }); var txt=lines.join('\n'); if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ cs.textContent='已复制参数表'; setTimeout(function(){ cs.textContent=_cst; },1500); }); } else { window.prompt('复制参数表', txt); } }); }
   setSpec('all');
   root.querySelectorAll('[data-share]').forEach(function(b){ b.addEventListener('click', function(){ var u=new URL(location.href); u.hash=b.dataset.share; if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(u.toString()).then(function(){ b.textContent='已复制'; setTimeout(function(){ b.textContent='复制本节链接'; },1500); }); } else { window.prompt('复制本节链接', u.toString()); } }); });
   modeBtns.forEach(function(b){ b.addEventListener('click', function(){ var u=new URL(location.href); u.searchParams.set('mode', b.dataset.depth); history.replaceState(null,'',u); }); });
@@ -713,9 +775,12 @@ PRODUCT_JS = r'''<script>
   var lastClaim='';
   root.querySelectorAll('a[href^="#fp-"]').forEach(function(a){ a.addEventListener('click', function(){ lastClaim=a.getAttribute('href')||''; }); });
   root.querySelectorAll('[data-back-claim]').forEach(function(b){ b.addEventListener('click', function(){ if(lastClaim){ location.hash=lastClaim; } else if(window.history.length>1){ window.history.back(); } }); });
+  root.querySelectorAll('[data-copy-src]').forEach(function(b){ b.addEventListener('click', function(){ var it=b.closest('.fp-src-item'); var ta=it?it.querySelector('.fp-src-title a'):null; var t=ta?ta.textContent.replace(' ↗',''):''; var txt=b.dataset.copySrc+' · '+t+' · '+(b.dataset.copyUrl||''); if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ b.textContent='已复制'; setTimeout(function(){ b.textContent='复制引用'; },1500); }); } else { window.prompt('复制引用', txt); } }); });
   function openHashDetails(){ if(!location.hash) return; var el=document.getElementById(location.hash.slice(1)); while(el){ if(el.tagName==='DETAILS'){ el.open=true; } el=el.parentElement; } }
   window.addEventListener('hashchange', openHashDetails); openHashDetails();
   function _initBackTop(){ var _bt=document.getElementById('fp-back-top'); if(!_bt) return; function _upd(){ _bt.classList.toggle('show', window.scrollY>500); } window.addEventListener('scroll', _upd); _bt.addEventListener('click', function(){ window.scrollTo({top:0,behavior:'smooth'}); }); _upd(); } if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', _initBackTop); } else { _initBackTop(); }
+  if('IntersectionObserver' in window){ var _secs=Array.from(root.querySelectorAll('.fp-section')); var _obs=new IntersectionObserver(function(entries){ entries.forEach(function(en){ if(en.isIntersecting){ var _id=en.target.id; root.querySelectorAll('.fp-side a').forEach(function(a){ a.classList.toggle('active', a.getAttribute('href')==='#'+_id); }); } }); },{rootMargin:'-16% 0px -72% 0px'}); _secs.forEach(function(s){ _obs.observe(s); }); }
+  root.querySelectorAll('.fp-photo img').forEach(function(img){ img.addEventListener('click', function(){ window.open(img.currentSrc||img.src, '_blank', 'noopener'); }); });
 })();
 </script>'''
 
@@ -733,6 +798,7 @@ def product_html(data) -> str:
    <p class="fp-hero-company">波士顿科学 · Boston Scientific</p>
    <h1>{_e(title)}</h1>
    <p class="fp-sub">{_e(data.get("title_en") or "")}</p>
+   <p class="fp-small" style="margin:4px 0 0">证据截止 {_e(str(data.get("generated_at") or "2026-12-19")[:10])} · {len(data.get("sources") or [])} 条原始来源 · 每条来源附中文摘要与原文链接 · 中文为辅助翻译</p>
    <p class="fp-hero-one">用于药物难治性、复发性、症状性阵发性心房颤动肺静脉隔离的脉冲电场消融（Pulsed Field Ablation，PFA）导管；31 mm 目标型号。</p>
    <div class="fp-keygrid">
     <div class="fp-stat"><b>31 mm</b><span>完全展开远端直径（目标型号）</span></div>
@@ -742,7 +808,7 @@ def product_html(data) -> str:
     <div class="fp-stat"><b>篮状 / 花瓣状</b><span>两种公开展开形态</span></div>
     <div class="fp-stat"><b>脉冲电场消融</b><span>不可逆电穿孔（IRE）技术路线</span></div>
    </div>
-   <div class="fp-actions"><a class="fp-btn" href="#fp-specs">查看技术参数</a><a class="fp-btn fp-btn--ghost" href="#fp-visual">查看产品结构</a><a class="fp-btn fp-btn--ghost" href="#fp-premarket">工程验证</a><a class="fp-btn fp-btn--ghost" href="#fp-postmarket">重点风险</a><a class="fp-btn fp-btn--ghost" href="#fp-origdocs">原始资料</a><a class="fp-btn" href="/flagship/farawave-31mm/report.pdf">下载中文研究报告 ↓</a></div>
+   <div class="fp-actions"><a class="fp-btn" href="#fp-specs">查看技术参数</a><a class="fp-btn fp-btn--ghost" href="#fp-visual">查看产品结构</a><a class="fp-btn fp-btn--ghost" href="#fp-premarket">工程验证</a><a class="fp-btn fp-btn--ghost" href="#fp-postmarket">重点风险</a><a class="fp-btn fp-btn--ghost" href="#fp-origdocs">原始资料</a><a class="fp-btn" href="/flagship/farawave-31mm/report.pdf">下载中文研究报告 ↓</a><button type="button" class="fp-btn fp-btn--ghost" onclick="var a=document.querySelector('[data-depth=all]'); if(a){{a.click();}} setTimeout(function(){{window.print();}},60);">打印本页</button></div>
    <div class="fp-findings"><b>最值得先看的五个发现</b>
     <a href="#fp-specs">→ 同一目标导管具有两种公开展开形态：篮状（basket）与花瓣状（flower）</a>
     <a href="#fp-specs">→ 五瓣式远端结构共布置 20 个电极，每瓣 4 个</a>
@@ -880,5 +946,11 @@ def register(router: Any) -> None:
     def flagship_other(slug: str) -> Any:
         if slug == "farawave-31mm":
             return farawave_page()
+        name = _SLUGS.get(slug)
+        if name:
+            data = _load(name)
+            ok, _ = _quality_gate(data)
+            if ok and isinstance(data, dict):
+                return HTMLResponse(product_html(data))
         from .pages import layout
         return HTMLResponse(layout(title="旗舰档案研究中 · MedRadar", body='<div class="fp" style="padding:34px;max-width:780px;margin:24px auto"><div class="fp-eyebrow">MedRadar Intelligence</div><h1>该旗舰档案仍在研究中</h1><p class="fp-sub">当前只公开完成质量门槛的 FARAWAVE 1.0 31 mm 旗舰档案；其余产品仍在资料核验与产品化阶段，不用未完成页面冒充满分档案。</p><p><a href="/flagship">查看旗舰案例中心 →</a> · <a href="/flagship/farawave-31mm">查看 FARAWAVE 31 mm 完整档案 →</a></p></div>', active="flagship"), status_code=404)

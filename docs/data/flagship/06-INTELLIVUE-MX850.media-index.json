@@ -16,14 +16,14 @@
       "model": "866470",
       "title": "Philips IntelliVue MX850 official product page",
       "material_type": "official_product_page",
-      "source_url": "https://www.philips.co.uk/healthcare/product/HC866470/intellivue-mx850-bedside-patient-monitor",
+      "source_url": "https://acc.philips.no/healthcare/product/HC866470",
       "original_file_link": null,
       "page": null,
       "figure_number": null,
       "scope": "official specs: 22in 1920x1080 pCAP, 16 waves, 8 slots, weight/dimensions",
       "copyright_status": "Philips official page; not copied",
       "usage_status": "link_only",
-      "notes": "Official specs from search snippets; page image links not individually extracted."
+      "notes": "Official specs from search snippets; page image links not individually extracted. Verified 2026-12-20 HTTP 200; previous URL returned not-found template."
     },
     {
       "asset_id": "X02",
@@ -31,14 +31,14 @@
       "model": "866470",
       "title": "Philips IntelliVue MX850 official product page (acc region)",
       "material_type": "official_product_page",
-      "source_url": "https://acc.philips.co.uk/healthcare/product/HC866470/intellivue-mx850-bedside-patient-monitor",
+      "source_url": "https://acc.philips.no/healthcare/product/HC866470",
       "original_file_link": null,
       "page": null,
       "figure_number": null,
       "scope": "official product/spec page",
       "copyright_status": "Philips official page",
       "usage_status": "link_only",
-      "notes": "HTTP url from search results; not independently fetched."
+      "notes": "HTTP url from search results; not independently fetched. Verified 2026-12-20 HTTP 200; previous URL returned not-found template."
     },
     {
       "asset_id": "X03",
@@ -144,6 +144,21 @@
       "copyright_status": "facts from public FSN; original graphic",
       "usage_status": "redraw_required",
       "notes": "Do not merge two hazard chains; cite both FSNs."
+    },
+    {
+      "asset_id": "X10",
+      "product": "Philips IntelliVue MX750/MX850",
+      "model": "MX750/MX850",
+      "title": "Official Philips patient monitors MX750/MX850 cybersecure remote monitoring brochure (2 pages, Apr 2022)",
+      "material_type": "official_brochure_pdf",
+      "source_url": "https://www.documents.philips.com/assets/20220725/946406b871af493ab3ffaedd00de2907.pdf",
+      "original_file_link": "https://www.documents.philips.com/assets/20220725/946406b871af493ab3ffaedd00de2907.pdf",
+      "page": 1,
+      "figure_number": null,
+      "scope": "p1-2: end-to-end encryption with PIC iX; remote connectivity options; IntelliBridge/Capsule; iPC Windows apps; doc code 4522 991 72911 APR 2022",
+      "copyright_status": "Philips official brochure; not copied",
+      "usage_status": "link_only",
+      "notes": "Downloaded 2,827,270 bytes, 2 pages; extracted 2026-12-20."
     }
   ]
 }

@@ -223,9 +223,9 @@
       "unit": "",
       "applies_to": "product",
       "condition": "not disclosed in public docs reviewed",
-      "source": "—",
       "grade": "E",
-      "status": "unknown"
+      "status": "unknown",
+      "source_note": "—"
     }
   ],
   "components_materials": {
@@ -463,21 +463,21 @@
   "premarket_verification": [
     {
       "category": "nonclinical/bench",
-      "evidence": "SSED P230030B (downloaded 1.24MB, 112,342 chars) Sections VIII: 12 porcine studies/49 subjects all acceptance criteria met; FARAWAVE bench 8 categories all PASS (visual, dimensional, 13.1 Fr sheath use conditions, electrical, buckling, pressure drop, tensile ISO10555-1:2013, corrosion); FARASTAR cable 4 tests PASS; generator electrical safety IEC60601-1 Ed3.2, EMC IEC60601-1-2 Ed4.1, system verification/validation Passed; biocompatibility 12 tests PASS; EO sterilization ISO11135 SAL 10^-6; packaging/bioburden pass",
       "grade": "A/B",
-      "status": "detail extracted 2026-12-19; SSED footer shows PMA P240030 vs openFDA P230030 discrepancy noted"
+      "status": "detail extracted 2026-12-19; SSED footer shows PMA P240030 vs openFDA P230030 discrepancy noted",
+      "evidence_summary": "SSED P230030B (downloaded 1.24MB, 112,342 chars) Sections VIII: 12 porcine studies/49 subjects all acceptance criteria met; FARAWAVE bench 8 categories all PASS (visual, dimensional, 13.1 Fr sheath use conditions, electrical, buckling, pressure drop, tensile ISO10555-1:2013, corrosion); FARASTAR cable 4 tests PASS; generator electrical safety IEC60601-1 Ed3.2, EMC IEC60601-1-2 Ed4.1, system verification/validation Passed; biocompatibility 12 tests PASS; EO sterilization ISO11135 SAL 10^-6; packaging/bioburden pass"
     },
     {
       "category": "ADVENT clinical evidence",
-      "evidence": "primary safety/effectiveness met; 706 enrolled; MITT 305/302",
       "grade": "A/B",
-      "status": "fact from SSED + CT.gov"
+      "status": "fact from SSED + CT.gov",
+      "evidence_summary": "primary safety/effectiveness met; 706 enrolled; MITT 305/302"
     },
     {
       "category": "design/process supplements",
-      "evidence": "many 30-day notices for process changes (cage formation, shaft manufacturing, electrode subassembly, sterilization, supplier); not clinical evidence",
       "grade": "B",
-      "status": "fact (regulatory history)"
+      "status": "fact (regulatory history)",
+      "evidence_summary": "many 30-day notices for process changes (cage formation, shaft manufacturing, electrode subassembly, sterilization, supplier); not clinical evidence"
     }
   ],
   "postmarket_maude": {
@@ -969,7 +969,7 @@
       "publisher": "MedRadar",
       "type": "existing_internal_db",
       "evidence_grade": "B",
-      "note": "只读查询：intel_event 精确命中 FARAWAVE 2、FARAPULSE 3、P230030 4（P230030/S026、S027 等），research_report device 报告多行重复；未命中 Z-2278-2025/M004PF41M401/UDI/NCT/40412875",
+      "note": "只读查询：intel_event 精确命中 FARAWAVE 2、FARAPULSE 3、P230030 4（P230030/S026、S027 等），research_report device 报告多行重复；未命中 Z-2278-2025/M004PF41M401/UDI/NCT/40412875 2026-12-20 link probe: internal:/// path is expected non-HTTP internal data reference, not an external web link.",
       "origin": "existing_medradar"
     },
     {
@@ -1142,89 +1142,113 @@
   "coverage_matrix": [
     {
       "source": "MedRadar radar.db intel_event/research_report",
-      "source_ids": ["S12"],
+      "source_ids": [
+        "S12"
+      ],
       "status": "connected_with_results",
       "result": "FARAWAVE 2 / FARAPULSE 3 / P230030 4 events; report rows",
       "grade": "B"
     },
     {
-      "source": "MedRadar reference_slim.db",
       "status": "connected_no_direct_match_verified",
       "result": "targeted LIKE query returned no printed hits (query had no output; not claimed complete)",
-      "grade": "unknown"
+      "grade": "unknown",
+      "source_description": "MedRadar reference_slim.db"
     },
     {
       "source": "openFDA PMA/UDI/recall/MAUDE/classification",
-      "source_ids": ["S06", "S03", "S07", "S11", "S14"],
+      "source_ids": [
+        "S06",
+        "S03",
+        "S07",
+        "S11",
+        "S14"
+      ],
       "status": "connected_with_results",
       "result": "P230030 27, UDI 1, recall 1, MAUDE total 5665, QZI classification",
       "grade": "A/B"
     },
     {
       "source": "FDA SSED + IFU PDFs",
-      "source_ids": ["S04", "S05"],
+      "source_ids": [
+        "S04",
+        "S05"
+      ],
       "status": "connected_with_results",
       "result": "P230030B SSED (40 pages), P230030C IFU (M004PF41M401/M402)",
       "grade": "A"
     },
     {
       "source": "ClinicalTrials.gov NCT04612244",
-      "source_ids": ["S08"],
+      "source_ids": [
+        "S08"
+      ],
       "status": "connected_with_results",
       "result": "COMPLETED, 706, results counts",
       "grade": "A"
     },
     {
       "source": "PubMed 40412875",
-      "source_ids": ["S09"],
+      "source_ids": [
+        "S09"
+      ],
       "status": "connected_with_results",
       "result": "record and abstract",
       "grade": "B"
     },
     {
       "source": "AccessGUDID direct URL",
-      "source_ids": ["S02", "S03"],
+      "source_ids": [
+        "S02",
+        "S03"
+      ],
       "status": "manual_verification_needed",
       "result": "HTTP 202 empty from local; openFDA UDI used instead",
       "grade": "pending"
     },
     {
       "source": "Google Patents WO2018201037A1",
-      "source_ids": ["S10"],
+      "source_ids": [
+        "S10"
+      ],
       "status": "partial_failure",
       "result": "Google 503; bibliographic snippets via web search; candidate only",
       "grade": "E"
     },
     {
-      "source": "BfArM/MHRA/Health Canada",
       "status": "not_connected_for_product",
       "result": "no targeted query yet",
-      "grade": "pending"
+      "grade": "pending",
+      "planned_source": "BfArM/MHRA/Health Canada"
     },
     {
-      "source": "Europe PMC/Crossref/OpenAlex",
       "status": "not_connected_for_product",
       "result": "no targeted query yet",
-      "grade": "pending"
+      "grade": "pending",
+      "planned_source": "Europe PMC/Crossref/OpenAlex"
     },
     {
-      "source": "SEC EDGAR / investor materials",
       "status": "not_connected_for_product",
       "result": "commercial history pending",
-      "grade": "pending"
+      "grade": "pending",
+      "planned_source": "SEC EDGAR / investor materials"
     },
     {
-      "source": "Competitor official docs",
       "status": "not_connected_for_product",
       "result": "competitor comparison pending",
-      "grade": "pending"
+      "grade": "pending",
+      "planned_source": "Competitor official docs"
     }
   ],
   "competitive_landscape": {
     "status": "FARAWAVE has PulseSelect P230017 and Volt P250022 competitor dossiers from prior rounds; other products not yet all covered"
   },
   "pma_number_conflict_resolution": {
-    "source_ids": ["S04", "S06", "S26"],
+    "source_ids": [
+      "S04",
+      "S06",
+      "S26"
+    ],
     "pma": "P230030",
     "approval_letter": "P230030A.pdf",
     "approval_date": "2024-01-30",
@@ -1239,7 +1263,6 @@
     "resolution": "preserve both; 13.1 Fr may be test fixture/tolerance acceptance vs 12F nominal device caliber; verify original bench report"
   },
   "ifu_label_extract": {
-    "source": "P230030C (original PAF label)",
     "intended_use": "FARAPULSE PFA System intended for isolation of pulmonary veins in treatment of paroxysmal AF by rendering targeted cardiac tissue electrically non-conductive",
     "indications": "FARAWAVE catheter indicated for isolation of pulmonary veins in treatment of drug-refractory, recurrent, symptomatic Paroxysmal Atrial Fibrillation (PAF)",
     "patient_population": "adults age 18 or older with drug-refractory, recurrent, symptomatic PAF",
@@ -1263,7 +1286,8 @@
       "limited safety/effectiveness data in patients older than 75",
       "deploy/undeploy under imaging guidance"
     ],
-    "s007_distinction": "S007 persistent AF labeling is separate (P230030S007D); do not mix with original PAF IFU"
+    "s007_distinction": "S007 persistent AF labeling is separate (P230030S007D); do not mix with original PAF IFU",
+    "source_document": "P230030C (original PAF label)"
   },
   "s007_label_comparison": {
     "original": "P230030C",

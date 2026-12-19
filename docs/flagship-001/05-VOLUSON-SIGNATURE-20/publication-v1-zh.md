@@ -16,7 +16,8 @@ AI/影像功能包括SonoLyst、SonoLystX、SonoLystIR、SonoLystlive、fetalHS�
 - **2024-07-01 FDA 行政更正**（K233692 PDF p1）：FDA 误写先前SE函包含预定变更控制计划（PCCP）审查，但该510(k)提交并未包含PCCP；该提交未重新审查。这一事实意味着不能把 K233692 解读为已批准 PCCP；后续AI/软件变化仍需单独监管与证据链。
 - **K262393**：openFDA记录 decision 2026-11-17，适用 Voluson Signature 16/18/20，IYN，Radiology；具体细节需另行取得文件。
 - **MRI差异**：Signature 20 UDI 00195278633804（公开版本2024-03-19）MR Unsafe；Signature 20 BT27 UDI 00198953121382（公开版本2026-06-05）MR Safe。必须按具体型号/版本核实，不能泛化。
-- 采购文件D级线索（非GE官方）：主屏约23.8英寸、触摸屏约14英寸、工作深度可达50cm、1920×1080；尚未以GE IFU原文核实，不能写成A级规格。
+- 官方宣传册p16（C级厂商资料）核实：主显示器23.8英寸、1920×1080、可水平旋转180°；14英寸电容触摸屏、1920×1080、支持手势；控制面板高度行程25cm、水平旋转60°。
+- 采购D级线索（非GE官方）：工作深度可达50cm、图像区1136×786；尚未以GE IFU原文核实，不能写成A级规格。
 
 ### 2. 工程与验证边界
 - K233692 510(k) summary（p6–10）声明系统为full-featured Track 3，主要面向general radiology并专用于OB/GYN实时3D/4D；列出声输出低于FDA限值、符合AAMI/ANSI ES60601-1、IEC 60601-1-2 Ed4.1、IEC 60601-2-37 Ed2.1、ISO 10993-1等标准；Shearwave模式与Voluson Expert 22/20/18（K231965）类似。
@@ -35,3 +36,7 @@ AI/影像功能包括SonoLyst、SonoLystX、SonoLystIR、SonoLystlive、fetalHS�
 ## 未知与缺口
 - 完整GE Signature 20 IFU/技术数据原文（越南MOH镜像403）；全部探头配置与生产选项；官方主屏/触摸屏/深度规格；SonoLyst/fetalHS的独立验证；专利与竞品同口径；完整BOM与工程细节。
 - 本稿不是临床、法律或投资建议；所有推断均保留不确定性。
+
+## 2026-12-20 PubMed 复核
+- 精确查询 “Voluson Signature 20” 与 “Sonolyst” 均为 0 条；`fetalHS OR "fetal heart" Voluson` 返回 13 条，含旧机型/胎儿心脏研究与 2024–2026 Fetal HQ 论文；Fetal HQ 为不同技术，不构成 SonoLyst/fetalHS 或 Signature 20 的独立验证。
+- 仍无产品级同行评议独立 AI/临床验证；K233692 为安全/实质等同 510(k)，不代表临床优效。

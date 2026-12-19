@@ -138,7 +138,7 @@
       "applies_to": "EVOQUE system",
       "condition": "SSED p13",
       "source_ids": [
-        "E03"
+        "E05"
       ],
       "evidence_grade": "A",
       "status": "fact"
@@ -234,8 +234,8 @@
       "date": "2024-02-01",
       "event": "FDA PMA P230013 original approval",
       "source_ids": [
-        "E03",
-        "E04"
+        "E01",
+        "E05"
       ],
       "grade": "A"
     },
@@ -361,12 +361,111 @@
       "Breakthrough Pathway Cohort used for health status indication; Full Cohort longer outcomes not original approval basis",
       "TTVR vs TEER; do not compare with TriClip",
       "Subgroups no significant interaction does not prove equivalence"
-    ]
+    ],
+    "peer_reviewed_primary": {
+      "pmid": "39475399",
+      "doi": "10.1056/NEJMoa2401918",
+      "n": "400 randomized 2:1 (267 TTVR+OMT vs 133 OMT)",
+      "primary": "1-year win ratio 2.02 (95% CI 1.56-2.62; p<0.001); driven primarily by symptom/QoL improvements",
+      "key_component_wins": "death 14.8% vs 12.5%; postindex tricuspid intervention 3.2% vs 0.6%; KCCQ-OS >=10 points 23.1% vs 6.0%; NYHA >=1 class 10.2% vs 0.8%; 6MWD >=30m 1.1% vs 0.9%; HFH annualized rate 9.7% vs 10.0% (fewer wins)",
+      "safety": "severe bleeding 15.4% vs 5.3% (p=0.003); new permanent pacemaker 17.4% vs 2.3% (p<0.001)",
+      "funding": "Edwards Lifesciences",
+      "boundary": "RCT primary publication; different from Breakthrough Pathway cohort and SSED full-cohort descriptive data; do not mix; not a mortality-benefit claim"
+    },
+    "qol_1year": {
+      "pmid": "39480380",
+      "cohort": 392,
+      "result": "TTVR+OMT significantly greater improvement in KCCQ and SF-36 at each follow-up through 1 year"
+    },
+    "real_world_tvt_registry_2026": {
+      "pmid": "41973411",
+      "attempted": 1034,
+      "centers": 82,
+      "implant_success": "1017/1034 (98.4%)",
+      "tr_le_mild": "98.4% post-procedure; 97.7% at 30 days",
+      "mortality_30d": "3.1%",
+      "stroke_30d": "0.2%",
+      "bleeding_30d": "7.9%",
+      "new_cied_naive_30d": "15.9%",
+      "hfh_30d": "3.1%",
+      "kccq_os_change": "+22.4",
+      "nyha_1_2": "82.7%",
+      "boundary": "retrospective STS/ACC TVT registry, 30-day only, observational; no causal comparison; older comorbid population"
+    },
+    "baseline_tr_severity_ehj_2026": {
+      "pmid": "40878717",
+      "groups": "severe n=172 vs massive/torrential n=220",
+      "tr_le_mild_1y": "95.2% vs 95.3%",
+      "win_ratio": "1.64 (1.11-2.43) vs 2.20 (1.55-3.14)",
+      "mortality_18m": "similar to control; rate differences CI cross zero",
+      "hfh_18m": "favored TTVR in massive/torrential -15.2% (CI -28.9 to -1.5); severe 9.8% (CI -3.0 to 22.7)",
+      "boundary": "post-hoc subgroup; 18-month mortality not demonstratively reduced"
+    },
+    "av_block_real_world_2025": {
+      "pmid": "40822378",
+      "n_total": 106,
+      "n_no_prior_pacemaker": 55,
+      "new_av_block": "14/55 (25%)",
+      "median_time": "26h (IQR 5-60h), up to 7 days",
+      "management": "12/14 leadless pacemaker",
+      "boundary": "small selected series; not a precise incidence estimate; supports conduction monitoring discussion"
+    }
   },
   "publications": {
-    "direct": [],
+    "direct": [
+      {
+        "pmid": "39475399",
+        "year": 2025,
+        "title": "Transcatheter Valve Replacement in Severe Tricuspid Regurgitation",
+        "journal": "New England Journal of Medicine",
+        "doi": "10.1056/NEJMoa2401918",
+        "type": "TRISCEND II pivotal RCT primary publication",
+        "relation": "n=400 randomized 2:1 (267 TTVR+OMT vs 133 OMT); 1-year win ratio 2.02 (95% CI 1.56-2.62; p<0.001), primarily driven by symptoms/QoL; death wins 14.8% vs 12.5%; severe bleeding 15.4% vs 5.3% (p=0.003); new permanent pacemakers 17.4% vs 2.3% (p<0.001); funded by Edwards",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39475399/"
+      },
+      {
+        "pmid": "39480380",
+        "year": 2025,
+        "title": "Quality of Life After Transcatheter Tricuspid Valve Replacement: 1-Year Results From TRISCEND II Pivotal Trial",
+        "journal": "Journal of the American College of Cardiology",
+        "doi": "10.1016/j.jacc.2024.10.067",
+        "type": "RCT health-status analysis",
+        "relation": "392-patient analysis cohort; significantly greater KCCQ and SF-36 improvements with TTVR+OMT at each follow-up through 1 year",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39480380/"
+      },
+      {
+        "pmid": "41973411",
+        "year": 2026,
+        "title": "Real-World Outcomes of Transcatheter Tricuspid Valve Replacement: Analysis From the STS/ACC TVT Registry",
+        "journal": "JAMA",
+        "doi": "10.1001/jama.2026.3446",
+        "type": "retrospective registry cohort",
+        "relation": "1,034 attempted US procedures/82 centers (Feb 2024-Mar 2025); implant 1,017 (98.4%); 30-day mortality 3.1%, stroke 0.2%, bleeding 7.9%, new CIED 15.9% in CIED-naive, HFH 3.1%; KCCQ-OS +22.4; observational, 30-day only",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/41973411/"
+      },
+      {
+        "pmid": "40878717",
+        "year": 2026,
+        "title": "Tricuspid valve replacement outcomes by baseline tricuspid regurgitation severity: the TRISCEND II trial",
+        "journal": "European Heart Journal",
+        "doi": "10.1093/eurheartj/ehaf676",
+        "type": "RCT post-hoc subgroup analysis",
+        "relation": "severe TR n=172 vs massive/torrential n=220; 1-year TR<=mild 95.2%/95.3%; win ratio 1.64 (1.11-2.43) vs 2.20 (1.55-3.14); 18-month mortality similar; HFH favored TTVR in massive/torrential (-15.2%, CI -28.9 to -1.5)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40878717/"
+      },
+      {
+        "pmid": "40822378",
+        "year": 2025,
+        "title": "Atrioventricular Block After EVOQUE Transcatheter Tricuspid Valve Replacement",
+        "journal": "Structural Heart",
+        "doi": "10.1016/j.shj.2025.100701",
+        "type": "real-world case series",
+        "relation": "106 EVOQUE recipients; among 55 without prior pacemaker meeting inclusion criteria, 14 (25%) new AV block; median 26h (IQR 5-60h), up to 7 days; 12/14 treated with leadless pacemaker; context/single-center limits",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40822378/"
+      }
+    ],
     "background": [],
-    "status": "FDA SSED/eIFU primary; no independently verified peer-reviewed EVOQUE article in this round"
+    "status": "PubMed verified 2026-12-20: TRISCEND II primary NEJM 2025, QoL JACC 2025, baseline-TR EHJ 2026, real-world JAMA 2026 and AV-block case series 2025; see clinical_evidence"
   },
   "patents": {
     "status": "not searched in this round",
@@ -437,7 +536,7 @@
       "limitations": "6个月终点；长期硬终点未获批准标签；不可与TriClip跨试验比较。",
       "rd_implication": "研发/市场传播应分层呈现6个月Breakthrough证据与1年Full cohort趋势，避免将后者写成已获批死亡率获益。",
       "source_ids": [
-        "E03"
+        "E05"
       ]
     },
     {
@@ -450,7 +549,7 @@
       "limitations": "缺少长期起搏率与解剖预测因子；需多中心数据。",
       "rd_implication": "新型TTVR设计需优先降低传导系统压迫/起搏需求；临床路径需预置起搏与电生理评估。",
       "source_ids": [
-        "E03"
+        "E05"
       ]
     },
     {
@@ -470,11 +569,11 @@
   "presentation_tiers": {
     "executive_30s": "Edwards EVOQUE是TTVR三尖瓣置换系统（P230013, NPW）；TRISCEND II Breakthrough队列6个月TR≤moderate 98.8% vs21.6%、FS5.299，30天MAE27.4%，无既往装置者起搏22.6%；全随机400例，Z-2172是输送系统标签更正不是瓣膜召回。",
     "technical_5min": "说明牛心包三叶瓣/nitinol/28F经股静脉、四尺寸44/48/52/56、eIFU尺寸表和MRI条件；TRISCEND II设计（2:1，Full400，Breakthrough前150）；主要/安全/起搏结果；MAUDE1121、Z-2172标签更正；与TriClip TT VR vsTEER不可比较。",
-    "deep_20min": "展开SSED页码（p13/18/24-27/45）、Breakthrough与Full cohort差异、30天安全各组件、起搏分母、MR条件、eIFU结构、MAUDE抽样、Z-2172日期冲突，以及3个研发问题。"
+    "deep_20min": "展开SSED页码（p13/18/24-27/45）、Breakthrough与Full cohort差异、30天安全各组件、起搏分母、MR条件、eIFU结构、MAUDE抽样、Z-2172日期冲突，以及3个研发问题。 完整深读见 docs/flagship-001/04-EVOQUE/deep-read-20min.md"
   },
   "unknowns": [
     "完整EVOQUE eIFU认证页级参数/页码",
-    "独立同行评议TRISCEND II论文与长期硬终点",
+    "TRISCEND II 长期（>18个月）硬终点与真实世界长期结果仍待（NEJM 2025 主论文、EHJ 2026 18个月分层与 JAMA 2026 30天真实世界已核实）",
     "Z-2172-2026日期冲突/完整通知",
     "起搏率长期预测与传导风险机制",
     "MAUDE UDI/型号级逐条审计",
@@ -502,7 +601,8 @@
     "MAUDE报告数非发生率；Death为报告类型非裁定因果",
     "Z-2172-2026不是瓣膜召回",
     "Breakthrough 6m结果用于健康状态标签；Full cohort 1年趋势不是获批硬终点",
-    "TTVR vs TEER不得跨试验比较"
+    "TTVR vs TEER不得跨试验比较",
+    "2026-12-20 PubMed 核对：NEJM 2025 是 TRISCEND II 1年主论文（400例2:1）；与 SSED 的 Breakthrough Pathway 队列（150例）不是同一分析集，禁止混合；18个月分层为 post-hoc；JAMA 2026 为回顾性登记 30天结果；AV block 25% 来自无既往起搏器55例的小样本，不是精确总体发生率。"
   ],
   "media_index_ref": "docs/data/flagship/04-EVOQUE.media-index.json"
 }

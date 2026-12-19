@@ -54,3 +54,12 @@
 
 ## FLAGSHIP-002 第5轮前端交付（2026-12-19）
 - [research-package-v1.json](../../data/flagship/03-TRICLIP-G4.research-package-v1.json)、[media-index.json](../../data/flagship/03-TRICLIP-G4.media-index.json)、[publication-v1-zh.md](publication-v1-zh.md)、[publication-v1-en-summary.md](publication-v1-en-summary.md)。
+
+## 5.1 20 分钟深读
+- 完整深读稿：[deep-read-20min.md](deep-read-20min.md)（SSED/NEJM 数值并列、TRILUMINATE、TRI-FR、MAUDE/召回边界、T-TEER vs TTVR、研发问题与未知项）。
+
+## 6. 2026-12-20 同行评议文献与后市场证据
+- **NEJM 2023 主论文**：Transcatheter Repair for Patients with Tricuspid Regurgitation（PMID 36876753；DOI 10.1056/NEJMoa2300525），350 例 1:1 随机；published win ratio 1.48（95% CI 1.06–2.13；p=0.02），KCCQ +12.3 vs +0.6；摘要称死亡/三尖瓣手术和心衰住院未见差异。与 FDA SSED 摘录（FS 2.16、p=0.0311、win ratio 1.44 [1.03–2.08]、KCCQ 12.34 vs 0.61）存在数值差异，需核对分析集/定义，不能混用。
+- **TRI-FR 延长随访（Circulation 2026，PMID 43074159）**：NCT04646811，300 例随机（152 T-TEER+OMT vs 148 OMT），中位 30.8 个月；首次复合事件 HR 0.56（0.36–0.88，p=0.0109），复发性心衰住院 RR 0.52（0.32–0.84，p=0.0073），心血管死亡或三尖瓣手术 HR 0.75（0.33–1.71，p=0.4911）。这是独立试验的延长随访，不是 TRILUMINATE 5 年结果。
+- **MAUDE 分析（2026，PMID 43064649）**：TriClip 批准后首年 723 份报告/634 例患者；SLDA 313（43.3%）、器械故障 221（30.6%）、瓣叶损伤 96（13.3%）、栓塞 10（1.4%）、死亡 4；MAUDE 报告不等于发生率或因果。
+- **T-TEER vs TTVR（JACC Interv 2026，PMID 43070860）**：TRIVALVE 384 vs TRIPLACE 398，n=782，加权因果推断模型；TTVR TR 消除更完全但早期全因死亡/MACE 惩罚信号（ATE -81.3 天，p=0.002）；属假设生成性登记比较，非头对头 RCT。

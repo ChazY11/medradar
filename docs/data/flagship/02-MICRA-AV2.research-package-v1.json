@@ -251,7 +251,7 @@
   ],
   "clinical_evidence": {
     "legacy": "P150033B (2016, Micra TPS, not AV2): 744 enrolled/725 attempted/719 implanted; 6m adequate PCT 292/297=98.3%",
-    "av2_specific": "No AV2-specific peer-reviewed published study verified in this round; S161 is a model approval; do not attribute legacy Micra TPS outcomes to AV2",
+    "av2_specific": "PubMed search 2026-12-20 found AV2-specific publications (2024 review, 2025 AVS algorithm modeling, 2025 device-longevity modeling, 2025-2026 case reports). No completed AV2-specific large randomized trial or long-term comparative clinical outcomes were identified; ongoing trials remain RECRUITING. Do not attribute legacy P150033B outcomes to AV2.",
     "ongoing_trials": [
       {
         "nct": "NCT07356505",
@@ -271,9 +271,70 @@
     "boundary": "Trials are ongoing registrations, not results; AV2-specific clinical evidence remains unresolved"
   },
   "publications": {
-    "direct": [],
+    "direct": [
+      {
+        "pmid": "39885931",
+        "year": 2024,
+        "title": "Advancements in Leadless Pacemakers: What the Second-generation Micra AV2 Brings to Cardiac Care",
+        "journal": "Heart International",
+        "doi": "10.17925/HI.2024.18.2.3",
+        "type": "narrative review",
+        "relation": "AV2-specific review of proposed improvements; not a comparative clinical trial",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39885931/"
+      },
+      {
+        "pmid": "40425938",
+        "year": 2025,
+        "title": "Atrioventricular Synchrony Algorithm Modeling of a Leadless Pacemaker Family: A Virtual Patient Analysis",
+        "journal": "Cardiovascular Engineering and Technology",
+        "doi": "10.1007/s13239-025-00783-0",
+        "type": "virtual-patient modeling study",
+        "relation": "Models AVS algorithm enhancements in next-generation Micra (AV2); not clinical outcomes",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40425938/"
+      },
+      {
+        "pmid": "40671373",
+        "year": 2025,
+        "title": "Device longevity of a leadless pacemaker family",
+        "journal": "Future Cardiology",
+        "doi": "10.1080/14796678.2025.2527466",
+        "type": "modeling analysis",
+        "relation": "Models device longevity for Micra VR2/AV2; not real-world survival",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40671373/"
+      },
+      {
+        "pmid": "42395938",
+        "year": 2026,
+        "title": "Leadless pacemaker tine fracture resulting in device migration to the pulmonary artery: A case report",
+        "journal": "Journal of Cardiology Cases",
+        "doi": "10.1016/j.jccase.2026.04.003",
+        "type": "case report",
+        "relation": "Single AV2 patient with tine fracture/device migration; not an incidence estimate",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/42395938/"
+      },
+      {
+        "pmid": "42281567",
+        "year": 2026,
+        "title": "In vivo endoscopic visualization of the Micra AV2 retrieval interface",
+        "journal": "European Heart Journal. Case Reports",
+        "doi": "10.1093/ehjcr/ytag399",
+        "type": "case report / imaging",
+        "relation": "Single-patient in vivo visualization of AV2 retrieval interface; not clinical efficacy",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/42281567/"
+      },
+      {
+        "pmid": "40951655",
+        "year": 2025,
+        "title": "Atrioventricular synchronous pacing using a transvenous right atrial lead and an atrial mechanical sensing leadless pacemaker",
+        "journal": "HeartRhythm Case Reports",
+        "doi": "10.1016/j.hrcr.2025.04.003",
+        "type": "case report",
+        "relation": "Single patient: Micra AV2 used with transvenous right atrial lead; not comparative efficacy",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12432903/"
+      }
+    ],
     "background": [],
-    "status": "No AV2-specific published clinical article verified in this round"
+    "status": "AV2-specific peer-reviewed publications verified 2026-12-20: mostly review, modeling, and case reports; no completed large AV2-specific randomized/long-term comparative clinical outcome study found; ongoing trials are registered but not results"
   },
   "patents": {
     "status": "not searched in this round",
@@ -289,7 +350,7 @@
         "Malfunction": 1880
       },
       "source_ids": [
-        "M01"
+        "M08"
       ],
       "note": "brand-level; includes legacy/other Micra? must not equate to MC2AVR1; report counts not incidence"
     },
@@ -300,7 +361,7 @@
         "component": "Micra VR2 AV2 application D00U022",
         "note": "software recall; not implant body recall",
         "source_ids": [
-          "M08"
+          "M09"
         ]
       }
     ],
@@ -326,7 +387,7 @@
   "rd_questions": [
     {
       "question": "Micra AV2是否有AV2专属临床证据？",
-      "core_finding": "本轮未找到AV2专属已发表临床；P150033B的98.3% adequate PCT来自2016旧Micra TPS（744/725/719），不能归到AV2；EMAV2(NCT07356505,150)和DANCE AFIB(NCT07344961,50)仍在招募。",
+      "core_finding": "PubMed 2026-12-20 检索发现 AV2 专属已发表文献（2024 综述、2025 AVS 算法建模、2025 寿命建模、2025-2026 病例报告），但未发现已完成的大规模 AV2 专属随机/长期对照结果；P150033B 的 98.3% adequate PCT 来自 2016 旧 Micra TPS（744/725/719），不能归到 AV2；EMAV2（NCT07356505，150）与 DANCE AFIB（NCT07344961，50）仍招募中。",
       "evidence": [
         "P150033B SSED",
         "P150033/S161 openFDA",
@@ -334,8 +395,13 @@
         "NCT07344961"
       ],
       "reasoning": "S161为2023-04-20新模型批准；原版SSED为2016年旧平台；在研研究无结果。",
-      "limitations": "缺少S161 SSED/批准信原文与AV2专属论文。",
-      "rd_implication": "产品宣称应把AV2表述为工程迭代+VDD算法，而不是引用旧平台98.3%当AV2疗效。"
+      "limitations": "缺少 S161 SSED/批准信原文、完整 IFU 与 AV2 专属长期对照结果；现有 AV2 文献以综述/建模/单例病例为主。",
+      "rd_implication": "产品宣称应把AV2表述为工程迭代+VDD算法，而不是引用旧平台98.3%当AV2疗效。",
+      "source_ids": [
+        "M02",
+        "M03",
+        "M04"
+      ]
     },
     {
       "question": "品牌3,438条MAUDE和SmartSync召回怎么归因？",
@@ -346,7 +412,11 @@
       ],
       "reasoning": "品牌层查询混合Micra型号；召回原因/组件指向体外软件应用。",
       "limitations": "缺少MC2AVR1 UDI级逐条审查和软件修复版本。",
-      "rd_implication": "质量与临床沟通需分别报告设备本体与软件风险；不能把软件召回当植入物失效。"
+      "rd_implication": "质量与临床沟通需分别报告设备本体与软件风险；不能把软件召回当植入物失效。",
+      "source_ids": [
+        "M08",
+        "M09"
+      ]
     },
     {
       "question": "0.8mL/1.75g和16–17年寿命能直接支撑优势宣称吗？",
@@ -357,17 +427,21 @@
       ],
       "reasoning": "物理尺寸为产品规格，寿命预测依赖起搏比例/振幅/阻抗等条件；当前无AV2长期独立数据。",
       "limitations": "完整IFU/SureScan手册与真实世界数据未取得。",
-      "rd_implication": "竞品对比需标注物理规格来源与寿命模型假设；不得把预测中位寿命写成临床随访结果。"
+      "rd_implication": "竞品对比需标注物理规格来源与寿命模型假设；不得把预测中位寿命写成临床随访结果。",
+      "source_ids": [
+        "M16",
+        "M17"
+      ]
     }
   ],
   "presentation_tiers": {
     "executive_30s": "Micra AV2（MC2AVR1）是新一代无导线右心室起搏器，S161于2023-04-20批准，0.8mL/1.75g/25.9mm、MR Conditional；无AV2专属已发表临床，MAUDE 3438为品牌级，Z-2127/Z-2128是SmartSync软件召回而非本体召回。",
     "technical_5min": "说明VDD起搏与静息AV同步、经股静脉植入、规格0.8mL/1.75g/25.9mm/6.7mm/20.1Fr、Lithium-hybrid CFx battery、MRI≤3T厂商片段、P150033B旧Micra TPS数据与AV2专属缺口、MAUDE/软件召回、竞品AVEIR VR/AR/DR。",
-    "deep_20min": "展开：P150033/S161、旧SSED 744/725/719与98.3% PCT、AV2专属临床缺口和两项在研研究、MAUDE品牌层与软件召回、0.8mL/寿命厂商声明、媒体索引与证据边界。"
+    "deep_20min": "展开：P150033/S161、旧SSED 744/725/719与98.3% PCT、AV2专属临床缺口和两项在研研究、MAUDE品牌层与软件召回、0.8mL/寿命厂商声明、媒体索引与证据边界。 完整深读见 docs/flagship-001/02-MICRA-AV2/deep-read-20min.md"
   },
   "unknowns": [
     "完整S161 SSED/批准信原文",
-    "AV2专属已发表临床与长期真实世界结果",
+    "AV2 专属大规模随机/长期前瞻性对照临床结果仍缺（现有已发表以综述、建模、病例报告为主，见 clinical_evidence/publications）",
     "完整IFU/Reference Manual原文、MRI条件、适应证/禁忌证完整句",
     "MC2AVR1 UDI级MAUDE逐条审计",
     "SmartSync软件修复版本/验证",
@@ -395,7 +469,8 @@
     "不得将旧Micra TPS或家族数据写成AV2临床结果",
     "MAUDE为报告数非发生率；Death为报告类型非因果",
     "厂商寿命声明不是独立随访",
-    "不将软件召回与本体植入物失效混合"
+    "不将软件召回与本体植入物失效混合",
+    "2026-12-20 PubMed 检索核对：AV2 专属文献包括 2024 综述、2025 AVS 算法建模、2025 寿命建模与 2025-2026 病例报告；无已完成 AV2 专属大规模 RCT/长期对照结果，病例报告不能用于发生率或疗效比较；legacy Micra TPS 结果不外推。"
   ],
   "media_index_ref": "docs/data/flagship/02-MICRA-AV2.media-index.json"
 }

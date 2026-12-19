@@ -129,6 +129,21 @@
       "copyright_status": "facts from public FDA/IFU; original graphic",
       "usage_status": "redraw_required",
       "notes": "No causal rates; label as hazard map."
+    },
+    {
+      "asset_id": "E09",
+      "product": "Evita V800/V600",
+      "model": "Evita V800/V600",
+      "title": "FDA K253647 510(k) summary — Innolitics mirror",
+      "material_type": "regulatory_510k_summary_mirror",
+      "source_url": "https://fda.innolitics.com/device/K253647",
+      "original_file_link": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253647.pdf",
+      "page": null,
+      "figure_number": null,
+      "scope": "K253647 decision 2026-05-07; Indications for Use: adults, pediatric, neonates >=0.4 kg; hospital stationary or intrahospital transport; enhancements: automated driving-pressure calculation, selectable minute-volume alarm sources, NTP sync, server-triggered delivery",
+      "copyright_status": "FDA summary mirrored by Innolitics; link only",
+      "usage_status": "link_only",
+      "notes": "Accessed 2026-12-20; grade B mirror; official FDA PDF not downloaded."
     }
   ]
 }

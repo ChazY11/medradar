@@ -30,7 +30,13 @@
     "mri_safety": "MR Unsafe",
     "sterile": false,
     "single_use": false,
-    "rx": true
+    "rx": true,
+    "k_numbers": [
+      "K222024",
+      "K253647"
+    ],
+    "latest_k_number": "K253647",
+    "latest_decision_date": "2026-05-07"
   },
   "key_parameters": [
     {
@@ -175,6 +181,28 @@
       ],
       "evidence_grade": "A",
       "status": "fact"
+    },
+    {
+      "parameter": "适用人群与预期用途（K253647）",
+      "value": "成人、儿童及新生儿（最小体重0.4kg）；需临时或长期呼吸支持；适用于医院/医疗房间固定使用或院内患者转运；由合格受训医护人员使用",
+      "applies_to": "Evita V800/V600",
+      "condition": "K253647 510(k) Summary, Indications for Use（Innolitics mirror of FDA summary）",
+      "source_ids": [
+        "V12"
+      ],
+      "evidence_grade": "B",
+      "status": "summary fact (mirror)"
+    },
+    {
+      "parameter": "K253647 软件/功能增强",
+      "value": "自动驱动压（driving pressure）计算；可选分钟通气量报警来源；NTP 时间同步；软件更新支持服务器触发交付",
+      "applies_to": "Evita V800/V600",
+      "condition": "K253647 510(k) Summary, Device Story（Innolitics mirror of FDA summary）",
+      "source_ids": [
+        "V12"
+      ],
+      "evidence_grade": "B",
+      "status": "summary fact (mirror)"
     }
   ],
   "components": [
@@ -265,6 +293,15 @@
         "V01"
       ],
       "grade": "A"
+    },
+    {
+      "date": "2026-05-07",
+      "event": "FDA K253647 510(k) decision (Evita V800/V600; Traditional; CBK; Anesthesiology)",
+      "source_ids": [
+        "V11",
+        "V12"
+      ],
+      "grade": "A/B"
     }
   ],
   "fda_documents": [
@@ -291,6 +328,23 @@
           "excerpt": "cfres187114/res87819; 8422500; Software design; three software problems: restart, incorrect FiO2 high/low alarms, SmartCare/PS suspends weaning; 18 units; Terminated"
         }
       ]
+    },
+    {
+      "doc_id": "K253647",
+      "type": "510k_summary_mirror",
+      "url": "https://fda.innolitics.com/device/K253647",
+      "pages": null,
+      "key_pages": [
+        {
+          "page": null,
+          "excerpt": "K253647 decision 2026-05-07; Evita (V800)/Evita (V600); CBK; Traditional; Indications: adults, pediatric patients and neonates >=0.4 kg; temporary or longer-term breathing support; stationary use in hospitals/medical rooms or intrahospital transport; qualified trained personnel."
+        },
+        {
+          "page": null,
+          "excerpt": "Enhancements: automated driving-pressure calculation; selectable minute-volume alarm sources; NTP synchronization; server-triggered software update delivery. Bench testing only; no clinical data required (mirror of FDA summary)."
+        }
+      ],
+      "source_id": "V12"
     }
   ],
   "engineering_verification": [
@@ -452,7 +506,7 @@
   "presentation_tiers": {
     "executive_30s": "Dräger Evita V800是成人/儿童/新生儿重症呼吸机（8422500/UDI 04048675542148/K222024）；IFU 3.1n披露多模式通气、报警在吸痰时可暂停、新生儿需专用传感器；Z-1691-2021软件设计召回（重启/FiO2报警/SmartCare）提示软件状态机是最关键工程风险。",
     "technical_5min": "讲清VC/PC模式、HFNC 80L/min与限压、O2流量范围、屏幕/重量/电源、GS500/PS500/传感器、报警设计（吸痰暂停/窒息通气）、上市后软件设计召回、MAUDE边界，以及IFU出处。",
-    "deep_20min": "展开：IFU 3.1n技术数据、重量/屏幕冲突、传感器与O2治疗、报警逻辑与SmartCare状态机、Z-1691-2021三项软件问题、MAUDE 167条抽样、厂商声明与验证缺口、研发验证矩阵建议。"
+    "deep_20min": "展开：IFU 3.1n技术数据、重量/屏幕冲突、传感器与O2治疗、报警逻辑与SmartCare状态机、Z-1691-2021三项软件问题、MAUDE 167条抽样、厂商声明与验证缺口、研发验证矩阵建议。 完整深读见 docs/flagship-001/07-EVITA-V800/deep-read-20min.md"
   },
   "unknowns": [
     "完整IFU适应证/预期用途/禁忌证正文（本次仅提取技术数据与部分Operation章节；越南全本镜像下载曾超时）",
@@ -484,7 +538,8 @@
     "MAUDE报告数不是故障率，Death为报告分类不是裁定因果",
     "召回Terminated不代表问题未发生",
     "官方产品页片段为C级，IFU技术数据为A级",
-    "不得跨机型/旧版Evita研究外推"
+    "不得跨机型/旧版Evita研究外推",
+    "2026-12-20 新增 K253647（decision 2026-05-07）openFDA A 级记录 + Innolitics 镜像的 FDA 510(k) Summary（B 级）；官方 FDA PDF 本环境未下载；K253647 摘要说明实验室测试，未要求临床数据，不代表临床优效。"
   ],
   "media_index_ref": "docs/data/flagship/07-EVITA-V800.media-index.json"
 }

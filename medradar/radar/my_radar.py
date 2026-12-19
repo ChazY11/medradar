@@ -118,8 +118,8 @@ EVENT_LABEL = {e["id"]: e["label"] for e in EVENT_TYPES}
 
 
 RECALL_RE = re.compile(r"\brecalls?\b|\brecalled\b|\brecalling\b|召回|field safety notice|\bFSN\b|early alert[^\n]*(removes|recall)|removes[^\n]{0,80}\b(devices?|products?|catheters?|bloodlines?|systems?|models?|software|monitors?|pumps?)\b|撤除|停用|撤市", re.I)
-SAFETY_RE = re.compile(r"安全警示|安全警告|field safety|early alert|警示|warning|更正|correction", re.I)
-ADVERSE_RE = re.compile(r"不良事件|maude|死亡|伤害|injury|death|故障|malfunction", re.I)
+SAFETY_RE = re.compile(r"安全警示|安全警告|field safety|early alert|警示|warning|更正|correction|警告勿用|do not use[^\n]{0,120}\brisk\b|stop using affected", re.I)
+ADVERSE_RE = re.compile(r"不良事件|adverse event report|\bMAUDE\b|\bMDR\b|malfunction|injury report|death report|死亡事件|死亡病例|伤害事件|故障", re.I)
 PATENT_RE = re.compile(r"专利|patent|权利要求", re.I)
 PAPER_RE = re.compile(r"论文|paper|journal|doi|文献|pubmed|nejm|lancet|jama", re.I)
 TRIAL_RE = re.compile(r"临床试验|clinical trial|nct\d|study|试验|入组|终点|临床研究", re.I)
@@ -128,12 +128,12 @@ TECH_RE = re.compile(r"技术|工艺|材料|结构|设计|算法|平台|software
 PERF_RE = re.compile(r"性能|参数|精度|灵敏度|分辨率|准确|accuracy|sensitivity|specificity|续航|battery|latency|吞吐", re.I)
 STANDARD_RE = re.compile(r"标准|standard|iso\s*\d|iec\s*\d|指南|guideline|共识|规范", re.I)
 MNA_RE = re.compile(r"收购|并购|合并|acquisition|acquire|merger|buyout|takeover", re.I)
-FINANCE_RE = re.compile(r"融资|投资|募资|增发|raises|funding|financing|investment|series\s+[a-z]|ipo", re.I)
+FINANCE_RE = re.compile(r"融资|投资|募资|增发|\braises\b|\bfunding\b|\bfinancing\b|\binvestment\b|\bseries\s+[a-e]\b|\bIPO\b", re.I)
 PARTNER_RE = re.compile(r"合作|战略合作|partnership|collaborat|license|授权|合资|joint venture", re.I)
 FINANCIAL_RE = re.compile(r"财报|营收|收入|利润|股息|业绩|revenue|earnings|dividend|profit|guidance|亏损", re.I)
-PRODUCT_RE = re.compile(r"发布|推出|launch|introduc|unveil|new product|新产品", re.I)
+PRODUCT_RE = re.compile(r"launch|introduc|unveil|new product|新产品|(?:发布|推出)[^。；;，,]{0,24}(?:产品|设备|器械|系统|平台|软件|型号|方案|功能|疗法|导管|支架|起搏器|传感器|监护仪|超声|内镜|呼吸机|影像|试剂|耗材|药物|疫苗|芯片|算法|新品)", re.I)
 MODEL_RE = re.compile(r"新型号|新一代|升级版|new model|next[- ]gen|next generation|版本更新|型号", re.I)
-APPROVAL_RE = re.compile(r"批准|获批|获准|注册证|生产许可证|生产许可|approval|approved|clearance|510\(k\)|pma|ce mark|mdr|authori[sz]", re.I)
+APPROVAL_RE = re.compile(r"批准|获批|获准|注册证|approval|approved|clearance|510\(k\)|pma|ce mark|mdr|authori[sz]", re.I)
 REG_CHANGE_RE = re.compile(r"变更注册|延续注册|注册证变更|注册变更|延续注册证|注销注册|撤销注册|注册证注销|注册证撤销|注销.{0,6}注册证|撤销.{0,6}注册证", re.I)
 KIND_TO_EVENT = {"approval": "regulatory_approval", "clearance": "regulatory_approval", "regulatory": "other_news", "trial": "trial_result", "clinical": "research_paper", "merger": "merger", "other": "other_news"}
 
@@ -197,7 +197,7 @@ PRODUCT_UPGRADE_RE = re.compile(r"升级|upgrade|next[- ]gen|next generation|新
 DISCONTINUE_RE = re.compile(r"停产|停售|discontinu|withdraw from market|phase[- ]out", re.I)
 INVEST_RE = re.compile(r"投资|investment|invests|invested|参投|领投", re.I)
 PEOPLE_RE = re.compile(r"高管|任命|人事|首席执行官|首席财务官|appoint|names ceo|\bceo\b|\bcfo\b", re.I)
-MANUF_RE = re.compile(r"生产制造|工厂|产能|制造基地|manufactur|plant|factory", re.I)
+MANUF_RE = re.compile(r"生产制造|生产许可证|生产许可|工厂|产能|制造基地|manufactur|plant|factory", re.I)
 SUPPLY_RE = re.compile(r"供应链|短缺|断供|supply chain|shortage|shortage of|recall supply", re.I)
 CONF_RE = re.compile(r"展会|会议|峰会|conference|summit|expo|symposium", re.I)
 GRANT_RE = re.compile(r"专利授权|授权公告|patent grant|granted patent", re.I)
@@ -253,10 +253,19 @@ def classify_event(item: Mapping[str, Any]) -> tuple[str, list[str]]:
     _reg_change = bool(REG_CHANGE_RE.search(text))
     if _reg_change: add("regulatory_change_other")
     if (APPROVAL_RE.search(text) or kind in ("approval", "clearance")) and not _reg_change: add("regulatory_clearance_other")
+    _pre_reg_tags = set(tags)
     if kind == "regulatory" and not tags: add("regulatory_change_other")
     base = {"approval": "regulatory_clearance_other", "clearance": "fda_510k_clearance", "regulatory": "regulatory_change_other", "trial": "clinical_trial_started", "clinical": "paper_publication", "merger": "acquisition", "other": "other"}.get(kind, "other")
     add(base)
+    _is_8k = bool(re.search(r"\b8-k\b", text, re.I))
+    if _is_8k and "financial_report" not in tags and not (_pre_reg_tags - {"other"}):
+        tags.append("financial_report")
+        if "regulatory_change_other" in tags and not _reg_change and set(tags) <= {"other", "regulatory_change_other", "financial_report"}:
+            tags.remove("regulatory_change_other")
     ordered = [t for t in CANON_ORDER if t in tags] + [t for t in tags if t not in CANON_ORDER]
+    _prod_license = bool(re.search(r"生产许可证|生产许可", text)) and not bool(REG_CHANGE_RE.search(text))
+    if _prod_license and "manufacturing_change" in ordered:
+        ordered = ["manufacturing_change"] + [t for t in ordered if t != "manufacturing_change"]
     generic_primary = {"new_product_launch", "new_model", "product_upgrade", "new_technology_disclosure", "standard_update", "guideline_update", "manufacturing_change", "supply_chain_change", "conference_market", "paper_publication", "patent_publication", "patent_grant"}
     _trial_registry = bool(kind == "trial" or ident.startswith("NCT") or source == "ClinicalTrials.gov")
     if clinical_record and not result_signal and "guideline_update" in ordered and not _trial_registry:
@@ -282,13 +291,96 @@ def match_domains(item: Mapping[str, Any]) -> tuple[list[str], list[str], list[s
     return list(dict.fromkeys(dom_ids)), list(dict.fromkeys(tech_ids)), list(dict.fromkeys(tech_labels))
 
 
+
+
+def technology_catalog_001a() -> list[dict[str, Any]]:
+    """Load 001A unified technology catalog (26 cross-cutting technologies) with matching keywords."""
+    root = Path(__file__).resolve().parents[2]
+    try:
+        raw = json.loads((root / 'config' / 'my_radar' / 'technologies.json').read_text(encoding='utf-8'))
+    except Exception:
+        return []
+    out = []
+    for t in raw.get('technologies') or []:
+        tid = str(t.get('id') or '').strip()
+        if not tid:
+            continue
+        label = str(t.get('label_zh') or t.get('label_en') or tid)
+        keys = []
+        for k in [t.get('label_zh'), t.get('label_en')] + list(t.get('synonyms') or []):
+            if k and str(k) not in keys:
+                keys.append(str(k))
+        out.append({'id': tid, 'label': label, 'keywords': keys})
+    return out
+
+
+def match_technologies_001a(item: Mapping[str, Any]) -> tuple[list[str], list[str]]:
+    text = " ".join(str(item.get(k) or "") for k in ("title", "summary", "company", "entity_name", "source"))
+    ids: list[str] = []
+    labels: list[str] = []
+    for tech in technology_catalog_001a():
+        if any(_alias_hit(k, text) for k in tech.get('keywords') or []):
+            ids.append(tech['id'])
+            labels.append(tech['label'])
+    return list(dict.fromkeys(ids)), list(dict.fromkeys(labels))
+
+
+
+
+ROLE_DOMAIN_MAP_001A_001B = {
+    'patient_monitoring': 'patient_monitoring',
+    'medical_software_ai': 'medical_software_ai',
+    'surgical_robotics': 'surgical_robotics',
+    'cardiovascular_intervention': 'cardiovascular',
+    'respiratory_support': 'respiratory_anesthesia',
+    'medical_sensors': 'sensors',
+    'surgical_instruments': 'surgical',
+    'materials_implants': 'materials_implants',
+    'electrophysiology_ablation': 'electrophysiology',
+    'ecg_diagnosis': 'ecg_diagnostics',
+    'endoscopy_minimally_invasive': 'endoscopy_minimally_invasive',
+    'ultrasound_imaging': 'ultrasound',
+}
+
+
+def role_default_catalog_001a() -> dict[str, dict[str, list[str]]]:
+    """001A role templates mapped onto 001B-supported 001A technologies and exactly-overlapping domains (soft suggestions only)."""
+    root = Path(__file__).resolve().parents[2]
+    try:
+        raw = json.loads((root / 'config' / 'my_radar' / 'role_templates.json').read_text(encoding='utf-8'))
+    except Exception:
+        return {}
+    tech_ids = {t['id'] for t in technology_catalog_001a()}
+    dom_ids = {d.get('id') for d in TECH_DOMAINS}
+    out: dict[str, dict[str, list[str]]] = {}
+    for role in raw.get('roles') or []:
+        rid = str(role.get('id') or '').strip()
+        if not rid:
+            continue
+        mapped_domains = []
+        for src_dom in role.get('default_domains') or []:
+            dst_dom = ROLE_DOMAIN_MAP_001A_001B.get(str(src_dom), str(src_dom))
+            if dst_dom in dom_ids and dst_dom not in mapped_domains:
+                mapped_domains.append(dst_dom)
+        out[rid] = {
+            'technologies': [x for x in (role.get('default_technologies') or []) if x in tech_ids],
+            'domains': mapped_domains,
+        }
+    if 'regulatory_affairs' in out:
+        out['regulatory'] = out['regulatory_affairs']
+    return out
+
+
 def build_payload(*, date: str, shown: Sequence[Mapping[str, Any]], day_total: int, visible_total: int, only: str, dates: Sequence[str], generated_at: str | None = None) -> dict[str, Any]:
     catalog = build_company_catalog(shown)
+    _company_by_id = {str(c.get('id')): c for c in catalog if isinstance(c, Mapping) and c.get('id')}
+    _domain_label = {str(d.get('id')): str(d.get('label') or '') for d in TECH_DOMAINS if isinstance(d, Mapping)}
     items: list[dict[str, Any]] = []
     for idx, item in enumerate(shown):
         cids = map_company_ids(item, catalog)
         event_type, event_tags = classify_event(item)
         domain_ids, tech_ids, tech_labels = match_domains(item)
+        tech_a_ids, tech_a_labels = match_technologies_001a(item)
         company_names = [str(x).strip() for x in (item.get("company"), item.get("entity_name")) if str(x or "").strip()]
         sources = [{"name": str(s.get("name") or ""), "url": str(s.get("url") or "")} for s in (item.get("sources") or []) if isinstance(s, Mapping)] if isinstance(item.get("sources"), list) else []
         url = str(item.get("url") or "")
@@ -308,6 +400,7 @@ def build_payload(*, date: str, shown: Sequence[Mapping[str, Any]], day_total: i
             "analysis": str(item.get("analysis") or ""), "unknown": str(item.get("unknown") or ""),
             "published_raw": str(item.get("published_raw") or ""), "url": url, "sources": sources,
             "domain_ids": domain_ids, "tech_ids": tech_ids, "tech_labels": tech_labels,
+            "technology_ids_001a": tech_a_ids, "technology_labels_001a": tech_a_labels,
             "product_ids": product_ids_for_text(text),
             "search_text": _norm(text),
             "product_codes": [],
@@ -324,13 +417,29 @@ def build_payload(*, date: str, shown: Sequence[Mapping[str, Any]], day_total: i
                 _v = _m.get(_k)
                 if _v:
                     _meta_tokens.append(str(_v))
+        for _cid in cids:
+            _c = _company_by_id.get(str(_cid)) or {}
+            for _k in ('zh', 'en', 'aliases'):
+                _v = _c.get(_k)
+                if isinstance(_v, (list, tuple)):
+                    _meta_tokens.extend(str(_x) for _x in _v if _x)
+                elif _v:
+                    _meta_tokens.append(str(_v))
+        _meta_tokens.append(str(EVENT_LABEL.get(event_type) or ''))
+        for _did in domain_ids:
+            _meta_tokens.append(_domain_label.get(str(_did), ''))
+        _meta_tokens.extend(str(_x) for _x in tech_labels if _x)
+        _meta_tokens.extend(str(_x) for _x in tech_a_labels if _x)
+        _meta_tokens = [x for x in _meta_tokens if str(x).strip()]
         if _meta_tokens:
             items[-1]['search_text'] = _norm(str(items[-1]['search_text']) + ' ' + ' '.join(_meta_tokens))
     return {
         "schema": DATA_SCHEMA, "prefs_schema_version": PREFS_SCHEMA_VERSION, "date": str(date),
         "day_total": int(day_total), "visible_total": int(visible_total), "folded_total": max(0, int(day_total) - int(visible_total)),
         "only": str(only or ""), "generated_at": generated_at or "", "dates": list(dates)[:14],
-        "items": items, "companies": catalog, "domains": TECH_DOMAINS, "products": PRODUCTS, "event_types": EVENT_TYPES,
+        "items": items, "companies": catalog, "domains": TECH_DOMAINS, "products": PRODUCTS,
+        "technologies_001a": [{"id": t["id"], "label": t["label"]} for t in technology_catalog_001a()],
+        "role_defaults": role_default_catalog_001a(), "event_types": EVENT_TYPES,
         "templates": TEMPLATES, "legacy_event_map": LEGACY_EVENT_MAP,
     }
 

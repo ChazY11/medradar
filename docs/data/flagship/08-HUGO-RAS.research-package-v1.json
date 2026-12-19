@@ -319,7 +319,30 @@
       "sponsor": "Medtronic - MITG",
       "results": "surgical success98.5% (95CI94.8–99.8) vs goal85% p<0.0001; 30d grade≥3 complications prostatectomy3.7% (95CI0.5–12.7) vs20%; nephrectomy1.9% vs20%; cystectomy17.9% vs45% (from peer-reviewed/press snippets)",
       "k250725_treated_n": 137,
-      "boundary": "single-arm vs performance goals, not randomized vs da Vinci; full paper/510(k) summary verification pending"
+      "boundary": "prospective single-arm multicentre IDE trial (6 US centers) compared with performance goals; not randomized versus da Vinci; results do not establish comparative superiority",
+      "publication": {
+        "pmid": "42132526",
+        "doi": "10.1111/bju.70314",
+        "journal": "BJU International",
+        "year": 2026,
+        "title": "The first United States prospective trial using the Hugo robot-assisted surgery system"
+      },
+      "enrolled": 144,
+      "treated": 137,
+      "procedures": "55 radical prostatectomy, 29 radical cystectomy, 53 nephrectomy",
+      "conversion_rate": "1.5%",
+      "surgical_success": "98.5%",
+      "major_complication_30d": {
+        "RP": "3.7%",
+        "RC": "17.9%",
+        "nephrectomy": "1.9%"
+      },
+      "positive_surgical_margin": {
+        "RP": "21.8%",
+        "RC": "7.1%",
+        "nephrectomy": "2.4%"
+      },
+      "primary_endpoints": "met"
     },
     "competitors": {
       "davinci5": "Intuitive da Vinci 5 IS5000, K232610 2024-03-14 (NAY), later K251739/K250442/K251213; no head-to-head",
@@ -327,9 +350,20 @@
     }
   },
   "publications": {
-    "direct": [],
+    "direct": [
+      {
+        "pmid": "42132526",
+        "year": 2026,
+        "title": "The first United States prospective trial using the Hugo robot-assisted surgery system",
+        "journal": "BJU International",
+        "doi": "10.1111/bju.70314",
+        "type": "prospective single-arm multicenter IDE trial",
+        "relation": "Expand URO NCT05696444; 144 enrolled/137 treated; conversion 1.5%; surgical success 98.5%; major complications RP 3.7%, RC 17.9%, nephrectomy 1.9%; PSM 21.8%/7.1%/2.4%; primary endpoints met; not randomized vs da Vinci",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/42132526/"
+      }
+    ],
     "background": [],
-    "status": "No independently verified product-specific peer-reviewed article fully accessed; BJUI/Urology Times snippets used for Expand URO"
+    "status": "Expand URO primary peer-reviewed paper verified via PubMed 2026-12-20; K261444 indications from Innolitics mirror (grade B)"
   },
   "patents": {
     "status": "not searched in this round",
@@ -379,26 +413,27 @@
         "K250725 p9,10,20"
       ],
       "reasoning": "510(k) SE是对predicate的实质等同结论，不是与da Vinci的随机优效比较，也不等于优于Versius。",
-      "limitations": "未取得K261444细节；缺少头对头研究；不能把SE写成临床优势。",
+      "limitations": "K261444 适应证/摘要镜像已补充（B 级）；仍缺官方 K261444 PDF 原文、完整 K250725 差异细节与头对头研究；不能把 SE 写成临床优势。",
       "rd_implication": "竞争定位应把监管路径与临床证据分开；研发宣称不能以“FDA cleared”替代与da Vinci/Versius的差异证据。",
       "source_ids": [
-        "U10"
+        "U10",
+        "U12"
       ]
     },
     {
       "question": "Expand URO单臂数据能怎么用？",
-      "core_finding": "Expand URO（NCT05696444）144入组、6个美国中心、单臂；摘要片段报告手术成功率98.5%（95CI94.8–99.8）vs目标85%；30天grade≥3并发症前列腺3.7%、肾1.9%、膀胱17.9% vs目标20/20/45；K250725 p14列治疗137例（膀胱29、肾53、前列腺55）。",
+      "core_finding": "Expand URO（NCT05696444）BJU International 2026 主论文（PMID 42132526）：144 例入组、137 例手术（55 根治性前列腺切除、29 根治性膀胱切除、53 肾切除），6 个美国中心、单臂；转换率 1.5%、手术成功率 98.5%；30 天 Clavien-Dindo≥III 并发症：前列腺 3.7%、膀胱 17.9%、肾 1.9%；切缘阳性 21.8%/7.1%/2.4%；主要安全与有效性终点达标；对照为预设性能目标，不是与 da Vinci 的随机比较。",
       "evidence": [
+        "BJU Int 2026 PMID 42132526 (DOI 10.1111/bju.70314)",
         "NCT05696444",
-        "Medtronic press snippet",
         "K250725 p14"
       ],
       "reasoning": "单臂性能目标设计用于支持安全有效性，不为随机比较；不同术式的并发症风险差异大。",
-      "limitations": "缺完整论文/原始数据；摘要片段与K250725治疗N=137需核对（144入组/137治疗）；不可与da Vinci历史数据直接比较。",
+      "limitations": "单臂、性能目标设计；摘要/论文未提供与 da Vinci 的头对头比较；需完整术式长期真实世界数据。",
       "rd_implication": "临床策略应按术式报告并标注单臂、性能目标；研发需收集术式分层真实世界数据。",
       "source_ids": [
         "U05",
-        "U06",
+        "U07",
         "U10"
       ]
     },
@@ -420,11 +455,11 @@
   "presentation_tiers": {
     "executive_30s": "Medtronic Hugo RAS是模块化机器人手术系统（K250725，2025-12-03，SCV；K261444）；以Versius DEN230078为predicate，open console、7自由度；Expand URO 144例/6中心单臂成功率98.5%；MAUDE 2,164为整机品牌级，召回查询无匹配。",
     "technical_5min": "说明模块化组件（Console/Arm Cart/Tower/Sterile Interface/Endoscope Adapter/3D眼镜/MRASI器械）、30条UDI、7自由度/510°运动范围与尺寸片段、K250725适应证与predicate Versius、Expand URO设计与结果、MAUDE/召回边界、da Vinci 5竞品不做头对头比较。",
-    "deep_20min": "展开K250725页码、SE与predicate对比、Expand URO 137治疗基线/入组144、并发症分层/文献SLR、MAUDE前100条组件、召回阴性边界、3个研发问题与媒体资料。"
+    "deep_20min": "展开K250725页码、SE与predicate对比、Expand URO 137治疗基线/入组144、并发症分层/文献SLR、MAUDE前100条组件、召回阴性边界、3个研发问题与媒体资料。 完整深读见 docs/flagship-001/08-HUGO-RAS/deep-read-20min.md"
   },
   "unknowns": [
-    "K250725 510(k)完整临床结果表与完整论文",
-    "K261444具体变更/适应证",
+    "K250725 完整 510(k) 临床结果表仍需官方 PDF 原始页核对（主论文 PMID 42132526 已核实）",
+    "K261444 官方 FDA PDF 原文需复核（当前为 Innolitics 镜像 B 级）",
     "单一市场配置/完整BOM和附件",
     "官方用户指南完整页级尺寸/重量（PDF访问403）",
     "独立临床/工程验证与比较研究",
@@ -454,7 +489,16 @@
     "K250725 SE不是与da Vinci的临床优效",
     "Expand URO单臂 vs performance goals，不能跨研究比较",
     "召回查询未命中不代表不存在",
-    "UDI代表值，非全部配置/批次"
+    "UDI代表值，非全部配置/批次",
+    "2026-12-20：Expand URO 主论文 PMID 42132526 已核实（单臂 vs 性能目标，非 RCT vs da Vinci）；K261444 适应证/临床证据来自 Innolitics 镜像的 FDA 摘要（B 级），官方 PDF 未下载；摘要的 Product Surveillance Registry 子集 259 例（173 胆囊切除+86 RYGB）非随机对照，不可作优效声明。"
   ],
-  "media_index_ref": "docs/data/flagship/08-HUGO-RAS.media-index.json"
+  "media_index_ref": "docs/data/flagship/08-HUGO-RAS.media-index.json",
+  "indication_k261444": {
+    "text": "The Hugo Robotically Assisted Surgery (RAS) system is intended to assist in the accurate control of instruments and accessories ... during minimally invasive urologic procedures, all general surgical procedures in the upper abdomen, abdominal wall hernia procedures and lower abdominal procedures for inguinal hernia repair and appendectomy. The system is indicated for adult use. It is intended to be used by trained physicians in an operating room environment in accordance with the representative surgical procedures set forth in the Hugo RAS System Indications Document.",
+    "source_ids": [
+      "U12"
+    ],
+    "grade": "B",
+    "note": "Innolitics mirror of FDA K261444 510(k) Summary; official FDA PDF not downloaded. This is an expansion from K250725 urologic-only indications."
+  }
 }
