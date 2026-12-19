@@ -37,7 +37,7 @@
       "id": "03",
       "name": "Abbott TriClip G4",
       "direction": "三尖瓣 TEER",
-      "status": "regulatory_anchor_locked",
+      "status": "delivery_models_udi_and_ssed_clinical_results_locked_initial_dossier",
       "regulatory_anchor": {
         "type": "PMA",
         "pma": "P230007",
@@ -45,13 +45,28 @@
         "date": "2024-04-01",
         "description": "TriClip G4 System approval; indications improve quality of life/functional status in symptomatic severe tricuspid regurgitation",
         "product_code": "NPS",
-        "records_count": 24
+        "records_count": 24,
+        "delivery_models": [
+          "TCDS0301-NT",
+          "TCDS0301-NTW",
+          "TCDS0301-XT",
+          "TCDS0301-XTW"
+        ],
+        "delivery_udi_dis": [
+          "05415067047700",
+          "05415067047724",
+          "05415067047731",
+          "05415067047755"
+        ]
       },
       "open_items": [
         "specific G4 clip model/REF/UDI",
         "full indications/contraindications from SSED",
         "clinical trial/registry evidence"
-      ]
+      ],
+      "clinical_evidence_summary": "TRILUMINATE Pivotal SSED: 350 randomized 1:1; FS 2.16 p=0.0311; win ratio 1.44; 30d TR moderate or less 87.0% vs 5.4%; 30d MAE freedom 98.3%; 6MWD not met",
+      "dossier_path": "docs/flagship-001/03-TRICLIP-G4/README.md",
+      "structured_data_path": "docs/data/flagship/03-TRICLIP-G4.json"
     },
     {
       "id": "04",
