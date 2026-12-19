@@ -103,7 +103,7 @@
       "url": "https://api.fda.gov/device/recall.json?search=product_description:HUGO",
       "publisher": "FDA openFDA",
       "grade": "B",
-      "note": "No matches in product_description:Hugo / Hugo RAS / recalling_firm:Covidien AND Hugo; not proof of absence",
+      "note": "No matches in product_description:Hugo / Hugo RAS / recalling_firm:Covidien AND Hugo; not proof of absence 2026-12-20 link probe: HTTP 404 is openFDA no-match response for the executed query, not proof of missing recalls or dead URL.",
       "evidence_grade": "B"
     },
     {
