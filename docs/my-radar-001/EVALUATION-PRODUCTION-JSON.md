@@ -15,8 +15,8 @@
 
 | 指标 | 覆盖率 |
 |---|---:|
-| 企业直接命中 | 0.1094 |
-| 企业任意匹配 | 0.125 |
+| 企业直接命中（扩充企业主表后） | 0.2812 |
+| 企业任意匹配（扩充后） | 0.3242 |
 | 领域原文明确 | 0.25 |
 | 技术原文明确 | 0.0703 |
 | 产品家族解析 | 0.1289 |
@@ -25,7 +25,7 @@
 
 事件类型分布（唯一事件）：`{"acquisition":7,"regulatory_clearance_other":3,"regulatory_change_other":24,"fda_510k_clearance":31,"financing":7,"other":16,"financial_report":23,"partnership":2,"clinical_trial_status_change":97,"clinical_trial_results":3,"new_product_launch":1,"product_recall":34,"organization_people_change":5,"paper_publication":1,"guideline_update":1,"manufacturing_change":1}`
 
-说明：产品家族解析依赖生产 `product_code` 字段（164/622 行），因此 12.89% 是实际结构化产品码带来的可用覆盖率，高于 HTML 样本的 0%。企业直接命中仍受企业主表+别名边界影响。
+说明：企业主表已根据生产 daily 高频商业企业补充到 106 家 canonical 企业（73 家 curated + 自动合并上游 51 家去重；大学/医院/个人未当公司），企业直接命中由 10.94% 提升至 28.12%。产品家族解析依赖生产 `product_code` 字段（164/622 行），因此 12.89% 是实际结构化产品码带来的可用覆盖率，高于 HTML 样本的 0%。
 
 ## 3. 八个场景（同一批 daily JSON，去重后 256 事件）
 

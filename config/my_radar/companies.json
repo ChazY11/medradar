@@ -643,6 +643,818 @@
       "sources": [
         "user-required company list"
       ]
+    },
+    {
+      "canonical_company_id": "microport",
+      "name_zh": "微创医疗",
+      "name_en": "MicroPort",
+      "aliases": [
+        "微創醫療",
+        "微创医疗",
+        "MicroPort Scientific",
+        "MicroPort Scientific Corporation",
+        "MicroPort"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "microport_orthopedics",
+      "name_zh": "微创骨科",
+      "name_en": "Microport Orthopedics",
+      "aliases": [
+        "Microport Orthopedics, Inc.",
+        "MicroPort Orthopedics"
+      ],
+      "brands": [],
+      "parent_company_id": "microport",
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "united_imaging",
+      "name_zh": "联影医疗",
+      "name_en": "United Imaging",
+      "aliases": [
+        "Shanghai United Imaging Healthcare Co., Ltd.",
+        "United Imaging Healthcare",
+        "联影"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "blue_belt_technologies",
+      "name_zh": "Blue Belt Technologies",
+      "name_en": "Blue Belt Technologies",
+      "aliases": [
+        "Blue Belt Technologies, Inc."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "osteocentric",
+      "name_zh": "Osteocentric Technologies",
+      "name_en": "Osteocentric Technologies",
+      "aliases": [
+        "Osteocentric Technologies, Inc."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "brightheart",
+      "name_zh": "Brightheart",
+      "name_en": "Brightheart",
+      "aliases": [
+        "Brightheart"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "novatech_scientific",
+      "name_zh": "NovaTech Scientific",
+      "name_en": "NovaTech Scientific",
+      "aliases": [
+        "NovaTech Scientific, LLC"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "diagnostica_stago",
+      "name_zh": "Diagnostica Stago",
+      "name_en": "Diagnostica Stago",
+      "aliases": [
+        "Diagnostica Stago, Inc.",
+        "Stago"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "shenzhen_kentro",
+      "name_zh": "深圳肯特医疗电子",
+      "name_en": "Shenzhen Kentro Medical Electronics",
+      "aliases": [
+        "Shenzhen Kentro Medical Electronics Co., Ltd."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "k1medglobal",
+      "name_zh": "K1MEDGLOBAL",
+      "name_en": "K1MEDGLOBAL",
+      "aliases": [
+        "K1MEDGLOBAL Co., Ltd."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "zylox_tonbridge",
+      "name_zh": "归创通桥",
+      "name_en": "Zylox-Tonbridge",
+      "aliases": [
+        "歸創通橋",
+        "Zylox Tonbridge",
+        "Zylox-Tonbridge Medical Technology"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "improve_medical",
+      "name_zh": "阳普医疗",
+      "name_en": "Guangzhou Improve Medical Instruments",
+      "aliases": [
+        "阳普医疗（300030）",
+        "阳普医疗",
+        "Guangzhou Improve Medical Instruments Co., Ltd."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "microbot_medical",
+      "name_zh": "Microbot Medical",
+      "name_en": "Microbot Medical",
+      "aliases": [
+        "Microbot Medical Inc."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "jiuqiang_biotech",
+      "name_zh": "九强生物",
+      "name_en": "",
+      "aliases": [
+        "九强生物（300406）",
+        "九强生物"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "a2z_radiology_ai",
+      "name_zh": "A2z Radiology AI",
+      "name_en": "A2z Radiology AI",
+      "aliases": [
+        "A2z Radiology Ai, Inc."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "corsano_health",
+      "name_zh": "Corsano Health",
+      "name_en": "Corsano Health",
+      "aliases": [
+        "Corsano Health B.V."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "casebioscience",
+      "name_zh": "Casebioscience",
+      "name_en": "Casebioscience",
+      "aliases": [
+        "Casebioscience, Inc."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "shenzhen_hugemed",
+      "name_zh": "深圳美好医疗",
+      "name_en": "Shenzhen HugeMed Medical",
+      "aliases": [
+        "Shenzhen HugeMed Medical Technical Development Co., Ltd."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "biomerieux",
+      "name_zh": "生物梅里埃",
+      "name_en": "bioMérieux",
+      "aliases": [
+        "BIOMERIEUX, Inc.",
+        "bioMerieux",
+        "梅里埃"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "anrei_medical",
+      "name_zh": "安瑞医疗（杭州）",
+      "name_en": "Anrei Medical (Hangzhou) Co., Ltd.",
+      "aliases": [
+        "Anrei Medical (Hangzhou) Co., Ltd."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "foshan_guangyu",
+      "name_zh": "佛山光宇未来医疗",
+      "name_en": "Foshan Guangyu Weilai Medical Equipment Co., Ltd.",
+      "aliases": [
+        "Foshan Guangyu Weilai Medical Equipment Co., Ltd."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "blue_scitech",
+      "name_zh": "BLUE SCITECH",
+      "name_en": "BLUE SCITECH",
+      "aliases": [
+        "BLUE SCITECH CO., LTD."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "shanwaishan",
+      "name_zh": "山外山",
+      "name_en": "",
+      "aliases": [
+        "山外山（688410）",
+        "重庆山外山血液净化技术"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "essilor",
+      "name_zh": "依视路",
+      "name_en": "Essilor",
+      "aliases": [
+        "Essilor International",
+        "Essilor"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "heraeus_medical",
+      "name_zh": "贺利氏医疗",
+      "name_en": "Heraeus Medical Components",
+      "aliases": [
+        "Heraeus Medical Components LLC",
+        "Heraeus"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "sysmex",
+      "name_zh": "希森美康",
+      "name_en": "Sysmex",
+      "aliases": [
+        "Sysmex America, Inc.",
+        "Sysmex"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "elekta",
+      "name_zh": "医科达",
+      "name_en": "Elekta",
+      "aliases": [
+        "Elekta, Inc.",
+        "Elekta"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "vantive",
+      "name_zh": "Vantive",
+      "name_en": "Vantive",
+      "aliases": [
+        "VANTIVE US HEALTHCARE LLC"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "bolt_medical",
+      "name_zh": "Bolt Medical",
+      "name_en": "Bolt Medical",
+      "aliases": [
+        "Bolt Medical, Inc."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "weigao",
+      "name_zh": "威高股份",
+      "name_en": "Weigao",
+      "aliases": [
+        "威高股份",
+        "威高",
+        "Shandong Weigao"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "chunli_medical",
+      "name_zh": "春立医疗",
+      "name_en": "",
+      "aliases": [
+        "春立醫療",
+        "春立医疗"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "sterilance",
+      "name_zh": "SteriLance Medical",
+      "name_en": "SteriLance Medical",
+      "aliases": [
+        "SteriLance Medical (Suzhou), Inc."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "biocardia",
+      "name_zh": "BioCardia",
+      "name_en": "BioCardia",
+      "aliases": [
+        "BioCardia, Inc."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "weili_medical",
+      "name_zh": "维力医疗",
+      "name_en": "",
+      "aliases": [
+        "维力医疗（603309）",
+        "维力医疗"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "pumen_tech",
+      "name_zh": "普门科技",
+      "name_en": "",
+      "aliases": [
+        "普门科技（688389）",
+        "普门科技"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "shanghai_tendfo",
+      "name_zh": "上海腾复医疗",
+      "name_en": "Shanghai TENDFO Medical Technology Co., Ltd.",
+      "aliases": [
+        "Shanghai TENDFO Medical Technology Co., Ltd."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "datascope",
+      "name_zh": "Datascope",
+      "name_en": "Datascope",
+      "aliases": [
+        "Datascope Corp."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "compact_medical",
+      "name_zh": "COMPACT MEDICAL",
+      "name_en": "Compact Medical",
+      "aliases": [
+        "COMPACT MEDICAL INC."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "avid_medical",
+      "name_zh": "AVID Medical",
+      "name_en": "AVID Medical",
+      "aliases": [
+        "AVID Medical, Inc."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "rayner",
+      "name_zh": "Rayner",
+      "name_en": "Rayner",
+      "aliases": [
+        "Rayner Intraocular Lenses Limited",
+        "Rayner Intraocular Lenses"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "kangtai_medical",
+      "name_zh": "康泰医学",
+      "name_en": "",
+      "aliases": [
+        "康泰医学（300869）",
+        "康泰医学"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "rxsight",
+      "name_zh": "RxSight",
+      "name_en": "RxSight",
+      "aliases": [
+        "RxSight, Inc."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "sintx",
+      "name_zh": "Sintx Technologies",
+      "name_en": "Sintx Technologies",
+      "aliases": [
+        "Sintx Technologies, Inc."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "ansell",
+      "name_zh": "安思尔",
+      "name_en": "Ansell",
+      "aliases": [
+        "Ansell Healthcare Products, LLC",
+        "Ansell"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "heartcare_medical",
+      "name_zh": "心通医疗",
+      "name_en": "",
+      "aliases": [
+        "心通醫療",
+        "心通医疗"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "lifesense",
+      "name_zh": "乐心医疗",
+      "name_en": "",
+      "aliases": [
+        "乐心股份（300562）",
+        "乐心医疗"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
     }
   ]
 }
