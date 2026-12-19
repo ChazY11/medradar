@@ -1477,6 +1477,11 @@ entries:
     status: GREEN
     content: json
     synthetic: false
+  - path: docs/data/flagship/FARAWAVE-01.ui.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
   - path: docs/data/flagship/MICRA-AV2.contract-v1.json
     source_id: medradar_derived_artifacts
     status: GREEN
@@ -1493,6 +1498,11 @@ entries:
     content: json
     synthetic: false
   - path: docs/data/flagship/MICRA-AV2.evidence.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship/MICRA-AV2.ui.json
     source_id: medradar_derived_artifacts
     status: GREEN
     content: json
@@ -1518,6 +1528,11 @@ entries:
     content: json
     synthetic: false
   - path: config/flagship/candidates.json
+    source_id: curated_configuration
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: config/flagship/spec_schemas.json
     source_id: curated_configuration
     status: GREEN
     content: json

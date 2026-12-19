@@ -1,0 +1,645 @@
+{
+  "schema": "flagship-001.ui.v1",
+  "product_id": "FLAGSHIP-001-02",
+  "slug": "micra-av2",
+  "contract_version": "flagship-001.contract.v1",
+  "generated_at": "2026-12-19T07:10:59Z",
+  "title_zh": "Medtronic Micra AV2",
+  "title_en": "Medtronic Micra AV2",
+  "identity": {
+    "company_id": "company:medtronic-inc",
+    "family_id": "family:micra-av2",
+    "manufacturer_id": "manufacturer:medtronic-inc",
+    "pma": "P150033",
+    "product_code": "PNJ",
+    "product_id": "product:micra-av2",
+    "ref": "MC2AVR1",
+    "system_id": null,
+    "target_variant_id": "variant:micra-av2",
+    "udi_di": "00763000078645"
+  },
+  "identity_highlights": {
+    "ref": "MC2AVR1",
+    "udi_di": "00763000078645",
+    "pma": "P150033",
+    "product_code": "PNJ"
+  },
+  "specifications": [],
+  "system_components": [],
+  "clinical_trials": [
+    {
+      "automation_origin": "AGENT_RESEARCH",
+      "enrollment": 50,
+      "id": "trial:NCT07344961",
+      "nct": "NCT07344961",
+      "note": "not product approval trial",
+      "observed_at": "2026-12-19T07:10:59Z",
+      "scope": "registry_candidate",
+      "source_ids": [],
+      "sponsor": "Northwell Health",
+      "status": "RECRUITING",
+      "title": "Determinates of Atrial Tracking and Prevalence of Atrial Fibrillation in the Micra AV2 (DANCE AFIB)",
+      "type": "ClinicalTrial"
+    },
+    {
+      "automation_origin": "AGENT_RESEARCH",
+      "enrollment": 150,
+      "id": "trial:NCT07356505",
+      "nct": "NCT07356505",
+      "note": "not product approval trial; independent registry entry found by CT.gov search",
+      "observed_at": "2026-12-19T07:10:59Z",
+      "scope": "registry_candidate",
+      "source_ids": [],
+      "sponsor": "Universitaire Ziekenhuizen KU Leuven",
+      "status": "RECRUITING",
+      "title": "Efficacy and Safety of Micra AV2 Transcatheter Pacing System",
+      "type": "ClinicalTrial"
+    }
+  ],
+  "publications": [
+    {
+      "id": "publication:paper:41055208",
+      "pmid": "41055208",
+      "title": "Computed Tomography-Verified Pacing Location of Micra Leadless Pacemakers and Characteristics of Paced Electrocardiograms in Bradycardia Patients.",
+      "journal": null,
+      "year": "2025",
+      "evidence_grade": "B",
+      "match_level": "title"
+    },
+    {
+      "id": "publication:paper:41200069",
+      "pmid": "41200069",
+      "title": "Speckle Tracking Echocardiography in Pediatric and Congenital Heart Disease Patients with the Micra™ Leadless Pacemaker.",
+      "journal": null,
+      "year": "2025",
+      "evidence_grade": "B",
+      "match_level": "title"
+    },
+    {
+      "id": "publication:paper:41218087",
+      "pmid": "41218087",
+      "title": "Micra leadless pacemaker revisions: incidence, characteristics, and outcomes from a multicentre French cohort.",
+      "journal": null,
+      "year": "2025",
+      "evidence_grade": "B",
+      "match_level": "title"
+    },
+    {
+      "id": "publication:paper:41809913",
+      "pmid": "41809913",
+      "title": "An Intraoperative Fluoroscopic Predictor of Successful Micra Implantation on the Right Ventricular Mid-Septum.",
+      "journal": null,
+      "year": "2026",
+      "evidence_grade": "B",
+      "match_level": "title"
+    },
+    {
+      "id": "publication:paper:42034531",
+      "pmid": "42034531",
+      "title": "Medtronic Micra AV2: A Hidden Rate Response.",
+      "journal": null,
+      "year": "2026",
+      "evidence_grade": "B",
+      "match_level": "title"
+    },
+    {
+      "id": "publication:paper:42159009",
+      "pmid": "42159009",
+      "title": "One-Year Outcomes of the First 1000 Patients Implanted With the Medtronic Micra AV Leadless Pacing System in France: The AV-CESAR Cohort Study.",
+      "journal": null,
+      "year": "2026",
+      "evidence_grade": "B",
+      "match_level": "title"
+    },
+    {
+      "id": "publication:paper:42255454",
+      "pmid": "42255454",
+      "title": "Percutaneous Retrieval of a Micra™ Leadless Pacemaker Using a One-tine-based Snaring Technique: The Tine Is Durable but Maybe It Should Be the Last Resort.",
+      "journal": null,
+      "year": "2026",
+      "evidence_grade": "B",
+      "match_level": "title"
+    },
+    {
+      "id": "publication:paper:42281567",
+      "pmid": "42281567",
+      "title": "In vivo endoscopic visualization of the Micra AV2 retrieval interface.",
+      "journal": null,
+      "year": "2026",
+      "evidence_grade": "B",
+      "match_level": "title"
+    },
+    {
+      "id": "publication:paper:42370231",
+      "pmid": "42370231",
+      "title": "Mechanical interaction between sequential Micra devices resolved by programming alone: a case of premature battery depletion in a 91-year-old patient.",
+      "journal": null,
+      "year": "2026",
+      "evidence_grade": "B",
+      "match_level": "title"
+    },
+    {
+      "id": "publication:paper:42524576",
+      "pmid": "42524576",
+      "title": "Lessons learned from Micra leadless pacemaker retrieval: a case series.",
+      "journal": null,
+      "year": "2026",
+      "evidence_grade": "B",
+      "match_level": "title"
+    },
+    {
+      "id": "publication:paper:42822763",
+      "pmid": "42822763",
+      "title": "Predictors of heart failure hospitalization in patients with the first marketed leadless pacemaker -Micra VR.",
+      "journal": null,
+      "year": "2026",
+      "evidence_grade": "B",
+      "match_level": "title"
+    },
+    {
+      "id": "publication:paper:42941347",
+      "pmid": "42941347",
+      "title": "MicraAV Versus Dual-Chamber Transvenous Pacemakers in Patients with Atrioventricular Block Following Transcatheter Aortic Valve Replacement: A 12-Month Single-Center Retrospective Study.",
+      "journal": null,
+      "year": "2026",
+      "evidence_grade": "B",
+      "match_level": "title"
+    },
+    {
+      "id": "publication:paper:42951860",
+      "pmid": "42951860",
+      "title": "Concomitant Aveir AR and Micra AV2 Hybrid Leadless Implantation During Infected Pacemaker Extraction.",
+      "journal": null,
+      "year": "2026",
+      "evidence_grade": "B",
+      "match_level": "title"
+    },
+    {
+      "id": "publication:paper:43005730",
+      "pmid": "43005730",
+      "title": "Transjugular Micra leadless pacemaker implantation complicated by device dislodgement and surgical retrieval: lessons from a rare case.",
+      "journal": null,
+      "year": "2026",
+      "evidence_grade": "B",
+      "match_level": "title"
+    },
+    {
+      "id": "publication:paper:PMC12099757",
+      "pmid": null,
+      "title": "Micra vs Aveir leadless peacemakers: which is the best option? Experience implantation and follow-up in a medium-volume centre in Spain",
+      "journal": null,
+      "year": "2025",
+      "evidence_grade": "B",
+      "match_level": "title"
+    },
+    {
+      "id": "publication:paper:PMC13300726",
+      "pmid": null,
+      "title": "Ten-year follow-up of 565 Micra leadless pacemakers: Long-term data on safety and function",
+      "journal": null,
+      "year": "2026",
+      "evidence_grade": "B",
+      "match_level": "title"
+    },
+    {
+      "id": "publication:paper:PMC13301696",
+      "pmid": null,
+      "title": "A leadless ventricular pacemaker providing atrioventricular synchronous pacing in the real-world setting: final results from the Micra AV Post-Approval Registry",
+      "journal": null,
+      "year": "2026",
+      "evidence_grade": "B",
+      "match_level": "title"
+    },
+    {
+      "id": "publication:paper:PMC13650481",
+      "pmid": null,
+      "title": "Outcomes of leadless pacing with the Micra VR beyond 10 years",
+      "journal": null,
+      "year": "2026",
+      "evidence_grade": "B",
+      "match_level": "title"
+    }
+  ],
+  "recalls": [],
+  "safety_notices": [],
+  "patents": [],
+  "competitors": [],
+  "regulatory_submissions_summary": {
+    "count": 226,
+    "latest_decision_date": "2026-09-08"
+  },
+  "research_questions": [
+    {
+      "basis": "dossier open_items",
+      "id": "question:05d59b616e0b6b97",
+      "observed_at": "2026-12-19T07:10:59Z",
+      "priority": "unspecified",
+      "question": "US vs non-US commercialization/configuration details",
+      "source_ids": [],
+      "status": "open",
+      "type": "ResearchQuestion"
+    },
+    {
+      "basis": "dossier open_items",
+      "id": "question:1b29defd9ba5ef04",
+      "observed_at": "2026-12-19T07:10:59Z",
+      "priority": "unspecified",
+      "question": "Micra AV2-specific clinical outcomes (none established in this review; ongoing EMAV2 and DANCE AFIB)",
+      "source_ids": [],
+      "status": "open",
+      "type": "ResearchQuestion"
+    },
+    {
+      "basis": "dossier open_items",
+      "id": "question:38080e7bf4560a0a",
+      "observed_at": "2026-12-19T07:10:59Z",
+      "priority": "unspecified",
+      "question": "is_combination_product field context",
+      "source_ids": [],
+      "status": "open",
+      "type": "ResearchQuestion"
+    },
+    {
+      "basis": "dossier open_items",
+      "id": "question:43df3b56fbe8a1ac",
+      "observed_at": "2026-12-19T07:10:59Z",
+      "priority": "unspecified",
+      "question": "IFU/MRI conditional conditions and full specifications",
+      "source_ids": [],
+      "status": "open",
+      "type": "ResearchQuestion"
+    },
+    {
+      "basis": "dossier open_items",
+      "id": "question:b765e6096c2436d8",
+      "observed_at": "2026-12-19T07:10:59Z",
+      "priority": "unspecified",
+      "question": "S161 supplement SSED/approval letter (conventional FDA PDF paths returned 404; openFDA record used)",
+      "source_ids": [],
+      "status": "open",
+      "type": "ResearchQuestion"
+    },
+    {
+      "basis": "dossier open_items",
+      "id": "question:f2ff89ed0ff04545",
+      "observed_at": "2026-12-19T07:10:59Z",
+      "priority": "unspecified",
+      "question": "bench/engineering verification, postmarket MAUDE, recalls, patents, competitors",
+      "source_ids": [],
+      "status": "open",
+      "type": "ResearchQuestion"
+    },
+    {
+      "basis": "dossier open_items",
+      "id": "question:f711387317fa7c56",
+      "observed_at": "2026-12-19T07:10:59Z",
+      "priority": "unspecified",
+      "question": "full 20-dim longitudinal dossier",
+      "source_ids": [],
+      "status": "open",
+      "type": "ResearchQuestion"
+    }
+  ],
+  "unknowns": [],
+  "conflicts": [],
+  "data_quality": {
+    "pdf_audit": [],
+    "section_audit": {
+      "documents": [],
+      "extracted_spec_candidates": [],
+      "findings": [],
+      "quarantined_section_ids": [],
+      "section_count": 0,
+      "sections": [],
+      "usable_section_ids": []
+    }
+  },
+  "coverage_matrix": [
+    {
+      "automation_origin": "AUTO_EXISTING",
+      "error_reason": null,
+      "last_updated": null,
+      "result_count": null,
+      "result_summary": null,
+      "source": "ClinicalTrials.gov search",
+      "status": "found"
+    },
+    {
+      "automation_origin": "AUTO_EXISTING",
+      "error_reason": null,
+      "last_updated": null,
+      "result_count": null,
+      "result_summary": null,
+      "source": "FDA SSED/IFU",
+      "status": "not_connected"
+    },
+    {
+      "automation_origin": "AUTO_EXISTING",
+      "error_reason": null,
+      "last_updated": null,
+      "result_count": null,
+      "result_summary": null,
+      "source": "MAUDE/recalls/patents",
+      "status": "not_connected"
+    },
+    {
+      "automation_origin": "AGENT_RESEARCH",
+      "error_reason": null,
+      "last_updated": "2026-12-19T08:05:00Z",
+      "result_count": 7,
+      "result_summary": "docs/data/flagship/02-MICRA-AV2.json",
+      "source": "existing_dossier",
+      "status": "found"
+    },
+    {
+      "automation_origin": "AUTO_EXISTING",
+      "error_reason": null,
+      "last_updated": null,
+      "result_count": null,
+      "result_summary": null,
+      "source": "official Medtronic product page",
+      "status": "not_connected"
+    },
+    {
+      "automation_origin": "AUTO_EXISTING",
+      "error_reason": null,
+      "last_updated": null,
+      "result_count": null,
+      "result_summary": null,
+      "source": "openFDA PMA",
+      "status": "found"
+    },
+    {
+      "automation_origin": "AUTO_EXISTING",
+      "error_reason": null,
+      "last_updated": null,
+      "result_count": null,
+      "result_summary": null,
+      "source": "openFDA UDI",
+      "status": "found"
+    },
+    {
+      "automation_origin": "AUTO_EXISTING",
+      "error_reason": null,
+      "last_updated": "2026-12-19T08:20:00Z",
+      "result_count": 2,
+      "result_summary": null,
+      "source": "radar.db.intel_event",
+      "status": "found"
+    },
+    {
+      "automation_origin": "AUTO_EXISTING",
+      "error_reason": null,
+      "last_updated": "2026-12-19T08:20:00Z",
+      "result_count": 0,
+      "result_summary": null,
+      "source": "radar.db.research_report",
+      "status": "no_data"
+    },
+    {
+      "automation_origin": "AUTO_EXISTING",
+      "error_reason": null,
+      "last_updated": "2026-12-19T08:20:00Z",
+      "result_count": 0,
+      "result_summary": "name/company search hits; verify identity manually",
+      "source": "reference_slim.fda_510k_page",
+      "status": "no_data"
+    },
+    {
+      "automation_origin": "AUTO_EXISTING",
+      "error_reason": null,
+      "last_updated": "2026-12-19T08:20:00Z",
+      "result_count": 0,
+      "result_summary": "sections=0",
+      "source": "reference_slim.fda_document",
+      "status": "no_data"
+    },
+    {
+      "automation_origin": "AUTO_EXISTING",
+      "error_reason": null,
+      "last_updated": "2026-12-19T08:20:00Z",
+      "result_count": 0,
+      "result_summary": "section metadata; pollution quarantined (see data_quality)",
+      "source": "reference_slim.fda_document_section",
+      "status": "no_data"
+    },
+    {
+      "automation_origin": "AUTO_EXISTING",
+      "error_reason": null,
+      "last_updated": "2026-12-19T08:20:00Z",
+      "result_count": 53,
+      "result_summary": "index lookup only; zero is not proof of absence",
+      "source": "reference_slim.maude_failure_index",
+      "status": "found"
+    },
+    {
+      "automation_origin": "AUTO_EXISTING",
+      "error_reason": null,
+      "last_updated": "2026-12-19T08:20:00Z",
+      "result_count": 5,
+      "result_summary": null,
+      "source": "reference_slim.paper_brand_link",
+      "status": "found"
+    },
+    {
+      "automation_origin": "AUTO_EXISTING",
+      "error_reason": null,
+      "last_updated": "2026-12-19T08:20:00Z",
+      "result_count": 18,
+      "result_summary": null,
+      "source": "reference_slim.paper_device_link",
+      "status": "found"
+    },
+    {
+      "automation_origin": "AUTO_EXISTING",
+      "error_reason": null,
+      "last_updated": "2026-12-19T08:20:00Z",
+      "result_count": 226,
+      "result_summary": null,
+      "source": "reference_slim.pma_approval",
+      "status": "found"
+    },
+    {
+      "automation_origin": "AUTO_EXISTING",
+      "error_reason": null,
+      "last_updated": "2026-12-19T08:20:00Z",
+      "result_count": 1,
+      "result_summary": null,
+      "source": "reference_slim.trial",
+      "status": "found"
+    },
+    {
+      "automation_origin": "AUTO_EXISTING",
+      "error_reason": null,
+      "last_updated": "2026-12-19T08:20:00Z",
+      "result_count": 6,
+      "result_summary": "snapshot: docs/data/flagship/MICRA-AV2.db-snapshot.json",
+      "source": "reference_slim.udi_device",
+      "status": "found"
+    },
+    {
+      "automation_origin": "AUTO_EXISTING",
+      "error_reason": null,
+      "last_updated": "2026-12-19T08:20:00Z",
+      "result_count": 0,
+      "result_summary": null,
+      "source": "reference_slim.udi_premarket",
+      "status": "no_data"
+    }
+  ],
+  "quality_summary": {
+    "claims": {
+      "auto_sourced_ratio": 0.821,
+      "by_grade": {
+        "A": 3,
+        "B": 21,
+        "C": 4
+      },
+      "by_origin": {
+        "AGENT_RESEARCH": 3,
+        "AUTO_EXISTING": 23,
+        "UNKNOWN": 2
+      },
+      "by_verification": {
+        "candidate": 3,
+        "confirmed": 3,
+        "supported": 22
+      },
+      "with_page_or_section": 0,
+      "with_source": 6,
+      "with_source_url": 18,
+      "with_unit": 3
+    },
+    "counts": {
+      "claims": 28,
+      "coverage": 19,
+      "entities": 284,
+      "relationships": 37,
+      "research_questions": 7,
+      "sources": 8
+    },
+    "coverage_status": {
+      "found": 11,
+      "no_data": 5,
+      "not_connected": 3
+    },
+    "data_quality": {
+      "finding_codes": {},
+      "high_severity_findings": 0,
+      "quarantined_sections": 0,
+      "section_count": 0,
+      "usable_sections": 0
+    },
+    "gaps": {
+      "claims_without_page_or_section": 28,
+      "claims_without_source": 22,
+      "inaccessible_count": 0,
+      "no_data_count": 5,
+      "not_connected_count": 3,
+      "section_quarantined_count": 0
+    },
+    "inaccessible_sources": [],
+    "not_connected_sources": [
+      "FDA SSED/IFU",
+      "MAUDE/recalls/patents",
+      "official Medtronic product page"
+    ],
+    "product_id": "FLAGSHIP-001-02",
+    "raw_claims_by_origin": {
+      "AGENT_RESEARCH": 3,
+      "AUTO_EXISTING": 23,
+      "AUTO_NEW": 0,
+      "MANUAL_VERIFIED": 0,
+      "UNKNOWN": 2
+    },
+    "schema": "flagship-001.quality.v1",
+    "slug": "micra-av2"
+  },
+  "sources": [
+    {
+      "id": "M01",
+      "title": "openFDA UDI MC2AVR1 (Micra AV2)",
+      "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:MC2AVR1&limit=5",
+      "publisher": "FDA openFDA",
+      "source_type": null,
+      "evidence_grade": "A",
+      "automation_origin": "UNKNOWN",
+      "claim_count": 2
+    },
+    {
+      "id": "M02",
+      "title": "openFDA PMA P150033/S161 Micra AV2",
+      "url": "https://api.fda.gov/device/pma.json?search=pma_number:P150033+AND+supplement_number:S161&limit=5",
+      "publisher": "FDA openFDA",
+      "source_type": null,
+      "evidence_grade": "A",
+      "automation_origin": "UNKNOWN",
+      "claim_count": 2
+    },
+    {
+      "id": "M03",
+      "title": "ClinicalTrials.gov query Micra AV2",
+      "url": "https://clinicaltrials.gov/api/v2/studies?query.term=Micra%20AV2&pageSize=5",
+      "publisher": "NLM ClinicalTrials.gov",
+      "source_type": null,
+      "evidence_grade": "B",
+      "automation_origin": "UNKNOWN",
+      "claim_count": 2
+    },
+    {
+      "id": "M04",
+      "title": "FDA P150033B SSED — original Micra Transcatheter Pacing System (2016)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/P150033B.pdf",
+      "publisher": "FDA",
+      "source_type": null,
+      "evidence_grade": "A",
+      "automation_origin": "UNKNOWN",
+      "claim_count": 0
+    },
+    {
+      "id": "M05",
+      "title": "SAPACT HTA decision summary — Micra and Aveir single-chamber leadless pacemakers (web-search snippet)",
+      "url": "https://www.sahealth.sa.gov.au/wps/wcm/connect/public+content/sa+health+internet/resources/sapact+hta+decision+summary+update+micra+and+aveir+single+chamber+leadless+pacemakers+for+right+ventricular+pacing",
+      "publisher": "SA Health / SAPACT (HTA)",
+      "source_type": null,
+      "evidence_grade": "D",
+      "automation_origin": "UNKNOWN",
+      "claim_count": 0
+    },
+    {
+      "id": "M06",
+      "title": "Medtronic CRM Product Performance eSource — MC2AVR1 Micra AV2 page (search snippet)",
+      "url": "https://productperformance.production.argo-prd.eks.mdtcloud.io/productperformance/model/MC2AVR1-micra-av2.html",
+      "publisher": "Medtronic (vendor)",
+      "source_type": null,
+      "evidence_grade": "C",
+      "automation_origin": "UNKNOWN",
+      "claim_count": 0
+    },
+    {
+      "id": "M07",
+      "title": "Medtronic Micra AV2/VR2 fact sheet PDF (access denied)",
+      "url": "https://www.medtronic.com/content/dam/medtronic-wide/public/united-states/products/cardiac-vascular/cardiac-rhythm/pacing-systems/micra-av2-vr2-fact-sheet.pdf",
+      "publisher": "Medtronic (vendor)",
+      "source_type": null,
+      "evidence_grade": "E",
+      "automation_origin": "UNKNOWN",
+      "claim_count": 0
+    },
+    {
+      "id": "SRC-SEED",
+      "title": "FLAGSHIP-001 confirmed product seed",
+      "url": null,
+      "publisher": "MedRadar",
+      "source_type": "seed",
+      "evidence_grade": "A",
+      "automation_origin": "MANUAL_VERIFIED",
+      "claim_count": 0
+    }
+  ],
+  "evidence_highlights": {
+    "variant:micra-av2": 26,
+    "trial:NCT07344961": 1,
+    "trial:NCT07356505": 1
+  }
+}

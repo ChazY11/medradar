@@ -106,5 +106,6 @@
     "docs/flagship-001/FARAWAVE-01/README.md",
     "docs/data/flagship/FARAWAVE-01.json"
   ],
-  "notes": "Confirmed product seed only. Other variant rows are observed UDI rows, not verified 35mm/other size mappings."
+  "notes": "Confirmed product seed only. Other variant rows are observed UDI rows, not verified 35mm/other size mappings.",
+  "device_type": "pulsed_field_ablation_catheter"
 }

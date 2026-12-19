@@ -5074,7 +5074,33 @@
   "maude_failure_index": {
     "brand_matches": 53,
     "model_matches": 0,
-    "product_code_matches": 0
+    "product_code_matches": 0,
+    "brand_event_types": [
+      {
+        "event_type": "Malfunction",
+        "n": 26
+      },
+      {
+        "event_type": "Injury",
+        "n": 18
+      },
+      {
+        "event_type": "Death",
+        "n": 9
+      }
+    ],
+    "brand_by_year": [
+      {
+        "y": "2026",
+        "n": 53
+      }
+    ],
+    "brand_rows": [
+      {
+        "brand_norm": "MICRA",
+        "n": 53
+      }
+    ]
   },
   "udi_premarket": [],
   "fda_510k_page": [],

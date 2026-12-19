@@ -12,6 +12,9 @@ from .evidence import build_evidence_index
 from .pdf_extract import extract_pdf
 from .benchmark import benchmark_products
 from .checks import run_checks
+from .report import build_markdown_report
+from .spec_schema import load_schemas
+from .ui_export import build_ui_payload
 from .collect import build_snapshot, collect_evidence
 from .contract import verify_contract
 from .identity import list_seeds, load_seed, resolve
@@ -115,6 +118,32 @@ def cmd_snapshot(args: argparse.Namespace) -> int:
            "trial_rows": len(snap.get("trial") or []), "fda_documents": len(snap.get("fda_document") or []),
            "sections": ((snap.get("fda_document_sections") or {}).get("count") or 0), "radar_events": len(snap.get("radar_events") or [])})
     return 0
+
+
+def cmd_ui(args: argparse.Namespace) -> int:
+    from .pipeline import ROOT
+    seed = load_seed(args.product); paths = default_paths(seed.get("slug") or args.product, seed)
+    cpath = args.contract or paths.get("out")
+    contract = json.loads(Path(str(cpath)).read_text(encoding="utf-8"))
+    payload = build_ui_payload(contract)
+    out = args.out or str(ROOT / "docs" / "data" / "flagship" / f"{seed.get('slug')}.ui.json")
+    Path(out).parent.mkdir(parents=True, exist_ok=True); Path(out).write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _emit({"out": out, "specs": len(payload["specifications"]), "sources": len(payload["sources"]), "questions": len(payload["research_questions"])}); return 0
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    from .pipeline import ROOT
+    seed = load_seed(args.product); paths = default_paths(seed.get("slug") or args.product, seed)
+    cpath = args.contract or paths.get("out")
+    contract = json.loads(Path(str(cpath)).read_text(encoding="utf-8"))
+    text = build_markdown_report(contract)
+    out = args.out or str(ROOT / "docs" / "data" / "flagship" / f"{seed.get('slug')}.summary.md")
+    Path(out).parent.mkdir(parents=True, exist_ok=True); Path(out).write_text(text, encoding="utf-8")
+    _emit({"out": out, "chars": len(text)}); return 0
+
+
+def cmd_schemas(args: argparse.Namespace) -> int:
+    _emit(load_schemas()); return 0
 
 
 def cmd_check(args: argparse.Namespace) -> int:
@@ -241,6 +270,9 @@ def build_parser() -> argparse.ArgumentParser:
     for name in ("--reference-db","--radar-db","--reference-snapshot","--dossier","--out","--state","--query"): p.add_argument(name, default=None)
     p.add_argument("--product", required=True); p.add_argument("--force", action="store_true"); p.set_defaults(func=cmd_refresh)
     p = sub.add_parser("list", help="list seeded products"); p.set_defaults(func=cmd_list)
+    p = sub.add_parser("ui", help="export compact UI-oriented payload"); p.add_argument("--product", required=True); p.add_argument("--contract", default=None); p.add_argument("--out", default=None); p.set_defaults(func=cmd_ui)
+    p = sub.add_parser("report", help="generate Markdown summary from a contract"); p.add_argument("--product", required=True); p.add_argument("--contract", default=None); p.add_argument("--out", default=None); p.set_defaults(func=cmd_report)
+    p = sub.add_parser("schemas", help="show device-type technical parameter schemas"); p.set_defaults(func=cmd_schemas)
     p = sub.add_parser("check", help="cross-product seed/contract quality gate"); p.add_argument("--product", action="append", default=None); p.add_argument("--out", default=None); p.set_defaults(func=cmd_check)
     p = sub.add_parser("bench", help="offline benchmark of seeded products"); p.add_argument("--product", action="append", default=None); p.add_argument("--iterations", type=int, default=1); p.add_argument("--out", default=None); p.set_defaults(func=cmd_bench)
     p = sub.add_parser("pdf-extract", help="page-level audit/extraction of local FDA PDFs (no full text committed)"); p.add_argument("--product-id", required=True); p.add_argument("--pma", default=None); p.add_argument("--title", default=None); p.add_argument("--url", default=None); p.add_argument("--pdf", action="append", required=True); p.add_argument("--out", default=None); p.set_defaults(func=cmd_pdf_extract)

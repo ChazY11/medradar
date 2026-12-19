@@ -1,0 +1,309 @@
+{
+  "schema": "flagship-001.spec-schemas.v1",
+  "note": "Generic per-device-type parameter groups; config-driven classification only, no per-product hardcoding.",
+  "device_types": {
+    "pulsed_field_ablation_catheter": {
+      "label": "PFA catheter",
+      "groups": {
+        "identity_dimensions": [
+          "REF",
+          "UDI",
+          "型号",
+          "diameter",
+          "直径",
+          "length",
+          "长度",
+          "size",
+          "尺寸"
+        ],
+        "electrodes_deployment": [
+          "electrode",
+          "电极",
+          "spline",
+          "瓣",
+          "basket",
+          "flower",
+          "deployment",
+          "展开"
+        ],
+        "shaft_mechanics": [
+          "shaft",
+          "轴",
+          "guidewire",
+          "导丝",
+          "sheath",
+          "鞘",
+          "steerable",
+          "弯"
+        ],
+        "compatibility": [
+          "FARASTAR",
+          "generator",
+          "发生器",
+          "cable",
+          "连接线",
+          "compatible",
+          "兼容"
+        ],
+        "electrical_safety": [
+          "CF",
+          "defibrillation",
+          "除颤",
+          "MRI",
+          "electrical",
+          "电气"
+        ],
+        "materials_sterilization": [
+          "cobalt",
+          "钴",
+          "material",
+          "材料",
+          "sterile",
+          "灭菌",
+          "single use",
+          "一次性",
+          "ETO"
+        ],
+        "storage_environment": [
+          "storage",
+          "储存",
+          "temperature",
+          "温度",
+          "°C"
+        ]
+      }
+    },
+    "leadless_pacemaker": {
+      "label": "leadless pacemaker",
+      "groups": {
+        "identity_dimensions": [
+          "REF",
+          "UDI",
+          "model",
+          "型号",
+          "dimension",
+          "尺寸",
+          "length",
+          "长度",
+          "volume",
+          "体积"
+        ],
+        "electrical_performance": [
+          "voltage",
+          "电压",
+          "pacing",
+          "起搏",
+          "capture",
+          "阈值",
+          "battery",
+          "电池",
+          "longevity",
+          "寿命"
+        ],
+        "mri_compatibility": [
+          "MRI",
+          "MR Conditional",
+          "磁共振"
+        ],
+        "materials_sterilization": [
+          "sterile",
+          "灭菌",
+          "single use",
+          "material",
+          "材料",
+          "titanium",
+          "钛"
+        ],
+        "delivery_system": [
+          "catheter",
+          "导管",
+          "delivery",
+          "输送",
+          "sheath",
+          "鞘"
+        ],
+        "software_algorithm": [
+          "algorithm",
+          "算法",
+          "AV",
+          "atrioventricular",
+          "software",
+          "固件"
+        ]
+      }
+    },
+    "ultrasound_system": {
+      "label": "ultrasound",
+      "groups": {
+        "probe_transducer": [
+          "probe",
+          "探头",
+          "transducer",
+          "volume",
+          "矩阵"
+        ],
+        "imaging_modes": [
+          "mode",
+          "模式",
+          "2D",
+          "3D",
+          "4D",
+          "Doppler"
+        ],
+        "physical": [
+          "dimension",
+          "尺寸",
+          "weight",
+          "重量",
+          "display",
+          "显示器"
+        ]
+      }
+    },
+    "patient_monitor": {
+      "label": "patient monitor",
+      "groups": {
+        "parameters": [
+          "ECG",
+          "SpO2",
+          "NIBP",
+          "CO2",
+          "parameter",
+          "参数"
+        ],
+        "modules_interfaces": [
+          "module",
+          "模块",
+          "interface",
+          "接口",
+          "network",
+          "网络"
+        ],
+        "physical": [
+          "screen",
+          "屏幕",
+          "dimension",
+          "尺寸",
+          "weight",
+          "重量"
+        ]
+      }
+    },
+    "ventilator": {
+      "label": "ventilator",
+      "groups": {
+        "ventilation_modes": [
+          "mode",
+          "模式",
+          "volume",
+          "容量",
+          "pressure",
+          "压力",
+          "PEEP"
+        ],
+        "patient_interface": [
+          "circuit",
+          "管路",
+          "humidifier",
+          "湿化",
+          "oxygen",
+          "氧"
+        ],
+        "physical": [
+          "dimension",
+          "尺寸",
+          "weight",
+          "重量",
+          "screen",
+          "屏幕"
+        ]
+      }
+    },
+    "surgical_robot": {
+      "label": "surgical robot",
+      "groups": {
+        "arms_instruments": [
+          "arm",
+          "机械臂",
+          "instrument",
+          "器械",
+          "wrist",
+          "腕"
+        ],
+        "vision": [
+          "vision",
+          "影像",
+          "endoscope",
+          "内镜",
+          "3D",
+          "4K"
+        ],
+        "cart_console": [
+          "cart",
+          "台车",
+          "console",
+          "控制台",
+          "dimension",
+          "尺寸"
+        ]
+      }
+    },
+    "surgical_energy": {
+      "label": "surgical energy",
+      "groups": {
+        "energy_output": [
+          "frequency",
+          "频率",
+          "power",
+          "功率",
+          "generator",
+          "发生器"
+        ],
+        "instrument": [
+          "shear",
+          "刀头",
+          "jaw",
+          "钳",
+          "length",
+          "长度",
+          "diameter",
+          "直径"
+        ],
+        "compatibility": [
+          "generator",
+          "发生器",
+          "compatible",
+          "兼容"
+        ]
+      }
+    },
+    "heart_valve": {
+      "label": "heart valve",
+      "groups": {
+        "valve_dimensions": [
+          "size",
+          "尺寸",
+          "mm",
+          "diameter",
+          "直径"
+        ],
+        "delivery_system": [
+          "delivery",
+          "输送",
+          "catheter",
+          "导管",
+          "loading",
+          "装载"
+        ],
+        "materials": [
+          "tissue",
+          "材料",
+          "frame",
+          "支架",
+          "pericardial",
+          "心包"
+        ]
+      }
+    }
+  }
+}

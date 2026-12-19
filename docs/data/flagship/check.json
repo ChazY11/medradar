@@ -1,6 +1,6 @@
 {
   "schema": "flagship-001.check.v1",
-  "generated_at": "2026-12-19T07:08:41Z",
+  "generated_at": "2026-12-19T07:11:16Z",
   "ok": true,
   "count": 2,
   "results": [
@@ -36,7 +36,7 @@
       "failed_checks": [],
       "counts": {
         "entities": 284,
-        "claims": 27,
+        "claims": 28,
         "relationships": 37,
         "coverage": 19
       },

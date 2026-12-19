@@ -19,6 +19,9 @@ from medradar.flagship.seeds import validate_seed
 from medradar.flagship.evidence import build_evidence_index
 from medradar.flagship.pdf_extract import audit_pages, extract_spec_candidates, match_claims_to_pages
 from medradar.flagship.checks import run_checks
+from medradar.flagship.spec_schema import classify_parameter, groups_for, load_schemas
+from medradar.flagship.report import build_markdown_report
+from medradar.flagship.ui_export import build_ui_payload
 from medradar.flagship.quality import summarize_contract
 from medradar.flagship.index import build_index
 from medradar.flagship.diff import diff_contracts
@@ -144,6 +147,10 @@ def test_generic_pipeline_build_verify_and_idempotence(tmp_path):
     assert len(contract2["entities"]["ProductVariant"]) == len(contract["entities"]["ProductVariant"])
     assert len(contract2["claims"]) == len(contract["claims"])
     assert forced["status"] == "completed"
+    ui = build_ui_payload(contract2)
+    assert ui["schema"] == "flagship-001.ui.v1" and ui["identity"]["ref"] == "ACME-W20"
+    md = build_markdown_report(contract2)
+    assert "契约摘要" in md and "ACME" in md
 
 
 def test_farawave_contract_artifact_passes_seed_acceptance():
@@ -365,6 +372,9 @@ def test_micra_paper_maude_patent_boundaries():
     maude = [cl for cl in c["claims"] if cl.get("claim_type") == "maude_index_brand_count"]
     assert maude and int(maude[0]["value"]) == 53
     assert "not variant-specific" in maude[0]["conditions"].lower() and "not a failure rate" in maude[0]["conditions"].lower()
+    dist = [cl for cl in c["claims"] if cl.get("claim_type") == "maude_index_event_type_distribution"]
+    assert dist and sum(int(x["n"]) for x in dist[0]["value"]["event_types"]) == 53
+    assert all(x["event_type"] in ("Malfunction", "Injury", "Death") for x in dist[0]["value"]["event_types"])
     pat = [cl for cl in c["claims"] if cl.get("claim_type") == "patent_assignee_index_count"]
     assert pat and pat[0]["verification_status"] == "candidate"
     assert "not product-application confirmation" in pat[0]["conditions"]
@@ -377,3 +387,31 @@ def test_pdf_needs_ocr_and_cross_product_check():
     assert res["ok"]
     for r in res["results"]:
         assert r["ok"] and r["verify_passed"]
+
+
+def test_spec_schema_and_report():
+    assert "identity_dimensions" in groups_for("pulsed_field_ablation_catheter")
+    assert classify_parameter("导管轴外径", "pulsed_field_ablation_catheter") == "shaft_mechanics"
+    assert classify_parameter("型号/REF（31 mm）", "pulsed_field_ablation_catheter") == "identity_dimensions"
+    assert classify_parameter("electrode count", "leadless_pacemaker") != ""
+    artifact = ROOT / "docs" / "data" / "flagship" / "FARAWAVE-01.contract-v1.json"
+    if artifact.is_file():
+        c = json.loads(artifact.read_text(encoding="utf-8"))
+        md = build_markdown_report(c)
+        assert "契约摘要" in md and "页码/章节覆盖" in md and "FARAWAVE" in md
+
+
+def test_contract_reference_validation_and_ui_export():
+    artifact = ROOT / "docs" / "data" / "flagship" / "FARAWAVE-01.contract-v1.json"
+    if not artifact.is_file():
+        import pytest
+        pytest.skip("FARAWAVE contract artifact not present")
+    c = json.loads(artifact.read_text(encoding="utf-8"))
+    assert validate_contract(c)["ok"]
+    bad = json.loads(json.dumps(c)); bad["relationships"][0]["evidence_claim_ids"] = ["claim:missing"]
+    rep = validate_contract(bad)
+    assert not rep["ok"] and any("unknown evidence_claim_id" in e for e in rep["errors"])
+    bad2 = json.loads(json.dumps(c)); bad2["claims"][0]["source_id"] = "S999"
+    assert any("unknown source" in e for e in validate_contract(bad2)["errors"])
+    ui = build_ui_payload(c)
+    assert ui["schema"] == "flagship-001.ui.v1" and ui["specifications"] and ui["sources"]

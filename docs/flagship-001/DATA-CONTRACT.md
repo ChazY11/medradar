@@ -255,3 +255,12 @@ FARAWAVE verify：passed=true，13/13 checks（`docs/data/flagship/runs/FARAWAVE
 - coverage 24 行：found 13 / no_data 6 / not_connected 4 / inaccessible 1；新增 premarket/510k/论文链接（均 no_data，0 命中不猜测）。
 - claims 104：A 24 / B 13 / C 63 / E 4；candidate 61；with_page_or_section 64/104；auto_sourced_ratio 0.904（candidate 未当已确认事实）。
 - 已知缺口：PDF 候选仍为 heuristic/unreviewed；SSED 页脚冲突保留；其余九款身份/研究尚未完成；MAUDE 个体/召回/海外通告/专利全文/学术库自动采集与 OCR 引擎仍待建设；page_or_section 仍有 40 条未定位。
+
+
+## 14. v1.2 增量（Round 51–55，向后兼容）
+
+- `TechnicalSpecification.parameter_group`：由 `config/flagship/spec_schemas.json` 的设备类型参数 schema 分类（导管/无铅起搏/超声/监护/呼吸机/手术机器人/外科能量/瓣膜）；seeds 增 `device_type`。
+- 新增 `flagship report`（Markdown 摘要，仅重述契约）与 `flagship ui`（紧凑前端 JSON：规格/试验/召回/专利/竞品/问题/来源/质量）；产物为 `*.summary.md`、`*.ui.json`。
+- validate_contract 增强：relationship.evidence_claim_ids 与 claim.source_id/source_ids 必须引用存在的实体；未知引用报错。
+- MICRA MAUDE 索引分布 claim（`maude_index_event_type_distribution`）：Malfunction 26 / Injury 18 / Death 9（合计 53，全部 2026；宽口径 brand 级，非 AV2-specific，非故障率/非因果）。
+- 当前 MICRA：284 实体 / 28 claims / 37 rel / 19 coverage / 8 sources；FARAWAVE：131/105/52/24/29；verify 均 14/14；tests 17+。

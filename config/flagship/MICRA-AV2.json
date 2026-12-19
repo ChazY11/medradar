@@ -71,5 +71,6 @@
   "sources": [
     "docs/data/flagship/candidates-02-10.scan.json"
   ],
-  "notes": "PMA P150033 is family-level (Micra); no variant-exclusive AV2 pivotal trial verified in snapshot"
+  "notes": "PMA P150033 is family-level (Micra); no variant-exclusive AV2 pivotal trial verified in snapshot",
+  "device_type": "leadless_pacemaker"
 }

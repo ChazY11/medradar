@@ -3,7 +3,7 @@
   "product_id": "FLAGSHIP-001-02",
   "slug": "micra-av2",
   "counts": {
-    "claims": 27,
+    "claims": 28,
     "sources": 8,
     "sources_with_claims": 3
   },
@@ -27,7 +27,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AGENT_RESEARCH",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:04697f780cef1202",
@@ -46,7 +46,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:1024af23a81f6fac",
@@ -65,7 +65,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:175373ae32b911ba",
@@ -84,7 +84,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:2926c2efc676dcda",
@@ -103,7 +103,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:35d38040456a83d4",
@@ -122,7 +122,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:4a94301977e9a78f",
@@ -143,7 +143,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AGENT_RESEARCH",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:4d760e751acf5f85",
@@ -164,26 +164,7 @@
       "verification_status": "confirmed",
       "conflict_status": "none",
       "automation_origin": "UNKNOWN",
-      "observed_at": "2026-12-19T07:08:24Z"
-    },
-    {
-      "claim_id": "claim:575298c59d5671d7",
-      "subject_id": "variant:micra-av2",
-      "claim_type": "maude_local_index_coverage",
-      "value_preview": "{\"brand_matches\": 53, \"model_matches\": 0, \"product_code_matches\": 0}",
-      "unit": null,
-      "conditions": "reference_slim.maude_failure_index lookup for brand/model/product_code; zero is not absence",
-      "source_id": null,
-      "source_ids": [],
-      "source_url": null,
-      "page_or_section": null,
-      "evidence_excerpt": "brand=None; model=None; qzi=None",
-      "match_method": "reference_snapshot_query",
-      "evidence_grade": "B",
-      "verification_status": "supported",
-      "conflict_status": "none",
-      "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:57cc750d9d2d56b9",
@@ -202,7 +183,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:7a311c11ad12ecb7",
@@ -223,7 +204,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AGENT_RESEARCH",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:87c9217753879d1f",
@@ -242,7 +223,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:89502a8d1e11ba54",
@@ -261,7 +242,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:89bbe7cdb45a81d4",
@@ -280,7 +261,26 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
+    },
+    {
+      "claim_id": "claim:8f6f14ae66857bd5",
+      "subject_id": "variant:micra-av2",
+      "claim_type": "maude_local_index_coverage",
+      "value_preview": "{\"brand_by_year\": [{\"n\": 53, \"y\": \"2026\"}], \"brand_event_types\": [{\"event_type\": \"Malfunction\", \"n\": 26}, {\"event_type\": \"Injury\", \"n\": 18}, {\"event_type\": \"Death\", \"n\": 9}], \"brand_matches\": 53, \"brand_rows\": [{\"brand_norm\": \"MICRA\", \"n\": 53}], \"model_matches\": 0, \"product_code_matches\": 0}",
+      "unit": null,
+      "conditions": "reference_slim.maude_failure_index lookup for brand/model/product_code; zero is not absence",
+      "source_id": null,
+      "source_ids": [],
+      "source_url": null,
+      "page_or_section": null,
+      "evidence_excerpt": "brand=None; model=None; qzi=None",
+      "match_method": "reference_snapshot_query",
+      "evidence_grade": "B",
+      "verification_status": "supported",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_EXISTING",
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:91367bbf32ca8167",
@@ -301,7 +301,7 @@
       "verification_status": "confirmed",
       "conflict_status": "none",
       "automation_origin": "UNKNOWN",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:a9679fc5f3f2b806",
@@ -320,7 +320,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:bd4838fe27c742e3",
@@ -339,7 +339,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:c72756b0872db537",
@@ -358,7 +358,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:d8452307b9e5a213",
@@ -377,7 +377,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:da4bc35b7db0581f",
@@ -396,7 +396,26 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
+    },
+    {
+      "claim_id": "claim:dddec11e4dcff20e",
+      "subject_id": "variant:micra-av2",
+      "claim_type": "maude_index_event_type_distribution",
+      "value_preview": "{\"by_year\": [{\"n\": 53, \"y\": \"2026\"}], \"event_types\": [{\"event_type\": \"Malfunction\", \"n\": 26}, {\"event_type\": \"Injury\", \"n\": 18}, {\"event_type\": \"Death\", \"n\": 9}]}",
+      "unit": null,
+      "conditions": "brand_norm rows=53; broad brand-level index only; not variant-specific; not a failure rate or causality",
+      "source_id": null,
+      "source_ids": [],
+      "source_url": null,
+      "page_or_section": null,
+      "evidence_excerpt": "local maude_failure_index MICRA brand distribution; rows=53",
+      "match_method": "reference_snapshot_query",
+      "evidence_grade": "C",
+      "verification_status": "supported",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_EXISTING",
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:e46305420d0f82c1",
@@ -415,7 +434,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:e8f2974aa66eb1f7",
@@ -434,7 +453,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:ebd5075ac7c40b72",
@@ -453,7 +472,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:ede4844b86b9c2b8",
@@ -472,7 +491,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:f03f0957d16c4a8e",
@@ -491,7 +510,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:fa3066b674985930",
@@ -512,7 +531,7 @@
       "verification_status": "confirmed",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     },
     {
       "claim_id": "claim:fc2d6d0000afcdfd",
@@ -531,7 +550,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T07:08:24Z"
+      "observed_at": "2026-12-19T07:10:59Z"
     }
   ],
   "sources": [
@@ -656,17 +675,18 @@
       "claim:2926c2efc676dcda",
       "claim:35d38040456a83d4",
       "claim:4d760e751acf5f85",
-      "claim:575298c59d5671d7",
       "claim:57cc750d9d2d56b9",
       "claim:87c9217753879d1f",
       "claim:89502a8d1e11ba54",
       "claim:89bbe7cdb45a81d4",
+      "claim:8f6f14ae66857bd5",
       "claim:91367bbf32ca8167",
       "claim:a9679fc5f3f2b806",
       "claim:bd4838fe27c742e3",
       "claim:c72756b0872db537",
       "claim:d8452307b9e5a213",
       "claim:da4bc35b7db0581f",
+      "claim:dddec11e4dcff20e",
       "claim:e46305420d0f82c1",
       "claim:e8f2974aa66eb1f7",
       "claim:ebd5075ac7c40b72",

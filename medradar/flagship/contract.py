@@ -9,6 +9,7 @@ from typing import Any
 
 from .sections import audit_document_sections
 from .quality import summarize_contract
+from .spec_schema import classify_parameter, load_schemas
 
 CONTRACT_VERSION = "flagship-001.contract.v1"
 ENTITY_TYPES = ("Manufacturer","Company","ProductFamily","Product","ProductVariant","DeviceIdentifier",
@@ -309,7 +310,7 @@ def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, coll
         spid = stable_id("spec", sslug, param, str(val), str(unit), str(sp.get("applies_to") or ""))
         sids = _source_ids(sp.get("source")); primary = sids[0] if sids else None
         grade = str(sp.get("grade") or "C"); status = str(sp.get("status") or "")
-        E["TechnicalSpecification"].append(_ent("TechnicalSpecification", spid, parameter=param, value=val, unit=unit, applies_to=sp.get("applies_to"), condition=sp.get("condition"), evidence_grade=grade, status=status, automation_origin=_src_origin(primary), source_ids=sids, observed_at=observed_at))
+        E["TechnicalSpecification"].append(_ent("TechnicalSpecification", spid, parameter=param, parameter_group=classify_parameter(param, seed.get("device_type"), load_schemas()), value=val, unit=unit, applies_to=sp.get("applies_to"), condition=sp.get("condition"), evidence_grade=grade, status=status, automation_origin=_src_origin(primary), source_ids=sids, observed_at=observed_at))
         _claim(claims, subject_id=spid, claim_type="technical_specification", value=val, unit=unit, conditions=f"applies_to={sp.get('applies_to')}; condition={sp.get('condition')}", source_id=primary, source_ids=sids, source_url=_src_url(primary), page_or_section=None, evidence_excerpt=f"{param}: {val} {unit or ''} ({sp.get('applies_to') or ''} / {sp.get('condition') or ''})"[:800], match_method="dossier_specification_extraction", evidence_grade=grade, verification_status=_verification(grade, status), observed_at=observed_at, conflict_status="none", automation_origin=_src_origin(primary), source_table=str(sp.get("source") or ""))
         _add_rel(rels, target_id, "has_component", spid, scope="specification", source_ids=sids, evidence_grade=grade, verification_status=_verification(grade, status), note="specification record")
     # --- components, materials
@@ -408,6 +409,9 @@ def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, coll
             _claim(claims, subject_id=target_id, claim_type="postmarket_maude_31mm_event_type_count", value=v, unit="reports", conditions=f"event_type={k}; exact brand string 31MM; report-level count, not incidence", source_id=maude31_src or maude_src, source_url=_src_url(maude31_src or maude_src), evidence_excerpt=f"MAUDE exact 31MM event_type {k}={v}", match_method="maude_31mm_report_count", evidence_grade="B", verification_status="supported", observed_at=observed_at, automation_origin="AUTO_NEW")
     mi = reference.get("maude_failure_index") or {}
     mi_norm = {"brand_matches": int(mi.get("brand_matches", mi.get("brand_farawave_count")) or 0), "model_matches": int(mi.get("model_matches", mi.get("model_target_count")) or 0), "product_code_matches": int(mi.get("product_code_matches", mi.get("qzi_count")) or 0)}
+    if (reference.get("maude_failure_index") or {}).get("brand_event_types"):
+        _mi2 = reference.get("maude_failure_index") or {}
+        _claim(claims, subject_id=target_id, claim_type="maude_index_event_type_distribution", value={"event_types": _mi2.get("brand_event_types"), "by_year": _mi2.get("brand_by_year")}, conditions=f"brand_norm rows={_mi2.get('brand_matches')}; broad brand-level index only; not variant-specific; not a failure rate or causality", source_id=radar_src, source_url=None, evidence_excerpt=f"local maude_failure_index MICRA brand distribution; rows={_mi2.get('brand_matches')}", match_method="reference_snapshot_query", evidence_grade="C", verification_status="supported", observed_at=observed_at, automation_origin="AUTO_EXISTING", source_table="reference_slim.maude_failure_index")
     if mi_norm["brand_matches"] > 0:
         _claim(claims, subject_id=target_id, claim_type="maude_index_brand_count", value=mi_norm["brand_matches"], unit="rows", conditions=f"brand_norm={ident.get('brand')}; broad brand-level index count may include other variants/generations; not variant-specific and not a failure rate", source_id=radar_src, source_url=None, evidence_excerpt=f"local maude_failure_index brand rows={mi_norm['brand_matches']}", match_method="reference_snapshot_query", evidence_grade="C", verification_status="supported", observed_at=observed_at, automation_origin="AUTO_EXISTING", source_table="reference_slim.maude_failure_index")
     mi = reference.get("maude_failure_index") or {}
@@ -577,7 +581,15 @@ def validate_contract(contract: dict[str, Any]) -> dict[str, Any]:
         if claim.get("subject_id") not in all_ids and not any(str(e.get("id")) == claim.get("subject_id") for k in ("ResearchQuestion",) for e in entities.get(k, [])):
             errors.append(f"claim {cid}: unknown subject {claim.get('subject_id')}")
         if claim.get("verification_status") not in ALLOWED_VERIFICATION: errors.append(f"claim {cid}: bad verification_status")
+    source_ids = {str(r.get("id")) for r in (entities.get("SourceDocument") or []) if isinstance(r, dict)}
+    for claim in contract.get("claims") or []:
+        for sid in ([claim.get("source_id")] if claim.get("source_id") else []) + list(claim.get("source_ids") or []):
+            if sid and source_ids and str(sid) not in source_ids:
+                errors.append(f"claim {claim.get('claim_id')}: unknown source {sid}")
     for rel in contract.get("relationships") or []:
+        for cid in rel.get("evidence_claim_ids") or []:
+            if str(cid) not in claim_ids:
+                errors.append(f"relationship {rel.get('id')}: unknown evidence_claim_id {cid}")
         if rel.get("predicate") not in ALLOWED_PREDICATES: errors.append(f"relationship {rel.get('id')}: unknown predicate {rel.get('predicate')}")
         for side in ("subject_id","object_id"):
             if rel.get(side) not in all_ids: errors.append(f"relationship {rel.get('id')}: unknown {side} {rel.get(side)}")

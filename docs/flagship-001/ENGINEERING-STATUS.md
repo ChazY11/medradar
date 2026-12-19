@@ -108,3 +108,9 @@
 - **PDF/OCR**：PDF 页级审计新增 needs_ocr_pages/requires_ocr；P230030B SSED 40 页页脚冲突保留，P230030C IFU 65 页干净；page_or_section 64/105（FARAWAVE）。
 - **质量/性能**：`flagship check` 跨产品 2/2 ok；`bench` 基准 FARAWAVE ~27.6ms、MICRA ~29.0ms（临时目录离线重跑，不覆盖产物）；`bench.json`/`check.json` 已登记库存。
 - 当前：FARAWAVE 131 实体/105 claims/52 rel/24 coverage；MICRA 273/26/37/19；tests **15 passed**；verify 均 14/14；未修改生产 DB、未部署。
+
+## 10. Round 49–55 进展
+
+- 同步 #1415 Micra 临床证据状态（clinical_evidence_status claim + 7 ResearchQuestion；AV2 专属已发表证据未建立、进行中研究不等同批准证据）；MICRA 重生成 **284 实体/28 claims/37 rel/19 coverage**，verify 14/14。
+- 干净 PR #1418（基于 main 0a07ba4，单提交）取代 #1410；CI 运行中。
+- 新增：device_type 参数 schema（spec_schemas.json/spec_schema.py）；report.py/STATUS 摘要；ui_export.py/UI JSON；validate_contract 引用完整性；MICRA MAUDE 分布 claim；测试 17 passed。

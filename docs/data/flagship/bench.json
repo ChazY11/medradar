@@ -1,16 +1,16 @@
 {
   "schema": "flagship-001.bench.v1",
-  "generated_at": "2026-12-19T07:08:41Z",
+  "generated_at": "2026-12-19T07:11:16Z",
   "results": [
     {
       "product": "FARAWAVE-01",
       "iterations": 1,
       "runs": [
         {
-          "elapsed_ms": 27.74,
+          "elapsed_ms": 33.74,
           "status": "completed",
           "verify_passed": true,
-          "contract_bytes": 261519,
+          "contract_bytes": 262251,
           "counts": {
             "claims": 105,
             "coverage": 24,
@@ -27,20 +27,20 @@
           }
         }
       ],
-      "avg_ms": 27.74,
-      "max_ms": 27.74
+      "avg_ms": 33.74,
+      "max_ms": 33.74
     },
     {
       "product": "MICRA-AV2",
       "iterations": 1,
       "runs": [
         {
-          "elapsed_ms": 25.5,
+          "elapsed_ms": 28.53,
           "status": "completed",
           "verify_passed": true,
-          "contract_bytes": 327483,
+          "contract_bytes": 330125,
           "counts": {
-            "claims": 27,
+            "claims": 28,
             "coverage": 19,
             "entities": 284,
             "relationships": 37,
@@ -54,8 +54,8 @@
           }
         }
       ],
-      "avg_ms": 25.5,
-      "max_ms": 25.5
+      "avg_ms": 28.53,
+      "max_ms": 28.53
     }
   ]
 }
