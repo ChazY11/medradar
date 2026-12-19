@@ -2,7 +2,7 @@
 
 - product_id: FLAGSHIP-001-01 · slug: farawave-01 · contract: flagship-001.contract.v1
 - 目标变体: variant:farawave-01 · REF: M004PF41M401 · UDI-DI: 00191506043148 · PMA: P230030 · product_code: QZI
-- 生成时间: 2026-12-19T07:10:59Z
+- 生成时间: 2026-12-19T07:14:10Z
 
 ## 数据覆盖与质量（机器摘要）
 

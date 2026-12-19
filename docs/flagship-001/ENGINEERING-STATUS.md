@@ -114,3 +114,14 @@
 - 同步 #1415 Micra 临床证据状态（clinical_evidence_status claim + 7 ResearchQuestion；AV2 专属已发表证据未建立、进行中研究不等同批准证据）；MICRA 重生成 **284 实体/28 claims/37 rel/19 coverage**，verify 14/14。
 - 干净 PR #1418（基于 main 0a07ba4，单提交）取代 #1410；CI 运行中。
 - 新增：device_type 参数 schema（spec_schemas.json/spec_schema.py）；report.py/STATUS 摘要；ui_export.py/UI JSON；validate_contract 引用完整性；MICRA MAUDE 分布 claim；测试 17 passed。
+
+
+## 11. 50 轮迭代最终状态（Round 11–60）
+
+- **轮次**: 50/50 完成（本轮计划）。两项产品契约 verify 均 14/14；测试 17 passed；check 2/2 ok。
+- **FARAWAVE-01**: 131 实体 / 105 claims / 52 rel / 24 coverage / 29 sources；page_or_section 64/105；PDF 页级审计（SSED 40 页页脚冲突，IFU 65 页干净）；证据索引 105 claims/29 sources。
+- **MICRA-AV2**: 284 实体 / 28 claims / 37 rel / 19 coverage / 8 sources；18 篇论文；MAUDE 宽口径 53（Malfunction 26/Injury 18/Death 9，2026）；clinical_evidence_status claim；7 个 ResearchQuestion。
+- **候选**: 九款 config 扫描 + 官方 #1413 监管锚点；3 份 pending drafts（MICRA 已按 #1414 提升）；HARMONIC HAR1120/HAR1136 UDI 已发现待选型。
+- **交付 PR**: #1418（基于 main 0a07ba4 干净单提交分支；旧 #1410 已关闭 superseded）；合并/发布归 ROLE 03。
+- **如实限制**: PDF 候选 heuristic/unreviewed；SSED 页脚冲突保留；fda_document_section doc7 4/4 隔离；其余候选/研究未完成；MAUDE 个体/召回/海外通告/专利全文/学术库自动采集与 OCR 引擎仍未接入；未改生产 DB/未部署。
+- **性能**: 离线快照流水线 FARAWAVE ~33.7ms / MICRA ~28.5ms（单次，临时目录）；所有生产查询只读。

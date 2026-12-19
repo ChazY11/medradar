@@ -1,6 +1,6 @@
 {
   "schema": "flagship-001.index.v1",
-  "generated_at": "2026-12-19T07:11:11Z",
+  "generated_at": "2026-12-19T07:14:11Z",
   "products": [
     {
       "product_id": "FLAGSHIP-001-01",
@@ -8,7 +8,7 @@
       "title_zh": "Boston Scientific FARAWAVE 1.0 脉冲电场消融导管（31 mm）",
       "title_en": "Boston Scientific FARAWAVE 1.0 Pulsed Field Ablation Catheter, 31 mm",
       "contract_version": "flagship-001.contract.v1",
-      "generated_at": "2026-12-19T07:10:59Z",
+      "generated_at": "2026-12-19T07:14:10Z",
       "identity": {
         "target_variant_id": "variant:farawave-01",
         "ref": "M004PF41M401",
@@ -55,7 +55,7 @@
         "not_connected_count": 4,
         "section_quarantined_count": 4
       },
-      "content_hash": "4169fb5895265f1fdf8680a5f6952853ae67474cbeef09acc7adf2a418ccb1e3",
+      "content_hash": "f2a902c4a217a7a88cfd4b8ab9c246f543101fece4f0222d0807ba5122b9053f",
       "artifact": "FARAWAVE-01.contract-v1.json"
     },
     {
@@ -64,7 +64,7 @@
       "title_zh": "Medtronic Micra AV2",
       "title_en": "Medtronic Micra AV2",
       "contract_version": "flagship-001.contract.v1",
-      "generated_at": "2026-12-19T07:10:59Z",
+      "generated_at": "2026-12-19T07:14:10Z",
       "identity": {
         "target_variant_id": "variant:micra-av2",
         "ref": "MC2AVR1",
@@ -106,7 +106,7 @@
         "not_connected_count": 3,
         "section_quarantined_count": 0
       },
-      "content_hash": "c26e6ccfb553fe9b34325c127ccf7a0de5ef7d635946531acfccc94a6da001d6",
+      "content_hash": "207269a74d0abbdcfc8ae70add34697badcb2e80f4a956825fe4f19639413487",
       "artifact": "MICRA-AV2.contract-v1.json"
     }
   ],

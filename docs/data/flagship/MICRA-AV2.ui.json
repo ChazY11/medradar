@@ -3,7 +3,7 @@
   "product_id": "FLAGSHIP-001-02",
   "slug": "micra-av2",
   "contract_version": "flagship-001.contract.v1",
-  "generated_at": "2026-12-19T07:10:59Z",
+  "generated_at": "2026-12-19T07:14:10Z",
   "title_zh": "Medtronic Micra AV2",
   "title_en": "Medtronic Micra AV2",
   "identity": {
@@ -33,7 +33,7 @@
       "id": "trial:NCT07344961",
       "nct": "NCT07344961",
       "note": "not product approval trial",
-      "observed_at": "2026-12-19T07:10:59Z",
+      "observed_at": "2026-12-19T07:14:10Z",
       "scope": "registry_candidate",
       "source_ids": [],
       "sponsor": "Northwell Health",
@@ -47,7 +47,7 @@
       "id": "trial:NCT07356505",
       "nct": "NCT07356505",
       "note": "not product approval trial; independent registry entry found by CT.gov search",
-      "observed_at": "2026-12-19T07:10:59Z",
+      "observed_at": "2026-12-19T07:14:10Z",
       "scope": "registry_candidate",
       "source_ids": [],
       "sponsor": "Universitaire Ziekenhuizen KU Leuven",
@@ -232,7 +232,7 @@
     {
       "basis": "dossier open_items",
       "id": "question:05d59b616e0b6b97",
-      "observed_at": "2026-12-19T07:10:59Z",
+      "observed_at": "2026-12-19T07:14:10Z",
       "priority": "unspecified",
       "question": "US vs non-US commercialization/configuration details",
       "source_ids": [],
@@ -242,7 +242,7 @@
     {
       "basis": "dossier open_items",
       "id": "question:1b29defd9ba5ef04",
-      "observed_at": "2026-12-19T07:10:59Z",
+      "observed_at": "2026-12-19T07:14:10Z",
       "priority": "unspecified",
       "question": "Micra AV2-specific clinical outcomes (none established in this review; ongoing EMAV2 and DANCE AFIB)",
       "source_ids": [],
@@ -252,7 +252,7 @@
     {
       "basis": "dossier open_items",
       "id": "question:38080e7bf4560a0a",
-      "observed_at": "2026-12-19T07:10:59Z",
+      "observed_at": "2026-12-19T07:14:10Z",
       "priority": "unspecified",
       "question": "is_combination_product field context",
       "source_ids": [],
@@ -262,7 +262,7 @@
     {
       "basis": "dossier open_items",
       "id": "question:43df3b56fbe8a1ac",
-      "observed_at": "2026-12-19T07:10:59Z",
+      "observed_at": "2026-12-19T07:14:10Z",
       "priority": "unspecified",
       "question": "IFU/MRI conditional conditions and full specifications",
       "source_ids": [],
@@ -272,7 +272,7 @@
     {
       "basis": "dossier open_items",
       "id": "question:b765e6096c2436d8",
-      "observed_at": "2026-12-19T07:10:59Z",
+      "observed_at": "2026-12-19T07:14:10Z",
       "priority": "unspecified",
       "question": "S161 supplement SSED/approval letter (conventional FDA PDF paths returned 404; openFDA record used)",
       "source_ids": [],
@@ -282,7 +282,7 @@
     {
       "basis": "dossier open_items",
       "id": "question:f2ff89ed0ff04545",
-      "observed_at": "2026-12-19T07:10:59Z",
+      "observed_at": "2026-12-19T07:14:10Z",
       "priority": "unspecified",
       "question": "bench/engineering verification, postmarket MAUDE, recalls, patents, competitors",
       "source_ids": [],
@@ -292,7 +292,7 @@
     {
       "basis": "dossier open_items",
       "id": "question:f711387317fa7c56",
-      "observed_at": "2026-12-19T07:10:59Z",
+      "observed_at": "2026-12-19T07:14:10Z",
       "priority": "unspecified",
       "question": "full 20-dim longitudinal dossier",
       "source_ids": [],

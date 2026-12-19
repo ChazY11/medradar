@@ -548,10 +548,20 @@ def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, coll
     return contract
 
 
+def _strip_volatile(obj: Any) -> Any:
+    volatile = {"observed_at", "generated_at", "started_at", "finished_at", "accessed_at", "created_at", "confirmed_at"}
+    if isinstance(obj, dict):
+        return {k: _strip_volatile(v) for k, v in obj.items() if k not in volatile}
+    if isinstance(obj, list):
+        return [_strip_volatile(x) for x in obj]
+    return obj
+
+
 def stable_hash(contract: dict[str, Any]) -> str:
     payload = {k: contract.get(k) for k in ("contract_version","product_id","slug","identity","entities","claims","relationships","coverage_matrix","unknowns","conflicts","data_quality","quality_summary")}
     # entity ResearchRun carries volatile timestamps; exclude it from idempotence hash
     payload["entities"] = {k: [r for r in v if r.get("type") != "ResearchRun"] if isinstance(v, list) else v for k, v in (payload.get("entities") or {}).items()}
+    payload = _strip_volatile(payload)
     return hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")).hexdigest()
 
 

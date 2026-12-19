@@ -2,7 +2,7 @@
   "status": "completed",
   "product": "MICRA-AV2",
   "product_id": "FLAGSHIP-001-02",
-  "run_id": "run:MICRA-AV2:20261219T071059Z",
+  "run_id": "run:MICRA-AV2:20261219T071410Z",
   "stage_status": {
     "resolve": "ok",
     "collect": "ok",
@@ -10,7 +10,7 @@
     "verify": "ok"
   },
   "artifact": "docs/data/flagship/MICRA-AV2.contract-v1.json",
-  "content_hash": "c26e6ccfb553fe9b34325c127ccf7a0de5ef7d635946531acfccc94a6da001d6",
+  "content_hash": "207269a74d0abbdcfc8ae70add34697badcb2e80f4a956825fe4f19639413487",
   "input_fingerprint": "ce96ceebd50069f51769a9818b669181c7b2d05eb87eaf35f80a77bedfa3377d",
   "created": true,
   "cached": false,
@@ -93,7 +93,7 @@
         "detail": "claims=28"
       }
     ],
-    "content_hash": "c26e6ccfb553fe9b34325c127ccf7a0de5ef7d635946531acfccc94a6da001d6",
+    "content_hash": "207269a74d0abbdcfc8ae70add34697badcb2e80f4a956825fe4f19639413487",
     "validation": {
       "ok": true,
       "errors": [],
@@ -110,7 +110,7 @@
     {
       "name": "resolve",
       "status": "ok",
-      "finished_at": "2026-12-19T07:10:59Z",
+      "finished_at": "2026-12-19T07:14:10Z",
       "detail": {
         "status": "resolved",
         "selected": "variant:MICRA-AV2",
@@ -120,7 +120,7 @@
     {
       "name": "collect",
       "status": "ok",
-      "finished_at": "2026-12-19T07:10:59Z",
+      "finished_at": "2026-12-19T07:14:10Z",
       "detail": {
         "coverage_rows": 13,
         "dossier": true
@@ -129,9 +129,9 @@
     {
       "name": "build",
       "status": "ok",
-      "finished_at": "2026-12-19T07:10:59Z",
+      "finished_at": "2026-12-19T07:14:10Z",
       "detail": {
-        "content_hash": "c26e6ccfb553fe9b34325c127ccf7a0de5ef7d635946531acfccc94a6da001d6",
+        "content_hash": "207269a74d0abbdcfc8ae70add34697badcb2e80f4a956825fe4f19639413487",
         "entities": {
           "Manufacturer": 1,
           "Company": 1,
@@ -153,7 +153,7 @@
     {
       "name": "verify",
       "status": "ok",
-      "finished_at": "2026-12-19T07:10:59Z",
+      "finished_at": "2026-12-19T07:14:10Z",
       "detail": {
         "passed": true,
         "checks_passed": 14,
@@ -166,12 +166,12 @@
     "change_type": "changed",
     "entities_added": {
       "ResearchRun": [
-        "run:MICRA-AV2:20261219T071059Z"
+        "run:MICRA-AV2:20261219T071410Z"
       ]
     },
     "entities_removed": {
       "ResearchRun": [
-        "run:MICRA-AV2:20261219T071040Z"
+        "run:MICRA-AV2:20261219T071059Z"
       ]
     },
     "entities_changed": {
@@ -480,9 +480,9 @@
         "SRC-SEED"
       ]
     },
-    "claims_added": 2,
-    "claims_removed": 1,
-    "claims_changed": 26,
+    "claims_added": 0,
+    "claims_removed": 0,
+    "claims_changed": 28,
     "relationships_added": 0,
     "relationships_removed": 0,
     "relationships_changed": 0,
@@ -491,5 +491,5 @@
     "data_quality_findings_added": [],
     "data_quality_findings_removed": []
   },
-  "generated_at": "2026-12-19T07:10:59Z"
+  "generated_at": "2026-12-19T07:14:10Z"
 }

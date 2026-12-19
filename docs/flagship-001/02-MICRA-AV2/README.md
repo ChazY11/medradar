@@ -27,5 +27,9 @@
 - 需确认美国以外地区型号/配置与参考编号（UDI 描述含 US，当前仅锁定 US UDI）。
 - 需核对 is_combination_product 原始字段含义。
 
-## 4. 下一轮
+## 4. 上市后（2026-12-19 更新）
+- MAUDE 品牌 `Micra AV2` total 3,438：Death 200、Injury 1,358、Malfunction 1,880；不是故障率/因果；抽样前100条型号 MC2AVR1 89/MC2AVR1-DELSYS 11。
+- 召回命中 Z-2127-2025/Z-2128-2025 为 SmartSync 软件错误 electrical reset 显示更正（组件含 Micra VR2 AV2 application D00U022），不是 AV2 植入本体召回。详见 postmarket-maude-recall.md。
+
+## 5. 下一轮
 优先取得 P150033/S161 FDA 原始文件与 Micra AV2 IFU，建立适应证、临床与工程验证证据链；然后补齐 MAUDE/召回/专利/竞品。

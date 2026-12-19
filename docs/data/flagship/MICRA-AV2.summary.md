@@ -2,7 +2,7 @@
 
 - product_id: FLAGSHIP-001-02 · slug: micra-av2 · contract: flagship-001.contract.v1
 - 目标变体: variant:micra-av2 · REF: MC2AVR1 · UDI-DI: 00763000078645 · PMA: P150033 · product_code: PNJ
-- 生成时间: 2026-12-19T07:10:59Z
+- 生成时间: 2026-12-19T07:14:10Z
 
 ## 数据覆盖与质量（机器摘要）
 

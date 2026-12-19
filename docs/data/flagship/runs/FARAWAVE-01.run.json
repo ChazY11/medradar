@@ -2,7 +2,7 @@
   "status": "completed",
   "product": "FARAWAVE-01",
   "product_id": "FLAGSHIP-001-01",
-  "run_id": "run:FARAWAVE-01:20261219T071059Z",
+  "run_id": "run:FARAWAVE-01:20261219T071410Z",
   "stage_status": {
     "resolve": "ok",
     "collect": "ok",
@@ -10,7 +10,7 @@
     "verify": "ok"
   },
   "artifact": "docs/data/flagship/FARAWAVE-01.contract-v1.json",
-  "content_hash": "4169fb5895265f1fdf8680a5f6952853ae67474cbeef09acc7adf2a418ccb1e3",
+  "content_hash": "f2a902c4a217a7a88cfd4b8ab9c246f543101fece4f0222d0807ba5122b9053f",
   "input_fingerprint": "e532cf71fb7d52e20573ec8e714d530372608c628a213df82805ae5e99d0951d",
   "created": true,
   "cached": false,
@@ -93,7 +93,7 @@
         "detail": "claims=105"
       }
     ],
-    "content_hash": "4169fb5895265f1fdf8680a5f6952853ae67474cbeef09acc7adf2a418ccb1e3",
+    "content_hash": "f2a902c4a217a7a88cfd4b8ab9c246f543101fece4f0222d0807ba5122b9053f",
     "validation": {
       "ok": true,
       "errors": [],
@@ -110,7 +110,7 @@
     {
       "name": "resolve",
       "status": "ok",
-      "finished_at": "2026-12-19T07:10:59Z",
+      "finished_at": "2026-12-19T07:14:10Z",
       "detail": {
         "status": "resolved",
         "selected": "variant:FARAWAVE-01",
@@ -120,7 +120,7 @@
     {
       "name": "collect",
       "status": "ok",
-      "finished_at": "2026-12-19T07:10:59Z",
+      "finished_at": "2026-12-19T07:14:10Z",
       "detail": {
         "coverage_rows": 14,
         "dossier": true
@@ -129,9 +129,9 @@
     {
       "name": "build",
       "status": "ok",
-      "finished_at": "2026-12-19T07:10:59Z",
+      "finished_at": "2026-12-19T07:14:10Z",
       "detail": {
-        "content_hash": "4169fb5895265f1fdf8680a5f6952853ae67474cbeef09acc7adf2a418ccb1e3",
+        "content_hash": "f2a902c4a217a7a88cfd4b8ab9c246f543101fece4f0222d0807ba5122b9053f",
         "entities": {
           "Manufacturer": 1,
           "Company": 1,
@@ -160,7 +160,7 @@
     {
       "name": "verify",
       "status": "ok",
-      "finished_at": "2026-12-19T07:10:59Z",
+      "finished_at": "2026-12-19T07:14:10Z",
       "detail": {
         "passed": true,
         "checks_passed": 14,
@@ -173,12 +173,12 @@
     "change_type": "changed",
     "entities_added": {
       "ResearchRun": [
-        "run:FARAWAVE-01:20261219T071059Z"
+        "run:FARAWAVE-01:20261219T071410Z"
       ]
     },
     "entities_removed": {
       "ResearchRun": [
-        "run:FARAWAVE-01:20261219T071040Z"
+        "run:FARAWAVE-01:20261219T071059Z"
       ]
     },
     "entities_changed": {
@@ -352,5 +352,5 @@
     "data_quality_findings_added": [],
     "data_quality_findings_removed": []
   },
-  "generated_at": "2026-12-19T07:10:59Z"
+  "generated_at": "2026-12-19T07:14:10Z"
 }
