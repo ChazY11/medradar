@@ -695,3 +695,9 @@ def test_onboarding_skip_step4_saves_prefs():
     js = mr.SCRIPT
     token = "skip.addEventListener('click',function(){if(panel.step===4){panel.draft.onboarded=true;prefs=sanitize(panel.draft);"
     assert token in js
+
+
+def test_toggle_chips_have_aria_pressed():
+    js = mr.SCRIPT
+    for token in ["aria-pressed=\"'+(on?'true':'false')+'\" data-recent-co=", "aria-pressed=\"'+(panel.sector===s?'true':'false')+'\" data-sector=", "aria-pressed=\"'+(tpl===t.id?'true':'false')+'\" data-template=", "aria-pressed=\"'+(panel.draft.role_template===t.id?'true':'false')+'\" data-template="]:
+        assert token in js, token
