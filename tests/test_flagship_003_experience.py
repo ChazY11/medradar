@@ -199,3 +199,8 @@ def test_round95_evidence_empty_state():
 def test_round96_active_sidebar_section_highlight():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'IntersectionObserver' in html and ".fp-side a.active" in html
+
+
+def test_round97_clear_evidence_search():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'fp-src-clear' in html and '清空搜索' in html
