@@ -1,0 +1,110 @@
+{
+  "seed_version": "flagship-001.seed.v1",
+  "slug": "FARAWAVE-01",
+  "product_id": "FLAGSHIP-001-01",
+  "title_zh": "Boston Scientific FARAWAVE 1.0 脉冲电场消融导管（31 mm）",
+  "title_en": "Boston Scientific FARAWAVE 1.0 Pulsed Field Ablation Catheter, 31 mm",
+  "aliases": {
+    "zh": [
+      "FARAWAVE 1.0 31 mm 脉冲电场消融导管",
+      "FARAWAVE 31 mm 消融导管"
+    ],
+    "en": [
+      "FARAWAVE 1.0 31 mm",
+      "FARAWAVE 31 mm PFA catheter"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Boston Scientific Corporation",
+    "company": "Farapulse, Inc.",
+    "brand": "FARAWAVE",
+    "family": "FARAWAVE 1.0 Pulsed Field Ablation Catheter",
+    "product": "FARAWAVE 1.0 Pulsed Field Ablation Catheter",
+    "variant_label": "31 mm",
+    "size_mm": 31,
+    "ref": "M004PF41M401",
+    "udi_di": "00191506043148",
+    "pma": "P230030",
+    "product_code": "QZI",
+    "recall_numbers": [
+      "Z-2278-2025"
+    ],
+    "clinical_trials": [
+      "NCT04612244"
+    ],
+    "system": "FARAPULSE Pulsed Field Ablation System"
+  },
+  "negative_terms": [
+    "NAV",
+    "FARAWAVE NAV",
+    "FARASTAR",
+    "FARADRIVE"
+  ],
+  "other_observed_variants": [
+    {
+      "ref": "M004PF41M402",
+      "udi_di": "00191506043155",
+      "reason": "other observed FARAWAVE-family UDI row; not target REF"
+    },
+    {
+      "ref": "M004PF41M411",
+      "udi_di": "00191506043193",
+      "reason": "FARAWAVE NAV variant; must not merge with target"
+    },
+    {
+      "ref": "M004PF41M412",
+      "udi_di": "00191506043209",
+      "reason": "FARAWAVE NAV variant; must not merge with target"
+    },
+    {
+      "ref": "M004PF41M431",
+      "udi_di": "00191506043216",
+      "reason": "other observed FARAWAVE-family UDI row; not target REF"
+    },
+    {
+      "ref": "M004PF41M432",
+      "udi_di": "00191506043223",
+      "reason": "other observed FARAWAVE-family UDI row; not target REF"
+    }
+  ],
+  "acceptance": {
+    "required_identifiers": {
+      "ref": "M004PF41M401",
+      "udi_di": "00191506043148",
+      "pma": "P230030",
+      "product_code": "QZI"
+    },
+    "forbidden_target_variant_terms": [
+      "NAV"
+    ],
+    "required_trials": [
+      "NCT04612244"
+    ],
+    "required_recalls": [
+      "Z-2278-2025"
+    ],
+    "required_relations": [
+      "variant_of",
+      "belongs_to_family",
+      "manufactured_by",
+      "part_of_system",
+      "regulated_under",
+      "studied_in",
+      "subject_of_recall",
+      "candidate_patent"
+    ],
+    "system_scope_predicates": [
+      "regulated_under",
+      "studied_in"
+    ],
+    "candidate_patent_predicate": "candidate_patent",
+    "min_claims": 8,
+    "required_spec_units": true
+  },
+  "sources": [
+    "Founder FLAGSHIP-001 strategic directive (2026-12-19)",
+    "docs/flagship-001/FARAWAVE-01/README.md",
+    "docs/data/flagship/FARAWAVE-01.json"
+  ],
+  "notes": "Confirmed product seed only. Other variant rows are observed UDI rows, not verified 35mm/other size mappings."
+}

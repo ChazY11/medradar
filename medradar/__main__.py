@@ -1005,6 +1005,14 @@ def build_parser() -> argparse.ArgumentParser:
     radar.add_argument("args", nargs=argparse.REMAINDER,
                        help="a radar subcommand such as init, run, status, map, compare, watch")
     radar.set_defaults(func=cmd_radar)
+
+    flagship = sub.add_parser(
+        "flagship",
+        help="FLAGSHIP-001 product intelligence engine: resolve, collect, build, verify, refresh",
+    )
+    flagship.add_argument("args", nargs=argparse.REMAINDER,
+                          help="a flagship subcommand such as resolve, collect, build, verify, refresh")
+    flagship.set_defaults(func=lambda args: __import__("medradar.flagship.cli", fromlist=["main"]).main(args.args))
     return parser
 
 
@@ -1018,6 +1026,14 @@ def main(argv: list[str] | None = None) -> int:
 
         try:
             return int(radar_cli.main(raw[1:]) or 0)
+        except KeyboardInterrupt:
+            print("interrupted", file=sys.stderr)
+            return 130
+    if raw and raw[0] == "flagship":
+        from .flagship.cli import main as flagship_main
+
+        try:
+            return int(flagship_main(raw[1:]) or 0)
         except KeyboardInterrupt:
             print("interrupted", file=sys.stderr)
             return 130

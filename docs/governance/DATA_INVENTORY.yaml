@@ -1427,8 +1427,28 @@ entries:
     status: GREEN
     content: json
     synthetic: false
+  - path: docs/data/flagship/FARAWAVE-01.contract-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship/FARAWAVE-01.db-snapshot.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
   - path: docs/data/flagship/FARAWAVE-01.json
     source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship/runs/FARAWAVE-01.run.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: medradar/flagship/seeds/FARAWAVE-01.json
+    source_id: curated_configuration
     status: GREEN
     content: json
     synthetic: false
