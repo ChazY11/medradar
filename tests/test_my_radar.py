@@ -124,3 +124,21 @@ def test_canonical_001a_events_templates_and_legacy_map():
     assert cls('New patent granted for catheter electrode') == 'patent_grant'
     assert cls('Mindray launches new SpO2 sensor') == 'new_product_launch'
     assert 'legacy_event_map' in mr.build_payload(date='2026-12-19', shown=[], day_total=0, visible_total=0, only='', dates=[])
+
+
+def test_trial_outcomes_title_is_not_auto_result():
+    def cls(title, kind='clinical', summary='', source=''):
+        return mr.classify_event({'kind':kind,'title':title,'summary':summary,'analysis':'','unknown':'','source':source})
+    et, tags = cls('Two-Year Outcomes After Endoscopic Bariatric Therapy')
+    assert et != 'clinical_trial_results' and 'clinical_trial_results' not in tags
+    et2, tags2 = cls('Comparison of Monitoring Systems During Sleep')
+    assert et2 == 'clinical_trial_status_change' and 'clinical_trial_results' not in tags2
+    et3, tags3 = cls('Trial results: primary endpoint met', summary='Results show benefit')
+    assert et3 == 'clinical_trial_results' and 'clinical_trial_results' in tags3
+    et4, tags4 = cls('A Study of Device X', kind='trial', summary='enrollment ongoing')
+    assert et4 == 'clinical_trial_started' and 'clinical_trial_results' not in tags4
+    et5, _ = cls('Study paused after adverse event', kind='trial', summary='study paused')
+    assert et5 == 'clinical_trial_status_change'
+    # generic technology words must not hijack the primary event type of a clinical record
+    et6, tags6 = cls('A Study of Device X', summary='study design uses new algorithm and materials')
+    assert et6 != 'new_technology_disclosure'

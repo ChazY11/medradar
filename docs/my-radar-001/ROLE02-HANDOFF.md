@@ -57,6 +57,12 @@
 - 001B 测试 8 项通过；未改 UI/localStorage/prefs schema。覆盖提升来自更宽词表，不等于精度；需真实页面抽检与人工校准。
 - 合并后由 ROLE03 部署并复核。
 
+## 001B 试验分类修复（第 29 轮）
+
+- 最新 main #1543 已把 001B 升级为 31 类 canonical 事件；本轮修复 `my_radar.py::classify_event`：去掉 RESULT_RE 裸 `outcome`、clinical 无结果兜底归 `clinical_trial_status_change`、status_change 在 CANON_ORDER 中优先于 started。
+- 真实 15 天 622 行：`clinical_trial_results` 46→10、`clinical_trial_started` 82→109、`clinical_trial_status_change` 1→10；001B 测试 10 项通过。
+- 未改 UI/localStorage/prefs schema；待 ROLE03 部署回归。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。

@@ -167,10 +167,10 @@ MANUF_RE = re.compile(r"生产制造|工厂|产能|制造基地|manufactur|plant
 SUPPLY_RE = re.compile(r"供应链|短缺|断供|supply chain|shortage|shortage of|recall supply", re.I)
 CONF_RE = re.compile(r"展会|会议|峰会|conference|summit|expo|symposium", re.I)
 GRANT_RE = re.compile(r"专利授权|授权公告|patent grant|granted patent", re.I)
-RESULT_RE = re.compile(r"结果|results?|outcome|主要终点|达到终点|topline|top-line", re.I)
+RESULT_RE = re.compile(r"结果|\bresults?\b|达到主要终点|达到终点|主要终点达到|primary endpoint met|met (the )?primary endpoint|topline|top-line|readout", re.I)
 STATUS_RE = re.compile(r"暂停|终止|恢复|状态变更|status change|paused|terminated|resumed", re.I)
 GUIDELINE_RE = re.compile(r"指南|guideline|共识|consensus", re.I)
-CANON_ORDER = ["product_recall", "safety_alert", "adverse_event_signal", "fda_pma_approval", "fda_510k_clearance", "fda_de_novo", "regulatory_clearance_other", "regulatory_change_other", "acquisition", "investment", "financing", "partnership", "financial_report", "clinical_trial_results", "clinical_trial_started", "clinical_trial_status_change", "patent_grant", "patent_publication", "paper_publication", "new_product_launch", "new_model", "product_upgrade", "product_discontinuation", "guideline_update", "standard_update", "new_technology_disclosure", "organization_people_change", "manufacturing_change", "supply_chain_change", "conference_market", "other"]
+CANON_ORDER = ["product_recall", "safety_alert", "adverse_event_signal", "fda_pma_approval", "fda_510k_clearance", "fda_de_novo", "regulatory_clearance_other", "regulatory_change_other", "acquisition", "investment", "financing", "partnership", "financial_report", "clinical_trial_results", "clinical_trial_status_change", "clinical_trial_started", "patent_grant", "patent_publication", "paper_publication", "new_product_launch", "new_model", "product_upgrade", "product_discontinuation", "guideline_update", "standard_update", "new_technology_disclosure", "organization_people_change", "manufacturing_change", "supply_chain_change", "conference_market", "other"]
 
 
 def classify_event(item: Mapping[str, Any]) -> tuple[str, list[str]]:
@@ -194,7 +194,7 @@ def classify_event(item: Mapping[str, Any]) -> tuple[str, list[str]]:
         if RESULT_RE.search(text): add("clinical_trial_results")
         elif STATUS_RE.search(text): add("clinical_trial_status_change")
         elif kind == "trial" or ident.startswith("NCT") or source == "ClinicalTrials.gov": add("clinical_trial_started")
-        else: add("clinical_trial_results")
+        else: add("clinical_trial_status_change")
     if TECH_RE.search(text): add("new_technology_disclosure")
     if PRODUCT_UPGRADE_RE.search(text): add("product_upgrade")
     if MODEL_RE.search(text): add("new_model")

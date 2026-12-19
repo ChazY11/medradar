@@ -20,9 +20,9 @@
 
 ### 事件类型分布（行级）
 
-- 001B：regulatory_approval 183、trial_result 129、other_news 89、recall 82、merger 36、financing 36、safety_warning 19、adverse_signal 11、technology_change 10、strategic_partnership 10、financial_news 6、standards 5、competitor_new_product 4、performance_change 1、new_product_model 1。
+- 001B（最新 main canonical 31 类，第29轮修复后）：fda_510k_clearance 135、clinical_trial_started 109、product_recall 82、other 55、regulatory_clearance_other 48、acquisition 36、regulatory_change_other 36、financing 23、safety_alert 19、investment 12、adverse_event_signal 11、clinical_trial_results 10、clinical_trial_status_change 10、partnership 10、organization_people_change 10、financial_report 5、new_product_launch 4、new_technology_disclosure 3、guideline_update 3、standard_update 1。
 - 001A：fda_510k_clearance 139、regulatory_change_other 79、clinical_trial_status_change 127、product_recall 88、other 66、financial_report 33、financing 25、acquisition 21、fda_pma/clearance other 11、organization_people_change 10、partnership 7、paper_publication 5、guideline_update 4、clinical_trial_results 3、new_product_launch 3。
-- 差异：001A 把 510(k)、PMA、De Novo、其他监管变化拆开；001B 把 trial / clinical 都归到 trial_result，把多数批准归到 regulatory_approval。两者服务目标不同（001A 可解释研发情报，001B 用户友好标签）。
+- 差异：工程侧 #1543 已把 001B 事件类型升级为 001A 的 31 类 canonical 事件（`my_radar_events.py`），事件 ID 基本对齐；剩余差异主要在 heuristic 命中阈值：001B 更宽松（clinical_trial_started 109、results 10），001A 更保守（clinical_trial_status_change 127、results 3）。两者事件语义已同构，覆盖差异不等于精度差异。
 
 ## 3. prefs 场景对比（全部 15 天，001B 行级；001A 唯一事件级）
 
@@ -68,3 +68,33 @@ PYTHONPATH=. python tools/my_radar_shadow_compare.py <production-json-dir> --out
 - 覆盖提升不等于精度提升：001B 对中文关键词仍是子串匹配，且扩展词表包含 broader 关键词（AI/算法/材料/影像等）；需要页面抽检与后续人工核查。已剔除 `us` 等高风险短词。
 - 001B 测试：原有 6 项 + 第27轮企业 1 项 + 第28轮技术域 1 项 = **8 项通过**；001A 测试 26 项通过。
 - 仅改服务端目录与测试，不改 `daily.py`、`my_radar_assets.py`、localStorage/prefs schema；待 ROLE03 部署并做浏览器回归。
+
+
+## 第 29 轮更新：新增域命中抽检 + canonical 试验分类修复
+
+### 新增 8 域真实命中抽检（15 天生产 daily JSON，行级，含跨日重复）
+
+| 新增域 | 命中行 | 代表样本 / 说明 |
+|---|---:|---|
+| medical_imaging | 7 | A2z Radiology AI 510(k)、MRI 研究；GE HealthCare 人事新闻因摘要含“磁共振”命中 |
+| endoscopy_minimally_invasive | 14 | 内镜减重、结肠镜 AI、Olympus 胃镜召回、KARL STORZ 视频内镜 |
+| surgical_robotics | 27 | J&J Monarch、MicroPort TiRobot、Blue Belt CORI、手术机器人新闻 |
+| infusion_life_support | 12 | B.Braun Infusomat、胰岛素泵安全警示；IABP 因摘要含“生命支持”命中 |
+| emergency_defibrillation | 3 | COMPACT BVM 复苏器（摘要含“急救”） |
+| medical_software_ai | 44 | RSNA AI 放射报告、网络安全、软件类 510(k) |
+| rehabilitation_home | 16 | 步态康复、外骨骼、睡眠监测；Shockwave 因摘要“康复”命中 |
+| materials_implants | 28 | 植入式 CGM、IOL、骨科植入物、可降解材料 |
+
+抽检结论：命中都可追溯到原文关键词，暂未发现必须删除的确定性硬错误；001B 域标签是**粗粒度主题标签**（如 IABP/BVM 被“生命支持/急救”归入相关域），不能当作精确产品分类。
+
+### canonical 事件分类修复：避免把观察性研究/登记记录误标为“试验结果”
+
+- 最新 main #1543 已把 001B 升级为 31 类 canonical 事件（新增 `my_radar_events.py`，31 类事件 ID 与 001A 对齐）。
+- 新分类器仍存在精度问题：`RESULT_RE` 包含裸 `outcome`，导致标题含 `Outcomes After...` 的观察性研究被标为 `clinical_trial_results`；无结果/无状态信号的 clinical 记录兜底也被归 `clinical_trial_results`；`clinical_trial_started` 在排序中优先于 `clinical_trial_status_change`。
+- 修复：
+  - `RESULT_RE` 收紧为明确结果信号（结果 / results / 达到主要终点 / primary endpoint met / topline / readout），去掉裸 `outcome`；
+  - 无结果、无状态信号且无启动依据的 clinical 记录归 `clinical_trial_status_change`；
+  - `CANON_ORDER` 中 `clinical_trial_status_change` 优先于 `clinical_trial_started`。
+- 真实 15 天/622 行变化：`clinical_trial_results` **46 → 10**；`clinical_trial_started` **82 → 109**；`clinical_trial_status_change` **1 → 10**；其他事件类型不变。
+- 001B 测试：**10 项通过**（9 个既有含 canonical 事件/模板/公司/域 + 1 个新增回归）；001A 测试 26 项通过。
+- 未改 UI、localStorage、prefs schema；待 ROLE03 部署并做浏览器回归。
