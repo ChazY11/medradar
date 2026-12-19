@@ -43,3 +43,13 @@
 
 ## FLAGSHIP-002 第4轮前端交付（2026-12-19）
 - [research-package-v1.json](../../data/flagship/02-MICRA-AV2.research-package-v1.json)、[media-index.json](../../data/flagship/02-MICRA-AV2.media-index.json)、[publication-v1-zh.md](publication-v1-zh.md)、[publication-v1-en-summary.md](publication-v1-en-summary.md)。
+
+## 7. AV2 文献复核（2026-12-20）
+- PubMed E-utilities 检索（Micra AV2 / Micra AV II / MC2AVR1）核对到 AV2 专属文献：
+  - 2024 Heart International 综述：Advancements in Leadless Pacemakers: What the Second-generation Micra AV2 Brings to Cardiac Care（PMID 39885931；DOI 10.17925/HI.2024.18.2.3）
+  - 2025 Cardiovascular Engineering and Technology 虚拟患者建模：Atrioventricular Synchrony Algorithm Modeling of a Leadless Pacemaker Family（PMID 40425938；DOI 10.1007/s13239-025-00783-0）
+  - 2025 Future Cardiology 装置寿命建模：Device longevity of a leadless pacemaker family（PMID 40671373；DOI 10.1080/14796678.2025.2527466）
+  - 2025 HeartRhythm Case Reports 病例：Atrioventricular synchronous pacing using a transvenous right atrial lead and an atrial mechanical sensing leadless pacemaker（2025;11(7):621–625；DOI 10.1016/j.hrcr.2025.04.003；PMC12432903）
+  - 2026 Journal of Cardiology Cases：Leadless pacemaker tine fracture resulting in device migration to the pulmonary artery（PMID 42395938；DOI 10.1016/j.jccase.2026.04.003）
+  - 2026 EHJ Case Reports：In vivo endoscopic visualization of the Micra AV2 retrieval interface（PMID 42281567；DOI 10.1093/ehjcr/ytag399）
+- 结论边界：以上为综述、建模或单例病例报告，不能证明临床优效或计算发生率；未见已完成 AV2 专属大规模随机/长期前瞻性对照结果；正在进行的 NCT07356505 / NCT07344961 仍为 RECRUITING（注册不等于结果）；legacy Micra TPS 结果不外推。
