@@ -8017,7 +8017,6 @@
         "structural": "warn",
         "evidence_verified": false,
         "flags": [
-          "missing_method",
           "source_link_check_pending"
         ]
       },
