@@ -126,3 +126,9 @@ PYTHONPATH=. python tools/my_radar_shadow_compare.py <production-json-dir> --out
 - 001B 服务端 payload 新增 `product_codes / product_family_ids / product_family_matches`，复用产品家族与中文产品目录。
 - 生产 622 行：带 product_code 164 行，解析到产品家族 163 行（编码行 99.4%，全部行 26.2%）；其余无 product_code 的行不推断。
 - 001B 测试 19 项通过；UI 暂未消费新字段。
+
+## 第 39 轮更新：企业别名最高置信度修复
+
+- 001A `_company_matches` 不再首命中锁定同一 canonical 企业，改为保留最高置信度候选（结构化字段/title 优先于正文提及）；修复繁简别名导致 `mentioned_only` 错过直接企业匹配的问题。
+- 生产样本：001A 企业直接命中（行级）**45.82% → 51.45%**；唯一事件 **29.30% → 31.64%**；001B curated 47.43% → 47.91%（含鱼跃同步后的目录）。
+- 001A 测试 32 项通过。

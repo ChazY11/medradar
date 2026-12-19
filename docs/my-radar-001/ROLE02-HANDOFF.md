@@ -109,6 +109,11 @@
 - 001B 服务端 item 新增 product_codes/product_family_ids/product_family_matches；复用 config/product_families.json 与 product_catalog_zh.json；未带产品码的行保持空。
 - 生产 622 行：164 行带码、163 行解析家族（26.2% 行覆盖）；001B 测试 19 项通过；UI 未改，待工程接入。
 
+## 第 39 轮：企业别名最高置信度
+
+- `_company_matches` 同一企业保留最高置信度匹配；繁简/多别名不再因首命中正文而锁为 mentioned_only；微創醫療等恢复 direct 命中。
+- 生产样本企业直接 29.30%→31.64%（唯一事件）、45.82%→51.45%（行级）；001A 测试 32 项通过。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。

@@ -136,7 +136,6 @@ def _company_matches(text: str, event: Mapping[str, Any], cats: Catalogs) -> lis
     title_only_source = src.startswith(('pubmed','paper','clinicaltrials','clinical')) or 'pubmed' in src_url or 'clinicaltrials.gov' in src_url or 'doi.org' in src_url
     found = {}
     for alias, cid, _ in cats._company_aliases:
-        if cid in found: continue
         if _company_alias_hit(text, alias) or _company_alias_hit(title, alias):
             in_struct = any(_contains(x, alias) or _contains(alias, x) for x in structured if x)
             in_title = _contains(title, alias)
@@ -148,7 +147,9 @@ def _company_matches(text: str, event: Mapping[str, Any], cats: Catalogs) -> lis
             elif in_title: role = 'event_subject'; basis = 'title subject mention (not structured; lower confidence)'; conf = 0.78
             else: role = 'mentioned_only'; basis = 'body mention only'; conf = 0.45
             match_type = 'direct' if role in ACCEPTED_COMPANY_ROLES else 'mentioned_only'
-            found[cid] = {'canonical_company_id': cid, 'name_zh': cats.by_company[cid].get('name_zh'), 'name_en': cats.by_company[cid].get('name_en'), 'matched_alias': alias, 'role': role, 'match_type': match_type, 'confidence': conf, 'basis': basis}
+            candidate = {'canonical_company_id': cid, 'name_zh': cats.by_company[cid].get('name_zh'), 'name_en': cats.by_company[cid].get('name_en'), 'matched_alias': alias, 'role': role, 'match_type': match_type, 'confidence': conf, 'basis': basis}
+            if cid not in found or conf > found[cid]['confidence']:
+                found[cid] = candidate
     return sorted(found.values(), key=lambda x: -x['confidence'])
 
 def _product_matches(text: str, cats: Catalogs) -> list[dict[str, Any]]:
