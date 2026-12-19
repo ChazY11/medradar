@@ -665,3 +665,9 @@ def test_legacy_store_migrates_to_main_store():
         assert "var LEGACY_STORE='" + legacy + "'" in script
         assert "raw=localStorage.getItem(LEGACY_STORE);if(raw){try{localStorage.setItem(STORE,raw);localStorage.removeItem(LEGACY_STORE);}" in script
         assert "var STORE='" + store + "'" in script
+
+
+def test_escape_clears_panel_inputs_before_close():
+    js = mr.SCRIPT
+    for token in ["if(e.key==='Escape'){var _tg=e.target;", "_tg.id==='mr-tech-q'||_tg.id==='mr-co-q'||_tg.id==='mr-kw-input'", "_tg.value='';", "_tg.id!=='mr-kw-input'", "dispatchEvent(new Event('input',{bubbles:true}))", "closePanel();return;"]:
+        assert token in js, token
