@@ -542,3 +542,9 @@ def test_discovery_integrates_001a_technologies():
     js = mr.SCRIPT
     for token in ['discovery_tech_a:10', "(prefs.selected_technologies_001a||[]).length||prefs.selected_keywords.length", "itemHas(item,'technology_ids_001a',aa)", "_effTechA", "'001A技术 '+techALabel(id)", "REL_W.discovery_tech_a"]:
         assert token in js, token
+
+
+def test_discovery_empty_state():
+    js = mr.SCRIPT
+    for token in ['雷达发现暂时没有新的匹配信号。', "emptyBlock(empty,'discovery'", '当前没有符合雷达发现条件的新企业/技术信号。可调整技术方向/关键词，或查看全部情报。', "if(kind==='discovery'){var adj2", '调整关注范围']:
+        assert token in js, token
