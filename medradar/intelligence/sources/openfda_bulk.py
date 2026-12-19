@@ -18,23 +18,65 @@ from ...collect_device import (
     SOURCE_BY_KIND, _clean, _event_track, _keyword_index, normalize_510k, normalize_pma,
 )
 from ...config import DATA_DIR, load_companies, load_tracks
-from ...util import add_months, iso, parse_date, read_json, today_utc, utc_now_iso
+from ...util import add_months, iso, parse_date, read_json, today_utc, utc_now_iso, write_json
 from ..storage import IntelligenceStore
 
 MANIFEST = "https://api.fda.gov/download.json"
 BULK_DIR = Path(os.environ.get("MEDRADAR_BULK_DIR", str(DATA_DIR / "bulk")))
 
 
-def _download(url: str, target: Path) -> Path:
+def _export_meta_path(target: Path) -> Path:
+    """Sidecar recording which openFDA export the cached archive came from.
+
+    The partition filename is stable (``device-510k-0001-of-0001.json.zip``) while the
+    contents move every export, so the filename cannot tell a fresh archive from a
+    month-old one.  Measured 2026-12-19: ``/download.json`` reported ``export_date``
+    2026-12-16 and 176,954 records while the cached archive was still the 2026-11-20
+    export, and a re-run made **0 network calls** because ``target.exists()`` was the
+    only test.  The export identity has to travel with the file.
+    """
+    return target.with_name(target.name + ".export.json")
+
+
+def _valid_zip(path: Path) -> bool:
+    try:
+        with zipfile.ZipFile(path) as archive:
+            return archive.testzip() is None
+    except (OSError, zipfile.BadZipFile):
+        return False
+
+
+def _read_export_meta(path: Path) -> dict[str, Any] | None:
+    meta = read_json(path)
+    return meta if isinstance(meta, dict) else None
+
+
+def _download(url: str, target: Path, *,
+              expected: dict[str, Any] | None = None) -> tuple[Path, bool]:
+    """Fetch ``url`` to ``target`` unless the cached ZIP is *this* export.
+
+    Returns ``(path, reused)``.  Reuse requires intact bytes **and** a sidecar naming
+    the same ``url`` / ``export_date`` / ``records``; anything else — including a
+    legacy archive with no sidecar — is re-fetched, because an unprovable cache is
+    how the dataset silently froze for a month.
+    """
+    wanted: dict[str, Any] = {"url": url, "export_date": None, "records": None}
+    for key in ("url", "export_date", "records"):
+        if expected and expected.get(key) is not None:
+            wanted[key] = expected[key]
     target.parent.mkdir(parents=True, exist_ok=True)
-    if target.exists():
-        try:
-            with zipfile.ZipFile(target) as archive:
-                if archive.testzip() is None:
-                    return target
-        except (OSError, zipfile.BadZipFile):
-            pass
+    meta_path = _export_meta_path(target)
     partial = target.with_suffix(target.suffix + ".part")
+    recorded = _read_export_meta(meta_path)
+    same_export = recorded is not None and not recorded.get("stale") and all(
+        recorded.get(key) == wanted[key] for key in ("url", "export_date", "records"))
+    if target.exists() and same_export and recorded.get("complete") and _valid_zip(target):
+        return target, True
+    if not same_export:
+        # A partial from an earlier export cannot be resumed into this one: the bytes
+        # would be spliced together and the CRC would fail after a 238 MB download.
+        partial.unlink(missing_ok=True)
+    write_json(meta_path, {**wanted, "complete": False, "started_at": utc_now_iso()}, indent=0)
     offset = partial.stat().st_size if partial.exists() else 0
     headers = {"User-Agent": "MedRadar research (https://github.com/ChazY11/medradar)"}
     if offset:
@@ -52,12 +94,19 @@ def _download(url: str, target: Path) -> Path:
     partial.replace(target)
     with zipfile.ZipFile(target) as archive:
         if archive.testzip() is not None:
+            meta_path.unlink(missing_ok=True)
             raise ValueError(f"corrupt ZIP member in {target}")
-    return target
+    write_json(meta_path, {**wanted, "complete": True, "downloaded_at": utc_now_iso(),
+                           "bytes": target.stat().st_size}, indent=0)
+    return target, False
 
 
 def _manifest(fetcher: Any) -> dict[str, Any]:
-    return fetcher.get_json(MANIFEST)
+    # `/download.json` is the only endpoint that says which export the archives
+    # belong to, and its URL never changes.  A cached copy pins the run to the export
+    # it first saw, so ask for a fresh one (offline replay still reads the fixture
+    # because Fetcher.get_json checks `offline` before `refresh`).
+    return fetcher.get_json(MANIFEST, refresh=True)
 
 
 def collect(store: IntelligenceStore, fetcher: Any, *, months: int = 120,
@@ -82,7 +131,10 @@ def collect(store: IntelligenceStore, fetcher: Any, *, months: int = 120,
     for kind in kinds:
         source = manifest["results"]["device"][kind]
         partition = source["partitions"][0]
-        archive_path = _download(partition["file"], BULK_DIR / Path(partition["file"]).name)
+        archive_path, reused = _download(
+            partition["file"], BULK_DIR / Path(partition["file"]).name,
+            expected={"export_date": source.get("export_date"),
+                      "records": source.get("total_records")})
         seen = matched = mapped = 0
         batch = []
         started = time.monotonic()
@@ -117,5 +169,6 @@ def collect(store: IntelligenceStore, fetcher: Any, *, months: int = 120,
             "export_date": source.get("export_date"), "source_records": source.get("total_records"),
             "in_window": seen, "company_resolved": matched, "track_mapped": mapped,
             "seconds": round(time.monotonic() - started, 2), "archive": str(archive_path),
+            "archive_reused": reused,
         }
     return stats
