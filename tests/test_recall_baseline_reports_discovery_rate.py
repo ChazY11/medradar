@@ -42,7 +42,7 @@ def _ledger(tmp_path: Path, observations: list[tuple], events: list[tuple] | Non
 def _baseline(tmp_path: Path, events: list[dict]) -> Path:
     path = tmp_path / "baseline.json"
     path.write_text(json.dumps({"schema": "medradar.recall_baseline.v0",
-                                "match_rule": {"window_before_days": 90, "window_after_days": 540},
+                                "match_rule": {"scope": "corpus-wide", "same_event_days": 90},
                                 "events": events}, ensure_ascii=False), encoding="utf-8")
     return path
 

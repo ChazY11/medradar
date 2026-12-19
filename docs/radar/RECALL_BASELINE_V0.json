@@ -6,9 +6,14 @@
     "statement": "每条是公开已知的行业事件，由本轮会话凭公开知识整理；**没有逐条回到一手公告核对原文**。所以本文件不是事实来源，而是一份待核的样本清单：它只用于问一个可回答的问题——我们库里有没有它。任何一条在下结论前都必须先核一手来源。"
   },
   "match_rule": {
-    "window_before_days": 90,
-    "window_after_days": 540,
-    "how": "observation 或 intel_event 的 title 同时命中 company_any 与 product_any 中的一个词；命中后取最早一条的 first_observed_at 与事件日期之差作为发现时延（正数=晚于事件）。"
+    "scope": "corpus-wide",
+    "how": "observation 或 intel_event 的 title 同时命中 company_any 与 product_any 中的一个词即算命中。**不按时间窗口过滤**：回填的历史召回 event_at 在旧年份而 first_observed_at 在 2026，围绕样本日期的窗口会按构造把它排除（R20 实测那样只剩 0/10）。",
+    "same_event_days": 90,
+    "same_event": "|world_date − 样本 date| ≤ 90 天（两侧对称）→ 同一件事，计入 discovery_rate；窗口外的命中只是「同公司 ∩ 同产品」，算 keyword_coverage，不是发现。",
+    "world_date": "observation 取 event_at，缺失或格式不对时退回 published_at；intel_event 取 event_date。日期不带时间或时区时按 UTC 解析，不按跑这个工具的机器的时区。",
+    "latency": "披露 → 发现，用**记录自己的公开日期**而不是样本里手写的日期：observation 取 published_at（缺失或格式不对时退回 event_at）→ first_observed_at；intel_event 取 event_date → first_detected_at。缺任一日期、或首次观测早于公开日期，都**不报时延**（latency_days: null），行内写明缺的是哪一个。",
+    "median": "时延中位数只算「同一件事」且带时延数字的行，并写出计了几条（latency_n）；观测早于公开日期的行被数出来（latency_inconsistent），不悄悄剔除。",
+    "declared_by_the_tool": "本段由 tools/ops/recall_baseline.py 实现，tests/test_recall_baseline_declared_rule_matches_the_tool.py 钉住两者一致（工具本身不读 match_rule，所以声明与实现漂移过一轮）。"
   },
   "events": [
     {
