@@ -695,3 +695,27 @@ def test_onboarding_skip_step4_saves_prefs():
     js = mr.SCRIPT
     token = "skip.addEventListener('click',function(){if(panel.step===4){panel.draft.onboarded=true;prefs=sanitize(panel.draft);"
     assert token in js
+
+
+def test_toggle_chips_have_aria_pressed():
+    js = mr.SCRIPT
+    for token in ["aria-pressed=\"'+(on?'true':'false')+'\" data-recent-co=", "aria-pressed=\"'+(panel.sector===s?'true':'false')+'\" data-sector=", "aria-pressed=\"'+(tpl===t.id?'true':'false')+'\" data-template=", "aria-pressed=\"'+(panel.draft.role_template===t.id?'true':'false')+'\" data-template="]:
+        assert token in js, token
+
+
+def test_toast_removal_restores_tab_focus():
+    js = mr.SCRIPT
+    for token in ["undo();box.remove();var _t=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');", "if(box.parentNode){if(box.contains(document.activeElement)){var _t=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');"]:
+        assert token in js, token
+
+
+def test_renderall_keeps_card_action_focus():
+    js = mr.SCRIPT
+    for token in ["var _ae=document.activeElement,_rfocus=null;", "var _arow=_ae.closest('#daily-list>li');", "_rfocus={idx:_arow.dataset.mrIndex,act:_ae.dataset.mrAction};", "var _rb=rows[_ri].querySelector('[data-mr-action=\"'+_rfocus.act+'\"]');", "if(_rback){try{_rback.focus();}catch(_e){}}else{var _rt=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');"]:
+        assert token in js, token
+
+
+def test_safety_toggle_and_locate_focus():
+    js = mr.SCRIPT
+    for token in ["renderAll();var _st=safetyEl.querySelector('[data-mr-safety-toggle]');if(_st){try{_st.focus();}catch(_e){}}}", "var _sf=row.querySelector('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled])');if(_sf){try{_sf.focus();}catch(_e){}}"]:
+        assert token in js, token
