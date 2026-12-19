@@ -46,9 +46,9 @@
 - 输送系统、扩张器套件、装载系统：EO 灭菌，非热原。
 - Stabilizer：EO 灭菌；单次使用 base/plate 或可复用 rail/platform/plate 为非无菌。
 
-## 7. 临床试验入口
+## 7. 临床试验入口（含 SSED A 级结果）
 - **TRISCEND II Pivotal Trial（NCT04482062）**：ACTIVE_NOT_RECRUITING；入组 864；启动 2021-04-09；主要完成 2025-12-05；申办 Edwards Lifesciences。
-- 本轮仅核实注册信息，未取得/未引用 TRISCEND II 已发表结果数字；下一轮补 PMID/主要终点/安全性结果。
+- **SSED P230013B 提取结果（Breakthrough Pathway Cohort）**：6 个月 TR 降至 ≤moderate：device 98.8%（80/81）vs control 21.6%（8/37），差 77.1%，p<0.001；hierarchical composite（KCCQ/NYHA/6MWD）：Finkelstein-Schoenfeld 5.299，p<0.001，win ratio 4.6（95% CI 2.6–8.0）；30 天 composite MAE 27.4%（26/95），上限 36.9% < 目标 70%；永久起搏 14.7%（14/95）[无既往起搏器者 22.6%（14/62）]。详 clinical-evidence.md。
 
 ## 8. 待办
 - TRISCEND II 已发表主要结果与终点定义；PMA P230013 原始 SSED；MAUDE/召回；专利/竞品；bench/工程验证；商业战略。
