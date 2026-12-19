@@ -1647,6 +1647,12 @@ def build_router(service: RadarService | None = None) -> APIRouter:
         products = list_products()
         return {"schema": "medradar.flagship.products.v1", "count": len(products), "products": products}
 
+    @router.get("/flagship/audit")
+    def flagship_audit() -> dict[str, Any]:
+        from .flagship_evidence import audit_flagship
+        products = audit_flagship()
+        return {"schema": "medradar.flagship.audit.v1", "count": len(products), "products": products}
+
     @router.get("/device")
     def device(query: str = Query(..., min_length=1, max_length=120),
                limit: int = Query(25, ge=1, le=100),

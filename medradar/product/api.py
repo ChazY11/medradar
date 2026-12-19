@@ -1117,6 +1117,12 @@ def create_app(
         products = list_products()
         return {"schema": "medradar.flagship.products.v1", "count": len(products), "products": products}
 
+    @app.get("/api/flagship/audit")
+    def flagship_audit() -> Any:
+        from medradar.radar.flagship_evidence import audit_flagship
+        products = audit_flagship()
+        return {"schema": "medradar.flagship.audit.v1", "count": len(products), "products": products}
+
     @app.get("/api/devices/quality")
     def devices_quality() -> Any:
         data = dataset()

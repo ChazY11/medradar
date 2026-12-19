@@ -829,4 +829,61 @@ def resolve_for_payload(payload: Any, fallback_query: str = "", *, explicit_dir:
     return None
 
 
-__all__ = ["resolve_flagship", "resolve_for_payload", "list_products", "data_dir", "aliases_path", "render_flagship_html", "render_flagship_summary", "load_aliases", "SCHEMA", "SCHEMA_RESOLUTION"]
+def _origin_histogram(raw: dict[str, Any]) -> dict[str, int]:
+    hist: dict[str, int] = {}
+    for x in raw.get("sources") or []:
+        if not isinstance(x, dict): continue
+        o = str(x.get("origin") or x.get("source_origin") or "unknown")
+        hist[o] = hist.get(o, 0) + 1
+    return hist
+
+
+def audit_flagship(explicit_dir: str | Path | None = None, explicit_aliases: str | Path | None = None) -> list[dict[str, Any]]:
+    """Per-product integration audit: identity resolution, sources, provenance, uncertainties, readable sections."""
+    out: list[dict[str, Any]] = []
+    for p in _load_products(explicit_dir, explicit_aliases):
+        raw = p["raw"]; ident = p["identity"]
+        primary = ident.get("udi_di") or ident.get("ref") or ident.get("pma") or ident.get("brand") or p["title_zh"]
+        res = resolve_flagship(str(primary), explicit_dir=explicit_dir, explicit_aliases=explicit_aliases)
+        method = res.get("matched_by")
+        if res.get("status") != "resolved":
+            res = resolve_flagship(p["title_zh"], explicit_dir=explicit_dir, explicit_aliases=explicit_aliases)
+            method = "title_zh_fallback"
+        resolved = res.get("status") == "resolved" and res.get("slug") == p["slug"]
+        sec = res.get("sections") if resolved else {}
+        rp = sec.get("research_package") if isinstance(sec, dict) else None
+        mi = sec.get("media_index") if isinstance(sec, dict) else None
+        srcs = [x for x in ((raw.get("sources") or [])) if isinstance(x, dict)]
+        sources_with_url = sum(1 for x in srcs if x.get("url"))
+        fda_docs = sec.get("fda_documents") or [] if isinstance(sec, dict) else []
+        traceable_docs = sum(1 for x in fda_docs if isinstance(x, dict) and x.get("url"))
+        if isinstance(rp, dict):
+            traceable_docs += sum(1 for x in (rp.get("fda_documents") or []) if isinstance(x, dict) and x.get("url"))
+        origin_summary = raw.get("source_origin") if isinstance(raw.get("source_origin"), dict) else {}
+        readable = sorted(k for k, v in (sec or {}).items() if v not in (None, "", [], {}) and k not in ("data_status", "coverage")) if resolved else []
+        out.append({
+            "slug": p["slug"], "product_id": p["product_id"], "title_zh": p["title_zh"], "title_en": p["title_en"],
+            "primary_query": primary, "identity_resolved": bool(resolved), "resolution_method": method if resolved else None,
+            "identity": ident,
+            "sources_total": len(srcs), "sources_with_url": sources_with_url,
+            "source_origin_histogram": _origin_histogram(raw),
+            "source_origin_summary": {k: v for k, v in origin_summary.items() if k != "note"},
+            "traceable_fda_documents": traceable_docs,
+            "counts": (res.get("counts") if resolved else {}),
+            "has_research_package": bool(rp), "has_media_index": bool(mi),
+            "research_package": {"schema": rp.get("schema"), "fda_documents": len(rp.get("fda_documents") or []),
+                                 "engineering_verification": len(rp.get("engineering_verification") or []),
+                                 "rd_questions": len(rp.get("rd_questions") or []),
+                                 "boundaries": len(rp.get("boundaries") or [])} if isinstance(rp, dict) else None,
+            "media_assets": mi.get("asset_count", 0) if isinstance(mi, dict) else 0,
+            "uncertainties": {"data_status": raw.get("status"), "unknowns": len((res.get("sections") or {}).get("unknowns") or []) if resolved else len(raw.get("unknowns") or []),
+                              "conflicts": len((res.get("sections") or {}).get("conflicts") or []) if resolved else len(raw.get("conflicts") or []),
+                              "open_items": len(raw.get("open_items") or [])},
+            "frontend_readable_sections": readable,
+            "research_updated_at": raw.get("generated_at"),
+            "api": {"resolve": f"/api/radar/flagship?query={primary}", "detail": f"/api/devices/{primary}"},
+        })
+    return out
+
+
+__all__ = ["resolve_flagship", "resolve_for_payload", "list_products", "data_dir", "aliases_path", "render_flagship_html", "render_flagship_summary", "load_aliases", "audit_flagship", "SCHEMA", "SCHEMA_RESOLUTION"]

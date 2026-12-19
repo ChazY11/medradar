@@ -90,3 +90,15 @@ def test_research_package_and_media_index_are_merged():
     html = fe.render_flagship_html(res)
     for needle in ("ROLE01 研究包", "研发问题", "工程验证", "媒体资产索引", "P230030B"):
         assert needle in html
+
+
+def test_product_audit_covers_ten_products():
+    rows = fe.audit_flagship(explicit_dir=ROOT / "docs" / "data" / "flagship")
+    assert len(rows) == 10
+    by = {r["slug"]: r for r in rows}
+    fw = by["FARAWAVE-01"]
+    assert fw["identity_resolved"] and fw["resolution_method"] == "udi_di"
+    assert fw["has_research_package"] and fw["has_media_index"] and fw["media_assets"] == 12
+    assert "specifications" in fw["frontend_readable_sections"] and "research_package" in fw["frontend_readable_sections"]
+    assert fw["traceable_fda_documents"] >= 6
+    assert all("identity_resolved" in r for r in rows)
