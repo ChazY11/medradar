@@ -267,7 +267,8 @@
         "clinical/technical evidence"
       ],
       "dossier_path": "docs/flagship-001/09-HARMONIC-1100/README.md",
-      "structured_data_path": "docs/data/flagship/09-HARMONIC-1100.json"
+      "structured_data_path": "docs/data/flagship/09-HARMONIC-1100.json",
+      "postmarket_summary": "MAUDE HARMONIC 1100 1887 (Death2/Injury46/Malfunction1839); sample100 Ethicon HAR1136/HAR1120; no recall matches"
     },
     {
       "id": "10",
