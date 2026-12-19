@@ -128,3 +128,15 @@ def test_audit_api_links_are_canonical_and_encoded():
         assert api["page"] in ("/flagship", "/flagship/farawave-31mm")
     masimo = next(r for r in rows if r["slug"] == "10-MASIMO-ROOT")
     assert "%20" in masimo["api"]["resolve"] or "%2F" in masimo["api"]["resolve"]
+
+
+def test_audit_includes_portfolio_and_image_registry():
+    rows = fe.audit_flagship(explicit_dir=ROOT / "docs" / "data" / "flagship")
+    assert len(rows) == 10
+    fw = next(r for r in rows if r["slug"] == "FARAWAVE-01")
+    assert fw["portfolio_index"]["priority_tier"] == "reference"
+    assert fw["portfolio_index"]["publication_exists_zh"] is True
+    assert fw["portfolio_index"]["metrics"]["rd_questions"] == 4
+    assert fw["official_images"]["status"] == "in_use_official"
+    assert fw["official_images"]["asset_count"] >= 1
+    assert all("portfolio_index" in r and "official_images" in r for r in rows)
