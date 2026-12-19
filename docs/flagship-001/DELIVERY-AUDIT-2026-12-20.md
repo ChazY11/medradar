@@ -115,3 +115,25 @@
 - `media_index_ref` 十款全部指向 main 中存在的媒体索引。
 - 说明：rp 的 `sources` 表计数为 0 属正常——rp 使用 source_ids 引用主档 `sources` 表（各产品 8–29 条）；不是缺少来源。
 - 本轮未修改 research-package 内容。
+
+## 17. 第 91 轮综合验收快照（2026-12-20）
+
+- 证据门：35 个旗舰 JSON，**0 fail / 20 warn**（W002×10 + W003×10；W004=0、W005=0；W002 无条件、W003 为扩展键）。
+- 交接脚本 `tools/flagship_handoff_check.py`：products=10、json_files=35、md_files=90、relative_links=132、errors=0。
+- 十款 README、中文出版稿、英文摘要齐全；9/9 非 FARAWAVE 深读稿存在；portfolio-index 的 deep_read_count=9、media_asset_total=91、rd_questions_total=31、all_passed=true。
+- 生产 `/flagship`：仅 `/flagship/farawave-31mm` 一个完整产品页；其余 9 款显示资料准备中；9 个产品路由全部 404（未发布）；生产来源计数为最新值（17/12/9/9/9/12/12/8/8）。
+- 结论：研究交付层与可消费元数据已在 main 完成；公开页面发布仍由 ROLE03 决定；未改生产。
+
+## 18. 证据等级分布总览（2026-12-20）
+
+- 新增 [EVIDENCE-GRADE-DISTRIBUTION-2026-12-20.md](EVIDENCE-GRADE-DISTRIBUTION-2026-12-20.md)：十款来源等级机械分布与合计（A=58, A/C=1, B=30, B/C=1, C=31, D=3, E=1）；仅结构计数，不代表临床优效或完整性。
+
+## 19. 三层聚合一致性复核（2026-12-20）
+
+- 对照最新 main 主档/研究包/媒体索引与 `PORTFOLIO.json`、`FLAGSHIP-002.portfolio-index-v1.json`、`SCHEMA-AUDIT.json`：
+  - 实际 sources 合计 **125**，逐产品 source_count 与 PORTFOLIO、SCHEMA-AUDIT 全部一致；
+  - 实际 media assets 合计 **91**，逐产品 media_assets 与 portfolio-index metrics 一致，validation.media_asset_total=91；
+  - 实际 rd_questions 合计 **31**，逐产品一致，validation.rd_questions_total=31；
+  - deep_read_exists 与 9 款深读文件存在性一致；validation.deep_read_count=9；all_passed=true；
+  - 未发现 mismatch（0 issues）。
+- 边界：聚合一致性只说明机械计数/路径同步；不代表事实正确或临床完整性。

@@ -497,7 +497,7 @@ def product_follow_html(*, product_id: str = "", text: Any = "") -> str:
             ' style="min-height:44px;padding:8px 14px;border:1px solid #b4c8e0;border-radius:10px;background:#fff;color:#0b2545;font:inherit;cursor:pointer">关注该产品</button>'
             '<span>关注「' + _html.escape(label) + '」后，每日情报的「我的情报」会优先展示该产品动态。</span>'
             '<a href="/daily" style="min-height:44px;display:inline-flex;align-items:center">去「我的雷达」查看 →</a>'
-            '<span class="mr-product-follow-note small muted" style="flex-basis:100%">使用稳定产品 ID 保存；设置保存在当前浏览器，暂不跨设备同步。</span>'
+            '<span class="mr-product-follow-note small muted" role="status" aria-live="polite" style="flex-basis:100%">使用稳定产品 ID 保存；设置保存在当前浏览器，暂不跨设备同步。</span>'
             '</div>')
 
 
@@ -530,7 +530,7 @@ def company_follow_html(name: str, duns: str = "") -> str:
             ' style="min-height:44px;padding:8px 14px;border:1px solid #b4c8e0;border-radius:10px;background:#fff;color:#0b2545;font:inherit;cursor:pointer">关注企业</button>'
             '<span class="mr-follow-label">关注「' + _html.escape(label) + '」后，每日情报的「我的情报」会优先展示该企业动态。</span>'
             '<a href="/daily" style="min-height:44px;display:inline-flex;align-items:center">去「我的雷达」查看 →</a>'
-            '<span class="mr-follow-note small muted" style="flex-basis:100%">设置保存在当前浏览器，暂不跨设备同步；不上传你的关注信息。</span>'
+            '<span class="mr-follow-note small muted" role="status" aria-live="polite" style="flex-basis:100%">设置保存在当前浏览器，暂不跨设备同步；不上传你的关注信息。</span>'
             '</div>')
 
 
