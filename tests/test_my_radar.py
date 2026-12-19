@@ -707,3 +707,9 @@ def test_toast_removal_restores_tab_focus():
     js = mr.SCRIPT
     for token in ["undo();box.remove();var _t=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');", "if(box.parentNode){if(box.contains(document.activeElement)){var _t=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');"]:
         assert token in js, token
+
+
+def test_renderall_keeps_card_action_focus():
+    js = mr.SCRIPT
+    for token in ["var _ae=document.activeElement,_rfocus=null;", "var _arow=_ae.closest('#daily-list>li');", "_rfocus={idx:_arow.dataset.mrIndex,act:_ae.dataset.mrAction};", "var _rb=rows[_ri].querySelector('[data-mr-action=\"'+_rfocus.act+'\"]');", "if(_rback){try{_rback.focus();}catch(_e){}}else{var _rt=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');"]:
+        assert token in js, token
