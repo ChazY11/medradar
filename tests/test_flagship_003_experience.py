@@ -276,3 +276,9 @@ def test_round117_print_friendly_page():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert '打印本页' in html and '@media print' in html
     assert 'window.print()' in html and '.fp-section[hidden]{display:block!important}' in html
+
+
+def test_round118_copy_visible_parameter_table():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'fp-copy-specs' in html and '复制参数表' in html
+    assert '分类/参数\\t公开值与解释\\t适用范围/条件' in html
