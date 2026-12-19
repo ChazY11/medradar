@@ -208,3 +208,7 @@ openFDA MAUDE 宽口径 device.brand_name:FARAWAVE 查询时点 total = **5,665*
 
 ## 2026-12-19 更新：PMA/鞘口径核实
 - 审批函 P230030A（2024-01-30）确认 PMA P230030；SSED 页脚 P240030 属源文异常；IFU 明确 12F (4mm) 导管，bench 验收写 13.1 Fr sheath，两者并列保留。详见 pma-sheath-reconciliation.md。
+
+
+## 2026-12-19 更新：原版IFU标签摘录
+- P230030C PAF适应证、18+成人人群、6类禁忌、关键警告/注意事项已摘录；S007持续AF标签仍属独立增补文件。详见 ifu-label-extract.md。
