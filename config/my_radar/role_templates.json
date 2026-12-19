@@ -1,0 +1,435 @@
+{
+  "schema": "my-radar.role-templates.v1",
+  "version": "2026-12-19",
+  "note": "Defaults only. User explicit selections always override role defaults; no role locks the user's choices.",
+  "roles": [
+    {
+      "id": "hardware_engineer",
+      "label_zh": "硬件研发工程师",
+      "label_en": "Hardware R&D Engineer",
+      "default_domains": [
+        "electronics_hardware",
+        "analog_frontend",
+        "dsp",
+        "energy_battery",
+        "emc"
+      ],
+      "default_technologies": [
+        "electronics_hardware",
+        "analog_frontend",
+        "dsp",
+        "energy_battery",
+        "emc",
+        "medical_sensors"
+      ],
+      "default_event_types": [
+        "new_product_launch",
+        "new_model",
+        "product_upgrade",
+        "recall",
+        "safety_alert",
+        "technology_disclosure"
+      ],
+      "priority_event_types": [
+        "product_recall",
+        "safety_alert"
+      ]
+    },
+    {
+      "id": "embedded_software_engineer",
+      "label_zh": "嵌入式软件工程师",
+      "label_en": "Embedded Software Engineer",
+      "default_domains": [
+        "medical_software_ai",
+        "electronics_hardware",
+        "medical_sensors"
+      ],
+      "default_technologies": [
+        "embedded_software",
+        "control_algorithms",
+        "cybersecurity_privacy",
+        "medical_interoperability"
+      ],
+      "default_event_types": [
+        "new_product_launch",
+        "product_upgrade",
+        "fda_510k_clearance",
+        "cybersecurity",
+        "software release",
+        "patent_publication"
+      ],
+      "priority_event_types": [
+        "product_recall",
+        "safety_alert"
+      ]
+    },
+    {
+      "id": "algorithm_engineer",
+      "label_zh": "算法工程师",
+      "label_en": "Algorithm Engineer",
+      "default_domains": [
+        "medical_software_ai",
+        "ecg_diagnosis",
+        "patient_monitoring"
+      ],
+      "default_technologies": [
+        "artificial_intelligence",
+        "dsp",
+        "control_algorithms",
+        "signal_quality",
+        "clinical_validation"
+      ],
+      "default_event_types": [
+        "paper_publication",
+        "new_technology_disclosure",
+        "patent_publication",
+        "clinical_trial_results",
+        "fda_510k_clearance",
+        "product_upgrade"
+      ],
+      "priority_event_types": [
+        "safety_alert"
+      ]
+    },
+    {
+      "id": "mechanical_engineer",
+      "label_zh": "结构工程师",
+      "label_en": "Mechanical Engineer",
+      "default_domains": [
+        "surgical_instruments",
+        "surgical_robotics",
+        "endoscopy_minimally_invasive"
+      ],
+      "default_technologies": [
+        "mechanical_structure",
+        "motor_drive",
+        "materials_coatings",
+        "reliability",
+        "manufacturing_process",
+        "test_metrology"
+      ],
+      "default_event_types": [
+        "new_product_launch",
+        "new_model",
+        "product_upgrade",
+        "patent_publication",
+        "paper_publication",
+        "recall"
+      ],
+      "priority_event_types": [
+        "product_recall",
+        "safety_alert"
+      ]
+    },
+    {
+      "id": "materials_engineer",
+      "label_zh": "材料工程师",
+      "label_en": "Materials Engineer",
+      "default_domains": [
+        "materials_implants",
+        "cardiovascular_intervention"
+      ],
+      "default_technologies": [
+        "materials_coatings",
+        "biocompatibility",
+        "sterilization",
+        "reliability"
+      ],
+      "default_event_types": [
+        "paper_publication",
+        "patent_publication",
+        "recall",
+        "fda_pma_approval",
+        "fda_510k_clearance"
+      ],
+      "priority_event_types": [
+        "product_recall",
+        "safety_alert"
+      ]
+    },
+    {
+      "id": "sensor_engineer",
+      "label_zh": "传感器工程师",
+      "label_en": "Sensor Engineer",
+      "default_domains": [
+        "medical_sensors",
+        "patient_monitoring"
+      ],
+      "default_technologies": [
+        "medical_sensors",
+        "analog_frontend",
+        "dsp",
+        "signal_quality",
+        "test_metrology"
+      ],
+      "default_event_types": [
+        "paper_publication",
+        "patent_publication",
+        "product_upgrade",
+        "new_product_launch",
+        "fda_510k_clearance"
+      ],
+      "priority_event_types": [
+        "safety_alert"
+      ]
+    },
+    {
+      "id": "test_validation_engineer",
+      "label_zh": "测试验证工程师",
+      "label_en": "Test & Validation Engineer",
+      "default_domains": [
+        "medical_sensors",
+        "patient_monitoring",
+        "respiratory_support"
+      ],
+      "default_technologies": [
+        "test_metrology",
+        "reliability",
+        "biocompatibility",
+        "clinical_validation",
+        "quality"
+      ],
+      "default_event_types": [
+        "guideline_update",
+        "standard_update",
+        "recall",
+        "safety_alert",
+        "fda_510k_clearance"
+      ],
+      "priority_event_types": [
+        "product_recall",
+        "safety_alert",
+        "standard_update"
+      ]
+    },
+    {
+      "id": "systems_engineer",
+      "label_zh": "系统工程师",
+      "label_en": "Systems Engineer",
+      "default_domains": [
+        "patient_monitoring",
+        "respiratory_support",
+        "medical_software_ai"
+      ],
+      "default_technologies": [
+        "medical_interoperability",
+        "reliability",
+        "hmi",
+        "control_algorithms",
+        "cybersecurity_privacy"
+      ],
+      "default_event_types": [
+        "new_product_launch",
+        "product_upgrade",
+        "standard_update",
+        "fda_510k_clearance",
+        "paper_publication"
+      ],
+      "priority_event_types": [
+        "safety_alert"
+      ]
+    },
+    {
+      "id": "production_process_engineer",
+      "label_zh": "生产工艺工程师",
+      "label_en": "Manufacturing Process Engineer",
+      "default_domains": [
+        "surgical_instruments",
+        "materials_implants"
+      ],
+      "default_technologies": [
+        "manufacturing_process",
+        "materials_coatings",
+        "sterilization",
+        "reliability"
+      ],
+      "default_event_types": [
+        "recall",
+        "safety_alert",
+        "manufacturing_change",
+        "supply_chain_change",
+        "standard_update"
+      ],
+      "priority_event_types": [
+        "product_recall",
+        "safety_alert"
+      ]
+    },
+    {
+      "id": "clinical_research",
+      "label_zh": "临床研究人员",
+      "label_en": "Clinical Research Professional",
+      "default_domains": [
+        "cardiovascular_intervention",
+        "electrophysiology_ablation",
+        "medical_software_ai"
+      ],
+      "default_technologies": [
+        "clinical_validation",
+        "artificial_intelligence"
+      ],
+      "default_event_types": [
+        "clinical_trial_started",
+        "clinical_trial_results",
+        "clinical_trial_status_change",
+        "paper_publication",
+        "guideline_update"
+      ],
+      "priority_event_types": [
+        "clinical_trial_results",
+        "safety_alert"
+      ]
+    },
+    {
+      "id": "regulatory_affairs",
+      "label_zh": "注册法规工程师",
+      "label_en": "Regulatory Affairs Engineer",
+      "default_domains": [
+        "cardiovascular_intervention",
+        "electrophysiology_ablation",
+        "patient_monitoring"
+      ],
+      "default_technologies": [
+        "clinical_validation",
+        "test_metrology",
+        "cybersecurity_privacy"
+      ],
+      "default_event_types": [
+        "fda_510k_clearance",
+        "fda_pma_approval",
+        "fda_de_novo",
+        "regulatory_change_other",
+        "product_recall",
+        "safety_alert",
+        "guideline_update",
+        "standard_update"
+      ],
+      "priority_event_types": [
+        "fda_pma_approval",
+        "fda_510k_clearance",
+        "product_recall",
+        "safety_alert",
+        "guideline_update",
+        "standard_update"
+      ]
+    },
+    {
+      "id": "quality_manager",
+      "label_zh": "质量管理人员",
+      "label_en": "Quality Manager",
+      "default_domains": [
+        "patient_monitoring",
+        "respiratory_support",
+        "surgical_instruments"
+      ],
+      "default_technologies": [
+        "reliability",
+        "sterilization",
+        "biocompatibility",
+        "manufacturing_process"
+      ],
+      "default_event_types": [
+        "product_recall",
+        "safety_alert",
+        "manufacturing_change",
+        "standard_update",
+        "adverse_event_signal"
+      ],
+      "priority_event_types": [
+        "product_recall",
+        "safety_alert"
+      ]
+    },
+    {
+      "id": "product_manager",
+      "label_zh": "产品经理",
+      "label_en": "Product Manager",
+      "default_domains": [
+        "patient_monitoring",
+        "respiratory_support",
+        "surgical_robotics"
+      ],
+      "default_technologies": [
+        "hmi",
+        "medical_interoperability",
+        "artificial_intelligence"
+      ],
+      "default_event_types": [
+        "new_product_launch",
+        "new_model",
+        "product_upgrade",
+        "partnership",
+        "partnership",
+        "fda_510k_clearance",
+        "acquisition"
+      ],
+      "priority_event_types": [
+        "new_product_launch",
+        "fda_pma_approval",
+        "acquisition"
+      ]
+    },
+    {
+      "id": "tech_intelligence",
+      "label_zh": "技术情报人员",
+      "label_en": "Technology Intelligence Analyst",
+      "default_domains": [
+        "patient_monitoring",
+        "ultrasound_imaging",
+        "surgical_robotics"
+      ],
+      "default_technologies": [
+        "artificial_intelligence",
+        "medical_sensors",
+        "materials_coatings"
+      ],
+      "default_event_types": [
+        "patent_publication",
+        "patent_grant",
+        "paper_publication",
+        "new_technology_disclosure",
+        "acquisition",
+        "partnership",
+        "fda_pma_approval",
+        "fda_510k_clearance"
+      ],
+      "priority_event_types": [
+        "patent_grant",
+        "new_technology_disclosure",
+        "acquisition"
+      ]
+    },
+    {
+      "id": "rd_director",
+      "label_zh": "研发总监",
+      "label_en": "R&D Director",
+      "default_domains": [
+        "patient_monitoring",
+        "cardiovascular_intervention",
+        "surgical_robotics"
+      ],
+      "default_technologies": [
+        "artificial_intelligence",
+        "medical_sensors",
+        "materials_coatings",
+        "control_algorithms"
+      ],
+      "default_event_types": [
+        "new_product_launch",
+        "new_technology_disclosure",
+        "fda_pma_approval",
+        "fda_510k_clearance",
+        "acquisition",
+        "partnership",
+        "clinical_trial_results",
+        "guideline_update"
+      ],
+      "priority_event_types": [
+        "new_product_launch",
+        "acquisition",
+        "fda_pma_approval",
+        "new_technology_disclosure"
+      ]
+    }
+  ]
+}

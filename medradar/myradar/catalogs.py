@@ -1,0 +1,107 @@
+"""Load the versioned MY-RADAR taxonomy catalogs (pure stdlib)."""
+from __future__ import annotations
+import hashlib, json, re, unicodedata
+from pathlib import Path
+from typing import Any
+
+DEFAULT_CONFIG_DIR = Path(__file__).resolve().parents[2] / 'config' / 'my_radar'
+SHORT_CONTEXT = {
+    'AI': re.compile(r'(?i)(artificial intelligence|machine learning|人工智能|机器学习|算法|模型|影像|辅助诊断|deep learning|neural network)'),
+    'RF': re.compile(r'(?i)(射频|radiofrequency|radio frequency|ablation|消融)'),
+    'CT': re.compile(r'(?i)(computerized tomography|computed tomography|计算机断层|断层|影像)'),
+    'US': re.compile(r'(?i)(ultrasound|超声|echocard|ultrason)'),
+    'EP': re.compile(r'(?i)(electrophysiology|电生理|ablation|消融)'),
+}
+
+def norm(value: Any) -> str:
+    text = unicodedata.normalize('NFKC', str(value or '')).strip().lower()
+    return re.sub(r'\s+', ' ', text)
+
+def _contains_term(text: str, term: str) -> bool:
+    if not term:
+        return False
+    t = str(term).strip()
+    if not t:
+        return False
+    upper = t.upper()
+    if upper in SHORT_CONTEXT:
+        pat = r'(?<![A-Za-z0-9])' + re.escape(t) + r'(?![A-Za-z0-9])'
+        return bool(re.search(pat, text)) and bool(SHORT_CONTEXT[upper].search(text))
+    if re.fullmatch(r'[A-Za-z0-9.&+/\-]{1,3}', t):
+        pat = r'(?<![A-Za-z0-9])' + re.escape(t) + r'(?![A-Za-z0-9])'
+        return bool(re.search(pat, text, flags=0 if t.isupper() else re.IGNORECASE))
+    if not re.search(r'[\u4e00-\u9fff]', t):
+        flags = 0 if (len(t) <= 4 and t.isupper()) else re.IGNORECASE
+        pat = r'(?<![A-Za-z0-9])' + re.escape(t) + r'(?![A-Za-z0-9])'
+        return bool(re.search(pat, text, flags))
+    return norm(t) in norm(text)
+
+class Catalogs:
+    def __init__(self, root: str | Path | None = None):
+        self.root = Path(root) if root else DEFAULT_CONFIG_DIR
+        self.companies = self._load('companies.json').get('companies', [])
+        self.domains = self._load('domains.json').get('domains', [])
+        self.technologies = self._load('technologies.json').get('technologies', [])
+        self.event_types = self._load('event_types.json').get('event_types', [])
+        self.roles = self._load('role_templates.json').get('roles', [])
+        self.products = self._load('products.json').get('products', [])
+        self.by_company = {c['canonical_company_id']: c for c in self.companies}
+        self.by_domain = {d['id']: d for d in self.domains}
+        self.by_tech = {t['id']: t for t in self.technologies}
+        self.by_event = {e['id']: e for e in self.event_types}
+        self.by_role = {r['id']: r for r in self.roles}
+        self.by_product = {p['product_id']: p for p in self.products}
+        self._hash = self._fingerprint()
+        self.version = 'my-radar-001a.v1:' + self._hash[:12]
+        self._company_aliases = self._build_company_aliases()
+        self._domain_terms = self._build_domain_terms()
+        self._tech_terms = self._build_tech_terms()
+
+    def _load(self, name: str) -> dict[str, Any]:
+        return json.loads((self.root / name).read_text(encoding='utf-8'))
+
+    def _fingerprint(self) -> str:
+        h = hashlib.sha256()
+        for name in ('companies.json','domains.json','technologies.json','event_types.json','role_templates.json','products.json'):
+            p = self.root / name
+            if p.exists():
+                h.update(name.encode()); h.update(p.read_bytes())
+        return h.hexdigest()
+
+    def _build_company_aliases(self) -> list[tuple[str, str, str]]:
+        items = []
+        for c in self.companies:
+            names = [c.get('name_en'), c.get('name_zh'), c.get('canonical_company_id')] + list(c.get('aliases') or [])
+            for name in names:
+                if name:
+                    items.append((str(name), c['canonical_company_id'], 'alias'))
+        items.sort(key=lambda x: -len(x[0]))
+        return items
+
+    def _build_domain_terms(self) -> list[tuple[str, str, str, str]]:
+        out = []
+        for d in self.domains:
+            for term in [d.get('label_zh'), d.get('label_en')] + list(d.get('synonyms') or []):
+                if term:
+                    out.append((str(term), d['id'], d['id'], 'domain'))
+            for sub in d.get('subdomains') or []:
+                for term in [sub.get('zh'), sub.get('en')] + list(sub.get('terms') or []):
+                    if term:
+                        out.append((str(term), d['id'], sub['id'], 'subdomain'))
+        out.sort(key=lambda x: -len(x[0]))
+        return out
+
+    def _build_tech_terms(self) -> list[tuple[str, str]]:
+        out = []
+        for t in self.technologies:
+            for term in [t.get('label_zh'), t.get('label_en')] + list(t.get('synonyms') or []):
+                if term:
+                    out.append((str(term), t['id']))
+        out.sort(key=lambda x: -len(x[0]))
+        return out
+
+    def contains(self, text: str, term: str) -> bool:
+        return _contains_term(text, term)
+
+def load_catalogs(root: str | Path | None = None) -> Catalogs:
+    return Catalogs(root)

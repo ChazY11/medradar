@@ -1,0 +1,324 @@
+{
+  "schema": "my-radar.technologies.v1",
+  "version": "2026-12-19",
+  "short_token_rules": {
+    "AI": "Only match when context contains artificial intelligence/算法/模型/影像/辅助诊断/机器学习",
+    "RF": "Only match with 射频/radiofrequency/ablation/消融",
+    "CT": "Only match with computed tomography/计算机断层/影像; not substring of contact",
+    "US": "Only match as standalone 'US' with ultrasound/超声 context; never substring",
+    "EP": "Only match with electrophysiology/电生理/ablation",
+    "EC": "Only match with 电化学/electrochemistry context"
+  },
+  "technologies": [
+    {
+      "id": "electronics_hardware",
+      "label_zh": "电子硬件",
+      "label_en": "Electronics Hardware",
+      "synonyms": [
+        "硬件",
+        "电路板",
+        "PCB",
+        "模拟电路",
+        "电子设计"
+      ]
+    },
+    {
+      "id": "analog_frontend",
+      "label_zh": "模拟前端",
+      "label_en": "Analog Front-End",
+      "synonyms": [
+        "AFE",
+        "模拟前端",
+        "低噪声放大器",
+        "前置放大"
+      ]
+    },
+    {
+      "id": "dsp",
+      "label_zh": "数字信号处理",
+      "label_en": "Digital Signal Processing",
+      "synonyms": [
+        "DSP",
+        "数字信号处理",
+        "滤波",
+        "去噪"
+      ]
+    },
+    {
+      "id": "embedded_software",
+      "label_zh": "嵌入式软件",
+      "label_en": "Embedded Software",
+      "synonyms": [
+        "嵌入式",
+        "固件",
+        "firmware",
+        "MCU",
+        "RTOS"
+      ]
+    },
+    {
+      "id": "control_algorithms",
+      "label_zh": "控制算法",
+      "label_en": "Control Algorithms",
+      "synonyms": [
+        "控制算法",
+        "控制律",
+        "PID",
+        "模型预测控制",
+        "MPC"
+      ]
+    },
+    {
+      "id": "optical_system",
+      "label_zh": "光学系统",
+      "label_en": "Optical Systems",
+      "synonyms": [
+        "光学",
+        "镜头",
+        "光路",
+        "光学设计",
+        "LED"
+      ]
+    },
+    {
+      "id": "medical_sensors",
+      "label_zh": "医疗传感器",
+      "label_en": "Medical Sensors",
+      "synonyms": [
+        "传感器",
+        "sensor",
+        "PPG",
+        "电极",
+        "压力传感",
+        "流量传感"
+      ]
+    },
+    {
+      "id": "mechanical_structure",
+      "label_zh": "机械结构",
+      "label_en": "Mechanical Structure",
+      "synonyms": [
+        "机械结构",
+        "结构设计",
+        "连接方式",
+        "机构",
+        "机械臂"
+      ]
+    },
+    {
+      "id": "fluid_control",
+      "label_zh": "流体控制",
+      "label_en": "Fluid Control",
+      "synonyms": [
+        "流体",
+        "气路",
+        "阀门",
+        "流量控制",
+        "比例阀",
+        "泵"
+      ]
+    },
+    {
+      "id": "motor_drive",
+      "label_zh": "电机与驱动",
+      "label_en": "Motors & Drives",
+      "synonyms": [
+        "电机",
+        "驱动器",
+        "伺服",
+        "motor",
+        "actuator"
+      ]
+    },
+    {
+      "id": "materials_coatings",
+      "label_zh": "材料与涂层",
+      "label_en": "Materials & Coatings",
+      "synonyms": [
+        "材料",
+        "涂层",
+        "生物材料",
+        "高分子",
+        "合金"
+      ]
+    },
+    {
+      "id": "electrode_technology",
+      "label_zh": "电极技术",
+      "label_en": "Electrode Technology",
+      "synonyms": [
+        "电极",
+        "electrode",
+        "电极设计",
+        "contacts"
+      ]
+    },
+    {
+      "id": "energy_battery",
+      "label_zh": "能源与电池",
+      "label_en": "Energy & Battery",
+      "synonyms": [
+        "电池",
+        "battery",
+        "能源",
+        "功耗",
+        "电源"
+      ]
+    },
+    {
+      "id": "thermal_management",
+      "label_zh": "热管理",
+      "label_en": "Thermal Management",
+      "synonyms": [
+        "热管理",
+        "散热",
+        "温升",
+        "thermal"
+      ]
+    },
+    {
+      "id": "emc",
+      "label_zh": "电磁兼容",
+      "label_en": "EMC",
+      "synonyms": [
+        "EMC",
+        "电磁兼容",
+        "IEC 60601-1-2",
+        "电磁干扰"
+      ]
+    },
+    {
+      "id": "biocompatibility",
+      "label_zh": "生物相容性",
+      "label_en": "Biocompatibility",
+      "synonyms": [
+        "生物相容性",
+        "ISO 10993",
+        "biocompatibility"
+      ]
+    },
+    {
+      "id": "reliability",
+      "label_zh": "可靠性",
+      "label_en": "Reliability",
+      "synonyms": [
+        "可靠性",
+        "失效模式",
+        "FMEA",
+        "寿命",
+        "加速试验"
+      ]
+    },
+    {
+      "id": "hmi",
+      "label_zh": "人机交互",
+      "label_en": "Human-Machine Interface",
+      "synonyms": [
+        "人机交互",
+        "HMI",
+        "触摸屏",
+        "界面设计",
+        "可用性"
+      ]
+    },
+    {
+      "id": "manufacturing_process",
+      "label_zh": "制造工艺",
+      "label_en": "Manufacturing Process",
+      "synonyms": [
+        "制造工艺",
+        "生产工艺",
+        "装配",
+        "process control",
+        "质量管理"
+      ]
+    },
+    {
+      "id": "sterilization",
+      "label_zh": "消毒与灭菌",
+      "label_en": "Sterilization",
+      "synonyms": [
+        "灭菌",
+        "消毒",
+        "sterilization",
+        "环氧乙烷",
+        "EO"
+      ]
+    },
+    {
+      "id": "medical_interoperability",
+      "label_zh": "医疗数据互联",
+      "label_en": "Medical Data Interoperability",
+      "synonyms": [
+        "互联",
+        "HL7",
+        "FHIR",
+        "接口",
+        "数据交换",
+        "网络"
+      ]
+    },
+    {
+      "id": "cybersecurity_privacy",
+      "label_zh": "网络安全与隐私",
+      "label_en": "Cybersecurity & Privacy",
+      "synonyms": [
+        "网络安全",
+        "网络安全",
+        "cybersecurity",
+        "数据安全",
+        "隐私",
+        "SBOM"
+      ]
+    },
+    {
+      "id": "artificial_intelligence",
+      "label_zh": "人工智能",
+      "label_en": "Artificial Intelligence",
+      "synonyms": [
+        "人工智能",
+        "机器学习",
+        "深度学习",
+        "AI",
+        "neural network"
+      ]
+    },
+    {
+      "id": "clinical_validation",
+      "label_zh": "临床验证",
+      "label_en": "Clinical Validation",
+      "synonyms": [
+        "临床验证",
+        "临床试验",
+        "临床评价",
+        "终点",
+        "validation"
+      ]
+    },
+    {
+      "id": "test_metrology",
+      "label_zh": "测试与计量",
+      "label_en": "Test & Metrology",
+      "synonyms": [
+        "测试",
+        "计量",
+        "标定",
+        "calibration",
+        "verification",
+        "bench test"
+      ]
+    },
+    {
+      "id": "signal_quality",
+      "label_zh": "信号质量/抗干扰",
+      "label_en": "Signal Quality & Artifact Rejection",
+      "synonyms": [
+        "信号质量",
+        "抗运动干扰",
+        "低灌注",
+        "SQI",
+        "artifact"
+      ]
+    }
+  ]
+}

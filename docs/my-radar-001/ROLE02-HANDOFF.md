@@ -1,0 +1,30 @@
+# MY-RADAR-001A · ROLE 02 / ROLE 03 交接说明
+
+> 本 PR 只新增纯逻辑与受控配置，不修改现有 `daily.py`、`front.py`、`human.py` 或生产部署；工程 Agent 可直接消费模块与契约。
+
+## 文件清单
+
+- `config/my_radar/companies.json`：27 家 canonical 企业、别名、品牌、母子公司/收购有效时间与来源。
+- `config/my_radar/domains.json`：20 个一级研发领域 + 93 个子方向。
+- `config/my_radar/technologies.json`：26 个跨产品技术方向；`short_token_rules` 记录 AI/RF/CT/US/EP 等缩写上下文规则。
+- `config/my_radar/event_types.json`：31 个标准事件类型及 510k/PMA/专利/试验/不良事件消歧规则。
+- `config/my_radar/role_templates.json`：15 个岗位默认模板（可被用户显式设置覆盖）。
+- `config/my_radar/products.json`：10 个旗舰产品别名映射（首版）。
+- `medradar/myradar/`：`Catalogs` 加载器、`classify_event()`、`personalize_event()`、`build_feed()`、`dedupe_events()`、`PersonalizationEngine`。
+- `tests/test_my_radar_personalization.py`：12 项规则/场景/边界测试。
+- `tools/my_radar_evaluate.py`：真实样本只读评估脚本。
+- `docs/my-radar-001/BASELINE.md`、`DATA-CONTRACT-v1.md`、`EVALUATION.md`。
+
+## 工程接口建议（首版）
+
+1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。
+2. `personal`、`discovery`、`safety_alerts` 分开渲染；严格企业筛选只作用于 `personal`，`discovery` 不污染企业筛选结果；`safety_alerts` 不伪装成个人命中。
+3. 用户设置保存 `profile`（company_ids/domain_ids/technology_ids/keywords/role_id/event_type_preferences/strict_company/discovery_enabled/personalization_enabled）；岗位于模板只作默认值，用户显式事件偏好优先。
+4. 前端展示 `recommendation_reasons_zh`、`matched_rules`、`discovery_reasons_zh`、`facts/analysis/unknowns`、`industry_importance`、`personal_relevance.score`（明确标注非概率）、`personal_priority`。
+5. 复用现有 `human.db.watchlist` 的保存筛选能力时，可在白名单/接口层增加 profile 字段；不要破坏现有 `scope/source/topic/company/q/specialty` 语义。
+6. 现有日情报 JSON 可先通过 `event_id/title/summary/published_at/source_url/kind/importance/entity/sponsor` 映射到标准化事件输入，再接入本模块。
+
+## 与生产边界
+
+- 未改生产站点、未部署；生产发布仍由 ROLE 03 执行。
+- 工程侧接入后需要补充真实用户 UI 与保存接口；本轮交付逻辑与契约，不声称前端已上线。

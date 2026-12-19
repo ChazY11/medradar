@@ -1,0 +1,120 @@
+{
+  "schema": "my-radar.products.v1",
+  "version": "2026-12-19",
+  "products": [
+    {
+      "product_id": "farawave",
+      "name_zh": "FARAWAVE 1.0 31 mm",
+      "name_en": "Boston Scientific FARAWAVE 1.0 31 mm",
+      "company_id": "boston_scientific",
+      "aliases": [
+        "FARAWAVE",
+        "FARAPULSE",
+        "farawave 31",
+        "M004PF41M401",
+        "00191506043148"
+      ]
+    },
+    {
+      "product_id": "micra_av2",
+      "name_zh": "Micra AV2",
+      "name_en": "Medtronic Micra AV2",
+      "company_id": "medtronic",
+      "aliases": [
+        "Micra AV2",
+        "MC2AVR1",
+        "Micra AV2 leadless",
+        "Micra"
+      ]
+    },
+    {
+      "product_id": "triclip_g4",
+      "name_zh": "TriClip G4",
+      "name_en": "Abbott TriClip G4",
+      "company_id": "abbott",
+      "aliases": [
+        "TriClip G4",
+        "TriClip",
+        "TCDS0301"
+      ]
+    },
+    {
+      "product_id": "evoque",
+      "name_zh": "EVOQUE",
+      "name_en": "Edwards EVOQUE",
+      "company_id": "edwards_lifesciences",
+      "aliases": [
+        "EVOQUE",
+        "tricuspid valve replacement system",
+        "9850EV"
+      ]
+    },
+    {
+      "product_id": "voluson_signature20",
+      "name_zh": "Voluson Signature 20",
+      "name_en": "GE HealthCare Voluson Signature 20",
+      "company_id": "ge_healthcare",
+      "aliases": [
+        "Voluson Signature 20",
+        "Voluson Signature20",
+        "Voluson"
+      ]
+    },
+    {
+      "product_id": "intellivue_mx850",
+      "name_zh": "IntelliVue MX850",
+      "name_en": "Philips IntelliVue MX850",
+      "company_id": "philips",
+      "aliases": [
+        "IntelliVue MX850",
+        "MX850",
+        "866470"
+      ]
+    },
+    {
+      "product_id": "evita_v800",
+      "name_zh": "Evita V800",
+      "name_en": "Dräger Evita V800",
+      "company_id": "draeger",
+      "aliases": [
+        "Evita V800",
+        "Evita800",
+        "8422500"
+      ]
+    },
+    {
+      "product_id": "hugo_ras",
+      "name_zh": "Hugo RAS",
+      "name_en": "Medtronic Hugo RAS",
+      "company_id": "medtronic",
+      "aliases": [
+        "Hugo RAS",
+        "Hugo",
+        "Hugo robot"
+      ]
+    },
+    {
+      "product_id": "harmonic_1100",
+      "name_zh": "HARMONIC 1100",
+      "name_en": "Ethicon HARMONIC 1100",
+      "company_id": "johnson_johnson_medtech",
+      "aliases": [
+        "HARMONIC 1100",
+        "HAR1120",
+        "HAR1136"
+      ]
+    },
+    {
+      "product_id": "masimo_root",
+      "name_zh": "Masimo Root",
+      "name_en": "Masimo Root",
+      "company_id": "masimo",
+      "aliases": [
+        "Masimo Root",
+        "Root",
+        "Root monitor",
+        "Root monitoring"
+      ]
+    }
+  ]
+}
