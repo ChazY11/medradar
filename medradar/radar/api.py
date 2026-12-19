@@ -719,7 +719,8 @@ def build_router(service: RadarService | None = None) -> APIRouter:
                limit: int = Query(20, ge=1, le=200),
                event_type: str | None = None,
                identity: str | None = Query(None, max_length=64),
-               basis: str = Query("detected", pattern="^(detected|event)$")) -> dict[str, Any]:
+               basis: str = Query("detected", pattern="^(detected|event)$"),
+               include_off_topic: bool = Query(False)) -> dict[str, Any]:
         """Recent intelligence events, with **both** clocks and an explicit window basis.
 
         `first_detected_at` is ours; `event_date` is the world's. They disagree often and in both directions: a
@@ -759,7 +760,7 @@ def build_router(service: RadarService | None = None) -> APIRouter:
         if types:
             where += " AND event_type IN (" + ",".join("?" * len(types)) + ")"
             params.extend(types)
-        sql_tail = where + f" ORDER BY {clock} DESC, COALESCE(event_date, listing_date) DESC, event_id LIMIT ?"
+        sql_tail = where + f" ORDER BY {clock} DESC, COALESCE(event_date, listing_date) DESC, event_id"
 
         with svc.ledger() as ledger:
             _cols = {str(r.get("name") or "") for r in ledger.raw("PRAGMA table_info(intel_event)")}
@@ -767,10 +768,7 @@ def build_router(service: RadarService | None = None) -> APIRouter:
                           else "NULL AS source_published_at,")
             _summary = ("summary," if "summary" in _cols else "NULL AS summary,")
             sql = sql_head.format(published=_published, summary=_summary) + sql_tail
-            rows = ledger.raw(sql, (*params, int(limit)))
-            counts = ledger.raw(
-                "SELECT event_type, count(*) AS n FROM intel_event"
-                + where + " GROUP BY event_type ORDER BY n DESC", tuple(params))
+            rows = ledger.raw(sql, tuple(params))
 
         labels = {
             "regulatory_approval": "批文", "safety_event": "安全", "patent": "专利",
@@ -807,22 +805,26 @@ def build_router(service: RadarService | None = None) -> APIRouter:
                 "focus": focus["focus"],
                 "focus_reason": focus["reason"],
             })
-        # How many events share each exact title in the window. Not a duplicate count: it says a reader cannot tell
-        # these rows apart by title alone, which is true of "Company · 8-K item 2.02,9.01" for several filings.
+        # #1332: off-topic generic-newswire rows stay in the ledger but not in the reader-facing feed.
+        if not include_off_topic:
+            items = [item for item in items if item["focus"] != "off_topic"]
+        total = len(items)
+        by_type: dict[str, int] = {}
+        for item in items:
+            by_type[item["event_type"]] = by_type.get(item["event_type"], 0) + 1
         collisions: dict[str, int] = {}
         for item in items:
             key = (item["title"] or "").strip().lower()
             collisions[key] = collisions.get(key, 0) + 1
         for item in items:
             item["title_collisions"] = collisions.get((item["title"] or "").strip().lower(), 1)
+        items = items[:int(limit)]
 
         kinds: dict[str, int] = {}
         for item in items:
             kinds[item["identity"]["kind"]] = kinds.get(item["identity"]["kind"], 0) + 1
         return {"schema": SCHEMA, "window_days": int(days), "basis": basis, "count": len(items),
-                "by_type": {row["event_type"]: int(row["n"]) for row in counts},
-                "identity_kinds": kinds,
-                "total": sum(int(row["n"]) for row in counts), "items": items}
+                "by_type": by_type, "identity_kinds": kinds, "total": total, "items": items}
 
     @router.get("/feed/admission-summary")
     def admission_summary(days: int = Query(30, ge=1, le=3650)) -> dict[str, Any]:

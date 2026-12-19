@@ -276,14 +276,20 @@ _SCRIPT = """
       return;
     }
     const ranked = rankedEvents(items);
-    const coreRanked = ranked.filter(it => !isOffTopic(it));
-    const leadItem = coreRanked[0] || ranked[0];
-    const remainder = ranked.filter(it => it !== leadItem);
+    const core = ranked.filter(it => !isOffTopic(it));
+    if (!core.length) {
+      empty("events");
+      const lead = node("[data-front-lead]");
+      if (lead) lead.innerHTML = '<p class="legend">近 24 小时没有通过器械相关准入的事件。这是「这段时间没有合格条目」，不是「行业没有变化」。</p>';
+      return;
+    }
+    const leadItem = core[0];
+    const remainder = core.filter(it => it !== leadItem);
     const lead = node("[data-front-lead]");
     if (lead) lead.innerHTML = story(leadItem, true);
 
-    const business = remainder.filter(it => !isOffTopic(it) && typeRank(it) < 1.5).slice(0, 5);
-    const other = remainder.filter(it => isOffTopic(it) || typeRank(it) === 1.5).slice(0, 2);
+    const business = remainder.filter(it => typeRank(it) < 1.5).slice(0, 5);
+    const other = remainder.filter(it => typeRank(it) === 1.5).slice(0, 2);
     const safety = remainder.filter(it => it.event_type === "safety_event").slice(0, 4);
     const patents = remainder.filter(it => it.event_type === "patent").slice(0, 3);
     const visible = 1 + business.length + other.length + safety.length + patents.length;
@@ -356,14 +362,13 @@ def _front_recent_events(limit: int = 5) -> tuple[list[dict[str, str]], str]:
               "procurement_award": "采购", "investment": "融资", "corporate_change": "公司变动",
               "acquisition": "并购", "product_launch": "上市", "licensing": "授权"}
     from .event_focus import classify_event
-    ordered = []
-    for index, row in enumerate(rows):
-        title, kind, date, detected, source, evidence, summary = row
-        focus = classify_event({"source_id": source, "title": title, "summary": summary})
-        ordered.append((1 if focus["focus"] == "off_topic" else 0, index, row))
-    ordered.sort(key=lambda item: (item[0], item[1]))
     out: list[dict[str, str]] = []
-    for _, index, (title, kind, date, detected, source, evidence, summary) in ordered[:int(limit)]:
+    for title, kind, date, detected, source, evidence, summary in rows:
+        if len(out) >= int(limit):
+            break
+        focus = classify_event({"source_id": source, "title": title, "summary": summary})
+        if focus["focus"] == "off_topic":
+            continue
         url = ""
         try:
             for item in _json.loads(evidence or "[]"):
