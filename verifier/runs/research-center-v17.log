@@ -23,13 +23,3 @@ timestamp=2026-12-19T03:48:48.334Z
 command=playwright-cli run-code --filename=verifier/v17/browser.js
 exit_code=0
 values={"checks":90,"passed":90,"failed":0,"reportViewportChecks":72,"screenshots":12,"errors":0}; final --production preview entrypoint
-
-timestamp=2026-12-19T03:49:00Z
-command=python3 -m pytest tests/test_library_pages.py tests/test_library_experience.py tests/test_library_routes.py
-exit_code=0
-values=25 passed; focused components 17 passed
-
-timestamp=2026-12-19T03:50:00Z
-command=python3 tools/governance/check_licence.py
-exit_code=0
-values=19 checks 0 failures 2 warnings; generated screenshots and integration JSON ignored
