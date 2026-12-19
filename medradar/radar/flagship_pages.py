@@ -210,7 +210,7 @@ PAGE_CSS = """
 .fp-findings a:hover{text-decoration:underline;color:var(--fp-accent)}
 .fp-hero-media .fp-photo{margin:0}.fp-hero-media img{max-height:330px;object-fit:contain;background:#f7f7f7}
 .fp-hero-media .fp-note{margin-top:8px}
-@media(max-width:900px){.fp-hero-grid{grid-template-columns:1fr;gap:18px}.fp-hero-media{order:-1}.fp-hero-media img{max-height:260px}}@media(max-width:980px){.fp-layout{grid-template-columns:1fr}.fp-side{display:none}.fp-mobile-toc{display:block}.fp-main{padding:2px 20px 28px}.fp-hero,.fp-index-head{padding:24px 20px}.fp-index-grid{padding:20px;grid-template-columns:1fr}.fp-grid{grid-template-columns:1fr}.fp-focusbox{margin:0 20px}}
+@media(max-width:900px){.fp-hero-grid{grid-template-columns:1fr;gap:18px}.fp-hero-media{order:-1}.fp-hero-media img{max-height:260px}}.fp-navgroup{margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--fp-line)}.fp-navgroup b{display:block;font-size:10px;letter-spacing:.06em;color:var(--fp-accent);margin:6px 0 4px}.fp-navgroup a{padding-left:8px}@media(max-width:980px){.fp-layout{grid-template-columns:1fr}.fp-side{display:none}.fp-mobile-toc{display:block}.fp-main{padding:2px 20px 28px}.fp-hero,.fp-index-head{padding:24px 20px}.fp-index-grid{padding:20px;grid-template-columns:1fr}.fp-grid{grid-template-columns:1fr}.fp-focusbox{margin:0 20px}}
 @media(max-width:520px){.fp h1{font-size:31px}.fp h2{font-size:21px}.fp-id{grid-template-columns:1fr}.fp-id div:nth-child(odd){border-right:0}.fp-timeline li{grid-template-columns:1fr;gap:2px}.fp-actions .fp-btn{flex:1 1 auto;justify-content:center}.fp-index-search{flex-direction:column}.fp-index-search button{width:100%}.fp-main{padding-left:14px;padding-right:14px}.fp-hero,.fp-index-head{padding-left:16px;padding-right:16px}}
 @media print{.fp-side,.fp-mobile-toc,.fp-actions,.fp-toggle{display:none!important}.fp{border:0}.fp-layout{display:block}.fp-main{padding:0}.fp-section{break-inside:avoid}.fp{background:#fff}}
 """
@@ -286,6 +286,19 @@ def _spec_cn(s):
     if u in ("French","electrodes","inch / cm","cm"): u=""
     return p, v, u, ex
 
+def _spec_category(parameter):
+    p=str(parameter or "")
+    if any(k in p for k in ("灭菌","包装","一次性","储存","运输","温度","shelf")): return "包装、灭菌与储运"
+    if any(k in p for k in ("电极",)): return "电极系统"
+    if any(k in p for k in ("导丝","鞘管","导管轴外径","可用长度","工作长度")): return "导管、导丝与鞘管"
+    if any(k in p for k in ("配套","发生器","连接线","电缆","发生器")): return "配套设备"
+    if any(k in p for k in ("材料","生物相容","合金","绝缘")): return "材料与生物相容性"
+    if any(k in p for k in ("电气","电压","电流","阻抗","漏电","安全")): return "电气安全"
+    if any(k in p for k in ("验证","测试","试验","bench")): return "工程验证"
+    if any(k in p for k in ("未公开","未知","未披露")): return "未公开技术参数"
+    if any(k in p for k in ("直径","形态","外形","结构")): return "外形与结构"
+    return "基础物理规格"
+
 def _specs_table(data):
     specs = data.get("specifications") or []
     if not specs: return '<p class="fp-muted">公开参数尚未整理，详见证据中心。</p>'
@@ -300,7 +313,8 @@ def _specs_table(data):
               f'<b>条件（原文）</b>：{_e(s.get("condition") or "—")}<br><b>来源</b>：{_src_links(s.get("source") or "未标注", data)}'
               f'<br><b>证据等级</b>：{_e(s.get("grade") or "unknown")} · <b>状态</b>：{_e(s.get("status") or "—")}</div></details>')
         exline = (f'<br><span class="fp-small">{_e(ex)}</span>') if ex else ''
-        out.append(f'<tr><td class="v">{_e(pn)}</td><td>{val}{unit}{exline}</td><td>{_e(s.get("applies_to") or "—")}<br><span class="fp-small">{_e(s.get("condition") or "")}</span></td><td>{ev}</td></tr>')
+        cat = _spec_category(pn)
+        out.append(f'<tr><td class="v"><span class="fp-small">{_e(cat)}</span><br>{_e(pn)}</td><td>{val}{unit}{exline}</td><td>{_e(s.get("applies_to") or "—")}<br><span class="fp-small">{_e(s.get("condition") or "")}</span></td><td>{ev}</td></tr>')
     out.append('</tbody></table></div><p class="fp-note">每行“查看证据”包含原始值、适用型号、条件、来源与证据等级；来源编号可跳转到下方原始证据中心。未公开项不填入推测数值。</p>')
     return "".join(out)
 
@@ -442,8 +456,15 @@ def _original_docs(data):
 
 def _sections(data):
     ident=_identity(data)
-    side=[("fp-overview","概览"),("fp-origdocs","原始文件直达"),("fp-visual","结构探索"),("fp-identity","精确身份"),("fp-specs","参数与证据"),("fp-system","系统与配套"),("fp-principle","工作原理"),("fp-timeline","技术演进"),("fp-premarket","工程验证"),("fp-trials","临床证据"),("fp-literature","专利与论文"),("fp-postmarket","上市后风险"),("fp-competitors","竞争产品"),("fp-unknowns","未知与争议"),("fp-evidence","证据中心")]
-    toc="".join(f'<a href="#{sid}">{label}</a>' for sid,label in side)
+    groups=[
+        ("A · 产品概览",[("fp-overview","产品概览"),("fp-identity","精确身份"),("fp-origdocs","原始文件直达")]),
+        ("B · 技术与结构",[("fp-visual","产品外观与结构"),("fp-specs","技术参数数据库"),("fp-system","系统与配套"),("fp-principle","工作原理")]),
+        ("C · 监管与工程验证",[("fp-timeline","技术演进与监管"),("fp-premarket","工程验证与 FDA 审评")]),
+        ("D · 临床与上市后风险",[("fp-trials","临床证据"),("fp-postmarket","上市后风险与召回")]),
+        ("E · 竞争与技术演进",[("fp-literature","专利与论文"),("fp-competitors","竞争产品"),("fp-unknowns","未知与研发启示")]),
+        ("F · 原始证据库",[("fp-evidence","原始证据中心")]),
+    ]
+    toc="".join('<div class="fp-navgroup"><b>'+_e(group)+'</b>'+''.join(f'<a href="#{sid}">{label}</a>' for sid,label in items)+'</div>' for group,items in groups)
     body=[]
     is_fara = str(data.get("product_id", "")).endswith("01")
     overview_title = "FARAWAVE 1.0 · 31 mm Pulsed Field Ablation Catheter" if is_fara else (data.get("title_zh") or data.get("title_en") or "旗舰产品档案")

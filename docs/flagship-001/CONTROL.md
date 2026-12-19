@@ -127,3 +127,10 @@
 - PR #1501 已合并：medradar/flagship/ 20 个通用引擎模块与 tests/test_flagship_engine.py 进入 main 与生产。
 - 生产验证：/flagship 200、/flagship/farawave-31mm 200、PDF 200 application/pdf；引擎包 20 文件已部署。
 - PR #1418 剩余数据契约/数据更新文件仍待逐步整合。
+
+
+## 15. FLAGSHIP-003 · 中国研发工程师产品体验
+
+- 生产版本 9fa4d458：FARAWAVE 首屏双栏重构、中文参数与单位修正、阅读模式锚点自动展开。
+- 本轮：侧栏重组为六个研究模块（A-F）；参数表新增中文工程分类标签。
+- 暂停机械复制九款；仅深化 FARAWAVE。
