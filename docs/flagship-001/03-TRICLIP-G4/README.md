@@ -46,3 +46,7 @@
 
 ## 7. 同领域对比
 - 与 Edwards EVOQUE（TTVR）的 TEER vs TTVR 结构化对比见 docs/flagship-001/TRICUSPID-COMPARISON.md；两者设计/终点不同，不得直接比较百分比。
+
+
+## 2026-12-19 更新：UDI家族/G4植入物现状
+- 确认G4四型号UDI、TSGC0201与共享配件；发现G5（TCDS0801系列）属新产品；openFDA未找到独立TriClip G4 implant UDI记录（不等于不存在），implant REF/UDI仍待锁定。详见 udi-family-status.md。
