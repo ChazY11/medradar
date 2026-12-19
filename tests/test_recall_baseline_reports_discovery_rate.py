@@ -105,7 +105,9 @@ def test_an_event_with_no_dated_match_is_reported_unrated_not_same(tmp_path: Pat
                              "2026-01-01T00:00:00Z", None, None)])
     connection = sqlite3.connect(db)
     connection.row_factory = sqlite3.Row  # what `_ro` sets; `search` reads rows by column name
-    item = search(connection, _MASIMO, 90, 540)
+    # `search` no longer takes the window it never applied (see
+    # tests/test_recall_baseline_latency_is_disclosure_to_discovery.py); the assertions are unchanged.
+    item = search(connection, _MASIMO)
     connection.close()
 
     assert item["found"] is True
