@@ -276,6 +276,9 @@ def _ids_table(data, ident):
 def _spec_cn(s):
     p=str(s.get("parameter") or ""); v=str(s.get("value") or "—"); u=str(s.get("unit") or "")
     ex=""
+    en={"型号/REF":"Model / REF","UDI-DI":"UDI-DI","导管轴外径":"Catheter shaft outer diameter","完全展开远端直径":"Fully deployed distal diameter","可用长度":"Usable length","电极数":"Electrode count","导丝兼容":"Guidewire compatibility","鞘管兼容":"Sheath compatibility","部署形态":"Deployment configuration","灭菌与使用":"Sterilization and use"}.get(p,"")
+    for k,val in {"型号":"Model / REF","导管轴外径":"Catheter shaft outer diameter","完全展开远端直径":"Fully deployed distal diameter","可用长度":"Usable length","电极数":"Electrode count","导丝兼容":"Guidewire compatibility","鞘管兼容":"Sheath compatibility","部署形态":"Deployment configuration","灭菌与使用":"Sterilization and use","材料":"Materials"}.items():
+        if k in p: en=val
     if "电极数" in p: v="20 个电极（每瓣 4 个，共 5 瓣）"; u="个"; ex="5 条 spline 各 4 个电极，构成篮状/花瓣式消融阵列。"
     elif "导管轴外径" in p: v="12F（约 4.0 mm）"; u=""; ex="导管轴外径决定血管入路与鞘管兼容性；约 4.0 mm 为换算值。"
     elif "可用长度" in p: v="115 cm"; u=""; ex="有效工作长度，影响经股静脉入路可到达的心腔位置。"
@@ -284,7 +287,7 @@ def _spec_cn(s):
     elif "鞘管兼容" in p: v="FARADRIVE 可调弯鞘（有效长度 74 cm，REF M004PF21M402）"; u=""; ex="配套可调弯鞘，用于支撑与定向。"
     elif "灭菌" in p or "使用" in p: v=v.replace("STERILE, EO（环氧乙烷）；single use","环氧乙烷灭菌（EO）；一次性使用"); u=""
     if u in ("French","electrodes","inch / cm","cm"): u=""
-    return p, v, u, ex
+    return p, v, u, ex, en
 
 def _spec_category(parameter):
     p=str(parameter or "")
@@ -305,16 +308,17 @@ def _specs_table(data):
     out=['<div class="fp-table-wrap"><table class="fp-table"><thead><tr><th>参数</th><th>公开值</th><th>适用范围/条件</th><th>证据</th></tr></thead><tbody>']
     for s in specs:
         if not isinstance(s, dict): continue
-        pn, vv, uu, ex = _spec_cn(s)
+        pn, vv, uu, ex, en = _spec_cn(s)
         val = _e(vv); unit = (" " + _e(uu)) if uu else ""
         raw_val = _e(s.get("value") or "未披露") + ((" " + _e(s.get("unit"))) if s.get("unit") else "")
         ev = (f'<details class="fp-fact"><summary>查看证据</summary><div class="fp-fact-body">'
               f'<b>原始值（英文原文）</b>：{raw_val}<br><b>适用型号</b>：{_e(s.get("applies_to") or "—")}<br>'
               f'<b>条件（原文）</b>：{_e(s.get("condition") or "—")}<br><b>来源</b>：{_src_links(s.get("source") or "未标注", data)}'
-              f'<br><b>证据等级</b>：{_e(s.get("grade") or "unknown")} · <b>状态</b>：{_e(s.get("status") or "—")}</div></details>')
+              f'<br><b>证据等级</b>：{_e(s.get("grade") or "unknown")} · <b>状态</b>：{_e(s.get("status") or "—")} · <b>核实日期</b>：{_e(str(data.get("generated_at") or "2026-12-19")[:10])}</div></details>')
         exline = (f'<br><span class="fp-small">{_e(ex)}</span>') if ex else ''
         cat = _spec_category(pn)
-        out.append(f'<tr><td class="v"><span class="fp-small">{_e(cat)}</span><br>{_e(pn)}</td><td>{val}{unit}{exline}</td><td>{_e(s.get("applies_to") or "—")}<br><span class="fp-small">{_e(s.get("condition") or "")}</span></td><td>{ev}</td></tr>')
+        enline = (f'<br><span class="fp-small">English: {_e(en)}</span>') if en else ''
+        out.append(f'<tr><td class="v"><span class="fp-small">{_e(cat)}</span><br>{_e(pn)}{enline}</td><td>{val}{unit}{exline}</td><td>{_e(s.get("applies_to") or "—")}<br><span class="fp-small">{_e(s.get("condition") or "")}</span></td><td>{ev}</td></tr>')
     out.append('</tbody></table></div><p class="fp-note">每行“查看证据”包含原始值、适用型号、条件、来源与证据等级；来源编号可跳转到下方原始证据中心。未公开项不填入推测数值。</p>')
     return "".join(out)
 
@@ -483,10 +487,18 @@ def _original_docs(data):
         items.append(f'<a class="fp-btn fp-btn--ghost" href="{_e(url)}" target="_blank" rel="noopener noreferrer">{_e(label)} ↗</a>')
     return '<div class="fp-actions" style="margin-top:0">'+''.join(items)+'</div><p class="fp-note">以上全部直接跳转到原始文件/原始网页；原始标题、原文内容与原始 PDF 均保持不变。完整来源列表及证据等级见“证据中心”。</p>'
 
+def _model_scope(data):
+    return """<div class="fp-grid">
+<div class="fp-card"><h3>本页目标型号：FARAWAVE 1.0 31 mm</h3><p>产品编号（REF）<b>M004PF41M401</b>；UDI-DI <b>00191506043148</b>；所属系统 PMA <b>P230030</b>。本页所有“目标导管”表述均指此型号。</p></div>
+<div class="fp-card"><h3>同家族 35 mm：另一型号</h3><p>公开资料显示同家族另有 35 mm 规格（REF M004PF41M402）。本页不把 35 mm 的参数、临床结果或召回批次混入 31 mm 目标型号；需要单独核对。</p></div>
+<div class="fp-card"><h3>FARAWAVE NAV：系统家族成员</h3><p>监管补充文件中出现 FARAWAVE NAV；它是后续/平行的系统家族成员，不等同于本页 M004PF41M401 31 mm 型号。其差异与适用性需单独核验。</p></div>
+<div class="fp-card"><h3>系统级证据 ≠ 单型号证据</h3><p>ADVENT 评价的是 FARAPULSE 系统；FARASTAR 发生器、连接电缆、FARADRIVE 可调弯鞘是配套对象，不是目标导管本身。系统级结果需与型号级证据分开表述。</p></div>
+</div>"""
+
 def _sections(data):
     ident=_identity(data)
     groups=[
-        ("A · 产品概览",[("fp-overview","产品概览"),("fp-identity","精确身份"),("fp-origdocs","原始文件直达"),("fp-glossary","术语与证据等级")]),
+        ("A · 产品概览",[("fp-overview","产品概览"),("fp-scope","型号与对象区分"),("fp-identity","精确身份"),("fp-origdocs","原始文件直达"),("fp-glossary","术语与证据等级")]),
         ("B · 技术与结构",[("fp-visual","产品外观与结构"),("fp-specs","技术参数数据库"),("fp-system","系统与配套"),("fp-principle","工作原理")]),
         ("C · 监管与工程验证",[("fp-timeline","技术演进与监管"),("fp-premarket","工程验证与 FDA 审评")]),
         ("D · 临床与上市后风险",[("fp-trials","临床证据"),("fp-postmarket","上市后风险与召回")]),
@@ -501,6 +513,7 @@ def _sections(data):
     overview_text = ind.get("original_approval") or "具体适应证与适用范围以原始标签/监管文件为准；当前研究档案中未完成核验的内容会明确标注。"
     caveat = "FARAWAVE 1.0 31 mm 是波士顿科学 FARAPULSE PFA 系统的导管组件；ADVENT 为系统级研究，不能等同于单一 31 mm 型号的独立临床结果。未公开的工程细节不会用推测补齐。" if is_fara else "本页由已核验结构化研究数据渲染；正式公开前仍需达到研究覆盖与证据质量门槛，缺失字段不会用推测补齐。"
     body.append(_section("fp-overview","01 · 产品概览", overview_title, f'<p>{_e(overview_text)}</p><div class="fp-chips">{_id_links(data,ident)}</div><div class="fp-alert" style="margin-top:14px"><b>读这篇档案前</b>：{_e(caveat)}</div>'))
+    body.append(_section("fp-scope","型号与对象区分","先确认：本页到底在讲哪一台产品", _model_scope(data)))
     body.append(_section("fp-origdocs","原始文件直达","原始文件、PDF 与官方网站", _original_docs(data)))
     body.append(_section("fp-glossary","术语与证据等级","术语、缩写与证据等级说明", _glossary()))
     body.append(_section("fp-visual","02 · 结构探索","产品外观与结构探索", _visual_block(data)))

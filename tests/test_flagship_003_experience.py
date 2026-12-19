@@ -15,3 +15,9 @@ def test_flagship_003_glossary_and_rd_insights():
     html=F.product_html(data)
     for needle in ('脉冲电场消融（Pulsed Field Ablation，PFA）','不可逆电穿孔（Irreversible Electroporation，IRE）','上市前批准（Premarket Approval，PMA）','安全性与有效性数据摘要（Summary of Safety and Effectiveness Data，SSED）','研发启示：从公开证据到可验证工程判断','电极环潜在裂纹','术语与证据等级'):
         assert needle in html, needle
+
+
+def test_round50_model_scope_and_parameter_english_names():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    for needle in ('型号与对象区分','同家族 35 mm：另一型号','FARAWAVE NAV：系统家族成员','系统级证据 ≠ 单型号证据','Electrode count','Catheter shaft outer diameter','核实日期'):
+        assert needle in html, needle
