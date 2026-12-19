@@ -139,6 +139,7 @@ feed = build_daily_feed(daily_items, normalized_profile, catalogs)
 - 保留现有 `title/summary/url/source/kind/importance/entity/sponsor` 的事实；`entity` 的说明性后缀（`——...`）自动去掉；`DUNS` 保留为未解析实体，不伪造公司。
 - 支持 `product_codes` / `product_code` / `device_product_code` 透传，交由 `product_families.json` 解析；无产品码时输出空列表。
 - `source_type` 由现有 `source` 或 URL 域保守推断；`summary` 既可传中文也可传原文，不自动翻译。
+- 已按生产 `/srv/medradar/data/radar/daily/2026-12-19.json` 实际字段对齐：优先使用 `company` 作为企业名；透传 `product_code`、`sources`、`source_kind`、`repeat_of`、`entity_context`、`product_code_context`、`analysis`、`unknown`；原 daily 的 `analysis`/`unknown` 作为事实层保留，`original_unknown` 追加到 `unknowns`，不冒充系统新推断。
 
 ## 6. 真实样例（生产 2026-12-18 鱼跃医疗血氧仪公告，s1 profile）
 

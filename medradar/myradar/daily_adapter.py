@@ -17,7 +17,7 @@ def _infer_source_type(item: Mapping[str, Any]) -> str:
 
 def daily_item_to_event(item: Mapping[str, Any]) -> dict[str, Any]:
     """Map a daily JSON item to the standardized MY-RADAR event input (lossless facts)."""
-    ent = item.get('entity') or item.get('entity_name') or ''
+    ent = item.get('company') or item.get('entity') or item.get('entity_name') or ''
     entities = item.get('entities') if isinstance(item.get('entities'), list) else []
     company_names = []
     if isinstance(ent, str) and ent.strip(): company_names.append(ent.split('——')[0].strip())
@@ -31,7 +31,10 @@ def daily_item_to_event(item: Mapping[str, Any]) -> dict[str, Any]:
         c = item.get('product_code') or item.get('device_product_code')
         codes = [c] if c else []
     if isinstance(codes, str): codes = re.split(r'[\s,;/]+', codes)
-    return {'event_id': item.get('event_id') or item.get('id') or item.get('id10'), 'title': item.get('title') or '', 'title_zh': item.get('title_zh') or item.get('title_cn') or '', 'summary': item.get('summary') or item.get('summary_zh') or '', 'summary_zh': item.get('summary_zh') or '', 'published_at': item.get('published_at') or item.get('published_raw') or item.get('event_date') or item.get('date'), 'first_seen_at': item.get('first_seen_at'), 'source_type': _infer_source_type(item), 'source_url': item.get('source_url') or item.get('url') or '', 'kind': item.get('kind') or item.get('event_type') or '', 'importance': item.get('importance'), 'company_names': company_names, 'company_roles': item.get('company_roles') if isinstance(item.get('company_roles'), Mapping) else {}, 'product_codes': [str(x) for x in (codes or []) if x], 'raw_text': item.get('raw_text') or item.get('description') or ''}
+    sources = item.get('sources') if isinstance(item.get('sources'), list) else []
+    first_url = ''
+    if sources and isinstance(sources[0], Mapping): first_url = str(sources[0].get('url') or '')
+    return {'event_id': item.get('event_id') or item.get('id') or item.get('id10'), 'title': item.get('title') or '', 'title_zh': item.get('title_zh') or item.get('title_cn') or '', 'summary': item.get('summary') or item.get('summary_zh') or '', 'summary_zh': item.get('summary_zh') or '', 'published_at': item.get('published_at') or item.get('published_raw') or item.get('event_date') or item.get('date'), 'first_seen_at': item.get('first_seen_at'), 'source_type': _infer_source_type(item), 'source_url': item.get('source_url') or item.get('url') or first_url, 'kind': item.get('kind') or item.get('event_type') or '', 'importance': item.get('importance'), 'company_names': company_names, 'company_roles': item.get('company_roles') if isinstance(item.get('company_roles'), Mapping) else {}, 'product_codes': [str(x) for x in (codes or []) if x], 'raw_text': item.get('raw_text') or item.get('description') or '', 'repeat_of': item.get('repeat_of'), 'source_kind': item.get('source_kind'), 'sources': sources, 'entity_context': item.get('entity_context'), 'product_code_context': item.get('product_code_context'), 'original_analysis': item.get('analysis'), 'original_unknown': item.get('unknown')}
 
 def daily_items_to_events(items) -> list[dict[str, Any]]:
     return [daily_item_to_event(i) for i in items if isinstance(i, Mapping)]
