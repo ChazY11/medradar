@@ -443,7 +443,16 @@ def _competitors(data):
     for c in data.get("competitors") or []:
         if isinstance(c, dict):
             out.append(f'<div class="fp-card"><h3>{_e(c.get("competitor") or "—")}</h3><p>{_e(c.get("status") or "—")}</p><p class="fp-small">PMA {_e(c.get("pma") or "—")} · 产品码 {_e(c.get("product_code") or "—")} · 等级 {_e(c.get("evidence_grade") or "—")} · 来源 {_src_links(_clean(c.get("sources") or ""), data)}</p></div>')
-    return '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">竞品数据尚未整理。</p>') + '</div><p class="fp-note">竞品比较需同口径；不同试验设计、人群与终点不能直接横向比较。</p>'
+    table = """<div class="fp-card" style="margin-bottom:12px"><h3>竞争产品中文对比（PulseSelect vs Volt vs 本产品）</h3><div class="fp-table-wrap"><table class="fp-table"><thead><tr><th>指标</th><th>美敦力 PulseSelect</th><th>雅培 Volt PFA</th><th>本产品 FARAWAVE 31 mm</th></tr></thead><tbody>
+<tr><td>监管（PMA）</td><td>P230017（原始 2023-12-13）</td><td>P250022（原始 2025-12-19）</td><td>P230030（原始 2024-01-30）</td></tr>
+<tr><td>产品码</td><td>QZI</td><td>QZI</td><td>QZI</td></tr>
+<tr><td>公开结构/规格</td><td>环状导管；9 个电极；25 mm 环直径；9F 双向可调弯；总长 145 cm；阵列-轴连接处外径 9.8 Fr（3.25 mm）；固定电极间距</td><td>球囊-篮状导管；12.5F over-the-wire；8 条电极 spline；镍钛 spline 约 17.7 mm；3 个磁传感器兼容 EnSite X</td><td>5 条 spline、20 个电极（每瓣 4 个）；31 mm 完全展开直径；12F（约 4.0 mm）；115 cm；0.035 英寸导丝；篮状/花瓣状</td></tr>
+<tr><td>关键临床研究</td><td>PULSED AF（NCT04198701）；前瞻性、多中心、非随机、开放标签；入组 421；分析 150 PAF + 150 PeAF</td><td>VOLT-AF IDE（NCT06223789）；前瞻性、单臂、开放标签；入组 392；治疗 320（165 PAF + 155 PeAF）</td><td>ADVENT（NCT04612244）；随机、单盲、非劣效；80 导入 + 626 随机（313 PFA vs 313 热消融）；系统级研究</td></tr>
+<tr><td>主要有效性（需按原研究口径阅读）</td><td>PAF 100/150（66.7%）；PeAF 83/150（55.3%）12 个月无主要有效性失败</td><td>PAF 81.1%（95% CI 74.3–86.3）；PeAF 63.3%（95% CI 55.1–70.4）</td><td>12 个月治疗成功 73.3% vs 71.3%（PFA vs 热消融，MITT，贝叶斯后验均值；原始 204/305 vs 194/302）</td></tr>
+<tr><td>主要安全性</td><td>PAF 1/150（0.7%，95% CI 0.1–4.6%）；PeAF 1/150（0.7%，95% CI 0.1–4.6%）</td><td>总体主要安全事件 1.9%；PAF 组 0/165；redo 19 例，78.5% 肺静脉保持持久隔离</td><td>复合安全终点 PFA 6/305 vs 热消融 4/302；8% 非劣效界值成立（SSED）</td></tr>
+</tbody></table></div><p class="fp-note">严格口径提示：ADVENT 是随机对照（对比热消融），PULSED AF 是非随机/开放标签，VOLT-AF IDE 是单臂开放标签；研究人群（PAF vs PAF/PeAF）、终点定义与随访不同，不能直接横向比较百分比或据此宣称优效。表中数值均来自公开原始资料，具体口径见各研究原文。</p></div>"""
+    ids=["S19","S20","S21","S22","S23","S24","S25"]
+    return table + '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">竞品数据尚未整理。</p>') + '</div>' + _orig_buttons(data, ids) + '<p class="fp-note">竞品比较需同口径；不同试验设计、人群与终点不能直接横向比较。</p>'
 
 def _unknowns(data):
     u=data.get("unknowns") or []; c=data.get("conflicts") or []
