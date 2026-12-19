@@ -586,7 +586,7 @@ def _sources(data):
         return sum(1 for s in _srcs if pred(str(s.get("evidence_grade") or s.get("grade") or "").lower()))
     _ca=_gc(lambda x:x.startswith("a")); _cb=_gc(lambda x:x.startswith("b")); _cc=_gc(lambda x:x.startswith("c")); _co=len(_srcs)-_ca-_cb-_cc
     summary=f'<div class="fp-alert" style="margin-bottom:10px"><b>证据总览</b>：共 {len(_srcs)} 条来源 · A 级 {_ca} · B 级 {_cb} · C 级 {_cc} · 其他 {_co}。每条来源均附中文摘要与原始链接；A 级为监管/官方原始文件，B 级为论文/候选研究等线索，C 级为厂商公开资料，待核验项单独标注。</div>'
-    return summary + bar + '<div class="fp-src-list">' + ("".join(out) or '<p class="fp-muted">暂无来源。</p>') + '</div>'
+    return summary + bar + '<div class="fp-src-list">' + ("".join(out) or '<p class="fp-muted">暂无来源。</p>') + '</div><div id="fp-src-empty" class="fp-muted" style="display:none;padding:12px 0">未找到匹配的证据，请调整关键词或切换分类。</div>'
 
 def _original_docs(data):
     items=[]
@@ -695,6 +695,7 @@ PRODUCT_JS = r'''<script>
     var q=(sq && sq.value ? sq.value.trim().toLowerCase() : '');
     var n=0; items.forEach(function(el){ var inCat=(cat==='all'||el.dataset.cat===cat); var inText=(!q || (el.textContent||'').toLowerCase().indexOf(q)>=0); var on=inCat&&inText; el.hidden=!on; if(on)n++; });
     if(count) count.textContent='显示 '+n+' / '+items.length+' 条';
+    var _empty=document.getElementById('fp-src-empty'); if(_empty) _empty.style.display=n===0?'block':'none';
   }
   fbtns.forEach(function(b){ b.addEventListener('click',function(){setFilter(b.dataset.ev);}); });
   if(sq) sq.addEventListener('input', function(){ setFilter(_evcat); });
