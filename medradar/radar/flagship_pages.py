@@ -425,7 +425,14 @@ def _timeline(data):
             if t.get("primary_completion"): ev.append((t.get("primary_completion"), f"{t.get('acronym') or t.get('nct') or '临床试验'} 主要完成", "研究状态：" + str(t.get("status") or "—"), _clean(t.get("sources") or "")))
     for g in data.get("generation_evolution") or []:
         if isinstance(g, dict) and g.get("label"):
-            ev.append(("产品代际", g.get("label"), g.get("relation") or "", _clean(g.get("evidence") or g.get("source") or "")))
+            _lab=str(g.get("label") or ""); _rel=str(g.get("relation") or "")
+            if "FARAWAVE 1.0" in _lab:
+                _lab="FARAWAVE 1.0（31/35 mm）"; _rel="当前目标产品代际（31/35 mm）"
+            elif "FARAWAVE NAV" in _lab:
+                _lab="FARAWAVE NAV 脉冲电场消融导管"; _rel="PMA 补充 S003/S007 中列为额外系统组件；不等同于目标型号，确切代际/差异待核验"
+            elif "FARAPULSE" in _lab or "FARAPOINT" in _lab:
+                _rel="后续补充中的系统家族名称；无原始文件支持时不称为目标导管的直接前代/后代"
+            ev.append(("产品代际", _lab, _rel, _clean(g.get("evidence") or g.get("source") or "")))
     def key(x):
         return str(x[0] or "9999")
     ev.sort(key=key)

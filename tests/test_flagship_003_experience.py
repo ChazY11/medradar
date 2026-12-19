@@ -294,3 +294,9 @@ def test_round122_skip_link_and_main_landmark():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'class="fp-skip"' in html and 'href="#fp-main"' in html
     assert 'id="fp-main"' in html and 'aria-label="本页目录"' in html
+
+
+def test_round123_chinese_generation_timeline():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    for needle in ('FARAWAVE 1.0（31/35 mm）','当前目标产品代际（31/35 mm）','PMA 补充 S003/S007 中列为额外系统组件','无原始文件支持时不称为目标导管的直接前代/后代'):
+        assert needle in html, needle
