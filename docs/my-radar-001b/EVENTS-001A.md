@@ -6,3 +6,10 @@
 - `my_radar_events.py` 为静态嵌入数据（不依赖运行时读取 config 路径），不修改 daily.py/本地存储 schema；`my_radar.py` 的 `legacy_event_map` 随页数据下发，前端 sanitize 时迁移未知旧 ID。
 - 验证：`tests/test_my_radar.py` **9 passed**；Chrome headless CDP 完整验收 **29/29 通过**（首设/持久化/搜索/筛选/空状态/临时筛选/收藏/移动端多视口无溢出/44px/关闭面板）；本地筛选平均 0.44ms，My Radar 数据 JSON 107,973 bytes。
 - 生产当时仍部署 653d3625（事件 17/模板 6、领域 11）；本改动与 #1541（19 领域）需部署后复验生产。
+
+## 分类精度修复（移植 #1544 到 001A 事件体系）
+
+- 仅有明确结果信号（结果/results/主要终点达到/topline/readout）才标记 `clinical_trial_results`。
+- 试验注册记录（kind=trial / NCT / ClinicalTrials.gov）默认 `clinical_trial_started`；临床观察/研究协议无结果信号归 `other`。
+- 通用技术/型号/标准标签保留用于筛选，但不能抢占临床条目主类型；召回/安全等强信号仍优先。
+- 本地测试：tests/test_my_radar.py 11 passed。

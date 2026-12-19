@@ -91,6 +91,7 @@ ADVERSE_RE = re.compile(r"不良事件|maude|死亡|伤害|injury|death|故障|m
 PATENT_RE = re.compile(r"专利|patent|权利要求", re.I)
 PAPER_RE = re.compile(r"论文|paper|journal|doi|文献|pubmed|nejm|lancet|jama", re.I)
 TRIAL_RE = re.compile(r"临床试验|clinical trial|nct\d|study|试验|入组|终点|临床研究", re.I)
+TRIAL_RESULT_RE = re.compile(r"结果|\bresults?\b|primary endpoint|met (the )?primary endpoint|topline|readout|达到主要终点|试验结果|研究结果", re.I)
 TECH_RE = re.compile(r"技术|工艺|材料|结构|设计|算法|平台|software|firmware|硅胶|传感器|钛|涂层|可降解|absorbable", re.I)
 PERF_RE = re.compile(r"性能|参数|精度|灵敏度|分辨率|准确|accuracy|sensitivity|specificity|续航|battery|latency|吞吐", re.I)
 STANDARD_RE = re.compile(r"标准|standard|iso\s*\d|iec\s*\d|指南|guideline|共识|规范", re.I)
@@ -190,11 +191,13 @@ def classify_event(item: Mapping[str, Any]) -> tuple[str, list[str]]:
     if ADVERSE_RE.search(text): add("adverse_event_signal")
     if PATENT_RE.search(text): add("patent_grant" if GRANT_RE.search(text) else "patent_publication")
     if PAPER_RE.search(text) or source in ("PubMed", "PubMed Central"): add("paper_publication")
-    if kind in ("trial", "clinical") or TRIAL_RE.search(text) or ident.startswith("NCT"):
-        if RESULT_RE.search(text): add("clinical_trial_results")
+    clinical_record = bool(kind in ("trial", "clinical") or TRIAL_RE.search(text) or ident.startswith("NCT") or source == "ClinicalTrials.gov")
+    result_signal = bool(TRIAL_RESULT_RE.search(text))
+    if clinical_record:
+        if result_signal: add("clinical_trial_results")
         elif STATUS_RE.search(text): add("clinical_trial_status_change")
         elif kind == "trial" or ident.startswith("NCT") or source == "ClinicalTrials.gov": add("clinical_trial_started")
-        else: add("clinical_trial_results")
+        else: add("other")
     if TECH_RE.search(text): add("new_technology_disclosure")
     if PRODUCT_UPGRADE_RE.search(text): add("product_upgrade")
     if MODEL_RE.search(text): add("new_model")
@@ -219,6 +222,11 @@ def classify_event(item: Mapping[str, Any]) -> tuple[str, list[str]]:
     base = {"approval": "regulatory_clearance_other", "clearance": "fda_510k_clearance", "regulatory": "regulatory_change_other", "trial": "clinical_trial_started", "clinical": "paper_publication", "merger": "acquisition", "other": "other"}.get(kind, "other")
     add(base)
     ordered = [t for t in CANON_ORDER if t in tags] + [t for t in tags if t not in CANON_ORDER]
+    generic_primary = {"new_product_launch", "new_model", "product_upgrade", "new_technology_disclosure", "standard_update", "guideline_update", "manufacturing_change", "supply_chain_change", "conference_market", "paper_publication", "patent_publication", "patent_grant"}
+    if clinical_record and not result_signal and ordered and ordered[0] in generic_primary:
+        preferred = ("clinical_trial_started" if (kind == "trial" or ident.startswith("NCT") or source == "ClinicalTrials.gov")
+                     else ("clinical_trial_status_change" if STATUS_RE.search(text) else "other"))
+        ordered = [preferred] + [t for t in ordered if t != preferred]
     return ordered[0], ordered
 
 
