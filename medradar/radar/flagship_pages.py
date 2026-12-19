@@ -847,6 +847,19 @@ def product_html(data) -> str:
     share_meta = f'<meta name="description" content="{_e(desc)}"><meta property="og:title" content="{_e(title)} · 旗舰技术档案 · MedRadar"><meta property="og:description" content="{_e(desc)}"><meta property="og:type" content="article"><meta name="twitter:card" content="summary">'
     if is_fara:
         share_meta += '<meta property="og:image" content="https://medradar.icu/flagship/assets/farawave-31mm-flower.jpg"><meta property="og:image:alt" content="Boston Scientific FARAWAVE 31 mm 官方产品图（flower 形态）"><meta property="og:url" content="https://medradar.icu/flagship/farawave-31mm"><link rel="canonical" href="https://medradar.icu/flagship/farawave-31mm">'
+    if is_fara:
+        _faq_pairs=[
+            ("这是什么产品？","FARAWAVE 1.0 31 mm 脉冲电场消融导管，5 条 spline、20 个电极，配套 FARASTAR 发生器/连接电缆与 FARADRIVE 可调弯鞘；依据 PMA P230030 与 ADVENT 系统级研究。"),
+            ("31 mm、35 mm 与 FARAWAVE NAV 如何区分？","本页目标为 31 mm（REF M004PF41M401、UDI-DI 00191506043148）；35 mm 为另一型号（REF M004PF41M402）；NAV 为后续/平行系统家族成员，不等同于本型号。"),
+            ("ADVENT 与 ADVANTAGE AF 有什么区别？","ADVENT 为 PAF 随机对照非劣效系统级研究；ADVANTAGE AF Phase 1 为持续性 AF 标签扩展（P230030/S007）支持性单臂研究，不能替代随机对照。"),
+            ("召回 Z-2278-2025 是什么问题？","部分受影响批次导管远端电极环可能因特定制造设备产生裂纹；公开根因类别为不合格材料/组件；措施为紧急医疗器械移除；未提供发生率。"),
+            ("证据等级如何阅读？","A 级为监管/官方原始文件；B 级为同行评审论文、结构化研究或候选专利线索；C 级为厂商公开资料；待核验为尚未取得原始文件或完成交叉核对。"),
+            ("中文是官方译本吗？","不是。中文为 MedRadar 辅助翻译；原始英文标题、数值、链接与文件全部保留，以原始文件为准。")
+        ]
+        _faq_ld={"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in _faq_pairs]}
+        _dev_ld={"@context":"https://schema.org","@type":"MedicalDevice","name":"Boston Scientific FARAWAVE 1.0 Pulsed Field Ablation Catheter, 31 mm","alternateName":"FARAWAVE 1.0 31 mm 脉冲电场消融导管","manufacturer":{"@type":"Organization","name":"Boston Scientific"},"model":"M004PF41M401","identifier":"00191506043148","url":"https://medradar.icu/flagship/farawave-31mm","image":"https://medradar.icu/flagship/assets/farawave-31mm-flower.jpg","description":"31 mm、12F、5瓣20电极、115cm；ADVENT/ADVANTAGE AF 证据与 29 条原始来源中文研发情报档案。"}
+        for _ld in (_faq_ld,_dev_ld):
+            share_meta += '<script type="application/ld+json">' + json.dumps(_ld, ensure_ascii=False).replace("</", "<\\/") + '</script>'
     preload = '<link rel="preload" as="image" href="/flagship/assets/farawave-31mm-flower.jpg" fetchpriority="high">' if is_fara else ''
     body += '<button type="button" id="fp-back-top" class="fp-back-top" aria-label="返回页面顶部">↑ 顶部</button>'
     return layout(title=str(title) + " · 旗舰技术档案 · MedRadar", body=body, active="flagship", meta='<meta name="medradar-page" content="flagship-product">' + share_meta + preload, scripts=(_my_radar.PRODUCT_FOLLOW_SCRIPT if _mr_follow else ""))

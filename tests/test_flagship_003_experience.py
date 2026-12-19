@@ -282,3 +282,9 @@ def test_round118_copy_visible_parameter_table():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'fp-copy-specs' in html and '复制参数表' in html
     assert '分类/参数\\t公开值与解释\\t适用范围/条件' in html
+
+
+def test_round119_faq_and_medicaldevice_jsonld():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'application/ld+json' in html and 'FAQPage' in html and 'MedicalDevice' in html
+    assert 'FARAWAVE 1.0 31 mm 脉冲电场消融导管' in html
