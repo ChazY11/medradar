@@ -114,8 +114,7 @@
         "气路",
         "阀门",
         "流量控制",
-        "比例阀",
-        "泵"
+        "比例阀"
       ]
     },
     {
@@ -264,11 +263,13 @@
       "label_en": "Cybersecurity & Privacy",
       "synonyms": [
         "网络安全",
-        "网络安全",
         "cybersecurity",
         "数据安全",
         "隐私",
-        "SBOM"
+        "SBOM",
+        "cyberattack",
+        "网络攻击",
+        "数据泄露"
       ]
     },
     {

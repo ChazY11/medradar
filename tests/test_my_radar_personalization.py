@@ -124,3 +124,26 @@ def test_all_role_templates_and_taxonomy_counts():
     assert len(e.catalogs.domains) == 20 and len(e.catalogs.roles) == 15 and len(e.catalogs.event_types) >= 30
     for role in e.catalogs.roles:
         assert role['default_domains'] and role['default_technologies'] and role['default_event_types']
+
+
+def test_cjk_company_alias_not_matched_inside_longer_name():
+    e = engine()
+    c = e.classify({'title': '九强生物（300406）：关于取得医疗器械注册证书的公告', 'summary': '公司产品取得注册证'})
+    assert 'johnson_johnson_medtech' not in c['company_ids']
+    assert 'johnson_johnson' not in c['company_ids']
+    c2 = e.classify({'title': '强生医疗科技发布新手术器械', 'summary': '强生医疗科技新品'})
+    assert 'johnson_johnson_medtech' in c2['company_ids']
+
+
+def test_financing_wins_over_trial_words_and_ansi_is_not_expansion():
+    e = engine()
+    assert e.classify({'title': 'Relief Cardiovascular raises $62M for heart failure clinical trials'})['event_type_ids'] == ['financing']
+    assert e.classify({'title': 'Abbott, Dexcom face narrower than expected Medicare coverage expansion', 'kind': 'regulatory'})['event_type_ids'] == ['regulatory_change_other']
+
+
+def test_generic_probe_and_pump_words_do_not_trigger_domains():
+    e = engine()
+    c = e.classify({'title': 'Disc X Discectomy Probe for spinal surgery', 'summary': 'discectomy instrument'})
+    assert 'ultrasound_imaging' not in c['explicit_domain_ids']
+    c2 = e.classify({'title': 'A pump for industrial use', 'summary': 'industrial machine'})
+    assert 'infusion_life_support' not in c2['explicit_domain_ids']
