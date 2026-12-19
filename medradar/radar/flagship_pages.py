@@ -717,10 +717,16 @@ def _commercial(data):
     nvl="".join(f"<li>{_e(tr.get(str(x),str(x)))}</li>" for x in nv)
     return f'<div class="fp-grid"><div class="fp-card"><h3>公司/申请人</h3><p>{_e(company)}</p><p class="fp-small">状态：{_e(status)}</p></div><div class="fp-card"><h3>已核验</h3><p>{_e(verified)}</p></div><div class="fp-card"><h3>未核验 / 不写成事实</h3><ul class="fp-unknowns">{nvl or "<li>暂无</li>"}</ul></div></div><p class="fp-note">商业化数据仅限已核验公开来源；收入、市场份额、确切的医院采购价格、收购对价等未取得 SEC/投资者材料或公开定价依据，不填入推测数字。</p>'
 
+def _indications_block(data):
+    ind=data.get("indications") if isinstance(data.get("indications"),dict) else {}
+    if str(data.get("product_id","")).endswith("01") and ind:
+        return """<div class="fp-grid"><div class="fp-card"><h3>原始批准适应证（PAF）</h3><p>2024-01-30 获 PMA P230030 批准：原始 SSED 适应证为阵发性心房颤动（PAF）的肺静脉隔离。</p><p class="fp-small">依据 S04、S06。</p></div><div class="fp-card"><h3>后续标签扩展（持续性 AF）</h3><p>S007 于 2025-07-03 批准：FARAWAVE 与 FARAWAVE NAV 导管用于：1）药物难治、复发、症状性 PAF 的肺静脉隔离；2）药物难治、症状性持续性 AF（发作持续时间 &lt; 1 年）的肺静脉及后壁隔离。依据 FDA S007 批准函与 SSED。</p><p class="fp-small">依据 S15、S16、S17。</p></div><div class="fp-card"><h3>标签边界与时间关系</h3><p>原始 PAF 与后续持续性 AF（发作 &lt; 1 年）为连续标签状态；发作持续时间 ≥ 1 年的持续性 AF 未包含在该 S007 措辞中，需另行核实后续标签。</p><p class="fp-small">依据 S06、S15、S16。</p></div></div><p class="fp-note">以上为中文解读，以 FDA SSED、批准函与 IFU 原始英文文件为准；不把原始 PAF 适应证扩大到所有持续性 AF。</p>"""
+    return '<p class="fp-muted">该产品适应症信息尚未完成核验，详见原始监管文件。</p>'
+
 def _sections(data):
     ident=_identity(data)
     groups=[
-        ("A · 产品概览",[("fp-overview","产品概览"),("fp-scope","型号与对象区分"),("fp-faq","研发速答"),("fp-identity","精确身份"),("fp-origdocs","原始文件直达"),("fp-glossary","术语与证据等级")]),
+        ("A · 产品概览",[("fp-overview","产品概览"),("fp-scope","型号与对象区分"),("fp-indications","适应症与标签边界"),("fp-faq","研发速答"),("fp-identity","精确身份"),("fp-origdocs","原始文件直达"),("fp-glossary","术语与证据等级")]),
         ("B · 技术与结构",[("fp-visual","产品外观与结构"),("fp-specs","技术参数数据库"),("fp-materials","材料与公开 BOM 边界"),("fp-system","系统与配套"),("fp-principle","工作原理")]),
         ("C · 监管与工程验证",[("fp-timeline","技术演进与监管"),("fp-premarket","工程验证与 FDA 审评")]),
         ("D · 临床与上市后风险",[("fp-trials","临床证据"),("fp-postmarket","上市后风险与召回")]),
@@ -736,6 +742,7 @@ def _sections(data):
     caveat = "FARAWAVE 1.0 31 mm 是波士顿科学 FARAPULSE PFA 系统的导管组件；ADVENT 为系统级研究，不能等同于单一 31 mm 型号的独立临床结果。未公开的工程细节不会用推测补齐。" if is_fara else "本页由已核验结构化研究数据渲染；正式公开前仍需达到研究覆盖与证据质量门槛，缺失字段不会用推测补齐。"
     body.append(_section("fp-overview","01 · 产品概览", overview_title, f'<p>{_e(overview_text)}</p><div class="fp-chips">{_id_links(data,ident)}</div><div class="fp-alert" style="margin-top:14px"><b>读这篇档案前</b>：{_e(caveat)}</div>'))
     body.append(_section("fp-scope","型号与对象区分","先确认：本页到底在讲哪一台产品", _model_scope(data)))
+    body.append(_section("fp-indications","适应症与标签边界","美国 FDA 标签适应症：PAF 与持续性 AF 边界", _indications_block(data)))
     body.append(_section("fp-faq","研发速答","工程师常问：6 个问题快速看懂", _faq()))
     body.append(_section("fp-origdocs","原始文件直达","原始文件、PDF 与官方网站", _original_docs(data)))
     body.append(_section("fp-glossary","术语与证据等级","术语、缩写与证据等级说明", _glossary()))
@@ -763,7 +770,7 @@ PRODUCT_JS = r'''<script>
 (function(){
   var root=document.querySelector('.fp'); if(!root) return;
   var modeBtns=root.querySelectorAll('[data-depth]'); var sections=Array.from(root.querySelectorAll('.fp-section'));
-  var visible={brief:['fp-overview','fp-scope','fp-faq','fp-specs','fp-postmarket','fp-origdocs'],study:['fp-overview','fp-scope','fp-visual','fp-identity','fp-specs','fp-materials','fp-system','fp-principle','fp-trials','fp-postmarket','fp-competitors','fp-insights','fp-actions','fp-china','fp-evidence']};
+  var visible={brief:['fp-overview','fp-scope','fp-indications','fp-faq','fp-specs','fp-postmarket','fp-origdocs'],study:['fp-overview','fp-scope','fp-visual','fp-identity','fp-specs','fp-materials','fp-system','fp-principle','fp-trials','fp-postmarket','fp-competitors','fp-insights','fp-actions','fp-china','fp-evidence']};
   function setDepth(mode){
     modeBtns.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.depth===mode?'true':'false');});
     sections.forEach(function(s){ s.hidden = mode!=='all' && !(visible[mode]||[]).includes(s.id); });
