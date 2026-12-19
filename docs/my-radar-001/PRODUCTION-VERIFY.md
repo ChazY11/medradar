@@ -89,3 +89,13 @@ chrome --headless=new --disable-gpu --virtual-time-budget=12000 --dump-dom https
 - `default_view` 持久化修复已在生产生效（第 6 节 CDP 复测）。
 - 服务端 NMPA 分类修复（#1588）无法仅靠前端 HTML 直接确认；需后续抽样接口/页面数据或部署记录确认。
 - 说明：本轮为只读 HTTP/Chrome headless 检查，未写生产数据；产品家族 UI 已消费我们第 38 轮加入的 `product_codes / product_family_ids / product_family_matches` 字段。
+
+## 8. NMPA 服务端修复生产确认（2026-12-20）
+
+- 通过历史日报 `/daily/2026-12-10` 的 My Radar payload 检查：
+  - 阳普医疗（300030）：《关于全资子公司医疗器械产品完成延续注册的公告》→ `event_type=regulatory_change_other`（tags: regulatory_change_other, financial_report）
+  - 九强生物 / 凯普生物 / 透景生命 / 普门科技：“取得医疗器械注册证书/注册证” → `event_type=regulatory_clearance_other`
+  - 说明服务端 #1588 的 NMPA 获批 vs 变更/延续分类修复已部署生效。
+- 该历史页面企业 165 家 = curated 154 + daily 11；与最新生产 curated 154 一致。`
+- 注：普门科技取得注册证条目还带有 `acquisition`、`financial_report` 辅助 tags（推测来自摘要中的其他措辞），但主事件类型正确为 `regulatory_clearance_other`；辅助 tags 的宽严可后续再收紧。
+- 本轮仍为只读 HTTP 检查，未写生产数据。
