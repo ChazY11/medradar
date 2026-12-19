@@ -81,3 +81,7 @@
 - 新增 [SCHEMA-MIGRATION-MAP-2026-12-20.md](SCHEMA-MIGRATION-MAP-2026-12-20.md) 与机器可读 `docs/data/flagship/FLAGSHIP-002.schema-migration-map-v1.json`。
 - 9 款有 W002，共缺 140 个区块；10 款有 W003，共 82 个扩展顶层键；严格同名匹配下 research-package 已有 10 个候选区块。
 - 仅作 ROLE02 迁移评估输入，不自动改主档；扩展键不得在消费者确认前删除。
+
+## 12. 最终交接索引（2026-12-20）
+
+- 详见 [HANDOFF-INDEX-2026-12-20.md](HANDOFF-INDEX-2026-12-20.md)：逐产品交付表、全部审计/迁移文档入口、ROLE02/ROLE03 待办与边界。

@@ -1,0 +1,52 @@
+# FLAGSHIP-002 最终交接索引（2026-12-20）
+
+本索引面向 ROLE02（schema/数据）与 ROLE03（页面/发布）的验收与接手；逐产品列出交付文件与公开状态。
+
+## 1. 产品交付状态总表
+
+| 产品 | 主档 sources | media assets | rp unknowns | rp 研发问题 | README | 中文出版稿 | 英文摘要 | 20分钟深读 | 公开产品页 |
+|---|---:|---:|---:|---:|---|---|---|---|---|
+| FARAWAVE-01 | 29 | 12 | 6 | 4 | 有 | 有 | 有 | — | 已上线 /flagship/farawave-31mm |
+| 05-VOLUSON-SIGNATURE-20 | 9 | 11 | 7 | 3 | 有 | 有 | 有 | 有 | 未发布（资料准备中） |
+| 06-INTELLIVUE-MX850 | 9 | 10 | 6 | 3 | 有 | 有 | 有 | 有 | 未发布（资料准备中） |
+| 07-EVITA-V800 | 12 | 9 | 6 | 3 | 有 | 有 | 有 | 有 | 未发布（资料准备中） |
+| 02-MICRA-AV2 | 17 | 9 | 6 | 3 | 有 | 有 | 有 | 有 | 未发布（资料准备中） |
+| 03-TRICLIP-G4 | 12 | 10 | 6 | 3 | 有 | 有 | 有 | 有 | 未发布（资料准备中） |
+| 04-EVOQUE | 9 | 8 | 6 | 3 | 有 | 有 | 有 | 有 | 未发布（资料准备中） |
+| 08-HUGO-RAS | 12 | 6 | 7 | 3 | 有 | 有 | 有 | 有 | 未发布（资料准备中） |
+| 09-HARMONIC-1100 | 8 | 7 | 6 | 3 | 有 | 有 | 有 | 有 | 未发布（资料准备中） |
+| 10-MASIMO-ROOT | 8 | 9 | 7 | 3 | 有 | 有 | 有 | 有 | 未发布（资料准备中） |
+
+- 每款标准文件路径：`docs/data/flagship/<ID>.json`、`<ID>.research-package-v1.json`、`<ID>.media-index.json`；`docs/flagship-001/<ID>/README.md`、`publication-v1-zh.md`、`publication-v1-en-summary.md`；非 FARAWAVE 另有 `deep-read-20min.md`。
+- FARAWAVE-01 以已上线互动产品页为展示层；其余 9 款 20 分钟深读稿已存在并在 `FLAGSHIP-002.portfolio-index-v1.json` 的 `deep_read_path` 暴露。
+
+## 2. 审计与交接文档入口
+
+- `docs/flagship-001/EVIDENCE-GATE-2026-12-20.md`：证据门复核、W004 清理、W002/W003 结构基线（0 fail / 20 warn = W002×10 + W003×10；W002 无条件触发；W003 为 82 个扩展键）。
+- `docs/flagship-001/DELIVERY-AUDIT-2026-12-20.md`：十款结构交付、深读覆盖（9/9）、生产复检、SCHEMA 迁移映射索引。
+- `docs/flagship-001/VALIDATION-BOUNDARIES-2026-12-20.md`：十款独立临床/算法验证现状与不可当作验证的内容（含 PubMed 检索边界）。
+- `docs/flagship-001/LINK-CHECK-2026-12-20.md`：十款来源链接健康检查（含 openFDA 零匹配 404 vs 真死链、403/超时/TypeError 解释；Evita V04 官方中文 IFU 404）。
+- `docs/flagship-001/MEDIA-INDEX-AUDIT-2026-12-20.md`：91 个媒体资产/usage_status 审计、红色重绘候选 redraw_required、媒体链接探测（Evita E03、Masimo Root R05 为 404）。
+- `docs/flagship-001/SCHEMA-MIGRATION-MAP-2026-12-20.md` 与 `docs/data/flagship/FLAGSHIP-002.schema-migration-map-v1.json`：9 款 W002 缺失 140 区块、10 款 82 扩展键、85 个语义候选（direct/partial，需审查）。
+- `docs/flagship-001/PROD-CHECK-2026-12-20.md`：生产 `/flagship` 检查与第 81 轮部署后复检（来源计数已更新；仍仅 FARAWAVE 上线；优先产品路由 404）。
+- `docs/data/flagship/PORTFOLIO.json`、`FLAGSHIP-002.portfolio-index-v1.json`、`SCHEMA-AUDIT.json`：组合层计数/指标/深读路径一致性（media_asset_total=91；rd_questions_total=31；deep_read_count=9）。
+
+## 3. 待办与责任分工
+
+### ROLE02（数据/schema）
+1. 决定维持 SCHEMA v0.1 + 20 warn 基线，或评估 v0.2/扩展键迁移；不得在消费者确认前删除扩展键。
+2. 按 SCHEMA 迁移映射逐项审查语义候选（direct/partial），从 rp 迁入主档前做字段级证据/来源/等级校验。
+3. 处理各产品 unknowns 中仍缺的完整 IFU/独立临床/专利/竞品矩阵；优先处理 Voluson、IntelliVue、Evita 的缺口。
+
+### ROLE03（页面/发布）
+1. 评估 9 款待发布产品页的接入顺序；优先 Voluson Signature 20、IntelliVue MX850、Evita V800。
+2. 使用 `FLAGSHIP-002.portfolio-index-v1.json` 的 package/media/publication/deep_read_path 元数据；深读稿 9/9 已可发现。
+3. 处理媒体链接 404（Evita E03、Masimo Root R05 官方 PDF）及受限来源（403/镜像超时）；在版权/来源确认前不要把链接资产镜像为自有资产。
+4. 发布前执行最终证据复核/医学审阅；生产只读检查见 PROD-CHECK；本项目未写生产。
+
+## 4. 边界声明
+
+- 所有产品级结论以 research-package 的证据等级/来源/边界为准；本索引不新增产品事实。
+- 证据门 0 fail / 20 warn 是结构性基线，不代表 100% 完整或事实全部经医学审阅。
+- 未改生产数据库/部署；公开上线由 ROLE03 按流程决定。
+
