@@ -1221,5 +1221,20 @@
       "deploy/undeploy under imaging guidance"
     ],
     "s007_distinction": "S007 persistent AF labeling is separate (P230030S007D); do not mix with original PAF IFU"
+  },
+  "s007_label_comparison": {
+    "original": "P230030C",
+    "s007": "P230030S007D",
+    "indications_s007": [
+      "PAF: isolation of pulmonary veins in drug-refractory, recurrent, symptomatic PAF",
+      "Persistent AF: isolation of pulmonary veins and posterior wall in drug-refractory, symptomatic Persistent Atrial Fibrillation (episode duration less than one year)"
+    ],
+    "population_s007": "adult cardiac arrhythmia patients age 18 or older",
+    "contraindications": "same 6 groups as original IFU",
+    "new_content": [
+      "LAPW isolation deployment section",
+      "ADVANTAGE Clinical AF Study Phase 1"
+    ],
+    "limit": "episode duration <1 year; not all long-standing persistent AF"
   }
 }
