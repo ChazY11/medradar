@@ -1,0 +1,74 @@
+"""Tests for the unified flagship evidence reader (no DB/network; reads committed flagship JSON)."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from medradar.radar import flagship_evidence as fe
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _res(query, **kw):
+    return fe.resolve_flagship(query, explicit_dir=ROOT / "docs" / "data" / "flagship", **kw)
+
+
+REQUIRED = {"source_id", "source_url", "page_or_section", "subject_id", "match_method", "evidence_grade", "verification_status", "scope", "observed_at"}
+
+
+def test_founder_farawave_queries_resolve_to_target_31mm():
+    for query, method in [("00191506043148", "udi_di"), ("M004PF41M401", "ref"), ("FARAWAVE", "alias_exact"),
+                          ("FARAWAVE 31 mm", "alias_exact"), ("FARAWAVE 1.0", "alias_exact"),
+                          ("Boston Scientific FARAWAVE", "alias_exact"), ("波士顿科学 脉冲电场消融导管", "alias_exact")]:
+        res = _res(query)
+        assert res["status"] == "resolved", query
+        assert res["slug"] == "FARAWAVE-01"
+        assert res["identity"]["ref"] == "M004PF41M401"
+        assert res["identity"]["udi_di"] == "00191506043148"
+        assert res["matched_by"] == method
+    pma = _res("P230030")
+    assert pma["status"] == "resolved" and pma["matched_by"] == "pma_system_anchor"
+    assert any("系统/家族级" in note or "不应当表述" in note for note in pma["scope_notes"])
+
+
+def test_nav_and_35mm_never_silently_resolve_to_target():
+    for query in ("FARAWAVE NAV", "FARAWAVE 35mm", "FARAWAVE 35 mm"):
+        res = _res(query)
+        assert res["status"] == "variant_excluded"
+        assert any("nav" in x.get("reason", "").lower() or "35" in x.get("reason", "") for x in res["excluded"])
+        assert "sections" not in res
+
+
+def test_evidence_provenance_scopes_and_html():
+    res = _res("00191506043148")
+    sections = res["sections"]
+    assert len(sections["specifications"]) >= 15
+    for sp in sections["specifications"]:
+        assert REQUIRED <= set(sp)
+        assert sp["subject_id"].startswith("FARAWAVE-01:spec:")
+    maude = {m["scope"]: m for m in sections["maude"]}
+    assert maude["udi_exact_target"]["count"] == 21
+    assert maude["brand_broad_not_device_specific"]["count"] == 5665
+    assert maude["brand_string_31mm_catheter_not_udi_specific"]["count"] == 862
+    assert sections["recalls"][0]["number"] == "Z-2278-2025"
+    assert sections["clinical_trials"][0]["nct"] == "NCT04612244"
+    assert all(r["scope"] != "variant_exact" or r["number"] == "Z-2278-2025" for r in sections["recalls"])
+    html = fe.render_flagship_html(res)
+    for needle in ("FLAGSHIP 深度研究证据", "M004PF41M401", "15", "P230030", "Z-2278-2025", "862", "21", "5665", "NCT04612244"):
+        assert needle in html
+    summary = fe.render_flagship_summary(res)
+    assert "FLAGSHIP 深度研究证据" in summary and "不是故障率" in summary
+
+
+def test_k510_anchor_resolution_and_products():
+    products = fe.list_products(explicit_dir=ROOT / "docs" / "data" / "flagship")
+    assert len(products) >= 10
+    res = _res("K233692")
+    assert res["status"] == "resolved" and res["slug"].startswith("05-")
+
+
+def test_resolve_for_payload_uses_identifier_fields():
+    payload = {"device": {"identifiers": [{"value": "00191506043148"}]}, "name": "FARAWAVE"}
+    res = fe.resolve_for_payload(payload, explicit_dir=ROOT / "docs" / "data" / "flagship")
+    assert res and res["status"] == "resolved" and res["slug"] == "FARAWAVE-01"
+    assert json.loads(json.dumps(res))["product_id"] == "FLAGSHIP-001-01"
