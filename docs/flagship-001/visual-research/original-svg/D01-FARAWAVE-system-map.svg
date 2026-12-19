@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<title>FARAPULSE 系统｜配套与身份边界</title>
+<desc>MedRadar 原创非比例示意图。公开事实依据：D01-A004 / D01-A005 / D01-A010 / D01-A011。不包含厂商图片或版权插图。</desc>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#102521" stroke="#102521" stroke-width="0"/>
+<text x="70" y="85" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="42" fill="#F3F5F2" font-weight="700" text-anchor="start">FARAPULSE 系统｜配套与身份边界</text>
+<text x="70" y="130" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="25" fill="#B7C6C0" font-weight="400" text-anchor="start">系统关系原创示意；NAV 与非 NAV 不混型</text>
+<line x1="70" y1="160" x2="1530" y2="160" stroke="#68D4AA" stroke-width="3" stroke-dasharray=""/>
+<text x="70" y="850" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="22" fill="#B7C6C0" font-weight="400" text-anchor="start">MedRadar 原创｜非比例示意｜不可用于临床操作或精密加工</text>
+<text x="1530" y="850" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="19" fill="#B7C6C0" font-weight="400" text-anchor="end">依据：D01-A004 / D01-A005 / D01-A010 / D01-A011</text>
+<rect x="110" y="330" width="260" height="210" rx="24" fill="#193A32" stroke="#68D4AA" stroke-width="4"/>
+<text x="240" y="410" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="30" fill="#F3F5F2" font-weight="700" text-anchor="middle">FARAWAVE</text>
+<text x="240" y="455" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="30" fill="#F3F5F2" font-weight="700" text-anchor="middle">31 mm 导管</text>
+<line x1="380" y1="435" x2="480" y2="435" stroke="#68D4AA" stroke-width="4" stroke-dasharray=""/><path d="M 480 435 l -18 -10 M 480 435 l -18 10" stroke="#68D4AA" stroke-width="4" fill="none"/>
+<rect x="510" y="330" width="260" height="210" rx="24" fill="#193A32" stroke="#68D4AA" stroke-width="4"/>
+<text x="640" y="410" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="30" fill="#F3F5F2" font-weight="700" text-anchor="middle">FARASTAR</text>
+<text x="640" y="455" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="30" fill="#F3F5F2" font-weight="700" text-anchor="middle">连接线</text>
+<line x1="780" y1="435" x2="880" y2="435" stroke="#68D4AA" stroke-width="4" stroke-dasharray=""/><path d="M 880 435 l -18 -10 M 880 435 l -18 10" stroke="#68D4AA" stroke-width="4" fill="none"/>
+<rect x="910" y="330" width="260" height="210" rx="24" fill="#193A32" stroke="#68D4AA" stroke-width="4"/>
+<text x="1040" y="410" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="30" fill="#F3F5F2" font-weight="700" text-anchor="middle">FARASTAR</text>
+<text x="1040" y="455" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="30" fill="#F3F5F2" font-weight="700" text-anchor="middle">发生器</text>
+<line x1="1180" y1="435" x2="1280" y2="435" stroke="#68D4AA" stroke-width="4" stroke-dasharray=""/><path d="M 1280 435 l -18 -10 M 1280 435 l -18 10" stroke="#68D4AA" stroke-width="4" fill="none"/>
+<rect x="1310" y="330" width="260" height="210" rx="24" fill="#193A32" stroke="#68D4AA" stroke-width="4"/>
+<text x="1440" y="410" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="30" fill="#F3F5F2" font-weight="700" text-anchor="middle">FARADRIVE</text>
+<text x="1440" y="455" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="30" fill="#F3F5F2" font-weight="700" text-anchor="middle">可调弯鞘</text>
+<text x="800" y="245" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="32" fill="#68D4AA" font-weight="700" text-anchor="middle">系统连接关系，不表示包装清单</text>
+<text x="800" y="650" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="27" fill="#B7C6C0" font-weight="400" text-anchor="middle">FARAWAVE NAV 另有位置传感器；须配合兼容定位系统与 FARAVIEW</text>
+<text x="800" y="705" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="26" fill="#E9B95E" font-weight="400" text-anchor="middle">召回 Z-2278-2025 仅涉及 FDA 列明的 19 批次／445 件</text>
+</svg>

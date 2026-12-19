@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<title>FARAWAVE｜篮形与花形</title>
+<desc>MedRadar 原创非比例示意图。公开事实依据：D01-A003 / D01-A009 / D01-A017。不包含厂商图片或版权插图。</desc>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#102521" stroke="#102521" stroke-width="0"/>
+<text x="70" y="85" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="42" fill="#F3F5F2" font-weight="700" text-anchor="start">FARAWAVE｜篮形与花形</text>
+<text x="70" y="130" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="25" fill="#B7C6C0" font-weight="400" text-anchor="start">部署状态原创示意；不是透视照片或比例模型</text>
+<line x1="70" y1="160" x2="1530" y2="160" stroke="#68D4AA" stroke-width="3" stroke-dasharray=""/>
+<text x="70" y="850" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="22" fill="#B7C6C0" font-weight="400" text-anchor="start">MedRadar 原创｜非比例示意｜不可用于临床操作或精密加工</text>
+<text x="1530" y="850" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="19" fill="#B7C6C0" font-weight="400" text-anchor="end">依据：D01-A003 / D01-A009 / D01-A017</text>
+<line x1="180" y1="460" x2="680" y2="460" stroke="#F3F5F2" stroke-width="16" stroke-dasharray=""/>
+<path d="M 200 460 C 280 317 580 317 660 460" fill="none" stroke="#E9B95E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 200 460 C 280 298 580 298 660 460" fill="none" stroke="#E9B95E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 200 460 C 280 280 580 280 660 460" fill="none" stroke="#E9B95E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 200 460 C 280 298 580 298 660 460" fill="none" stroke="#E9B95E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 200 460 C 280 317 580 317 660 460" fill="none" stroke="#E9B95E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="195" cy="460" r="20" fill="#25443B" stroke="#F3F5F2" stroke-width="4"/>
+<circle cx="665" cy="460" r="20" fill="#25443B" stroke="#F3F5F2" stroke-width="4"/>
+<text x="430" y="760" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="30" fill="#F3F5F2" font-weight="700" text-anchor="middle">部分展开：basket</text>
+<g transform="translate(1130 460) rotate(0)"><path d="M 0 0 C -105 -80 -105 -235 0 -250 C 105 -235 105 -80 0 0" fill="none" stroke="#E9B95E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(1130 460) rotate(72)"><path d="M 0 0 C -105 -80 -105 -235 0 -250 C 105 -235 105 -80 0 0" fill="none" stroke="#E9B95E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(1130 460) rotate(144)"><path d="M 0 0 C -105 -80 -105 -235 0 -250 C 105 -235 105 -80 0 0" fill="none" stroke="#E9B95E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(1130 460) rotate(216)"><path d="M 0 0 C -105 -80 -105 -235 0 -250 C 105 -235 105 -80 0 0" fill="none" stroke="#E9B95E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(1130 460) rotate(288)"><path d="M 0 0 C -105 -80 -105 -235 0 -250 C 105 -235 105 -80 0 0" fill="none" stroke="#E9B95E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g>
+<circle cx="1130" cy="460" r="35" fill="#25443B" stroke="#F3F5F2" stroke-width="4"/>
+<text x="1130" y="760" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="30" fill="#F3F5F2" font-weight="700" text-anchor="middle">完全展开：flower（31 mm）</text>
+<text x="800" y="205" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="32" fill="#68D4AA" font-weight="700" text-anchor="middle">五瓣｜每瓣 4 电极｜合计 20 电极</text>
+<text x="800" y="810" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="24" fill="#B7C6C0" font-weight="400" text-anchor="middle">形态与电极数量有公开依据；电极间距、丝径和内部结构未公开</text>
+</svg>

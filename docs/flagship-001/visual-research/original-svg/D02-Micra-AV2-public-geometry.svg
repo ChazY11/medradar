@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<title>Micra AV2｜公开尺寸与固定结构</title>
+<desc>MedRadar 原创非比例示意图。公开事实依据：D02-A001 / D02-A002 / D02-A003。不包含厂商图片或版权插图。</desc>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#102521" stroke="#102521" stroke-width="0"/>
+<text x="70" y="85" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="42" fill="#F3F5F2" font-weight="700" text-anchor="start">Micra AV2｜公开尺寸与固定结构</text>
+<text x="70" y="130" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="25" fill="#B7C6C0" font-weight="400" text-anchor="start">Medtronic MC2AVR1｜尺寸来自官方产品页与规格书</text>
+<line x1="70" y1="160" x2="1530" y2="160" stroke="#68D4AA" stroke-width="3" stroke-dasharray=""/>
+<text x="70" y="850" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="22" fill="#B7C6C0" font-weight="400" text-anchor="start">MedRadar 原创｜非比例示意｜不可用于临床操作或精密加工</text>
+<text x="1530" y="850" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="19" fill="#B7C6C0" font-weight="400" text-anchor="end">依据：D02-A001 / D02-A002 / D02-A003</text>
+<text x="800" y="220" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="36" fill="#68D4AA" font-weight="700" text-anchor="middle">MC2AVR1</text>
+<rect x="610" y="330" width="380" height="170" rx="80" fill="#CAD3D0" stroke="#F3F5F2" stroke-width="5"/>
+<circle cx="640" cy="415" r="60" fill="#8B9995" stroke="#F3F5F2" stroke-width="4"/>
+<path d="M 650 340 Q 520 240 500 390" fill="none" stroke="#F3F5F2" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 650 340 Q 560 250 560 410" fill="none" stroke="#F3F5F2" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 650 490 Q 520 590 500 440" fill="none" stroke="#F3F5F2" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 650 490 Q 560 580 560 440" fill="none" stroke="#F3F5F2" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="800" y="560" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="32" fill="#F3F5F2" font-weight="700" text-anchor="middle">25.9 mm 长度｜6.7 mm 外径（20.1 Fr）</text>
+<text x="800" y="620" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="28" fill="#B7C6C0" font-weight="400" text-anchor="middle">0.8 mL｜1.75 g｜FlexFix 镍钛固定翼</text>
+<text x="800" y="700" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="27" fill="#68D4AA" font-weight="400" text-anchor="middle">阴极 2.5 mm²｜最小阳极 22 mm²｜间距 18 mm</text>
+<text x="800" y="760" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="24" fill="#B7C6C0" font-weight="400" text-anchor="middle">仅画公开尺寸与部件关系；内部电池／加速度计封装不可猜</text>
+</svg>
