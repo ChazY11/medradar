@@ -254,3 +254,9 @@ def test_product_family_metadata_search_and_ui():
     js = mr.SCRIPT
     for token in ['mr-product-meta', '产品码：', '产品族：', '产品族未细分（仅产品码）', '关联产品族：']:
         assert token in js, token
+
+
+def test_relevance_weights_align_001a():
+    js = mr.SCRIPT
+    for token in ["REL_W={company:45,product:35,domain:15,tech:10,keyword:10,must:20,high:15,discovery_domain:15,discovery_tech:10,discovery_keyword:10}", 'relevance(x.it,rs,eff)', "itemHas(item,'company_ids',eff.companies||[])"]:
+        assert token in js, token
