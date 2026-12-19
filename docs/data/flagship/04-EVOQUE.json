@@ -234,22 +234,37 @@
   "coverage_matrix": [
     {
       "source": "openFDA PMA",
+      "source_ids": [
+        "E01"
+      ],
       "status": "connected_with_results"
     },
     {
       "source": "openFDA UDI",
+      "source_ids": [
+        "E02"
+      ],
       "status": "connected_with_results"
     },
     {
       "source": "Edwards eIFU",
+      "source_ids": [
+        "E03"
+      ],
       "status": "connected_with_results"
     },
     {
       "source": "ClinicalTrials.gov",
+      "source_ids": [
+        "E04"
+      ],
       "status": "connected_with_results"
     },
     {
       "source": "PMA SSED/published TRISCEND II results",
+      "source_ids": [
+        "E05"
+      ],
       "status": "connected_with_results",
       "detail": "SSED P230013B extracted; primary cohort results included; published peer-reviewed primary article not yet separately verified"
     },
