@@ -826,6 +826,7 @@ PRODUCT_JS = r'''<script>
   root.querySelectorAll('.fp-photo img').forEach(function(img){ img.addEventListener('click', function(){ window.open(img.currentSrc||img.src, '_blank', 'noopener'); }); });
   root.querySelectorAll('.fp-mobile-toc a').forEach(function(a){ a.addEventListener('click', function(){ var d=a.closest('details'); if(d) d.open=false; }); });
   var _pr=document.createElement('div'); _pr.id='fp-progress'; _pr.setAttribute('aria-hidden','true'); _pr.style.cssText='position:fixed;top:0;left:0;height:3px;width:0;background:var(--fp-accent);z-index:100;pointer-events:none'; document.body.appendChild(_pr); function _uppr(){ var d=document.documentElement; var max=(d.scrollHeight-d.clientHeight); var cur=(window.scrollY||d.scrollTop||0); _pr.style.width=(max>0?Math.min(100,Math.max(0,(cur/max)*100)):0)+'%'; } window.addEventListener('scroll', _uppr, {passive:true}); window.addEventListener('resize', _uppr); _uppr();
+  var _closedBeforePrint=[]; window.addEventListener('beforeprint', function(){ _closedBeforePrint=[]; root.querySelectorAll('details').forEach(function(d){ if(!d.open){ _closedBeforePrint.push(d); d.open=true; } }); }); window.addEventListener('afterprint', function(){ _closedBeforePrint.forEach(function(d){ d.open=false; }); _closedBeforePrint=[]; });
 })();
 </script>'''
 
