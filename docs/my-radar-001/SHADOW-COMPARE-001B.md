@@ -14,8 +14,8 @@
 |---|---:|---:|
 | 企业有任意 ID | **78.78%**（ curated 命中 + 当日公司/DUNS） | — |
 | 企业 curated/直接 ID | 10.29% → **47.43%**（第27轮扩充001B企业目录后） | **44.37%** |
-| 领域/技术域命中 | 35.53% | 24.92%（explicit domain） |
-| 技术标签命中 | 5.47% | 6.43% |
+| 领域/技术域命中 | 35.53% → **46.62%**（第28轮扩充8域后） | 24.92%（explicit domain） |
+| 技术标签命中 | 5.47% → **18.33%**（第28轮扩充8域后） | 6.43% |
 | 事件分类 | 17 类用户事件 | 31 类标准事件（更细） |
 
 ### 事件类型分布（行级）
@@ -60,3 +60,11 @@ PYTHONPATH=. python tools/my_radar_shadow_compare.py <production-json-dir> --out
 - 在同一 15 天/622 行生产样本上：001B curated 企业覆盖由 **10.29% 提升至 47.43%**（company_any 仍为 78.78%）；001A item-level 直接覆盖仍为 44.37%（口径略有差异：001B 为子串匹配，001A 为边界+时间关系匹配）。
 - 001B 原有测试 6 项 + 新增 1 项 = **7 项通过**；001A 测试 26 项通过。
 - 仅改服务端企业目录与测试，不改 001B 页面/JS/localStorage/prefs schema；仍需工程侧部署和浏览器回归。
+
+## 第 28 轮更新：001B 服务端技术域扩充（additive）
+
+- 新增 `medradar/radar/my_radar_domains.py`：从 001A 技术域扩展 8 个 001B 缺失域（medical_imaging、endoscopy_minimally_invasive、surgical_robotics、infusion_life_support、emergency_defibrillation、medical_software_ai、rehabilitation_home、materials_implants），共 25 个子技术；原 11 个域与 13 个子技术 ID 保持不变，总域数 **19**。
+- 同一 15 天/622 行生产样本：001B domain_any **35.53% → 46.62%**；tech_any **5.47% → 18.33%**。001A 口径未变（explicit domain 24.92%、tech 6.43%）。
+- 覆盖提升不等于精度提升：001B 对中文关键词仍是子串匹配，且扩展词表包含 broader 关键词（AI/算法/材料/影像等）；需要页面抽检与后续人工核查。已剔除 `us` 等高风险短词。
+- 001B 测试：原有 6 项 + 第27轮企业 1 项 + 第28轮技术域 1 项 = **8 项通过**；001A 测试 26 项通过。
+- 仅改服务端目录与测试，不改 `daily.py`、`my_radar_assets.py`、localStorage/prefs schema；待 ROLE03 部署并做浏览器回归。

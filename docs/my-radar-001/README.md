@@ -44,6 +44,10 @@
 - 001B 服务端 `COMPANY_CATALOG` 在保留原 21 个 ID 的基础上追加 88 家，达到 109 家；生产样本 curated 企业覆盖 10.29% → 47.43%。
 - 新增 `medradar/radar/my_radar_companies.py` 与回归测试；001B 测试 7 项、001A 测试 26 项全部通过。
 
+## 001B 技术域已扩充（第 28 轮）
+
+- 001B `TECH_DOMAINS` 由 11 增至 19（新增 8 域/25 子技术）；生产 622 行样本 domain_any 35.53% → 46.62%，tech_any 5.47% → 18.33%；001B 测试 8 项、001A 测试 26 项全部通过。
+
 ## 当前企业覆盖
 
 - curated 76 家（含生产 daily 高频商业企业）+ 自动合并 `config/companies_device.json`（51 家）后共 **109 家 canonical 企业**。
