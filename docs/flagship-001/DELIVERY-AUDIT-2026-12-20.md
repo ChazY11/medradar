@@ -115,3 +115,11 @@
 - `media_index_ref` 十款全部指向 main 中存在的媒体索引。
 - 说明：rp 的 `sources` 表计数为 0 属正常——rp 使用 source_ids 引用主档 `sources` 表（各产品 8–29 条）；不是缺少来源。
 - 本轮未修改 research-package 内容。
+
+## 17. 第 91 轮综合验收快照（2026-12-20）
+
+- 证据门：35 个旗舰 JSON，**0 fail / 20 warn**（W002×10 + W003×10；W004=0、W005=0；W002 无条件、W003 为扩展键）。
+- 交接脚本 `tools/flagship_handoff_check.py`：products=10、json_files=35、md_files=90、relative_links=132、errors=0。
+- 十款 README、中文出版稿、英文摘要齐全；9/9 非 FARAWAVE 深读稿存在；portfolio-index 的 deep_read_count=9、media_asset_total=91、rd_questions_total=31、all_passed=true。
+- 生产 `/flagship`：仅 `/flagship/farawave-31mm` 一个完整产品页；其余 9 款显示资料准备中；9 个产品路由全部 404（未发布）；生产来源计数为最新值（17/12/9/9/9/12/12/8/8）。
+- 结论：研究交付层与可消费元数据已在 main 完成；公开页面发布仍由 ROLE03 决定；未改生产。
