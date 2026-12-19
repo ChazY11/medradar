@@ -435,3 +435,9 @@ def test_bookmark_only_filter():
     js = mr.SCRIPT
     for token in ['onlyBookmarked:false', 'onlyBookmarked:temp.onlyBookmarked', 'data-quick="bookmarks"', "k==='bookmarks'", "仅看收藏（", '仅看收藏', "prefs.bookmarks||[]).indexOf(item.id)<0"]:
         assert token in js, token
+
+
+def test_bookmark_empty_state():
+    js = mr.SCRIPT
+    for token in ['bookmark_empty', 'bookmark_other', '还没有收藏的情报。', '当前日报没有你的收藏。', '你共收藏了 ', '可切换到其他日期查看。']:
+        assert token in js, token
