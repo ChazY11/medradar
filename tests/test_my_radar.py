@@ -590,3 +590,9 @@ def test_tech_search_filters_001a_catalog():
     js = mr.SCRIPT
     for token in ['data-ta-search', 'mr-tech-a-nohit', "l.style.display=hit?'':'none'", '没有匹配的 001A 技术。', "var _hit=!_taSearch||_hay.indexOf(_taSearch)>=0"]:
         assert token in js, token
+
+
+def test_bookmarks_and_event_filter_clear_buttons():
+    js = mr.SCRIPT
+    for token in ['data-clear="bookmarks">清空全部收藏（', '条，跨日期）', "if(b.dataset.clear==='bookmarks'){panel.draft.bookmarks=[];", 'data-clear="event-filter">清空已选事件类型', "if(b.dataset.clear==='event-filter'){panel.draft.selected_event_types=[];"]:
+        assert token in js, token
