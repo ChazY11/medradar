@@ -64,6 +64,9 @@
 ## FLAGSHIP-002 第6轮前端交付（2026-12-19）
 - [research-package-v1.json](../../data/flagship/04-EVOQUE.research-package-v1.json)、[media-index.json](../../data/flagship/04-EVOQUE.media-index.json)、[publication-v1-zh.md](publication-v1-zh.md)、[publication-v1-en-summary.md](publication-v1-en-summary.md)。
 
+## 7.1 20 分钟深读
+- 完整深读稿：[deep-read-20min.md](deep-read-20min.md)（SSED Breakthrough 队列 vs NEJM 400 例、JAMA/EHJ/AV block、eIFU 规格、召回/MAUDE 边界、研发问题与未知项）。
+
 ## 8. 2026-12-20 同行评议与真实世界证据
 - **NEJM 2025 主论文（PMID 39475399；DOI 10.1056/NEJMoa2401918）**：TRISCEND II，400 例 2:1（267 TTVR+OMT vs 133 OMT）；1年 win ratio 2.02（95% CI 1.56–2.62，p<0.001），主要由症状/生活质量驱动；死亡胜出 14.8% vs 12.5%、KCCQ-OS≥10 23.1% vs 6.0%、NYHA≥1级 10.2% vs 0.8%；严重出血 15.4% vs 5.3%（p=0.003），新永久起搏器 17.4% vs 2.3%（p<0.001）；Edwards 资助。注意：这是 400 例全随机队列，不能与 SSED Breakthrough Pathway 150 例混合。
 - **JACC 2025 生活质量（PMID 39480380）**：392 例分析队列，TTVR+OMT 的 KCCQ/SF-36 改善在各随访点至 1 年均显著优于 OMT。
