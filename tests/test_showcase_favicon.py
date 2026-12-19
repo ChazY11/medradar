@@ -23,3 +23,9 @@ def test_link_audit_knows_the_external_favicon_route():
     audit = (root / 'tools' / 'link_audit.py').read_text(encoding='utf-8')
     assert '"/favicon.svg"' in audit
     assert 'EXTERNAL_ROUTES' in audit
+
+
+def test_favicon_ico_is_allowed_by_alpha_gate():
+    root = pathlib.Path(__file__).resolve().parents[1]
+    gate = (root / 'medradar' / 'radar' / 'alpha_gate.py').read_text(encoding='utf-8')
+    assert '"/favicon.ico"' in gate
