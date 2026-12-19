@@ -55,13 +55,38 @@ def _clean(value) -> str:
         return "；".join(f"{k}: {_clean(v)}" for k, v in value.items())
     return str(value)
 
-def _src_links(text) -> str:
+_TYPE_CN = {
+    "official_product_page": "官方产品页", "official_udi_page": "AccessGUDID", "udi_registry": "FDA UDI 注册",
+    "premarket_technical_file": "FDA SSED 审评文件", "ifu": "FDA 说明书 IFU", "fda_510k": "FDA 510(k)",
+    "fda_pma": "FDA PMA", "fda_recall": "FDA 召回", "recall": "FDA 召回", "pubmed": "PubMed 论文",
+    "clinical_trial": "临床试验", "patent": "专利", "company_press_release": "公司公告",
+}
+_COMPANY_CN = {
+    "Boston Scientific Corporation": "波士顿科学 · Boston Scientific",
+    "BOSTON SCIENTIFIC CORPORATION": "波士顿科学 · Boston Scientific",
+    "Medtronic, Inc.": "美敦力 · Medtronic", "Medtronic": "美敦力 · Medtronic",
+    "Abbott": "雅培 · Abbott", "Edwards Lifesciences": "爱德华 · Edwards Lifesciences",
+    "GE HealthCare": "GE 医疗 · GE HealthCare", "Philips": "飞利浦 · Philips",
+    "Dräger": "德尔格 · Dräger", "Ethicon": "爱惜康 · Ethicon", "Masimo": "Masimo",
+}
+def _company_label(name) -> str:
+    s = str(name or "")
+    return _COMPANY_CN.get(s, _COMPANY_CN.get(s.title(), s))
+
+def _src_links(text, data=None) -> str:
     raw = _clean(text)
+    urls = {}
+    if isinstance(data, dict):
+        for s in data.get("sources") or []:
+            if isinstance(s, dict) and s.get("id") and str(s.get("url") or "").startswith(("http://", "https://")):
+                urls[str(s.get("id"))] = str(s.get("url"))
     parts = re.split(r"(S\d{2})", raw)
     out = []
     for part in parts:
         if re.fullmatch(r"S\d{2}", part or ""):
             out.append('<a class="fp-src-ref" href="#src-' + _e(part) + '">' + _e(part) + '</a>')
+            if part in urls:
+                out.append('<a class="fp-src-ref fp-orig-mini" href="' + _e(urls[part]) + '" target="_blank" rel="noopener noreferrer" title="打开原文">↗</a>')
         else:
             out.append(_e(part))
     return "".join(out)
@@ -104,7 +129,7 @@ def _index_cards(rows, focus=""):
         comp = ""
         data = _load(fid) or {}
         ident = _identity(data) if isinstance(data, dict) else {}
-        comp = _company(data) if isinstance(data, dict) else ""
+        comp = _company_label(_company(data)) if isinstance(data, dict) else ""
         status, st = _status(r)
         n_present = int(r.get("schema_dimensions_present") or 0)
         total = int(r.get("schema_dimensions_total") or 18)
@@ -154,7 +179,7 @@ PAGE_CSS = """
 .fp-index-head{padding:32px 40px 24px;border-bottom:1px solid var(--fp-line);background:linear-gradient(180deg,#ffffff,#f6f9ff)}.fp-index-head h1{max-width:24ch}.fp-index-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:26px 40px 36px}.fp-card{display:flex;flex-direction:column;min-width:0}.fp-card--featured{border-color:var(--fp-accent);box-shadow:0 4px 18px rgba(11,95,209,.08)}.fp-card--focus{outline:2px solid var(--fp-accent);outline-offset:2px}.fp-card-visual{height:122px;display:flex;align-items:center;justify-content:center;background:#eef5ff;border-bottom:1px solid var(--fp-line);color:var(--fp-accent)}.fp-mini{width:100%;height:118px}.fp-placeholder{font-size:12px;letter-spacing:.08em;color:var(--fp-muted);text-align:center;line-height:1.6}.fp-card-body{padding:16px}.fp-card-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--fp-muted)}.fp-company{font-weight:700}.fp-tag{display:inline-block;border:1px solid var(--fp-line);border-radius:999px;padding:2px 7px;font-size:11px;color:var(--fp-muted);white-space:nowrap}.fp-tag--live{border-color:#8fbde6;color:var(--fp-accent);background:#eef6ff}.fp-card h2{font-size:19px;line-height:1.3;margin:10px 0 8px;max-width:none}.fp-card-meta{font-size:12px;color:var(--fp-muted);font-family:ui-monospace,Consolas,monospace;margin:0 0 8px}.fp-card-source{font-size:12px;color:var(--fp-muted);margin:0 0 10px}.fp-meter{height:4px;background:#e3edf9;overflow:hidden;margin:0 0 14px}.fp-meter span{display:block;height:100%;background:var(--fp-accent)}.fp-card-link{font-weight:700;font-size:13px;text-decoration:none}.fp-card-link--muted{color:var(--fp-muted);font-weight:500}.fp-focusbox{margin:0 40px;border:1px solid var(--fp-line);background:#fff;padding:14px 16px;font-size:13px;line-height:1.7}.fp-focusbox b{color:var(--fp-accent)}.fp-index-search{display:flex;gap:8px;max-width:600px;margin-top:18px}.fp-index-search input{flex:1;min-width:0;min-height:44px;border:1px solid var(--fp-line);padding:8px 12px;font:inherit;background:#fff}.fp-index-search button{min-height:44px;padding:8px 16px;border:1px solid var(--fp-accent);background:var(--fp-accent);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .fp-mobile-toc{display:none;margin:12px 0;border:1px solid var(--fp-line);background:#fff}.fp-mobile-toc summary{padding:12px 14px;cursor:pointer;font-weight:700}.fp-mobile-toc a{display:block;padding:8px 14px;border-top:1px solid var(--fp-line);text-decoration:none}
 .fp-print{display:inline-flex}.fp-json{font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
-.fp-mode{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center}.fp-mode span{font-size:11px;color:var(--fp-muted);letter-spacing:.06em}.fp-mode button{min-height:34px;padding:4px 10px;border:1px solid var(--fp-line);background:#fff;color:var(--fp-ink);font:inherit;font-size:12px;cursor:pointer}.fp-mode button[aria-pressed="true"]{background:var(--fp-accent);border-color:var(--fp-accent);color:#fff}.fp-filter{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.fp-filter button{min-height:34px;padding:4px 10px;border:1px solid var(--fp-line);background:#fff;color:var(--fp-ink);font:inherit;font-size:12px;cursor:pointer}.fp-filter button[aria-pressed="true"]{background:var(--fp-accent);border-color:var(--fp-accent);color:#fff}.fp-filter-count{font-size:12px;color:var(--fp-muted);align-self:center;margin-left:4px}.fp-photo{margin:0;border:1px solid var(--fp-line);background:#fff;border-radius:4px;overflow:hidden}.fp-photo img{display:block;width:100%;height:auto;object-fit:contain;background:#f7f7f7}.fp-photo figcaption{font-size:12px;line-height:1.55;color:var(--fp-muted);padding:10px 12px}.fp-mini-img{width:100%;height:100%;object-fit:contain;background:#fff}@media(max-width:980px){.fp-layout{grid-template-columns:1fr}.fp-side{display:none}.fp-mobile-toc{display:block}.fp-main{padding:2px 20px 28px}.fp-hero,.fp-index-head{padding:24px 20px}.fp-index-grid{padding:20px;grid-template-columns:1fr}.fp-grid{grid-template-columns:1fr}.fp-focusbox{margin:0 20px}}
+.fp-mode{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center}.fp-mode span{font-size:11px;color:var(--fp-muted);letter-spacing:.06em}.fp-mode button{min-height:34px;padding:4px 10px;border:1px solid var(--fp-line);background:#fff;color:var(--fp-ink);font:inherit;font-size:12px;cursor:pointer}.fp-mode button[aria-pressed="true"]{background:var(--fp-accent);border-color:var(--fp-accent);color:#fff}.fp-filter{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.fp-filter button{min-height:34px;padding:4px 10px;border:1px solid var(--fp-line);background:#fff;color:var(--fp-ink);font:inherit;font-size:12px;cursor:pointer}.fp-filter button[aria-pressed="true"]{background:var(--fp-accent);border-color:var(--fp-accent);color:#fff}.fp-filter-count{font-size:12px;color:var(--fp-muted);align-self:center;margin-left:4px}.fp-photo{margin:0;border:1px solid var(--fp-line);background:#fff;border-radius:4px;overflow:hidden}.fp-photo img{display:block;width:100%;height:auto;object-fit:contain;background:#f7f7f7}.fp-photo figcaption{font-size:12px;line-height:1.55;color:var(--fp-muted);padding:10px 12px}.fp-mini-img{width:100%;height:100%;object-fit:contain;background:#fff}.fp-orig{display:inline-flex;align-items:center;min-height:32px;padding:4px 10px;border:1px solid var(--fp-accent);color:var(--fp-accent);font-weight:700;font-size:12px;text-decoration:none;border-radius:3px}.fp-orig:hover{background:var(--fp-accent);color:#fff!important}.fp-url{word-break:break-all;font-family:ui-monospace,Consolas,monospace}.fp-orig-mini{font-weight:700}.fp-btn{white-space:normal;text-align:left}@media(max-width:980px){.fp-layout{grid-template-columns:1fr}.fp-side{display:none}.fp-mobile-toc{display:block}.fp-main{padding:2px 20px 28px}.fp-hero,.fp-index-head{padding:24px 20px}.fp-index-grid{padding:20px;grid-template-columns:1fr}.fp-grid{grid-template-columns:1fr}.fp-focusbox{margin:0 20px}}
 @media(max-width:520px){.fp h1{font-size:31px}.fp h2{font-size:21px}.fp-id{grid-template-columns:1fr}.fp-id div:nth-child(odd){border-right:0}.fp-timeline li{grid-template-columns:1fr;gap:2px}.fp-actions .fp-btn{flex:1 1 auto;justify-content:center}.fp-index-search{flex-direction:column}.fp-index-search button{width:100%}.fp-main{padding-left:14px;padding-right:14px}.fp-hero,.fp-index-head{padding-left:16px;padding-right:16px}}
 @media print{.fp-side,.fp-mobile-toc,.fp-actions,.fp-toggle{display:none!important}.fp{border:0}.fp-layout{display:block}.fp-main{padding:0}.fp-section{break-inside:avoid}.fp{background:#fff}}
 """
@@ -192,7 +217,7 @@ def _id_links(data, ident):
 
 def _ids_table(data, ident):
     left = [
-        ("制造商", ident.get("manufacturer") or "—"),
+        ("制造商", _company_label(ident.get("manufacturer")) or "—"),
         ("监管申请人", ident.get("regulatory_applicant") or ident.get("manufacturer") or "—"),
         ("产品家族", ident.get("product_family") or data.get("title_zh") or "—"),
         ("目标型号", ident.get("specific_model") or "—"),
@@ -227,7 +252,7 @@ def _specs_table(data):
         unit = (" " + _e(s.get("unit"))) if s.get("unit") else ""
         ev = (f'<details class="fp-fact"><summary>查看证据</summary><div class="fp-fact-body">'
               f'<b>原始值</b>：{val}{unit}<br><b>适用型号</b>：{_e(s.get("applies_to") or "—")}<br>'
-              f'<b>条件</b>：{_e(s.get("condition") or "—")}<br><b>来源</b>：{_src_links(s.get("source") or "未标注")}'
+              f'<b>条件</b>：{_e(s.get("condition") or "—")}<br><b>来源</b>：{_src_links(s.get("source") or "未标注", data)}'
               f'<br><b>证据等级</b>：{_e(s.get("grade") or "unknown")} · <b>状态</b>：{_e(s.get("status") or "—")}</div></details>')
         out.append(f'<tr><td class="v">{_e(s.get("parameter") or "—")}</td><td>{val}{unit}</td><td>{_e(s.get("applies_to") or "—")}<br><span class="fp-small">{_e(s.get("condition") or "")}</span></td><td>{ev}</td></tr>')
     out.append('</tbody></table></div><p class="fp-note">每行“查看证据”包含原始值、适用型号、条件、来源与证据等级；来源编号可跳转到下方原始证据中心。未公开项不填入推测数值。</p>')
@@ -238,7 +263,7 @@ def _components(data):
     out=[]
     for c in rows:
         if not isinstance(c, dict): continue
-        out.append(f'<div class="fp-card"><h3>{_e(c.get("component") or "—")}</h3><p>{_e(c.get("role") or "—")}</p><p class="fp-small">来源 {_src_links(c.get("source") or "—")} · 等级 {_e(c.get("grade") or "—")}</p></div>')
+        out.append(f'<div class="fp-card"><h3>{_e(c.get("component") or "—")}</h3><p>{_e(c.get("role") or "—")}</p><p class="fp-small">来源 {_src_links(c.get("source") or "—", data)} · 等级 {_e(c.get("grade") or "—")}</p></div>')
     gallery = """<div class="fp-grid" style="margin-top:12px">
   <figure class="fp-photo"><img src="/flagship/assets/farastar-generator-official.png" alt="FARASTAR 发生器官方产品图" loading="lazy"><figcaption>FARASTAR 发生器官方产品图（Boston Scientific 官方产品页原图，未修改）。</figcaption></figure>
   <figure class="fp-photo"><img src="/flagship/assets/faradrive-sheath-official.jpg" alt="FARADRIVE 可调弯鞘官方产品图" loading="lazy"><figcaption>FARADRIVE 可调弯鞘官方产品图（Boston Scientific 官方产品页原图，未修改）。</figcaption></figure>
@@ -278,7 +303,7 @@ def _timeline(data):
     ev.sort(key=key)
     out=[]
     for date,title,desc,src in ev:
-        out.append(f'<li><time>{_e(date)}</time><div><b>{_e(title)}</b><p>{_e(desc)} <span class="fp-small">来源 {_src_links(src)}</span></p></div></li>')
+        out.append(f'<li><time>{_e(date)}</time><div><b>{_e(title)}</b><p>{_e(desc)} <span class="fp-small">来源 {_src_links(src, data)}</span></p></div></li>')
     date_note = '<p class="fp-note">时间轴按公开记录的发生/批准/发布日期排列；MedRadar 收录日期与原始发生日期分开标注。公告日期、批准日期与召回发起日期不混用。</p>'
     return '<ul class="fp-timeline">' + ("".join(out) or '<li><time>—</time><div>暂无结构化时间轴记录</div></li>') + '</ul>' + date_note
 
@@ -293,7 +318,7 @@ def _trials(data):
     for t in data.get("clinical_trials") or []:
         if not isinstance(t, dict): continue
         eff=t.get("primary_effectiveness") or {}; saf=t.get("primary_safety") or {}
-        out.append(f'<div class="fp-card"><h3>{_e(t.get("acronym") or t.get("nct") or "试验")} · {_e(t.get("nct") or "")}</h3><p>{_e(t.get("title") or "")}</p><p><b>设计</b>：{_e(t.get("design") or "—")}</p><p><b>入组</b>：{_e(t.get("enrollment") or "—")} · <b>状态</b>：{_e(t.get("status") or "—")}</p><p><b>主要有效性</b>：{_e(eff.get("result") or eff.get("endpoint") or "—")}</p><p><b>主要安全性</b>：{_e(saf.get("endpoint") or "—")} {_e(saf.get("events") or saf.get("result") or "")}</p><p class="fp-small">局限：{_e(_clean(t.get("limitations") or "—"))} · 来源 {_src_links(_clean(t.get("sources") or ""))}</p></div>')
+        out.append(f'<div class="fp-card"><h3>{_e(t.get("acronym") or t.get("nct") or "试验")} · {_e(t.get("nct") or "")}</h3><p>{_e(t.get("title") or "")}</p><p><b>设计</b>：{_e(t.get("design") or "—")}</p><p><b>入组</b>：{_e(t.get("enrollment") or "—")} · <b>状态</b>：{_e(t.get("status") or "—")}</p><p><b>主要有效性</b>：{_e(eff.get("result") or eff.get("endpoint") or "—")}</p><p><b>主要安全性</b>：{_e(saf.get("endpoint") or "—")} {_e(saf.get("events") or saf.get("result") or "")}</p><p class="fp-small">局限：{_e(_clean(t.get("limitations") or "—"))} · 来源 {_src_links(_clean(t.get("sources") or ""), data)}</p></div>')
     return '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">暂无临床研究记录。</p>') + '</div>'
 
 def _literature(data):
@@ -302,7 +327,7 @@ def _literature(data):
         if isinstance(l, dict):
             pmid=l.get("pmid") or ""
             link=f'<a href="https://pubmed.ncbi.nlm.nih.gov/{_e(pmid)}/" target="_blank" rel="noopener noreferrer">PMID {_e(pmid)} ↗</a>' if pmid else ''
-            out.append(f'<div class="fp-card"><h3>{_e(l.get("title") or "—")}</h3><p class="fp-small">{_e(l.get("journal") or "")} · {_e(l.get("authors") or "")}</p><p>类型/关系：{_e(l.get("relation") or "—")}</p><p class="fp-small">{link} · 等级 {_e(l.get("grade") or "—")} · 来源 {_src_links(l.get("source") or "")}</p></div>')
+            out.append(f'<div class="fp-card"><h3>{_e(l.get("title") or "—")}</h3><p class="fp-small">{_e(l.get("journal") or "")} · {_e(l.get("authors") or "")}</p><p>类型/关系：{_e(l.get("relation") or "—")}</p><p class="fp-small">{link} · 等级 {_e(l.get("grade") or "—")} · 来源 {_src_links(l.get("source") or "", data)}</p></div>')
     for p in data.get("patent_candidates") or []:
         if isinstance(p, dict):
             out.append(f'<div class="fp-card"><h3>{_e(p.get("publication_number") or "候选专利")} · {_e(p.get("assignee") or "")}</h3><p>{_e(p.get("title") or "")}</p><p class="fp-small">关系：{_e(p.get("relation_to_product") or "候选相关")} · 状态：{_e(p.get("status") or "—")} · 等级 {_e(p.get("evidence_grade") or "—")}</p><p class="fp-small"><a href="{_e(p.get("url") or "#")}" target="_blank" rel="noopener noreferrer">打开专利原件 ↗</a></p></div>')
@@ -318,14 +343,14 @@ def _postmarket(data):
         if isinstance(r, dict):
             batches="、".join(str(b) for b in (r.get("batch_numbers") or [])[:6])
             more=len(r.get("batch_numbers") or [])-6
-            out.append(f'<div class="fp-alert" style="margin-top:12px"><b>重点召回 {_e(r.get("number") or "")}</b> · 产品 <b>{_e(r.get("product") or "")}</b> · UDI {_e(r.get("udi_di") or "—")}<br>发起 {_e(r.get("event_date_initiated") or "—")} · 公示 {_e(r.get("event_date_posted") or "—")} · 状态 {_e(r.get("status") or "—")}<br><b>问题</b>：{_e(r.get("reason") or "—")}<br><b>公开根因类别</b>：{_e(r.get("root_cause") or "—")}<br><b>措施</b>：{_e(r.get("action") or "—")}<br><b>受影响批次（示例）</b>：{_e(batches)}{(" 等共 " + str(len(r.get("batch_numbers") or [])) + " 个") if more>0 else ""}<br><span class="fp-small">来源 {_src_links(_clean(r.get("sources") or ""))} · {_e(r.get("limits") or "")}</span></div>')
+            out.append(f'<div class="fp-alert" style="margin-top:12px"><b>重点召回 {_e(r.get("number") or "")}</b> · 产品 <b>{_e(r.get("product") or "")}</b> · UDI {_e(r.get("udi_di") or "—")}<br>发起 {_e(r.get("event_date_initiated") or "—")} · 公示 {_e(r.get("event_date_posted") or "—")} · 状态 {_e(r.get("status") or "—")}<br><b>问题</b>：{_e(r.get("reason") or "—")}<br><b>公开根因类别</b>：{_e(r.get("root_cause") or "—")}<br><b>措施</b>：{_e(r.get("action") or "—")}<br><b>受影响批次（示例）</b>：{_e(batches)}{(" 等共 " + str(len(r.get("batch_numbers") or [])) + " 个") if more>0 else ""}<br><span class="fp-small">来源 {_src_links(_clean(r.get("sources") or ""), data)} · {_e(r.get("limits") or "")}</span></div>')
     return "".join(out)
 
 def _competitors(data):
     out=[]
     for c in data.get("competitors") or []:
         if isinstance(c, dict):
-            out.append(f'<div class="fp-card"><h3>{_e(c.get("competitor") or "—")}</h3><p>{_e(c.get("status") or "—")}</p><p class="fp-small">PMA {_e(c.get("pma") or "—")} · 产品码 {_e(c.get("product_code") or "—")} · 等级 {_e(c.get("evidence_grade") or "—")} · 来源 {_src_links(_clean(c.get("sources") or ""))}</p></div>')
+            out.append(f'<div class="fp-card"><h3>{_e(c.get("competitor") or "—")}</h3><p>{_e(c.get("status") or "—")}</p><p class="fp-small">PMA {_e(c.get("pma") or "—")} · 产品码 {_e(c.get("product_code") or "—")} · 等级 {_e(c.get("evidence_grade") or "—")} · 来源 {_src_links(_clean(c.get("sources") or ""), data)}</p></div>')
     return '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">竞品数据尚未整理。</p>') + '</div><p class="fp-note">竞品比较需同口径；不同试验设计、人群与终点不能直接横向比较。</p>'
 
 def _unknowns(data):
@@ -352,13 +377,26 @@ def _sources(data):
         url=str(s.get("url") or "")
         title=_e(s.get("title") or sid)
         title_html=f'<a href="{_e(url)}" target="_blank" rel="noopener noreferrer">{title} ↗</a>' if url.startswith(("http://","https://")) else title
-        out.append(f'<details class="fp-src-item" data-cat="{cat(s)}" id="src-{_e(sid)}"><summary><span class="fp-src-id">{_e(sid)}</span><span class="fp-src-title">{title_html}</span><span class="fp-grade {gcls}">证据 {_e(grade.upper())}</span><span class="fp-src-meta">{_e(s.get("publisher") or "")} · {_e(s.get("type") or "")}</span></summary><div class="fp-src-body"><b>支持内容</b>：{_e(s.get("note") or s.get("supports") or "—")}<br><b>来源 / 读取状态</b>：{_e(s.get("origin") or "—")}</div></details>')
+        typ_cn = _TYPE_CN.get(str(s.get("type") or ""), str(s.get("type") or "—"))
+        orig_link = f'<a class="fp-orig" href="{_e(url)}" target="_blank" rel="noopener noreferrer">打开原文 ↗</a>' if url.startswith(("http://","https://")) else ''
+        out.append(f'<details class="fp-src-item" data-cat="{cat(s)}" id="src-{_e(sid)}"><summary><span class="fp-src-id">{_e(sid)}</span><span class="fp-src-title">{title_html}</span><span class="fp-grade {gcls}">证据 {_e(grade.upper())}</span><span class="fp-src-meta">{_e(s.get("publisher") or "")} · {_e(typ_cn)}</span></summary><div class="fp-src-body"><p><b>支持内容</b>：{_e(s.get("note") or s.get("supports") or "—")}</p><p><b>来源 / 读取状态</b>：{_e(s.get("origin") or "—")}</p><p>{orig_link}</p><p class="fp-small">原始链接：<span class="fp-url">{_e(url)}</span></p></div></details>')
     bar='<div class="fp-filter" role="group" aria-label="证据分类"><button type="button" data-ev="all" aria-pressed="true">全部</button><button type="button" data-ev="regulatory" aria-pressed="false">监管</button><button type="button" data-ev="clinical" aria-pressed="false">临床</button><button type="button" data-ev="literature" aria-pressed="false">论文</button><button type="button" data-ev="patent" aria-pressed="false">专利</button><button type="button" data-ev="safety" aria-pressed="false">安全</button><button type="button" data-ev="company" aria-pressed="false">企业/其他</button><span class="fp-filter-count" id="fp-filter-count"></span></div>'
     return bar + '<div class="fp-src-list">' + ("".join(out) or '<p class="fp-muted">暂无来源。</p>') + '</div>'
 
+def _original_docs(data):
+    items=[]
+    for s in data.get("sources") or []:
+        if not isinstance(s, dict): continue
+        url=str(s.get("url") or "")
+        if not url.startswith(("http://","https://")): continue
+        typ=_TYPE_CN.get(str(s.get("type") or ""), "原始来源")
+        label=f"{s.get('id','')} · {typ}"
+        items.append(f'<a class="fp-btn fp-btn--ghost" href="{_e(url)}" target="_blank" rel="noopener noreferrer">{_e(label)} ↗</a>')
+    return '<div class="fp-actions" style="margin-top:0">'+''.join(items)+'</div><p class="fp-note">以上全部直接跳转到原始文件/原始网页；原始标题、原文内容与原始 PDF 均保持不变。完整来源列表及证据等级见“证据中心”。</p>'
+
 def _sections(data):
     ident=_identity(data)
-    side=[("fp-overview","概览"),("fp-visual","结构探索"),("fp-identity","精确身份"),("fp-specs","参数与证据"),("fp-system","系统与配套"),("fp-principle","工作原理"),("fp-timeline","技术演进"),("fp-premarket","工程验证"),("fp-trials","临床证据"),("fp-literature","专利与论文"),("fp-postmarket","上市后风险"),("fp-competitors","竞争产品"),("fp-unknowns","未知与争议"),("fp-evidence","证据中心")]
+    side=[("fp-overview","概览"),("fp-origdocs","原始文件直达"),("fp-visual","结构探索"),("fp-identity","精确身份"),("fp-specs","参数与证据"),("fp-system","系统与配套"),("fp-principle","工作原理"),("fp-timeline","技术演进"),("fp-premarket","工程验证"),("fp-trials","临床证据"),("fp-literature","专利与论文"),("fp-postmarket","上市后风险"),("fp-competitors","竞争产品"),("fp-unknowns","未知与争议"),("fp-evidence","证据中心")]
     toc="".join(f'<a href="#{sid}">{label}</a>' for sid,label in side)
     body=[]
     is_fara = str(data.get("product_id", "")).endswith("01")
@@ -366,21 +404,22 @@ def _sections(data):
     ind = data.get("indications") if isinstance(data.get("indications"), dict) else {}
     overview_text = ind.get("original_approval") or "具体适应证与适用范围以原始标签/监管文件为准；当前研究档案中未完成核验的内容会明确标注。"
     caveat = "FARAWAVE 1.0 31 mm 是波士顿科学 FARAPULSE PFA 系统的导管组件；ADVENT 为系统级研究，不能等同于单一 31 mm 型号的独立临床结果。未公开的工程细节不会用推测补齐。" if is_fara else "本页由已核验结构化研究数据渲染；正式公开前仍需达到研究覆盖与证据质量门槛，缺失字段不会用推测补齐。"
-    body.append(_section("fp-overview","01 · Product overview", overview_title, f'<p>{_e(overview_text)}</p><div class="fp-chips">{_id_links(data,ident)}</div><div class="fp-alert" style="margin-top:14px"><b>读这篇档案前</b>：{_e(caveat)}</div>'))
-    body.append(_section("fp-visual","02 · Structure explorer","产品外观与结构探索", _visual_block(data)))
-    body.append(_section("fp-identity","03 · Exact identity","精确身份卡", _ids_table(data,ident)))
-    body.append(_section("fp-specs","04 · Specification database","核心参数数据库", _specs_table(data)))
-    body.append(_section("fp-system","05 · System architecture","产品结构与配套系统", _components(data)))
-    body.append(_section("fp-principle","06 · Mechanism","技术原理与工作流程", _principle(data)))
-    body.append(_section("fp-timeline","07 · Evolution & regulation","产品技术演进时间轴", _timeline(data)))
-    body.append(_section("fp-premarket","08 · Engineering verification","工程验证与 FDA 审评", _premarket(data)))
-    body.append(_section("fp-trials","09 · Clinical evidence","临床证据：ADVENT / ADVANTAGE AF", _trials(data)))
-    body.append(_section("fp-literature","10 · Patents & literature","专利与学术研究", _literature(data)))
-    body.append(_section("fp-postmarket","11 · Postmarket safety","上市后风险与重点召回 Z-2278-2025", _postmarket(data)))
-    body.append(_section("fp-competitors","12 · Landscape","竞争产品与技术路线", _competitors(data)))
-    body.append(_section("fp-unknowns","13 · Unknowns & conflicts","未知、争议与研发启示", _unknowns(data)))
-    body.append(_section("fp-evidence","14 · Evidence center","原始证据中心", _sources(data)))
-    return f'<div class="fp-layout"><aside class="fp-side"><b>ON THIS PAGE</b>{toc}</aside><div class="fp-main"><details class="fp-mobile-toc"><summary>本页目录 / 章节</summary>{toc}</details>{"".join(body)}</div></div>'
+    body.append(_section("fp-overview","01 · 产品概览", overview_title, f'<p>{_e(overview_text)}</p><div class="fp-chips">{_id_links(data,ident)}</div><div class="fp-alert" style="margin-top:14px"><b>读这篇档案前</b>：{_e(caveat)}</div>'))
+    body.append(_section("fp-origdocs","原始文件直达","原始文件、PDF 与官方网站", _original_docs(data)))
+    body.append(_section("fp-visual","02 · 结构探索","产品外观与结构探索", _visual_block(data)))
+    body.append(_section("fp-identity","03 · 精确身份","精确身份卡", _ids_table(data,ident)))
+    body.append(_section("fp-specs","04 · 参数与证据","核心参数数据库", _specs_table(data)))
+    body.append(_section("fp-system","05 · 系统与配套","产品结构与配套系统", _components(data)))
+    body.append(_section("fp-principle","06 · 工作原理","技术原理与工作流程", _principle(data)))
+    body.append(_section("fp-timeline","07 · 技术演进","产品技术演进时间轴", _timeline(data)))
+    body.append(_section("fp-premarket","08 · 工程验证","工程验证与 FDA 审评", _premarket(data)))
+    body.append(_section("fp-trials","09 · 临床证据","临床证据：ADVENT / ADVANTAGE AF", _trials(data)))
+    body.append(_section("fp-literature","10 · 专利与论文","专利与学术研究", _literature(data)))
+    body.append(_section("fp-postmarket","11 · 上市后安全","上市后风险与重点召回 Z-2278-2025", _postmarket(data)))
+    body.append(_section("fp-competitors","12 · 竞争格局","竞争产品与技术路线", _competitors(data)))
+    body.append(_section("fp-unknowns","13 · 未知与争议","未知、争议与研发启示", _unknowns(data)))
+    body.append(_section("fp-evidence","14 · 证据中心","原始证据中心", _sources(data)))
+    return f'<div class="fp-layout"><aside class="fp-side"><b>本页目录</b>{toc}</aside><div class="fp-main"><details class="fp-mobile-toc"><summary>本页目录 / 章节</summary>{toc}</details>{"".join(body)}</div></div>'
 
 PRODUCT_JS = r'''<script>
 (function(){
@@ -410,7 +449,7 @@ def product_html(data) -> str:
     title = data.get("title_zh") or data.get("title_en") or "旗舰技术档案"
     body = f'''<style>{PAGE_CSS}</style><div class="fp">
 <div class="fp-hero">
-  <div class="fp-eyebrow">MedRadar Intelligence · Flagship Device Intelligence</div>
+  <div class="fp-eyebrow">MedRadar Intelligence · 旗舰技术档案</div>
   <h1>{_e(title)}</h1>
   <p class="fp-sub">{_e(data.get("title_en") or "")}</p>
   <div class="fp-chips">{_id_links(data, ident)}</div>
@@ -432,7 +471,7 @@ def index_html(q: str = "") -> str:
     cards=_index_cards(rows, focus)
     body=f'''<style>{PAGE_CSS}</style><div class="fp">
 <div class="fp-index-head">
-  <div class="fp-eyebrow">MedRadar Intelligence · Flagship Device Intelligence</div>
+  <div class="fp-eyebrow">MedRadar Intelligence · 旗舰技术档案</div>
   <h1>旗舰技术档案</h1>
   <p class="fp-sub">围绕具体高端医疗器械，把监管身份、参数、工作原理、临床证据、专利、上市后安全与研发判断连成一条可追溯的证据链。优先发布完成核验的旗舰档案；其余产品在资料准备中明确标注，不用占位内容冒充满分档案。</p>
   <form class="fp-index-search" method="get" action="/flagship" role="search"><input type="search" name="q" value="{_e(focus)}" placeholder="搜索旗舰产品，例如 FARAWAVE / M004PF41M401 / 00191506043148" aria-label="搜索旗舰产品"><button type="submit">搜索旗舰档案</button></form>
