@@ -126,3 +126,9 @@ def test_round76_farawave_chinese_share_metadata():
     html=F.product_html(F._load('FARAWAVE-01'))
     for needle in ('<meta name="description" content="波士顿科学 FARAWAVE 1.0 31 mm 脉冲电场消融导管', '<meta property="og:title"', '<meta property="og:description"', '<meta property="og:type" content="article">'):
         assert needle in html, needle
+
+
+def test_round77_og_image_and_canonical():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    for needle in ('<meta property="og:image" content="https://medradar.icu/flagship/assets/farawave-31mm-flower.jpg">', '<meta property="og:url" content="https://medradar.icu/flagship/farawave-31mm">', '<link rel="canonical" href="https://medradar.icu/flagship/farawave-31mm">'):
+        assert needle in html, needle
