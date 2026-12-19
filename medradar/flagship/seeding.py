@@ -42,6 +42,7 @@ def draft_seed_from_candidate(c: dict[str, Any]) -> dict[str, Any]:
             "other_observed_variants": other,
             "acceptance": {"required_identifiers": req_ids, "forbidden_target_variant_terms": [], "required_trials": [], "required_recalls": [],
                            "required_relations": ["variant_of", "belongs_to_family", "manufactured_by"], "system_scope_predicates": [], "candidate_patent_predicate": "candidate_patent", "min_claims": 1, "required_spec_units": False},
+            "regulatory_anchor": c.get("official_regulatory_anchor") or {}, "regulatory_anchor_status": c.get("official_status"),
             "confirmation": {"status": "draft_pending_industry_confirmation", "generated_at": _now(), "note": "Automated anchors only; do not promote without industry confirmation."},
             "sources": [c.get("evidence_file")] if c.get("evidence_file") else [], "notes": (c.get("gaps") or [""])[0] if c.get("gaps") else ""}
 

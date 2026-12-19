@@ -48,9 +48,18 @@
     "min_claims": 1,
     "required_spec_units": false
   },
+  "regulatory_anchor": {
+    "type": "PMA",
+    "pma": "P150033",
+    "supplement": "S161",
+    "date": "2023-04-20",
+    "description": "Approval for two new models in the Micra Transcatheter Pacing System family, the Micra VR2 and Micra AV2; model string MC2AVR1 appears in later P150033 records",
+    "product_code": "PNJ"
+  },
+  "regulatory_anchor_status": "regulatory_anchor_locked",
   "confirmation": {
     "status": "draft_pending_industry_confirmation",
-    "generated_at": "2026-12-19T06:51:32Z",
+    "generated_at": "2026-12-19T07:00:27Z",
     "note": "Automated anchors only; do not promote without industry confirmation."
   },
   "sources": [

@@ -47,9 +47,18 @@
     "min_claims": 1,
     "required_spec_units": false
   },
+  "regulatory_anchor": {
+    "type": "510(k)",
+    "k": "K222024",
+    "date": "2023-05-16",
+    "device": "Evita V800, Evita V600",
+    "applicant": "Draegerwerk AG & Co KGaA",
+    "product_code": "CBK"
+  },
+  "regulatory_anchor_status": "regulatory_anchor_locked",
   "confirmation": {
     "status": "draft_pending_industry_confirmation",
-    "generated_at": "2026-12-19T06:51:32Z",
+    "generated_at": "2026-12-19T07:00:27Z",
     "note": "Automated anchors only; do not promote without industry confirmation."
   },
   "sources": [
