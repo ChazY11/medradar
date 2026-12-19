@@ -478,3 +478,12 @@ def test_search_text_includes_metadata_terms():
                     assert c[k].lower() in st, (k, c[k])
             for alias in c.get('aliases') or []:
                 assert alias.lower() in st, alias
+
+
+def test_8k_regulatory_kind_without_signal_is_financial_report():
+    et, tags = mr.classify_event({'kind': 'regulatory', 'title': 'BIOMERICA INC 提交 8-K：EX-10.1 2 ex10-1.htm EX-10.1 Exhibit 10.1', 'summary': 'EX-10.1 2 ex10-1.htm EX-10.1 Exhibit 10.1 BIOMERICA, INC', 'source': 'SEC EDGAR 8-K'})
+    assert et == 'financial_report'
+    assert 'financial_report' in tags and 'regulatory_change_other' not in tags
+    et2, tags2 = mr.classify_event({'kind': 'regulatory', 'title': 'Company 8-K: FDA approval and label update', 'summary': 'FDA approval of device', 'source': 'SEC EDGAR 8-K'})
+    assert et2 == 'regulatory_clearance_other'
+    assert 'financial_report' not in tags2

@@ -253,11 +253,15 @@ def classify_event(item: Mapping[str, Any]) -> tuple[str, list[str]]:
     _reg_change = bool(REG_CHANGE_RE.search(text))
     if _reg_change: add("regulatory_change_other")
     if (APPROVAL_RE.search(text) or kind in ("approval", "clearance")) and not _reg_change: add("regulatory_clearance_other")
+    _pre_reg_tags = set(tags)
     if kind == "regulatory" and not tags: add("regulatory_change_other")
     base = {"approval": "regulatory_clearance_other", "clearance": "fda_510k_clearance", "regulatory": "regulatory_change_other", "trial": "clinical_trial_started", "clinical": "paper_publication", "merger": "acquisition", "other": "other"}.get(kind, "other")
     add(base)
-    if re.search(r"\b8-k\b", text, re.I) and set(tags) <= {"other"} and "financial_report" not in tags:
+    _is_8k = bool(re.search(r"\b8-k\b", text, re.I))
+    if _is_8k and "financial_report" not in tags and not (_pre_reg_tags - {"other"}):
         tags.append("financial_report")
+        if "regulatory_change_other" in tags and not _reg_change and set(tags) <= {"other", "regulatory_change_other", "financial_report"}:
+            tags.remove("regulatory_change_other")
     ordered = [t for t in CANON_ORDER if t in tags] + [t for t in tags if t not in CANON_ORDER]
     _prod_license = bool(re.search(r"生产许可证|生产许可", text)) and not bool(REG_CHANGE_RE.search(text))
     if _prod_license and "manufacturing_change" in ordered:
