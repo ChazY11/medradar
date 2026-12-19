@@ -9,6 +9,7 @@
     "status_values": [
       "in_use_official",
       "official_image_ready",
+      "official_image_url_collected",
       "pending_official_image"
     ],
     "downloaded_assets_policy": "Official images mirrored locally only for verified official page assets; copyright remains with manufacturer; review reuse permission before public production deployment."
@@ -17,7 +18,8 @@
     "products": 10,
     "in_use_official": 1,
     "official_image_ready": 3,
-    "pending_official_image": 6,
+    "official_image_url_collected": 2,
+    "pending_official_image": 4,
     "official_assets_in_use": 7,
     "official_assets_downloaded_reviewed": 8
   },
@@ -153,10 +155,19 @@
       "product_id": "02-MICRA-AV2",
       "brand": "Medtronic",
       "product": "Micra AV2",
-      "status": "pending_official_image",
+      "status": "official_image_url_collected",
       "official_source_page": "https://www.medtronic.com/en-ae/healthcare-professionals/products/cardiac-rhythm/pacing-systems/pacemakers/micra-av2-leadless-pacemaker.html",
-      "assets": [],
-      "note": "Medtronic page returned access-denied (1105 bytes) from server; no real product image URL verified yet. Frontend must use explicit placeholder."
+      "assets": [
+        {
+          "asset_id": "MICRA-AV2-IMG1",
+          "url": "https://www.medtronic.com/content/dam/medtronic-wide/imagery/product/cardiac-rhythm/pacing-systems/micra-av2-pacemaker-prodmast.psd.thumb.3600.3600.png",
+          "source": "Medtronic official Micra AV2 product page preload/og:image",
+          "status": "official_image_url_collected",
+          "wired_in": [],
+          "note": "Official product image URL extracted from Medtronic official page DOM 2026-12-19; direct download returned 1105-byte access/challenge HTML; pending browser-authenticated download and visual review."
+        }
+      ],
+      "note": "Official product image URL found 2026-12-19 via local Chrome DOM; image binary download still blocked (1105-byte challenge page); frontend must keep explicit placeholder until local verified file or approved hotlink."
     },
     {
       "product_id": "03-TRICLIP-G4",
@@ -180,10 +191,27 @@
       "product_id": "08-HUGO-RAS",
       "brand": "Medtronic / Covidien",
       "product": "Hugo RAS",
-      "status": "pending_official_image",
+      "status": "official_image_url_collected",
       "official_source_page": "https://www.medtronic.com/en-us/healthcare-professionals/specialties/surgical-robotics/hugo-robotic-assisted-surgery/products-and-system.html",
-      "assets": [],
-      "note": "Medtronic page returned 1105-byte access denial; official user guide PDF also denied; no real product photo URL verified yet."
+      "assets": [
+        {
+          "asset_id": "HUGO-IMG1",
+          "url": "https://www.medtronic.com/content/dam/medtronic-wide/public/united-states/products/surgical-robotics/robotic-assisted-surgery/hugo-ras-system-numbered.jpg",
+          "source": "Medtronic official Hugo RAS Products and System page",
+          "status": "official_image_url_collected",
+          "wired_in": [],
+          "note": "Official page DOM asset 2026-12-19; image binary download returned 1105-byte challenge HTML; pending visual review."
+        },
+        {
+          "asset_id": "HUGO-IMG2",
+          "url": "https://www.medtronic.com/content/dam/medtronic-wide/public/united-states/products/surgical-robotics/robotic-assisted-surgery/hugo-product-system-banner-supp.jpg",
+          "source": "Medtronic official Hugo RAS Products and System page",
+          "status": "official_image_url_collected",
+          "wired_in": [],
+          "note": "Official page DOM banner asset 2026-12-19; binary download blocked; pending visual review."
+        }
+      ],
+      "note": "Official Hugo RAS product image URLs found 2026-12-19 via local Chrome DOM; binary download still blocked (1105-byte challenge page); frontend placeholder remains."
     },
     {
       "product_id": "09-HARMONIC-1100",

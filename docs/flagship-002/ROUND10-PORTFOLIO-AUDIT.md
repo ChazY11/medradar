@@ -28,7 +28,8 @@
 
 - **已上线官方原图（1款）**：FARAWAVE（4 个官方产品图：`/flagship/assets/farawave-31mm-flower.jpg`、`farawave-31mm-basket-angle.jpg`、`farastar-generator-official.png`、`faradrive-sheath-official.jpg`，来源 Boston Scientific 官方产品页）。
 - **已下载并视觉核验官方图片（3款，4资产）**：MX850 整机图（Philips）、EVOQUE brochure 封面图 + `evoque-tout.png`（Edwards）、Voluson Hero Banner（GE HealthCare）；其中 3 个已接入 `/flagship` 组合卡片，EVOQUE brochure 待接入。
-- **官方原图待补（6款）**：Micra AV2、TriClip G4、Evita V800、Hugo RAS、HARMONIC 1100、Masimo Root。对应厂商页面当前存在访问拒绝/通用图片/无产品图 URL 的情况；前端保持明确占位。
+- **已收集官方图片 URL、待下载核验（2款）**：Micra AV2（Medtronic 官方页 `micra-av2-pacemaker-prodmast...png`）、Hugo RAS（Medtronic 官方页 `hugo-ras-system-numbered.jpg`、`hugo-product-system-banner-supp.jpg`）；直接下载图片仍被 Medtronic 访问保护拦截。
+- **官方原图待补（4款）**：Evita V800、TriClip G4、HARMONIC 1100、Masimo Root。对应厂商页面存在 403/Cloudflare/Akamai 或仅通用图片；前端保持明确占位。
 - **规则**：公开前端只允许官方产品页、官方 brochure/IFU、监管原始文件中的真实产品图片；禁止 AI 生成图、自绘 SVG、原创示意图、redraw 候选冒充产品图。媒体索引中 `redraw_required` 资产仅作为内部图表研究记录，不得作为前端产品图渲染。
 
 ## 4. 各款待补与边界（不补空字段）
