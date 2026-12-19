@@ -173,3 +173,8 @@ def test_round89_floating_back_to_top():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'fp-back-top' in html and '返回页面顶部' in html
     assert 'window.scrollY>500' in html
+
+
+def test_round90_back_to_top_binds_after_dom_ready():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'function _initBackTop' in html and "document.addEventListener('DOMContentLoaded', _initBackTop)" in html

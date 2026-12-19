@@ -712,7 +712,7 @@ PRODUCT_JS = r'''<script>
   root.querySelectorAll('[data-back-claim]').forEach(function(b){ b.addEventListener('click', function(){ if(lastClaim){ location.hash=lastClaim; } else if(window.history.length>1){ window.history.back(); } }); });
   function openHashDetails(){ if(!location.hash) return; var el=document.getElementById(location.hash.slice(1)); while(el){ if(el.tagName==='DETAILS'){ el.open=true; } el=el.parentElement; } }
   window.addEventListener('hashchange', openHashDetails); openHashDetails();
-  var _bt=document.getElementById('fp-back-top'); if(_bt){ window.addEventListener('scroll', function(){ _bt.classList.toggle('show', window.scrollY>500); }); _bt.addEventListener('click', function(){ window.scrollTo({top:0,behavior:'smooth'}); }); }
+  function _initBackTop(){ var _bt=document.getElementById('fp-back-top'); if(!_bt) return; function _upd(){ _bt.classList.toggle('show', window.scrollY>500); } window.addEventListener('scroll', _upd); _bt.addEventListener('click', function(){ window.scrollTo({top:0,behavior:'smooth'}); }); _upd(); } if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', _initBackTop); } else { _initBackTop(); }
 })();
 </script>'''
 
