@@ -13,3 +13,10 @@
 **R&D takeaways.** (1) Indication wording and evidence must stay aligned: S007 is restricted to persistent AF of <1 year, supported by a single-arm study. (2) Keep nominal 12F labeling separate from the 13.1 Fr bench acceptance condition. (3) Split recall root cause and MAUDE component failure modes; do not merge them. (4) ADVENT/ADVANTAGE AF are system-level, not 31 mm-specific evidence. (5) MAUDE counts and keyword hits are signal-detection inputs, not rates or causality.
 
 **Sources and limits.** Full structured package: ../../data/flagship/FARAWAVE-01.research-package-v1.json. Primary sources: FDA PMA documents P230030A/B/C, P230030S007A/B/D; openFDA UDI/MAUDE/recall; ClinicalTrials.gov. Details not disclosed publicly (full BOM, waveform parameters, software algorithms, internal tolerances, supplier/quality records) remain unknown. This summary is not legal, clinical, or investment advice.
+
+---
+
+## Sources and traceability
+
+- The complete source table is in [product dossier sources](../../data/flagship/FARAWAVE-01.json) (29 entries with A-E grades and URLs); see the [research package](../../data/flagship/FARAWAVE-01.research-package-v1.json) and [media index](../../data/flagship/FARAWAVE-01.media-index.json).
+- Numbers, evidence types and applicability limits are governed by the research package and dossier sources; this summary is not medical, legal or investment advice.

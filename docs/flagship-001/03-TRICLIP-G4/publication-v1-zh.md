@@ -41,3 +41,11 @@ TriClip G4 implant REF/UDI；完整IFU/技术参数及G4/旧代/G5操作差异�
 - Circulation 2026 TRI-FR 延长随访（PMID 43074159；NCT04646811）：300 例随机，中位 30.8 月，首次复合事件 HR 0.56（0.36–0.88，p=0.0109），复发心衰住院 RR 0.52（0.32–0.84，p=0.0073），CV 死亡或三尖瓣手术 HR 0.75（0.33–1.71，p=0.4911）；非 TRILUMINATE 5 年数据。
 - MAUDE 2026（PMID 43064649）：723 报告/634 患者，SLDA 43.3%、故障 30.6%、瓣叶损伤 13.3%、栓塞 1.4%、死亡 4；不是发生率/因果。
 - JACC Interv 2026 T-TEER vs TTVR（PMID 43070860）：n=782 登记加权比较，TTVR TR 消除更完全但早期死亡/MACE 惩罚信号；假设生成、非 RCT。
+
+
+---
+
+## 来源与可追溯性
+
+- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/03-TRICLIP-G4.json)（12 条，含 A–E 证据等级与链接）；研究包见 [research-package](../../data/flagship/03-TRICLIP-G4.research-package-v1.json)；媒体索引见 [media-index](../../data/flagship/03-TRICLIP-G4.media-index.json)。
+- 本文的数字、证据类型与适用边界以 research-package 与主档来源为准；本文不替代医学、法律或投资判断。

@@ -18,3 +18,11 @@
 
 
 **PubMed recheck (2026-12-20).** Exact queries for Evita V800 and for Evita V600 OR Evita V800 returned 0 records; no product-level independent clinical or algorithm validation was identified. K222024/K253647 remain regulatory/bench-testing evidence; the K253647 summary states no clinical data were required, which does not establish clinical superiority.
+
+
+---
+
+## Sources and traceability
+
+- The complete source table is in [product dossier sources](../../data/flagship/07-EVITA-V800.json) (12 entries with A-E grades and URLs); see the [research package](../../data/flagship/07-EVITA-V800.research-package-v1.json) and [media index](../../data/flagship/07-EVITA-V800.media-index.json).
+- Numbers, evidence types and applicability limits are governed by the research package and dossier sources; this summary is not medical, legal or investment advice.

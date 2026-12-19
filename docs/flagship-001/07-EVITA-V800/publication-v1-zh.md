@@ -41,3 +41,11 @@ Evita V800 面向成人、儿童和新生儿，支持有创（Tube）、无创�
 ## PubMed 检索复核（2026-12-20）
 - Evita V800 与 Evita V600 OR Evita V800 精确查询均 0 条；无产品级独立临床/算法验证。
 - K222024/K253647 为监管/bench testing 证据；K253647 摘要称未要求临床数据，不代表临床优效。
+
+
+---
+
+## 来源与可追溯性
+
+- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/07-EVITA-V800.json)（12 条，含 A–E 证据等级与链接）；研究包见 [research-package](../../data/flagship/07-EVITA-V800.research-package-v1.json)；媒体索引见 [media-index](../../data/flagship/07-EVITA-V800.media-index.json)。
+- 本文的数字、证据类型与适用边界以 research-package 与主档来源为准；本文不替代医学、法律或投资判断。

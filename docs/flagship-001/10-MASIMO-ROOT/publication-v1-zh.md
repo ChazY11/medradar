@@ -42,3 +42,11 @@ K151644 p11 明确 Root 是已连接模块的用户界面/显示/控制，并可
 ## PubMed 检索复核（2026-12-20）
 - Masimo Root 查询被 PubMed 翻译为 masimo AND plant roots；Masimo AND Root AND monitoring 36 条主要为 Masimo 脉搏血氧/可穿戴研究。
 - 未识别 Root 平台产品级临床验证；模块数据不等于 Root 整机临床结局。
+
+
+---
+
+## 来源与可追溯性
+
+- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/10-MASIMO-ROOT.json)（8 条，含 A–E 证据等级与链接）；研究包见 [research-package](../../data/flagship/10-MASIMO-ROOT.research-package-v1.json)；媒体索引见 [media-index](../../data/flagship/10-MASIMO-ROOT.media-index.json)。
+- 本文的数字、证据类型与适用边界以 research-package 与主档来源为准；本文不替代医学、法律或投资判断。

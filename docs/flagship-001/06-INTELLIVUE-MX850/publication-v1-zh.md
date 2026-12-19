@@ -41,3 +41,11 @@ K210906（2021-10-07）将MX750/MX850/FMX-4作为MX800/FMS-4的修改型号：�
 ## PubMed 检索复核（2026-12-20）
 - IntelliVue MX850 47 条主要为将 MX850 作为监护/数据采集设备的临床使用记录；IntelliVue AND MX750 0 条；未识别产品级诊断/算法验证。
 - 结论不变：无产品级独立临床/算法验证；K210906 为安全/实质等同，不代表临床优效。
+
+
+---
+
+## 来源与可追溯性
+
+- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/06-INTELLIVUE-MX850.json)（9 条，含 A–E 证据等级与链接）；研究包见 [research-package](../../data/flagship/06-INTELLIVUE-MX850.research-package-v1.json)；媒体索引见 [media-index](../../data/flagship/06-INTELLIVUE-MX850.media-index.json)。
+- 本文的数字、证据类型与适用边界以 research-package 与主档来源为准；本文不替代医学、法律或投资判断。

@@ -39,3 +39,11 @@ K250725完整临床表/论文；K261444具体变更；单一市场配置/完整B
 ## 2026-12-20 Expand URO 主论文与 K261444
 - BJU International 2026 Jul（PMID 42132526；DOI 10.1111/bju.70314）：144 例入组/137 例手术（55 RP/29 RC/53 肾切除），转换率1.5%，手术成功率98.5%；30天≥CD III并发症 RP 3.7%/RC 17.9%/肾切除1.9%；切缘阳性21.8%/7.1%/2.4%；主要终点达标。单臂6中心IDE，非与da Vinci随机比较。
 - K261444（2026-11-13）：摘要镜像（B级）显示适应证扩展至泌尿外科、上腹部所有普外科、腹壁疝、腹股沟疝修补及阑尾切除；证据含PSR普外研究（487总/递交子集259：173胆囊+86 RYGB）与系统文献综述；非RCT；官方FDA PDF待复核。
+
+
+---
+
+## 来源与可追溯性
+
+- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/08-HUGO-RAS.json)（12 条，含 A–E 证据等级与链接）；研究包见 [research-package](../../data/flagship/08-HUGO-RAS.research-package-v1.json)；媒体索引见 [media-index](../../data/flagship/08-HUGO-RAS.media-index.json)。
+- 本文的数字、证据类型与适用边界以 research-package 与主档来源为准；本文不替代医学、法律或投资判断。

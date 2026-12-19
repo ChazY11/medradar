@@ -13,3 +13,11 @@
 **Sources and gaps.** FDA K254196 PDF pp. 1,5,7–12; openFDA UDI/MAUDE/recall; J&J official page snippets; Stryker reprocessed IFU snippet; Ethicon IFU mirror link. Full package: ../../data/flagship/09-HARMONIC-1100.research-package-v1.json. Missing: full Ethicon IFU page-level evidence, HARMONIC 1100-specific independent clinical/bench data, patents, same-caliber competitor data, UDI/model-level MAUDE audit.
 
 **PubMed recheck (2026-12-20).** The phrase query HARMONIC 1100 returned 110 records dominated by physics harmonic papers (non-device); HAR1120/HAR1136 exact query returned 0. No product-specific independent clinical validation was identified; K254196 is family-level Premier retrospective + SLR + preclinical evidence, not a new RCT.
+
+
+---
+
+## Sources and traceability
+
+- The complete source table is in [product dossier sources](../../data/flagship/09-HARMONIC-1100.json) (8 entries with A-E grades and URLs); see the [research package](../../data/flagship/09-HARMONIC-1100.research-package-v1.json) and [media index](../../data/flagship/09-HARMONIC-1100.media-index.json).
+- Numbers, evidence types and applicability limits are governed by the research package and dossier sources; this summary is not medical, legal or investment advice.

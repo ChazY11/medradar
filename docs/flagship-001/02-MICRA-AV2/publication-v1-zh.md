@@ -37,3 +37,11 @@ Abbott AVEIR 提供 VR/AR/DR：VR UDI 示例 LSP112V 05415067034472、AR LSP203A
 ## 2026-12-20 AV2 文献更新
 - PubMed 检索确认 AV2 专属文献：2024 Heart International 综述（PMID 39885931；DOI 10.17925/HI.2024.18.2.3）、2025 AVS 算法虚拟患者建模（PMID 40425938；DOI 10.1007/s13239-025-00783-0）、2025 装置寿命建模（PMID 40671373；DOI 10.1080/14796678.2025.2527466）、2025 HeartRhythm Case Reports 病例（2025;11(7):621–625，DOI 10.1016/j.hrcr.2025.04.003，PMC12432903）、2026 固定翼断裂迁移病例（PMID 42395938）与 2026 取出界面内镜病例（PMID 42281567）。
 - 边界：以上为综述、建模或单例病例报告，不能证明临床优效或计算发生率；仍未见已完成 AV2 专属大规模随机/长期对照结果；NCT07356505/NCT07344961 仍为 RECRUITING；P150033B legacy TPS 结果不外推。
+
+
+---
+
+## 来源与可追溯性
+
+- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/02-MICRA-AV2.json)（17 条，含 A–E 证据等级与链接）；研究包见 [research-package](../../data/flagship/02-MICRA-AV2.research-package-v1.json)；媒体索引见 [media-index](../../data/flagship/02-MICRA-AV2.media-index.json)。
+- 本文的数字、证据类型与适用边界以 research-package 与主档来源为准；本文不替代医学、法律或投资判断。
