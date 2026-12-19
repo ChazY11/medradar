@@ -499,3 +499,9 @@ def test_product_launch_requires_product_context_for_chinese_fabu_tuichu():
     assert et3 == 'new_product_launch' and 'new_product_launch' in tags3
     et4, tags4 = mr.classify_event({'kind': 'other', 'title': '迈瑞发布新一代监护仪', 'summary': '', 'source': ''})
     assert et4 == 'new_product_launch' and 'new_product_launch' in tags4
+
+
+def test_recent_companies_updated_on_setting_and_onboarding_save():
+    js = mr.SCRIPT
+    assert 'prefs.recent_company_ids=uniq((panel.draft.selected_company_ids||[]).concat(keep||[])).slice(0,12)' in js
+    assert 'prefs.recent_company_ids=uniq((panel.draft.selected_company_ids||[]).concat(prefs.recent_company_ids||[])).slice(0,12)' in js
