@@ -50,3 +50,21 @@
 
 - 累计已修复 7/19 个错链（上一轮 5 + 本轮 2）；**剩余 12 个错链**：21855041、30216990、36178950、31611145、30190063、30437928、28861241、29728389、30468926、34414182、37014645、39214957。
 - 先前的 5 个修复不变。
+
+## 14:25 批量修复 11 个（PubMed 标题级匹配 + NCBI esummary 复核）
+| 报告 | source_id | 旧 PMID | 新 PMID | 正确论文 |
+|---|---|---|---|---|
+| B06 | B06-S11 | 21855041 | 26718672 | Randomized Comparison of Percutaneous Repair and Surgery for Mitral Regurgitation: 5-Year Results of EVEREST II |
+| B06 | B06-S12 | 30216990 | 30280640 | Transcatheter Mitral-Valve Repair in Patients with Heart Failure |
+| B06 | B06-S28 | 36178950 | 37962288 | One-Year Outcomes From the CLASP IID Randomized Trial for Degenerative Mitral Regurgitation |
+| B06 | B06-S39 | 31611145 | 27696544 | The Learning Curve for Transcatheter Mitral Valve Repair With MitraClip |
+| B07 | B07-S26 | 30190063 | 30858891 | Device-Related Thrombus After Left Atrial Appendage Closure |
+| B08 | B08-S06 | 30437928 | 28923786 | Final five-year clinical outcomes in the EVOLVE trial |
+| B08 | B08-S15 | 28861241 | 28851504 | Ultrathin bioresorbable polymer sirolimus-eluting stents versus thin durable polymer everolimus-eluting stents (BIOFLOW V): a randomised trial |
+| B09 | B09-S25 | 30468926 | 30261237 | Intravascular Ultrasound Versus Angiography-Guided Drug-Eluting Stent Implantation: The ULTIMATE Trial |
+| B10 | B10-S07 | 34414182 | 34010611 | Ultrasound renal denervation for hypertension resistant to a triple medication pill (RADIANCE-HTN TRIO) |
+| B10 | B10-S27 | 37014645 | 31655080 | Transcatheter repair of tricuspid regurgitation with MitraClip |
+| B10 | B10-S46 | 39214957 | 39663056 | Transcatheter Edge-to-Edge Repair in Patients With Complex Tricuspid Valve Anatomy |
+
+- 累计已修复 **18/19** 个错链；仅剩 1 个：B08 `29728389`（manifest 标题 “TARGET All Comers one-year randomized trial”）尚未定位到主试验论文，继续待查证；不得猜测。
+- 修复后未重跑完整标题审计；下一轮应重跑 102 条标题比对确认 0 个明显错链。
