@@ -309,7 +309,8 @@
         "clinical/technical evidence"
       ],
       "dossier_path": "docs/flagship-001/10-MASIMO-ROOT/README.md",
-      "structured_data_path": "docs/data/flagship/10-MASIMO-ROOT.json"
+      "structured_data_path": "docs/data/flagship/10-MASIMO-ROOT.json",
+      "postmarket_summary": "MAUDE Masimo Root 245 (Death2/Injury2/Malfunction241); sample100 9695 64/9515 18; no recall matches"
     }
   ]
 }
