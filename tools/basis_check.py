@@ -391,7 +391,7 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
         except sqlite3.Error:
             group_trials = None
         if group_trials is not None:
-            match = re.search(r"([\d,]+)\s*在研试验", device_text)
+            match = re.search(r"([\d,]+)\s*条?\s*在研试验", device_text)
             got = _num(match.group(1)) if match else None
             checks.append({"group": "/device · PITON", "quantity": "在研试验=集团 key 总数",
                            "page": got, "store": group_trials, "ok": got == group_trials})
@@ -563,7 +563,7 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
         except sqlite3.Error:
             skipped.append({"group": f"/device · {di}", "why": "maude_failure_index 读不出"})
             continue
-        match = re.search(r"([\d,]+)\s*失效记录", text)
+        match = re.search(r"([\d,]+)\s*条?\s*失效记录", text)
         got = _num(match.group(1)) if match else None
         checks.append({"group": f"/device · {di}", "quantity": f"失效记录({label})", "page": got,
                        "store": expected, "ok": got == expected})
@@ -588,7 +588,7 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
         except sqlite3.Error:
             skipped.append({"group": f"/device · {di}", "why": "udi_premarket 读不出"})
             continue
-        match = re.search(r"<b>([\d,]+)</b>\s*<span>批文</span>", device_html)
+        match = re.search(r"<b>([\d,]+)</b>\s*(?:<span>批文</span>|条批文)", device_html)
         got = _num(match.group(1)) if match else None
         checks.append({"group": f"/device · {di}", "quantity": f"批文（{why}）", "page": got,
                        "store": expected, "ok": got == expected,
@@ -664,7 +664,7 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
         if _html is None:
             skipped.append({"group": "/device · 批文", "why": f"取不到 /device?query={_di}"})
         else:
-            _match = re.search(r"<b>([\d,]+)</b>\s*<span>批文</span>", _html)
+            _match = re.search(r"<b>([\d,]+)</b>\s*(?:<span>批文</span>|条批文)", _html)
             _got = _num(_match.group(1)) if _match else None
             checks.append({"group": "/device · 批文", "quantity": f"{_di} 批文（{_rows} 行 / {_distinct} 号）",
                            "page": _got, "store": _distinct, "ok": _got == _distinct,

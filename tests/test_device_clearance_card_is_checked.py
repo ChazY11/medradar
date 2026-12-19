@@ -33,3 +33,10 @@ def test_basis_check_reads_the_current_patent_summary_markup():
     source = _source()
     assert "条专利（公司级）" in source
     assert "<span>专利</span>" in source
+
+
+def test_basis_check_accepts_the_current_measure_words_in_device_summaries():
+    source = _source()
+    assert "条批文" in source
+    assert "条?\\s*失效记录" in source
+    assert "条?\\s*在研试验" in source
