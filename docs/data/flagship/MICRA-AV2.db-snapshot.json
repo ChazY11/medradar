@@ -5072,7 +5072,7 @@
     "queried_at": "2026-12-19T08:20:00Z"
   },
   "maude_failure_index": {
-    "brand_matches": 1,
+    "brand_matches": 53,
     "model_matches": 0,
     "product_code_matches": 0
   },
@@ -5319,5 +5319,407 @@
     "radar_db": "/srv/medradar/data/radar/radar.db",
     "queries": "read-only",
     "pma_total_at_query": 226
-  }
+  },
+  "bulk_patent_assignee": [
+    {
+      "patent_id": "US12697326B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Methods of treating hepatic encephalopathy",
+      "patent_date": "2026-08-04",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12697326B2",
+      "organization": "MEDTRONIC, INC.",
+      "assignee_type": "query_matched",
+      "title": "Methods of treating hepatic encephalopathy",
+      "patent_date": "2026-08-04",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US20260170419A1",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Anomaly detection based on ensemble machine learning model",
+      "patent_date": "2026-06-18",
+      "patent_type": "application"
+    },
+    {
+      "patent_id": "US20260170419A1",
+      "organization": "MEDTRONIC, INC.",
+      "assignee_type": "query_matched",
+      "title": "Anomaly detection based on ensemble machine learning model",
+      "patent_date": "2026-06-18",
+      "patent_type": "application"
+    },
+    {
+      "patent_id": "US12588833B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Monitoring a sleeping subject",
+      "patent_date": "2026-03-31",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12588833B2",
+      "organization": "MEDTRONIC, INC.",
+      "assignee_type": "query_matched",
+      "title": "Monitoring a sleeping subject",
+      "patent_date": "2026-03-31",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12478472B2",
+      "organization": "Medtronic Vascular",
+      "assignee_type": "query_matched",
+      "title": "Delivery system with pacing element",
+      "patent_date": "2025-11-25",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12478472B2",
+      "organization": "Medtronic Vascular Galway",
+      "assignee_type": "applicant",
+      "title": "Delivery system with pacing element",
+      "patent_date": "2025-11-25",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12403055B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Surgical patient support for lateral-to-prone patient positioning",
+      "patent_date": "2025-09-02",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12403055B2",
+      "organization": "MEDTRONIC, INC.",
+      "assignee_type": "query_matched",
+      "title": "Surgical patient support for lateral-to-prone patient positioning",
+      "patent_date": "2025-09-02",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12383145B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Noncontact thermometry systems and methods",
+      "patent_date": "2025-08-12",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12371724B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Methods for in vitro joining and combinatorial assembly of nucleic acid …",
+      "patent_date": "2025-07-29",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12371724B2",
+      "organization": "MEDTRONIC, INC.",
+      "assignee_type": "query_matched",
+      "title": "Methods for in vitro joining and combinatorial assembly of nucleic acid …",
+      "patent_date": "2025-07-29",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12350211B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Patient support apparatus",
+      "patent_date": "2025-07-08",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12354731B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Bed/room/patient association systems and methods",
+      "patent_date": "2025-07-08",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12350211B2",
+      "organization": "MEDTRONIC, INC.",
+      "assignee_type": "query_matched",
+      "title": "Patient support apparatus",
+      "patent_date": "2025-07-08",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12354731B2",
+      "organization": "MEDTRONIC, INC.",
+      "assignee_type": "query_matched",
+      "title": "Bed/room/patient association systems and methods",
+      "patent_date": "2025-07-08",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12336981B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Compounds and compositions for the inhibition of NAMPT",
+      "patent_date": "2025-06-24",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12339673B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Package delivery by means of an automated multi-copter UAS/UAV dispatched from …",
+      "patent_date": "2025-06-24",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12339673B2",
+      "organization": "MEDTRONIC, INC.",
+      "assignee_type": "query_matched",
+      "title": "Package delivery by means of an automated multi-copter UAS/UAV dispatched from …",
+      "patent_date": "2025-06-24",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12263090B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Adjustable implant",
+      "patent_date": "2025-04-01",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12251599B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Elliptical cycle",
+      "patent_date": "2025-03-18",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12251599B2",
+      "organization": "MEDTRONIC, INC.",
+      "assignee_type": "query_matched",
+      "title": "Elliptical cycle",
+      "patent_date": "2025-03-18",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12232959B2",
+      "organization": "Medtronic Vascular",
+      "assignee_type": "query_matched",
+      "title": "Prosthetic mitral valve and delivery method",
+      "patent_date": "2025-02-25",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12232959B2",
+      "organization": "Medtronic Vascular Galway",
+      "assignee_type": "applicant",
+      "title": "Prosthetic mitral valve and delivery method",
+      "patent_date": "2025-02-25",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12226572B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Systems and methods for delivery of therapeutic gas",
+      "patent_date": "2025-02-18",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12226572B2",
+      "organization": "MEDTRONIC, INC.",
+      "assignee_type": "query_matched",
+      "title": "Systems and methods for delivery of therapeutic gas",
+      "patent_date": "2025-02-18",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US20250009508A1",
+      "organization": "Medtronic Vascular",
+      "assignee_type": "query_matched",
+      "title": "Systems, devices and methods for transcatheter valve delivery",
+      "patent_date": "2025-01-09",
+      "patent_type": "application"
+    },
+    {
+      "patent_id": "US20250009508A1",
+      "organization": "Medtronic Vascular Galway",
+      "assignee_type": "applicant",
+      "title": "Systems, devices and methods for transcatheter valve delivery",
+      "patent_date": "2025-01-09",
+      "patent_type": "application"
+    },
+    {
+      "patent_id": "US12137765B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Cycling helmet with rotational impact attenuation",
+      "patent_date": "2024-11-12",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12139319B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Insulated container",
+      "patent_date": "2024-11-12",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12139319B2",
+      "organization": "MEDTRONIC, INC.",
+      "assignee_type": "query_matched",
+      "title": "Insulated container",
+      "patent_date": "2024-11-12",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12127811B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Lateral supports for dual-column surgical table",
+      "patent_date": "2024-10-29",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12127811B2",
+      "organization": "MEDTRONIC, INC.",
+      "assignee_type": "query_matched",
+      "title": "Lateral supports for dual-column surgical table",
+      "patent_date": "2024-10-29",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12121720B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Systems, devices, and methods for signal generation",
+      "patent_date": "2024-10-22",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12102571B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Releasable spar for surgical boot",
+      "patent_date": "2024-10-01",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12102571B2",
+      "organization": "MEDTRONIC, INC.",
+      "assignee_type": "query_matched",
+      "title": "Releasable spar for surgical boot",
+      "patent_date": "2024-10-01",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12076404B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Stabilized efinaconazole compositions as antifungals",
+      "patent_date": "2024-09-03",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12076404B2",
+      "organization": "MEDTRONIC, INC.",
+      "assignee_type": "query_matched",
+      "title": "Stabilized efinaconazole compositions as antifungals",
+      "patent_date": "2024-09-03",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12075127B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Method and system for generation and playback of supplemented videos",
+      "patent_date": "2024-08-27",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12075127B2",
+      "organization": "MEDTRONIC, INC.",
+      "assignee_type": "query_matched",
+      "title": "Method and system for generation and playback of supplemented videos",
+      "patent_date": "2024-08-27",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12048813B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Methods, systems and devices for non-invasive ventilation including a non- …",
+      "patent_date": "2024-07-30",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12048813B2",
+      "organization": "MEDTRONIC, INC.",
+      "assignee_type": "query_matched",
+      "title": "Methods, systems and devices for non-invasive ventilation including a non- …",
+      "patent_date": "2024-07-30",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12029690B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Spine surgery table pad",
+      "patent_date": "2024-07-09",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12029324B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Adaptive sleep system using data analytics and learning techniques to improve …",
+      "patent_date": "2024-07-09",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12025743B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Interlaced scan patterns for lidar system",
+      "patent_date": "2024-07-02",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12019423B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Dynamically adaptive personalized smart energy profiles",
+      "patent_date": "2024-06-25",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US12019423B2",
+      "organization": "MEDTRONIC, INC.",
+      "assignee_type": "query_matched",
+      "title": "Dynamically adaptive personalized smart energy profiles",
+      "patent_date": "2024-06-25",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US11998079B2",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Locking liner for helmet",
+      "patent_date": "2024-06-04",
+      "patent_type": "grant"
+    },
+    {
+      "patent_id": "US20240164955A1",
+      "organization": "MEDTRONIC SOFAMOR DANEK, INC.",
+      "assignee_type": "query_matched",
+      "title": "Breathable and microporous thin thermoplastic film",
+      "patent_date": "2024-05-23",
+      "patent_type": "application"
+    }
+  ]
 }

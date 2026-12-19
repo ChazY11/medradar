@@ -99,3 +99,12 @@
 - 通用能力：质量摘要 quality、多产品 index、diff/变更记录、snapshot、discover、validate-seeds、evidence 索引、candidates 扫描（九款）、draft-seeds/promote-seed（3 份 pending drafts，未自动提升）。
 - 竞品映射：Product(role=competitor)+competes_with+competitor_landscape；FDA 文档元数据 DB-FDA-* + fda_document_inventory。
 - 生产边界：所有生产查询只读；未改 DB/未部署；PDF 临时文件仅在 D 盘；提交产物不含 PDF 全文/凭据。
+
+
+## 9. Round 33–48 进展（50 轮计划，37/50 accepted）
+
+- **第二款产品 MICRA-AV2**：行业确认 #1414 后提升正式 seed；生产只读快照（6 UDI、P150033 全量 226 条、1 trial、2 radar events、47 reports、18 paper_device_link、MAUDE brand MICRA=53）。契约 **273 实体 / 26 claims / 37 rel / 19 coverage；verify 14/14**；dossier 路径支持。
+- **多产品泛化**：verify 改为 seed acceptance 驱动；早期 dossier 字段映射；paper_device_link → Publication/claims；MAUDE 索引聚合；bulk_patent_assignee 公司级索引（candidate，非产品应用确认）。
+- **PDF/OCR**：PDF 页级审计新增 needs_ocr_pages/requires_ocr；P230030B SSED 40 页页脚冲突保留，P230030C IFU 65 页干净；page_or_section 64/105（FARAWAVE）。
+- **质量/性能**：`flagship check` 跨产品 2/2 ok；`bench` 基准 FARAWAVE ~27.6ms、MICRA ~29.0ms（临时目录离线重跑，不覆盖产物）；`bench.json`/`check.json` 已登记库存。
+- 当前：FARAWAVE 131 实体/105 claims/52 rel/24 coverage；MICRA 273/26/37/19；tests **15 passed**；verify 均 14/14；未修改生产 DB、未部署。

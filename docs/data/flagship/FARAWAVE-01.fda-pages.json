@@ -1,7 +1,7 @@
 {
   "schema": "flagship-001.pdf-pages.v1",
   "product_id": "FLAGSHIP-001-01",
-  "generated_at": "2026-12-19T06:58:54Z",
+  "generated_at": "2026-12-19T07:06:03Z",
   "documents": [
     {
       "document": {
@@ -22,6 +22,8 @@
       "audit": {
         "page_count": 40,
         "empty_pages": [],
+        "needs_ocr_pages": [],
+        "requires_ocr": false,
         "pma_mismatch_pages": [
           1,
           2,
@@ -2075,6 +2077,8 @@
       "audit": {
         "page_count": 65,
         "empty_pages": [],
+        "needs_ocr_pages": [],
+        "requires_ocr": false,
         "pma_mismatch_pages": [],
         "pages_with_product_token": 47,
         "pages": [

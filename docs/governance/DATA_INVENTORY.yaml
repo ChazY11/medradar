@@ -1497,6 +1497,16 @@ entries:
     status: GREEN
     content: json
     synthetic: false
+  - path: docs/data/flagship/bench.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship/check.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
   - path: config/flagship/FARAWAVE-01.json
     source_id: curated_configuration
     status: GREEN

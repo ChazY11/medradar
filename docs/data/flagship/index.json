@@ -1,6 +1,6 @@
 {
   "schema": "flagship-001.index.v1",
-  "generated_at": "2026-12-19T07:03:31Z",
+  "generated_at": "2026-12-19T07:06:14Z",
   "products": [
     {
       "product_id": "FLAGSHIP-001-01",
@@ -8,7 +8,7 @@
       "title_zh": "Boston Scientific FARAWAVE 1.0 脉冲电场消融导管（31 mm）",
       "title_en": "Boston Scientific FARAWAVE 1.0 Pulsed Field Ablation Catheter, 31 mm",
       "contract_version": "flagship-001.contract.v1",
-      "generated_at": "2026-12-19T07:03:01Z",
+      "generated_at": "2026-12-19T07:06:03Z",
       "identity": {
         "target_variant_id": "variant:farawave-01",
         "ref": "M004PF41M401",
@@ -55,7 +55,7 @@
         "not_connected_count": 4,
         "section_quarantined_count": 4
       },
-      "content_hash": "19e3f517b848d04ac2ce03d8db2b8a51ca813c943f5bd3d3cd5da4a1e3d87bee",
+      "content_hash": "a30903aab3506f635e4f69f27102b20c0bd72ab94fbb47eb1196cb63c65c1fa3",
       "artifact": "FARAWAVE-01.contract-v1.json"
     },
     {
@@ -64,7 +64,7 @@
       "title_zh": "Medtronic Micra AV2",
       "title_en": "Medtronic Micra AV2",
       "contract_version": "flagship-001.contract.v1",
-      "generated_at": "2026-12-19T07:03:30Z",
+      "generated_at": "2026-12-19T07:05:32Z",
       "identity": {
         "target_variant_id": "variant:micra-av2",
         "ref": "MC2AVR1",
@@ -78,10 +78,10 @@
         "checks_total": 14
       },
       "counts": {
-        "claims": 6,
+        "claims": 26,
         "coverage": 19,
-        "entities": 255,
-        "relationships": 19,
+        "entities": 273,
+        "relationships": 37,
         "research_questions": 0,
         "sources": 4
       },
@@ -90,7 +90,7 @@
         "no_data": 5,
         "not_connected": 3
       },
-      "auto_sourced_ratio": 0.333,
+      "auto_sourced_ratio": 0.846,
       "data_quality": {
         "finding_codes": {},
         "high_severity_findings": 0,
@@ -99,14 +99,14 @@
         "usable_sections": 0
       },
       "gaps": {
-        "claims_without_page_or_section": 6,
-        "claims_without_source": 1,
+        "claims_without_page_or_section": 26,
+        "claims_without_source": 21,
         "inaccessible_count": 0,
         "no_data_count": 5,
         "not_connected_count": 3,
         "section_quarantined_count": 0
       },
-      "content_hash": "e86bc147b5d96623d5b1fb1b1c387795a6a4cdd7c2acfb01df1661fccdb524f7",
+      "content_hash": "a530f03bf7a120f6739a73b97c882b48b499a0c7f0991adda234bc6bc51c8c0f",
       "artifact": "MICRA-AV2.contract-v1.json"
     }
   ],

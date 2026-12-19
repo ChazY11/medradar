@@ -347,6 +347,24 @@ def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, coll
         if any(e.get("id") == tid for e in E["ClinicalTrial"]): continue
         E["ClinicalTrial"].append(_ent("ClinicalTrial", tid, nct=nct, title=dbrow.get("title"), status=dbrow.get("status"), enrollment=dbrow.get("enrollment"), start=dbrow.get("start_date"), scope="study", automation_origin="AUTO_EXISTING", source_ids=[], observed_at=observed_at))
     # --- publications, patents, recalls, safety notices, product images, adverse events (empty unless evidenced)
+    lit_source = next((sid for sid, s in source_map.items() if any(k in " ".join(str(s.get(k) or "") for k in ("title","publisher","type","url")).casefold() for k in ("europepmc","pubmed","journal"))), None)
+    existing_pmids = {str(p.get("pmid")) for p in E["Publication"] if p.get("pmid")}
+    for row in reference.get("paper_device_link") or []:
+        if not isinstance(row, dict): continue
+        pmid = str(row.get("pmid") or ""); paper_id = str(row.get("paper_id") or pmid or "")
+        if pmid and pmid in existing_pmids: continue
+        pid = f"publication:paper:{paper_id}" if paper_id else stable_id("publication", row.get("title"))
+        level = str(row.get("match_level") or "brand")
+        grade = "B" if level == "title" else "C"
+        url = f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/" if pmid else None
+        E["Publication"].append(_ent("Publication", pid, pmid=pmid or None, paper_id=paper_id or None, title=row.get("title"), year=row.get("year"),
+                                     company=row.get("company"), brand=row.get("brand"), match_level=level, source=row.get("source"),
+                                     url=url, evidence_grade=grade, automation_origin="AUTO_EXISTING", source_ids=([lit_source] if lit_source else []), observed_at=observed_at))
+        _add_rel(rels, target_id, "reported_in", pid, scope="literature", source_ids=([lit_source] if lit_source else []), evidence_grade=grade,
+                 verification_status="supported" if level == "title" else "candidate", note=f"paper index match_level={level}; verify model-specific relevance before clinical claims")
+        _claim(claims, subject_id=target_id, claim_type="literature_index_record", value=row.get("title"), conditions=f"brand={row.get('brand')}; company={row.get('company')}; match_level={level}; year={row.get('year')}; source_index={row.get('source')}; index match not proof of model-specific clinical effect",
+               source_id=lit_source, source_url=url or _src_url(lit_source), evidence_excerpt=str(row.get("title") or "")[:600], match_method="reference_paper_device_link_query",
+               evidence_grade=grade, verification_status="supported" if level == "title" else "candidate", observed_at=observed_at, automation_origin="AUTO_EXISTING", source_table="reference_slim.paper_device_link")
     for lit in dossier.get("literature") or []:
         if not isinstance(lit, dict): continue
         pid = f"publication:pmid:{lit.get('pmid') or stable_id('pub', lit.get('title'))}"
@@ -377,6 +395,10 @@ def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, coll
         _claim(claims, subject_id=target_id, claim_type="postmarket_maude_31mm_analysis_count", value=ma31.get("total"), unit="reports", conditions=f"query_brand={ma31.get('query_brand')}; report-level exact brand-string filter; still not a failure rate/denominator; retrieved={ma31.get('retrieved')}", source_id=maude31_src or maude_src, source_url=_src_url(maude31_src or maude_src) or ma31.get("query_url"), evidence_excerpt=str(ma31.get("caveats") or "openFDA MAUDE exact 31MM brand analysis")[:600], match_method="dossier_external_query", evidence_grade="B", verification_status="supported", observed_at=observed_at, automation_origin=_src_origin(maude31_src or maude_src))
         for k, v in (ma31.get("event_type") or {}).items():
             _claim(claims, subject_id=target_id, claim_type="postmarket_maude_31mm_event_type_count", value=v, unit="reports", conditions=f"event_type={k}; exact brand string 31MM; report-level count, not incidence", source_id=maude31_src or maude_src, source_url=_src_url(maude31_src or maude_src), evidence_excerpt=f"MAUDE exact 31MM event_type {k}={v}", match_method="maude_31mm_report_count", evidence_grade="B", verification_status="supported", observed_at=observed_at, automation_origin="AUTO_NEW")
+    mi = reference.get("maude_failure_index") or {}
+    mi_norm = {"brand_matches": int(mi.get("brand_matches", mi.get("brand_farawave_count")) or 0), "model_matches": int(mi.get("model_matches", mi.get("model_target_count")) or 0), "product_code_matches": int(mi.get("product_code_matches", mi.get("qzi_count")) or 0)}
+    if mi_norm["brand_matches"] > 0:
+        _claim(claims, subject_id=target_id, claim_type="maude_index_brand_count", value=mi_norm["brand_matches"], unit="rows", conditions=f"brand_norm={ident.get('brand')}; broad brand-level index count may include other variants/generations; not variant-specific and not a failure rate", source_id=radar_src, source_url=None, evidence_excerpt=f"local maude_failure_index brand rows={mi_norm['brand_matches']}", match_method="reference_snapshot_query", evidence_grade="C", verification_status="supported", observed_at=observed_at, automation_origin="AUTO_EXISTING", source_table="reference_slim.maude_failure_index")
     mi = reference.get("maude_failure_index") or {}
     _claim(claims, subject_id=target_id, claim_type="maude_local_index_coverage", value=mi, unit=None, conditions="reference_slim.maude_failure_index lookup for brand/model/product_code; zero is not absence", source_id=radar_src, source_url=None, evidence_excerpt=f"brand={mi.get('brand_farawave_count')}; model={mi.get('model_target_count')}; qzi={mi.get('qzi_count')}", match_method="reference_snapshot_query", evidence_grade="B", verification_status="supported" if any((v or 0) for v in mi.values()) else "unknown", observed_at=observed_at, automation_origin="AUTO_EXISTING", source_table="reference_slim.maude_failure_index")
     for cand in section_audit.get("extracted_spec_candidates") or []:
@@ -449,6 +471,9 @@ def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, coll
         if uniq:
             cl["page_or_section"] = "; ".join(uniq)
             cl["citation_match_method"] = "pdf_spec_candidate_value_unit_match"
+    pat_rows = reference.get("bulk_patent_assignee") or []
+    if pat_rows:
+        _claim(claims, subject_id=target_id, claim_type="patent_assignee_index_count", value=len(pat_rows), unit="rows", conditions="company/assignee-level patent index rows (organization match); not product-application confirmation; candidate only", source_id="S10" if "S10" in source_map else None, source_url=None, evidence_excerpt=f"company assignee index rows={len(pat_rows)}; sample={[(r.get('patent_id'), r.get('organization')) for r in pat_rows[:3]]}"[:500], match_method="reference_patent_assignee_query", evidence_grade="C", verification_status="candidate", observed_at=observed_at, automation_origin="AUTO_EXISTING", source_table="reference_slim.bulk_patent_assignee")
     # --- research questions, report, run
     for q in dossier.get("unknowns") or []:
         qid = stable_id("question", sslug, q)

@@ -44,11 +44,13 @@ def load_seed(slug_or_path: str | os.PathLike[str]) -> dict[str, Any]:
 def list_seeds() -> list[dict[str, Any]]:
     out = []
     for path in sorted(SEEDS_DIR.glob("*.json")):
+        if path.name == "candidates.json": continue
         try:
             seed = json.loads(path.read_text(encoding="utf-8"))
         except ValueError:
             continue
-        out.append({"slug": seed.get("slug") or path.stem, "product_id": seed.get("product_id"),
+        if not isinstance(seed, dict) or not seed.get("slug") or not seed.get("product_id"): continue
+        out.append({"slug": seed.get("slug"), "product_id": seed.get("product_id"),
                     "title_zh": seed.get("title_zh"), "path": str(path)})
     return out
 

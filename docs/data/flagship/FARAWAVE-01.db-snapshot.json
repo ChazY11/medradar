@@ -786,9 +786,9 @@
     "queried_at": "2026-12-19T07:10:00Z"
   },
   "maude_failure_index": {
-    "brand_farawave_count": 0,
-    "qzi_count": 0,
-    "model_target_count": 0
+    "brand_matches": 0,
+    "model_matches": 0,
+    "product_code_matches": 0
   },
   "radar_events": [
     {
@@ -843,5 +843,6 @@
   "udi_premarket": [],
   "fda_510k_page": [],
   "paper_device_link": [],
-  "paper_brand_link": []
+  "paper_brand_link": [],
+  "bulk_patent_assignee": []
 }

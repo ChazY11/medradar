@@ -10,6 +10,8 @@ from .seeding import write_draft_seeds, promote_seed
 from .seeds import validate_seed
 from .evidence import build_evidence_index
 from .pdf_extract import extract_pdf
+from .benchmark import benchmark_products
+from .checks import run_checks
 from .collect import build_snapshot, collect_evidence
 from .contract import verify_contract
 from .identity import list_seeds, load_seed, resolve
@@ -112,6 +114,25 @@ def cmd_snapshot(args: argparse.Namespace) -> int:
     _emit({"out": str(out), "udi_rows": len(snap.get("udi_device") or []), "pma_rows": len(snap.get("pma_approval") or []),
            "trial_rows": len(snap.get("trial") or []), "fda_documents": len(snap.get("fda_document") or []),
            "sections": ((snap.get("fda_document_sections") or {}).get("count") or 0), "radar_events": len(snap.get("radar_events") or [])})
+    return 0
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    from .pipeline import ROOT
+    result = run_checks(args.product or None)
+    out = args.out or str(ROOT / "docs" / "data" / "flagship" / "check.json")
+    Path(out).parent.mkdir(parents=True, exist_ok=True); Path(out).write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _emit({"ok": result["ok"], "count": result["count"], "out": out, "results": [{"slug": r["slug"], "ok": r.get("ok"), "verify_passed": r.get("verify_passed"), "checks": f"{r.get('checks_passed')}/{r.get('checks_total')}"} for r in result["results"]]})
+    return 0 if result["ok"] else 1
+
+
+def cmd_bench(args: argparse.Namespace) -> int:
+    from .pipeline import ROOT
+    products = args.product or [s["slug"] for s in list_seeds()]
+    result = benchmark_products(products, iterations=args.iterations)
+    out = args.out or str(ROOT / "docs" / "data" / "flagship" / "bench.json")
+    Path(out).parent.mkdir(parents=True, exist_ok=True); Path(out).write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _emit({"out": out, "results": [{"product": r["product"], "avg_ms": r["avg_ms"], "max_ms": r["max_ms"], "verified": all(x["verify_passed"] for x in r["runs"])} for r in result["results"]]})
     return 0
 
 
@@ -220,6 +241,8 @@ def build_parser() -> argparse.ArgumentParser:
     for name in ("--reference-db","--radar-db","--reference-snapshot","--dossier","--out","--state","--query"): p.add_argument(name, default=None)
     p.add_argument("--product", required=True); p.add_argument("--force", action="store_true"); p.set_defaults(func=cmd_refresh)
     p = sub.add_parser("list", help="list seeded products"); p.set_defaults(func=cmd_list)
+    p = sub.add_parser("check", help="cross-product seed/contract quality gate"); p.add_argument("--product", action="append", default=None); p.add_argument("--out", default=None); p.set_defaults(func=cmd_check)
+    p = sub.add_parser("bench", help="offline benchmark of seeded products"); p.add_argument("--product", action="append", default=None); p.add_argument("--iterations", type=int, default=1); p.add_argument("--out", default=None); p.set_defaults(func=cmd_bench)
     p = sub.add_parser("pdf-extract", help="page-level audit/extraction of local FDA PDFs (no full text committed)"); p.add_argument("--product-id", required=True); p.add_argument("--pma", default=None); p.add_argument("--title", default=None); p.add_argument("--url", default=None); p.add_argument("--pdf", action="append", required=True); p.add_argument("--out", default=None); p.set_defaults(func=cmd_pdf_extract)
     p = sub.add_parser("validate-seeds", help="validate seed configs"); p.add_argument("--dir", default=None); p.set_defaults(func=cmd_validate_seeds)
     p = sub.add_parser("evidence", help="build claim-to-evidence trace index"); p.add_argument("--contract", default=None); p.add_argument("--product", default=None); p.add_argument("--out", default=None); p.set_defaults(func=cmd_evidence)

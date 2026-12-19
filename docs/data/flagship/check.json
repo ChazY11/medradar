@@ -1,0 +1,46 @@
+{
+  "schema": "flagship-001.check.v1",
+  "generated_at": "2026-12-19T07:06:03Z",
+  "ok": true,
+  "count": 2,
+  "results": [
+    {
+      "slug": "FARAWAVE-01",
+      "product_id": "FLAGSHIP-001-01",
+      "seed_valid": true,
+      "seed_errors": [],
+      "artifact": "D:\\DEPPSKK\\worktrees\\campaign500\\docs\\data\\flagship\\FARAWAVE-01.contract-v1.json",
+      "artifact_exists": true,
+      "verify_passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "failed_checks": [],
+      "counts": {
+        "entities": 131,
+        "claims": 105,
+        "relationships": 52,
+        "coverage": 24
+      },
+      "ok": true
+    },
+    {
+      "slug": "MICRA-AV2",
+      "product_id": "FLAGSHIP-001-02",
+      "seed_valid": true,
+      "seed_errors": [],
+      "artifact": "D:\\DEPPSKK\\worktrees\\campaign500\\docs\\data\\flagship\\MICRA-AV2.contract-v1.json",
+      "artifact_exists": true,
+      "verify_passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "failed_checks": [],
+      "counts": {
+        "entities": 273,
+        "claims": 26,
+        "relationships": 37,
+        "coverage": 19
+      },
+      "ok": true
+    }
+  ]
+}

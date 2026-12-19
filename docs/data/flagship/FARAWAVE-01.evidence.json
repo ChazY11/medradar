@@ -3,9 +3,9 @@
   "product_id": "FLAGSHIP-001-01",
   "slug": "farawave-01",
   "counts": {
-    "claims": 104,
+    "claims": 105,
     "sources": 29,
-    "sources_with_claims": 24
+    "sources_with_claims": 23
   },
   "claims": [
     {
@@ -29,7 +29,7 @@
       "verification_status": "confirmed",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:025be478787ebc7d",
@@ -51,7 +51,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:04d53e28e9e82117",
@@ -72,7 +72,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:069979fc54db81e8",
@@ -93,7 +93,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:09943cd17aaf8d37",
@@ -135,7 +135,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:0defe388c226866e",
@@ -156,7 +156,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:0ef5e287e3345222",
@@ -177,7 +177,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:0f001e6384b1261b",
@@ -198,7 +198,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:10960802c35cfc2c",
@@ -219,7 +219,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AGENT_RESEARCH",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:129be99308e3f022",
@@ -240,7 +240,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:13c19a054fe0956f",
@@ -259,7 +259,7 @@
       "verification_status": "unknown",
       "conflict_status": "none",
       "automation_origin": "AGENT_RESEARCH",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:16b46be2ed8a9796",
@@ -280,7 +280,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:179a5bfaa6fe0c73",
@@ -301,7 +301,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:258aff37b43179e2",
@@ -324,7 +324,7 @@
       "verification_status": "confirmed",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:2e2c4292a9995df4",
@@ -345,7 +345,7 @@
       "verification_status": "confirmed",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:2e3819b0ecc1c69a",
@@ -366,7 +366,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:2e38dc823d14cc89",
@@ -387,28 +387,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
-    },
-    {
-      "claim_id": "claim:3603909f83b71c49",
-      "subject_id": "variant:farawave-01",
-      "claim_type": "maude_local_index_coverage",
-      "value_preview": "{\"brand_farawave_count\": 0, \"model_target_count\": 0, \"qzi_count\": 0}",
-      "unit": null,
-      "conditions": "reference_slim.maude_failure_index lookup for brand/model/product_code; zero is not absence",
-      "source_id": "S12",
-      "source_ids": [
-        "S12"
-      ],
-      "source_url": null,
-      "page_or_section": null,
-      "evidence_excerpt": "brand=0; model=0; qzi=0",
-      "match_method": "reference_snapshot_query",
-      "evidence_grade": "B",
-      "verification_status": "unknown",
-      "conflict_status": "none",
-      "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:37c5c82bfdc3e9e6",
@@ -429,7 +408,7 @@
       "verification_status": "unknown",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:38ffe45cf9d6d7e3",
@@ -452,7 +431,7 @@
       "verification_status": "confirmed",
       "conflict_status": "none",
       "automation_origin": "AGENT_RESEARCH",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:39c9b6abf6cc762c",
@@ -473,7 +452,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:3ae4bbbd9cdc7a39",
@@ -494,7 +473,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:3b145cee45bbf528",
@@ -515,7 +494,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:3d83ee6be4261014",
@@ -536,7 +515,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:40ac55bdfb91e320",
@@ -557,7 +536,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:4500233a6b7db58f",
@@ -579,7 +558,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:455985346bc8b1d3",
@@ -600,7 +579,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:46897155a06349f0",
@@ -621,7 +600,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:46b03af0bdc08fec",
@@ -642,7 +621,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:4eb31adfb49e8e9e",
@@ -663,7 +642,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:4ebb1ac631915f2a",
@@ -684,7 +663,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:5266f84f5a0d5a80",
@@ -703,7 +682,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AGENT_RESEARCH",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:5321dd1a98e7ee7c",
@@ -724,7 +703,7 @@
       "verification_status": "confirmed",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:54508fadfd781039",
@@ -745,7 +724,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AGENT_RESEARCH",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:57ffa186186b57fa",
@@ -766,7 +745,28 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
+    },
+    {
+      "claim_id": "claim:59cb438c60b01609",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "maude_local_index_coverage",
+      "value_preview": "{\"brand_matches\": 0, \"model_matches\": 0, \"product_code_matches\": 0}",
+      "unit": null,
+      "conditions": "reference_slim.maude_failure_index lookup for brand/model/product_code; zero is not absence",
+      "source_id": "S12",
+      "source_ids": [
+        "S12"
+      ],
+      "source_url": null,
+      "page_or_section": null,
+      "evidence_excerpt": "brand=None; model=None; qzi=None",
+      "match_method": "reference_snapshot_query",
+      "evidence_grade": "B",
+      "verification_status": "unknown",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_EXISTING",
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:5c2b6daea166b193",
@@ -788,7 +788,7 @@
       "verification_status": "confirmed",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:5e2be6a0fac77b95",
@@ -809,7 +809,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:5f6b04217e47bf98",
@@ -852,7 +852,7 @@
       "verification_status": "confirmed",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:64feb96c65d52aef",
@@ -873,7 +873,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:6713be124b6fc1b7",
@@ -894,7 +894,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:6f4200f96008829f",
@@ -915,7 +915,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:703191d7d70e326b",
@@ -936,7 +936,28 @@
       "verification_status": "confirmed",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
+    },
+    {
+      "claim_id": "claim:7067ee1ab08d6fbf",
+      "subject_id": "variant:farawave-01",
+      "claim_type": "regulatory_anchor_record",
+      "value_preview": "{\"key_supplements\": [{\"date\": \"2024-06-18\", \"reason\": \"Postapproval Study Protocol\", \"s\": \"S002\", \"summary\": \"PAS protocol approval\", \"type\": \"Normal 180 Day Track No User Fee\"}, {\"date\": \"2024-10-18\", \"reason\": \"Change Design/Components/Specifications/Material\", \"s\": \"S003\", \"summary\": \"new/updated components including FARAWAVE Catheter, FARASTAR Mapping System Module, FARASTAR Generator, Recordi",
+      "unit": null,
+      "conditions": "pma=None; supplement=None; decision=None; family/device-level regulatory record",
+      "source_id": "S06",
+      "source_ids": [
+        "S06"
+      ],
+      "source_url": "https://api.fda.gov/device/pma.json?search=pma_number:P230030&limit=100",
+      "page_or_section": null,
+      "evidence_excerpt": "{\"pma_records_count\": 27, \"original_approval\": \"2024-01-30\", \"original_decision\": \"PMA P230030 approved; ADVENT met primary safety and effectiveness objectives\", \"key_supplements\": [{\"s\": \"S002\", \"date\": \"2024-06-18\", \"type\": \"Normal 180 Day Track No User Fee\", \"reason\": \"Postapproval Study Protocol\", \"summary\": \"PAS protocol approval\"}, {\"s\": \"S003\", \"date\": \"2024-10-18\", \"type\": \"Normal 180 Day Track\", \"reason\": \"Change Design/Components/Specifications/Material\", \"summary\": \"new/updated components including FARAWAVE Catheter, FARASTAR Mapping System Module, FARASTAR Generator, Recording System Module\"}, {\"s\": \"S007\", \"date\": \"2025-07-03\", \"type\": \"Panel Track\", \"reason\": \"Labeling Change -",
+      "match_method": "dossier_regulatory_extraction",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_NEW",
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:727ac07605ea2d77",
@@ -957,7 +978,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:731b5c0742294ce9",
@@ -978,7 +999,7 @@
       "verification_status": "confirmed",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:747016d960e2c83a",
@@ -999,7 +1020,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:757f3e62592556cc",
@@ -1020,7 +1041,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:787bc54d3a54a5fd",
@@ -1041,7 +1062,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:79385f7a65c21c14",
@@ -1062,7 +1083,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:7a31e085e1469d5d",
@@ -1083,7 +1104,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:7a93091b65ec4bf3",
@@ -1104,7 +1125,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:7a93e690684d3d25",
@@ -1125,7 +1146,7 @@
       "verification_status": "confirmed",
       "conflict_status": "none",
       "automation_origin": "AGENT_RESEARCH",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:7c467cd681a3fe9a",
@@ -1144,7 +1165,7 @@
       "verification_status": "unknown",
       "conflict_status": "none",
       "automation_origin": "AGENT_RESEARCH",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:7d6b5e25d4392022",
@@ -1166,7 +1187,7 @@
       "verification_status": "confirmed",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:83fa080dd0883572",
@@ -1187,7 +1208,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:854139d81cf9a023",
@@ -1209,7 +1230,7 @@
       "verification_status": "confirmed",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:85a89fae0ac35e6d",
@@ -1230,7 +1251,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:8ce9948b3b15849c",
@@ -1239,11 +1260,11 @@
       "value_preview": "27",
       "unit": "records",
       "conditions": "pma=P230030; system-level PMA records",
-      "source_id": "S02",
+      "source_id": "S06",
       "source_ids": [
-        "S02"
+        "S06"
       ],
-      "source_url": "https://accessgudid.nlm.nih.gov/devices/00191506043148",
+      "source_url": "https://api.fda.gov/device/pma.json?search=pma_number:P230030&limit=100",
       "page_or_section": null,
       "evidence_excerpt": "openFDA pma_approval rows for P230030: 27",
       "match_method": "reference_snapshot_query",
@@ -1251,7 +1272,7 @@
       "verification_status": "confirmed",
       "conflict_status": "none",
       "automation_origin": "AUTO_EXISTING",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:8e8080ba5c62ce65",
@@ -1272,7 +1293,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:8e9d4a27256aac94",
@@ -1293,7 +1314,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:91ebbda97c245b67",
@@ -1315,7 +1336,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AGENT_RESEARCH",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:938b343caf41e69a",
@@ -1336,7 +1357,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:97bca9eeabd6e3f8",
@@ -1357,7 +1378,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:9f4b6c854260fc73",
@@ -1378,7 +1399,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:9fb35cf802838592",
@@ -1399,7 +1420,7 @@
       "verification_status": "confirmed",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:a3701a06179e1ee6",
@@ -1421,7 +1442,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:a37e6bd715d17de2",
@@ -1442,7 +1463,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:a620dc8717469c60",
@@ -1463,7 +1484,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:a6c513c0b9e1fae8",
@@ -1484,7 +1505,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:aac0bc5bd55c6d8f",
@@ -1505,7 +1526,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:afeb870eab95b4fe",
@@ -1526,7 +1547,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:b0b9175830637bd5",
@@ -1547,7 +1568,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:b17e06b52235f12a",
@@ -1568,7 +1589,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:b1b3b6992d3f8935",
@@ -1589,7 +1610,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:b407b196446dc2fa",
@@ -1610,7 +1631,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:b6d599b756c82f39",
@@ -1631,7 +1652,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:b93e2c751cf651a1",
@@ -1652,7 +1673,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:bb7ae1c5eb502313",
@@ -1673,7 +1694,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:bf27427fac47eba7",
@@ -1694,7 +1715,7 @@
       "verification_status": "confirmed",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:c0c902dbd926fa8e",
@@ -1715,7 +1736,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:c137db42742e119a",
@@ -1736,7 +1757,7 @@
       "verification_status": "confirmed",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:c4bd60d1689df862",
@@ -1757,7 +1778,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:c5d465b175473619",
@@ -1778,7 +1799,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:ca8011804e523525",
@@ -1799,7 +1820,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:cc42e47963cef40d",
@@ -1820,7 +1841,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:d0a242a05cc4fdd3",
@@ -1841,7 +1862,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:d1aa9282a51c550f",
@@ -1863,7 +1884,7 @@
       "verification_status": "confirmed",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:d2216dd7ffa88a98",
@@ -1882,7 +1903,7 @@
       "verification_status": "unknown",
       "conflict_status": "none",
       "automation_origin": "AGENT_RESEARCH",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:d3889dd358edf581",
@@ -1903,7 +1924,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:d665b9535283b41c",
@@ -1924,7 +1945,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:d88059b6fe416037",
@@ -1946,7 +1967,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:da2995dd3321d0cb",
@@ -1967,7 +1988,7 @@
       "verification_status": "confirmed",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:da454a0ecc69cbb7",
@@ -1988,7 +2009,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:e1c17d0a075cbc3c",
@@ -2009,7 +2030,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:e4ed82c1c21ee13f",
@@ -2030,7 +2051,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:e51c83be90b44696",
@@ -2056,7 +2077,7 @@
       "verification_status": "confirmed",
       "conflict_status": "resolved",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:e70691a0a9f33e2f",
@@ -2077,7 +2098,7 @@
       "verification_status": "candidate",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:ec99c5b9f46768ca",
@@ -2099,7 +2120,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:ede853998dbaa5a8",
@@ -2120,7 +2141,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:eea08d37e4790380",
@@ -2141,7 +2162,7 @@
       "verification_status": "supported",
       "conflict_status": "none",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:f0a2124623ea953a",
@@ -2162,7 +2183,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:f71c8d206eae3c39",
@@ -2186,7 +2207,7 @@
       "verification_status": "confirmed",
       "conflict_status": "none",
       "automation_origin": "AGENT_RESEARCH",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     },
     {
       "claim_id": "claim:feacfb9ccac4ca68",
@@ -2207,7 +2228,7 @@
       "verification_status": "candidate",
       "conflict_status": "unresolved_document_footer_pma_conflict",
       "automation_origin": "AUTO_NEW",
-      "observed_at": "2026-12-19T06:58:54Z"
+      "observed_at": "2026-12-19T07:06:03Z"
     }
   ],
   "sources": [
@@ -2335,10 +2356,8 @@
       "source_type": "official_udi_page",
       "evidence_grade": "A",
       "automation_origin": "MANUAL_VERIFIED",
-      "claim_ids": [
-        "claim:8ce9948b3b15849c"
-      ],
-      "claim_count": 1
+      "claim_ids": [],
+      "claim_count": 0
     },
     {
       "id": "S03",
@@ -2414,9 +2433,11 @@
       "claim_ids": [
         "claim:37c5c82bfdc3e9e6",
         "claim:6f4200f96008829f",
+        "claim:7067ee1ab08d6fbf",
+        "claim:8ce9948b3b15849c",
         "claim:e51c83be90b44696"
       ],
-      "claim_count": 3
+      "claim_count": 5
     },
     {
       "id": "S07",
@@ -2498,7 +2519,7 @@
       "automation_origin": "AUTO_EXISTING",
       "claim_ids": [
         "claim:09943cd17aaf8d37",
-        "claim:3603909f83b71c49",
+        "claim:59cb438c60b01609",
         "claim:5f6b04217e47bf98"
       ],
       "claim_count": 3
@@ -2763,7 +2784,7 @@
     ],
     "S12": [
       "claim:09943cd17aaf8d37",
-      "claim:3603909f83b71c49",
+      "claim:59cb438c60b01609",
       "claim:5f6b04217e47bf98"
     ],
     "PDF-P230030B": [
@@ -2806,6 +2827,8 @@
     "S06": [
       "claim:37c5c82bfdc3e9e6",
       "claim:6f4200f96008829f",
+      "claim:7067ee1ab08d6fbf",
+      "claim:8ce9948b3b15849c",
       "claim:e51c83be90b44696"
     ],
     "S23": [
@@ -2826,9 +2849,6 @@
       "claim:8e8080ba5c62ce65",
       "claim:da454a0ecc69cbb7",
       "claim:e4ed82c1c21ee13f"
-    ],
-    "S02": [
-      "claim:8ce9948b3b15849c"
     ],
     "S15": [
       "claim:e51c83be90b44696"
@@ -2870,7 +2890,6 @@
       "claim:179a5bfaa6fe0c73",
       "claim:2e3819b0ecc1c69a",
       "claim:2e38dc823d14cc89",
-      "claim:3603909f83b71c49",
       "claim:37c5c82bfdc3e9e6",
       "claim:38ffe45cf9d6d7e3",
       "claim:39c9b6abf6cc762c",
@@ -2886,10 +2905,12 @@
       "claim:5321dd1a98e7ee7c",
       "claim:54508fadfd781039",
       "claim:57ffa186186b57fa",
+      "claim:59cb438c60b01609",
       "claim:5e2be6a0fac77b95",
       "claim:64feb96c65d52aef",
       "claim:6713be124b6fc1b7",
       "claim:6f4200f96008829f",
+      "claim:7067ee1ab08d6fbf",
       "claim:727ac07605ea2d77",
       "claim:747016d960e2c83a",
       "claim:757f3e62592556cc",

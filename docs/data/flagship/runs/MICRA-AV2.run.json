@@ -2,7 +2,7 @@
   "status": "completed",
   "product": "MICRA-AV2",
   "product_id": "FLAGSHIP-001-02",
-  "run_id": "run:MICRA-AV2:20261219T070330Z",
+  "run_id": "run:MICRA-AV2:20261219T070532Z",
   "stage_status": {
     "resolve": "ok",
     "collect": "ok",
@@ -10,8 +10,8 @@
     "verify": "ok"
   },
   "artifact": "docs/data/flagship/MICRA-AV2.contract-v1.json",
-  "content_hash": "e86bc147b5d96623d5b1fb1b1c387795a6a4cdd7c2acfb01df1661fccdb524f7",
-  "input_fingerprint": "b4a9bde3ebb1dec5e2ce45eb9c031174aed60097aed787b87ad8cb9c01729706",
+  "content_hash": "a530f03bf7a120f6739a73b97c882b48b499a0c7f0991adda234bc6bc51c8c0f",
+  "input_fingerprint": "e9cafc46ba5b3c74cfaba356148b8c2fbae5df09f8008fa5c5860647d9f3f1d6",
   "created": true,
   "cached": false,
   "verify": {
@@ -25,7 +25,7 @@
       {
         "name": "schema_valid",
         "passed": true,
-        "detail": "0 errors; {'entities': 255, 'claims': 6, 'relationships': 19, 'coverage': 19}"
+        "detail": "0 errors; {'entities': 273, 'claims': 26, 'relationships': 37, 'coverage': 19}"
       },
       {
         "name": "target_variant_exists",
@@ -90,18 +90,18 @@
       {
         "name": "claims_present",
         "passed": true,
-        "detail": "claims=6"
+        "detail": "claims=26"
       }
     ],
-    "content_hash": "e86bc147b5d96623d5b1fb1b1c387795a6a4cdd7c2acfb01df1661fccdb524f7",
+    "content_hash": "a530f03bf7a120f6739a73b97c882b48b499a0c7f0991adda234bc6bc51c8c0f",
     "validation": {
       "ok": true,
       "errors": [],
       "error_count": 0,
       "counts": {
-        "entities": 255,
-        "claims": 6,
-        "relationships": 19,
+        "entities": 273,
+        "claims": 26,
+        "relationships": 37,
         "coverage": 19
       }
     }
@@ -110,7 +110,7 @@
     {
       "name": "resolve",
       "status": "ok",
-      "finished_at": "2026-12-19T07:03:30Z",
+      "finished_at": "2026-12-19T07:05:32Z",
       "detail": {
         "status": "resolved",
         "selected": "variant:MICRA-AV2",
@@ -120,7 +120,7 @@
     {
       "name": "collect",
       "status": "ok",
-      "finished_at": "2026-12-19T07:03:30Z",
+      "finished_at": "2026-12-19T07:05:32Z",
       "detail": {
         "coverage_rows": 13,
         "dossier": true
@@ -129,9 +129,9 @@
     {
       "name": "build",
       "status": "ok",
-      "finished_at": "2026-12-19T07:03:30Z",
+      "finished_at": "2026-12-19T07:05:32Z",
       "detail": {
-        "content_hash": "e86bc147b5d96623d5b1fb1b1c387795a6a4cdd7c2acfb01df1661fccdb524f7",
+        "content_hash": "a530f03bf7a120f6739a73b97c882b48b499a0c7f0991adda234bc6bc51c8c0f",
         "entities": {
           "Manufacturer": 1,
           "Company": 1,
@@ -141,17 +141,18 @@
           "DeviceIdentifier": 12,
           "RegulatorySubmission": 226,
           "ClinicalTrial": 2,
+          "Publication": 18,
           "SourceDocument": 4,
           "ResearchReport": 1,
           "ResearchRun": 1
         },
-        "claims": 6
+        "claims": 26
       }
     },
     {
       "name": "verify",
       "status": "ok",
-      "finished_at": "2026-12-19T07:03:30Z",
+      "finished_at": "2026-12-19T07:05:32Z",
       "detail": {
         "passed": true,
         "checks_passed": 14,
@@ -163,41 +164,33 @@
     "schema": "flagship-001.diff.v1",
     "change_type": "changed",
     "entities_added": {
-      "RegulatorySubmission": [
-        "submission:P150033:S205",
-        "submission:P150033:S206",
-        "submission:P150033:S207",
-        "submission:P150033:S208",
-        "submission:P150033:S209",
-        "submission:P150033:S210",
-        "submission:P150033:S211",
-        "submission:P150033:S212",
-        "submission:P150033:S213",
-        "submission:P150033:S214",
-        "submission:P150033:S215",
-        "submission:P150033:S216",
-        "submission:P150033:S217",
-        "submission:P150033:S218",
-        "submission:P150033:S219",
-        "submission:P150033:S220",
-        "submission:P150033:S221",
-        "submission:P150033:S222",
-        "submission:P150033:S223",
-        "submission:P150033:S224",
-        "submission:P150033:S225",
-        "submission:P150033:S226",
-        "submission:P150033:S227",
-        "submission:P150033:S228",
-        "submission:P150033:S229",
-        "submission:P150033:S230"
+      "Publication": [
+        "publication:paper:41055208",
+        "publication:paper:41200069",
+        "publication:paper:41218087",
+        "publication:paper:41809913",
+        "publication:paper:42034531",
+        "publication:paper:42159009",
+        "publication:paper:42255454",
+        "publication:paper:42281567",
+        "publication:paper:42370231",
+        "publication:paper:42524576",
+        "publication:paper:42822763",
+        "publication:paper:42941347",
+        "publication:paper:42951860",
+        "publication:paper:43005730",
+        "publication:paper:PMC12099757",
+        "publication:paper:PMC13300726",
+        "publication:paper:PMC13301696",
+        "publication:paper:PMC13650481"
       ],
       "ResearchRun": [
-        "run:MICRA-AV2:20261219T070330Z"
+        "run:MICRA-AV2:20261219T070532Z"
       ]
     },
     "entities_removed": {
       "ResearchRun": [
-        "run:MICRA-AV2:20261219T070301Z"
+        "run:MICRA-AV2:20261219T070330Z"
       ]
     },
     "entities_changed": {
@@ -438,7 +431,33 @@
         "submission:P150033:S201",
         "submission:P150033:S202",
         "submission:P150033:S203",
-        "submission:P150033:S204"
+        "submission:P150033:S204",
+        "submission:P150033:S205",
+        "submission:P150033:S206",
+        "submission:P150033:S207",
+        "submission:P150033:S208",
+        "submission:P150033:S209",
+        "submission:P150033:S210",
+        "submission:P150033:S211",
+        "submission:P150033:S212",
+        "submission:P150033:S213",
+        "submission:P150033:S214",
+        "submission:P150033:S215",
+        "submission:P150033:S216",
+        "submission:P150033:S217",
+        "submission:P150033:S218",
+        "submission:P150033:S219",
+        "submission:P150033:S220",
+        "submission:P150033:S221",
+        "submission:P150033:S222",
+        "submission:P150033:S223",
+        "submission:P150033:S224",
+        "submission:P150033:S225",
+        "submission:P150033:S226",
+        "submission:P150033:S227",
+        "submission:P150033:S228",
+        "submission:P150033:S229",
+        "submission:P150033:S230"
       ],
       "SourceDocument": [
         "M01",
@@ -447,18 +466,18 @@
         "SRC-SEED"
       ]
     },
-    "claims_added": 1,
+    "claims_added": 21,
     "claims_removed": 1,
     "claims_changed": 5,
-    "relationships_added": 0,
+    "relationships_added": 18,
     "relationships_removed": 0,
     "relationships_changed": 0,
     "coverage_changed": 1,
     "coverage_changed_sources": [
-      "reference_slim.pma_approval"
+      "reference_slim.maude_failure_index"
     ],
     "data_quality_findings_added": [],
     "data_quality_findings_removed": []
   },
-  "generated_at": "2026-12-19T07:03:30Z"
+  "generated_at": "2026-12-19T07:05:32Z"
 }

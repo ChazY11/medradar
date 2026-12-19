@@ -2,7 +2,7 @@
   "status": "completed",
   "product": "FARAWAVE-01",
   "product_id": "FLAGSHIP-001-01",
-  "run_id": "run:FARAWAVE-01:20261219T070301Z",
+  "run_id": "run:FARAWAVE-01:20261219T070603Z",
   "stage_status": {
     "resolve": "ok",
     "collect": "ok",
@@ -10,8 +10,8 @@
     "verify": "ok"
   },
   "artifact": "docs/data/flagship/FARAWAVE-01.contract-v1.json",
-  "content_hash": "19e3f517b848d04ac2ce03d8db2b8a51ca813c943f5bd3d3cd5da4a1e3d87bee",
-  "input_fingerprint": "eba4ffafd7c3eab1ed54e5bd241a526011bf312a7fbece06f9a4582b96d4e713",
+  "content_hash": "a30903aab3506f635e4f69f27102b20c0bd72ab94fbb47eb1196cb63c65c1fa3",
+  "input_fingerprint": "cdd0ef094fdcef5781c67bf79e4cda120c5dade3f6e68b8f70b35d024631b41b",
   "created": true,
   "cached": false,
   "verify": {
@@ -93,7 +93,7 @@
         "detail": "claims=105"
       }
     ],
-    "content_hash": "19e3f517b848d04ac2ce03d8db2b8a51ca813c943f5bd3d3cd5da4a1e3d87bee",
+    "content_hash": "a30903aab3506f635e4f69f27102b20c0bd72ab94fbb47eb1196cb63c65c1fa3",
     "validation": {
       "ok": true,
       "errors": [],
@@ -110,7 +110,7 @@
     {
       "name": "resolve",
       "status": "ok",
-      "finished_at": "2026-12-19T07:03:01Z",
+      "finished_at": "2026-12-19T07:06:03Z",
       "detail": {
         "status": "resolved",
         "selected": "variant:FARAWAVE-01",
@@ -120,7 +120,7 @@
     {
       "name": "collect",
       "status": "ok",
-      "finished_at": "2026-12-19T07:03:01Z",
+      "finished_at": "2026-12-19T07:06:03Z",
       "detail": {
         "coverage_rows": 14,
         "dossier": true
@@ -129,9 +129,9 @@
     {
       "name": "build",
       "status": "ok",
-      "finished_at": "2026-12-19T07:03:01Z",
+      "finished_at": "2026-12-19T07:06:03Z",
       "detail": {
-        "content_hash": "19e3f517b848d04ac2ce03d8db2b8a51ca813c943f5bd3d3cd5da4a1e3d87bee",
+        "content_hash": "a30903aab3506f635e4f69f27102b20c0bd72ab94fbb47eb1196cb63c65c1fa3",
         "entities": {
           "Manufacturer": 1,
           "Company": 1,
@@ -160,7 +160,7 @@
     {
       "name": "verify",
       "status": "ok",
-      "finished_at": "2026-12-19T07:03:01Z",
+      "finished_at": "2026-12-19T07:06:03Z",
       "detail": {
         "passed": true,
         "checks_passed": 14,
@@ -173,12 +173,12 @@
     "change_type": "changed",
     "entities_added": {
       "ResearchRun": [
-        "run:FARAWAVE-01:20261219T070301Z"
+        "run:FARAWAVE-01:20261219T070603Z"
       ]
     },
     "entities_removed": {
       "ResearchRun": [
-        "run:FARAWAVE-01:20261219T070232Z"
+        "run:FARAWAVE-01:20261219T070532Z"
       ]
     },
     "entities_changed": {
@@ -291,6 +291,8 @@
         "question:f4ce28b5e21bc4ba"
       ],
       "SourceDocument": [
+        "PDF-P230030B",
+        "PDF-P230030C",
         "S01",
         "S02",
         "S03",
@@ -346,11 +348,13 @@
     "claims_changed": 103,
     "relationships_added": 0,
     "relationships_removed": 0,
-    "relationships_changed": 2,
-    "coverage_changed": 0,
-    "coverage_changed_sources": [],
+    "relationships_changed": 0,
+    "coverage_changed": 1,
+    "coverage_changed_sources": [
+      "fda_pdf_page_audit"
+    ],
     "data_quality_findings_added": [],
     "data_quality_findings_removed": []
   },
-  "generated_at": "2026-12-19T07:03:01Z"
+  "generated_at": "2026-12-19T07:06:03Z"
 }

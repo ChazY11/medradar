@@ -34,9 +34,10 @@ def audit_pages(pages: list[tuple[int, str]], *, document: dict[str, Any]) -> di
         rows.append(row)
     mism = [r["page"] for r in rows if r["pma_mismatch"]]
     empties = [r["page"] for r in rows if r["chars"] == 0]
-    return {"page_count": len(rows), "empty_pages": empties, "pma_mismatch_pages": mism,
-            "pages_with_product_token": sum(1 for r in rows if r["product_token_hits"] > 0), "pages": rows,
-            "document_integrity": "pma_footer_conflict" if mism else ("empty_pages" if empties else "ok")}
+    needs_ocr = [r["page"] for r in rows if r["chars"] < 20]
+    return {"page_count": len(rows), "empty_pages": empties, "needs_ocr_pages": needs_ocr, "requires_ocr": bool(needs_ocr),
+            "pma_mismatch_pages": mism, "pages_with_product_token": sum(1 for r in rows if r["product_token_hits"] > 0), "pages": rows,
+            "document_integrity": "pma_footer_conflict" if mism else ("needs_ocr" if needs_ocr else "ok")}
 
 
 def extract_spec_candidates(pages: list[tuple[int, str]], *, document: dict[str, Any], max_candidates: int = 100) -> list[dict[str, Any]]:

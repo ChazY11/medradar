@@ -1,0 +1,100 @@
+{
+  "schema": "flagship-001.bench.v1",
+  "generated_at": "2026-12-19T07:05:50Z",
+  "results": [
+    {
+      "product": "FARAWAVE-01",
+      "iterations": 2,
+      "runs": [
+        {
+          "elapsed_ms": 28.15,
+          "status": "completed",
+          "verify_passed": true,
+          "contract_bytes": 261519,
+          "counts": {
+            "claims": 105,
+            "coverage": 24,
+            "entities": 131,
+            "relationships": 52,
+            "research_questions": 10,
+            "sources": 29
+          },
+          "coverage_status": {
+            "found": 13,
+            "inaccessible": 1,
+            "no_data": 6,
+            "not_connected": 4
+          }
+        },
+        {
+          "elapsed_ms": 27.08,
+          "status": "completed",
+          "verify_passed": true,
+          "contract_bytes": 261519,
+          "counts": {
+            "claims": 105,
+            "coverage": 24,
+            "entities": 131,
+            "relationships": 52,
+            "research_questions": 10,
+            "sources": 29
+          },
+          "coverage_status": {
+            "found": 13,
+            "inaccessible": 1,
+            "no_data": 6,
+            "not_connected": 4
+          }
+        }
+      ],
+      "avg_ms": 27.61,
+      "max_ms": 28.15
+    },
+    {
+      "product": "MICRA-AV2",
+      "iterations": 2,
+      "runs": [
+        {
+          "elapsed_ms": 28.19,
+          "status": "completed",
+          "verify_passed": true,
+          "contract_bytes": 317569,
+          "counts": {
+            "claims": 26,
+            "coverage": 19,
+            "entities": 273,
+            "relationships": 37,
+            "research_questions": 0,
+            "sources": 4
+          },
+          "coverage_status": {
+            "found": 11,
+            "no_data": 5,
+            "not_connected": 3
+          }
+        },
+        {
+          "elapsed_ms": 29.86,
+          "status": "completed",
+          "verify_passed": true,
+          "contract_bytes": 317569,
+          "counts": {
+            "claims": 26,
+            "coverage": 19,
+            "entities": 273,
+            "relationships": 37,
+            "research_questions": 0,
+            "sources": 4
+          },
+          "coverage_status": {
+            "found": 11,
+            "no_data": 5,
+            "not_connected": 3
+          }
+        }
+      ],
+      "avg_ms": 29.02,
+      "max_ms": 29.86
+    }
+  ]
+}

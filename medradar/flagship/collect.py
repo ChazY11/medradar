@@ -112,6 +112,10 @@ def query_reference(db_path: str | None, seed: dict[str, Any]) -> tuple[dict[str
     pb, pberr = _rows(db_path, "SELECT paper_brand,udi_brand,match_rule,evidence FROM paper_brand_link WHERE upper(coalesce(udi_brand,'')||' '||coalesce(paper_brand,'')) LIKE ? LIMIT 50", ("%" + brand_word + "%",)) if brand_word else (None, "no_brand")
     out["paper_brand_link"] = pb or []
     cov.append({"source": "reference_slim.paper_brand_link", "status": "found" if pb else "no_data", "result_count": len(pb or []), "last_updated": None, "error_reason": pberr, "automation_origin": "AUTO_EXISTING"})
+    company_token = str(ident.get("company") or ident.get("manufacturer") or "").split(",")[0].split()[0] if (ident.get("company") or ident.get("manufacturer")) else ""
+    pr, prerr = _rows(db_path, "SELECT a.patent_id,a.organization,a.assignee_type,b.title,b.patent_date,b.patent_type FROM bulk_patent_assignee a LEFT JOIN bulk_patent b ON b.patent_id=a.patent_id WHERE upper(coalesce(a.organization,'')) LIKE ? LIMIT 50", ("%" + company_token.upper() + "%",)) if company_token else (None, "no_company")
+    out["bulk_patent_assignee"] = pr or []
+    cov.append({"source": "reference_slim.bulk_patent_assignee", "status": "found" if pr else "no_data", "result_count": len(pr or []), "last_updated": None, "error_reason": prerr, "automation_origin": "AUTO_EXISTING", "note": "company/assignee-level index hits; not product-application confirmation"})
     out["maude_failure_index"] = m
     cov.append({"source": "reference_slim.maude_failure_index", "status": "found" if any((v or 0) > 0 for v in m.values()) else "no_data", "result_count": sum(v or 0 for v in m.values() if isinstance(v, int)), "last_updated": None, "error_reason": None, "automation_origin": "AUTO_EXISTING", "note": "failure index covers selected product codes/dates; 0 is not proof of absence"})
     return out, cov
@@ -152,7 +156,7 @@ def collect_evidence(seed: dict[str, Any], *, reference_db: str | None = None, r
     radar: dict[str, Any] = {}
     if reference_snapshot and os.path.isfile(reference_snapshot):
         snap = json.loads(Path(reference_snapshot).read_text(encoding="utf-8"))
-        reference = {k: snap.get(k, {}) for k in ("udi_device", "pma_approval", "trial", "fda_document", "fda_document_sections", "maude_failure_index", "radar_events", "radar_reports", "udi_premarket", "fda_510k_page", "paper_device_link", "paper_brand_link") if k in snap}
+        reference = {k: snap.get(k, {}) for k in ("udi_device", "pma_approval", "trial", "fda_document", "fda_document_sections", "maude_failure_index", "radar_events", "radar_reports", "udi_premarket", "fda_510k_page", "paper_device_link", "paper_brand_link", "bulk_patent_assignee") if k in snap}
         queried_at = (snap.get("metadata") or {}).get("queried_at")
         udi = reference.get("udi_device") or []; pma_rows = reference.get("pma_approval") or []
         trials = reference.get("trial") or []; docs = reference.get("fda_document") or []

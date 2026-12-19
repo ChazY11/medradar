@@ -18,6 +18,7 @@ from medradar.flagship.collect import build_snapshot
 from medradar.flagship.seeds import validate_seed
 from medradar.flagship.evidence import build_evidence_index
 from medradar.flagship.pdf_extract import audit_pages, extract_spec_candidates, match_claims_to_pages
+from medradar.flagship.checks import run_checks
 from medradar.flagship.quality import summarize_contract
 from medradar.flagship.index import build_index
 from medradar.flagship.diff import diff_contracts
@@ -351,3 +352,28 @@ def test_micra_av2_contract_artifact_passes_seed_acceptance():
     assert contract["product_id"] == "FLAGSHIP-001-02"
     assert any(c.get("claim_type") == "clinical_trial_candidate" for c in contract["claims"])
     assert any(c.get("claim_type") == "udi_record_attributes" for c in contract["claims"])
+
+
+def test_micra_paper_maude_patent_boundaries():
+    artifact = ROOT / "docs" / "data" / "flagship" / "MICRA-AV2.contract-v1.json"
+    if not artifact.is_file():
+        import pytest
+        pytest.skip("MICRA-AV2 contract artifact not present")
+    c = json.loads(artifact.read_text(encoding="utf-8"))
+    assert len(c["entities"]["Publication"]) >= 18
+    assert any(cl.get("claim_type") == "literature_index_record" for cl in c["claims"])
+    maude = [cl for cl in c["claims"] if cl.get("claim_type") == "maude_index_brand_count"]
+    assert maude and int(maude[0]["value"]) == 53
+    assert "not variant-specific" in maude[0]["conditions"].lower() and "not a failure rate" in maude[0]["conditions"].lower()
+    pat = [cl for cl in c["claims"] if cl.get("claim_type") == "patent_assignee_index_count"]
+    assert pat and pat[0]["verification_status"] == "candidate"
+    assert "not product-application confirmation" in pat[0]["conditions"]
+
+
+def test_pdf_needs_ocr_and_cross_product_check():
+    audit = audit_pages([(1, ""), (2, "short"), (3, "FARAWAVE 31 mm catheter with 20 electrodes")], document={"doc_id": "X", "product_id": "P999001", "title": "FARAWAVE catheter"})
+    assert audit["needs_ocr_pages"] == [1, 2] and audit["requires_ocr"] is True
+    res = run_checks(["FARAWAVE-01", "MICRA-AV2"]) if (ROOT / "docs" / "data" / "flagship" / "MICRA-AV2.contract-v1.json").is_file() else {"ok": True, "results": []}
+    assert res["ok"]
+    for r in res["results"]:
+        assert r["ok"] and r["verify_passed"]
