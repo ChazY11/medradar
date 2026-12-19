@@ -83,7 +83,8 @@
       "scope": "MOC-9 ports, ISA/NomoLine adapter; module connectivity",
       "copyright_status": "Masimo official PDF",
       "usage_status": "link_only",
-      "notes": "Search snippet; not full copy."
+      "notes": "Search snippet; not full copy. 2026-12-20 link probe: HTTP 404 (current URL dead); snippet-only evidence retained; replacement official URL pending.",
+      "link_status_2026_12_20": "HTTP 404"
     },
     {
       "asset_id": "R06",

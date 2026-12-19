@@ -53,7 +53,8 @@
       "scope": "technical data: modes, RR/VT ranges",
       "copyright_status": "Dräger official technical data",
       "usage_status": "link_only_access_403",
-      "notes": "Our server got HTTP 403; snippet used as C-grade."
+      "notes": "Our server got HTTP 403; snippet used as C-grade. 2026-12-20 link probe: HTTP 404 (current URL dead); previously recorded access_403; retained as snippet-only dead link, replacement official URL pending.",
+      "link_status_2026_12_20": "HTTP 404"
     },
     {
       "asset_id": "E04",
