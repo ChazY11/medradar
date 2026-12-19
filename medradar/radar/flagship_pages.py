@@ -249,8 +249,8 @@ def _id_links(data, ident):
 def _ids_table(data, ident):
     left = [
         ("制造商", _company_label(ident.get("manufacturer")) or "—"),
-        ("监管申请人", ident.get("regulatory_applicant") or ident.get("manufacturer") or "—"),
-        ("产品家族", ident.get("product_family") or data.get("title_zh") or "—"),
+        ("监管申请人", str(ident.get("regulatory_applicant") or ident.get("manufacturer") or "—").replace("Farapulse, Inc. (Boston Scientific)","Farapulse, Inc.（波士顿科学）")),
+        ("产品家族", "FARAWAVE 1.0 脉冲电场消融导管" if str(ident.get("product_family") or "").startswith("FARAWAVE 1.0 Pulsed Field") else (ident.get("product_family") or data.get("title_zh") or "—")),
         ("目标型号", ident.get("specific_model") or "—"),
         ("REF", ident.get("ref") or "—"),
         ("UDI-DI", ident.get("udi_di") or "—"),
@@ -374,15 +374,21 @@ def _timeline(data):
     ev=[]
     reg=data.get("regulatory") or {}
     if reg.get("original_approval"): ev.append((reg.get("original_approval"), "FDA PMA 原始批准", reg.get("original_decision") or "", "S04/S06"))
+    sup_cn={"S002":"批准后研究方案协议（PAS）","S003":"设计与组件更新：FARAWAVE 导管、FARASTAR 标测/记录模块与发生器","S007":"标签与适应证扩展：症状性持续性 AF（发作<1年）支持，依据 ADVANTAGE AF Phase 1（NCT05443594）","S012":"标签变更（当前最新标签补充）","S026":"MedRadar 记录 P230030/S026 事件；待核对原始文件","S027":"MedRadar 记录 P230030/S027（FARASTAR 导管连接电缆）；待核对原始文件"}
     for s in reg.get("key_supplements") or []:
-        if isinstance(s, dict) and s.get("date"): ev.append((s.get("date"), f"PMA P230030/{s.get('s') or '补充'}", s.get("summary") or s.get("reason") or "", "S06"))
+        if isinstance(s, dict) and s.get("date"):
+            code=str(s.get("s") or "补充"); desc=sup_cn.get(code, s.get("summary") or s.get("reason") or "")
+            ev.append((s.get("date"), f"PMA P230030/{code}", desc, "S06"))
     for r in data.get("recalls") or []:
         if isinstance(r, dict):
-            if r.get("event_date_initiated"): ev.append((r.get("event_date_initiated"), f"召回 {r.get('number') or ''} 发起", (r.get("reason") or "")[:160], _clean(r.get("sources") or "")))
+            if r.get("event_date_initiated"):
+                reason_cn="部分批次导管远端电极环潜在裂纹" if r.get("number")=="Z-2278-2025" else (r.get("reason") or "")[:160]
+                ev.append((r.get("event_date_initiated"), f"召回 {r.get('number') or ''} 发起", reason_cn, _clean(r.get("sources") or "")))
             if r.get("event_date_posted"): ev.append((r.get("event_date_posted"), f"召回 {r.get('number') or ''} 公示", "FDA 召回公告发布", _clean(r.get("sources") or "")))
     for t in data.get("clinical_trials") or []:
         if isinstance(t, dict):
-            if t.get("start"): ev.append((t.get("start"), f"{t.get('acronym') or t.get('nct') or '临床试验'} 开始", t.get("title") or "", _clean(t.get("sources") or "")))
+            acr=str(t.get("acronym") or ""); ttitle="ADVENT 关键性随机对照研究（FARAPULSE 系统 vs 热消融）" if "ADVENT" in acr.upper() else ("ADVANTAGE AF Phase 1 单臂研究（持续性 AF 标签扩展支持）" if "ADVANTAGE" in acr.upper() else (t.get("title") or ""))
+            if t.get("start"): ev.append((t.get("start"), f"{acr or t.get('nct') or '临床试验'} 开始", ttitle, _clean(t.get("sources") or "")))
             if t.get("primary_completion"): ev.append((t.get("primary_completion"), f"{t.get('acronym') or t.get('nct') or '临床试验'} 主要完成", "研究状态：" + str(t.get("status") or "—"), _clean(t.get("sources") or "")))
     for g in data.get("generation_evolution") or []:
         if isinstance(g, dict) and g.get("label"):
