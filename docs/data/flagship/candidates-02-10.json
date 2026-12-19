@@ -202,7 +202,8 @@
         "software version",
         "clinical/technical evidence"
       ],
-      "postmarket_summary": "MAUDE brand Evita V800 167 (Injury15/Malfunction152/Death0); recall Z-1691-2021 software design (restart/FiO2 alarms/SmartCare PS), 18 units, Terminated"
+      "postmarket_summary": "MAUDE brand Evita V800 167 (Injury15/Malfunction152/Death0); recall Z-1691-2021 software design (restart/FiO2 alarms/SmartCare PS), 18 units, Terminated",
+      "specs_status": "IFU SW3.1n technical data extracted: 16.5kg unit/7kg display/23.5kg combined/34kg trolley; 18.5in 1366x768; O2 2.7-6.0 bar, max180L/min"
     },
     {
       "id": "08",

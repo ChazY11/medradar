@@ -73,7 +73,8 @@
       "trolley": "approx 33-34 kg depending document",
       "note": "official documents differ slightly; preserve values with source"
     },
-    "evidence_grade": "C (official Dräger PDF search snippets; full PDFs HTTP 403 from server)"
+    "evidence_grade": "C (official Dräger PDF search snippets; full PDFs HTTP 403 from server)",
+    "weight_note": "Earlier discrepancy (US snippet 16.5 kg vs zh snippet 16 kg; combined 23 vs 33 kg trolley) resolved in favor of IFU 3.1n: 16.5 kg unit, 7 kg display, 23.5 kg combined, 34 kg trolley; old snippets treated as rounded/version differences"
   },
   "sources": [
     {
@@ -131,6 +132,14 @@
       "publisher": "FDA openFDA",
       "grade": "A",
       "note": "cfres187114/res87819; 8422500; software design; restart/FiO2 alarms/SmartCare PS; Terminated; 18 units; initiated 2021-04-16"
+    },
+    {
+      "id": "V08",
+      "title": "Evita V800/V600 SW 3.1n Instructions for Use (Vietnam MOH PDF mirror, English)",
+      "url": "https://vimda.moh.gov.vn/documents/10182/85623516/upload_00021423_1783586034010.pdf",
+      "publisher": "Dräger IFU uploaded to Vietnam MOH (vendor document)",
+      "grade": "A",
+      "note": "7.4MB PDF; extracted 785,431 chars; Technical data 16.9/16.10: weights 16.5kg/7kg/23.5kg/34kg; screen 18.5in 1366x768; O2 pressure 2.7-6.0 bar; max 180 L/min; approx 180W with GS500"
     }
   ],
   "open_items": [
@@ -201,5 +210,33 @@
       "V06",
       "V07"
     ]
+  },
+  "generated_at": "2026-12-19T10:05:00Z",
+  "specifications_verified_from_ifu": {
+    "source": "Evita V800/V600 SW 3.1n Instructions for Use, Technical data chapter, Vietnam MOH mirror PDF (7.4MB, 785KB text), V08",
+    "weights": {
+      "ventilation_unit_without_lower_cover": "approx 16.5 kg (36.4 lb)",
+      "display_unit": "approx 7 kg (15.4 lb)",
+      "ventilation_plus_display": "approx 23.5 kg (51.8 lb)",
+      "trolley_2_90cm": "approx 34 kg (75 lb)",
+      "ps500_batteries": "approx 8 to 14 kg",
+      "gs500": "approx 10.5 kg",
+      "nominal_weight": "approx 58.5 kg (129 lb)"
+    },
+    "display": {
+      "technology": "TFT LCD",
+      "V800_screen": "469.9 mm (18.5 in)",
+      "V600_screen": "396.2 mm (15.6 in)",
+      "aspect": "16:9",
+      "resolution": "1366 x 768 pixels",
+      "touch": "capacitive touchscreen with glass front"
+    },
+    "o2_supply": {
+      "positive_operating_pressure": "2.7 to 6.0 bar",
+      "peak_input_flow": "max 180 L/min",
+      "o2_inlet_flow_therapy": "max 10 L/min average"
+    },
+    "power": "approx 180 W with GS500 (IFU technical data)",
+    "evidence_grade": "A (vendor IFU text from public mirror; chapter extracted, page numbers not yet mapped)"
   }
 }
