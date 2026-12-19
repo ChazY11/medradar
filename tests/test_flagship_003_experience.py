@@ -315,3 +315,9 @@ def test_round127_all_internal_anchors_resolve():
     targets=set(re.findall(r'href="#([^"]+)"', html))
     missing=sorted(t for t in targets if t not in ids)
     assert not missing, missing
+
+
+def test_round128_mobile_toc_closes_after_navigation():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert "querySelectorAll('.fp-mobile-toc a')" in html
+    assert "a.closest('details')" in html
