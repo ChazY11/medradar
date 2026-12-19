@@ -158,7 +158,16 @@ class Event:
         deliberately excluded - ten outlets covering one deal is one event (directive §4).
         """
         parties = sorted(f"{e.role}:{_norm(e.name)}" for e in self.entities if e.role in IDENTIFYING_ROLES)
-        basis = "|".join([self.event_type, self.event_date or "unknown-date", *parties])
+        bits = [self.event_type, self.event_date or "unknown-date", *parties]
+        # Explicit source identifiers distinguish same-day filings by the same applicant:
+        # e.g. two 510(k) clearances for one company on one date must not merge into one event.
+        extra = self.extra if isinstance(self.extra, dict) else {}
+        for key in ("k_number", "pma_number", "supplement_number", "accession", "announcement_id",
+                    "notice_id", "recall_number", "res_event_number", "nct_id", "project_num"):
+            value = str(extra.get(key) or "").strip()
+            if value:
+                bits.append(f"{key}:{value.upper()}")
+        basis = "|".join(bits)
         return "ev_" + hashlib.sha256(basis.encode("utf-8")).hexdigest()[:24]
 
     def to_dict(self) -> dict[str, Any]:

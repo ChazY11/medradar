@@ -67,6 +67,9 @@
 4. **首页/日报的新鲜度与证据边界**：修复后（待发布）通稿不再抢占首条；报告/事件都标明未知、缺口与历史补录；来源故障不掩盖。
 5. **下一步可追踪入口**：36 份深度报告（部分核验标签明确）、1,548 个自动研究主题、9 类事件、22 个事件来源 ID；宣传数字严格使用 `BRAND-DATA-VERIFIED.md` 的口径。
 
+
+- **事件身份冲突（2026-12-19 发现）**：`openfda_510k` 375 行中 33 行 evidence 含多个 K 号（最多 19 个）；根因 `Event.event_id` 未含 K/P/accession 等显式身份，同申请人同日多批文被 upsert 合并。已在代码中把显式身份键纳入 event_id，并新增 8 个测试（PR 见 EVENT-IDENTITY-COLLISION-2026-12-19.md）；生产迁移（备份→recompute_event_ids --dry→--apply）尚待发布窗口，历史被吞掉的 K 号需补录。
+
 ## 7. 未解决/下一步（按优先级）
 1. **发布 #1327 并验证首页**：由 DeepSeek 技术整合 Agent 解除/执行统一发布后，验证生产 `/` 首条非 off-topic、`/api/radar/events` 带 `focus` 字段；当前冻结中，未完成线上验证。
 2. **补齐旗舰 B/C**：将 B 外科能量简报升级为正式 library 报告（需技术参数/临床/专利逐条核验）；补 Philips IntelliVue、Mindray BeneVision 官方证据；补 A04/A05/A06 K 号核验。
