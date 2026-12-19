@@ -35,7 +35,11 @@
 - openFDA 510(k)：K222024、2023-05-16、Evita V800/Evita V600、申请人 Draegerwerk AG & Co KGaA、Anesthesiology。
 - Dräger 官方 IFU/技术数据 PDF（IFU_2680105_03_zh_delivery.pdf、evita-v800-pi-dmc-100381-en-us.pdf 等）：公开搜索片段已引用；完整 PDF 服务器 403，未取得原文页码。
 
-## 5. 待办
+## 5. 上市后（2026-12-19 更新）
+- MAUDE 品牌 Evita V800 total 167：Injury 15 / Malfunction 152 / Death 0；不是故障率。
+- 召回 Z-1691-2021（cfres187114/res87819）：Catalog 8422500，Software design，三类问题（重启、FiO2 报警、SmartCare/PS 暂停撤机），18 台，Terminated。详见 postmarket-maude-recall.md。
+
+## 6. 待办
 - 取得官方 IFU/技术数据 PDF 原文（浏览器/替代渠道）并升级为 A 级；
 - 补体重/身高/管路配置、软件版本、附件与报警；
 - MAUDE/召回、专利、竞品、临床/工程验证、商业战略；
