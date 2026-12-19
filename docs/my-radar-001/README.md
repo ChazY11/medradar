@@ -39,6 +39,11 @@
 - 生产 daily JSON 对齐：优先 `company` 字段，透传 `product_code`/`sources`/`analysis`/`unknown`/`entity_context`/`product_code_context`/`repeat_of`/`source_kind`。
 - 24 项测试通过。
 
+## 001B 企业目录已扩充（第 27 轮）
+
+- 001B 服务端 `COMPANY_CATALOG` 在保留原 21 个 ID 的基础上追加 88 家，达到 109 家；生产样本 curated 企业覆盖 10.29% → 47.43%。
+- 新增 `medradar/radar/my_radar_companies.py` 与回归测试；001B 测试 7 项、001A 测试 26 项全部通过。
+
 ## 当前企业覆盖
 
 - curated 76 家（含生产 daily 高频商业企业）+ 自动合并 `config/companies_device.json`（51 家）后共 **109 家 canonical 企业**。

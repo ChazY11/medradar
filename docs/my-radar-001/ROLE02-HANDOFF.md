@@ -45,6 +45,12 @@
 - 新增 `compat_001b.py`：`prefs_001b_to_profile` / `profile_to_prefs_001b` 双向映射；未映射 ID 返回 warnings；建议先影子对比，不直接覆盖 localStorage。
 - 详细差异与语义风险见 `CONTRACT-ALIGNMENT-001B.md`。
 
+## 001B 企业目录扩充（第 27 轮）
+
+- 已新增 `medradar/radar/my_radar_companies.py` 并在 `my_radar.py` 中 `COMPANY_CATALOG.extend(EXTRA_COMPANY_CATALOG)`；保留原 21 IDs，共 109 家。
+- 001B 原测试 6 项 + 新增回归 1 项 = 7 项通过；未改 `daily.py`、`my_radar_assets.py`、localStorage/prefs schema。
+- 合并后由 ROLE03 部署并在真实页面复核企业选择器/推荐结果。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。

@@ -68,3 +68,18 @@ def test_assets_cover_persistence_privacy_and_controls():
 def test_templates_include_required_labels():
     labels = {t['label'] for t in mr.TEMPLATES}
     assert labels == {'平台默认', '研发工程师', '注册法规', '产品经理', '研发管理', '完全自定义'}
+
+
+def test_extended_company_catalog_from_001a():
+    ids = [c['id'] for c in mr.COMPANY_CATALOG]
+    assert len(ids) == len(set(ids)) and len(ids) >= 100
+    assert len(mr.COMPANY_CATALOG) == 21 + len(mr.EXTRA_COMPANY_CATALOG)
+    # existing 001B IDs stay stable
+    for cid in ('mindray','philips','ge_healthcare','medtronic','boston_scientific','abbott','dexcom','draeger','edwards','stryker','siemens_healthineers','bd','baxter','fresenius','masimo','terumo','asahi_int_ecc','microport','nihon_kohden','venus_medtech','peijia'):
+        assert cid in ids
+    cat = mr.build_company_catalog([{'company':'九强生物（300406）'}])
+    assert mr.map_company_ids({'company':'九强生物（300406）'}, cat) == ['jiuqiang_biotech']
+    assert mr.map_company_ids({'company':'江苏微创手术器械有限公司'}, cat) == []
+    assert mr.map_company_ids({'company':'United Imaging Healthcare'}, mr.build_company_catalog([])) == ['united_imaging']
+    assert '强生' not in [a for c in mr.EXTRA_COMPANY_CATALOG for a in c['aliases']]
+    assert '微创' not in [a for c in mr.EXTRA_COMPANY_CATALOG for a in c['aliases']]
