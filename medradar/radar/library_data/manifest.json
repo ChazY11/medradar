@@ -1,7 +1,7 @@
 {
   "schema": "medradar.research_library.v1",
   "edition": "US-MEDTECH-001",
-  "generated_at": "2026-12-19T14:00:00+08:00",
+  "generated_at": "2026-12-19T15:25:00+08:00",
   "source": "HERMES Round 004 pilot (Track D)",
   "reports": [
     {
@@ -16746,6 +16746,253 @@
         "IEC 60601-1-8/FDA 指南版本未核对",
         "510(k) Summary 未获取",
         "召回记录不等于发生率"
+      ]
+    },
+    {
+      "id": "A10",
+      "track": "A",
+      "title": "美国下一代生命支持设备：分布式连续感知、受限闭环与可验证智能",
+      "summary": "下一代生命支持设备的竞争，正在从“院内单机参数更强”转向“连续感知—有限闭环—可验证智能”三层能力。分布式连续感知以 BioSticker（K191614）、BioButton（K212957、K241101、K261552）和 Masimo W1（K232512、K240229、K243305）为代表，把监测从床旁扩展到贴片与腕戴；",
+      "companies": [
+        "BioIntelliSense",
+        "Masimo",
+        "Hamilton Medical",
+        "Medtronic",
+        "Philips",
+        "GE HealthCare"
+      ],
+      "technologies": [
+        "distributed continuous sensing",
+        "wearable monitoring",
+        "closed-loop ventilation",
+        "clinical decision support",
+        "AI/ML"
+      ],
+      "products": [
+        "BioSticker",
+        "BioButton",
+        "Masimo W1",
+        "HAMILTON-T1",
+        "HAMILTON-TC1",
+        "HAMILTON-G5"
+      ],
+      "regulatory_ids": [
+        "K191614",
+        "K212957",
+        "K241101",
+        "K261552",
+        "K232512",
+        "K240229",
+        "K243305",
+        "K120670",
+        "K112006",
+        "K131774"
+      ],
+      "trials": [],
+      "patents": [],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-19",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "pass",
+        "evidence_verified": false,
+        "flags": [
+          "rebuilt_by_hermes",
+          "claim_spotcheck_pending"
+        ]
+      },
+      "html": "reports/A10.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "1. 决策摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "2. 研究范围与方法",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "3. 体系结构：三层能力与一条安全边界",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "4. 监管时间线与产品代际",
+          "level": 2
+        },
+        {
+          "id": "s5",
+          "title": "5. 受限闭环的工程验证",
+          "level": 2
+        },
+        {
+          "id": "s6",
+          "title": "6. 临床与证据边界",
+          "level": 2
+        },
+        {
+          "id": "s7",
+          "title": "7. 研发与产业启示",
+          "level": 2
+        },
+        {
+          "id": "s8",
+          "title": "8. 研究局限与下一步",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/A10_evidence_matrix.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A10_failure_modes.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A10_system.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A10_timeline.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        }
+      ],
+      "pdf": "pdf/A10.pdf",
+      "sources": [
+        {
+          "source_id": "A10-S01",
+          "title": "openFDA 510(k) K191614 — BioSticker System",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K191614&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "BioSticker；2019-12-18；DRG；BioIntelliSense",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A10-S02",
+          "title": "openFDA 510(k) K212957 — BioButton System",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K212957&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "BioButton；2022-12-12；DRG；BioIntelliSense",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A10-S03",
+          "title": "openFDA 510(k) K241101 — BioButton System",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K241101&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "BioButton；2024-09-26；DRG；BioIntelliSense",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A10-S04",
+          "title": "openFDA 510(k) K261552 — BioButton Pro System (BBP)",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K261552&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "BioButton Pro；2026-11-19；DRG；BioIntelliSense",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A10-S05",
+          "title": "openFDA 510(k) K232512 — Masimo W1",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K232512&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "Masimo W1；2023-11-17；DPS；Masimo",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A10-S06",
+          "title": "openFDA 510(k) K240229 — Masimo W1",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K240229&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "Masimo W1；2024-08-08；DPS；Masimo",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A10-S07",
+          "title": "openFDA 510(k) K243305 — Masimo W1",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K243305&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "Masimo W1；2025-04-03；DPS；Masimo",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A10-S08",
+          "title": "openFDA 510(k) K120670 — HAMILTON-T1",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K120670&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "HAMILTON-T1；2012-04-03；CBK；Hamilton Medical AG",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A10-S09",
+          "title": "openFDA 510(k) K112006 — HAMILTON-TC1",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K112006&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "HAMILTON-TC1；2012-02-09；CBK；Hamilton Medical AG",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A10-S10",
+          "title": "openFDA 510(k) K131774 — HAMILTON-G5",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K131774&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "HAMILTON-G5；2013-10-09；CBK；Hamilton Medical AG",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A10-S11",
+          "title": "FDA — Artificial Intelligence and Machine Learning (AI/ML)-Enabled Medical Devices list",
+          "url": "https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-and-machine-learning-aiml-enabled-medical-devices",
+          "publisher": "U.S. FDA",
+          "source_type": "fda",
+          "accessed_at": "2026-12-19",
+          "supports": "FDA AI/ML 器械清单与监管背景入口（含 SaMD/预测/监测类）",
+          "limitations": "背景入口；未逐条核对 A10 相关条目"
+        },
+        {
+          "source_id": "A10-S12",
+          "title": "FDA — Clinical Decision Support Software guidance / Human Factors background",
+          "url": "https://www.fda.gov/medical-devices/software-medical-device-samd",
+          "publisher": "U.S. FDA",
+          "source_type": "fda",
+          "accessed_at": "2026-12-19",
+          "supports": "临床决策支持与软件器械监管背景入口",
+          "limitations": "背景线索；未核对现行版本条款"
+        }
+      ],
+      "limitations": [
+        "算法授权范围与性能/临床结局未核验",
+        "召回检索超时待补",
+        "510(k) Summary 未获取",
+        "FDA 指南条款未逐条核对"
       ]
     }
   ]
