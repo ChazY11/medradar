@@ -258,7 +258,7 @@ def test_product_family_metadata_search_and_ui():
 
 def test_relevance_weights_align_001a():
     js = mr.SCRIPT
-    for token in ["REL_W={company:45,product:35,domain:15,tech:10,keyword:10,must:20,high:15,discovery_domain:15,discovery_tech:10,discovery_keyword:10,role_default:5}", 'relevance(x.it,rs,eff)', "itemHas(item,'company_ids',eff.companies||[])"]:
+    for token in ["REL_W={company:45,product:35,domain:15,tech:10,keyword:10,must:20,high:15,discovery_domain:15,discovery_tech:10,discovery_tech_a:10,discovery_keyword:10,role_default:5}", 'relevance(x.it,rs,eff)', "itemHas(item,'company_ids',eff.companies||[])"]:
         assert token in js, token
 
 
@@ -535,4 +535,10 @@ def test_safety_toggle_and_summary_aria():
 def test_reset_all_requires_second_click():
     js = mr.SCRIPT
     for token in ['resetAll.dataset.armed', '再点一次确认重置', '重置全部偏好', "toast('已重置全部偏好')"]:
+        assert token in js, token
+
+
+def test_discovery_integrates_001a_technologies():
+    js = mr.SCRIPT
+    for token in ['discovery_tech_a:10', "(prefs.selected_technologies_001a||[]).length||prefs.selected_keywords.length", "itemHas(item,'technology_ids_001a',aa)", "_effTechA", "'001A技术 '+techALabel(id)", "REL_W.discovery_tech_a"]:
         assert token in js, token
