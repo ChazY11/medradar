@@ -90,6 +90,7 @@ PUBLIC_PAGES = frozenset({"/", "/device", "/device/", "/map", "/map/",
 #: Exact non-page paths that the app itself needs.
 PUBLIC_EXACT = frozenset({
     "/favicon.svg",
+    "/favicon.ico",
     "/api/meta",
     # Round 58: the outside observer's reading, so a monitor can poll it without parsing the
     # page. Unauthenticated on purpose - it exposes this site's own availability, which is
