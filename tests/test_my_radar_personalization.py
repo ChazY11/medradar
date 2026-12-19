@@ -408,3 +408,13 @@ def test_adverse_event_high_importance_enters_safety_lane_and_recall_survives_no
     assert f['counts']['personal'] == 0
     assert {x['event_id'] for x in f['safety_alerts']} == {'a1','a2'}
     assert all(x.get('global_safety') is True for x in f['safety_alerts'])
+
+
+def test_company_alias_match_prefers_structured_or_title_over_body():
+    e = engine()
+    c = e.classify({'title':'微創醫療：(1)額外復牌指引 (2)委任獨立法證調查員','summary':'微创医疗发布复牌进展更新','company_names':['微創醫療'],'source_type':'hkex'})
+    assert 'microport' in c['company_ids']
+    m = next(x for x in c['company_matches'] if x['canonical_company_id']=='microport')
+    assert m['match_type'] == 'direct' and m['confidence'] >= 0.78
+    c2 = e.classify({'title':'微創醫療：公告','summary':'微创医疗','company_names':[]})
+    assert 'microport' in c2['company_ids']

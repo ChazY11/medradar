@@ -88,6 +88,10 @@
 
 - 001B payload 增加 `product_codes / product_family_ids / product_family_matches`；生产 622 行中 164 行带产品码、163 行解析到产品家族；001B 测试 19 项通过；UI 暂未消费。
 
+## 第 39 轮新增
+
+- 修复企业多别名“首命中锁定”导致繁简企业名被误判 mentioned_only 的问题；企业直接命中原 29.30%（唯一）/45.82%（行级）→ **31.64% / 51.45%**；001A 测试 32 项通过。
+
 ## 当前企业覆盖
 
 - curated 77 家（含生产 daily 高频商业企业）+ 自动合并 `config/companies_device.json`（51 家）后共 **110 家 canonical 企业**；001B 目录已同步 yuwell，生产部署前仍为 109 curated。
