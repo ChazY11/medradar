@@ -28,3 +28,7 @@
 - 取得 Philips IFU/技术数据原文页码并升级 C 级规格为 A级；
 - 测量模块/FMX-4 配置、报警/软件版本；
 - MAUDE/召回、专利/竞品、临床/工程验证、商业战略。
+
+## 5. 上市后（2026-12-19 更新）
+- MAUDE MX850 total 23：Injury 1 / Malfunction 22 / Death 0；不是故障率。
+- 召回 Z-0870-2026：866470/UDI00884838070790，全部序列号，监测仪未报警风险，Use error，1,913,441 units，Open Classified；详见 postmarket-maude-recall.md。
