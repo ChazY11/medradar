@@ -294,14 +294,18 @@ while IFS="$TAB" read -r spec query; do
   [ -z "$spec" ] && continue
   echo "[$(date -Is)]   field: $spec"
   "$PY" "$REL/tools/fulltext.py" --source europepmc --query "$query" --limit 120 --out "$OUT" \
-    --reference "${MEDRADAR_REFERENCE_DB}" --specialty "$spec" > "$WORK/step_papers_$spec.log" 2>&1 ; ST=$?
-  tail -6 "$WORK/step_papers_$spec.log"
+  # Specialty names can contain "/" (Obstetrics/Gynecology): never use them raw in a filename,
+  # or the redirect fails before fulltext.py runs and the night records a false stored=0 failure.
+  _spec_file=$(printf '%s' "$spec" | tr -c 'A-Za-z0-9_.-' '_')
+  _papers_log="$WORK/step_papers_${_spec_file}.log"
+    --reference "${MEDRADAR_REFERENCE_DB}" --specialty "$spec" > "$_papers_log" 2>&1 ; ST=$?
+  tail -6 "$_papers_log"
       # 第 277 轮实测：Europe PMC 对这三个 query 返回 503 Search service is temporarily unavailable，
       # 而账本那一行**备注是空的**——因为 markn 只在日志里抓到 "stored": N 时才写得出东西。
       # 失败必须带原因，否则后来的人只看到一个红叉，得重跑一遍才知道是上游关门。
-      _papers_stored=$(num '"stored": [0-9]+' "$WORK/step_papers_$spec.log")
-      _papers_err=$(grep -oE 'TransientHttpError: [0-9]+' "$WORK/step_papers_$spec.log" | head -1)
-      _papers_last=$(grep -vE '^[[:space:]]*$' "$WORK/step_papers_$spec.log" | tail -1 | cut -c1-110)
+      _papers_stored=$(num '"stored": [0-9]+' "$_papers_log")
+      _papers_err=$(grep -oE 'TransientHttpError: [0-9]+' "$_papers_log" | head -1)
+      _papers_last=$(grep -vE '^[[:space:]]*$' "$_papers_log" | tail -1 | cut -c1-110)
       _papers_status=$(st "$ST")
       _papers_note="stored=${_papers_stored:-0}"
       if [ -n "$_papers_err" ]; then
