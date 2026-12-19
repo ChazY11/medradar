@@ -356,3 +356,9 @@ def test_round140_commercial_information_boundary():
     html=F.product_html(F._load('FARAWAVE-01'))
     for needle in ('商业化、收入与市场信息核验边界','收入/市场份额','医院采购价格明细','Farapulse 被波士顿科学收购的日期与对价','部分核验；SEC EDGAR 与投资者材料待查'):
         assert needle in html, needle
+
+
+def test_round142_parameter_category_counts():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert '全部（15）' in html
+    assert '电极系统（' in html
