@@ -23,6 +23,8 @@ may only use for ``DOCUMENT_MENTIONS_COMPANY``.
 from __future__ import annotations
 from ..watermark import utc_today
 
+import html
+import re
 import xml.etree.ElementTree as ET
 from datetime import date, timedelta
 from typing import Any, Iterable, Mapping
@@ -211,12 +213,34 @@ def _text(element: ET.Element | None) -> str:
     return " ".join("".join(element.itertext()).split())
 
 
+_TAG = re.compile(r"</?[A-Za-z][^>]*>")
+_ZERO_WIDTH = re.compile(r"[\u200b\u200c\u200d\ufeff]")
+
+
+def _plain(element: ET.Element | None) -> str:
+    """Reader-facing text: decode a second layer of entities, strip real tags, drop zero-width.
+
+    ElementTree decodes one layer of XML escaping and ``itertext`` drops real child elements,
+    but a PubMed record can carry a second layer from the publisher's HTML: the XML holds
+    ``&amp;lt;`` so ``itertext`` yields the literal ``P&lt;0.05`` and a doubly-escaped tag
+    ``&amp;lt;i&amp;gt;`` survives as ``<i>``. Left alone, that is stored verbatim and quoted
+    back to the reader, and a search for ``P<0.05`` would miss it. Only tags that start with
+    a letter are stripped, so ``P<0.05`` and ``>=32`` survive.
+    """
+    if element is None:
+        return ""
+    text = html.unescape("".join(element.itertext()))
+    text = _TAG.sub(" ", text)
+    text = _ZERO_WIDTH.sub("", text)
+    return " ".join(text.split())
+
+
 def _record_from_article(article: ET.Element) -> RawRecord:
     pmid = _text(article.find(".//MedlineCitation/PMID"))
-    title = _text(article.find(".//Article/ArticleTitle")) or "(untitled)"
-    journal = _text(article.find(".//Journal/Title"))
+    title = _plain(article.find(".//Article/ArticleTitle")) or "(untitled)"
+    journal = _plain(article.find(".//Journal/Title"))
     abstract_parts = [
-        _text(node) for node in article.findall(".//Abstract/AbstractText")
+        _plain(node) for node in article.findall(".//Abstract/AbstractText")
     ]
     abstract = " ".join(part for part in abstract_parts if part)
     doi = ""
@@ -234,18 +258,18 @@ def _record_from_article(article: ET.Element) -> RawRecord:
     authors: list[str] = []
     affiliations: list[str] = []
     for author in article.findall(".//AuthorList/Author"):
-        last = _text(author.find("LastName"))
-        fore = _text(author.find("ForeName"))
-        collective = _text(author.find("CollectiveName"))
+        last = _plain(author.find("LastName"))
+        fore = _plain(author.find("ForeName"))
+        collective = _plain(author.find("CollectiveName"))
         if collective:
             authors.append(collective)
         elif last or fore:
             authors.append(" ".join(filter(None, [fore, last])))
         for node in author.findall(".//AffiliationInfo/Affiliation"):
-            value = _text(node)
+            value = _plain(node)
             if value and value not in affiliations:
                 affiliations.append(value)
-    mesh = [_text(node) for node in article.findall(".//MeshHeading/DescriptorName")]
+    mesh = [_plain(node) for node in article.findall(".//MeshHeading/DescriptorName")]
     published, published_precision = _publication_moment(article)
     payload = {
         "pmid": pmid,
