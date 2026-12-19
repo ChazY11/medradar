@@ -369,6 +369,8 @@ def role_default_catalog_001a() -> dict[str, dict[str, list[str]]]:
 
 def build_payload(*, date: str, shown: Sequence[Mapping[str, Any]], day_total: int, visible_total: int, only: str, dates: Sequence[str], generated_at: str | None = None) -> dict[str, Any]:
     catalog = build_company_catalog(shown)
+    _company_by_id = {str(c.get('id')): c for c in catalog if isinstance(c, Mapping) and c.get('id')}
+    _domain_label = {str(d.get('id')): str(d.get('label') or '') for d in TECH_DOMAINS if isinstance(d, Mapping)}
     items: list[dict[str, Any]] = []
     for idx, item in enumerate(shown):
         cids = map_company_ids(item, catalog)
@@ -411,6 +413,20 @@ def build_payload(*, date: str, shown: Sequence[Mapping[str, Any]], day_total: i
                 _v = _m.get(_k)
                 if _v:
                     _meta_tokens.append(str(_v))
+        for _cid in cids:
+            _c = _company_by_id.get(str(_cid)) or {}
+            for _k in ('zh', 'en', 'aliases'):
+                _v = _c.get(_k)
+                if isinstance(_v, (list, tuple)):
+                    _meta_tokens.extend(str(_x) for _x in _v if _x)
+                elif _v:
+                    _meta_tokens.append(str(_v))
+        _meta_tokens.append(str(EVENT_LABEL.get(event_type) or ''))
+        for _did in domain_ids:
+            _meta_tokens.append(_domain_label.get(str(_did), ''))
+        _meta_tokens.extend(str(_x) for _x in tech_labels if _x)
+        _meta_tokens.extend(str(_x) for _x in tech_a_labels if _x)
+        _meta_tokens = [x for x in _meta_tokens if str(x).strip()]
         if _meta_tokens:
             items[-1]['search_text'] = _norm(str(items[-1]['search_text']) + ' ' + ' '.join(_meta_tokens))
     return {
