@@ -120,3 +120,9 @@ PYTHONPATH=. python tools/my_radar_shadow_compare.py <production-json-dir> --out
 - 001A safety_alerts：三类事件且原始 importance≥4，唯一事件 19/256（召回18 + 安全警告1 + 高重要性不良事件0）；同样独立于个人硬过滤。
 - 001A 第37轮新增纳入高重要性 `adverse_event_signal` 并加测试；001A 测试 31 项通过。
 - 两者目的相同但阈值不同：001B 全量提示、001A 高严重度提示；页面条数差异属语义差异，不是 bug。
+
+## 第 38 轮更新：001B 产品家族 payload 覆盖
+
+- 001B 服务端 payload 新增 `product_codes / product_family_ids / product_family_matches`，复用产品家族与中文产品目录。
+- 生产 622 行：带 product_code 164 行，解析到产品家族 163 行（编码行 99.4%，全部行 26.2%）；其余无 product_code 的行不推断。
+- 001B 测试 19 项通过；UI 暂未消费新字段。

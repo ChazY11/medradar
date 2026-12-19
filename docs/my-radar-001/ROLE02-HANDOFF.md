@@ -104,6 +104,11 @@
 - 001B 平台安全提醒：三类安全标签全量展示（不限 importance，15天样本112行/622行）；001A safety_alerts：三类且 importance≥4（19唯一事件/256）；两者均独立于个人过滤。
 - 001A 已纳入高重要性 adverse_event_signal；001A 测试 31 项通过。若要统一页面与后端条数，需产品侧选择阈值口径。
 
+## 第 38 轮：001B 产品家族 payload
+
+- 001B 服务端 item 新增 product_codes/product_family_ids/product_family_matches；复用 config/product_families.json 与 product_catalog_zh.json；未带产品码的行保持空。
+- 生产 622 行：164 行带码、163 行解析家族（26.2% 行覆盖）；001B 测试 19 项通过；UI 未改，待工程接入。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。

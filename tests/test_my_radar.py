@@ -224,3 +224,15 @@ def test_panel_accessibility_touch_targets():
     for token in ["c.focus()", "e.key==='Tab'", "e.shiftKey", "mr-panel-overlay"]:
         assert token in js, token
     assert '.mr-tagchip button{min-width:44px;min-height:44px}' in mr.STYLE
+
+
+def test_product_codes_family_in_payload():
+    shown=[{'event_id':'p1','kind':'clearance','title':'510(k) clearance','summary':'','company':'','importance':2,'product_code':'DRS'}]
+    p=mr.build_payload(date='2026-12-19', shown=shown, day_total=1, visible_total=1, only='', dates=[])
+    it=p['items'][0]
+    assert it['product_codes'] == ['DRS']
+    assert it['product_family_ids'] == ['mon_patient']
+    assert it['product_family_matches'][0]['category'] == '患者监护'
+    shown2=[{'event_id':'p2','kind':'other','title':'x','summary':'','company':'','importance':1}]
+    it2=mr.build_payload(date='2026-12-19', shown=shown2, day_total=1, visible_total=1, only='', dates=[])['items'][0]
+    assert it2['product_codes'] == [] and it2['product_family_ids'] == []
