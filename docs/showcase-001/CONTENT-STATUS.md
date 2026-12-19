@@ -51,7 +51,7 @@
 
 ## 5. 已上线 36 份报告独立核查（核验范围 ≠ 全量）
 - 清单：研究中心 manifest 共 **36 份**（2026-12-19 12:05 复核）（A 6、B 10、D 10、E 10）。用户所说「30 份」对应原有 B/D/E 30 份；A 方向 6 份为重建补研，合计 36 份。
-- 结构审计（36/36）：HTML 与 PDF 均存在；共 920 个来源条目；**810/920 缺 source_id**（B/D/E 30 份均缺；A 6 份为 0）；**174/920 来源 URL 未出现在对应 HTML href**（需逐篇人工确认，不等于来源无效）。机读明细：[content-audit.md](content-audit.md)。
+- 结构审计（36/36）：HTML 与 PDF 均存在；共 920 个来源条目；**source_id 缺号已从 810/920 回填到 0/920**（B/D/E 30 份各来源生成 `B01-S01` 形式稳定编号；A 6 份原有编号保留）；**174/920 来源 URL 不在正文 HTML href 中**，但来源表由 manifest 完整渲染，仍需人工抽检 URL 有效性。机读明细：[content-audit.md](content-audit.md)。
 - 真实质量标签：见 [QUALITY-LABELS.md](QUALITY-LABELS.md) 与 [quality-labels.md](quality-labels.md)。当前 manifest 36 份 `evidence_verified` 全为 false，保持诚实；D01/A01/A02 标为 `partial_independent_verification`，其余 33 份 `not_independently_verified`。
 - 独立核验结果：D01 5/5 FDA + 2/2 PubMed；A01 8/8 FDA；A02 4/4 FDA；B 旗舰 17 条 FDA 510(k) 实时查询通过。未发现编号不存在，但不代表未查的引用/数字无误。
 - **2026-12-19 12:05 增量核验**：36 份报告 manifest 中 155 个唯一监管/试验编号全部在权威注册库实时查到存在：130 个 FDA K/P 编号（openFDA 510k/pma）、24 个 NCT（ClinicalTrials.gov v2）、1 个 DEN（openFDA 510k 收录）；详见 `REGULATORY-ID-VERIFICATION.md`。这是编号存在性核验，不是报告论断/型号/数字全文核验。
