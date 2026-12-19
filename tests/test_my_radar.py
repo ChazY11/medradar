@@ -530,3 +530,9 @@ def test_safety_toggle_and_summary_aria():
     js = mr.SCRIPT
     for token in ['role="region" aria-label="已保存关注摘要"', 'data-mr-safety-toggle aria-expanded="', 'aria-controls="mr-safety-list"', 'id="mr-safety-list"']:
         assert token in js, token
+
+
+def test_reset_all_requires_second_click():
+    js = mr.SCRIPT
+    for token in ['resetAll.dataset.armed', '再点一次确认重置', '重置全部偏好', "toast('已重置全部偏好')"]:
+        assert token in js, token
