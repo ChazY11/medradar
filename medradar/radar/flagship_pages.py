@@ -243,6 +243,8 @@ PAGE_CSS = """
 .fp-photo img{cursor:zoom-in}
 
 @media print{.fp-side,.fp-mobile-toc,.fp-hero-thumbs,.fp-share,.fp-back-top,.fp-filter,.fp-actions,.mr-product-follow{display:none!important}.fp-layout{display:block!important}.fp-section[hidden]{display:block!important}.fp-hero-grid{display:block!important}.fp{background:#fff;border:0}.fp-hero--product{background:#fff}.fp-main{max-width:100%}.fp-spec-row[hidden]{display:table-row!important}.fp-src-item[hidden]{display:block!important}a{color:inherit;text-decoration:none}}
+
+.fp-skip{position:absolute;left:-9999px;top:0;z-index:100;background:#fff;color:var(--fp-accent);padding:8px 12px;border:1px solid var(--fp-accent);border-radius:3px}.fp-skip:focus{left:12px}
 """
 
 def _visual_block(data=None) -> str:
@@ -721,7 +723,7 @@ def _sections(data):
     body.append(_section("fp-china","中国研发启示","中国研发、注册与质量启示", _china_implications(data)))
     body.append(_section("fp-unknowns","13 · 未知与争议","未知与争议", _unknowns(data)))
     body.append(_section("fp-evidence","14 · 证据中心","原始证据中心", _sources(data)))
-    return f'<div class="fp-layout"><aside class="fp-side"><b>本页目录</b>{toc}</aside><div class="fp-main"><details class="fp-mobile-toc"><summary>本页目录 / 章节</summary>{toc}</details>{"".join(body)}</div></div>'
+    return f'<a class="fp-skip" href="#fp-main">跳到正文</a><div class="fp-layout"><aside class="fp-side" aria-label="本页目录"><b>本页目录</b>{toc}</aside><div class="fp-main" id="fp-main"><details class="fp-mobile-toc"><summary>本页目录 / 章节</summary>{toc}</details>{"".join(body)}</div></div>'
 
 PRODUCT_JS = r'''<script>
 (function(){
