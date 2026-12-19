@@ -138,7 +138,7 @@
       "id": "06",
       "name": "Philips IntelliVue MX850",
       "direction": "患者监护",
-      "status": "regulatory_anchor_locked",
+      "status": "specific_model_udi_510k_locked_initial_dossier",
       "regulatory_anchor": {
         "type": "510(k)",
         "k_numbers": [
@@ -160,13 +160,17 @@
           }
         ],
         "device": "IntelliVue Patient Monitor MX850; model 866470 appears in K221348/K231671",
-        "applicant": "Philips Medizin Systeme Boeblingen GmbH"
+        "applicant": "Philips Medizin Systeme Boeblingen GmbH",
+        "model": "866470",
+        "udi_di": "00884838070790"
       },
       "open_items": [
         "specific model 866470 REF/UDI",
         "configuration/modules",
         "clinical/technical evidence"
-      ]
+      ],
+      "dossier_path": "docs/flagship-001/06-INTELLIVUE-MX850/README.md",
+      "structured_data_path": "docs/data/flagship/06-INTELLIVUE-MX850.json"
     },
     {
       "id": "07",
