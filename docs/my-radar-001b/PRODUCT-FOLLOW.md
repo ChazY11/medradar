@@ -7,6 +7,6 @@
   - 设置/临时筛选增加「关注产品（稳定 ID）」多选；
   - 产品筛选：稳定产品按 `item.product_ids` 匹配，旧关键词仍按全文匹配（同维度 OR）；
   - 推荐原因显示「你关注了产品：FARAWAVE 1.0 31 mm。」等真实命中原因；chip 显示产品中文名。
-- 旗舰产品页（`flagship_pages.py: product_html`）在能匹配稳定产品 ID 时注入「关注该产品」按钮与脚本：读写同一 localStorage `medaradar.myradar.v1` 的 `selected_products`，设置 `default_view='my'`、`onboarded=true`，再次点击取消；明确提示仅当前浏览器保存。
+- 旗舰产品页（`flagship_pages.py: product_html`）在能匹配稳定产品 ID 时注入「关注该产品」按钮与脚本：读写同一 localStorage `medradar.myradar.v1` 的 `selected_products`，设置 `default_view='my'`、`onboarded=true`，再次点击取消；明确提示仅当前浏览器保存。
 - 验证：`tests/test_my_radar.py` **14 passed**；Chrome CDP 产品关注小页面（320px）关注→刷新保持→取消全部通过；每日情报完整 Chrome 验收 **29/29 通过**；本地筛选平均 0.49ms，My Radar 数据 JSON 110,476 bytes。
 - 生产当时部署尚未包含本 PR；部署后需复验 `/flagship/farawave-31mm` 与每日情报产品筛选。
