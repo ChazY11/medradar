@@ -12,7 +12,7 @@ REPORTS = {report["id"]: report for report in MANIFEST["reports"]}
 
 def test_real_index_is_editorial_and_complete():
     body = lp.index_body()
-    assert body.count('class="report-item"') == 39
+    assert body.count('class="report-item"') == 40
     assert body.count('data-track-group=') == 4
     for needle in ["旗舰研究专题", "近期发布", "研究方法及证据说明", "企业筛选", "阅读旗舰报告"]: assert needle in body
     assert body.index("旗舰研究专题") < body.index("近期发布") < body.index("研究目录")
