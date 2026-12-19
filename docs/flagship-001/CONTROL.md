@@ -6,7 +6,7 @@
 
 ## 1. 当前生产状态（2026-12-19 20:20 CST）
 
-- **生产运行版本**：338a80d90a2012e9ba2fabbcb722fe2eb09f2300
+- **生产运行版本**：8e039796865751068cb66ef304dd25ab2b72fdb1
 - **已上线**：
   - https://medradar.icu/flagship （200，十款旗舰案例中心）
   - https://medradar.icu/flagship/farawave-31mm （200，FARAWAVE 完整互动技术档案）
@@ -97,3 +97,10 @@
 3. 以已核实 FARAWAVE 数据开发最小可工作页面 /flagship/farawave-31mm 与 /flagship 索引，先内部预览再上线。
 4. 检查并主动对接两个 Agent 的分支与交付，不互相等待。
 5. 通过首款质量门槛后复制其余九款，逐款验收与部署。
+
+
+## 11. 真实图片与生产更新
+
+- 生产版本：8e039796865751068cb66ef304dd25ab2b72fdb1。
+- FARAWAVE 页面已使用 Boston Scientific 官方产品页的真实图片（未修改）：31 mm flower、basket/flower+导丝、FARASTAR 发生器、FARADRIVE 可调弯鞘；页面和卡片不再使用自绘/AI 生成图。
+- 图片通过 /flagship/assets/{name} 白名单路由提供；来源与官方原页链接标注在图注。

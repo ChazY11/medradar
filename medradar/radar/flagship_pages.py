@@ -237,7 +237,11 @@ def _components(data):
     for c in rows:
         if not isinstance(c, dict): continue
         out.append(f'<div class="fp-card"><h3>{_e(c.get("component") or "—")}</h3><p>{_e(c.get("role") or "—")}</p><p class="fp-small">来源 {_src_links(c.get("source") or "—")} · 等级 {_e(c.get("grade") or "—")}</p></div>')
-    return '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">尚未整理。</p>') + '</div>'
+    gallery = """<div class="fp-grid" style="margin-top:12px">
+  <figure class="fp-photo"><img src="/flagship/assets/farastar-generator-official.png" alt="FARASTAR 发生器官方产品图" loading="lazy"><figcaption>FARASTAR 发生器官方产品图（Boston Scientific 官方产品页原图，未修改）。</figcaption></figure>
+  <figure class="fp-photo"><img src="/flagship/assets/faradrive-sheath-official.jpg" alt="FARADRIVE 可调弯鞘官方产品图" loading="lazy"><figcaption>FARADRIVE 可调弯鞘官方产品图（Boston Scientific 官方产品页原图，未修改）。</figcaption></figure>
+</div><p class="fp-note">以上为官方产品页真实图片，直接引用、未修改；不使用自绘或生成图片。</p>"""
+    return '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">尚未整理。</p>') + '</div>' + gallery
 
 def _principle(data):
     p=data.get("technology_principle") or {}
@@ -471,13 +475,13 @@ def register(router: Any) -> None:
     def flagship_asset(name: str) -> Any:
         from fastapi.responses import FileResponse
         from fastapi import HTTPException
-        allowed = {"farawave-31mm-flower.jpg", "farawave-31mm-basket-angle.jpg"}
+        allowed = {"farawave-31mm-flower.jpg", "farawave-31mm-basket-angle.jpg", "farastar-generator-official.png", "faradrive-sheath-official.jpg"}
         if name not in allowed:
             raise HTTPException(status_code=404, detail="asset not found")
         p = Path(__file__).resolve().parents[2] / "docs/flagship-001/FARAWAVE-01/assets" / name
         if not p.is_file():
             raise HTTPException(status_code=404, detail="asset not found")
-        return FileResponse(str(p), media_type="image/jpeg")
+        return FileResponse(str(p), media_type="image/png" if name.endswith(".png") else "image/jpeg")
 
     @router.get("/flagship/farawave-31mm/report.pdf")
     def farawave_report_pdf() -> Any:
