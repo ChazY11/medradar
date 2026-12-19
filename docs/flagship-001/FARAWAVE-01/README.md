@@ -216,3 +216,7 @@ openFDA MAUDE 宽口径 device.brand_name:FARAWAVE 查询时点 total = **5,665*
 
 ## 2026-12-19 更新：S007 标签对比
 - P230030S007D：新增持续AF（episode duration <1年，PVI+后壁隔离）；目标人群改为18+ adult cardiac arrhythmia patients；6类禁忌一致；新增LAPW操作章节与ADVANTAGE Phase1。详见 s007-label-comparison.md。
+
+
+## 2026-12-19 更新：S007 警告差异
+- S007 WARNINGS 主体沿用原版；新增 EMI 参考 FARASTAR capital equipment IFU 提示；未见专门posterior-wall警告；详见 s007-warnings-diff.md。
