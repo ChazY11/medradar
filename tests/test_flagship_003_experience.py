@@ -113,3 +113,10 @@ def test_round70_raw_english_records_collapsed():
 def test_round72_src_link_records_parent_section():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert "h.indexOf('#src-')===0" in html and "closest('.fp-section')" in html
+
+
+def test_round74_hero_official_image_switcher():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'data-heroimg' in html and 'fp-hero-thumbs' in html
+    assert 'farawave-31mm-flower.jpg' in html and 'farawave-31mm-basket-angle.jpg' in html
+    assert 'id="fp-hero-img"' in html
