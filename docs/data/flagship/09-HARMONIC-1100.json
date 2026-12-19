@@ -1,5 +1,6 @@
 {
   "schema_version": "flagship-001.product.v1",
+  "generated_at": "2026-12-19T08:01:46Z",
   "product_id": "FLAGSHIP-001-09",
   "title_zh": "Ethicon HARMONIC 1100 超声剪",
   "title_en": "Ethicon HARMONIC 1100 Shears",
@@ -127,7 +128,8 @@
     "clinical/engineering validation",
     "MAUDE/recalls",
     "patents/competitors",
-    "commercial strategy"
+    "commercial strategy",
+    "sterility is NOT in the cited openFDA records: the UDI records for Ethicon HAR1120 and HAR1136 carry no is_sterile value (2/2 records per model, api.fda.gov 2026-12-19), so identity.sterile=true is unverified - confirm from the Ethicon IFU"
   ],
   "postmarket": {
     "maude": {

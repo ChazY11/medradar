@@ -1,5 +1,6 @@
 {
   "schema_version": "flagship-001.product.v1",
+  "generated_at": "2026-12-19T08:11:04Z",
   "product_id": "FLAGSHIP-001-05",
   "title_zh": "GE HealthCare Voluson Signature 20 妇产超声系统",
   "title_en": "GE HealthCare Voluson Signature 20 Ultrasound System",
@@ -13,14 +14,16 @@
         "udi_di": "00195278633804",
         "public_version": "2024-03-19",
         "mri_safety": "MR Unsafe",
-        "description": "VOLUSON SIGNATURE 20"
+        "description": "VOLUSON SIGNATURE 20",
+        "source": "G01"
       },
       {
         "model": "Signature 20 BT27",
         "udi_di": "00198953121382",
         "public_version": "2026-06-05",
         "mri_safety": "MR Safe",
-        "description": "Voluson Signature 20 BT27"
+        "description": "Voluson Signature 20 BT27",
+        "source": "G01"
       }
     ],
     "product_codes": [
@@ -35,7 +38,8 @@
         "device": "Voluson Signature 20, Voluson Signature 18",
         "applicant": "GE Medical Systems Ultrasound and Primary Care Diagnostics",
         "code": "IYN",
-        "advisory": "Radiology"
+        "advisory": "Radiology",
+        "source": "G02"
       },
       {
         "k": "K262393",
@@ -43,13 +47,18 @@
         "device": "Voluson Signature 16; Voluson Signature 18; Voluson Signature 20",
         "applicant": "GE Medical Systems Ultrasound and Primary Care Diagnostics, LLC",
         "code": "IYN",
-        "advisory": "Radiology"
+        "advisory": "Radiology",
+        "source": "G02"
       }
     ],
     "udi_company": "GE Ultrasound Korea Ltd.",
     "is_sterile": false,
     "is_single_use": false,
-    "is_rx": true
+    "is_rx": true,
+    "source_ids": [
+      "G01",
+      "G02"
+    ]
   },
   "specifications": {
     "mri_version_conflict": "Signature 20 (UDI 00195278633804) = MR Unsafe; Signature 20 BT27 (UDI 00198953121382) = MR Safe; official IFU snippet for Signature 18/20 also states not safe in MR environment; keep version-specific distinction, do not generalize",
@@ -70,10 +79,10 @@
     {
       "id": "G02",
       "title": "openFDA 510(k) K233692/K262393",
-      "url": "https://api.fda.gov/device/510k.json?search=device_name:Voluson+Signature&limit=5",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:K233692+OR+k_number:K262393&limit=5",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "K233692 (2024-03-07) Signature 20/18; K262393 (2026-11-17) Signature 16/18/20; IYN; Radiology",
+      "note": "K233692 (2024-03-07) Signature 20/18; K262393 (2026-11-17) Signature 16/18/20; IYN; Radiology; URL query pinned to the cited k_numbers - a bare device_name:Voluson+Signature is not a phrase in Lucene and matched 127 records, returning neither K number (tools/flagship_citation_probe.py, 2026-12-19)",
       "evidence_grade": "A"
     },
     {

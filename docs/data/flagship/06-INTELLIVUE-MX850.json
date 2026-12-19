@@ -1,5 +1,6 @@
 {
   "schema_version": "flagship-001.product.v1",
+  "generated_at": "2026-12-19T08:06:29Z",
   "product_id": "FLAGSHIP-001-06",
   "title_zh": "Philips IntelliVue MX850 床旁患者监护仪",
   "title_en": "Philips IntelliVue MX850 Bedside Patient Monitor",
@@ -23,7 +24,11 @@
     "mri_safety": "MR Unsafe",
     "is_sterile": false,
     "is_single_use": false,
-    "is_rx": true
+    "is_rx": true,
+    "source_ids": [
+      "X01",
+      "X02"
+    ]
   },
   "device_description_udi": "Optically-bonded 22 inch (547 mm) LCD (TFT) widescreen display with projected capacitive touch; compatible with measurement modules and servers; standard 100BaseT LAN, RS232, four USB ports, basic nurse call relay, analog ECG sync output; two MSL connectors for up to two FMX-4 module racks (parallel or serial); built-in front Contactless ID and Communication module using RFID",
   "specifications": {
