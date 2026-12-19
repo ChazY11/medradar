@@ -42,6 +42,9 @@
 ## FLAGSHIP-002 第8轮前端交付（2026-12-19）
 - [research-package-v1.json](../../data/flagship/09-HARMONIC-1100.research-package-v1.json)、[media-index.json](../../data/flagship/09-HARMONIC-1100.media-index.json)、[publication-v1-zh.md](publication-v1-zh.md)、[publication-v1-en-summary.md](publication-v1-en-summary.md)。
 
+## 6.1 20 分钟深读
+- 完整深读稿：[deep-read-20min.md](deep-read-20min.md)（K254196 ENT 扩展、360º/7mm、原厂 vs Stryker 再处理、MAUDE/召回边界、研发问题与未知项）。
+
 ## 7. 2026-12-20 旋转/血管闭合参数核验
 - 多语言官方 J&J MedTech 产品页（EMEA、希腊、荷兰、法国-比利时）一致显示 **Degrees of Articulation = 360º**；此前 36 为截断误读，冲突解决。
 - Ethicon IFU 索引摘要（越南 MOH 镜像；ETHICON 501477414 Rev A）确认：Energy button with Advanced Hemostasis 用于至多 7 mm（含）血管；轴可通过 rotation knob 连续旋转；完整 PDF 仍 403，证据等级 C（摘要片段）。
