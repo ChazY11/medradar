@@ -322,12 +322,18 @@
   "clinical_evidence": {
     "product_specific_studies": [],
     "finding": "本轮检索未找到 MX850 产品级同行评议临床/算法验证；K210906主要证明与MX800/FMS-4的实质等同及软硬件变更，不等于临床优效。",
-    "boundary": "不得把其他IntelliVue型号研究外推到MX850"
+    "boundary": "不得把其他IntelliVue型号研究外推到MX850",
+    "pubmed_search_2026_12_20": {
+      "query": "\"IntelliVue MX850\"",
+      "hits": 47,
+      "note": "Hits mainly use MX850 as a monitoring/data-collection device (e.g., alarm activation, perioperative hypotension, pulse-oximetry studies); no product-level diagnostic/algorithm validation identified. Query IntelliVue AND MX750 returned 0 records. Device-use studies are not MX850 clinical/algorithm validation.",
+      "finding": "2026-12-20 PubMed search found 47 MX850-mention records but no product-level independent clinical/algorithm validation; K210906 remains substantial equivalence, not clinical superiority."
+    }
   },
   "publications": {
     "direct": [],
     "background": [],
-    "status": "No verified MX850-specific direct/background article in this round"
+    "status": "PubMed 2026-12-20: 47 records mention IntelliVue MX850 mainly as a monitoring/data-collection device; no product-level independent clinical/algorithm validation identified; do not treat device-use mentions as validation."
   },
   "patents": {
     "status": "not searched in this round",
@@ -473,7 +479,8 @@
     "不得把其他IntelliVue型号的研究外推到MX850",
     "不把K210906实质等同当作临床优效",
     "所有C级规格需得到Philips IFU原文核实",
-    "2026-12-20 核对官方页面：原 acc.philips.co.uk 链接返回 not-found 模板；已改用 acc.philips.no/healthcare/product/HC866470（HTTP 200）。官方2页宣传册 X09 的远程/加密/连接声明为 C 级厂商声明，不构成独立临床或网络安全验证；完整IFU仍待取得。"
+    "2026-12-20 核对官方页面：原 acc.philips.co.uk 链接返回 not-found 模板；已改用 acc.philips.no/healthcare/product/HC866470（HTTP 200）。官方2页宣传册 X09 的远程/加密/连接声明为 C 级厂商声明，不构成独立临床或网络安全验证；完整IFU仍待取得。",
+    "PubMed 2026-12-20：IntelliVue MX850 47 条主要为临床研究把 MX850 作为监护/数据采集设备的使用记录，不是产品级诊断/算法验证；IntelliVue AND MX750 0 条；不能把使用记录当作临床优效或安全验证。"
   ],
   "media_index_ref": "docs/data/flagship/06-INTELLIVUE-MX850.media-index.json"
 }
