@@ -143,11 +143,11 @@
     },
     {
       "id": "V05",
-      "title": "Dräger Evita V800 datasheet — search snippets",
+      "title": "Dräger Evita V800 datasheet (official PDF, 8 pages)",
       "url": "https://draeger.com/Content/Documents/Products/evita-v800-ds-dmc-111230-en-2606-1.pdf",
       "publisher": "Dräger (vendor)",
       "grade": "C",
-      "note": "Snippet: VT adults 100-3000 mL, pediatric 20-300 mL, neonates 2-100 mL 2026-12-20 link probe: HTTP 200 (datasheet accessible).",
+      "note": "Official PDF downloaded 2026-12-20 (8 pages, 392,636 bytes); Technical Data p2–7: ventilation modes, VT/RR, Pinsp/Pmax/PEEP/FiO2, max flow 180 L/min, power/batteries, screen/weights. 2026-12-20 link probe: HTTP 200.",
       "evidence_grade": "C"
     },
     {
