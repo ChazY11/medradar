@@ -26,3 +26,7 @@
 ## 5. 上市后（2026-12-19 更新）
 - MAUDE Masimo Root total 245：Death 2 / Injury 2 / Malfunction 241；不是故障率/因果。
 - openFDA 召回查询暂无 Masimo Root 匹配（不是不存在证明）；详见 postmarket-maude-recall.md。
+
+
+## FLAGSHIP-002 第9轮前端交付（2026-12-19）
+- [research-package-v1.json](../../data/flagship/10-MASIMO-ROOT.research-package-v1.json)、[media-index.json](../../data/flagship/10-MASIMO-ROOT.media-index.json)、[publication-v1-zh.md](publication-v1-zh.md)、[publication-v1-en-summary.md](publication-v1-en-summary.md)。
