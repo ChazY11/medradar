@@ -265,3 +265,8 @@ def test_round114_china_implications_section():
     html=F.product_html(F._load('FARAWAVE-01'))
     for needle in ('中国研发启示','中国研发、注册与质量启示','以可调弯鞘+双形态（basket/flower）覆盖不同肺静脉前庭解剖为系统设计参考','不构成法规或商业建议'):
         assert needle in html, needle
+
+
+def test_round116_parameter_rows_show_evidence_grade():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert '查看证据 · 等级' in html

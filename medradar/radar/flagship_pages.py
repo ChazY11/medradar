@@ -346,7 +346,7 @@ def _specs_table(data):
         pn, vv, uu, ex, en = _spec_cn(s)
         val = _e(vv); unit = (" " + _e(uu)) if uu else ""
         raw_val = _e(s.get("value") or "未披露") + ((" " + _e(s.get("unit"))) if s.get("unit") else "")
-        ev = (f'<details class="fp-fact"><summary>查看证据</summary><div class="fp-fact-body">'
+        ev = (f'<details class="fp-fact"><summary>查看证据 · 等级 {_e(str(s.get("grade") or "—").upper())}</summary><div class="fp-fact-body">'
               f'<b>原始值（英文原文）</b>：{raw_val}<br><b>适用型号</b>：{_e(s.get("applies_to") or "—")}<br>'
               f'<b>条件（原文）</b>：{_e(s.get("condition") or "—")}<br><b>来源</b>：{_src_links(s.get("source") or "未标注", data)}'
               f'<br><b>证据等级</b>：{_e(s.get("grade") or "unknown")} · <b>状态</b>：{_e(s.get("status") or "—")} · <b>核实日期</b>：{_e(str(data.get("generated_at") or "2026-12-19")[:10])}</div></details>')
