@@ -1194,5 +1194,32 @@
     "ifu": "P230030C: FARAWAVE Catheter is a 12F catheter; marked 12F (4mm); 31mm and 35mm; compatible with FARADRIVE Steerable Sheath",
     "ssed_bench_use_condition": "Device fits in a 13.1 Fr sheath (acceptance criterion)",
     "resolution": "preserve both; 13.1 Fr may be test fixture/tolerance acceptance vs 12F nominal device caliber; verify original bench report"
+  },
+  "ifu_label_extract": {
+    "source": "P230030C (original PAF label)",
+    "intended_use": "FARAPULSE PFA System intended for isolation of pulmonary veins in treatment of paroxysmal AF by rendering targeted cardiac tissue electrically non-conductive",
+    "indications": "FARAWAVE catheter indicated for isolation of pulmonary veins in treatment of drug-refractory, recurrent, symptomatic Paroxysmal Atrial Fibrillation (PAF)",
+    "patient_population": "adults age 18 or older with drug-refractory, recurrent, symptomatic PAF",
+    "contraindications": [
+      "active systemic infection",
+      "mechanical prosthetic heart valve through which catheter must pass",
+      "conditions where insertion or intracardiac manipulation is unsafe (intracardiac thrombus or myxoma, recent cardiac surgery with atriotomy, etc.)",
+      "bleeding disorder or inability to receive heparin or acceptable alternative anticoagulation",
+      "vena cava embolic protection filter devices and/or known femoral thrombus requiring femoral approach",
+      "contraindication to invasive EP procedure (recent cardiac surgery, anatomical congenital abnormalities) or transseptal approach with intra-atrial baffle/foramen ovale patch"
+    ],
+    "warnings": [
+      "stop ablation if EP catheter visibility compromised until visibility re-established",
+      "perform only by trained physicians in fully-equipped EP lab",
+      "administer appropriate peri-procedural anticoagulation"
+    ],
+    "precautions": [
+      "do not use devices/guidewires larger than delivery lumen specified on label",
+      "secure Luer fittings",
+      "cardiac defibrillator with paddles available if VF after ablation",
+      "limited safety/effectiveness data in patients older than 75",
+      "deploy/undeploy under imaging guidance"
+    ],
+    "s007_distinction": "S007 persistent AF labeling is separate (P230030S007D); do not mix with original PAF IFU"
   }
 }
