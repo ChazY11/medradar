@@ -9,6 +9,12 @@
 - [100 条真实事件人工审计](AUDIT-100.md)
 - [ROLE 02 / ROLE 03 交接](ROLE02-HANDOFF.md)
 
+## 新增能力（第 18 轮）
+
+- `profile.py`：profile 校验、岗位默认值/建议、显式覆盖合并；拼写错误 fail-closed。
+- 复用现有 `product_families.json` / `product_catalog_zh.json`：结构化 `product_codes` 解析为产品家族与中文品类。
+- 17 项单元测试全部通过。
+
 ## 当前企业覆盖
 
 - curated 27 家 + 自动合并 `config/companies_device.json`（51 家）后共 **60 家 canonical 企业**。
