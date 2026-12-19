@@ -505,3 +505,10 @@ def test_recent_companies_updated_on_setting_and_onboarding_save():
     js = mr.SCRIPT
     assert 'prefs.recent_company_ids=uniq((panel.draft.selected_company_ids||[]).concat(keep||[])).slice(0,12)' in js
     assert 'prefs.recent_company_ids=uniq((panel.draft.selected_company_ids||[]).concat(prefs.recent_company_ids||[])).slice(0,12)' in js
+
+
+def test_saved_preferences_summary():
+    js = mr.SCRIPT
+    for token in ['mr-saved-summary', '已保存关注：', '尚未保存关注条件；当前“我的情报”显示全部情报。', '岗位模板 ', '（仅参考）', '修改关注', '去设置']:
+        assert token in js, token
+    assert '.mr-saved-summary{' in mr.STYLE
