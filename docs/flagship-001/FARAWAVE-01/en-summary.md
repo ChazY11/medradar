@@ -16,8 +16,8 @@ Recall Z-2278-2025 (initiated 25 June 2025; posted 8 August 2025; Open, Classifi
 
 ## Evidence gaps
 
-Full BOM, electrode alloy and thickness, insulation stack, generator waveform/pulse parameters and algorithm, production cost/tolerances and internal quality records are not publicly disclosed. A direct Google Patents retrieval of WO2018201037A1 was unavailable (HTTP 503); it remains a candidate patent reference (evidence grade E), not a confirmed design used in M004PF41M401. MAUDE brand-name search returned 5,665 reports across FARAWAVE variants; this is not a failure rate and is not specific to the 31 mm REF.
+Full BOM, electrode alloy and thickness, insulation stack, generator waveform/pulse parameters and algorithm, production cost/tolerances and internal quality records are not publicly disclosed. A direct Google Patents retrieval of WO2018201037A1 was unavailable (HTTP 503); it remains a candidate patent reference (evidence grade E), not a confirmed design used in M004PF41M401. A broad MAUDE brand-name search returned 5,665 reports across FARAWAVE variants; an exact 31MM brand query yielded 862 reports (Malfunction 602, Injury 248, Death 12), of which 21 had the exact target UDI. These counts are not a failure rate or incidence and do not establish causality.
 
 ## Source provenance
 
-17 source rows: 1 existing MedRadar database family (radar.db), 7 newly collected automated source families, 6 founder-seeded sources verified by automated/server retrieval, and 3 manual/partial families. Detailed source coverage and evidence grades are in `sources.md` and `docs/data/flagship/FARAWAVE-01.json`.
+18 source rows: 1 existing MedRadar database family (radar.db), 8 newly collected automated source families, 6 founder-seeded sources verified by automated/server retrieval, and 3 manual/partial families. Detailed source coverage and evidence grades are in `sources.md` and `docs/data/flagship/FARAWAVE-01.json`.

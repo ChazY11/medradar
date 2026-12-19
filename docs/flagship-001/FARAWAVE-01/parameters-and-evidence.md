@@ -41,3 +41,14 @@
 | 慢性失败模式 | 93/260（35.8%）至少一种慢性失败；94 例主要有效性失败 | S16 | A |
 | 主要安全 CSAE | 6/260（2.3%），97.5% UCL 5.1% < 目标 12% | S16 | A |
 | 设计限制 | 单臂、开放、无活性对照；标签限于 episode duration <1 year | S16 | A |
+
+## MAUDE 31MM 精确品牌分析（862 条，2026-12-19）
+
+| 项目 | 数值 | 来源 | 等级 |
+|---|---|---|---|
+| 精确品牌检索 | 862 | S18 | B |
+| 事件类型 | Malfunction 602 / Injury 248 / Death 12 | S18 | B |
+| 精确目标 UDI 记录 | 21；任一 UDI：28；removal_correction_number：1 | S18 | B |
+| 主要 product_problem（可多选） | Adverse Event Without Identified... 473；Entrapment of Device 469；Off-Label Use 187；Detachment... 172 | S18 | B |
+| 叙述关键词（非裁定） | tamponad 30；perforat 22；stroke 18；death 10；crack 9；electrode 6 | S18 | B/C |
+| 口径警示 | 报告数≠故障率/发生率；Death 不等于器械因果死亡 | — | — |
