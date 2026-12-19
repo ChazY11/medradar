@@ -254,6 +254,8 @@ def _label(cats: Catalogs, collection: dict[str, dict], key: str) -> str:
 def personalize_event(classified: Mapping[str, Any], profile: Mapping[str, Any], cats: Catalogs) -> dict[str, Any]:
     out = dict(classified)
     profile = profile or {}
+    ignored_ids = {str(x) for x in (profile.get('ignored_event_ids') or [])}
+    ignored_event = str(out.get('event_id') or '') in ignored_ids
     raw_imp = None
     for f in classified.get('facts') or []:
         if f.get('field') == 'industry_importance_raw': raw_imp = f.get('value')
@@ -261,7 +263,7 @@ def personalize_event(classified: Mapping[str, Any], profile: Mapping[str, Any],
     rules: list[dict[str, Any]] = []
     reasons: list[str] = []
     discovery_reasons: list[str] = []
-    filtered = None
+    filtered = ('用户已忽略该事件（ignored_event_ids）' if ignored_event else None)
     text = _text(classified)
     et = (classified.get('event_type_ids') or ['other'])[0]
     prefs = profile.get('event_type_preferences') or {}
@@ -424,16 +426,17 @@ def build_feed(events: Iterable[Mapping[str, Any]], profile: Mapping[str, Any] |
             personal_out = c
         else:
             personal_out = personalize_event(c, profile, cats)
+        imp = (c.get('facts') or [])
+        raw_imp = next((f.get('value') for f in imp if f.get('field')=='industry_importance_raw'), None)
+        etype = (c.get('event_type_ids') or ['other'])[0]
+        # Platform-wide safety alerts are independent of personal filters (including ignored_event_ids).
+        if etype in ('product_recall','safety_alert') and isinstance(raw_imp,int) and raw_imp >= 4:
+            sc = dict(c); sc['global_safety'] = True; sc['global_safety_reason_zh'] = f'重大安全事件（事件类型 {etype}，原始行业重要性 {raw_imp}/5）；独立全局安全提示，不代表个人关注命中。'; safety.append(sc)
         if profile.get('personalization_enabled', True):
             if personal_out.get('hard_filtered'): excluded.append({'event_id':c['event_id'], 'reason':personal_out['filtered_out_reason']}); continue
             if personal_out.get('is_personal'): personal.append(personal_out)
             if personal_out.get('is_discovery'): discovery.append(personal_out)
             if not personal_out.get('is_personal') and not personal_out.get('is_discovery') and personal_out.get('personal_excluded_reason'): excluded.append({'event_id': c['event_id'], 'reason': personal_out['personal_excluded_reason']})
-        imp = (c.get('facts') or [])
-        raw_imp = next((f.get('value') for f in imp if f.get('field')=='industry_importance_raw'), None)
-        etype = (c.get('event_type_ids') or ['other'])[0]
-        if etype in ('product_recall','safety_alert') and isinstance(raw_imp,int) and raw_imp >= 4:
-            sc = dict(c); sc['global_safety'] = True; sc['global_safety_reason_zh'] = f'重大安全事件（事件类型 {etype}，原始行业重要性 {raw_imp}/5）；独立全局安全提示，不代表个人关注命中。'; safety.append(sc)
     def imp_of(x):
         return next((int(f.get('value') or 0) for f in (x.get('facts') or []) if f.get('field')=='industry_importance_raw' and isinstance(f.get('value'), int)), 0)
     personal.sort(key=lambda x: (-(x.get('personal_priority') or {}).get('rank',0), -(x.get('personal_relevance') or {}).get('score',0), -imp_of(x), str(x.get('published_at') or '')), reverse=False)

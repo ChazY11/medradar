@@ -50,7 +50,7 @@
 ## 4. 语义差异与风险（交接注意）
 
 - 001B 的 `selected_products` 是用户输入字符串，001A 的 `product_ids` 仅旗舰产品 ID；映射器把未识别产品放为 keyword，不伪造产品 ID。
-- 001B 的 `ignored_event_ids` 未映射到 001A profile（001A 当前是事件类型/词级 not_interested，非单事件 ID 屏蔽）；需要产品或后续版本支持时再扩展为 `ignored_event_ids` 字段，避免静默丢失。
+- ~~001B 的 `ignored_event_ids` 未映射到 001A profile~~（已解决，第 31 轮）：001A profile 新增 `ignored_event_ids`，单条事件硬排除出个人/发现；全局重大安全提示独立计算，不被个人忽略过滤掉；`prefs_001b_to_profile` / `profile_to_prefs_001b` 已双向保留该字段。
 - 001B 的 `radar_discovery_disabled` 映射到 001A `discovery_enabled = not ...`；两套发现定义不同（001B 基于未选企业+选领域；001A 另有显式 discovery 规则/严格企业分离），联调时应以页面可见结果对比。
 - 001B 优先级 `must/high/normal/ignore` 与 001A `must_follow/prioritize/normal/not_interested` 对应；001B 无企业级优先级，因此映射不虚构 priority_company_ids。
 - 001B 是当前生产 `/daily` 用户可见实现；001A 后端能力更强，但尚未替换 001B UI。不得在没有回归对比的情况下直接覆盖 localStorage 或改 001B 的目录规模。
@@ -73,3 +73,10 @@
 - 工程侧已合并 #1539（企业 109）、#1541（技术域 19）、#1543（31 类 canonical 事件 + 20 模板）、#1546/#1549（试验分类修复）。
 - 本轮更新 `compat_001b.py`：旧 prefs 与当前 prefs 均可转换；当前 canonical ID 直接透传，旧 ID 保留 legacy 兼容；新增域直接透传；新子技术按父域回退并 warning；role 模板支持 20 个当前 ID；反向迁移输出 canonical ID。
 - 更新测试到 27 项，全部通过；未改 001B UI/localStorage/prefs schema。
+
+## 第 31 轮更新：支持 001B 单事件忽略
+
+- `profile.py` 新增 `ignored_event_ids` 校验与去重（最多 80 字符/项）；`PersonalizationEngine` 将被忽略事件硬排除出 personal/discovery，并记录在 excluded（reason=用户已忽略该事件）。
+- `build_feed` 全局重大安全提示（product_recall/safety_alert + 原始 importance>=4）改为在个人硬过滤之前独立计算，因此用户忽略单条事件不会隐藏平台级安全提示。
+- `compat_001b` 已双向保留 `ignored_event_ids`。
+- 001A 测试 **28 项通过**。

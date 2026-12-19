@@ -81,7 +81,7 @@ def prefs_001b_to_profile(prefs: Mapping[str, Any], catalogs: Catalogs, *, profi
     raw_role = prefs.get('role_template'); role_id = B_ROLE_TO_A.get(raw_role) if raw_role else None
     if raw_role and raw_role not in B_ROLE_TO_A: warnings.append('unmapped role_template: '+str(raw_role))
     if role_id and role_id not in catalogs.by_role: role_id = None; warnings.append('role not in 001a catalog: '+str(raw_role))
-    profile = normalize_profile({'profile_id': profile_id, 'personalization_enabled': True, 'strict_company': True, 'discovery_enabled': not bool(prefs.get('radar_discovery_disabled')), 'company_ids': companies, 'domain_ids': domains, 'technology_ids': techs, 'product_ids': product_ids, 'keywords': keywords, 'role_id': role_id, 'event_type_preferences': prefs_events}, catalogs)
+    profile = normalize_profile({'profile_id': profile_id, 'personalization_enabled': True, 'strict_company': True, 'discovery_enabled': not bool(prefs.get('radar_discovery_disabled')), 'company_ids': companies, 'domain_ids': domains, 'technology_ids': techs, 'product_ids': product_ids, 'keywords': keywords, 'role_id': role_id, 'event_type_preferences': prefs_events, 'ignored_event_ids': list(prefs.get('ignored_event_ids') or [])}, catalogs)
     return profile, warnings
 
 def profile_to_prefs_001b(profile: Mapping[str, Any], catalogs: Catalogs) -> tuple[dict[str, Any], list[str]]:
@@ -111,5 +111,5 @@ def profile_to_prefs_001b(profile: Mapping[str, Any], catalogs: Catalogs) -> tup
         elif pr in ('must_follow','prioritize'):
             rules[b] = A_PRIORITY_TO_B[pr]
             if b not in event_types: event_types.append(b)
-    prefs = {'schema_version': 1, 'onboarded': True, 'selected_company_ids': comp, 'selected_products': list(p['product_ids']), 'selected_domains': doms, 'selected_technologies': techs, 'selected_keywords': list(p['keywords']), 'selected_event_types': event_types, 'priority_rules': rules, 'role_template': (p['role_id'] or 'platform_default'), 'default_view': 'all', 'sort_preference': 'relevance', 'updated_at': '', 'recent_company_ids': [], 'bookmarks': [], 'ignored_event_ids': [], 'radar_discovery_disabled': not p['discovery_enabled']}
+    prefs = {'schema_version': 1, 'onboarded': True, 'selected_company_ids': comp, 'selected_products': list(p['product_ids']), 'selected_domains': doms, 'selected_technologies': techs, 'selected_keywords': list(p['keywords']), 'selected_event_types': event_types, 'priority_rules': rules, 'role_template': (p['role_id'] or 'platform_default'), 'default_view': 'all', 'sort_preference': 'relevance', 'updated_at': '', 'recent_company_ids': [], 'bookmarks': [], 'ignored_event_ids': list(p.get('ignored_event_ids') or []), 'radar_discovery_disabled': not p['discovery_enabled']}
     return prefs, warnings

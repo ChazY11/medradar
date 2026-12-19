@@ -103,7 +103,8 @@ preview = svc.preview(profile_dict, daily_items)
   "role_id": "algorithm_engineer",
   "event_type_preferences": {"product_recall": "must_follow", "financial_report": "not_interested", "fda_510k_clearance": "prioritize"},
   "not_interested_keywords": [],
-  "discovery_enabled": true
+  "discovery_enabled": true,
+  "ignored_event_ids": []
 }
 ```
 
