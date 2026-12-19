@@ -1,7 +1,7 @@
 {
   "schema": "medradar.research_library.v1",
   "edition": "US-MEDTECH-001",
-  "generated_at": "2026-12-19T07:35:00+08:00",
+  "generated_at": "2026-12-19T13:50:00+08:00",
   "source": "HERMES Round 004 pilot (Track D)",
   "reports": [
     {
@@ -15978,6 +15978,283 @@
         "source_branch": "research/us-medtech-001-e",
         "source_commit": "cb3e4651"
       }
+    },
+    {
+      "id": "A07",
+      "track": "A",
+      "title": "Medtronic Nellcor：OxiMax 传感器、N-600X 与 Nell-EQ 平台",
+      "summary": "Nellcor 的脉搏血氧产品不是单台监护仪的竞争，而是“传感器 + 信号处理 + 电缆/接口 + 临床工作流”的长期平台。2002 年 OxiMax 系统（K012891，N-595，DQA）将传感器与主机作为一个系统提交；2006 年 N-600X（K060576）与 2013 年床旁呼吸/SpO2 组合（K123581）延续同一产品谱系；2022 年 OxySoft 新生儿-成人传感器（K212555）扩展传感器组合。",
+      "companies": [
+        "Medtronic",
+        "Covidien",
+        "Nellcor Puritan Bennett"
+      ],
+      "technologies": [
+        "OxiMax",
+        "N-600X",
+        "N-595",
+        "OxySoft",
+        "SpO2",
+        "respiration rate",
+        "Nell-EQ"
+      ],
+      "products": [
+        "N-600X",
+        "N-595",
+        "OxiMax sensors",
+        "OxySoft sensors",
+        "Nell-EQ"
+      ],
+      "regulatory_ids": [
+        "K012891",
+        "K060576",
+        "K123581",
+        "K172482",
+        "K111933",
+        "K141542",
+        "K212555",
+        "Z-1125-2017"
+      ],
+      "trials": [],
+      "patents": [
+        "US6708049",
+        "US6463310",
+        "US6591123"
+      ],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-19",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "pass",
+        "evidence_verified": false,
+        "flags": [
+          "rebuilt_by_hermes",
+          "claim_spotcheck_pending"
+        ]
+      },
+      "html": "reports/A07.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "1. 决策摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "2. 研究范围与方法",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "3. 平台结构与工程原理",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "4. 监管代际与时间线",
+          "level": 2
+        },
+        {
+          "id": "s5",
+          "title": "5. 专利与数据链线索",
+          "level": 2
+        },
+        {
+          "id": "s6",
+          "title": "6. 召回、失效模式与验证",
+          "level": 2
+        },
+        {
+          "id": "s7",
+          "title": "7. 竞争与研发启示",
+          "level": 2
+        },
+        {
+          "id": "s8",
+          "title": "8. 局限与下一步",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/A07_evidence_matrix.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A07_failure_modes.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A07_system.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A07_timeline.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        }
+      ],
+      "pdf": "pdf/A07.pdf",
+      "sources": [
+        {
+          "source_id": "A07-S01",
+          "title": "openFDA 510(k) K012891 — OxiMax Pulse Oximetry System (N-595 + OxiMax sensors/cables)",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K012891&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "OxiMax 系统 N-595；2002-03-07；DQA；Traditional；Nellcor Puritan Bennett",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A07-S02",
+          "title": "openFDA 510(k) K060576 — Nellcor OxiMax N-600X Pulse Oximeter",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K060576&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "N-600X；2006-08-14；DQA；Traditional",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A07-S03",
+          "title": "openFDA 510(k) K123581 — Nellcor OxiMax N-600X / bedside respiratory / SpO2 monitoring system",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K123581&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "N-600X 与床旁呼吸/SpO2 监测系统；2013-05-09；DQA；Covidien",
+          "limitations": "结构化记录；摘要未解析"
+        },
+        {
+          "source_id": "A07-S04",
+          "title": "openFDA 510(k) K172482 — Nellcor pulse oximetry monitor interface cable",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K172482&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "监测接口线缆；2017-12-15；DQA；Covidien",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A07-S05",
+          "title": "openFDA 510(k) K111933 — Covidien Nellcor Respiration Rate Software Application v1.0",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K111933&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "呼吸率软件 v1.0；2012-03-15；BZQ；Covidien",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A07-S06",
+          "title": "openFDA 510(k) K141542 — Nellcor Portable SpO2 Patient Monitoring System (NPSPMS)",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K141542&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "便携式 SpO2 监测系统；2014-10-02；DQA；Covidien",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A07-S07",
+          "title": "openFDA 510(k) K212555 — Nellcor OxySoft Neonatal-Adult SpO2 Sensor (OxySoftN / OxySoftNHC)",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K212555&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "OxySoft 新生儿-成人 SpO2 传感器；2022-05-06；DQA；Covidien",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A07-S08",
+          "title": "openFDA Recall Z-1125-2017 — Covidien Nellcor SpO2 Forehead Sensor RS10 (latex labeling)",
+          "url": "https://api.fda.gov/device/recall.json?search=recalling_firm:%22Covidien%22+AND+product_description:%22Nellcor%22&limit=5",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "RS10 前额 SpO2 传感器；2016-12-16 发起；标签写 latex free 但头带含乳胶",
+          "limitations": "召回记录；不等于真实世界发生率"
+        },
+        {
+          "source_id": "A07-S09",
+          "title": "PubMed 39365291 — Assessment of accuracy of two pulse oximeters in infants with cyanotic and acyanotic congenital heart diseases (2024)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/39365291/",
+          "publisher": "PubMed",
+          "source_type": "pubmed",
+          "accessed_at": "2026-12-19",
+          "supports": "脉搏血氧在紫绀/非紫绀先心病婴儿中的准确性对照（设备具体型号需读全文）",
+          "limitations": "仅核对题录；未获取全文，不将其归为 Nellcor 专属证据"
+        },
+        {
+          "source_id": "A07-S10",
+          "title": "PubMed 33329838 — Performance of the MP570T pulse oximeter in volunteers: comparison of seven probes (2020)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33329838/",
+          "publisher": "PubMed",
+          "source_type": "pubmed",
+          "accessed_at": "2026-12-19",
+          "supports": "志愿者控制性低氧研究、七种探头比较（MP570T 为主，非 Nellcor 专属）",
+          "limitations": "仅核对题录；作为探头位置/性能评估背景，不作 Nellcor 结论"
+        },
+        {
+          "source_id": "A07-S11",
+          "title": "Medtronic newsroom — FDA clearance for Nellcor pulse oximetry system with Nell-EQ intelligent processor",
+          "url": "https://news.medtronic.com/Medtronic-receives-FDA-clearance-for-Nellcor-TM-pulse-oximetry-system-with-Nell-EQ-TM-intelligent-processor,-a-new-technology-designed-to-improve-reliability-across-diverse-patients-and-conditions",
+          "publisher": "Medtronic",
+          "source_type": "company_press_release",
+          "accessed_at": "2026-12-19",
+          "supports": "Nell-EQ 获 FDA  clearance 的官方公告；STeP 认定；2026 年较早时公布的验证研究正面结果（跨肤色）；定位为可靠性/多场景",
+          "limitations": "厂商公告；未提供完整临床数据、样本或独立同行评审；具体日期与全文需以官网为准"
+        },
+        {
+          "source_id": "A07-S12",
+          "title": "Google Patents US6708049B1 — Sensor with signature of data relating to sensor",
+          "url": "https://patents.google.com/patent/US6708049B1/en",
+          "publisher": "Google Patents / USPTO",
+          "source_type": "patent",
+          "accessed_at": "2026-12-19",
+          "supports": "传感器与传感器相关数据签名/识别方向；Nellcor 相关专利线索",
+          "limitations": "仅专利名称/检索线索；未逐项核对权利要求与产品对应关系，未做 FTO"
+        },
+        {
+          "source_id": "A07-S13",
+          "title": "Google Patents US6463310B1 — Method and circuit for storing and providing historical physiological data",
+          "url": "https://patents.google.com/patent/US6463310B1/en",
+          "publisher": "Google Patents / USPTO",
+          "source_type": "patent",
+          "accessed_at": "2026-12-19",
+          "supports": "生理历史数据存储与提供的电路/方法；传感器数据历史方向",
+          "limitations": "仅名称线索；未核对权利要求与产品实施"
+        },
+        {
+          "source_id": "A07-S14",
+          "title": "Google Patents US6591123B2 — Oximeter sensor with digital memory recording sensor data",
+          "url": "https://patents.google.com/patent/US6591123B2/en",
+          "publisher": "Google Patents / USPTO",
+          "source_type": "patent",
+          "accessed_at": "2026-12-19",
+          "supports": "血氧传感器数字存储器记录传感器数据的方向",
+          "limitations": "仅名称线索；未核对权利要求与产品实施"
+        },
+        {
+          "source_id": "A07-S15",
+          "title": "PubMed 29993498 — OxiMA: A Frequency-Domain Approach to Address Motion Artifacts in Photoplethysmograms",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29993498/",
+          "publisher": "PubMed / NLM",
+          "source_type": "pubmed",
+          "accessed_at": "2026-12-19",
+          "supports": "运动伪影与频域 SpO2 估计的方法背景（非 Nellcor 产品验证）",
+          "limitations": "仅题录；非 Nellcor 专属，不可外推产品效果"
+        }
+      ],
+      "limitations": [
+        "Nell-EQ 的 K 号/510(k) Summary/IFU 未获得；官方公告为厂商来源",
+        "N-600X/N-595 算法与传感器标定未公开；专利仅核对标题",
+        "PubMed 仅作背景，非 Nellcor 产品专属",
+        "召回记录不等于真实世界发生率；未做 FTO"
+      ]
     }
   ]
 }
