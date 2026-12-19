@@ -288,3 +288,12 @@ def test_daily_adapter_prefers_company_over_entity_name():
     from medradar.myradar import daily_item_to_event
     ev = daily_item_to_event({'id':'p2','title':'x','company':'B Braun Medical Inc','entity_name':'PATHWAY','entity_duns':'080312381','url':'https://fda.gov/x'})
     assert ev['company_names'] == ['B Braun Medical Inc']
+
+
+def test_observed_daily_companies_are_canonical_without_institution_pollution():
+    e = engine()
+    assert len(e.catalogs.companies) >= 100
+    assert e.classify({'title': '九强生物（300406）：关于取得医疗器械注册证书的公告'})['company_ids'] == ['jiuqiang_biotech']
+    assert e.classify({'title': '微創醫療发佈新产品'})['company_ids'] == ['microport']
+    assert e.classify({'title': 'Shanghai United Imaging Healthcare Co., Ltd. 获 510(k) 清关'})['company_ids'] == ['united_imaging']
+    assert e.classify({'title': 'Yale University study on PTSD'})['company_ids'] == []
