@@ -51,3 +51,9 @@ def test_round58_chinese_literature_and_patents():
     html=F.product_html(F._load('FARAWAVE-01'))
     for needle in ('论文中文解读：PMID 40412875','专利中文解读：WO2018201037A1','专利中文解读：US10172673B2','五瓣式 Farawave','候选相关'):
         assert needle in html, needle
+
+
+def test_round59_chinese_components_and_principle():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    for needle in ('FARAWAVE 脉冲电场消融导管（31 mm，M004PF41M401）','FARASTAR 脉冲电场消融发生器','FARAWAVE 的 5 条 spline 篮状/花瓣结构将 20 个电极贴靠肺静脉前庭组织','脉冲波形电压、脉宽、脉冲间隔、总脉冲数与能量设置'):
+        assert needle in html, needle

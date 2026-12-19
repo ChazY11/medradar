@@ -333,10 +333,24 @@ def _components(data):
     out=[]
     for c in rows:
         if not isinstance(c, dict): continue
-        out.append(f'<div class="fp-card"><h3>{_e(c.get("component") or "—")}</h3><p>{_e(c.get("role") or "—")}</p><p class="fp-small">来源 {_src_links(c.get("source") or "—", data)} · 等级 {_e(c.get("grade") or "—")}</p></div>')
+        name=str(c.get("component") or "")
+        role=str(c.get("role") or "—")
+        if "FARAWAVE PFA Catheter" in name:
+            name="FARAWAVE 脉冲电场消融导管（31 mm，M004PF41M401）"; role="目标产品；over-the-wire 导丝操作；5 条 spline、20 个电极"
+        elif "FARASTAR PFA Generator" in name:
+            name="FARASTAR 脉冲电场消融发生器"; role="能量输出发生器；需要配合使用的兼容设备"
+        elif "Connection Cable" in name:
+            name="FARASTAR 导管连接电缆"; role="连接导管与发生器"
+        elif "FARADRIVE Steerable Sheath" in name:
+            name="FARADRIVE 可调弯鞘（74 cm，REF M004PF21M402）"; role="可调弯鞘；兼容性按厂商/产品页"
+        elif "Recording System" in name:
+            name="FARASTAR 记录系统模块 / 刺激电缆（系统家族）"; role="记录/刺激集成；为系统级，不属于本导管消融机制的核心"
+        elif "FARAWAVE NAV" in name:
+            name="FARAWAVE NAV 脉冲电场消融导管"; role="后续/平行系统家族成员，带标测/导航（NAV）；不等同于本型号"
+        out.append(f'<div class="fp-card"><h3>{_e(name)}</h3><p>{_e(role)}</p><p class="fp-small">来源 {_src_links(c.get("source") or "—", data)} · 等级 {_e(c.get("grade") or "—")}</p></div>')
     gallery = """<div class="fp-grid" style="margin-top:12px">
-  <figure class="fp-photo"><img src="/flagship/assets/farastar-generator-official.png" alt="FARASTAR 发生器官方产品图" loading="lazy"><figcaption>FARASTAR 发生器官方产品图（Boston Scientific 官方产品页原图，未修改）。</figcaption></figure>
-  <figure class="fp-photo"><img src="/flagship/assets/faradrive-sheath-official.jpg" alt="FARADRIVE 可调弯鞘官方产品图" loading="lazy"><figcaption>FARADRIVE 可调弯鞘官方产品图（Boston Scientific 官方产品页原图，未修改）。</figcaption></figure>
+  <figure class="fp-photo"><img src="/flagship/assets/farastar-generator-official.png" alt="FARASTAR 发生器官方产品图" loading="lazy" width="1302" height="1302"><figcaption>FARASTAR 发生器官方产品图（Boston Scientific 官方产品页原图，未修改）。</figcaption></figure>
+  <figure class="fp-photo"><img src="/flagship/assets/faradrive-sheath-official.jpg" alt="FARADRIVE 可调弯鞘官方产品图" loading="lazy" width="1302" height="1302"><figcaption>FARADRIVE 可调弯鞘官方产品图（Boston Scientific 官方产品页原图，未修改）。</figcaption></figure>
 </div><p class="fp-note">以上为官方产品页真实图片，直接引用、未修改；不使用自绘或生成图片。</p>"""
     return '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">尚未整理。</p>') + '</div>' + gallery
 
@@ -344,12 +358,17 @@ def _principle(data):
     p=data.get("technology_principle") or {}
     work=data.get("workflow") or []
     steps="".join(f'<li>{_e(x if isinstance(x,str) else _clean(x))}</li>' for x in work)
+    disclosed=p.get("product_specific_disclosed") or []
+    d_zh=["over-the-wire 导管；可部分展开为篮状（basket）、完全展开为花瓣状（flower）","5 条 spline，每条 4 个电极","31/35 mm 完全展开直径","必须配合 FARASTAR 发生器与连接电缆","适应证来自 PMA 与 ADVENT 试验"]
+    not_zh=["脉冲波形电压、脉宽、脉冲间隔、总脉冲数与能量设置","电极极性/时序与发生器控制算法","损伤深度/耐久性台架阈值与专有波形"]
+    dl="".join(f'<li>{_e(x)}</li>' for x in d_zh)
+    nl="".join(f'<li>{_e(x)}</li>' for x in not_zh)
     return f"""<div class="fp-grid">
-<div class="fp-card"><h3>医学工程通用原理</h3><p>{_e(p.get('generic_principle') or '—')}</p></div>
-<div class="fp-card"><h3>本产品公开实现</h3><p>{_e(p.get('product_specific_disclosed') or '—')}</p></div>
-<div class="fp-card"><h3>未公开/不写成事实</h3><p>{_e(p.get('not_disclosed') or '—')}</p></div>
+<div class="fp-card"><h3>医学工程通用原理</h3><p>脉冲电场消融（Pulsed Field Ablation，PFA）利用高压脉冲电场在目标心肌组织产生不可逆电穿孔（Irreversible Electroporation，IRE）；openFDA QZI 通用名称明确包含“with Irreversible Electroporation”（S14）。FARAWAVE 的 5 条 spline 篮状/花瓣结构将 20 个电极贴靠肺静脉前庭组织以释放能量（S05/S04）。</p></div>
+<div class="fp-card"><h3>本产品公开实现</h3><ul class="fp-unknowns">{dl}</ul></div>
+<div class="fp-card"><h3>未公开 / 不写成事实</h3><ul class="fp-unknowns">{nl}</ul></div>
 <div class="fp-card"><h3>工作流程（公开描述）</h3><ol>{steps or '<li>尚未整理</li>'}</ol></div>
-</div><p class="fp-note">通用原理用于理解技术路线，不代表本产品专有参数；涉及电场、波形或材料的具体实现，仅以公开原始文件为准。</p>"""
+</div><p class="fp-note">通用原理用于理解技术路线，不代表本产品专有参数；涉及电场、波形或材料的具体实现，仅以公开原始文件为准。</p><details class="fp-fact"><summary>查看原始英文记录</summary><div class="fp-fact-body"><p><b>Generic principle (EN)</b>: {_e(p.get('generic_principle') or '—')}</p><p><b>Disclosed (EN)</b>: {_e('; '.join(str(x) for x in disclosed))}</p><p><b>Not disclosed (EN)</b>: {_e('; '.join(str(x) for x in (p.get('not_disclosed') or [])))}</p></div></details>"""
 
 def _timeline(data):
     ev=[]
