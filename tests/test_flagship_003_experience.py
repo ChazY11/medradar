@@ -161,3 +161,9 @@ def test_round84_official_flower_callout_image():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'farawave-flower-callout-official.png' in html
     assert '官方产品页结构渲染图' in html
+
+
+def test_round86_mobile_follow_bar_compaction_css():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert '.card.mr-product-follow{padding:8px 10px!important' in html
+    assert '.card.mr-product-follow>span:not(.mr-product-follow-note){display:none}' in html
