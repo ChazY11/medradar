@@ -50,3 +50,14 @@ python tools/flagship_evidence_check.py --dir docs/data/flagship
 - 重跑证据门：**35 文件，0 fail，20 warn**：W002×10（schema 覆盖）、W003×10（SCHEMA 外顶层键）；**W004×0、W005×0**。
 - 说明：改名后的 `intended_source` 等不再作为 citation 字段；原有 `source_ids` 未被删除，未把未取得来源伪装成可解析来源。
 - 边界不变：gate 不判事实真伪/页码正确性；W002/W003 仍为结构性余留。
+
+## 第 84 轮：W002/W003 判定审计（2026-12-20）
+
+- 阅读 `tools/flagship_evidence_check.py::_check_coverage`（约 469–484 行）：
+  - `W002` 在每次产品文档检查时**无条件**调用，仅报告 `schema coverage N/28 sections`；即使 FARAWAVE-01 为 28/28，也仍产生 W002。
+  - `W003` 仅当存在 SCHEMA.md v0.1 未定义的顶层键时触发（`extra` 非空）。
+- 因而当前 **35 文件 / 0 fail / 20 warn**（W002×10 + W003×10）是 v0.1 工具下的结构性基线：
+  - 补齐缺失 SCHEMA 区块会提高 coverage 数值，但不会消除该文件的 W002；
+  - 只有删除扩展键或升级 SCHEMA（例如 v0.2 纳入扩展键）才可能减少 W003；不能为清零而删除现有消费者字段。
+- W002/W003 不是事实质量/完整度评分；研究包、媒体索引、中英文稿与深读稿的交付状态应看 DELIVERY-AUDIT 与各产品文档。
+- 下一步由 ROLE02 决定：维持 v0.1 + 20 warn 基线，或评估 SCHEMA v0.2/扩展键迁移；本报告不改变门工具或 schema。
