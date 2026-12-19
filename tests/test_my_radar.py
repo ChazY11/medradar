@@ -524,3 +524,9 @@ def test_saved_summary_clickable_sections():
 def test_prefs_backup_textarea_accessible_name():
     js = mr.SCRIPT
     assert 'id="mr-prefs-json" aria-label="偏好备份文本（导出/导入）"' in js
+
+
+def test_safety_toggle_and_summary_aria():
+    js = mr.SCRIPT
+    for token in ['role="region" aria-label="已保存关注摘要"', 'data-mr-safety-toggle aria-expanded="', 'aria-controls="mr-safety-list"', 'id="mr-safety-list"']:
+        assert token in js, token
