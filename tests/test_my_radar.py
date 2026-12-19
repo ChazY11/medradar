@@ -408,3 +408,17 @@ def test_reason_click_scrolls_to_section():
     js = mr.SCRIPT
     for token in ['function reasonSection(text)', 'openPanel(\'settings\',reasonSection(text))', "companies:'mr-sec-companies'", "products:'mr-sec-products'", 'scrollIntoView({block:\'start\'})', "if(/岗位模板|模板建议/.test(text))return 'events';"]:
         assert token in js, token
+
+
+def test_role_domain_mapping_001a_to_001b():
+    rd = mr.role_default_catalog_001a()
+    assert set(rd['algorithm_engineer']['domains']) == {'medical_software_ai', 'ecg_diagnostics', 'patient_monitoring'}
+    assert set(rd['clinical_research']['domains']) == {'cardiovascular', 'electrophysiology', 'medical_software_ai'}
+    assert rd['hardware_engineer']['domains'] == []
+    assert set(rd['hardware_engineer']['technologies']) >= {'electronics_hardware', 'analog_frontend', 'dsp', 'energy_battery', 'emc'}
+    p = mr.build_payload(date='2026-12-19', shown=[], day_total=0, visible_total=0, only='', dates=[])
+    ids = {d['id'] for d in p['domains']}
+    for r in p['role_defaults'].values():
+        for d in r['domains']:
+            assert d in ids
+    assert mr.ROLE_DOMAIN_MAP_001A_001B['cardiovascular_intervention'] == 'cardiovascular'
