@@ -1,0 +1,664 @@
+"""Unified flagship evidence reader for MedRadar device pages and APIs.
+
+Self-contained, read-only service over docs/data/flagship/*.json. It never writes data,
+never fabricates facts, and keeps provenance fields on every evidence item:
+source_id, source_url, page_or_section, subject_id, match_method, evidence_grade,
+verification_status, scope, observed_at.
+"""
+from __future__ import annotations
+
+import html
+import json
+import os
+import re
+import threading
+from pathlib import Path
+from typing import Any, Iterable
+
+SCHEMA = "medradar.flagship.evidence.v1"
+SCHEMA_RESOLUTION = "medradar.flagship.resolution.v1"
+_CACHE: dict[str, tuple[float, Any]] = {}
+_LOCK = threading.Lock()
+_SKIP_FILES = {"PORTFOLIO.json", "SCHEMA-AUDIT.json"}
+_SKIP_PREFIXES = ("candidates-", "bench", "check", "index")
+_SOURCE_ID_RE = re.compile(r"\b[A-Z]\d{2}\b")
+_ID_KEYS = ("udi_di", "primary_di", "primary_id", "di", "ref", "model", "catalog_number", "pma", "pma_number", "product_code")
+
+
+def _first_existing(paths: Iterable[Path]) -> Path | None:
+    for p in paths:
+        try:
+            if p.is_dir():
+                return p
+        except OSError:
+            continue
+    return None
+
+
+def data_dir(explicit: str | Path | None = None) -> Path | None:
+    here = Path(__file__).resolve()
+    root = here.parents[2] if len(here.parents) > 2 else Path.cwd()
+    candidates: list[Path] = []
+    if explicit:
+        candidates.append(Path(explicit))
+    env = os.environ.get("MEDRADAR_FLAGSHIP_DIR")
+    if env:
+        candidates.append(Path(env))
+    candidates += [root / "docs" / "data" / "flagship", Path("/srv/medradar/radar/app/docs/data/flagship"),
+                   Path.cwd() / "docs" / "data" / "flagship"]
+    return _first_existing(candidates)
+
+
+def aliases_path(explicit: str | Path | None = None) -> Path | None:
+    here = Path(__file__).resolve()
+    root = here.parents[2] if len(here.parents) > 2 else Path.cwd()
+    cands = ([Path(explicit)] if explicit else []) + [root / "config" / "flagship" / "aliases.json",
+                                                       Path("/srv/medradar/radar/app/config/flagship/aliases.json"),
+                                                       Path.cwd() / "config" / "flagship" / "aliases.json"]
+    return next((p for p in cands if p.is_file()), None)
+
+
+def _load_json(path: Path) -> Any:
+    try:
+        st = path.stat(); key = str(path)
+        with _LOCK:
+            hit = _CACHE.get(key)
+            if hit and hit[0] == st.st_mtime:
+                return hit[1]
+        with path.open("r", encoding="utf-8") as fh:
+            value = json.load(fh)
+        with _LOCK:
+            _CACHE[key] = (st.st_mtime, value)
+        return value
+    except (OSError, ValueError):
+        return None
+
+
+def _norm(value: Any) -> str:
+    text = str(value or "").casefold().strip()
+    return re.sub(r"[^a-z0-9\u4e00-\u9fff]+", "", text)
+
+
+def _clean_text(value: Any) -> str:
+    return re.sub(r"\s+", " ", str(value or "")).strip()
+
+
+def load_aliases(explicit: str | Path | None = None) -> dict[str, Any]:
+    p = aliases_path(explicit)
+    data = _load_json(p) if p else {}
+    return data if isinstance(data, dict) else {}
+
+
+def _identity_of(raw: dict[str, Any]) -> dict[str, Any]:
+    ident = raw.get("identity") if isinstance(raw.get("identity"), dict) else {}
+    out: dict[str, Any] = {}
+    for k in ("manufacturer", "regulatory_applicant", "brand", "product_family", "specific_model", "model",
+              "ref", "REF", "udi_di", "primary_di", "primary_id", "pma", "product_code", "recall", "clinical_trial"):
+        if ident.get(k) not in (None, "", [], {}):
+            out[k] = ident[k]
+    # normalise common aliases across the ten JSON shapes
+    if not out.get("udi_di"):
+        u = raw.get("udi") if isinstance(raw.get("udi"), dict) else {}
+        out["udi_di"] = u.get("primary_di") or u.get("di") or out.get("primary_di") or out.get("primary_id")
+    if not out.get("ref"):
+        out["ref"] = out.get("model") or out.get("REF")
+    if not out.get("pma"):
+        reg = raw.get("regulatory") if isinstance(raw.get("regulatory"), dict) else {}
+        out["pma"] = reg.get("pma") or out.get("pma_number")
+    if not out.get("product_code"):
+        reg = raw.get("regulatory") if isinstance(raw.get("regulatory"), dict) else {}
+        out["product_code"] = reg.get("product_code")
+    # 510(k) anchors (K-number) may sit under regulatory / regulatory_anchor / k_numbers
+    kn: set[str] = set()
+    try:
+        found = re.findall(r"\bK\d{6}\b", json.dumps({k: raw.get(k) for k in ("identity", "regulatory", "regulatory_anchor", "k_numbers")}, ensure_ascii=False, default=str).upper())
+        kn.update(found)
+    except Exception:
+        pass
+    if kn:
+        out["k_numbers"] = sorted(kn)
+    return {k: v for k, v in out.items() if v not in (None, "", [], {})}
+
+
+def _source_list(raw: dict[str, Any]) -> list[dict[str, Any]]:
+    out = []
+    for s in raw.get("sources") or []:
+        if not isinstance(s, dict): continue
+        out.append({"id": s.get("id"), "title": s.get("title"), "url": s.get("url"), "publisher": s.get("publisher"),
+                    "source_type": s.get("type") or s.get("source_type"), "evidence_grade": s.get("evidence_grade") or s.get("grade"),
+                    "note": s.get("note"), "origin": s.get("origin")})
+    return out
+
+
+def _aliases_for(slug: str, raw: dict[str, Any], env: dict[str, Any]) -> dict[str, Any]:
+    cfg = (env.get("aliases") or env).get(slug) if isinstance(env, dict) else {}
+    if not isinstance(cfg, dict): cfg = {}
+    values: list[str] = []
+    for k in ("title_zh", "title_en"):
+        if raw.get(k): values.append(str(raw.get(k)))
+    ident = _identity_of(raw)
+    for k in ("brand", "product_family", "specific_model", "manufacturer"):
+        if ident.get(k): values.append(str(ident[k]))
+    values += [str(x) for x in (cfg.get("queries") or [])]
+    seen: set[str] = set(); uniq = []
+    for v in values:
+        nk = _norm(v)
+        if nk and nk not in seen:
+            seen.add(nk); uniq.append(v)
+    return {"queries": uniq, "negative_terms": list(cfg.get("negative_terms") or []),
+            "target_variant_note": cfg.get("target_variant_note") or "", "negative_terms_norm": [_norm(x) for x in (cfg.get("negative_terms") or []) if _norm(x)]}
+
+
+def _load_products(explicit_dir: str | Path | None = None, explicit_aliases: str | Path | None = None) -> list[dict[str, Any]]:
+    d = data_dir(explicit_dir)
+    if not d: return []
+    env = load_aliases(explicit_aliases)
+    products = []
+    for path in sorted(d.glob("*.json")):
+        if path.name in _SKIP_FILES or path.name.startswith(_SKIP_PREFIXES): continue
+        raw = _load_json(path)
+        if not isinstance(raw, dict) or not isinstance(raw.get("identity"), dict): continue
+        if str(raw.get("schema_version") or "").startswith("flagship-001.portfolio"): continue
+        ident = _identity_of(raw)
+        if not any(ident.get(k) for k in _ID_KEYS) and not ident.get("brand"): continue
+        slug = path.stem
+        products.append({"slug": slug, "path": str(path), "raw": raw, "identity": ident,
+                         "product_id": raw.get("product_id") or slug,
+                         "title_zh": raw.get("title_zh") or raw.get("title_en") or slug,
+                         "title_en": raw.get("title_en") or raw.get("title_zh") or slug,
+                         "aliases": _aliases_for(slug, raw, env)})
+    return products
+
+
+def list_products(explicit_dir: str | Path | None = None) -> list[dict[str, Any]]:
+    out = []
+    for p in _load_products(explicit_dir):
+        out.append({"slug": p["slug"], "product_id": p["product_id"], "title_zh": p["title_zh"], "title_en": p["title_en"],
+                    "identity": {k: p["identity"].get(k) for k in ("manufacturer", "brand", "product_family", "specific_model", "ref", "udi_di", "pma", "product_code") if p["identity"].get(k)},
+                    "research_updated_at": p["raw"].get("generated_at"), "sources": len(p["raw"].get("sources") or [])})
+    return out
+
+
+def _ref_values(refs: Any) -> set[str]:
+    vals: set[str] = set()
+    for r in refs or []:
+        if isinstance(r, dict):
+            for k in ("di", "version_or_model", "catalog_number", "device_key"):
+                v = r.get(k)
+                if v: vals.add(_norm(str(v).replace("di:", "")))
+        else:
+            for k in ("di", "version_or_model", "catalog_number", "device_key"):
+                v = getattr(r, k, None)
+                if v: vals.add(_norm(str(v).replace("di:", "")))
+    return {v for v in vals if v}
+
+
+def _product_candidate_row(p: dict[str, Any]) -> dict[str, Any]:
+    ident = p["identity"]
+    return {"slug": p["slug"], "product_id": p["product_id"], "title_zh": p["title_zh"], "title_en": p["title_en"],
+            "manufacturer": ident.get("manufacturer"), "brand": ident.get("brand"), "ref": ident.get("ref"),
+            "udi_di": ident.get("udi_di"), "pma": ident.get("pma"), "model": ident.get("specific_model") or ident.get("model")}
+
+
+def resolve_flagship(query: str, refs: Any = None, *, explicit_dir: str | Path | None = None,
+                     explicit_aliases: str | Path | None = None) -> dict[str, Any]:
+    raw_q = _clean_text(query)
+    qn = _norm(raw_q)
+    base: dict[str, Any] = {"schema": SCHEMA_RESOLUTION, "query": raw_q, "status": "not_found", "matched_by": None,
+                            "confidence": 0, "candidates": [], "excluded": [], "note": ""}
+    if not qn:
+        return base
+    products = _load_products(explicit_dir, explicit_aliases)
+    scored: list[tuple[int, dict[str, Any], str]] = []
+    excluded: list[dict[str, Any]] = []
+    ref_vals = _ref_values(refs)
+    for p in products:
+        ident = p["identity"]; al = p["aliases"]
+        neg_hit = next((t for t in al["negative_terms_norm"] if t and t in qn), None)
+        # page refs can still identify a product if the query itself carries no excluded variant term
+        id_hits = []
+        for k in ("udi_di", "primary_di", "primary_id", "di"):
+            if ident.get(k) and _norm(ident[k]) == qn: id_hits.append(("udi_di", 100))
+        for k in ("ref", "model", "catalog_number"):
+            if ident.get(k) and _norm(ident[k]) == qn: id_hits.append(("ref", 95))
+        if ident.get("pma") and _norm(ident["pma"]) == qn: id_hits.append(("pma_system_anchor", 70))
+        if any(_norm(k) == qn for k in (ident.get("k_numbers") or [])): id_hits.append(("k510_anchor", 75))
+        if ident.get("product_code") and _norm(ident["product_code"]) == qn and k == "udi_di" and False: pass
+        if ref_vals:
+            id_vals = {_norm(ident.get(k)) for k in ("udi_di", "ref", "model", "catalog_number", "primary_di", "primary_id") if ident.get(k)}
+            if id_vals & ref_vals: id_hits.append(("device_page_ref", 98))
+        alias_hit = None
+        if any(_norm(a) == qn for a in al["queries"]): alias_hit = ("alias_exact", 85)
+        elif qn in {_norm(x) for x in al["queries"]} or (len(qn) >= 4 and any(qn in _norm(a) or _norm(a) in qn for a in al["queries"] if len(_norm(a)) >= 4)):
+            alias_hit = ("alias_partial", 55)
+        best = max(id_hits, key=lambda x: x[1]) if id_hits else (alias_hit or None)
+        if not best:
+            continue
+        method, score = best
+        if neg_hit:
+            # explicit variant/accessory term (e.g. NAV, 35mm): never silently map to this target product
+            if method != "udi_di" and method != "ref":
+                excluded.append({**_product_candidate_row(p), "reason": f"query contains excluded target variant/accessory term: {neg_hit}"})
+                continue
+        scored.append((score, p, method))
+    if not scored:
+        if excluded:
+            base.update({"status": "variant_excluded", "excluded": excluded,
+                         "note": "查询命中同族/配套词的排除项，不能自动归入目标型号；请使用精确 REF/UDI 或选择候选。",
+                         "candidates": [{"slug": x["slug"], **{k: x.get(k) for k in ("ref", "udi_di")}} for x in excluded]})
+        return base
+    scored.sort(key=lambda x: (-x[0], -int(bool(x[2] == "udi_di")), x[1]["slug"]))
+    top = scored[0][0]
+    winners = [x for x in scored if x[0] == top]
+    if len(winners) > 1:
+        # if exact id/alias still matches multiple products, never pick silently
+        base.update({"status": "ambiguous", "candidates": [_product_candidate_row(p) for _, p, _ in scored],
+                     "note": "多个产品命中同一查询，请使用精确 REF/UDI 或选择候选。"})
+        return base
+    score, p, method = winners[0]
+    res = _payload_for_product(p, raw_q, method, score)
+    res["excluded"] = excluded
+    return res
+
+
+def _src_ids(value: Any) -> list[str]:
+    if isinstance(value, (list, tuple)): raw = " ".join(str(x) for x in value)
+    else: raw = str(value or "")
+    return sorted(set(_SOURCE_ID_RE.findall(raw)))
+
+
+def _grade_code(value: Any) -> str:
+    m = re.match(r"\s*([A-E])", str(value or "").strip().upper())
+    return m.group(0) if m else str(value or "C")
+
+
+def _verification(grade: Any, status: Any = "") -> str:
+    g = str(grade or "").strip().upper(); s = str(status or "").casefold()
+    if "conflict" in s: return "conflict"
+    if "candidate" in s or "hypothesis" in s or g.startswith("E"): return "candidate"
+    if "unknown" in s or not g: return "unknown"
+    if g.startswith("A"): return "confirmed" if ("fact" in s or not s or "confirmed" in s or "verified" in s) else "supported"
+    return "supported"
+
+
+def _payload_for_product(p: dict[str, Any], query: str, matched_by: str, confidence: int) -> dict[str, Any]:
+    raw = p["raw"]; ident = p["identity"]; slug = p["slug"]; pid = p["product_id"]; updated = raw.get("generated_at")
+    sources = _source_list(raw); smap = {str(s["id"]): s for s in sources if s.get("id")}
+    subject = pid
+
+    def _prov(item: dict[str, Any], section: str, *, scope: str = "variant", default_grade: str = "C", subject_id: str | None = None) -> dict[str, Any]:
+        sids = _src_ids(item.get("source_id") or item.get("source_ids") or item.get("sources") or item.get("source") or item.get("evidence_source"))
+        if not sids:
+            # section default sources
+            defaults = {"specifications": ["S05", "S01"], "components": ["S05"], "competitors": [], "patents": ["S10"]}
+            sids = [x for x in defaults.get(section, []) if x in smap]
+        s0 = smap.get(sids[0]) if sids else None
+        grade = _grade_code(item.get("evidence_grade") or item.get("grade") or default_grade)
+        status_raw = item.get("status") or item.get("verification_status") or ""
+        ver = item.get("verification_status") or _verification(grade, status_raw)
+        return {"source_id": sids[0] if sids else None, "source_ids": sids,
+                "source_url": (s0 or {}).get("url") or item.get("source_url"),
+                "page_or_section": item.get("page_or_section") or item.get("page") or item.get("section") or item.get("locator"),
+                "subject_id": subject_id or subject, "match_method": item.get("match_method") or f"flagship_json:{section}",
+                "evidence_grade": grade, "verification_status": ver,
+                "scope": item.get("scope") or item.get("applies_to") or scope, "observed_at": item.get("observed_at") or updated,
+                "original_status": status_raw or None}
+
+    specs = []
+    for sp in raw.get("specifications") or []:
+        if not isinstance(sp, dict): continue
+        row = dict(sp); row.update(_prov(sp, "specifications", scope=str(sp.get("applies_to") or "variant"),
+                                         subject_id=f"{slug}:spec:{sp.get('parameter')}"))
+        specs.append(row)
+    components = []
+    for c in raw.get("system_components") or []:
+        if not isinstance(c, dict): continue
+        row = dict(c); row.update(_prov(c, "components", scope="system_component", subject_id=f"{slug}:component:{c.get('component')}")); components.append(row)
+    fda_documents = []; original_pdfs = []
+    pdf_types = ("premarket_technical_file", "ifu", "pma_supplement_ssed", "pma_supplement_approval_letter", "pma_supplement_ifu")
+    official_types = pdf_types + ("pma_registry", "pma", "udi_registry", "recall", "classification", "postmarket_maude_analysis", "postmarket_maude", "pma_supplement")
+    for s in sources:
+        stype = str(s.get("source_type") or "").casefold(); url = str(s.get("url") or "")
+        if stype in official_types or url.lower().endswith(".pdf") or "accessdata.fda.gov" in url:
+            row = dict(s)
+            row.update({"source_id": s["id"], "source_ids": [s["id"]] if s.get("id") else [], "source_url": url or None,
+                        "page_or_section": None, "subject_id": pid, "match_method": "flagship_json:sources",
+                        "evidence_grade": _grade_code(s.get("evidence_grade")), "verification_status": _verification(s.get("evidence_grade")),
+                        "scope": "regulatory_document", "observed_at": updated})
+            fda_documents.append(row)
+            if stype in pdf_types or url.lower().endswith(".pdf"):
+                original_pdfs.append(row)
+    bench = []
+    for b in raw.get("premarket_verification") or []:
+        if not isinstance(b, dict): continue
+        row = dict(b); row.update(_prov(b, "premarket_verification", scope=str(b.get("category") or "premarket_verification"),
+                                         subject_id=f"{slug}:bench:{b.get('category')}")); bench.append(row)
+    trials = []
+    for t in raw.get("clinical_trials") or []:
+        if not isinstance(t, dict): continue
+        combined = " ".join(str(t.get(k) or "") for k in ("title", "design", "arms", "limitations")).casefold()
+        scope = t.get("scope") or ("system_level_study" if ("system" in combined or t.get("acronym")) else "study")
+        row = dict(t); row.update(_prov(t, "clinical_trials", scope=scope, subject_id=f"trial:{t.get('nct') or t.get('title')}")); trials.append(row)
+    recalls = []
+    _raw_recalls = raw.get("recalls") or []
+    if isinstance(_raw_recalls, dict):
+        _raw_recalls = _raw_recalls.get("result") or _raw_recalls.get("items") or []
+    if not isinstance(_raw_recalls, list): _raw_recalls = []
+    for rc in _raw_recalls:
+        if not isinstance(rc, dict): continue
+        row = dict(rc); row.update(_prov(rc, "recalls", scope="variant_exact", subject_id=f"recall:{rc.get('number')}")); recalls.append(row)
+    patents = []
+    for pat in raw.get("patent_candidates") or []:
+        if not isinstance(pat, dict): continue
+        row = dict(pat); row.update(_prov(pat, "patent_candidates", default_grade=str(pat.get("evidence_grade") or "E"), scope="company_candidate_patent",
+                                          subject_id=f"patent:{pat.get('publication_number')}")); patents.append(row)
+    publications = []
+    for lit in raw.get("literature") or []:
+        if not isinstance(lit, dict): continue
+        row = dict(lit); row.update(_prov(lit, "literature", scope="publication", subject_id=f"publication:{lit.get('pmid') or lit.get('title')}")); publications.append(row)
+    # MAUDE: keep scopes separate, never merge counts
+    maude = []; pm = raw.get("postmarket_maude") if isinstance(raw.get("postmarket_maude"), dict) else {}
+    if pm.get("total_at_query") is not None:
+        item = {"label": "FARAWAVE brand broad query", "count": pm.get("total_at_query"), "search": pm.get("search"),
+                "caveat": pm.get("caveat"), "sources": pm.get("sources"), "scope": "brand_broad_not_device_specific"}
+        item.update(_prov({"sources": pm.get("sources") or ["S11"], "evidence_grade": "B", "scope": "brand_broad_not_device_specific"}, "postmarket_maude", default_grade="B", scope="brand_broad_not_device_specific", subject_id=f"{slug}:maude:brand_broad"))
+        maude.append(item)
+    m31 = pm.get("maude_31mm_analysis") if isinstance(pm.get("maude_31mm_analysis"), dict) else {}
+    if m31.get("total") is not None:
+        item = {k: m31.get(k) for k in ("query_brand", "retrieved", "total", "event_type", "year_counts", "top_product_problems", "caveats", "query_url")}
+        item.update({"label": "FARAWAVE PULSED FIELD ABLATION CATHETER, 31MM brand-string query", "count": m31.get("total"), "scope": "brand_string_31mm_catheter_not_udi_specific"})
+        item.update(_prov({"sources": ["S18"], "evidence_grade": "B", "scope": "brand_string_31mm_catheter_not_udi_specific"}, "postmarket_maude", default_grade="B", scope="brand_string_31mm_catheter_not_udi_specific", subject_id=f"{slug}:maude:brand_31mm"))
+        maude.append(item)
+    udi21 = m31.get("udi21_analysis") if isinstance(m31.get("udi21_analysis"), dict) else {}
+    if udi21:
+        item = {k: udi21.get(k) for k in ("retrieved", "n", "event_type", "year_counts", "lot_present", "recall_batch_direct_string_overlap", "recall_batch_overlap_caveat", "keyword_signals", "crack_record_detail", "death_records")}
+        item.update({"label": "UDI-DI 00191506043148 exact MAUDE reports", "count": udi21.get("n"), "scope": "udi_exact_target"})
+        item.update(_prov({"sources": ["S18"], "evidence_grade": "B", "scope": "udi_exact_target"}, "postmarket_maude", default_grade="B", scope="udi_exact_target", subject_id=f"{slug}:maude:udi_exact"))
+        maude.append(item)
+    if m31.get("any_udi") is not None:
+        item = {"label": "MAUDE any-UDI query", "count": m31.get("any_udi"), "scope": "any_udi_not_device_exact"}
+        item.update(_prov({"sources": ["S18"], "evidence_grade": "B", "scope": "any_udi_not_device_exact"}, "postmarket_maude", default_grade="B", scope="any_udi_not_device_exact", subject_id=f"{slug}:maude:any_udi"))
+        maude.append(item)
+    # Generic MAUDE shapes used by products 02-10 (postmarket_maude.total / scoped sub-objects)
+    if not maude and isinstance(pm, dict):
+        if pm.get("total") is not None or pm.get("count") is not None:
+            item = {k: pm.get(k) for k in ("query", "total", "count", "event_type", "caveat", "sample_100") if k in pm}
+            item.update({"label": str(pm.get("query") or "MAUDE query"), "count": pm.get("total", pm.get("count")), "scope": "reported_query_scope"})
+            item.update(_prov({"sources": pm.get("sources") or ["S11"], "evidence_grade": "B", "scope": "reported_query_scope"}, "postmarket_maude", default_grade="B", scope="reported_query_scope", subject_id=f"{slug}:maude:reported"))
+            maude.append(item)
+        for _k, _v in pm.items():
+            if not isinstance(_v, dict): continue
+            _cnt = _v.get("total") if _v.get("total") is not None else (_v.get("count") if _v.get("count") is not None else _v.get("n"))
+            if _cnt is None: continue
+            item = {kk: _v.get(kk) for kk in ("query", "total", "count", "n", "event_type", "caveat", "caveats", "year_counts") if kk in _v}
+            item.update({"label": str(_v.get("query") or _k), "count": _cnt, "scope": f"scope:{_k}"})
+            item.update(_prov({"sources": _v.get("sources") or ["S11"], "evidence_grade": "B", "scope": f"scope:{_k}"}, "postmarket_maude", default_grade="B", scope=f"scope:{_k}", subject_id=f"{slug}:maude:{_k}"))
+            maude.append(item)
+    # Generic postmarket.maude fallback when postmarket_maude absent
+    if not maude:
+        pst = raw.get("postmarket") if isinstance(raw.get("postmarket"), dict) else {}
+        pma = pst.get("maude") if isinstance(pst.get("maude"), dict) else {}
+        _cnt = pma.get("total") if pma.get("total") is not None else (pma.get("count") if pma.get("count") is not None else pma.get("n"))
+        if _cnt is not None:
+            item = {kk: pma.get(kk) for kk in ("query", "total", "count", "n", "event_type", "caveat", "caveats") if kk in pma}
+            item.update({"label": str(pma.get("query") or "MAUDE query"), "count": _cnt, "scope": "postmarket_maude_reported"})
+            item.update(_prov({"sources": pst.get("sources") or ["S11"], "evidence_grade": "B", "scope": "postmarket_maude_reported"}, "postmarket_maude", default_grade="B", scope="postmarket_maude_reported", subject_id=f"{slug}:maude:reported"))
+            maude.append(item)
+    competitors = []
+    landscape_notes = []
+    for c in raw.get("competitors") or []:
+        if not isinstance(c, dict): continue
+        if not c.get("competitor"):
+            if c.get("note"): landscape_notes.append(c.get("note"))
+            continue
+        row = dict(c); row.update(_prov(c, "competitors", scope="competitor_landscape", subject_id=f"{slug}:competitor:{c.get('competitor')}")); competitors.append(row)
+    timeline = []
+    for g in raw.get("generation_evolution") or []:
+        if not isinstance(g, dict): continue
+        row = dict(g); row.update(_prov(g, "generation_evolution", scope="technology_timeline", subject_id=f"{slug}:timeline:{g.get('label')}")); timeline.append(row)
+    scope_notes: list[str] = []
+    if p["aliases"].get("target_variant_note"):
+        scope_notes.append(p["aliases"]["target_variant_note"])
+    reg = raw.get("regulatory") if isinstance(raw.get("regulatory"), dict) else {}
+    if ident.get("pma"):
+        scope_notes.append(f"监管范围：PMA {ident.get('pma')} 为系统/家族级监管资料（RegulatorySubmission）；不应当表述为该具体型号独立批准。")
+    if trials:
+        scope_notes.append("临床试验：ADVENT 等系统级研究不等同于 31 mm 单型号独立临床结果。")
+    if udi21:
+        scope_notes.append("MAUDE：21 条为 UDI-DI 精确匹配报告；862 条为 31MM 品牌串；5665 条为 FARAWAVE 宽口径。三者口径不同不可相加，均为报告数非发生率/故障率。")
+    elif maude:
+        scope_notes.append("MAUDE：按 JSON 中已报告查询口径分开展示；报告数不是发生率/故障率，非目标型号特异口径已标注 scope。")
+    if patents:
+        scope_notes.append("专利：候选专利不代表已确认用于本型号内部实现；需权利要求/原文核实。")
+    sources_public = [dict(s) for s in sources]
+    coverage = [dict(x) for x in (raw.get("coverage_matrix") or []) if isinstance(x, dict)]
+    unknowns = [str(x) for x in (raw.get("unknowns") or [])]
+    conflicts = [dict(x) for x in (raw.get("conflicts") or []) if isinstance(x, dict)]
+    return {"schema": SCHEMA, "status": "resolved", "query": query, "slug": slug, "product_id": pid,
+            "matched_by": matched_by, "confidence": confidence, "title_zh": p["title_zh"], "title_en": p["title_en"],
+            "research_updated_at": updated, "schema_version": raw.get("schema_version"), "source_file": Path(p["path"]).name,
+            "identity": ident,
+            "scope_notes": scope_notes,
+            "sections": {
+                "specifications": specs, "components": components, "fda_documents": fda_documents, "original_pdfs": original_pdfs,
+                "bench_tests": bench, "clinical_trials": trials, "publications": publications, "patents": patents,
+                "maude": maude, "recalls": recalls, "competitors": competitors, "competitor_landscape_notes": landscape_notes,
+                "technology_timeline": timeline, "regulatory": reg, "indications": raw.get("indications") or {},
+                "regulatory_s007": raw.get("regulatory_s007") or {}, "components_materials": raw.get("components_materials") or {},
+                "technology_principle": raw.get("technology_principle") or {}, "workflow": raw.get("workflow") or [],
+                "sources": sources_public, "coverage_matrix": coverage, "unknowns": unknowns, "conflicts": conflicts,
+                "data_status": raw.get("status"), "coverage": raw.get("coverage_matrix") or [],
+            },
+            "counts": {"specifications": len(specs), "components": len(components), "fda_documents": len(fda_documents),
+                       "original_pdfs": len(original_pdfs), "bench_tests": len(bench), "clinical_trials": len(trials),
+                       "publications": len(publications), "patents": len(patents), "maude_scopes": len(maude),
+                       "recalls": len(recalls), "competitors": len(competitors), "sources": len(sources),
+                       "unknowns": len(unknowns), "conflicts": len(conflicts)},
+            "candidates": [_product_candidate_row(p)], "excluded": []}
+
+
+def _esc(value: Any) -> str:
+    return html.escape(str(value if value is not None else ""), quote=True)
+
+
+def _safe_url(url: Any) -> str:
+    u = str(url or "").strip()
+    return u if u.startswith(("http://", "https://")) else ""
+
+
+def _link(source_url: Any, source_id: Any = None, label: str = "来源") -> str:
+    u = _safe_url(source_url)
+    if u:
+        return f'<a href="{_esc(u)}" rel="noreferrer noopener" target="_blank">{_esc(label)}</a>'
+    return f'<span class="muted">{_esc(source_id or label)}</span>'
+
+
+def _prov_html(item: dict[str, Any]) -> str:
+    parts = []
+    if item.get("evidence_grade"): parts.append(f'等级 {_esc(item.get("evidence_grade"))}')
+    if item.get("verification_status"): parts.append(_esc(item.get("verification_status")))
+    if item.get("scope"): parts.append(f'范围 {_esc(item.get("scope"))}')
+    if item.get("source_id"): parts.append(_esc(item.get("source_id")))
+    return " · ".join(parts)
+
+
+def render_flagship_summary(res: dict[str, Any] | None) -> str:
+    if not isinstance(res, dict) or res.get("status") != "resolved": return ""
+    c = res.get("counts") or {}; ident = res.get("identity") or {}
+    maude = res.get("sections", {}).get("maude") or []
+    m_parts = []
+    for m in maude:
+        if m.get("count") is not None:
+            label = {"brand_broad_not_device_specific": "宽口径品牌", "brand_string_31mm_catheter_not_udi_specific": "31MM 品牌串",
+                     "udi_exact_target": "UDI 精确", "any_udi_not_device_exact": "任意 UDI", "reported_query_scope": "已报告查询口径", "scope:g4_system": "G4 系统", "scope:g4_delivery": "G4 输送", "scope:broad_brand_query": "宽口径品牌", "scope:legacy_delivery": "legacy 输送"}.get(str(m.get("scope")), str(m.get("scope")))
+            m_parts.append(f"{_esc(label)} {_esc(m.get('count'))} 条")
+    trials = res.get("sections", {}).get("clinical_trials") or []
+    trial_txt = f"{len(trials)} 项系统级/研究" if trials else "0 项已录入"
+    return ('<div class="flagship-summary" style="border:1px solid #c8d6e5;padding:8px 12px;margin:8px 0;border-radius:6px">'
+            f'<b>FLAGSHIP 深度研究证据</b> · 更新 {_esc(res.get("research_updated_at") or "未知")} · 匹配方式 {_esc(res.get("matched_by"))}'
+            f'<ul class="small" style="margin:6px 0 2px 18px">'
+            f'<li><b>规格</b> {len(res.get("sections", {}).get("specifications") or [])} 条；'
+            f'<b>系统/家族级监管</b> {_esc(ident.get("pma") or "—")}；<b>召回</b> {len(res.get("sections", {}).get("recalls") or [])} 条；'
+            f'<b>临床试验</b> {_esc(trial_txt)}；<b>论文</b> {len(res.get("sections", {}).get("publications") or [])} 篇；'
+            f'<b>候选专利</b> {len(res.get("sections", {}).get("patents") or [])} 条；<b>来源</b> {c.get("sources", 0)} 条</li>'
+            + (f'<li><b>MAUDE 分口径</b>：{_esc("；".join(m_parts))}（报告数，不是故障率/发生率）</li>' if m_parts else "")
+            + '<li class="muted">下方旧 UDI/510(k) 索引段落仅统计旧 510(k) 登记链，与上列旗舰证据范围不同；旗舰结论以上方为准。</li>'
+            '</ul></div>')
+
+
+def render_flagship_html(res: dict[str, Any] | None, *, compact: bool = False) -> str:
+    if not isinstance(res, dict): return ""
+    status = res.get("status")
+    if status == "ambiguous":
+        rows = "".join(f'<li><a href="/device?query={_esc(c.get("udi_di") or c.get("ref") or "")}">{_esc(c.get("title_zh") or c.get("slug"))}</a>'
+                       f' {_esc(c.get("ref") or "")} {_esc(c.get("udi_di") or "")}</li>' for c in res.get("candidates") or [])
+        return f'<section class="flagship-evidence" id="flagship-evidence"><h2>FLAGSHIP 深度研究证据</h2><p class="small">{_esc(res.get("note") or "多个候选，请精确选择")}</p><ul>{rows}</ul></section>'
+    if status == "variant_excluded":
+        rows = "".join(f'<li>{_esc(x.get("ref") or "")} {_esc(x.get("udi_di") or "")} — {_esc(x.get("reason") or "")}</li>' for x in res.get("excluded") or [])
+        return f'<section class="flagship-evidence" id="flagship-evidence"><h2>FLAGSHIP 深度研究证据</h2><p class="small">{_esc(res.get("note") or "")}</p><ul>{rows}</ul></section>'
+    if status != "resolved": return ""
+    s = res.get("sections") or {}; ident = res.get("identity") or {}; counts = res.get("counts") or {}
+    if compact:
+        return (f'<section class="flagship-evidence" id="flagship-evidence" style="border:1px solid #c8d6e5;padding:8px 12px;margin:8px 0;border-radius:6px">'
+                f'<b>FLAGSHIP 档案候选</b>：{_esc(res.get("title_zh"))} · REF {_esc(ident.get("ref") or "—")} · UDI-DI {_esc(ident.get("udi_di") or "—")}'
+                f' · <a href="/device?query={_esc(ident.get("udi_di") or ident.get("ref") or "")}">查看精确 31 mm 档案 →</a>'
+                + (f'<div class="small muted">{_esc(res["scope_notes"][0])}</div>' if res.get("scope_notes") else "")
+                + '</section>')
+    parts = ['<section class="flagship-evidence" id="flagship-evidence" style="border:1px solid #c8d6e5;padding:10px 14px;margin:12px 0;border-radius:8px">']
+    parts.append(f'<h2 style="margin-top:4px">FLAGSHIP 深度研究证据 · {_esc(res.get("title_zh"))}</h2>')
+    parts.append(f'<p class="small muted">已核验档案 · 更新 {_esc(res.get("research_updated_at") or "未知")} · 文件 {_esc(res.get("source_file"))} · 匹配 {_esc(res.get("matched_by"))} · 来源 {counts.get("sources", 0)} 条</p>')
+    if res.get("scope_notes"):
+        parts.append('<div class="gap" style="font-size:0.92em"><b>适用范围与口径（先读）</b><ul style="margin:4px 0 4px 18px">' + "".join(f'<li>{_esc(n)}</li>' for n in res["scope_notes"]) + '</ul></div>')
+    if res.get("identity"):
+        parts.append('<p class="small"><b>精确身份</b>：' + " · ".join(f'{_esc(k)}: <code>{_esc(v)}</code>' for k, v in res["identity"].items() if k in ("manufacturer", "brand", "product_family", "specific_model", "ref", "udi_di", "pma", "product_code", "recall", "clinical_trial")) + '</p>')
+    # Specifications
+    specs = s.get("specifications") or []
+    parts.append('<h3>技术规格（' + str(len(specs)) + '）</h3>')
+    if specs:
+        parts.append('<table class="small"><thead><tr><th>参数</th><th>值</th><th>适用型号/条件</th><th>证据</th><th>来源</th></tr></thead><tbody>')
+        for sp in specs:
+            unit = f" {sp.get('unit')}" if sp.get("unit") else ""
+            parts.append(f'<tr><td>{_esc(sp.get("parameter"))}</td><td><b>{_esc(sp.get("value"))}{_esc(unit)}</b></td>'
+                         f'<td>{_esc(sp.get("applies_to") or "")}<br><span class="muted">{_esc(sp.get("condition") or "")}</span></td>'
+                         f'<td>{_esc(_prov_html(sp))}</td><td>{_link(sp.get("source_url"), sp.get("source_id"))}</td></tr>')
+        parts.append('</tbody></table>')
+    else:
+        parts.append('<p class="small muted">该产品尚无已核验技术规格条目（不伪造）。</p>')
+    # components
+    comps = s.get("components") or []
+    if comps:
+        parts.append('<h3>产品组件与配套关系</h3><ul class="small">' + "".join(f'<li><b>{_esc(c.get("component"))}</b> — {_esc(c.get("role"))} <span class="muted">({_esc(_prov_html(c))})</span></li>' for c in comps) + '</ul>')
+    # FDA docs
+    docs = s.get("fda_documents") or []; pdfs = s.get("original_pdfs") or []
+    if docs:
+        parts.append(f'<h3>FDA 监管文件 / 原始 PDF（{len(pdfs)} 份可打开原件）</h3><ul class="small">')
+        for d in docs:
+            parts.append(f'<li>{_esc(d.get("source_id") or "")} · {_link(d.get("url"), d.get("source_id"), label=(d.get("title") or "打开原件"))} <span class="muted">· {_esc(d.get("source_type") or "")} · {_esc(d.get("evidence_grade") or "")}</span></li>')
+        parts.append('</ul>')
+    # bench
+    bench = s.get("bench_tests") or []
+    if bench:
+        parts.append('<h3>台架 / 工程 / 临床前验证</h3><ul class="small">' + "".join(f'<li><b>{_esc(b.get("category"))}</b> [{_esc(b.get("grade") or b.get("evidence_grade"))}/{_esc(b.get("status") or b.get("verification_status"))}] {_esc(b.get("evidence"))}</li>' for b in bench) + '</ul>')
+    # trials
+    trials = s.get("clinical_trials") or []
+    if trials:
+        parts.append('<h3>临床试验（注意范围）</h3><ul class="small">')
+        for tr in trials:
+            parts.append(f'<li><b>{_esc(tr.get("nct"))} {_esc(tr.get("acronym") or "")}</b> — {_esc(tr.get("title"))}'
+                         f' <span class="muted">[{_esc(tr.get("status"))}; 入组 {_esc(tr.get("enrollment"))}]</span>'
+                         f'<br><span class="muted">范围 {_esc(tr.get("scope"))} · {_esc(tr.get("limitations") or "")} · {_esc(_prov_html(tr))}</span></li>')
+        parts.append('</ul>')
+    # MAUDE
+    maude = s.get("maude") or []
+    if maude:
+        parts.append('<h3>MAUDE 上市后报告（分口径，禁止相加；报告数非发生率/故障率）</h3><ul class="small">')
+        for m in maude:
+            extra = ""
+            if m.get("event_type"): extra += f" · event_type={_esc(json.dumps(m.get('event_type'), ensure_ascii=False))}"
+            if m.get("caveat"): extra += f" · caveat={_esc(m.get('caveat'))}"
+            if m.get("caveats"): extra += f" · caveats={_esc('; '.join(str(x) for x in m.get('caveats') or []))}"
+            parts.append(f'<li><b>{_esc(m.get("label"))}</b>：<b>{_esc(m.get("count"))}</b> 条 <span class="muted">· 范围 {_esc(m.get("scope"))} · {_esc(_prov_html(m))}{extra}</span></li>')
+        parts.append('</ul>')
+    # recalls
+    recalls = s.get("recalls") or []
+    if recalls:
+        parts.append('<h3>召回记录</h3><ul class="small">')
+        for r in recalls:
+            parts.append(f'<li><b>{_esc(r.get("number"))}</b> · {_esc(r.get("status"))} · UDI-DI {_esc(r.get("udi_di"))} · 发起 {_esc(r.get("event_date_initiated"))} · {_esc(r.get("reason"))}'
+                         f' <span class="muted">（{_esc(r.get("firm"))}；批次 {_esc(", ".join(r.get("batch_numbers") or [])[:120])}；{_esc(_prov_html(r))}）</span></li>')
+        parts.append('</ul>')
+    # patents
+    patents = s.get("patents") or []
+    if patents:
+        parts.append('<h3>专利（候选，不等于已确认采用）</h3><ul class="small">')
+        for p in patents:
+            parts.append(f'<li><b>{_esc(p.get("publication_number"))}</b> — {_esc(p.get("title"))} <span class="muted">· {_esc(p.get("assignee") or "")} · {_esc(p.get("status") or "")} · {_esc(_prov_html(p))}</span></li>')
+        parts.append('</ul>')
+    # publications
+    pubs = s.get("publications") or []
+    if pubs:
+        parts.append('<h3>论文</h3><ul class="small">')
+        for p in pubs:
+            pmid = p.get("pmid"); link = f'<a href="https://pubmed.ncbi.nlm.nih.gov/{_esc(pmid)}/" target="_blank" rel="noopener">PMID {_esc(pmid)}</a>' if pmid else _esc(p.get("source_id") or "来源")
+            parts.append(f'<li>{link} — {_esc(p.get("title"))} <span class="muted">· {_esc(p.get("journal") or "")} · {_esc(p.get("relation") or "")} · {_esc(_prov_html(p))}</span></li>')
+        parts.append('</ul>')
+    # competitors
+    comp = s.get("competitors") or []
+    if comp:
+        parts.append('<h3>竞品 / 技术路线（同口径比较线索，非头对头结论）</h3><ul class="small">')
+        for c in comp:
+            parts.append(f'<li><b>{_esc(c.get("competitor"))}</b> — {_esc(c.get("status") or "")} <span class="muted">· PMA {_esc(c.get("pma") or "")} · {_esc(_prov_html(c))}</span></li>')
+        parts.append('</ul>')
+    # timeline
+    tl = s.get("technology_timeline") or []
+    if tl:
+        parts.append('<h3>技术演进时间线</h3><ul class="small">' + "".join(f'<li><b>{_esc(g.get("label"))}</b> — {_esc(g.get("relation"))} <span class="muted">({_esc(g.get("grade") or "")})</span></li>' for g in tl) + '</ul>')
+    # conflicts/unknowns
+    conflicts = s.get("conflicts") or []; unknowns = s.get("unknowns") or []
+    if conflicts:
+        parts.append('<h3>冲突与口径保留</h3><ul class="small">' + "".join(f'<li><b>{_esc(c.get("topic"))}</b>: {_esc(c.get("detail"))}</li>' for c in conflicts) + '</ul>')
+    if unknowns:
+        parts.append('<details><summary class="small">未知项（' + str(len(unknowns)) + '）</summary><ul class="small">' + "".join(f'<li>{_esc(x)}</li>' for x in unknowns) + '</ul></details>')
+    cov = s.get("coverage_matrix") or []
+    if cov:
+        parts.append('<details><summary class="small">研究覆盖矩阵（' + str(len(cov)) + '）</summary><table class="small"><thead><tr><th>来源</th><th>状态</th><th>结果</th></tr></thead><tbody>')
+        for c in cov:
+            parts.append(f'<tr><td>{_esc(c.get("source"))}</td><td>{_esc(c.get("status"))}</td><td>{_esc(c.get("result") or c.get("note") or "")}</td></tr>')
+        parts.append('</tbody></table></details>')
+    srcs = s.get("sources") or []
+    if srcs:
+        parts.append('<details><summary class="small">来源索引（' + str(len(srcs)) + '）</summary><ul class="small">')
+        for x in srcs:
+            parts.append(f'<li>{_esc(x.get("id"))} · {_link(x.get("url"), x.get("id"), label=(x.get("title") or x.get("url") or "来源"))} <span class="muted">· {_esc(x.get("publisher") or "")} · {_esc(x.get("source_type") or "")} · {_esc(x.get("evidence_grade") or "")}</span></li>')
+        parts.append('</ul></details>')
+    parts.append('</section>')
+    return chr(10).join(parts)
+
+
+def resolve_for_payload(payload: Any, fallback_query: str = "", *, explicit_dir: str | Path | None = None, explicit_aliases: str | Path | None = None) -> dict[str, Any] | None:
+    """Find flagship evidence for a product API payload by trying its identifier strings."""
+    seen: list[str] = []
+    def walk(obj: Any, depth: int = 0) -> None:
+        if depth > 5 or len(seen) >= 60: return
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if isinstance(v, (str, int)):
+                    sv = str(v).strip()
+                    if sv and (re.search(r"\d{6,}|^[A-Z]\d{3,}|^[MKP]\d{5,}$", str(k), re.I) or re.search(r"^\d{8,14}$|^[MKP]\d{5,}(/S\d+)?$|^[A-Z]{1,5}-?\d{3,}[A-Z0-9-]*$", sv, re.I)):
+                        seen.append(sv)
+                walk(v, depth + 1)
+        elif isinstance(obj, list):
+            for v in obj[:50]: walk(v, depth + 1)
+    walk(payload)
+    if fallback_query: seen.insert(0, str(fallback_query))
+    tried = set()
+    for q in seen:
+        if q in tried: continue
+        tried.add(q)
+        res = resolve_flagship(q, explicit_dir=explicit_dir, explicit_aliases=explicit_aliases)
+        if isinstance(res, dict) and res.get("status") == "resolved":
+            return res
+    return None
+
+
+__all__ = ["resolve_flagship", "resolve_for_payload", "list_products", "data_dir", "aliases_path", "render_flagship_html", "render_flagship_summary", "load_aliases", "SCHEMA", "SCHEMA_RESOLUTION"]

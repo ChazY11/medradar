@@ -1502,3 +1502,8 @@ entries:
     status: GREEN
     content: json
     synthetic: false
+  - path: config/flagship/aliases.json
+    source_id: curated_configuration
+    status: GREEN
+    content: json
+    synthetic: false
