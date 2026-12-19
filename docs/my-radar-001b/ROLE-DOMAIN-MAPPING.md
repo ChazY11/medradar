@@ -1,0 +1,25 @@
+# MY-RADAR-001B · 岗位模板默认领域映射（001A→001B 保守映射）
+
+- 背景：001A role_templates 默认领域有 17 个不同 ID；001B 原有领域仅 5 个精确重叠（patient_monitoring、medical_software_ai、surgical_robotics、endoscopy_minimally_invasive、materials_implants）。为补齐岗位默认领域参考，按标签等同/近义建立**显式保守映射表** `ROLE_DOMAIN_MAP_001A_001B`：
+  - patient_monitoring → patient_monitoring
+  - medical_software_ai → medical_software_ai
+  - surgical_robotics → surgical_robotics
+  - cardiovascular_intervention → cardiovascular（心血管介入）
+  - respiratory_support → respiratory_anesthesia（呼吸支持→呼吸与麻醉）
+  - medical_sensors → sensors（医疗传感器）
+  - surgical_instruments → surgical（外科手术器械→外科器械）
+  - materials_implants → materials_implants
+  - electrophysiology_ablation → electrophysiology（电生理与消融）
+  - ecg_diagnosis → ecg_diagnostics（心电诊断）
+  - endoscopy_minimally_invasive → endoscopy_minimally_invasive
+  - ultrasound_imaging → ultrasound（超声影像）
+- 剩余 5 个 001A default_domains（electronics_hardware、analog_frontend、dsp、energy_battery、emc）本质是跨领域技术而非领域，不映射为 001B 领域；它们已由同一岗位的 `default_technologies`（已接入 001A 26 技术目录）覆盖。
+- 生效范围：payload `role_defaults.domains`（供设置模板提示与我的情报 +5 软建议）；仅当条目 domain_ids 命中且用户未显式选择该领域时提示/加权；不参与筛选、不改变计数。
+- 结果示例：
+  - algorithm_engineer 默认领域：medical_software_ai、ecg_diagnostics、patient_monitoring（原仅 2 个精确重叠）
+  - clinical_research：cardiovascular、electrophysiology、medical_software_ai
+  - hardware_engineer：domains=[]（其默认技术 electronics_hardware/analog_frontend/dsp/energy_battery/emc 已在 technologies 中）
+- 验证：
+  - `tests/test_my_radar.py` **41 passed**（新增映射表键/映射后领域集合/硬件角色无领域/技术默认完整/所有映射领域存在断言）。
+  - 岗位软建议专项 **3/3**、模板提示专项 **4/4**、每日情报 Chrome 回归 **29/29** 通过（本机）。
+  - 生产部署待 ROLE03。

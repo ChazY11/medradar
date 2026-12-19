@@ -323,6 +323,22 @@ def match_technologies_001a(item: Mapping[str, Any]) -> tuple[list[str], list[st
 
 
 
+ROLE_DOMAIN_MAP_001A_001B = {
+    'patient_monitoring': 'patient_monitoring',
+    'medical_software_ai': 'medical_software_ai',
+    'surgical_robotics': 'surgical_robotics',
+    'cardiovascular_intervention': 'cardiovascular',
+    'respiratory_support': 'respiratory_anesthesia',
+    'medical_sensors': 'sensors',
+    'surgical_instruments': 'surgical',
+    'materials_implants': 'materials_implants',
+    'electrophysiology_ablation': 'electrophysiology',
+    'ecg_diagnosis': 'ecg_diagnostics',
+    'endoscopy_minimally_invasive': 'endoscopy_minimally_invasive',
+    'ultrasound_imaging': 'ultrasound',
+}
+
+
 def role_default_catalog_001a() -> dict[str, dict[str, list[str]]]:
     """001A role templates mapped onto 001B-supported 001A technologies and exactly-overlapping domains (soft suggestions only)."""
     root = Path(__file__).resolve().parents[2]
@@ -337,9 +353,14 @@ def role_default_catalog_001a() -> dict[str, dict[str, list[str]]]:
         rid = str(role.get('id') or '').strip()
         if not rid:
             continue
+        mapped_domains = []
+        for src_dom in role.get('default_domains') or []:
+            dst_dom = ROLE_DOMAIN_MAP_001A_001B.get(str(src_dom), str(src_dom))
+            if dst_dom in dom_ids and dst_dom not in mapped_domains:
+                mapped_domains.append(dst_dom)
         out[rid] = {
             'technologies': [x for x in (role.get('default_technologies') or []) if x in tech_ids],
-            'domains': [x for x in (role.get('default_domains') or []) if x in dom_ids],
+            'domains': mapped_domains,
         }
     if 'regulatory_affairs' in out:
         out['regulatory'] = out['regulatory_affairs']
