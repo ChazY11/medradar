@@ -341,7 +341,7 @@ def _specs_table(data):
         if isinstance(s,dict):
             c=_spec_category(str(s.get("parameter") or ""))
             if c not in cats: cats.append(c)
-    bar='<div class="fp-filter" role="group" aria-label="参数分类"><button type="button" data-speccat="all" aria-pressed="true">全部</button>'+''.join(f'<button type="button" data-speccat="{_e(c)}" aria-pressed="false">{_e(c)}</button>' for c in cats)+'<input type="search" id="fp-spec-search" placeholder="搜索参数：电极、导丝、长度…" aria-label="搜索参数"><button type="button" class="fp-orig" id="fp-spec-clear">清空参数搜索</button><span class="fp-filter-count" id="fp-spec-count"></span></div>'
+    bar='<div class="fp-filter" role="group" aria-label="参数分类"><button type="button" data-speccat="all" aria-pressed="true">全部</button>'+''.join(f'<button type="button" data-speccat="{_e(c)}" aria-pressed="false">{_e(c)}</button>' for c in cats)+'<input type="search" id="fp-spec-search" placeholder="搜索参数：电极、导丝、长度…" aria-label="搜索参数"><button type="button" class="fp-orig" id="fp-spec-clear">清空参数搜索</button><button type="button" class="fp-orig" id="fp-copy-specs">复制参数表</button><span class="fp-filter-count" id="fp-spec-count"></span></div>'
     out=[bar,'<div class="fp-table-wrap"><table class="fp-table"><thead><tr><th>参数</th><th>公开值</th><th>适用范围/条件</th><th>证据</th></tr></thead><tbody>']
     for s in specs:
         if not isinstance(s, dict): continue
@@ -765,6 +765,7 @@ PRODUCT_JS = r'''<script>
   sbtns.forEach(function(b){ b.addEventListener('click',function(){setSpec(b.dataset.speccat);}); });
   if(spq) spq.addEventListener('input', function(){ setSpec(_spcat); });
   var spclr=document.getElementById('fp-spec-clear'); if(spclr) spclr.addEventListener('click', function(){ if(spq){ spq.value=''; } setSpec(_spcat); if(spq) spq.focus(); });
+  var cs=document.getElementById('fp-copy-specs'); if(cs){ var _cst=cs.textContent; cs.addEventListener('click', function(){ var lines=['分类/参数	公开值与解释	适用范围/条件']; root.querySelectorAll('.fp-spec-row').forEach(function(tr){ if(tr.hidden) return; var tds=tr.querySelectorAll('td'); var arr=[]; for(var i=0;i<3;i++){ if(tds[i]) arr.push((tds[i].innerText||'').replace(/\s+/g,' ').trim()); } lines.push(arr.join('\t')); }); var txt=lines.join('\n'); if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ cs.textContent='已复制参数表'; setTimeout(function(){ cs.textContent=_cst; },1500); }); } else { window.prompt('复制参数表', txt); } }); }
   setSpec('all');
   root.querySelectorAll('[data-share]').forEach(function(b){ b.addEventListener('click', function(){ var u=new URL(location.href); u.hash=b.dataset.share; if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(u.toString()).then(function(){ b.textContent='已复制'; setTimeout(function(){ b.textContent='复制本节链接'; },1500); }); } else { window.prompt('复制本节链接', u.toString()); } }); });
   modeBtns.forEach(function(b){ b.addEventListener('click', function(){ var u=new URL(location.href); u.searchParams.set('mode', b.dataset.depth); history.replaceState(null,'',u); }); });
