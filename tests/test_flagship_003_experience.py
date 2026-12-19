@@ -326,3 +326,9 @@ def test_round128_mobile_toc_closes_after_navigation():
 def test_round129_reading_progress_bar():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert "id='fp-progress'" in html and 'scrollHeight' in html and 'window.scrollY' in html
+
+
+def test_round130_progress_bar_hidden_in_print_and_live_counts():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert '@media print{#fp-progress{display:none!important}}' in html
+    assert html.count('aria-live="polite"') >= 2
