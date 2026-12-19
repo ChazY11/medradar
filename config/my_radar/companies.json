@@ -1,0 +1,648 @@
+{
+  "schema": "my-radar.companies.v1",
+  "version": "2026-12-19",
+  "notes": "Canonical company master for MY-RADAR; relations carry type and effective dates where known. Reuse existing config/companies_device.json aliases as additional evidence when available.",
+  "companies": [
+    {
+      "canonical_company_id": "mindray",
+      "name_zh": "迈瑞医疗",
+      "name_en": "Mindray",
+      "aliases": [
+        "迈瑞",
+        "Mindray Bio-Medical",
+        "Shenzhen Mindray",
+        "Mindray Medical"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ]
+    },
+    {
+      "canonical_company_id": "philips",
+      "name_zh": "飞利浦",
+      "name_en": "Philips",
+      "aliases": [
+        "皇家飞利浦",
+        "Royal Philips",
+        "Koninklijke Philips",
+        "Philips Healthcare",
+        "飞利浦医疗",
+        "Philips Medical Systems"
+      ],
+      "brands": [
+        "Philips Respironics"
+      ],
+      "parent_company_id": null,
+      "relations": [
+        {
+          "type": "brand",
+          "name": "Philips Respironics",
+          "effective_from": null,
+          "effective_to": null,
+          "confidence": 0.9
+        }
+      ],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ]
+    },
+    {
+      "canonical_company_id": "ge_healthcare",
+      "name_zh": "GE医疗",
+      "name_en": "GE HealthCare",
+      "aliases": [
+        "GE Healthcare",
+        "GEHC",
+        "GE Medical Systems",
+        "通用电气医疗"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": "2023-01-04",
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ],
+      "note": "independent since spin-off; historical events before 2023 may belong to GE"
+    },
+    {
+      "canonical_company_id": "draeger",
+      "name_zh": "德尔格",
+      "name_en": "Dräger",
+      "aliases": [
+        "Draeger",
+        "Drägerwerk",
+        "Draegerwerk AG & Co KGaA",
+        "Dräger Medical",
+        "德尔格医疗"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ]
+    },
+    {
+      "canonical_company_id": "medtronic",
+      "name_zh": "美敦力",
+      "name_en": "Medtronic",
+      "aliases": [
+        "Medtronic plc",
+        "Medtronic Inc",
+        "Medtronic Vascular",
+        "Medtronic MiniMed"
+      ],
+      "brands": [
+        "Micra",
+        "Hugo RAS",
+        "HARMONIC"
+      ],
+      "parent_company_id": null,
+      "relations": [
+        {
+          "type": "subsidiary",
+          "name": "Covidien",
+          "canonical_company_id": "covidien",
+          "effective_from": "2015-01-26",
+          "effective_to": null,
+          "confidence": 0.95
+        }
+      ],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "user-required company list",
+        "config/companies_device.json"
+      ]
+    },
+    {
+      "canonical_company_id": "covidien",
+      "name_zh": "柯惠医疗",
+      "name_en": "Covidien",
+      "aliases": [
+        "Covidien LP",
+        "Covidien, LLC",
+        "柯惠"
+      ],
+      "brands": [
+        "Valleylab"
+      ],
+      "parent_company_id": "medtronic",
+      "relations": [
+        {
+          "type": "parent",
+          "canonical_company_id": "medtronic",
+          "effective_from": "2015-01-26",
+          "effective_to": null,
+          "confidence": 0.95
+        }
+      ],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "my-radar relation seed"
+      ]
+    },
+    {
+      "canonical_company_id": "boston_scientific",
+      "name_zh": "波士顿科学",
+      "name_en": "Boston Scientific",
+      "aliases": [
+        "BSC",
+        "Boston Scientific Corp",
+        "Boston Scientific Corporation",
+        "波科"
+      ],
+      "brands": [
+        "FARAWAVE",
+        "FARAPULSE"
+      ],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ]
+    },
+    {
+      "canonical_company_id": "abbott",
+      "name_zh": "雅培",
+      "name_en": "Abbott",
+      "aliases": [
+        "Abbott Laboratories",
+        "Abbott Medical",
+        "Abbott Vascular",
+        "Abbott Laboratories Inc",
+        "St. Jude Medical",
+        "雅培医疗"
+      ],
+      "brands": [
+        "TriClip",
+        "MitraClip",
+        "St. Jude Medical"
+      ],
+      "parent_company_id": null,
+      "relations": [
+        {
+          "type": "subsidiary",
+          "name": "St. Jude Medical",
+          "effective_from": "2017-01-04",
+          "effective_to": null,
+          "confidence": 0.9
+        }
+      ],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ]
+    },
+    {
+      "canonical_company_id": "johnson_johnson_medtech",
+      "name_zh": "强生医疗科技",
+      "name_en": "Johnson & Johnson MedTech",
+      "aliases": [
+        "Johnson & Johnson",
+        "J&J",
+        "J&J MedTech",
+        "强生",
+        "强生医疗",
+        "强生医疗科技",
+        "Ethicon",
+        "Ethicon Endo-Surgery",
+        "Biosense Webster",
+        "DePuy Synthes",
+        "Cerenovus",
+        "Auris Health"
+      ],
+      "brands": [
+        "Ethicon",
+        "Biosense Webster",
+        "DePuy Synthes",
+        "Cerenovus",
+        "Auris Health"
+      ],
+      "parent_company_id": "johnson_johnson",
+      "relations": [
+        {
+          "type": "subsidiary",
+          "name": "Ethicon",
+          "effective_from": null,
+          "effective_to": null,
+          "confidence": 0.95
+        },
+        {
+          "type": "subsidiary",
+          "name": "Biosense Webster",
+          "effective_from": null,
+          "effective_to": null,
+          "confidence": 0.95
+        },
+        {
+          "type": "subsidiary",
+          "name": "DePuy Synthes",
+          "effective_from": null,
+          "effective_to": null,
+          "confidence": 0.95
+        }
+      ],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "user-required company list",
+        "config/companies_device.json"
+      ]
+    },
+    {
+      "canonical_company_id": "johnson_johnson",
+      "name_zh": "强生",
+      "name_en": "Johnson & Johnson",
+      "aliases": [
+        "Johnson & Johnson",
+        "JNJ"
+      ],
+      "brands": [
+        "J&J MedTech"
+      ],
+      "parent_company_id": null,
+      "relations": [
+        {
+          "type": "subsidiary",
+          "canonical_company_id": "johnson_johnson_medtech",
+          "effective_from": null,
+          "effective_to": null,
+          "confidence": 0.95
+        }
+      ],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "my-radar relation seed"
+      ]
+    },
+    {
+      "canonical_company_id": "siemens_healthineers",
+      "name_zh": "西门子医疗",
+      "name_en": "Siemens Healthineers",
+      "aliases": [
+        "Siemens Medical Solutions",
+        "Siemens Healthcare",
+        "西门子医疗系统",
+        "Siemens Healthineers AG"
+      ],
+      "brands": [
+        "Siemens Healthineers"
+      ],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": "2018-03-16",
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ]
+    },
+    {
+      "canonical_company_id": "masimo",
+      "name_zh": "Masimo",
+      "name_en": "Masimo",
+      "aliases": [
+        "Masimo Corporation",
+        "Masimo Corp",
+        "迈心诺"
+      ],
+      "brands": [
+        "Root",
+        "SET",
+        "rainbow"
+      ],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ]
+    },
+    {
+      "canonical_company_id": "nihon_kohden",
+      "name_zh": "日本光电",
+      "name_en": "Nihon Kohden",
+      "aliases": [
+        "Nihon Kohden Corporation",
+        "日本光電"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ]
+    },
+    {
+      "canonical_company_id": "edwards_lifesciences",
+      "name_zh": "爱德华生命科学",
+      "name_en": "Edwards Lifesciences",
+      "aliases": [
+        "Edwards Lifesciences LLC",
+        "Edwards Lifesciences Corporation",
+        "爱德华"
+      ],
+      "brands": [
+        "EVOQUE",
+        "SAPIEN"
+      ],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ]
+    },
+    {
+      "canonical_company_id": "stryker",
+      "name_zh": "史赛克",
+      "name_en": "Stryker",
+      "aliases": [
+        "Stryker Corporation",
+        "Stryker Medical",
+        "Stryker Sustainability Solutions"
+      ],
+      "brands": [
+        "Stryker"
+      ],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ]
+    },
+    {
+      "canonical_company_id": "baxter",
+      "name_zh": "百特",
+      "name_en": "Baxter",
+      "aliases": [
+        "Baxter International",
+        "Baxter Healthcare",
+        "Baxter Inc",
+        "Hillrom"
+      ],
+      "brands": [
+        "Hillrom"
+      ],
+      "parent_company_id": null,
+      "relations": [
+        {
+          "type": "subsidiary",
+          "name": "Hillrom",
+          "effective_from": "2021-12-13",
+          "effective_to": null,
+          "confidence": 0.9
+        }
+      ],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ]
+    },
+    {
+      "canonical_company_id": "bd",
+      "name_zh": "碧迪",
+      "name_en": "BD",
+      "aliases": [
+        "Becton Dickinson",
+        "Becton, Dickinson and Company",
+        "BD Biosciences",
+        "BD Medical",
+        "C. R. Bard",
+        "巴德"
+      ],
+      "brands": [
+        "BD",
+        "Bard"
+      ],
+      "parent_company_id": null,
+      "relations": [
+        {
+          "type": "subsidiary",
+          "name": "C. R. Bard",
+          "effective_from": "2017-12-29",
+          "effective_to": null,
+          "confidence": 0.9
+        }
+      ],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ],
+      "short_alias_note": "BD requires uppercase/word-boundary context"
+    },
+    {
+      "canonical_company_id": "b_braun",
+      "name_zh": "贝朗",
+      "name_en": "B. Braun",
+      "aliases": [
+        "B Braun",
+        "B. Braun Melsungen",
+        "B. Braun Medical",
+        "Aesculap",
+        "贝朗医疗"
+      ],
+      "brands": [
+        "Aesculap"
+      ],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ]
+    },
+    {
+      "canonical_company_id": "terumo",
+      "name_zh": "泰尔茂",
+      "name_en": "Terumo",
+      "aliases": [
+        "Terumo Corporation",
+        "Terumo Medical",
+        "Terumo BCT",
+        "泰尔茂医疗"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ]
+    },
+    {
+      "canonical_company_id": "olympus",
+      "name_zh": "奥林巴斯",
+      "name_en": "Olympus",
+      "aliases": [
+        "Olympus Corporation",
+        "Olympus Medical",
+        "Olympus Medical Systems"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ]
+    },
+    {
+      "canonical_company_id": "resmed",
+      "name_zh": "瑞思迈",
+      "name_en": "ResMed",
+      "aliases": [
+        "ResMed Inc",
+        "ResMed Corp"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ]
+    },
+    {
+      "canonical_company_id": "hamilton_medical",
+      "name_zh": "Hamilton Medical",
+      "name_en": "Hamilton Medical",
+      "aliases": [
+        "Hamilton Medical AG",
+        "Hamilton"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ]
+    },
+    {
+      "canonical_company_id": "getinge",
+      "name_zh": "Getinge",
+      "name_en": "Getinge",
+      "aliases": [
+        "Getinge AB",
+        "Maquet",
+        "Getinge Group"
+      ],
+      "brands": [
+        "Maquet"
+      ],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ]
+    },
+    {
+      "canonical_company_id": "fisher_paykel",
+      "name_zh": "Fisher & Paykel Healthcare",
+      "name_en": "Fisher & Paykel Healthcare",
+      "aliases": [
+        "Fisher & Paykel",
+        "F&P Healthcare",
+        "Fisher and Paykel"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ]
+    },
+    {
+      "canonical_company_id": "intuitive_surgical",
+      "name_zh": "直觉外科",
+      "name_en": "Intuitive Surgical",
+      "aliases": [
+        "Intuitive",
+        "da Vinci",
+        "达芬奇机器人",
+        "da Vinci Surgical System"
+      ],
+      "brands": [
+        "da Vinci"
+      ],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ]
+    },
+    {
+      "canonical_company_id": "zimmer_biomet",
+      "name_zh": "捷迈邦美",
+      "name_en": "Zimmer Biomet",
+      "aliases": [
+        "Zimmer",
+        "Biomet",
+        "Zimmer Biomet Holdings",
+        "捷迈"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": "2015-06-24",
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ]
+    },
+    {
+      "canonical_company_id": "comen",
+      "name_zh": "科曼医疗",
+      "name_en": "Comen",
+      "aliases": [
+        "Shenzhen Comen",
+        "Comen Medical",
+        "科曼"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "user-required company list"
+      ]
+    }
+  ]
+}

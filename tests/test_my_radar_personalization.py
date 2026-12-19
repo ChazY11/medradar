@@ -1,0 +1,126 @@
+"""MY-RADAR-001A contract tests: classification, explainability, priority, discovery."""
+from medradar.myradar import PersonalizationEngine, classify_event, personalize_event, build_feed, dedupe_events
+
+
+def engine():
+    return PersonalizationEngine()
+
+
+def test_event_type_separation():
+    e = engine()
+    assert e.classify({'title': 'FDA 510(k) clearance K254196 for HARMONIC 1100', 'source_url': 'https://www.accessdata.fda.gov/x'})['event_type_ids'] == ['fda_510k_clearance']
+    assert e.classify({'title': 'FDA PMA approval P230013 for EVOQUE', 'source_url': 'https://www.accessdata.fda.gov/x'})['event_type_ids'] == ['fda_pma_approval']
+    assert e.classify({'title': 'De Novo DEN230078 classification'})['event_type_ids'] == ['fda_de_novo']
+    assert e.classify({'title': 'Patent grant US123456 for catheter'})['event_type_ids'] == ['patent_grant']
+    assert e.classify({'title': 'Patent application publication WO2026/12345 for catheter'})['event_type_ids'] == ['patent_publication']
+    assert e.classify({'title': 'ClinicalTrials.gov record update NCT05696444', 'source_type': 'clinicaltrials', 'source_url': 'https://clinicaltrials.gov/study/NCT05696444'})['event_type_ids'] == ['clinical_trial_status_change']
+    assert e.classify({'title': 'Primary endpoint met in randomized trial NCT05696444'})['event_type_ids'] == ['clinical_trial_results']
+    assert e.classify({'title': 'FDA recalls catheter due to fracture'})['event_type_ids'] == ['product_recall']
+    assert e.classify({'title': 'MAUDE adverse event report injury'})['event_type_ids'] == ['adverse_event_signal']
+    assert e.classify({'title': 'CMS extends enrollment deadline', 'kind': 'approval'})['event_type_ids'] == ['regulatory_change_other']
+
+
+def test_company_aliases_and_title_subject():
+    e = engine()
+    for title in ['飞利浦发布血氧算法', 'Royal Philips launches SpO2 monitor', 'Philips Healthcare updates MX850']:
+        c = e.classify({'title': title})
+        assert 'philips' in c['company_ids'], title
+        assert c['company_match_types']['philips'] == 'direct'
+
+
+def test_paper_mention_is_not_a_company_achievement():
+    e = engine()
+    c = e.classify({'title': 'Philips monitoring algorithm evaluated in a study', 'source_type': 'pubmed', 'source_url': 'https://pubmed.ncbi.nlm.nih.gov/1'})
+    assert c['company_match_types'].get('philips') == 'mentioned_only'
+    assert 'philips' not in c['company_ids']
+    p = {'personalization_enabled': True, 'strict_company': True, 'company_ids': ['philips'], 'discovery_enabled': False}
+    o = personalize_event(c, p, e.catalogs)
+    assert o['is_personal'] is False
+    assert '严格企业筛选' in (o['filtered_out_reason'] or '')
+
+
+def test_parent_subsidiary_time_bounds():
+    e = engine()
+    after = e.personalize({'title': 'Covidien recalls surgical device', 'source_url': 'https://www.fda.gov/x', 'published_at': '2020-01-01'}, {'personalization_enabled': True, 'strict_company': True, 'company_ids': ['medtronic'], 'discovery_enabled': False})
+    assert after['is_personal'] is True
+    assert any(r['rule_type'] == 'company_related' for r in after['matched_rules'])
+    before = e.personalize({'title': 'Covidien recalls surgical device', 'source_url': 'https://www.fda.gov/x', 'published_at': '2014-01-01'}, {'personalization_enabled': True, 'strict_company': True, 'company_ids': ['medtronic'], 'discovery_enabled': False})
+    assert before['is_personal'] is False
+
+
+def test_reasons_are_specific_and_not_boilerplate():
+    e = engine()
+    o = e.personalize({'title': 'Philips launches SpO2 PPG algorithm for low perfusion', 'summary': 'blood oxygen signal quality', 'source_url': 'https://www.philips.com/x', 'importance': 4}, {'personalization_enabled': True, 'strict_company': True, 'company_ids': ['philips'], 'domain_ids': ['patient_monitoring'], 'technology_ids': ['medical_sensors'], 'keywords': ['SpO2'], 'role_id': 'algorithm_engineer', 'discovery_enabled': False})
+    assert o['is_personal'] is True
+    assert any('飞利浦' in r for r in o['recommendation_reasons_zh'])
+    assert any('患者监护' in r for r in o['recommendation_reasons_zh'])
+    bad = ('值得关注', '具有重要意义', '可能带来行业变革', '建议持续关注', '存在较大研发价值')
+    assert all(not any(b in r for b in bad) for r in o['recommendation_reasons_zh'])
+
+
+def test_explicit_preferences_override_role_template():
+    e = engine()
+    ev = {'title': 'Paper reports diagnostic algorithm validation', 'source_type': 'pubmed', 'source_url': 'https://pubmed.ncbi.nlm.nih.gov/1'}
+    role = {'personalization_enabled': True, 'strict_company': False, 'role_id': 'algorithm_engineer', 'domain_ids': ['medical_software_ai'], 'discovery_enabled': False}
+    # algorithm engineer role marks paper_publication as priority; explicit normal must keep it normal
+    p = dict(role, event_type_preferences={'paper_publication': 'normal'})
+    o = e.personalize(ev, p)
+    assert o['personal_priority']['level'] == 'normal'
+    p2 = dict(role, event_type_preferences={'paper_publication': 'must_follow'})
+    assert e.personalize(ev, p2)['personal_priority']['level'] == 'must_follow'
+    p3 = dict(role, event_type_preferences={'paper_publication': 'not_interested'})
+    assert e.personalize(ev, p3)['is_personal'] is False
+    assert '不感兴趣' in e.personalize(ev, p3)['filtered_out_reason']
+
+
+def test_strict_company_zero_result_and_no_pollution():
+    e = engine()
+    ev = {'title': 'Siemens Healthineers launches imaging platform', 'source_url': 'https://www.siemens-healthineers.com/x'}
+    p = {'personalization_enabled': True, 'strict_company': True, 'company_ids': ['philips'], 'domain_ids': ['medical_imaging'], 'discovery_enabled': False}
+    feed = e.feed([ev], p)
+    assert feed['counts']['personal'] == 0 and feed['counts']['discovery'] == 0
+    assert feed['personal'] == []
+
+
+def test_discovery_is_separate_for_unwatched_company():
+    e = engine()
+    ev = {'title': 'Acme Health launches new PPG signal quality algorithm for low perfusion', 'summary': 'blood oxygen monitoring', 'source_url': 'https://acme.example/study', 'event_id': 'ev1'}
+    p = {'personalization_enabled': True, 'strict_company': True, 'company_ids': ['philips'], 'domain_ids': ['patient_monitoring'], 'technology_ids': ['medical_sensors'], 'discovery_enabled': True}
+    feed = e.feed([ev], p)
+    assert feed['counts']['personal'] == 0
+    assert feed['counts']['discovery'] == 1
+    assert any('不进入严格企业关注列表' in r for r in feed['discovery'][0]['discovery_reasons_zh'])
+
+
+def test_global_safety_alert_is_not_fake_personal_match():
+    e = engine()
+    ev = {'title': 'FDA recalls XYZ catheter due to fracture risk', 'source_url': 'https://www.fda.gov/x', 'importance': 5, 'event_id': 's1'}
+    p = {'personalization_enabled': True, 'strict_company': True, 'company_ids': ['philips'], 'discovery_enabled': False}
+    feed = e.feed([ev], p)
+    assert feed['counts']['personal'] == 0
+    assert feed['counts']['safety_alerts'] == 1
+    assert '不代表个人关注命中' in feed['safety_alerts'][0]['global_safety_reason_zh']
+
+
+def test_dedupe_and_personalization_off():
+    e = engine()
+    ev = [{'event_id': 'same', 'title': 'Philips launches monitor', 'importance': 4}, {'event_id': 'same', 'title': 'Philips launches monitor', 'importance': 4}]
+    deduped, dup = dedupe_events(ev); assert len(deduped) == 1 and dup == 1
+    off = build_feed(ev, {'personalization_enabled': False}, e.catalogs)
+    assert off['mode'] == 'platform_default' and off['personal'] == [] and off['discovery'] == []
+    assert off['counts']['deduped_events'] == 1
+
+
+def test_provenance_inferred_company_domain_is_not_explicit():
+    e = engine()
+    c = e.classify({'title': 'Philips announces quarterly revenue', 'summary': 'financial results', 'source_url': 'https://www.philips.com/ir'})
+    assert 'medical_imaging' not in c['explicit_domain_ids']
+    inferred = [m for m in c['domain_matches'] if m.get('provenance') == 'inferred_from_company']
+    assert inferred
+
+
+def test_all_role_templates_and_taxonomy_counts():
+    e = engine()
+    assert len(e.catalogs.domains) == 20 and len(e.catalogs.roles) == 15 and len(e.catalogs.event_types) >= 30
+    for role in e.catalogs.roles:
+        assert role['default_domains'] and role['default_technologies'] and role['default_event_types']

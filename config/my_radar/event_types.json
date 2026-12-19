@@ -1,0 +1,396 @@
+{
+  "schema": "my-radar.event-types.v1",
+  "version": "2026-12-19",
+  "disambiguation": {
+    "fda_510k_vs_pma": "510(k) is a premarket notification clearance; PMA is premarket approval. Never interchange.",
+    "pma_supplement": "PMA supplement retains PMA approval; flag separately in facts.",
+    "patent": "publication != grant; use source type and explicit patent kind.",
+    "trial": "ClinicalTrials.gov record update != new clinical result; require explicit results/status words.",
+    "adverse_event": "MAUDE/adverse event report is not adjudicated defect or causality."
+  },
+  "event_types": [
+    {
+      "id": "new_product_launch",
+      "label_zh": "新产品发布",
+      "label_en": "New Product Launch",
+      "keywords": [
+        "launches",
+        "launch",
+        "发布",
+        "上市",
+        "推出",
+        "introduces"
+      ]
+    },
+    {
+      "id": "new_model",
+      "label_zh": "新型号出现",
+      "label_en": "New Model",
+      "keywords": [
+        "new model",
+        "model",
+        "型号",
+        "REF",
+        "MDR",
+        "UDI-DI",
+        "new size"
+      ]
+    },
+    {
+      "id": "product_upgrade",
+      "label_zh": "产品升级",
+      "label_en": "Product Upgrade",
+      "keywords": [
+        "upgrade",
+        "升级",
+        "下一代",
+        "next-generation",
+        "next generation",
+        "software release"
+      ]
+    },
+    {
+      "id": "product_discontinuation",
+      "label_zh": "产品停产",
+      "label_en": "Product Discontinuation",
+      "keywords": [
+        "discontinu",
+        "停产",
+        "withdraw",
+        "end of sale",
+        "end-of-life",
+        "EOL"
+      ]
+    },
+    {
+      "id": "fda_510k_clearance",
+      "label_zh": "FDA 510(k)许可",
+      "label_en": "FDA 510(k) Clearance",
+      "keywords": [
+        "510(k)",
+        "K number",
+        "K-number",
+        "FDA clearance",
+        "cleared by FDA"
+      ]
+    },
+    {
+      "id": "fda_pma_approval",
+      "label_zh": "FDA PMA批准",
+      "label_en": "FDA PMA Approval",
+      "keywords": [
+        "PMA",
+        "premarket approval",
+        "PMA approval",
+        "supplement approval"
+      ]
+    },
+    {
+      "id": "fda_de_novo",
+      "label_zh": "De Novo授权",
+      "label_en": "FDA De Novo",
+      "keywords": [
+        "De Novo",
+        "DEN",
+        "de novo classification"
+      ]
+    },
+    {
+      "id": "regulatory_change_other",
+      "label_zh": "其他监管变化",
+      "label_en": "Other Regulatory Change",
+      "keywords": [
+        "regulatory",
+        "guidance",
+        "rule",
+        "CMS",
+        "compliance",
+        "regulatory change"
+      ]
+    },
+    {
+      "id": "product_recall",
+      "label_zh": "产品召回",
+      "label_en": "Product Recall",
+      "keywords": [
+        "recall",
+        "召回",
+        "field safety notice",
+        "FSN",
+        "correction"
+      ]
+    },
+    {
+      "id": "safety_alert",
+      "label_zh": "安全警告",
+      "label_en": "Safety Alert",
+      "keywords": [
+        "safety alert",
+        "early alert",
+        "safety notice",
+        "警示",
+        "风险提示"
+      ]
+    },
+    {
+      "id": "adverse_event_signal",
+      "label_zh": "不良事件信号",
+      "label_en": "Adverse Event Signal",
+      "keywords": [
+        "adverse event",
+        "MAUDE",
+        "MDR",
+        "injury",
+        "malfunction",
+        "不良事件"
+      ]
+    },
+    {
+      "id": "patent_publication",
+      "label_zh": "专利公开",
+      "label_en": "Patent Publication",
+      "keywords": [
+        "patent application",
+        "WO",
+        "EP",
+        "CN",
+        "公开",
+        "published patent"
+      ]
+    },
+    {
+      "id": "patent_grant",
+      "label_zh": "专利授权",
+      "label_en": "Patent Grant",
+      "keywords": [
+        "patent grant",
+        "granted patent",
+        "US patent",
+        "授权公告"
+      ]
+    },
+    {
+      "id": "new_technology_disclosure",
+      "label_zh": "新技术披露",
+      "label_en": "New Technology Disclosure",
+      "keywords": [
+        "technology",
+        "technique",
+        "platform",
+        "技术",
+        "pipeline",
+        "disclosure"
+      ]
+    },
+    {
+      "id": "paper_publication",
+      "label_zh": "论文发表",
+      "label_en": "Paper Publication",
+      "keywords": [
+        "paper",
+        "study",
+        "journal",
+        "article",
+        "论文",
+        "研究"
+      ]
+    },
+    {
+      "id": "clinical_trial_started",
+      "label_zh": "临床试验启动",
+      "label_en": "Clinical Trial Started",
+      "keywords": [
+        "trial start",
+        "initiates",
+        "first patient",
+        "启动",
+        "NCT",
+        "recruiting"
+      ]
+    },
+    {
+      "id": "clinical_trial_results",
+      "label_zh": "临床试验结果",
+      "label_en": "Clinical Trial Results",
+      "keywords": [
+        "trial results",
+        "primary endpoint",
+        "met endpoint",
+        "结果",
+        "outcomes",
+        "data"
+      ]
+    },
+    {
+      "id": "clinical_trial_status_change",
+      "label_zh": "临床试验状态变化",
+      "label_en": "Clinical Trial Status Change",
+      "keywords": [
+        "status change",
+        "suspended",
+        "terminated",
+        "completed",
+        "withdrawn",
+        "active not recruiting",
+        "状态"
+      ]
+    },
+    {
+      "id": "guideline_update",
+      "label_zh": "监管指南更新",
+      "label_en": "Guideline Update",
+      "keywords": [
+        "guideline",
+        "指南",
+        "recommendation",
+        "共识"
+      ]
+    },
+    {
+      "id": "standard_update",
+      "label_zh": "标准更新",
+      "label_en": "Standard Update",
+      "keywords": [
+        "standard",
+        "IEC",
+        "ISO",
+        "ANSI",
+        "标准"
+      ]
+    },
+    {
+      "id": "acquisition",
+      "label_zh": "企业收购",
+      "label_en": "Acquisition",
+      "keywords": [
+        "acquires",
+        "acquisition",
+        "merger",
+        "并购",
+        "收购",
+        "takeover"
+      ]
+    },
+    {
+      "id": "investment",
+      "label_zh": "企业投资",
+      "label_en": "Investment",
+      "keywords": [
+        "investment",
+        "invests",
+        "投资",
+        "equity"
+      ]
+    },
+    {
+      "id": "partnership",
+      "label_zh": "企业合作",
+      "label_en": "Partnership",
+      "keywords": [
+        "partnership",
+        "collaboration",
+        "合作",
+        "agreement",
+        "license"
+      ]
+    },
+    {
+      "id": "financing",
+      "label_zh": "融资动态",
+      "label_en": "Financing",
+      "keywords": [
+        "financing",
+        "funding",
+        "series",
+        "融资",
+        "IPO"
+      ]
+    },
+    {
+      "id": "financial_report",
+      "label_zh": "财务报告",
+      "label_en": "Financial Report",
+      "keywords": [
+        "financial results",
+        "revenue",
+        "earnings",
+        "annual report",
+        "财报",
+        "10-K",
+        "8-K"
+      ]
+    },
+    {
+      "id": "organization_people_change",
+      "label_zh": "组织人员变化",
+      "label_en": "Organization/People Change",
+      "keywords": [
+        "appoint",
+        "CEO",
+        "CFO",
+        "resign",
+        "hiring",
+        "任命",
+        "高管"
+      ]
+    },
+    {
+      "id": "manufacturing_change",
+      "label_zh": "生产制造变化",
+      "label_en": "Manufacturing Change",
+      "keywords": [
+        "manufacturing",
+        "production",
+        "plant",
+        "facility",
+        "产能",
+        "工厂",
+        "生产许可"
+      ]
+    },
+    {
+      "id": "supply_chain_change",
+      "label_zh": "供应链变化",
+      "label_en": "Supply Chain Change",
+      "keywords": [
+        "supply chain",
+        "shortage",
+        "supplier",
+        "raw material",
+        "供应链",
+        "短缺"
+      ]
+    },
+    {
+      "id": "conference_market",
+      "label_zh": "展会与市场新闻",
+      "label_en": "Conference & Market News",
+      "keywords": [
+        "conference",
+        "symposium",
+        "trade show",
+        "market",
+        "展会",
+        "市场"
+      ]
+    },
+    {
+      "id": "regulatory_clearance_other",
+      "label_zh": "其他监管许可",
+      "label_en": "Other Regulatory Clearance",
+      "keywords": [
+        "CE Mark",
+        "FDA clearance",
+        "approval",
+        "NMPA",
+        "批准"
+      ]
+    },
+    {
+      "id": "other",
+      "label_zh": "其他",
+      "label_en": "Other",
+      "keywords": []
+    }
+  ]
+}

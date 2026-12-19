@@ -1,0 +1,1199 @@
+{
+  "schema": "my-radar.domains.v1",
+  "version": "2026-12-19",
+  "domains": [
+    {
+      "id": "patient_monitoring",
+      "label_zh": "患者监护",
+      "label_en": "Patient Monitoring",
+      "synonyms": [
+        "监护仪",
+        "病人监护",
+        "多参数监护",
+        "patient monitor"
+      ],
+      "subdomains": [
+        {
+          "id": "ecg",
+          "zh": "心电监测 ECG",
+          "en": "ECG",
+          "terms": [
+            "ECG",
+            "心电",
+            "心律失常",
+            "ST段"
+          ]
+        },
+        {
+          "id": "nibp",
+          "zh": "无创血压 NIBP",
+          "en": "NIBP",
+          "terms": [
+            "NIBP",
+            "无创血压"
+          ]
+        },
+        {
+          "id": "ibp",
+          "zh": "有创血压 IBP",
+          "en": "IBP",
+          "terms": [
+            "IBP",
+            "有创血压",
+            "动脉压"
+          ]
+        },
+        {
+          "id": "spo2",
+          "zh": "血氧监测 SpO₂",
+          "en": "SpO2",
+          "terms": [
+            "SpO2",
+            "SpO₂",
+            "血氧",
+            "脉搏血氧",
+            "PI"
+          ]
+        },
+        {
+          "id": "resp",
+          "zh": "呼吸监测 RESP",
+          "en": "Respiration",
+          "terms": [
+            "RESP",
+            "呼吸监测",
+            "呼吸率"
+          ]
+        },
+        {
+          "id": "etco2",
+          "zh": "呼气末二氧化碳 EtCO₂",
+          "en": "EtCO2",
+          "terms": [
+            "EtCO2",
+            "EtCO₂",
+            "呼气末二氧化碳",
+            "二氧化碳监测"
+          ]
+        },
+        {
+          "id": "temp",
+          "zh": "体温监测",
+          "en": "Temperature",
+          "terms": [
+            "体温",
+            "temperature"
+          ]
+        },
+        {
+          "id": "depth_anesthesia",
+          "zh": "麻醉深度",
+          "en": "Anesthesia Depth",
+          "terms": [
+            "麻醉深度",
+            "SedLine",
+            "BIS",
+            "processed EEG"
+          ]
+        },
+        {
+          "id": "cardiac_output",
+          "zh": "心输出量",
+          "en": "Cardiac Output",
+          "terms": [
+            "心输出量",
+            "cardiac output"
+          ]
+        },
+        {
+          "id": "multiparameter",
+          "zh": "多参数融合",
+          "en": "Multiparameter Fusion",
+          "terms": [
+            "多参数",
+            "multiparameter"
+          ]
+        },
+        {
+          "id": "central_station",
+          "zh": "中央监护",
+          "en": "Central Station",
+          "terms": [
+            "中央监护",
+            "central station"
+          ]
+        },
+        {
+          "id": "wearable",
+          "zh": "可穿戴监护",
+          "en": "Wearable Monitoring",
+          "terms": [
+            "可穿戴监护",
+            "wearable monitoring",
+            "wearable patient monitor"
+          ]
+        },
+        {
+          "id": "telemonitoring",
+          "zh": "远程监护",
+          "en": "Remote Monitoring",
+          "terms": [
+            "远程监护",
+            "remote monitoring"
+          ]
+        },
+        {
+          "id": "alarm_management",
+          "zh": "报警管理",
+          "en": "Alarm Management",
+          "terms": [
+            "报警管理",
+            "alarm management",
+            "报警疲劳"
+          ]
+        },
+        {
+          "id": "signal_quality",
+          "zh": "信号质量评价",
+          "en": "Signal Quality",
+          "terms": [
+            "信号质量",
+            "signal quality",
+            "运动干扰",
+            "低灌注"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ecg_diagnosis",
+      "label_zh": "心电诊断",
+      "label_en": "ECG Diagnosis",
+      "synonyms": [
+        "心电图",
+        "ECG诊断",
+        "动态心电",
+        "Holter"
+      ],
+      "subdomains": [
+        {
+          "id": "diagnostic_ecg",
+          "zh": "诊断心电图",
+          "en": "Diagnostic ECG",
+          "terms": [
+            "诊断心电图",
+            "12导联",
+            "15导联"
+          ]
+        },
+        {
+          "id": "holter",
+          "zh": "动态心电",
+          "en": "Holter",
+          "terms": [
+            "动态心电",
+            "Holter",
+            "ambulatory ECG"
+          ]
+        },
+        {
+          "id": "stress_ecg",
+          "zh": "运动心电",
+          "en": "Stress ECG",
+          "terms": [
+            "运动心电",
+            "stress ECG"
+          ]
+        },
+        {
+          "id": "ecg_algorithms",
+          "zh": "心电算法",
+          "en": "ECG Algorithms",
+          "terms": [
+            "QRS",
+            "ST分析",
+            "心电算法",
+            "arrhythmia detection"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "respiratory_support",
+      "label_zh": "呼吸支持",
+      "label_en": "Respiratory Support",
+      "synonyms": [
+        "呼吸机",
+        "通气",
+        "ventilator",
+        "呼吸治疗"
+      ],
+      "subdomains": [
+        {
+          "id": "ventilation_modes",
+          "zh": "通气模式",
+          "en": "Ventilation Modes",
+          "terms": [
+            "VC-CMV",
+            "PC-CMV",
+            "SIMV",
+            "APRV",
+            "PSV",
+            "BIPAP",
+            "通气模式"
+          ]
+        },
+        {
+          "id": "hfnc",
+          "zh": "经鼻高流量 HFNC",
+          "en": "HFNC",
+          "terms": [
+            "HFNC",
+            "高流量",
+            "high flow nasal cannula"
+          ]
+        },
+        {
+          "id": "niv",
+          "zh": "无创通气 NIV",
+          "en": "NIV",
+          "terms": [
+            "无创通气",
+            "NIV",
+            "noninvasive ventilation"
+          ]
+        },
+        {
+          "id": "lung_protective",
+          "zh": "肺保护通气",
+          "en": "Lung Protective Ventilation",
+          "terms": [
+            "肺保护",
+            "ARDS",
+            "驱动压",
+            "PEEP"
+          ]
+        },
+        {
+          "id": "neonatal_vent",
+          "zh": "新生儿通气",
+          "en": "Neonatal Ventilation",
+          "terms": [
+            "新生儿",
+            "neonatal",
+            "nCPAP"
+          ]
+        },
+        {
+          "id": "flow_sensor",
+          "zh": "流量传感",
+          "en": "Flow Sensing",
+          "terms": [
+            "流量传感器",
+            "flow sensor",
+            "热丝"
+          ]
+        },
+        {
+          "id": "pressure_sensor",
+          "zh": "压力传感",
+          "en": "Pressure Sensing",
+          "terms": [
+            "压力传感器",
+            "pressure sensor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anesthesia_equipment",
+      "label_zh": "麻醉设备",
+      "label_en": "Anesthesia Equipment",
+      "synonyms": [
+        "麻醉机",
+        "麻醉工作站",
+        "anesthesia machine"
+      ],
+      "subdomains": [
+        {
+          "id": "anesthesia_ventilator",
+          "zh": "麻醉通气",
+          "en": "Anesthesia Ventilator",
+          "terms": [
+            "麻醉通气",
+            "anesthesia ventilator",
+            "CMV"
+          ]
+        },
+        {
+          "id": "vaporizer",
+          "zh": "蒸发器",
+          "en": "Vaporizer",
+          "terms": [
+            "蒸发器",
+            "vaporizer",
+            "Sevoflurane",
+            "Isoflurane"
+          ]
+        },
+        {
+          "id": "gas_mixing",
+          "zh": "气体混合/流量控制",
+          "en": "Gas Mixing & Flow Control",
+          "terms": [
+            "比例阀",
+            "流量计",
+            "gas mixer",
+            "流量控制"
+          ]
+        },
+        {
+          "id": "anesthesia_gas_monitor",
+          "zh": "麻醉气体监测",
+          "en": "Anesthesia Gas Monitoring",
+          "terms": [
+            "麻醉气体监测",
+            "气体分析"
+          ]
+        },
+        {
+          "id": "closed_loop",
+          "zh": "闭环控制",
+          "en": "Closed-loop Control",
+          "terms": [
+            "闭环控制",
+            "闭环",
+            "closed-loop",
+            "TCI"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "neonatal_women",
+      "label_zh": "新生儿与妇幼医疗",
+      "label_en": "Neonatal & Women's Health",
+      "synonyms": [
+        "新生儿",
+        "妇幼",
+        "NICU",
+        "产科"
+      ],
+      "subdomains": [
+        {
+          "id": "nicu",
+          "zh": "NICU监护",
+          "en": "NICU Monitoring",
+          "terms": [
+            "NICU",
+            "新生儿监护",
+            "暖箱"
+          ]
+        },
+        {
+          "id": "infant_incubator",
+          "zh": "婴儿培养箱",
+          "en": "Infant Incubator",
+          "terms": [
+            "培养箱",
+            "incubator",
+            "暖箱"
+          ]
+        },
+        {
+          "id": "phototherapy",
+          "zh": "新生儿黄疸/光疗",
+          "en": "Phototherapy",
+          "terms": [
+            "黄疸",
+            "光疗",
+            "phototherapy"
+          ]
+        },
+        {
+          "id": "fetal",
+          "zh": "胎儿监护",
+          "en": "Fetal Monitoring",
+          "terms": [
+            "胎儿监护",
+            "胎心",
+            "fetal monitoring"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ultrasound_imaging",
+      "label_zh": "超声影像",
+      "label_en": "Ultrasound Imaging",
+      "synonyms": [
+        "超声",
+        "ultrasound",
+        "超声成像"
+      ],
+      "subdomains": [
+        {
+          "id": "volumetric",
+          "zh": "容积超声",
+          "en": "Volumetric Ultrasound",
+          "terms": [
+            "容积超声",
+            "volumetric",
+            "4D",
+            "三维"
+          ]
+        },
+        {
+          "id": "probe",
+          "zh": "探头技术",
+          "en": "Transducer/Probe",
+          "terms": [
+            "探头",
+            "transducer",
+            "probe",
+            "阵元"
+          ]
+        },
+        {
+          "id": "doppler",
+          "zh": "多普勒与血流",
+          "en": "Doppler & Flow",
+          "terms": [
+            "多普勒",
+            "Doppler",
+            "Radiantflow",
+            "血流成像"
+          ]
+        },
+        {
+          "id": "ai_ultrasound",
+          "zh": "超声智能辅助",
+          "en": "AI-assisted Ultrasound",
+          "terms": [
+            "SonoLyst",
+            "自动测量",
+            "AI超声"
+          ]
+        },
+        {
+          "id": "pocus",
+          "zh": "床旁超声 POCUS",
+          "en": "POCUS",
+          "terms": [
+            "POCUS",
+            "床旁超声"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "medical_imaging",
+      "label_zh": "医学影像",
+      "label_en": "Medical Imaging",
+      "synonyms": [
+        "影像",
+        "CT",
+        "MRI",
+        "X-ray",
+        "医学影像"
+      ],
+      "subdomains": [
+        {
+          "id": "ct",
+          "zh": "CT",
+          "en": "CT",
+          "terms": [
+            "CT",
+            "计算机断层",
+            "computed tomography"
+          ]
+        },
+        {
+          "id": "mri",
+          "zh": "MRI",
+          "en": "MRI",
+          "terms": [
+            "MRI",
+            "磁共振",
+            "magnetic resonance"
+          ]
+        },
+        {
+          "id": "xray",
+          "zh": "X-ray",
+          "en": "X-ray",
+          "terms": [
+            "X-ray",
+            "X线",
+            "DR",
+            "C-arm"
+          ]
+        },
+        {
+          "id": "imaging_ai",
+          "zh": "影像AI",
+          "en": "Imaging AI",
+          "terms": [
+            "影像AI",
+            "影像组学",
+            "radiology AI"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ivd",
+      "label_zh": "体外诊断",
+      "label_en": "In-Vitro Diagnostics",
+      "synonyms": [
+        "IVD",
+        "体外诊断",
+        "检验"
+      ],
+      "subdomains": [
+        {
+          "id": "molecular",
+          "zh": "分子诊断",
+          "en": "Molecular Diagnostics",
+          "terms": [
+            "PCR",
+            "分子诊断",
+            "NGS",
+            "核酸"
+          ]
+        },
+        {
+          "id": "immunoassay",
+          "zh": "免疫诊断",
+          "en": "Immunoassay",
+          "terms": [
+            "免疫诊断",
+            "化学发光",
+            "ELISA"
+          ]
+        },
+        {
+          "id": "hematology",
+          "zh": "血液分析",
+          "en": "Hematology",
+          "terms": [
+            "血液分析",
+            "血细胞",
+            "凝血"
+          ]
+        },
+        {
+          "id": "poct",
+          "zh": "POCT",
+          "en": "POCT",
+          "terms": [
+            "POCT",
+            "床旁检测",
+            "即时检测"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cardiovascular_intervention",
+      "label_zh": "心血管介入",
+      "label_en": "Cardiovascular Intervention",
+      "synonyms": [
+        "心血管介入",
+        "介入心脏病学",
+        "interventional cardiology"
+      ],
+      "subdomains": [
+        {
+          "id": "coronary",
+          "zh": "冠脉介入",
+          "en": "Coronary Intervention",
+          "terms": [
+            "冠脉",
+            "冠状动脉",
+            "PCI",
+            "stent"
+          ]
+        },
+        {
+          "id": "structural_heart",
+          "zh": "结构性心脏病",
+          "en": "Structural Heart",
+          "terms": [
+            "结构性心脏病",
+            "瓣膜",
+            "TAVR",
+            "TEER",
+            "TTVR"
+          ]
+        },
+        {
+          "id": "peripheral_vascular",
+          "zh": "外周血管介入",
+          "en": "Peripheral Vascular",
+          "terms": [
+            "外周血管",
+            "血管介入",
+            "PAD"
+          ]
+        },
+        {
+          "id": "catheter_delivery",
+          "zh": "导管/输送系统",
+          "en": "Catheter & Delivery",
+          "terms": [
+            "导管",
+            "输送系统",
+            "catheter",
+            "delivery"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "electrophysiology_ablation",
+      "label_zh": "电生理与消融",
+      "label_en": "Electrophysiology & Ablation",
+      "synonyms": [
+        "电生理",
+        "EP",
+        "消融",
+        "ablation"
+      ],
+      "subdomains": [
+        {
+          "id": "pfa",
+          "zh": "脉冲电场消融 PFA",
+          "en": "PFA",
+          "terms": [
+            "PFA",
+            "脉冲电场",
+            "pulsed field",
+            "脉冲消融"
+          ]
+        },
+        {
+          "id": "rf_ablation",
+          "zh": "射频消融 RF",
+          "en": "RF Ablation",
+          "terms": [
+            "射频消融",
+            "RF ablation",
+            "射频能量"
+          ]
+        },
+        {
+          "id": "cryoablation",
+          "zh": "冷冻消融",
+          "en": "Cryoablation",
+          "terms": [
+            "冷冻消融",
+            "cryoablation",
+            "cryoballoon"
+          ]
+        },
+        {
+          "id": "mapping",
+          "zh": "电生理标测",
+          "en": "Mapping",
+          "terms": [
+            "标测",
+            "mapping",
+            "electroanatomical"
+          ]
+        },
+        {
+          "id": "catheter_structure",
+          "zh": "导管结构",
+          "en": "Catheter Structure",
+          "terms": [
+            "导管结构",
+            "电极设计",
+            "绝缘材料"
+          ]
+        },
+        {
+          "id": "pulse_generator",
+          "zh": "脉冲发生器",
+          "en": "Pulse Generator",
+          "terms": [
+            "脉冲发生器",
+            "pulse generator",
+            "能源输出"
+          ]
+        },
+        {
+          "id": "navigation",
+          "zh": "三维导航",
+          "en": "3D Navigation",
+          "terms": [
+            "三维导航",
+            "3D navigation",
+            "mapping system"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "surgical_instruments",
+      "label_zh": "外科手术器械",
+      "label_en": "Surgical Instruments",
+      "synonyms": [
+        "手术器械",
+        "外科器械",
+        "surgical instruments"
+      ],
+      "subdomains": [
+        {
+          "id": "energy",
+          "zh": "能量外科",
+          "en": "Surgical Energy",
+          "terms": [
+            "超声刀",
+            "超声剪",
+            "高频电刀",
+            "energy device"
+          ]
+        },
+        {
+          "id": "stapling",
+          "zh": "吻合器",
+          "en": "Stapling",
+          "terms": [
+            "吻合器",
+            "stapler",
+            "切割闭合"
+          ]
+        },
+        {
+          "id": "orthopedic",
+          "zh": "骨科器械",
+          "en": "Orthopedic Instruments",
+          "terms": [
+            "骨科",
+            "orthopedic",
+            "植入"
+          ]
+        },
+        {
+          "id": "cardiac_surgery",
+          "zh": "心外科器械",
+          "en": "Cardiac Surgery",
+          "terms": [
+            "心外科",
+            "cardiopulmonary bypass"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "endoscopy_minimally_invasive",
+      "label_zh": "内窥镜与微创外科",
+      "label_en": "Endoscopy & Minimally Invasive Surgery",
+      "synonyms": [
+        "内镜",
+        "内窥镜",
+        "微创外科"
+      ],
+      "subdomains": [
+        {
+          "id": "laparoscopy",
+          "zh": "腹腔镜",
+          "en": "Laparoscopy",
+          "terms": [
+            "腹腔镜",
+            "laparoscopy",
+            "laparoscopic"
+          ]
+        },
+        {
+          "id": "endoscope",
+          "zh": "内镜",
+          "en": "Endoscope",
+          "terms": [
+            "内镜",
+            "内窥镜",
+            "endoscope"
+          ]
+        },
+        {
+          "id": "endosurgical_instruments",
+          "zh": "内镜手术器械",
+          "en": "Endoscopic Instruments",
+          "terms": [
+            "腔镜器械",
+            "endoscopic instruments"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "surgical_robotics",
+      "label_zh": "手术机器人",
+      "label_en": "Surgical Robotics",
+      "synonyms": [
+        "手术机器人",
+        "机器人辅助手术",
+        "robotic surgery"
+      ],
+      "subdomains": [
+        {
+          "id": "robotic_platform",
+          "zh": "机器人平台",
+          "en": "Robotic Platform",
+          "terms": [
+            "Hugo",
+            "da Vinci",
+            "手术机器人",
+            "robotic system"
+          ]
+        },
+        {
+          "id": "robotic_instruments",
+          "zh": "机器人器械",
+          "en": "Robotic Instruments",
+          "terms": [
+            "机器人器械",
+            "wristed instrument",
+            "器械臂"
+          ]
+        },
+        {
+          "id": "console",
+          "zh": "控制台/人机交互",
+          "en": "Console & HMI",
+          "terms": [
+            "控制台",
+            "open console",
+            "surgeon console"
+          ]
+        },
+        {
+          "id": "motion_control",
+          "zh": "运动控制/驱动",
+          "en": "Motion Control",
+          "terms": [
+            "机械臂",
+            "自由度",
+            "motion control",
+            "驱动"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "infusion_life_support",
+      "label_zh": "输注与生命支持",
+      "label_en": "Infusion & Life Support",
+      "synonyms": [
+        "输注",
+        "泵",
+        "生命支持",
+        "infusion"
+      ],
+      "subdomains": [
+        {
+          "id": "infusion_pump",
+          "zh": "输注泵",
+          "en": "Infusion Pump",
+          "terms": [
+            "输注泵",
+            "infusion pump",
+            "输液泵"
+          ]
+        },
+        {
+          "id": "syringe_pump",
+          "zh": "注射泵",
+          "en": "Syringe Pump",
+          "terms": [
+            "注射泵",
+            "syringe pump"
+          ]
+        },
+        {
+          "id": "ecmo",
+          "zh": "ECMO/体外循环",
+          "en": "ECMO & Perfusion",
+          "terms": [
+            "ECMO",
+            "体外循环"
+          ]
+        },
+        {
+          "id": "oxygen_therapy",
+          "zh": "氧疗",
+          "en": "Oxygen Therapy",
+          "terms": [
+            "氧疗",
+            "oxygen therapy",
+            "高流量氧"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "emergency_defibrillation",
+      "label_zh": "急救与除颤",
+      "label_en": "Emergency & Defibrillation",
+      "synonyms": [
+        "急救",
+        "除颤",
+        "AED",
+        "defibrillator"
+      ],
+      "subdomains": [
+        {
+          "id": "defibrillator",
+          "zh": "除颤仪",
+          "en": "Defibrillator",
+          "terms": [
+            "除颤",
+            "defibrillator",
+            "AED"
+          ]
+        },
+        {
+          "id": "cpr",
+          "zh": "心肺复苏",
+          "en": "CPR",
+          "terms": [
+            "心肺复苏",
+            "CPR",
+            "按压"
+          ]
+        },
+        {
+          "id": "emergency_monitor",
+          "zh": "急救监护",
+          "en": "Emergency Monitoring",
+          "terms": [
+            "急救监护",
+            "emergency monitor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "medical_sensors",
+      "label_zh": "医疗传感器",
+      "label_en": "Medical Sensors",
+      "synonyms": [
+        "传感器",
+        "sensor",
+        "探头"
+      ],
+      "subdomains": [
+        {
+          "id": "ppg",
+          "zh": "PPG/光电容积",
+          "en": "PPG",
+          "terms": [
+            "PPG",
+            "光电容积",
+            "脉搏波"
+          ]
+        },
+        {
+          "id": "ppg_motion",
+          "zh": "抗运动干扰",
+          "en": "Motion Artifact",
+          "terms": [
+            "运动干扰",
+            "motion artifact",
+            "抗运动"
+          ]
+        },
+        {
+          "id": "perfusion_index",
+          "zh": "灌注/SQI",
+          "en": "Perfusion & SQI",
+          "terms": [
+            "低灌注",
+            "灌注指数",
+            "SQI",
+            "信号质量"
+          ]
+        },
+        {
+          "id": "electrode_sensor",
+          "zh": "电极/生物电传感",
+          "en": "Electrodes",
+          "terms": [
+            "电极",
+            "electrode",
+            "ECG electrode"
+          ]
+        },
+        {
+          "id": "flow_pressure",
+          "zh": "流量/压力传感器",
+          "en": "Flow & Pressure Sensors",
+          "terms": [
+            "流量传感器",
+            "压力传感器",
+            "flow sensor",
+            "pressure sensor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "medical_software_ai",
+      "label_zh": "医疗软件与人工智能",
+      "label_en": "Medical Software & AI",
+      "synonyms": [
+        "软件",
+        "AI",
+        "人工智能",
+        "algorithm"
+      ],
+      "subdomains": [
+        {
+          "id": "algorithm",
+          "zh": "算法",
+          "en": "Algorithm",
+          "terms": [
+            "算法",
+            "algorithm",
+            "模型"
+          ]
+        },
+        {
+          "id": "ai_samd",
+          "zh": "AI/软件医疗器械",
+          "en": "AI/ML SaMD",
+          "terms": [
+            "SaMD",
+            "AI软件",
+            "人工智能医疗器械",
+            "机器学习"
+          ]
+        },
+        {
+          "id": "clinical_dss",
+          "zh": "临床决策支持",
+          "en": "Clinical Decision Support",
+          "terms": [
+            "临床决策支持",
+            "CDSS",
+            "decision support"
+          ]
+        },
+        {
+          "id": "cybersecurity",
+          "zh": "医疗网络安全",
+          "en": "Healthcare Cybersecurity",
+          "terms": [
+            "网络安全",
+            "cybersecurity",
+            "SBOM"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rehabilitation_home",
+      "label_zh": "康复与家庭医疗",
+      "label_en": "Rehabilitation & Home Care",
+      "synonyms": [
+        "康复",
+        "家庭医疗",
+        "home care"
+      ],
+      "subdomains": [
+        {
+          "id": "rehab_robot",
+          "zh": "康复机器人",
+          "en": "Rehabilitation Robotics",
+          "terms": [
+            "康复机器人",
+            "rehabilitation robot",
+            "外骨骼"
+          ]
+        },
+        {
+          "id": "home_ventilator",
+          "zh": "家庭呼吸机",
+          "en": "Home Ventilator",
+          "terms": [
+            "家庭呼吸机",
+            "home ventilator"
+          ]
+        },
+        {
+          "id": "sleep",
+          "zh": "睡眠治疗/CPAP",
+          "en": "Sleep Therapy",
+          "terms": [
+            "睡眠",
+            "CPAP",
+            "呼吸暂停"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "materials_implants",
+      "label_zh": "医疗材料与植入物",
+      "label_en": "Medical Materials & Implants",
+      "synonyms": [
+        "材料",
+        "植入物",
+        "implant",
+        "biomaterial"
+      ],
+      "subdomains": [
+        {
+          "id": "implant",
+          "zh": "植入物",
+          "en": "Implants",
+          "terms": [
+            "植入物",
+            "implant",
+            "植入"
+          ]
+        },
+        {
+          "id": "biomaterial",
+          "zh": "生物材料",
+          "en": "Biomaterials",
+          "terms": [
+            "生物材料",
+            "可降解",
+            "biomaterial",
+            "涂层"
+          ]
+        },
+        {
+          "id": "bioabsorbable",
+          "zh": "可吸收材料",
+          "en": "Bioabsorbable",
+          "terms": [
+            "可吸收",
+            "可降解镁",
+            "bioabsorbable"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "other",
+      "label_zh": "其他待分类方向",
+      "label_en": "Other",
+      "synonyms": [
+        "其他",
+        "其它",
+        "uncategorized"
+      ],
+      "subdomains": [
+        {
+          "id": "unclassified",
+          "zh": "待分类",
+          "en": "Unclassified",
+          "terms": []
+        }
+      ]
+    }
+  ]
+}
