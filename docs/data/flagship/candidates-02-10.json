@@ -237,7 +237,8 @@
         "specific arm/instrument configurations/REF/UDI",
         "region/version",
         "clinical evidence"
-      ]
+      ],
+      "postmarket_summary": "MAUDE brand Hugo RAS 2164 (Injury50/Malfunction2114/Death0); no recall matches in executed openFDA queries"
     },
     {
       "id": "09",
