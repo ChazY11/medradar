@@ -43,3 +43,8 @@
 - [research-package-v1.json](../../data/flagship/05-VOLUSON-SIGNATURE-20.research-package-v1.json)：20项研究包、探头表、K233692 PCCP更正、AI与验证边界、3层展示、3个研发问题。
 - [media-index.json](../../data/flagship/05-VOLUSON-SIGNATURE-20.media-index.json)：官方页、20页官方宣传册、K233692、IFU链接、宣传册页5/6/17–18图与原创重绘建议。
 - [publication-v1-zh.md](publication-v1-zh.md) / [publication-v1-en-summary.md](publication-v1-en-summary.md)。
+
+## 4.2 PubMed 检索复核（2026-12-20）
+- 精确查询 **Voluson Signature 20**：0 条；**Sonolyst**：0 条。
+- 相关查询 `fetalHS OR "fetal heart" Voluson`：13 条，包含旧 Voluson/胎儿心脏研究与 2024–2026 **Fetal HQ（胎儿心脏量化）** 论文；Fetal HQ 属不同技术，不能作为 SonoLyst/fetalHS 或 Signature 20 的独立验证。
+- 结论不变：无产品级同行评议独立 AI/临床验证；K233692 为 510(k) 安全/实质等同，不等于临床优效。

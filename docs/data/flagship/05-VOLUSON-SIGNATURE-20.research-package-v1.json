@@ -357,13 +357,23 @@
   ],
   "clinical_evidence": {
     "product_specific_studies": [],
-    "finding": "本轮到检索未找到 Voluson Signature 20 的同行评议独立临床/AI验证论文或公开临床终点；K233692 为安全/实质等同510(k)，不等于临床优效。",
-    "boundary": "不得将 Voluson 系列或其他机型的研究外推到 Signature 20"
+    "finding": "本轮到检索未找到 Voluson Signature 20 的同行评议独立临床/AI验证论文或公开临床终点；K233692 为安全/实质等同510(k)，不等于临床优效。 2026-12-20 PubMed recheck: exact queries returned 0; no product-specific peer-reviewed validation.",
+    "boundary": "不得将 Voluson 系列或其他机型的研究外推到 Signature 20",
+    "pubmed_search_2026_12_20": {
+      "queries": [
+        "Voluson Signature 20",
+        "Sonolyst"
+      ],
+      "exact_hits": 0,
+      "related_query": "fetalHS OR \"fetal heart\" Voluson",
+      "related_hits": 13,
+      "related_note": "Related hits include legacy Voluson/fetal heart studies and 2024-2026 Fetal HQ (fetal heart quantification) papers. Fetal HQ is a different technique; these do not validate SonoLyst/fetalHS on Signature 20."
+    }
   },
   "publications": {
     "direct": [],
     "background": [],
-    "status": "No verified direct/background article specific to Signature 20 in this round; do not invent citations"
+    "status": "PubMed 2026-12-20 exact queries for Voluson Signature 20 and Sonolyst returned 0; related Fetal HQ/legacy studies are not product-specific validation; do not invent citations"
   },
   "patents": {
     "status": "not searched in this round",
@@ -466,7 +476,8 @@
     "MAUDE精确品牌阴性不等于不存在报告",
     "采购D级规格不得写成A级事实",
     "不得把Voluson其他机型（E8/E10/Expert）数据外推到Signature 20",
-    "2026-12-20 核对官方宣传册 PDF：探头参数表实际位于 p17–18（p16 为主机/显示规格）；原 p13–14 页码引用已修正，探头数值与官方原文一致。"
+    "2026-12-20 核对官方宣传册 PDF：探头参数表实际位于 p17–18（p16 为主机/显示规格）；原 p13–14 页码引用已修正，探头数值与官方原文一致。",
+    "PubMed 2026-12-20 精确查询 “Voluson Signature 20” 与 “Sonolyst” 均为 0 条；“fetalHS OR fetal heart Voluson” 返回 13 条（旧机型/胎儿心脏研究与 2024–2026 Fetal HQ 论文）；Fetal HQ 是不同技术，不等于 SonoLyst/fetalHS 或 Signature 20 的验证。"
   ],
   "media_index_ref": "docs/data/flagship/05-VOLUSON-SIGNATURE-20.media-index.json"
 }
