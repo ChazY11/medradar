@@ -22,7 +22,7 @@
 - 这两项是 CT.gov 检索到的研究，不等同于 PMA 批准所依据的临床证据。
 
 ## 3. 尚未核验
-- 20 维纵向内容尚未建立：适应证/IFU、临床证据、bench/工程验证、MAUDE、召回、专利、竞争产品、商业战略均待补。
+- 20 维纵向内容尚未建立：适应证/IFU、bench/工程验证、MAUDE、召回、专利、竞争产品、商业战略均待补；临床证据现状见 clinical-evidence-status.md（未建立 AV2 专属已发表临床证据；P150033 原始 SSED 为前代 Micra TPS）。
 - 需取得 P150033 原始 SSED 与 S161 补充文件、Micra AV2 IFU、厂商官方产品页。
 - 需确认美国以外地区型号/配置与参考编号（UDI 描述含 US，当前仅锁定 US UDI）。
 - 需核对 is_combination_product 原始字段含义。

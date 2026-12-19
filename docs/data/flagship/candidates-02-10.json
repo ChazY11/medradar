@@ -28,7 +28,8 @@
         "MRI condition details from IFU/manual"
       ],
       "dossier_path": "docs/flagship-001/02-MICRA-AV2/README.md",
-      "structured_data_path": "docs/data/flagship/02-MICRA-AV2.json"
+      "structured_data_path": "docs/data/flagship/02-MICRA-AV2.json",
+      "clinical_evidence_status": "no AV2-specific published clinical study established; SAPACT HTA snippet says evidence from earlier Micra models; ongoing NCT07356505/NCT07344961"
     },
     {
       "id": "03",

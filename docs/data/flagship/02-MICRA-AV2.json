@@ -1,6 +1,6 @@
 {
   "schema_version": "flagship-001.product.v1",
-  "generated_at": "2026-12-19T07:55:00Z",
+  "generated_at": "2026-12-19T08:05:00Z",
   "product_id": "FLAGSHIP-001-02",
   "title_zh": "Medtronic Micra AV2 无导线起搏器",
   "title_en": "Medtronic Micra AV2 Transcatheter Pacing System",
@@ -47,7 +47,14 @@
     "openfda_device_name": "Leadless Pacemaker",
     "openfda_regulation": "870.3610",
     "openfda_class": "3",
-    "source": "openFDA PMA API"
+    "source": "openFDA PMA API",
+    "original_ssed": {
+      "source": "FDA P150033B.pdf (SSED; original Micra Transcatheter Pacing System, not Micra AV2-specific)",
+      "approval": "2016-04-06",
+      "study": "Micra TPS IDE G130245; prospective, single-arm, multicenter; 744 enrolled, 725 attempted implants, 719 successfully implanted; primary efficacy data through 6 months",
+      "primary_efficacy": "adequate 6-month PCT 292/297 = 98.3% (95% CI 95.4-99.6%) vs performance goal 80%",
+      "note": "legacy Micra TPS evidence; must not be presented as Micra AV2-specific outcome"
+    }
   },
   "clinical_trial_candidates": [
     {
@@ -71,9 +78,10 @@
     "full 20-dim longitudinal dossier",
     "IFU/MRI conditional conditions and full specifications",
     "US vs non-US commercialization/configuration details",
-    "clinical evidence specific to Micra AV2 (not Micra VR/legacy)",
     "bench/engineering verification, postmarket MAUDE, recalls, patents, competitors",
-    "is_combination_product field context"
+    "is_combination_product field context",
+    "Micra AV2-specific clinical outcomes (none established in this review; ongoing EMAV2 and DANCE AFIB)",
+    "S161 supplement SSED/approval letter (conventional FDA PDF paths returned 404; openFDA record used)"
   ],
   "sources": [
     {
@@ -99,6 +107,38 @@
       "publisher": "NLM ClinicalTrials.gov",
       "grade": "B",
       "note": "NCT07356505 (150, recruiting), NCT07344961 (50, recruiting), other entries; not approval trial"
+    },
+    {
+      "id": "M04",
+      "title": "FDA P150033B SSED — original Micra Transcatheter Pacing System (2016)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/P150033B.pdf",
+      "publisher": "FDA",
+      "grade": "A",
+      "note": "Original legacy Micra TPS; 744 enrolled, 725 attempted, 719 implanted; 6-month adequate PCT 98.3% (292/297) vs goal 80%; not AV2-specific"
+    },
+    {
+      "id": "M05",
+      "title": "SAPACT HTA decision summary — Micra and Aveir single-chamber leadless pacemakers (web-search snippet)",
+      "url": "https://www.sahealth.sa.gov.au/wps/wcm/connect/public+content/sa+health+internet/resources/sapact+hta+decision+summary+update+micra+and+aveir+single+chamber+leadless+pacemakers+for+right+ventricular+pacing",
+      "publisher": "SA Health / SAPACT (HTA)",
+      "grade": "D",
+      "note": "Search snippet states no published clinical studies specifically evaluating Micra VR2 or Micra AV2; evidence from earlier Micra models; dynamic page not fully extractable in this pass"
+    },
+    {
+      "id": "M06",
+      "title": "Medtronic CRM Product Performance eSource — MC2AVR1 Micra AV2 page (search snippet)",
+      "url": "https://productperformance.production.argo-prd.eks.mdtcloud.io/productperformance/model/MC2AVR1-micra-av2.html",
+      "publisher": "Medtronic (vendor)",
+      "grade": "C",
+      "note": "Snippet: US Market Release 2023-04-20; CE Approval Date 2024-01-04; perforation rates discuss commercial Micra devices (not AV2-specific)"
+    },
+    {
+      "id": "M07",
+      "title": "Medtronic Micra AV2/VR2 fact sheet PDF (access denied)",
+      "url": "https://www.medtronic.com/content/dam/medtronic-wide/public/united-states/products/cardiac-vascular/cardiac-rhythm/pacing-systems/micra-av2-vr2-fact-sheet.pdf",
+      "publisher": "Medtronic (vendor)",
+      "grade": "E",
+      "note": "Server request returned 1105 byte access-denied response; no content extracted"
     }
   ],
   "coverage_matrix": [
@@ -126,5 +166,15 @@
       "source": "official Medtronic product page",
       "status": "not_yet_retrieved"
     }
-  ]
+  ],
+  "clinical_evidence_status": {
+    "as_of": "2026-12-19",
+    "av2_specific_published_clinical_studies": "not established in this review; SAPACT HTA web-search snippet reports no published clinical studies specifically evaluating Micra VR2 or Micra AV2 and that evidence is drawn from earlier Micra models (D-grade snippet; dynamic HTA page not machine-extractable)",
+    "ongoing_registered_studies": [
+      "NCT07356505 EMAV2 (RECRUITING, 150, KU Leuven)",
+      "NCT07344961 DANCE AFIB (RECRUITING, 50, Northwell Health)"
+    ],
+    "commercial_dates_snippet": "Medtronic product performance page search snippet: US Market Release 2023-04-20; CE Approval 2024-01-04 (model MC2AVR1)",
+    "interpretation": "Use original P150033 SSED only as legacy/context evidence (C); do not attribute outcomes to AV2; await peer-reviewed AV2 studies or manufacturer PMA supplement SSED"
+  }
 }
