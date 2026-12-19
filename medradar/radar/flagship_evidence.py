@@ -21,6 +21,7 @@ _CACHE: dict[str, tuple[float, Any]] = {}
 _LOCK = threading.Lock()
 _SKIP_FILES = {"PORTFOLIO.json", "SCHEMA-AUDIT.json"}
 _SKIP_PREFIXES = ("candidates-", "bench", "check", "index")
+_SKIP_SUFFIXES = (".research-package-v1.json", ".media-index.json", ".contract-v1.json", ".ui.json", ".evidence.json", ".fda-pages.json")
 _SOURCE_ID_RE = re.compile(r"\b[A-Z]\d{2}\b")
 DEFAULT_ALIASES: dict[str, Any] = {
     "FARAWAVE-01": {
@@ -177,7 +178,7 @@ def _load_products(explicit_dir: str | Path | None = None, explicit_aliases: str
     env = load_aliases(explicit_aliases)
     products = []
     for path in sorted(d.glob("*.json")):
-        if path.name in _SKIP_FILES or path.name.startswith(_SKIP_PREFIXES): continue
+        if path.name in _SKIP_FILES or path.name.startswith(_SKIP_PREFIXES) or path.name.endswith(_SKIP_SUFFIXES): continue
         raw = _load_json(path)
         if not isinstance(raw, dict) or not isinstance(raw.get("identity"), dict): continue
         if str(raw.get("schema_version") or "").startswith("flagship-001.portfolio"): continue
@@ -438,6 +439,108 @@ def _payload_for_product(p: dict[str, Any], query: str, matched_by: str, confide
     for g in raw.get("generation_evolution") or []:
         if not isinstance(g, dict): continue
         row = dict(g); row.update(_prov(g, "generation_evolution", scope="technology_timeline", subject_id=f"{slug}:timeline:{g.get('label')}")); timeline.append(row)
+    base_dir = Path(p["path"]).parent
+    rp_file = base_dir / f"{slug}.research-package-v1.json"
+    mi_file = base_dir / f"{slug}.media-index.json"
+    rp = _load_json(rp_file) if rp_file.is_file() else None
+    mi = _load_json(mi_file) if mi_file.is_file() else None
+    rp_out = None
+    if isinstance(rp, dict):
+        rp_at = rp.get("generated_at") or updated
+        def _doc_source(doc):
+            d = str(doc or "")
+            if not d: return None
+            for _s in sources:
+                if d.casefold() in (str(_s.get("url") or "") + " " + str(_s.get("title") or "")).casefold(): return _s
+            return None
+        def _rprov(item, section, scope, default_grade="C", subject_id=None, source_ids=None, source_id=None, source_url=None, page=None, grade=None, verification=None, observed=None):
+            if source_ids is not None: sids = _src_ids(source_ids)
+            else: sids = _src_ids(item.get("source_ids") or item.get("source") or item.get("sources"))
+            s0 = smap.get(sids[0]) if sids else None
+            g = _grade_code(grade if grade is not None else (item.get("evidence_grade") or item.get("grade") or default_grade))
+            st = item.get("status") or item.get("result") or item.get("verification_status") or ""
+            if page is None:
+                page = item.get("page_or_section")
+                if page is None and item.get("page") is not None: page = f"p.{item.get('page')}"
+                if page is None and isinstance(item.get("key_pages"), list) and item["key_pages"]:
+                    pg = [str(kp.get("page")) for kp in item["key_pages"] if isinstance(kp, dict) and kp.get("page") is not None]
+                    if pg: page = "p." + ",".join(pg)
+            return {"source_id": source_id or (sids[0] if sids else None), "source_ids": sids,
+                    "source_url": source_url or (s0 or {}).get("url") or item.get("url"), "page_or_section": page,
+                    "subject_id": subject_id or subject, "match_method": f"flagship_research_package:{section}",
+                    "evidence_grade": g, "verification_status": verification or _verification(g, st),
+                    "scope": item.get("scope") or scope, "observed_at": observed or rp_at, "original_status": st or None}
+        key_params = []
+        for kp in rp.get("key_parameters") or []:
+            if not isinstance(kp, dict): continue
+            row = dict(kp); row.update(_rprov(kp, "key_parameters", "variant", subject_id=f"{slug}:rp_param:{kp.get('parameter')}")); key_params.append(row)
+        rp_comps = []
+        for c in rp.get("components") or []:
+            if not isinstance(c, dict): continue
+            row = dict(c); row.update(_rprov(c, "components", str(c.get("relation") or "component"), subject_id=f"{slug}:rp_component:{c.get('component')}")); rp_comps.append(row)
+        rp_docs = []
+        for d in rp.get("fda_documents") or []:
+            if not isinstance(d, dict): continue
+            row = dict(d); _s = _doc_source(d.get("doc_id")) or {}; _url = d.get("url"); _type = str(d.get("type") or "")
+            row.update(_rprov(d, "fda_documents", "regulatory_document", default_grade="A", subject_id=f"{slug}:rp_doc:{d.get('doc_id')}",
+                              source_ids=[_s.get("id")] if _s.get("id") else [], source_id=d.get("doc_id") or _s.get("id"),
+                              source_url=_url or _s.get("url"), verification="confirmed" if _type in ("approval_letter", "ifu", "ssed", "pma_supplement") else ("supported" if d.get("pages") else "unknown")))
+            rp_docs.append(row)
+        rp_bench = []
+        for b in rp.get("engineering_verification") or []:
+            if not isinstance(b, dict): continue
+            row = dict(b); _doc = b.get("doc"); _s = _doc_source(_doc) or {}
+            row.update(_rprov(b, "engineering_verification", "bench_nonclinical", default_grade=str(b.get("grade") or "A"),
+                              subject_id=f"{slug}:rp_bench:{b.get('test')}", source_ids=[_s.get("id")] if _s.get("id") else [],
+                              source_id=_doc or _s.get("id"), source_url=_s.get("url"),
+                              page=(f"p.{b.get('page')}" if b.get("page") is not None else None), grade=str(b.get("grade") or "A")))
+            rp_bench.append(row)
+        rp_clin = []
+        ce = rp.get("clinical_evidence") if isinstance(rp.get("clinical_evidence"), dict) else {}
+        for name, val in ce.items():
+            if not isinstance(val, dict): continue
+            sids = set()
+            for sub in val.values():
+                if isinstance(sub, dict): sids.update(_src_ids(sub.get("source_ids") or sub.get("source")))
+            sids.update(_src_ids(val.get("source_ids") or val.get("source")))
+            grade = val.get("grade") or ""
+            if not grade:
+                for sub in val.values():
+                    if isinstance(sub, dict) and sub.get("grade"): grade = sub.get("grade"); break
+            row = {"name": name, **val}
+            row.update(_rprov({"source_ids": sorted(sids), "grade": grade or "A/B", "scope": val.get("scope") or "clinical_evidence"},
+                              "clinical_evidence", str(val.get("scope") or "clinical_evidence"), default_grade=str(grade or "A/B"),
+                              subject_id=f"trial:{val.get('nct') or name}", source_ids=sorted(sids), grade=str(grade or "A/B")))
+            rp_clin.append(row)
+        rp_pubs = []
+        pubs = rp.get("publications") if isinstance(rp.get("publications"), dict) else {}
+        for tier, items in pubs.items():
+            for it in items or []:
+                if not isinstance(it, dict): continue
+                row = {"tier": tier, **it}; row.update(_rprov(it, "publications", f"publication_{tier}", subject_id=f"publication:{it.get('pmid') or it.get('title')}")); rp_pubs.append(row)
+        rp_pat = []
+        for it in rp.get("patents") or []:
+            if not isinstance(it, dict): continue
+            row = dict(it); row.update(_rprov(it, "patents", "company_candidate_patent", default_grade=str(it.get("grade") or "B"),
+                                              subject_id=f"patent:{it.get('publication_number')}", source_url=it.get("url"))); rp_pat.append(row)
+        rp_post = {}
+        for scope_name, val in (rp.get("postmarket") or {}).items():
+            if not isinstance(val, dict): continue
+            cnt = val.get("total") if val.get("total") is not None else (val.get("n") if val.get("n") is not None else val.get("count"))
+            row = dict(val); row.update({"scope_name": scope_name, "count": cnt})
+            row.update(_rprov(val, "postmarket", f"research_package_postmarket:{scope_name}", default_grade="B", subject_id=f"{slug}:rp_postmarket:{scope_name}")); rp_post[scope_name] = row
+        rp_out = {"schema": rp.get("schema"), "generated_at": rp_at, "contract_compatibility": rp.get("contract_compatibility"),
+                  "executive_summary_zh": rp.get("executive_summary_zh"), "technical_intro_zh": rp.get("technical_intro_zh"),
+                  "key_parameters": key_params, "components": rp_comps, "technology_timeline": rp.get("technology_timeline") or [],
+                  "fda_documents": rp_docs, "engineering_verification": rp_bench, "clinical_evidence": rp_clin, "publications": rp_pubs,
+                  "patents": rp_pat, "postmarket": rp_post, "competitor_comparison": rp.get("competitor_comparison") or [],
+                  "rd_takeaways": rp.get("rd_takeaways") or [], "rd_questions": rp.get("rd_questions") or [],
+                  "boundaries": rp.get("boundaries") or [], "unknowns": rp.get("unknowns") or [], "conflicts": rp.get("conflicts") or [],
+                  "media_index_ref": rp.get("media_index_ref"), "presentation_tiers": rp.get("presentation_tiers") or {}}
+    mi_out = None
+    if isinstance(mi, dict):
+        assets = mi.get("assets") if isinstance(mi.get("assets"), list) else []
+        mi_out = {"schema": mi.get("schema"), "generated_at": mi.get("generated_at"), "asset_count": len(assets), "assets": assets, "rules": mi.get("rules") or []}
     scope_notes: list[str] = []
     if p["aliases"].get("target_variant_note"):
         scope_notes.append(p["aliases"]["target_variant_note"])
@@ -452,6 +555,8 @@ def _payload_for_product(p: dict[str, Any], query: str, matched_by: str, confide
         scope_notes.append("MAUDE：按 JSON 中已报告查询口径分开展示；报告数不是发生率/故障率，非目标型号特异口径已标注 scope。")
     if patents:
         scope_notes.append("专利：候选专利不代表已确认用于本型号内部实现；需权利要求/原文核实。")
+    if rp_out:
+        scope_notes.append("ROLE01 研究包（research-package-v1）与媒体索引已合并；页码级证据仅在研究包提供页码时展示。")
     sources_public = [dict(s) for s in sources]
     coverage = [dict(x) for x in (raw.get("coverage_matrix") or []) if isinstance(x, dict)]
     unknowns = [str(x) for x in (raw.get("unknowns") or [])]
@@ -470,12 +575,16 @@ def _payload_for_product(p: dict[str, Any], query: str, matched_by: str, confide
                 "technology_principle": raw.get("technology_principle") or {}, "workflow": raw.get("workflow") or [],
                 "sources": sources_public, "coverage_matrix": coverage, "unknowns": unknowns, "conflicts": conflicts,
                 "data_status": raw.get("status"), "coverage": raw.get("coverage_matrix") or [],
+                "research_package": rp_out, "media_index": mi_out,
             },
             "counts": {"specifications": len(specs), "components": len(components), "fda_documents": len(fda_documents),
                        "original_pdfs": len(original_pdfs), "bench_tests": len(bench), "clinical_trials": len(trials),
                        "publications": len(publications), "patents": len(patents), "maude_scopes": len(maude),
                        "recalls": len(recalls), "competitors": len(competitors), "sources": len(sources),
-                       "unknowns": len(unknowns), "conflicts": len(conflicts)},
+                       "unknowns": len(unknowns), "conflicts": len(conflicts),
+                       "research_package": 1 if rp_out else 0, "rp_documents": len(rp_out["fda_documents"]) if rp_out else 0,
+                       "rp_bench_tests": len(rp_out["engineering_verification"]) if rp_out else 0,
+                       "rp_rd_questions": len(rp_out["rd_questions"]) if rp_out else 0, "media_assets": mi_out["asset_count"] if mi_out else 0},
             "candidates": [_product_candidate_row(p)], "excluded": []}
 
 
@@ -553,6 +662,43 @@ def render_flagship_html(res: dict[str, Any] | None, *, compact: bool = False) -
         parts.append('<div class="gap" style="font-size:0.92em"><b>适用范围与口径（先读）</b><ul style="margin:4px 0 4px 18px">' + "".join(f'<li>{_esc(n)}</li>' for n in res["scope_notes"]) + '</ul></div>')
     if res.get("identity"):
         parts.append('<p class="small"><b>精确身份</b>：' + " · ".join(f'{_esc(k)}: <code>{_esc(v)}</code>' for k, v in res["identity"].items() if k in ("manufacturer", "brand", "product_family", "specific_model", "ref", "udi_di", "pma", "product_code", "recall", "clinical_trial")) + '</p>')
+    rp = s.get("research_package") if isinstance(s.get("research_package"), dict) else None
+    mi = s.get("media_index") if isinstance(s.get("media_index"), dict) else None
+    if rp:
+        parts.append('<h3>ROLE01 研究包（前端可读）</h3>')
+        if rp.get("executive_summary_zh"):
+            parts.append(f'<p class="small">{_esc(rp.get("executive_summary_zh"))}</p>')
+        if rp.get("rd_questions"):
+            parts.append('<details open><summary class="small"><b>研发问题（' + str(len(rp.get("rd_questions"))) + '）</b></summary><ul class="small">')
+            for q in rp.get("rd_questions") or []:
+                if not isinstance(q, dict): continue
+                parts.append(f'<li><b>{_esc(q.get("question"))}</b><br>{_esc(q.get("core_finding"))}<br><span class="muted">研发含义：{_esc(q.get("rd_implication"))} · 限制：{_esc(q.get("limitations"))} · 来源：{_esc(", ".join(str(x) for x in (q.get("source_ids") or [])))}</span></li>')
+            parts.append('</ul></details>')
+        if rp.get("rd_takeaways"):
+            parts.append('<details><summary class="small">研发要点（' + str(len(rp.get("rd_takeaways"))) + '）</summary><ul class="small">' + "".join(f'<li>{_esc(x)}</li>' for x in rp.get("rd_takeaways") or []) + '</ul></details>')
+        if rp.get("boundaries"):
+            parts.append('<details><summary class="small">证据边界（' + str(len(rp.get("boundaries"))) + '）</summary><ul class="small">' + "".join(f'<li>{_esc(x)}</li>' for x in rp.get("boundaries") or []) + '</ul></details>')
+        if rp.get("fda_documents"):
+            parts.append('<details><summary class="small">研究包 · FDA 原始文件（' + str(len(rp.get("fda_documents"))) + '，含页级定位）</summary><table class="small"><thead><tr><th>文件</th><th>类型</th><th>页</th><th>证据</th></tr></thead><tbody>')
+            for d in rp.get("fda_documents") or []:
+                parts.append(f'<tr><td>{_link(d.get("source_url") or d.get("url"), d.get("source_id"), label=(d.get("doc_id") or d.get("source_id") or "文件"))}</td><td>{_esc(d.get("type"))}</td><td>{_esc(d.get("page_or_section") or (str(d.get("pages")) + " 页" if d.get("pages") is not None else ""))}</td><td>{_esc(_prov_html(d))}</td></tr>')
+            parts.append('</tbody></table></details>')
+        if rp.get("engineering_verification"):
+            parts.append('<details><summary class="small">研究包 · 工程验证（' + str(len(rp.get("engineering_verification"))) + '，含页码）</summary><ul class="small">')
+            for b in rp.get("engineering_verification") or []:
+                parts.append(f'<li><b>{_esc(b.get("test"))}</b> — {_esc(b.get("result"))} <span class="muted">· {_esc(b.get("doc"))} {_esc(b.get("page_or_section") or "")} · {_esc(b.get("acceptance") or "")} · {_esc(_prov_html(b))}</span></li>')
+            parts.append('</ul></details>')
+        if rp.get("clinical_evidence"):
+            parts.append('<details><summary class="small">研究包 · 临床证据（' + str(len(rp.get("clinical_evidence"))) + '）</summary><ul class="small">')
+            for c in rp.get("clinical_evidence") or []:
+                parts.append(f'<li><b>{_esc(c.get("name"))}</b> {_esc(c.get("nct") or "")} — {_esc(c.get("design") or "")} <span class="muted">· 范围：{_esc(c.get("scope") or "")} · {_esc(_prov_html(c))}</span></li>')
+            parts.append('</ul></details>')
+        if mi:
+            parts.append(f'<details><summary class="small">媒体资产索引（{mi.get("asset_count", 0)}）</summary><ul class="small">')
+            for a in mi.get("assets") or []:
+                if not isinstance(a, dict): continue
+                parts.append(f'<li>{_esc(a.get("id") or a.get("asset_id") or "")} · {_esc(a.get("title") or a.get("caption") or a.get("kind") or "")} · {_link(a.get("url") or a.get("source_url"), a.get("id"), label="媒体来源")}</li>')
+            parts.append('</ul></details>')
     # Specifications
     specs = s.get("specifications") or []
     parts.append('<h3>技术规格（' + str(len(specs)) + '）</h3>')

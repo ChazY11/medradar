@@ -1,0 +1,401 @@
+{
+  "schema": "flagship-002.research-package.v1",
+  "contract_compatibility": {
+    "contract_version": "flagship-001.contract.v1",
+    "ui_schema": "flagship-001.ui.v1",
+    "note": "Additive research package for Medtronic Micra AV2"
+  },
+  "product_id": "FLAGSHIP-001-02",
+  "slug": "micra-av2",
+  "generated_at": "2026-12-19T13:15:00Z",
+  "title_zh": "Medtronic Micra AV2 无导线起搏器",
+  "title_en": "Medtronic Micra AV2 Transcatheter Pacing System",
+  "executive_summary_zh": "Medtronic Micra AV2 是无导线右心室起搏器（MC2AVR1，UDI 00763000078645，P150033/S161）；无AV2专属已发表临床，MAUDE 3,438为品牌级，SmartSync软件召回非植入物召回，竞品AVEIR有VR/AR/DR。",
+  "technical_intro_zh": [
+    "Micra AV2（型号 MC2AVR1）是经股静脉植入的右心室无导线起搏系统，官方适应证片段称用于VDD起搏：当双腔经静脉起搏被视为较差选择或对有效治疗并非必要时，且可接受在静息状态提供房室同步的右心室经导管起搏系统。其体积0.8mL、质量1.75g、长度25.9mm、外径6.7mm/20.1Fr，电池为 Lithium-hybrid CFx silver vanadium oxide；UDI标签MR Conditional，SureScan官方片段称≤3T（含低场MRI），但完整MRI条件与禁忌证未取得。",
+    "官方声明称AV2/VR2预计中位寿命接近16–17年、>80%患者预计一生只需一枚Micra装置；这是厂商模型声明（C级），依赖起搏比例/振幅/阻抗等条件，不能当作AV2独立临床随访结果。"
+  ],
+  "identity": {
+    "manufacturer": "Medtronic, Inc.",
+    "brand": "Micra AV2",
+    "product_family": "Micra Transcatheter Pacing System",
+    "specific_model": "MC2AVR1",
+    "udi_di": "00763000078645",
+    "pma": "P150033",
+    "supplement": "S161",
+    "decision_date": "2023-04-20",
+    "product_code": "PNJ",
+    "regulation": "21 CFR 870.3610",
+    "device_class": "Class 3",
+    "udi_public_version": "2026-05-06",
+    "udi_description": "TPS MC2AVR1 MICRA AV2 US",
+    "sterile": true,
+    "single_use": true,
+    "rx": true,
+    "mri_safety": "MR Conditional"
+  },
+  "key_parameters": [
+    {
+      "parameter": "体积",
+      "value": "0.8 mL",
+      "applies_to": "MC2AVR1",
+      "condition": "Medtronic official ordering spec snippet",
+      "source_ids": [
+        "M16"
+      ],
+      "evidence_grade": "C",
+      "status": "vendor fact"
+    },
+    {
+      "parameter": "质量",
+      "value": "1.75 g",
+      "applies_to": "MC2AVR1",
+      "condition": "Medtronic official ordering spec snippet",
+      "source_ids": [
+        "M16"
+      ],
+      "evidence_grade": "C",
+      "status": "vendor fact"
+    },
+    {
+      "parameter": "长度",
+      "value": "25.9 mm",
+      "applies_to": "MC2AVR1",
+      "condition": "Medtronic official ordering spec snippet",
+      "source_ids": [
+        "M16"
+      ],
+      "evidence_grade": "C",
+      "status": "vendor fact"
+    },
+    {
+      "parameter": "外径",
+      "value": "6.7 mm / 20.1 Fr",
+      "applies_to": "MC2AVR1",
+      "condition": "Medtronic official ordering spec snippet",
+      "source_ids": [
+        "M16"
+      ],
+      "evidence_grade": "C",
+      "status": "vendor fact"
+    },
+    {
+      "parameter": "电池",
+      "value": "Lithium-hybrid CFx silver vanadium oxide",
+      "applies_to": "MC2AVR1",
+      "condition": "Medtronic official spec sheet snippet",
+      "source_ids": [
+        "M16"
+      ],
+      "evidence_grade": "C",
+      "status": "vendor fact"
+    },
+    {
+      "parameter": "MRI",
+      "value": "MR Conditional；SureScan 官方片段≤3T incl low-field MRI",
+      "applies_to": "MC2AVR1 with SureScan",
+      "condition": "openFDA UDI + vendor snippet",
+      "source_ids": [
+        "M01",
+        "M16"
+      ],
+      "evidence_grade": "A/C",
+      "status": "fact; full conditions pending"
+    },
+    {
+      "parameter": "寿命（厂商声明）",
+      "value": "projected median longevity nearly 16–17 years; >80% projected to need one device for life",
+      "applies_to": "Micra AV2/VR2",
+      "condition": "vendor brochure snippet",
+      "source_ids": [
+        "M17"
+      ],
+      "evidence_grade": "C",
+      "status": "vendor claim; not clinical follow-up"
+    },
+    {
+      "parameter": "无菌/使用",
+      "value": "sterile；single use；Rx",
+      "applies_to": "MC2AVR1",
+      "condition": "openFDA UDI",
+      "source_ids": [
+        "M01"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    }
+  ],
+  "components": [
+    {
+      "component": "Micra AV2 本体（MC2AVR1）",
+      "role": "右心室无导线起搏器；VDD起搏/AV同步",
+      "source_ids": [
+        "M01"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "输送导管系统（植入用）",
+      "role": "经股静脉输送与释放（具体型号待补）",
+      "source_ids": [
+        "M01"
+      ],
+      "grade": "A"
+    }
+  ],
+  "indication_fragment": {
+    "text": "Micra AV2 Model MC2AVR1 is indicated for VDD pacing in patients when a dual chamber transvenous pacing system is considered a poor option or not deemed necessary for effective therapy, and when a right ventricular transcatheter pacing system promoting AV synchrony at rest is acceptable.",
+    "note": "Official page snippet; full qualifying conditions and contraindications not obtained; do not fill unshown text",
+    "source_ids": [
+      "M16"
+    ],
+    "grade": "C"
+  },
+  "technology_timeline": [
+    {
+      "date": "2016-04-06",
+      "event": "P150033 original approval: legacy Micra TPS",
+      "source_ids": [
+        "M04"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2023-04-20",
+      "event": "P150033/S161 approval: Micra VR2 and Micra AV2 new models",
+      "source_ids": [
+        "M02"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2024-01-04",
+      "event": "CE approval per Medtronic page snippet (C)",
+      "source_ids": [
+        "M06"
+      ],
+      "grade": "C"
+    },
+    {
+      "date": "2026-05-06",
+      "event": "MC2AVR1 UDI public version",
+      "source_ids": [
+        "M01"
+      ],
+      "grade": "A"
+    }
+  ],
+  "fda_documents": [
+    {
+      "doc_id": "P150033B",
+      "type": "original_ssed_legacy",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/P150033B.pdf",
+      "pages": null,
+      "key_pages": [
+        {
+          "page": null,
+          "excerpt": "Original Micra TPS IDE G130245: 744 enrolled, 725 attempted, 719 implanted; 6-month adequate PCT 292/297=98.3% (95% CI 95.4–99.6) vs 80% goal; NOT AV2-specific"
+        }
+      ]
+    },
+    {
+      "doc_id": "P150033/S161",
+      "type": "pma_supplement_record",
+      "url": "https://api.fda.gov/device/pma.json?search=pma_number:P150033+AND+supplement_number:S161&limit=5",
+      "pages": null,
+      "key_pages": [
+        {
+          "page": null,
+          "excerpt": "Decision 2023-04-20; approval for Micra VR2 and Micra AV2 new models; PNJ; Class 3; 21 CFR 870.3610"
+        }
+      ]
+    },
+    {
+      "doc_id": "Z-2127-2025 / Z-2128-2025",
+      "type": "recall_software",
+      "url": "https://api.fda.gov/device/recall.json?search=product_description:Micra&limit=20",
+      "pages": null,
+      "key_pages": [
+        {
+          "page": null,
+          "excerpt": "SmartSync software display error electrical reset prompt; includes Micra VR2 AV2 application D00U022; not implant body recall"
+        }
+      ]
+    }
+  ],
+  "engineering_verification": [
+    {
+      "test": "PMA S161 新模型批准",
+      "acceptance": "Micra VR2/AV2 新模型",
+      "result": "S161 approved 2023-04-20",
+      "doc": "openFDA PMA",
+      "page": null,
+      "grade": "A"
+    },
+    {
+      "test": "原版Micra TPS IDE",
+      "acceptance": "6个月adequate PCT",
+      "result": "292/297=98.3% (legacy, not AV2)",
+      "doc": "P150033B",
+      "page": null,
+      "grade": "A"
+    },
+    {
+      "test": "SmartSync 软件显示",
+      "acceptance": "电重置提示显示正确",
+      "result": "Z-2127/Z-2128 软件召回；非植入物召回",
+      "doc": "openFDA recall",
+      "page": null,
+      "grade": "A"
+    }
+  ],
+  "clinical_evidence": {
+    "legacy": "P150033B (2016, Micra TPS, not AV2): 744 enrolled/725 attempted/719 implanted; 6m adequate PCT 292/297=98.3%",
+    "av2_specific": "No AV2-specific peer-reviewed published study verified in this round; S161 is a model approval; do not attribute legacy Micra TPS outcomes to AV2",
+    "ongoing_trials": [
+      {
+        "nct": "NCT07356505",
+        "name": "EMAV2",
+        "status": "RECRUITING",
+        "enrollment": 150,
+        "sponsor": "UZ KU Leuven"
+      },
+      {
+        "nct": "NCT07344961",
+        "name": "DANCE AFIB",
+        "status": "RECRUITING",
+        "enrollment": 50,
+        "sponsor": "Northwell Health"
+      }
+    ],
+    "boundary": "Trials are ongoing registrations, not results; AV2-specific clinical evidence remains unresolved"
+  },
+  "publications": {
+    "direct": [],
+    "background": [],
+    "status": "No AV2-specific published clinical article verified in this round"
+  },
+  "patents": {
+    "status": "not searched in this round",
+    "items": []
+  },
+  "postmarket": {
+    "maude": {
+      "query": "Micra AV2 brand-level",
+      "total": 3438,
+      "event_type": {
+        "Death": 200,
+        "Injury": 1358,
+        "Malfunction": 1880
+      },
+      "source_ids": [
+        "M01"
+      ],
+      "note": "brand-level; includes legacy/other Micra? must not equate to MC2AVR1; report counts not incidence"
+    },
+    "recalls": [
+      {
+        "number": "Z-2127-2025 / Z-2128-2025",
+        "topic": "SmartSync software electrical reset prompt display error",
+        "component": "Micra VR2 AV2 application D00U022",
+        "note": "software recall; not implant body recall",
+        "source_ids": [
+          "M08"
+        ]
+      }
+    ],
+    "specific_mdr": {
+      "mdrfoi_id": "18669092",
+      "model": "MC2AVR1",
+      "event_date": "2024-01-29",
+      "source": "FDA MAUDE detail page snippet",
+      "note": "single case; no adjudication/causality"
+    }
+  },
+  "competitor_comparison": [
+    {
+      "competitor": "Abbott AVEIR (VR/AR/DR)",
+      "regulatory": "AVEIR VR 2022; DR/AR 2023 per public announcements; PMA numbers pending",
+      "udi_examples": {
+        "LSP112V": "05415067034472",
+        "LSP203A": "05415067051189"
+      },
+      "note": "AVEIR DR is dual-chamber leadless; do not compare clinical percentages directly"
+    }
+  ],
+  "rd_questions": [
+    {
+      "question": "Micra AV2是否有AV2专属临床证据？",
+      "core_finding": "本轮未找到AV2专属已发表临床；P150033B的98.3% adequate PCT来自2016旧Micra TPS（744/725/719），不能归到AV2；EMAV2(NCT07356505,150)和DANCE AFIB(NCT07344961,50)仍在招募。",
+      "evidence": [
+        "P150033B SSED",
+        "P150033/S161 openFDA",
+        "NCT07356505",
+        "NCT07344961"
+      ],
+      "reasoning": "S161为2023-04-20新模型批准；原版SSED为2016年旧平台；在研研究无结果。",
+      "limitations": "缺少S161 SSED/批准信原文与AV2专属论文。",
+      "rd_implication": "产品宣称应把AV2表述为工程迭代+VDD算法，而不是引用旧平台98.3%当AV2疗效。"
+    },
+    {
+      "question": "品牌3,438条MAUDE和SmartSync召回怎么归因？",
+      "core_finding": "MAUDE为Micra品牌层报告（Death200/Injury1358/Malfunction1880），不能全归AV2或MC2AVR1；Z-2127/Z-2128是SmartSync软件电重置提示显示错误，组件含Micra VR2 AV2 application D00U022，不是植入物本体召回。",
+      "evidence": [
+        "openFDA MAUDE",
+        "Z-2127/Z-2128 recall"
+      ],
+      "reasoning": "品牌层查询混合Micra型号；召回原因/组件指向体外软件应用。",
+      "limitations": "缺少MC2AVR1 UDI级逐条审查和软件修复版本。",
+      "rd_implication": "质量与临床沟通需分别报告设备本体与软件风险；不能把软件召回当植入物失效。"
+    },
+    {
+      "question": "0.8mL/1.75g和16–17年寿命能直接支撑优势宣称吗？",
+      "core_finding": "0.8mL/1.75g/25.9mm为官方产品页片段；16–17年/80%一生一枚为厂商模型声明（C级），无独立AV2临床随访。",
+      "evidence": [
+        "Medtronic official product/spec snippets",
+        "brochure snippet"
+      ],
+      "reasoning": "物理尺寸为产品规格，寿命预测依赖起搏比例/振幅/阻抗等条件；当前无AV2长期独立数据。",
+      "limitations": "完整IFU/SureScan手册与真实世界数据未取得。",
+      "rd_implication": "竞品对比需标注物理规格来源与寿命模型假设；不得把预测中位寿命写成临床随访结果。"
+    }
+  ],
+  "presentation_tiers": {
+    "executive_30s": "Micra AV2（MC2AVR1）是新一代无导线右心室起搏器，S161于2023-04-20批准，0.8mL/1.75g/25.9mm、MR Conditional；无AV2专属已发表临床，MAUDE 3438为品牌级，Z-2127/Z-2128是SmartSync软件召回而非本体召回。",
+    "technical_5min": "说明VDD起搏与静息AV同步、经股静脉植入、规格0.8mL/1.75g/25.9mm/6.7mm/20.1Fr、Lithium-hybrid CFx battery、MRI≤3T厂商片段、P150033B旧Micra TPS数据与AV2专属缺口、MAUDE/软件召回、竞品AVEIR VR/AR/DR。",
+    "deep_20min": "展开：P150033/S161、旧SSED 744/725/719与98.3% PCT、AV2专属临床缺口和两项在研研究、MAUDE品牌层与软件召回、0.8mL/寿命厂商声明、媒体索引与证据边界。"
+  },
+  "unknowns": [
+    "完整S161 SSED/批准信原文",
+    "AV2专属已发表临床与长期真实世界结果",
+    "完整IFU/Reference Manual原文、MRI条件、适应证/禁忌证完整句",
+    "MC2AVR1 UDI级MAUDE逐条审计",
+    "SmartSync软件修复版本/验证",
+    "专利与竞品同口径矩阵"
+  ],
+  "conflicts": [
+    {
+      "topic": "clinical evidence",
+      "detail": "旧Micra TPS 98.3% PCT不是AV2专属结果；AV2无已发表专属临床"
+    },
+    {
+      "topic": "recall attribution",
+      "detail": "Z-2127/Z-2128为SmartSync软件显示问题，不是植入物本体召回"
+    },
+    {
+      "topic": "MAUDE",
+      "detail": "品牌3,438条不等于MC2AVR1/UDI级报告；报告数非发生率"
+    },
+    {
+      "topic": "MRI",
+      "detail": "MR Conditional + SureScan≤3T incl low-field厂商片段，完整条件待原文"
+    }
+  ],
+  "boundaries": [
+    "不得将旧Micra TPS或家族数据写成AV2临床结果",
+    "MAUDE为报告数非发生率；Death为报告类型非因果",
+    "厂商寿命声明不是独立随访",
+    "不将软件召回与本体植入物失效混合"
+  ],
+  "media_index_ref": "docs/data/flagship/02-MICRA-AV2.media-index.json"
+}

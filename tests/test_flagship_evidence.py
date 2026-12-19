@@ -72,3 +72,21 @@ def test_resolve_for_payload_uses_identifier_fields():
     res = fe.resolve_for_payload(payload, explicit_dir=ROOT / "docs" / "data" / "flagship")
     assert res and res["status"] == "resolved" and res["slug"] == "FARAWAVE-01"
     assert json.loads(json.dumps(res))["product_id"] == "FLAGSHIP-001-01"
+
+
+def test_research_package_and_media_index_are_merged():
+    res = _res("00191506043148")
+    sections = res["sections"]
+    rp = sections.get("research_package")
+    assert rp and rp.get("schema") == "flagship-002.research-package.v1"
+    docs = rp["fda_documents"]
+    assert docs and any(d.get("page_or_section") for d in docs)
+    assert any(d.get("source_id") == "P230030B" and d.get("source_url") for d in docs)
+    bench = rp["engineering_verification"]
+    assert bench and any(str(b.get("page_or_section") or "").startswith("p.") for b in bench)
+    assert rp["rd_questions"] and rp["rd_questions"][0].get("question")
+    mi = sections.get("media_index")
+    assert mi and mi.get("asset_count") == 12
+    html = fe.render_flagship_html(res)
+    for needle in ("ROLE01 研究包", "研发问题", "工程验证", "媒体资产索引", "P230030B"):
+        assert needle in html
