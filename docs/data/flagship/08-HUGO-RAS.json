@@ -73,7 +73,8 @@
       "url": "https://api.fda.gov/device/udi.json?search=brand_name:Hugo+AND+company_name:Covidien&limit=50",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "30 records; Console MRASC0001, Arm Cart MRASC0002, Tower MRASC0003, instruments MRASI0001 etc; Covidien LP; SCV; public versions 2026"
+      "note": "30 records; Console MRASC0001, Arm Cart MRASC0002, Tower MRASC0003, instruments MRASI0001 etc; Covidien LP; SCV; public versions 2026",
+      "evidence_grade": "A"
     },
     {
       "id": "U02",
@@ -81,7 +82,8 @@
       "url": "https://api.fda.gov/device/510k.json?search=device_name:Hugo+RAS&limit=10",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "K250725 2025-12-03; K261444 2026-11-13; Covidien LLC; SCV; General/Plastic Surgery; Summary"
+      "note": "K250725 2025-12-03; K261444 2026-11-13; Covidien LLC; SCV; General/Plastic Surgery; Summary",
+      "evidence_grade": "A"
     },
     {
       "id": "U03",
@@ -89,7 +91,8 @@
       "url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22Hugo%20RAS%22",
       "publisher": "FDA openFDA",
       "grade": "B",
-      "note": "Injury50/Malfunction2114/Death0; sample100 MRASC0002 34, MRASC0001 16, instruments; brand-level not failure rate"
+      "note": "Injury50/Malfunction2114/Death0; sample100 MRASC0002 34, MRASC0001 16, instruments; brand-level not failure rate",
+      "evidence_grade": "B"
     },
     {
       "id": "U04",
@@ -97,7 +100,8 @@
       "url": "https://api.fda.gov/device/recall.json?search=product_description:HUGO",
       "publisher": "FDA openFDA",
       "grade": "B",
-      "note": "No matches in product_description:Hugo / Hugo RAS / recalling_firm:Covidien AND Hugo; not proof of absence"
+      "note": "No matches in product_description:Hugo / Hugo RAS / recalling_firm:Covidien AND Hugo; not proof of absence",
+      "evidence_grade": "B"
     },
     {
       "id": "U05",
@@ -105,7 +109,8 @@
       "url": "https://clinicaltrials.gov/study/NCT05696444",
       "publisher": "NLM",
       "grade": "A",
-      "note": "ACTIVE_NOT_RECRUITING; enrollment 144; start 2022-12-14; primary completion 2024-10-10; sponsor Medtronic - MITG"
+      "note": "ACTIVE_NOT_RECRUITING; enrollment 144; start 2022-12-14; primary completion 2024-10-10; sponsor Medtronic - MITG",
+      "evidence_grade": "A"
     },
     {
       "id": "U06",
@@ -113,7 +118,8 @@
       "url": "https://news.medtronic.com/2025-04-26-Medtronic-Expand-URO-U-S-clinical-trial-meets-safety-and-effectiveness-primary-endpoints-for-Hugo-TM-robotic-assisted-surgery-system?asPDF=1",
       "publisher": "Medtronic (vendor)",
       "grade": "C",
-      "note": "Snippet: grade3+ complications 3.7% prostatectomy, 1.9% nephrectomy, 17.9% cystectomy vs goals 20/20/45; p values"
+      "note": "Snippet: grade3+ complications 3.7% prostatectomy, 1.9% nephrectomy, 17.9% cystectomy vs goals 20/20/45; p values",
+      "evidence_grade": "C"
     },
     {
       "id": "U07",
@@ -121,7 +127,8 @@
       "url": "https://bjui-journals.onlinelibrary.wiley.com/doi/10.1111/bju.70314",
       "publisher": "BJUI / Urology Times",
       "grade": "B/C",
-      "note": "Snippets: prospective single-arm 6 US centers; surgical success 98.5% (95CI94.8-99.8) vs goal85% p<0.0001; full paper not downloaded"
+      "note": "Snippets: prospective single-arm 6 US centers; surgical success 98.5% (95CI94.8-99.8) vs goal85% p<0.0001; full paper not downloaded",
+      "evidence_grade": "B/C"
     },
     {
       "id": "U08",
@@ -129,7 +136,8 @@
       "url": "https://api.fda.gov/device/510k.json?search=device_name:%22da%20Vinci%20Surgical%20System%22&limit=10",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "K232610 2024-03-14 model IS5000 NAY; later K251739 2026-01-16, K250442 2025-07-29, K251213 2025-07-23"
+      "note": "K232610 2024-03-14 model IS5000 NAY; later K251739 2026-01-16, K250442 2025-07-29, K251213 2025-07-23",
+      "evidence_grade": "A"
     },
     {
       "id": "U09",
@@ -137,7 +145,8 @@
       "url": "https://isrg.intuitive.com/node/20696/pdf",
       "publisher": "Intuitive Surgical / SAGES (vendor/professional)",
       "grade": "C",
-      "note": "Snippet: FDA clearance March 14 2024 for model IS5000; high-level 3D vision/integrated hardware; no verified detailed specs"
+      "note": "Snippet: FDA clearance March 14 2024 for model IS5000; high-level 3D vision/integrated hardware; no verified detailed specs",
+      "evidence_grade": "C"
     }
   ],
   "open_items": [
@@ -216,5 +225,47 @@
   "competitors": [
     "Intuitive da Vinci 5 (IS5000; K232610 2024-03-14; NAY; subsequent K251739/K250442/K251213; system UDI pending)"
   ],
-  "comparison_doc": "docs/flagship-001/08-HUGO-RAS/competitor-davinci.md"
+  "comparison_doc": "docs/flagship-001/08-HUGO-RAS/competitor-davinci.md",
+  "postmarket_maude": {
+    "query": "device.brand_name:\"Hugo RAS\"",
+    "total": 2164,
+    "event_type": {
+      "Injury": 50,
+      "Malfunction": 2114,
+      "Death": 0
+    },
+    "sample_100": {
+      "event_type": {
+        "Malfunction": 96,
+        "Injury": 4
+      },
+      "models": {
+        "MRASC0002": 34,
+        "MRASC0001": 16,
+        "MRASI0004": 13,
+        "MRASI0005": 10,
+        "MRASA0003": 9,
+        "MRASI0001": 5,
+        "MRASC0003": 5,
+        "MRASA0009": 3,
+        "MRASI0006": 2,
+        "MRASI0012": 1
+      }
+    },
+    "caveat": "brand-level, system components mixed; not incidence/failure rate; sample100 only; Death query no matches"
+  },
+  "recalls": {
+    "query": "product_description Hugo / Hugo RAS / recalling_firm Covidien AND Hugo",
+    "result": "no matches in executed queries; not proof of no recalls",
+    "note": "FDA recall API returned NOT_FOUND; search additional brands/models and international databases next"
+  },
+  "schema_normalization": {
+    "normalized_at": "2026-12-19",
+    "changes": [
+      "sources.evidence_grade mirrored from grade where missing",
+      "postmarket.maude mirrored to top-level postmarket_maude",
+      "postmarket.recalls mirrored to top-level recalls"
+    ],
+    "status": "partial: remaining top-level Schema dimensions pending product-specific extraction"
+  }
 }

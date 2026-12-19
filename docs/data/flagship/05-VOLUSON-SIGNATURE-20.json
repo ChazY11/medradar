@@ -64,7 +64,8 @@
       "url": "https://api.fda.gov/device/udi.json?search=brand_name:Voluson+AND+device_description:Signature&limit=10",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "Signature 20 UDI 00195278633804 (MR Unsafe, pub 2024-03-19); Signature 20 BT27 UDI 00198953121382 (MR Safe, pub 2026-06-05); GE Ultrasound Korea; codes IYN/IYO/ITX"
+      "note": "Signature 20 UDI 00195278633804 (MR Unsafe, pub 2024-03-19); Signature 20 BT27 UDI 00198953121382 (MR Safe, pub 2026-06-05); GE Ultrasound Korea; codes IYN/IYO/ITX",
+      "evidence_grade": "A"
     },
     {
       "id": "G02",
@@ -72,7 +73,8 @@
       "url": "https://api.fda.gov/device/510k.json?search=device_name:Voluson+Signature&limit=5",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "K233692 (2024-03-07) Signature 20/18; K262393 (2026-11-17) Signature 16/18/20; IYN; Radiology"
+      "note": "K233692 (2024-03-07) Signature 20/18; K262393 (2026-11-17) Signature 16/18/20; IYN; Radiology",
+      "evidence_grade": "A"
     },
     {
       "id": "G03",
@@ -80,7 +82,8 @@
       "url": "https://imda.moh.gov.vn/documents/10182/52355994/upload_00042263_1710229276900.pdf",
       "publisher": "GE HealthCare IFU uploaded to Vietnam MOH (vendor document)",
       "grade": "C",
-      "note": "IFU chapter 13 Technical Data/Information; snippet states Signature 18/20 not safe in MR environment; full PDF not downloaded"
+      "note": "IFU chapter 13 Technical Data/Information; snippet states Signature 18/20 not safe in MR environment; full PDF not downloaded",
+      "evidence_grade": "C"
     },
     {
       "id": "G04",
@@ -88,7 +91,8 @@
       "url": "https://contrataciondelestado.es/",
       "publisher": "Public procurement documents (non-GE)",
       "grade": "D",
-      "note": "Snippets: main monitor 23.8 inch, touch 14 inch, image area 1136x786, resolution 1920x1080, depth up to 50 cm; context only, not official GE verification"
+      "note": "Snippets: main monitor 23.8 inch, touch 14 inch, image area 1136x786, resolution 1920x1080, depth up to 50 cm; context only, not official GE verification",
+      "evidence_grade": "D"
     },
     {
       "id": "G05",
@@ -96,7 +100,8 @@
       "url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22Voluson%20Signature%2020%22",
       "publisher": "FDA openFDA",
       "grade": "B",
-      "note": "NOT_FOUND 0 matches; negative exact-brand query, not absence proof"
+      "note": "NOT_FOUND 0 matches; negative exact-brand query, not absence proof",
+      "evidence_grade": "B"
     },
     {
       "id": "G06",
@@ -104,7 +109,8 @@
       "url": "https://api.fda.gov/device/recall.json?search=product_description:Voluson",
       "publisher": "FDA openFDA",
       "grade": "B",
-      "note": "Legacy E6/E8/E10/730 recalls terminated; Z-0865-2024 IC9-RS probe J48691PJ Open Classified; no Signature 20 console recall"
+      "note": "Legacy E6/E8/E10/730 recalls terminated; Z-0865-2024 IC9-RS probe J48691PJ Open Classified; no Signature 20 console recall",
+      "evidence_grade": "B"
     }
   ],
   "open_items": [
@@ -139,5 +145,32 @@
       "G05",
       "G06"
     ]
+  },
+  "postmarket_maude": {
+    "exact_brand": "Voluson Signature 20",
+    "result": "NOT_FOUND for Death/Injury/Malfunction; 0 matches",
+    "interpretation": "negative exact-brand result; not proof of absence"
+  },
+  "recalls": {
+    "exact_product_description": "Voluson Signature",
+    "result": "no matches",
+    "family_recalls_checked": [
+      "Z-0113-2008 (Voluson E8)",
+      "Z-0541-2010 (E6/E8/E8 Expert)",
+      "Z-1172-06 (Voluson 730)",
+      "Z-1833-2013 (E6/E8/E10)",
+      "Z-2404-2008 (E8)",
+      "Z-0865-2024 (IC9-RS intracavitary probe J48691PJ; Open Classified)"
+    ],
+    "note": "family recalls are legacy systems or IC9-RS probe, not Signature 20 console; probe compatibility needs separate verification"
+  },
+  "schema_normalization": {
+    "normalized_at": "2026-12-19",
+    "changes": [
+      "sources.evidence_grade mirrored from grade where missing",
+      "postmarket.maude mirrored to top-level postmarket_maude",
+      "postmarket.recalls mirrored to top-level recalls"
+    ],
+    "status": "partial: remaining top-level Schema dimensions pending product-specific extraction"
   }
 }

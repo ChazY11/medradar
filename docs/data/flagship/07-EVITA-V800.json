@@ -83,7 +83,8 @@
       "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:8422500&limit=5",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "Evita V800, model 8422500, UDI 04048675542148, Drägerwerk; CBK; MR Unsafe; non-sterile; not single-use; public version 2026-07-20"
+      "note": "Evita V800, model 8422500, UDI 04048675542148, Drägerwerk; CBK; MR Unsafe; non-sterile; not single-use; public version 2026-07-20",
+      "evidence_grade": "A"
     },
     {
       "id": "V02",
@@ -91,7 +92,8 @@
       "url": "https://api.fda.gov/device/510k.json?search=k_number:K222024&limit=2",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "Decision 2023-05-16; applicant Draegerwerk AG & Co KGaA; CBK; advisory Anesthesiology"
+      "note": "Decision 2023-05-16; applicant Draegerwerk AG & Co KGaA; CBK; advisory Anesthesiology",
+      "evidence_grade": "A"
     },
     {
       "id": "V03",
@@ -99,7 +101,8 @@
       "url": "https://www.draeger.com/Content/Documents/Products/evita-v800-pi-dmc-100381-en-us.pdf",
       "publisher": "Dräger (vendor)",
       "grade": "C",
-      "note": "Server request 403; snippets: RR/VT ranges, modes, display/power/weight values"
+      "note": "Server request 403; snippets: RR/VT ranges, modes, display/power/weight values",
+      "evidence_grade": "C"
     },
     {
       "id": "V04",
@@ -107,7 +110,8 @@
       "url": "https://www.draeger.com/Content/Documents/TDoc/IFU_2680105_03_zh_delivery.pdf",
       "publisher": "Dräger (vendor)",
       "grade": "C",
-      "note": "Server request 403; snippets: modes list, display 18.5 in, weights approx 16 kg unit/7 kg display/23 kg combined/trolley 33 kg; pressure range 0-55 mbar etc"
+      "note": "Server request 403; snippets: modes list, display 18.5 in, weights approx 16 kg unit/7 kg display/23 kg combined/trolley 33 kg; pressure range 0-55 mbar etc",
+      "evidence_grade": "C"
     },
     {
       "id": "V05",
@@ -115,7 +119,8 @@
       "url": "https://draeger.com/Content/Documents/Products/evita-v800-ds-dmc-111230-en-2606-1.pdf",
       "publisher": "Dräger (vendor)",
       "grade": "C",
-      "note": "Snippet: VT adults 100-3000 mL, pediatric 20-300 mL, neonates 2-100 mL"
+      "note": "Snippet: VT adults 100-3000 mL, pediatric 20-300 mL, neonates 2-100 mL",
+      "evidence_grade": "C"
     },
     {
       "id": "V06",
@@ -123,7 +128,8 @@
       "url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22Evita%20V800%22",
       "publisher": "FDA openFDA",
       "grade": "B",
-      "note": "Injury 15, Malfunction 152, Death 0; brand-level; sample100 models 8422500 34/NA54"
+      "note": "Injury 15, Malfunction 152, Death 0; brand-level; sample100 models 8422500 34/NA54",
+      "evidence_grade": "B"
     },
     {
       "id": "V07",
@@ -131,7 +137,8 @@
       "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-1691-2021%22&limit=1",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "cfres187114/res87819; 8422500; software design; restart/FiO2 alarms/SmartCare PS; Terminated; 18 units; initiated 2021-04-16"
+      "note": "cfres187114/res87819; 8422500; software design; restart/FiO2 alarms/SmartCare PS; Terminated; 18 units; initiated 2021-04-16",
+      "evidence_grade": "A"
     },
     {
       "id": "V08",
@@ -139,7 +146,8 @@
       "url": "https://vimda.moh.gov.vn/documents/10182/85623516/upload_00021423_1783586034010.pdf",
       "publisher": "Dräger IFU uploaded to Vietnam MOH (vendor document)",
       "grade": "A",
-      "note": "7.4MB PDF; extracted 785,431 chars; Technical data 16.9/16.10: weights 16.5kg/7kg/23.5kg/34kg; screen 18.5in 1366x768; O2 pressure 2.7-6.0 bar; max 180 L/min; approx 180W with GS500"
+      "note": "7.4MB PDF; extracted 785,431 chars; Technical data 16.9/16.10: weights 16.5kg/7kg/23.5kg/34kg; screen 18.5in 1366x768; O2 pressure 2.7-6.0 bar; max 180 L/min; approx 180W with GS500",
+      "evidence_grade": "A"
     }
   ],
   "open_items": [
@@ -238,5 +246,51 @@
     },
     "power": "approx 180 W with GS500 (IFU technical data)",
     "evidence_grade": "A (vendor IFU text from public mirror; chapter extracted, page numbers not yet mapped)"
+  },
+  "postmarket_maude": {
+    "query": "device.brand_name:\"Evita V800\"",
+    "total": 167,
+    "event_type": {
+      "Injury": 15,
+      "Malfunction": 152,
+      "Death": 0
+    },
+    "sample_100": {
+      "event_type": {
+        "Malfunction": 89,
+        "Injury": 11
+      },
+      "models": {
+        "8422500": 34,
+        "NA": 54,
+        "empty": 11
+      }
+    },
+    "caveat": "brand-level not incidence/failure rate; sample100 only; Death query no matches"
+  },
+  "recalls": [
+    {
+      "number": "Z-1691-2021",
+      "cfres_id": "187114",
+      "res_event_number": "87819",
+      "product": "Critical Care Ventilator, Catalog Number 8422500: Evita V800",
+      "reason": "Three separate and unrelated software problems in Evita V600/V800 and Babylog VN600/VN800: (1) restart of ventilation unit; (2) incorrect FiO2 high and FiO2 low alarms; (3) SmartCare/PS suspends weaning",
+      "root_cause": "Software design",
+      "status": "Terminated",
+      "initiated": "2021-04-16",
+      "action": "Urgent Medical Device Correction notice via letter April 2021",
+      "code": "All lots/serial numbers manufactured from 2019-01-01 to 2019-03-31 (FDA text has typo 3/31201)",
+      "distribution": "US nationwide in PA, TX, MD, FL, TX, WA, MS, NY",
+      "quantity": "18 units"
+    }
+  ],
+  "schema_normalization": {
+    "normalized_at": "2026-12-19",
+    "changes": [
+      "sources.evidence_grade mirrored from grade where missing",
+      "postmarket.maude mirrored to top-level postmarket_maude",
+      "postmarket.recalls mirrored to top-level recalls"
+    ],
+    "status": "partial: remaining top-level Schema dimensions pending product-specific extraction"
   }
 }

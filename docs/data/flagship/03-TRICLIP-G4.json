@@ -63,21 +63,24 @@
       "title": "openFDA PMA P230007 TriClip G4 (24 records)",
       "url": "https://api.fda.gov/device/pma.json?search=pma_number:P230007&limit=100",
       "publisher": "FDA openFDA",
-      "grade": "A"
+      "grade": "A",
+      "evidence_grade": "A"
     },
     {
       "id": "T02",
       "title": "openFDA UDI TriClip G4 delivery systems",
       "url": "https://api.fda.gov/device/udi.json?search=brand_name:TriClip&limit=50",
       "publisher": "FDA openFDA",
-      "grade": "A"
+      "grade": "A",
+      "evidence_grade": "A"
     },
     {
       "id": "T03",
       "title": "FDA P230007B SSED - TriClip G4 System",
       "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007B.pdf",
       "publisher": "FDA",
-      "grade": "A"
+      "grade": "A",
+      "evidence_grade": "A"
     },
     {
       "id": "T04",
@@ -85,7 +88,8 @@
       "url": "https://api.fda.gov/device/event.json?search=device.brand_name:TriClip",
       "publisher": "FDA openFDA",
       "grade": "B",
-      "note": "Broad TriClip 2684; exact TRICLIP G4 SYSTEM 1412; G4 delivery 38; broad includes non-cardiac endoscopic clips"
+      "note": "Broad TriClip 2684; exact TRICLIP G4 SYSTEM 1412; G4 delivery 38; broad includes non-cardiac endoscopic clips",
+      "evidence_grade": "B"
     },
     {
       "id": "T05",
@@ -93,7 +97,8 @@
       "url": "https://api.fda.gov/device/recall.json?search=product_description:TriClip&limit=20",
       "publisher": "FDA openFDA",
       "grade": "B",
-      "note": "Clip locking malfunctions; TriClip G4 CE/ROW/CLIN TCDS0302/TCDS0305/TCDS0303; not US TCDS0301; quantities 20045/767"
+      "note": "Clip locking malfunctions; TriClip G4 CE/ROW/CLIN TCDS0302/TCDS0305/TCDS0303; not US TCDS0301; quantities 20045/767",
+      "evidence_grade": "B"
     }
   ],
   "open_items": [
@@ -173,5 +178,74 @@
     "peer": "04-EVOQUE",
     "comparison_doc": "docs/flagship-001/TRICUSPID-COMPARISON.md",
     "note": "Different technology (TTVR vs TEER), trial designs and endpoints; no cross-trial superiority comparison"
+  },
+  "postmarket_maude": {
+    "broad_brand_query": {
+      "query": "device.brand_name:TriClip",
+      "total": 2684,
+      "event_type": {
+        "Death": 87,
+        "Injury": 1502,
+        "Malfunction": 1095
+      },
+      "caveat": "includes non-cardiac TriClip Endoscopic Clipping Device and other TriClip brands; not TriClip G4-specific"
+    },
+    "g4_system": {
+      "query": "TRICLIP G4 SYSTEM",
+      "total": 1412,
+      "event_type": {
+        "Death": 10,
+        "Injury": 933,
+        "Malfunction": 469
+      }
+    },
+    "g4_delivery": {
+      "query": "TRICLIP G4 DELIVERY SYSTEM (TCDS)",
+      "total": 38,
+      "event_type": {
+        "Injury": 7,
+        "Malfunction": 31
+      }
+    },
+    "legacy_delivery": {
+      "query": "TRICLIP DELIVERY SYSTEM (TCDS)",
+      "event_type": {
+        "Death": 72,
+        "Injury": 144,
+        "Malfunction": 36
+      }
+    },
+    "caveat": "report counts are not incidence/failure rate; Death is report type; brand-level not UDI/REF denominator"
+  },
+  "recalls": [
+    {
+      "number": "Z-0116-2023",
+      "created": "2022-09-08",
+      "status": "Open, Classified",
+      "reason": "increase in clip locking malfunctions; contributing causes may be clip locking component material properties and use conditions",
+      "root_cause": "Process control",
+      "scope": "includes MitraClip and TriClip XT/NT CE/ROW and TriClip G4 NT/NTW/XT/XTW CE/ROW models TCDS0202/TCDS0205/TCDS0302/TCDS0305; cardiac",
+      "quantity": "20,045",
+      "us_301_models_listed": false
+    },
+    {
+      "number": "Z-0117-2023",
+      "created": "2022-09-08",
+      "status": "Open, Classified",
+      "reason": "same clip locking malfunctions",
+      "root_cause": "Process control",
+      "scope": "clinical models TCDS0203/TCDS0303 including TriClip G4 NT/NTW/XT/XTW CLIN",
+      "quantity": "767",
+      "us_301_models_listed": false
+    }
+  ],
+  "schema_normalization": {
+    "normalized_at": "2026-12-19",
+    "changes": [
+      "sources.evidence_grade mirrored from grade where missing",
+      "postmarket.maude mirrored to top-level postmarket_maude",
+      "postmarket.recalls mirrored to top-level recalls"
+    ],
+    "status": "partial: remaining top-level Schema dimensions pending product-specific extraction"
   }
 }

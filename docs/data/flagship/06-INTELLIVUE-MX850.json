@@ -70,7 +70,8 @@
       "url": "https://api.fda.gov/device/udi.json?search=brand_name:IntelliVue+AND+device_description:MX850&limit=10",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "UDI 00884838070790; 22 inch optically-bonded display; MHX; MR Unsafe; non-sterile; not single-use; Rx; public version 2024-12-20"
+      "note": "UDI 00884838070790; 22 inch optically-bonded display; MHX; MR Unsafe; non-sterile; not single-use; Rx; public version 2024-12-20",
+      "evidence_grade": "A"
     },
     {
       "id": "X02",
@@ -78,7 +79,8 @@
       "url": "https://api.fda.gov/device/510k.json?search=device_name:MX850&limit=10",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "MX850 model 866470; dates 2021-10-07, 2023-12-19, 2023-02-03, 2025-11-10; MHX"
+      "note": "MX850 model 866470; dates 2021-10-07, 2023-12-19, 2023-02-03, 2025-11-10; MHX",
+      "evidence_grade": "A"
     },
     {
       "id": "X03",
@@ -86,7 +88,8 @@
       "url": "https://acc.philips.co.uk/healthcare/product/HC866470/intellivue-mx850-bedside-patient-monitor",
       "publisher": "Philips (vendor)",
       "grade": "C",
-      "note": "22 inch widescreen; 1920x1080; pCAP; 16 waves; up to 8 module slots; weight max 11 kg; dimensions 544x388x217 mm"
+      "note": "22 inch widescreen; 1920x1080; pCAP; 16 waves; up to 8 module slots; weight max 11 kg; dimensions 544x388x217 mm",
+      "evidence_grade": "C"
     },
     {
       "id": "X04",
@@ -94,7 +97,8 @@
       "url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22IntelliVue%20MX850%22",
       "publisher": "FDA openFDA",
       "grade": "B",
-      "note": "Injury1/Malfunction22/Death0; 866470 20 entries; brand-level"
+      "note": "Injury1/Malfunction22/Death0; 866470 20 entries; brand-level",
+      "evidence_grade": "B"
     },
     {
       "id": "X05",
@@ -102,7 +106,8 @@
       "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0870-2026%22&limit=1",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "cfres217184/res97917; 866470/UDI00884838070790; all serials; did not alarm; Use error; Open Classified; 1,913,441 units; initiated 2025-10-31"
+      "note": "cfres217184/res97917; 866470/UDI00884838070790; all serials; did not alarm; Use error; Open Classified; 1,913,441 units; initiated 2025-10-31",
+      "evidence_grade": "A"
     }
   ],
   "open_items": [
@@ -151,5 +156,46 @@
       "X04",
       "X05"
     ]
+  },
+  "postmarket_maude": {
+    "query": "device.brand_name:\"IntelliVue MX850\"",
+    "total": 23,
+    "event_type": {
+      "Injury": 1,
+      "Malfunction": 22,
+      "Death": 0
+    },
+    "models": {
+      "866470": 20,
+      "INTELLIVUE PATIENT MONITOR MX850": 3
+    },
+    "caveat": "brand-level not failure rate; Death query no matches"
+  },
+  "recalls": [
+    {
+      "number": "Z-0870-2026",
+      "cfres_id": "217184",
+      "res_event_number": "97917",
+      "product": "IntelliVue Patient Monitor MX850, Product Number 866470",
+      "udi_di": "00884838070790",
+      "all_serials": true,
+      "reason": "Potential issue where the IntelliVue monitors did not alarm",
+      "root_cause": "Use error",
+      "status": "Open, Classified",
+      "initiated": "2025-10-31",
+      "posted": "2025-12-02",
+      "action": "URGENT Medical Device Correction notice dated 2025-10-31; distributors forward notice and collect response forms; consignees notify users and re-evaluate/reconfigure devices",
+      "quantity": "1,913,441 units",
+      "distribution": "Worldwide - US Nationwide and many countries"
+    }
+  ],
+  "schema_normalization": {
+    "normalized_at": "2026-12-19",
+    "changes": [
+      "sources.evidence_grade mirrored from grade where missing",
+      "postmarket.maude mirrored to top-level postmarket_maude",
+      "postmarket.recalls mirrored to top-level recalls"
+    ],
+    "status": "partial: remaining top-level Schema dimensions pending product-specific extraction"
   }
 }

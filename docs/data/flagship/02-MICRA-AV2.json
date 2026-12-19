@@ -94,7 +94,8 @@
       "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:MC2AVR1&limit=5",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "UDI-DI 00763000078645; brand Micra AV2; model MC2AVR1; company Medtronic; MR Conditional; single use; sterile; Rx; public version 2026-05-06"
+      "note": "UDI-DI 00763000078645; brand Micra AV2; model MC2AVR1; company Medtronic; MR Conditional; single use; sterile; Rx; public version 2026-05-06",
+      "evidence_grade": "A"
     },
     {
       "id": "M02",
@@ -102,7 +103,8 @@
       "url": "https://api.fda.gov/device/pma.json?search=pma_number:P150033+AND+supplement_number:S161&limit=5",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "Decision 2023-04-20; approval for Micra VR2 and Micra AV2 new models; PNJ; class 3; regulation 870.3610"
+      "note": "Decision 2023-04-20; approval for Micra VR2 and Micra AV2 new models; PNJ; class 3; regulation 870.3610",
+      "evidence_grade": "A"
     },
     {
       "id": "M03",
@@ -110,7 +112,8 @@
       "url": "https://clinicaltrials.gov/api/v2/studies?query.term=Micra%20AV2&pageSize=5",
       "publisher": "NLM ClinicalTrials.gov",
       "grade": "B",
-      "note": "NCT07356505 (150, recruiting), NCT07344961 (50, recruiting), other entries; not approval trial"
+      "note": "NCT07356505 (150, recruiting), NCT07344961 (50, recruiting), other entries; not approval trial",
+      "evidence_grade": "B"
     },
     {
       "id": "M04",
@@ -118,7 +121,8 @@
       "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/P150033B.pdf",
       "publisher": "FDA",
       "grade": "A",
-      "note": "Original legacy Micra TPS; 744 enrolled, 725 attempted, 719 implanted; 6-month adequate PCT 98.3% (292/297) vs goal 80%; not AV2-specific"
+      "note": "Original legacy Micra TPS; 744 enrolled, 725 attempted, 719 implanted; 6-month adequate PCT 98.3% (292/297) vs goal 80%; not AV2-specific",
+      "evidence_grade": "A"
     },
     {
       "id": "M05",
@@ -126,7 +130,8 @@
       "url": "https://www.sahealth.sa.gov.au/wps/wcm/connect/public+content/sa+health+internet/resources/sapact+hta+decision+summary+update+micra+and+aveir+single+chamber+leadless+pacemakers+for+right+ventricular+pacing",
       "publisher": "SA Health / SAPACT (HTA)",
       "grade": "D",
-      "note": "Search snippet states no published clinical studies specifically evaluating Micra VR2 or Micra AV2; evidence from earlier Micra models; dynamic page not fully extractable in this pass"
+      "note": "Search snippet states no published clinical studies specifically evaluating Micra VR2 or Micra AV2; evidence from earlier Micra models; dynamic page not fully extractable in this pass",
+      "evidence_grade": "D"
     },
     {
       "id": "M06",
@@ -134,7 +139,8 @@
       "url": "https://productperformance.production.argo-prd.eks.mdtcloud.io/productperformance/model/MC2AVR1-micra-av2.html",
       "publisher": "Medtronic (vendor)",
       "grade": "C",
-      "note": "Snippet: US Market Release 2023-04-20; CE Approval Date 2024-01-04; perforation rates discuss commercial Micra devices (not AV2-specific)"
+      "note": "Snippet: US Market Release 2023-04-20; CE Approval Date 2024-01-04; perforation rates discuss commercial Micra devices (not AV2-specific)",
+      "evidence_grade": "C"
     },
     {
       "id": "M07",
@@ -142,7 +148,8 @@
       "url": "https://www.medtronic.com/content/dam/medtronic-wide/public/united-states/products/cardiac-vascular/cardiac-rhythm/pacing-systems/micra-av2-vr2-fact-sheet.pdf",
       "publisher": "Medtronic (vendor)",
       "grade": "E",
-      "note": "Server request returned 1105 byte access-denied response; no content extracted"
+      "note": "Server request returned 1105 byte access-denied response; no content extracted",
+      "evidence_grade": "E"
     },
     {
       "id": "M08",
@@ -150,7 +157,8 @@
       "url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22Micra%20AV2%22",
       "publisher": "FDA openFDA",
       "grade": "B",
-      "note": "3438 total; Death 200, Injury 1358, Malfunction 1880 by event_type queries; sample of first 100 models MC2AVR1/MC2AVR1-DELSYS; not incidence/failure rate"
+      "note": "3438 total; Death 200, Injury 1358, Malfunction 1880 by event_type queries; sample of first 100 models MC2AVR1/MC2AVR1-DELSYS; not incidence/failure rate",
+      "evidence_grade": "B"
     },
     {
       "id": "M09",
@@ -158,7 +166,8 @@
       "url": "https://api.fda.gov/device/recall.json?search=recalling_firm:Medtronic+AND+product_description:Micra&limit=10",
       "publisher": "FDA openFDA",
       "grade": "B",
-      "note": "Z-2127-2025 and Z-2128-2025 SmartSync software correction (includes Micra VR2 AV2 application D00U022); Z-2492/2493 legacy Micra MC1VR01 not AV2"
+      "note": "Z-2127-2025 and Z-2128-2025 SmartSync software correction (includes Micra VR2 AV2 application D00U022); Z-2492/2493 legacy Micra MC1VR01 not AV2",
+      "evidence_grade": "B"
     },
     {
       "id": "M10",
@@ -166,7 +175,8 @@
       "url": "https://www.medtronic.com/en-sg/healthcare-professionals/products/cardiac-rhythm/pacing-systems/pacemakers/micra-av2-leadless-pacemaker.html",
       "publisher": "Medtronic (vendor)",
       "grade": "C",
-      "note": "Snippet: MC2AVR1; Volume 0.8 mL, Mass 1.75 g, Length 25.9 mm, Outer diameter 6.7 mm/20.1 Fr, Battery Lithium-hybrid CFx silver vanadium oxide"
+      "note": "Snippet: MC2AVR1; Volume 0.8 mL, Mass 1.75 g, Length 25.9 mm, Outer diameter 6.7 mm/20.1 Fr, Battery Lithium-hybrid CFx silver vanadium oxide",
+      "evidence_grade": "C"
     },
     {
       "id": "M11",
@@ -174,7 +184,8 @@
       "url": "https://www.medtronic.com/en-us/healthcare-professionals/specialties/electrophysiology/therapies-procedures/bradyarrhythmia-management/resources/micra-pacemakers-pr-toolkit.html",
       "publisher": "Medtronic (vendor)",
       "grade": "C",
-      "note": "Snippet: Micra AV2 MC2AVR1 indicated for VDD pacing when dual chamber transvenous pacing system considered poor option/not necessary and RV transcatheter pacing system promoting AV synchrony at rest acceptable; full conditions pending"
+      "note": "Snippet: Micra AV2 MC2AVR1 indicated for VDD pacing when dual chamber transvenous pacing system considered poor option/not necessary and RV transcatheter pacing system promoting AV synchrony at rest acceptable; full conditions pending",
+      "evidence_grade": "C"
     },
     {
       "id": "M12",
@@ -182,7 +193,8 @@
       "url": "https://www.medtronic.com/content/dam/medtronic-wide/public/asia-pacific/india/products/cardiac-vascular/cardiac-rhythm/pacing-systems/micra-av2-spec-sheet.pdf",
       "publisher": "Medtronic (vendor)",
       "grade": "C",
-      "note": "Search snippet: SureScan technology approved for ≤3T, including low-field MRI; full PDF fetch blocked (1105 bytes)"
+      "note": "Search snippet: SureScan technology approved for ≤3T, including low-field MRI; full PDF fetch blocked (1105 bytes)",
+      "evidence_grade": "C"
     },
     {
       "id": "M13",
@@ -190,7 +202,8 @@
       "url": "https://www.medtronic.com/in-en/healthcare-professionals/products/cardiac-rhythm/pacemakers/micra-av2-vr2-leadless-pacemakers.html",
       "publisher": "Medtronic (vendor)",
       "grade": "C",
-      "note": "Snippet: projected median longevity nearly 16–17 years; >80% patients only need one device for life; vendor claim"
+      "note": "Snippet: projected median longevity nearly 16–17 years; >80% patients only need one device for life; vendor claim",
+      "evidence_grade": "C"
     }
   ],
   "coverage_matrix": [
@@ -351,5 +364,63 @@
       "grade": "C",
       "status": "vendor claim; model/algorithm/usage dependent; not AV2-specific published clinical outcome"
     }
-  ]
+  ],
+  "postmarket_maude": {
+    "query": "device.brand_name:\"Micra AV2\"",
+    "total": 3438,
+    "event_type": {
+      "Death": 200,
+      "Injury": 1358,
+      "Malfunction": 1880
+    },
+    "sample_100": {
+      "brand": "MICRA¿ AV2 (all 100)",
+      "model_counts": {
+        "MC2AVR1": 89,
+        "MC2AVR1-DELSYS": 11
+      },
+      "event_type": {
+        "Malfunction": 62,
+        "Death": 6,
+        "Injury": 32
+      },
+      "years": {
+        "2023": 91,
+        "2024": 9
+      }
+    },
+    "caveat": "report counts are not incidence or failure rate; brand-level query not REF/UDI-specific; Death reports require individual causality review; sample100 is only a subset"
+  },
+  "recalls": [
+    {
+      "number": "Z-2127-2025",
+      "cfres_id": "223187",
+      "status": "Open, Classified",
+      "event_date_initiated": "2025-06-17",
+      "product": "Medtronic SmartLink Software loaded on SmartSync Patient Connector, Model 24967",
+      "scope": "software component list includes Micra VR2 AV2 application, Software Model D00U022",
+      "reason": "SmartSync software could display erroneous electrical reset pop-up during interrogation; no actual reset or parameter change/loss of diagnostics per recall",
+      "action": "software update available",
+      "not_av2_implant_recall": true
+    },
+    {
+      "number": "Z-2128-2025",
+      "cfres_id": "223188",
+      "status": "Open, Classified",
+      "event_date_initiated": "2025-06-17",
+      "product": "Medtronic SmartLink software on CareLink SmartSync Device Manager, Model 24967A",
+      "scope": "software component list includes Micra VR2 AV2 application, Software Model D00U022",
+      "reason": "same SmartSync erroneous electrical reset display correction",
+      "not_av2_implant_recall": true
+    }
+  ],
+  "schema_normalization": {
+    "normalized_at": "2026-12-19",
+    "changes": [
+      "sources.evidence_grade mirrored from grade where missing",
+      "postmarket.maude mirrored to top-level postmarket_maude",
+      "postmarket.recalls mirrored to top-level recalls"
+    ],
+    "status": "partial: remaining top-level Schema dimensions pending product-specific extraction"
+  }
 }
