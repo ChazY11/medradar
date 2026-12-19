@@ -1247,5 +1247,16 @@
     "s007": "P230030S007D",
     "result": "all S007 PRECAUTIONS bullets match original; original extra bullet 'limited data in patients older than 75 years' is absent from S007 full text (0 hits for older than 75/75 years)",
     "implication": "cannot infer rationale; do not claim >75 safety established; follow-up with FDA S007 approval/SSED and ADVANTAGE AF age subgroups"
+  },
+  "advantage_af_age_boundary": {
+    "study": "ADVANTAGE AF Phase 1 NCT05443594",
+    "n_enrolled": 355,
+    "n_treatment": 260,
+    "age_mean_sd": 66.2,
+    "age_sd": 9.3,
+    "age_median": 67.5,
+    "age_range": "35.0-87.0",
+    "age75_subgroup_reported_in_ssed": false,
+    "note": "no >75 subgroup efficacy/safety results reported in SSED; label S007 removed limited-data >75 precaution; cannot infer safety for >75"
   }
 }

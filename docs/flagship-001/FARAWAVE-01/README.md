@@ -224,3 +224,7 @@ openFDA MAUDE 宽口径 device.brand_name:FARAWAVE 查询时点 total = **5,665*
 
 ## 2026-12-19 更新：S007 PRECAUTIONS 差异
 - S007 PRECAUTIONS 与原版一致，但原版中“>75岁数据有限”条目在 S007 全文中未出现（0次匹配）；原因未说明，不能据此宣称>75岁安全性已证实。详见 s007-precautions-diff.md。
+
+
+## 2026-12-19 更新：ADVANTAGE AF 年龄边界
+- 260 Treatment 平均66.2±9.3岁、中位67.5、范围35–87；SSED未报告>75岁亚组；与S007取消>75岁数据有限提示并列记录，不推断安全性。详见 advantage-af-age-boundary.md。
