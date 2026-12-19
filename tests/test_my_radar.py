@@ -554,3 +554,9 @@ def test_panel_focus_restored_after_render():
     js = mr.SCRIPT
     for token in ['function _capturePanelFocus()', 'function _restorePanelFocus()', "_panelFocus={attr:attr,val:ds[k],tag:ae.tagName}", 'try{e.focus();}', "input:not([type=hidden]):not([disabled])", '_capturePanelFocus();']:
         assert token in js, token
+
+
+def test_pref_limits_enforced_immediately():
+    js = mr.SCRIPT
+    for token in ["收藏已达上限 '+MR_LIMITS.bookmarks", "已标记不感兴趣达上限 '+MR_LIMITS.ignored_event_ids", 'id="mr-kw-input" maxlength="60"', "inp.value.trim().slice(0,60)", "自定义关键词最多 '+MR_LIMITS.selected_keywords"]:
+        assert token in js, token
