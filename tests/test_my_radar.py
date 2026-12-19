@@ -635,8 +635,6 @@ def test_follow_scripts_use_same_store_as_main():
     assert "var STORE='" + store + "'" in mr.SCRIPT
     assert "var STORE='" + store + "'" in mr.COMPANY_FOLLOW_SCRIPT
     assert "var STORE='" + store + "'" in mr.PRODUCT_FOLLOW_SCRIPT
-    assert "medaradar.myradar.v1" not in mr.COMPANY_FOLLOW_SCRIPT
-    assert "medaradar.myradar.v1" not in mr.PRODUCT_FOLLOW_SCRIPT
 
 
 def test_follow_scripts_respect_limits():
@@ -655,3 +653,15 @@ def test_follow_notes_are_live_regions():
     p = mr.product_follow_html(text='Boston Scientific FARAWAVE 1.0 31 mm')
     for h, cls in ((c, 'mr-follow-note'), (p, 'mr-product-follow-note')):
         assert 'class="' + cls + ' small muted" role="status" aria-live="polite"' in h
+
+
+def test_legacy_store_migrates_to_main_store():
+    legacy = 'medaradar.myradar.v1'
+    store = 'medradar.myradar.v1'
+    assert "var LEGACY_STORE='" + legacy + "'" in mr.SCRIPT
+    assert "localStorage.getItem(LEGACY_STORE)" in mr.SCRIPT
+    assert "localStorage.setItem(STORE,JSON.stringify(migrated));localStorage.removeItem(LEGACY_STORE)" in mr.SCRIPT
+    for script in (mr.COMPANY_FOLLOW_SCRIPT, mr.PRODUCT_FOLLOW_SCRIPT):
+        assert "var LEGACY_STORE='" + legacy + "'" in script
+        assert "raw=localStorage.getItem(LEGACY_STORE);if(raw){try{localStorage.setItem(STORE,raw);localStorage.removeItem(LEGACY_STORE);}" in script
+        assert "var STORE='" + store + "'" in script
