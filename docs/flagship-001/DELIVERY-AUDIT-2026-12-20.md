@@ -75,3 +75,9 @@
 ## 10. 第 81 轮生产复检（部署后）
 
 - PROD-CHECK 复检：生产来源计数已更新为最新值（17/12/9/9/9/12/12/8/8）；仍仅 FARAWAVE 为已上线完整产品页，优先产品路由仍 404；详见 PROD-CHECK-2026-12-20.md 第 81 轮复检。
+
+## 11. SCHEMA 迁移映射（2026-12-20）
+
+- 新增 [SCHEMA-MIGRATION-MAP-2026-12-20.md](SCHEMA-MIGRATION-MAP-2026-12-20.md) 与机器可读 `docs/data/flagship/FLAGSHIP-002.schema-migration-map-v1.json`。
+- 9 款有 W002，共缺 140 个区块；10 款有 W003，共 82 个扩展顶层键；严格同名匹配下 research-package 已有 10 个候选区块。
+- 仅作 ROLE02 迁移评估输入，不自动改主档；扩展键不得在消费者确认前删除。
