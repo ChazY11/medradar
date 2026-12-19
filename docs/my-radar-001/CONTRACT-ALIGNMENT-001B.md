@@ -80,3 +80,8 @@
 - `build_feed` 全局重大安全提示（product_recall/safety_alert + 原始 importance>=4）改为在个人硬过滤之前独立计算，因此用户忽略单条事件不会隐藏平台级安全提示。
 - `compat_001b` 已双向保留 `ignored_event_ids`。
 - 001A 测试 **28 项通过**。
+
+## 第 36 轮更新：鱼跃同步与生产复测
+
+- 001B 企业目录 `my_radar_companies.py` 新增 `yuwell`（鱼跃医疗），与 001A 企业主表同步；代码 curated 110 家（生产部署前仍为 109）。
+- 生产已部署 default_view 修复；CDP 复测：保存后刷新默认停留在“我的情报”，偏好完整保留，发现 3 条，全部 50 条；001B 测试 17 项通过。

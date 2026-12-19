@@ -68,3 +68,14 @@ chrome --headless=new --disable-gpu --virtual-time-budget=12000 --dump-dom https
 
 > 修复代码已合并/待部署时以实际部署为准；本轮 E2E 是在修复前生产页面执行的证据。未写服务器数据库或用户账号偏好。
 
+
+## 6. 部署后复测：default_view 修复生效（2026-12-20）
+
+生产已部署 `prefs.default_view='my'` 写入顺序修复；复跑同一 CDP E2E：
+
+- 线上脚本确认：`prefs.default_view='my';if(!savePrefs(prefs))`（修复顺序已生效）。
+- 保存 Philips + patient_monitoring + product_recall=必须关注：localStorage 写入 `default_view:'my'`、`selected_company_ids:['philips']`、`selected_domains:['patient_monitoring']`、`priority_rules:{product_recall:'must'}`。
+- 保存后当前页进入 `my` 模式；刷新页面后仍为 `my` 模式（修复前为 `all`），偏好完整保留。
+- 当日组合命中 0 条（真实空结果）；雷达发现显示 3 条；全部视图 50 条；可见错误 0 个。
+- 测试后已清除浏览器 localStorage；使用独立 D 盘临时 profile；未写服务器。
+- 说明：验证时生产 curated 企业为 109；本轮随后把 `yuwell`（鱼跃医疗）同步进 001B 代码目录（110 家），需下次部署后在页面复核。

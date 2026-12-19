@@ -1077,4 +1077,19 @@ EXTRA_COMPANY_CATALOG = [
     "sector": "其他领域",
     "source": "my_radar_001a_catalog"
   }
+,
+ {
+   "id": "yuwell",
+   "zh": "鱼跃医疗",
+   "en": "Yuwell",
+   "aliases": [
+     "鱼跃医疗（002223）",
+     "鱼跃医疗",
+     "鱼跃",
+     "Yuwell",
+     "Jiangsu Yuyue Medical"
+   ],
+   "sector": "患者监护",
+   "source": "my_radar_001a_catalog"
+ }
 ]

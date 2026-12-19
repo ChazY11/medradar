@@ -205,3 +205,9 @@ def test_global_safety_lane_present():
     js = mr.SCRIPT
     for token in ['SAFETY_TAGS', 'product_recall', 'safety_alert', 'adverse_event_signal', '平台安全提醒', '不因「不感兴趣」隐藏', '在日报中定位']:
         assert token in js, token
+
+
+def test_yuwell_company_in_001b():
+    cat = mr.build_company_catalog([])
+    assert mr.map_company_ids({'company':'鱼跃医疗（002223）'}, cat) == ['yuwell']
+    assert any(c['id']=='yuwell' for c in mr.COMPANY_CATALOG)
