@@ -1,6 +1,6 @@
 # SHOWCASE-001 · 产业内容状态（ROLE 03）
 
-更新时间：2026-12-19 02:55 CST（服务器 UTC 2026-12-18T18:55Z）。负责人：PROMETHEUS / 产业内容总负责人。
+更新时间：2026-12-19 12:05 CST（服务器 UTC 2026-12-18T18:55Z）。负责人：PROMETHEUS / 产业内容总负责人。
 本文件记录已完成内容、核验范围与未解决问题；不把抽检写成全量核验，不把抓取记录数写成独立来源/有效档案。
 
 ## 1. 今日首页情报质量问题 — 根因与修复
@@ -24,7 +24,7 @@
 - `research_tasks.py` 复用同一 `DEVICE_SIGNAL_TERMS`，消除两套词表。
 - 测试：新增 `tests/test_event_focus_ranking.py`（PADCEV/EVS/ARMOUR/云通信/多肽→off_topic；Medtronic catheter→core；curated→core；前端 lead 不被 off-topic 抢占）；相关 15 tests passed。
 
-**部署状态（重要）**：PR #1327 已在 main，但生产部署被统一的 SHOWCASE-001 发布冻结校验拦截（`/srv/medradar/radar/SHOWCASE_DEPLOY_FREEZE` 存在）；按照协作边界，公共页面与最终部署由 DeepSeek 技术整合 Agent 统一负责，我没有绕过冻结。截至本文件更新，生产历史最新 SHA 仍为 `df729609df9325be49afe0657eb5069081f0b528`，线上 `/api/radar/events` 仍无 `focus` 字段，首页仍为 EVS 首条；**发布后必须验证首页首条变为 core 且 API 带 focus 字段**。
+**部署状态（2026-12-19 12:05 CST 更新）**：ROLE 02 已统一发布生产运行版本 `b41ac85daad9713dfeb5a1c02abea3dd017b7a66`（含本 PR #1327 及后续 #1350 相关性收紧、#1353 监管排序修正）。线上 `/api/radar/events` 已返回 `focus` 字段；首页已验证首屏从 EVS/PRNewswire 通稿变为 BfArM 医疗器械安全通告（PADCEV/EVS 标为 off_topic，仍保留在次级栏）。发布冻结仍生效，后续部署由 ROLE 02 统一负责。
 
 ## 2. 采集、分类、排序、去重、时间与推荐机制审计
 | 环节 | 现状 | 问题/动作 |
@@ -50,11 +50,12 @@
 - **C · 迈瑞、飞利浦、GE HealthCare 患者监护**：现有 [A01](https://medradar.icu/library/A01)、[A02](https://medradar.icu/library/A02)、[A04](https://medradar.icu/library/A04)、[A05](https://medradar.icu/library/A05)、[A06](https://medradar.icu/library/A06) + 旗舰摘要 [C-patient-monitoring.md](flagship/C-patient-monitoring.md)。独立核验 A01 的 8 个 K 号、A02 的 4 个 K 号；Philips 专属 K 号与完整报告尚未核验/补齐，A04/A05/A06 仍待逐条核验。
 
 ## 5. 已上线 36 份报告独立核查（核验范围 ≠ 全量）
-- 清单：研究中心 manifest 共 **36 份**（A 6、B 10、D 10、E 10）。用户所说「30 份」对应原有 B/D/E 30 份；A 方向 6 份为重建补研，合计 36 份。
+- 清单：研究中心 manifest 共 **36 份**（2026-12-19 12:05 复核）（A 6、B 10、D 10、E 10）。用户所说「30 份」对应原有 B/D/E 30 份；A 方向 6 份为重建补研，合计 36 份。
 - 结构审计（36/36）：HTML 与 PDF 均存在；共 920 个来源条目；**810/920 缺 source_id**（B/D/E 30 份均缺；A 6 份为 0）；**174/920 来源 URL 未出现在对应 HTML href**（需逐篇人工确认，不等于来源无效）。机读明细：[content-audit.md](content-audit.md)。
 - 真实质量标签：见 [QUALITY-LABELS.md](QUALITY-LABELS.md) 与 [quality-labels.md](quality-labels.md)。当前 manifest 36 份 `evidence_verified` 全为 false，保持诚实；D01/A01/A02 标为 `partial_independent_verification`，其余 33 份 `not_independently_verified`。
 - 独立核验结果：D01 5/5 FDA + 2/2 PubMed；A01 8/8 FDA；A02 4/4 FDA；B 旗舰 17 条 FDA 510(k) 实时查询通过。未发现编号不存在，但不代表未查的引用/数字无误。
-- **未做/未完成**：未逐篇读取 36 份报告全部 920 个来源 URL；未逐条核对所有数字、型号、图表与结论；未验证 AI 生成参考文献（仅能说在已核验的 26 个编号/论文中未发现伪造）；A 的 `claim_spotcheck_pending`、B 的 `source_link_check_pending`、B10 `missing_method`、D/E 的 `structural=warn` 仍存在。
+- **2026-12-19 12:05 增量核验**：36 份报告 manifest 中 155 个唯一监管/试验编号全部在权威注册库实时查到存在：130 个 FDA K/P 编号（openFDA 510k/pma）、24 个 NCT（ClinicalTrials.gov v2）、1 个 DEN（openFDA 510k 收录）；详见 `REGULATORY-ID-VERIFICATION.md`。这是编号存在性核验，不是报告论断/型号/数字全文核验。
+- **未做/未完成**：未逐篇读取 36 份报告全部 920 个来源 URL；未逐条核对所有数字、型号、图表与结论；未验证 AI 生成参考文献（当前全部 155 个编号存在，但未与每条结论逐句对应）；A 的 `claim_spotcheck_pending`、B 的 `source_link_check_pending`、B10 `missing_method`、D/E 的 `structural=warn` 仍存在。
 
 ## 6. 五分钟浏览 MedRadar 能得到什么（验收问题）
 一位中国医疗器械研发总监用 5 分钟可带走：

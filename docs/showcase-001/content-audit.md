@@ -1,6 +1,6 @@
 # 36 份研究报告结构审计数据（机读内容）
 
-生成时间：2026-12-19；来源：`radar/library_data/manifest.json` 与 36 份 HTML 链接检查。
+生成时间：2026-12-19；2026-12-19 12:05 增量：manifest 的 155 个唯一监管/试验编号全部在 openFDA/ClinicalTrials.gov 查到（存在性核验；非全文核验）。来源：`radar/library_data/manifest.json` 与 36 份 HTML 链接检查。
 
 | ID | Track | 来源数 | 缺 source_id | HTML 外链数 | 未直链来源数 | structural | 质量标签 |
 |---|---|---:|---:|---:|---:|---|---|
