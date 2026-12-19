@@ -335,3 +335,25 @@ def test_pref_limits_and_import_size_guard():
     js = mr.SCRIPT
     for token in ['MR_LIMITS={selected_company_ids:200', 'selected_keywords:50', '.slice(0,lim)', "k==='selected_keywords'?60:80", 'Object.keys(EVENTS).concat(Object.keys(DATA.legacy_event_map||{}))', 'maxlength="200000"', '备份文本过长（上限 200KB）']:
         assert token in js, token
+
+
+def test_finance_ipo_word_boundary():
+    et, tags = mr.classify_event({'kind': 'trial', 'title': 'Comparing tVNS to rTMS and tDCS for Patients With Bipolar Depression', 'summary': '双相抑郁tVNS与rTMS/tDCS比较', 'analysis': '', 'unknown': '', 'source': 'ClinicalTrials.gov'})
+    assert 'financing' not in tags and 'investment' not in tags
+    assert et in ('clinical_trial_started', 'clinical_trial_status_change')
+    for title in ('Company files for IPO', 'Company raises $77M to develop device'):
+        et2, tags2 = mr.classify_event({'kind': 'other', 'title': title, 'summary': '', 'analysis': '', 'unknown': ''})
+        assert 'financing' in tags2, (title, tags2)
+
+
+def test_do_not_use_risk_is_safety_alert():
+    et, tags = mr.classify_event({'kind': 'regulatory', 'title': 'MHRA：Do not use heated or frozen tummy belts for baby colic: risk of serious burns (DSI/2026/017)', 'summary': 'MHRA警告勿用加热或冷冻婴儿腹带', 'analysis': '', 'unknown': '', 'source': '英国 MHRA'})
+    assert et == 'safety_alert' and 'safety_alert' in tags
+
+
+def test_spinal_cord_injury_trial_not_adverse_event():
+    et, tags = mr.classify_event({'kind': 'trial', 'title': 'A Study Of Oral Baclofen In Humans With Spinal Cord Injury', 'summary': '口服巴氯芬用于脊髓损伤研究', 'analysis': '', 'unknown': '', 'source': 'ClinicalTrials.gov'})
+    assert 'adverse_event_signal' not in tags
+    assert et in ('clinical_trial_started', 'clinical_trial_status_change')
+    et2, tags2 = mr.classify_event({'kind': 'regulatory', 'title': 'FDA adverse event / injury report for device', 'summary': '', 'analysis': '', 'unknown': ''})
+    assert 'adverse_event_signal' in tags2

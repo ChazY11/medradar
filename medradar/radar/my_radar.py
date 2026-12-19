@@ -118,8 +118,8 @@ EVENT_LABEL = {e["id"]: e["label"] for e in EVENT_TYPES}
 
 
 RECALL_RE = re.compile(r"\brecalls?\b|\brecalled\b|\brecalling\b|召回|field safety notice|\bFSN\b|early alert[^\n]*(removes|recall)|removes[^\n]{0,80}\b(devices?|products?|catheters?|bloodlines?|systems?|models?|software|monitors?|pumps?)\b|撤除|停用|撤市", re.I)
-SAFETY_RE = re.compile(r"安全警示|安全警告|field safety|early alert|警示|warning|更正|correction", re.I)
-ADVERSE_RE = re.compile(r"不良事件|maude|死亡|伤害|injury|death|故障|malfunction", re.I)
+SAFETY_RE = re.compile(r"安全警示|安全警告|field safety|early alert|警示|warning|更正|correction|警告勿用|do not use[^\n]{0,120}\brisk\b|stop using affected", re.I)
+ADVERSE_RE = re.compile(r"不良事件|adverse event report|\bMAUDE\b|\bMDR\b|malfunction|injury report|death report|死亡事件|死亡病例|伤害事件|故障", re.I)
 PATENT_RE = re.compile(r"专利|patent|权利要求", re.I)
 PAPER_RE = re.compile(r"论文|paper|journal|doi|文献|pubmed|nejm|lancet|jama", re.I)
 TRIAL_RE = re.compile(r"临床试验|clinical trial|nct\d|study|试验|入组|终点|临床研究", re.I)
@@ -128,7 +128,7 @@ TECH_RE = re.compile(r"技术|工艺|材料|结构|设计|算法|平台|software
 PERF_RE = re.compile(r"性能|参数|精度|灵敏度|分辨率|准确|accuracy|sensitivity|specificity|续航|battery|latency|吞吐", re.I)
 STANDARD_RE = re.compile(r"标准|standard|iso\s*\d|iec\s*\d|指南|guideline|共识|规范", re.I)
 MNA_RE = re.compile(r"收购|并购|合并|acquisition|acquire|merger|buyout|takeover", re.I)
-FINANCE_RE = re.compile(r"融资|投资|募资|增发|raises|funding|financing|investment|series\s+[a-z]|ipo", re.I)
+FINANCE_RE = re.compile(r"融资|投资|募资|增发|\braises\b|\bfunding\b|\bfinancing\b|\binvestment\b|\bseries\s+[a-e]\b|\bIPO\b", re.I)
 PARTNER_RE = re.compile(r"合作|战略合作|partnership|collaborat|license|授权|合资|joint venture", re.I)
 FINANCIAL_RE = re.compile(r"财报|营收|收入|利润|股息|业绩|revenue|earnings|dividend|profit|guidance|亏损", re.I)
 PRODUCT_RE = re.compile(r"发布|推出|launch|introduc|unveil|new product|新产品", re.I)
