@@ -7,7 +7,7 @@ Voluson Signature 20 是 GE HealthCare 的高端妇产超声系统，K233692于2
 
 ## 5分钟技术概览
 系统为Track 3、移动式主机、键盘控制面板、彩色LCD/TFT触摸屏并支持DICOM。K233692适应证列明胎儿/产科、腹部（含肾、妇科/盆腔）、儿科、小器官、新生儿/成人颅脑、成人/儿童心脏、外周血管、肌骨、经直肠、经阴道等；模式包括B/M、AMM、PW/CW、Color/Color M、Power、Tissue、HD-Flow、Harmonic、Coded Pulse、3D/4D、Elastography、Shearwave、B-Flow、Contrast及组合模式。
-官方俄语宣传册p13列出探头：C1-6 XDclear（2–5MHz、113°、192阵元、曲率55mm、深度50cm、CW/Shearwave支持）、C2-9 XDclear（3–9MHz、94°、192阵元、43mm、28cm）、C1-5（2–5MHz、114°、192阵元、56.1mm、42cm）、11L（4–10MHz、接触面38.4mm）、RAB6（2–8MHz、90°、192阵元、46.8mm）。这些属于厂商宣传册C级数据，完整配置需GE IFU原文。
+官方俄语宣传册 p17–18 列出探头（C1-6/C2-9/C1-5/11L 见 p17，RAB6 见 p18；原文页码此前误写为 p13–14，已核对修正）：C1-6 XDclear（2–5MHz、113°、192阵元、曲率55mm、深度50cm、CW/Shearwave支持）、C2-9 XDclear（3–9MHz、94°、192阵元、43mm、28cm）、C1-5（2–5MHz、114°、192阵元、56.1mm、42cm）、11L（4–10MHz、接触面38.4mm、192阵元、深度11cm、支持压缩弹性成像）、RAB6（2–8MHz、90°、192阵元、46.8mm、深度26cm、体积角90°×85°）。这些属于厂商宣传册C级数据，完整配置需GE IFU原文。
 AI/影像功能包括SonoLyst、SonoLystX、SonoLystIR、SonoLystlive、fetalHS，以及Shadow Reduction、Radiantflow、Augment、SlowflowHD与Voluson Unity；宣传册有“日常任务快25%”“fetalHS缩短心功能评估48%”等宣称，但脚注条件未取得、无独立同行评议验证。
 
 ## 20分钟以上深入研究

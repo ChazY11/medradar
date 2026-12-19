@@ -19,13 +19,16 @@
 
 ## 3. 公开资料规格片段
 - 采购文件片段（D 级，非 GE 官方，需核实）：主显示器 23.8 英寸、触摸屏 14 英寸、主屏分辨率 1920×1080、图像区 1136×786、工作深度可达 50 cm。
-- GE 官方宣传册搜索片段提到 XDclear 探头技术；具体探头型号/REF/UDI 待锁定。
+- GE 官方俄语宣传册（20 页）已下载核对：p17–18 列出 C1-6/C2-9/C1-5/11L/RAB6 探头参数（C 级厂商资料）；p16 列出主机/显示规格；完整 IFU 与具体 REF/UDI 仍待锁定。
 - 尚未取得 GE IFU/技术数据完整原文；上述显示/深度参数仅作线索，不写成 A 级规格。
 
 ## 4. 待办
 - 下载 GE IFU/技术数据 PDF 原文并核对显示/深度/探头/配置；
 - 补 MAUDE/召回、临床/工程验证、专利、竞品、商业战略；
 - 锁定具体探头/配置与 UDI（本档案目前锁定主机 UDI）。
+
+## 4.1 2026-12-20 页码核对
+- 官方宣传册 PDF 全文核对：探头参数表实际位于 **PDF 第 17–18 页**（C1-6/C2-9/C1-5/11L 在 p17，RAB6 在 p18），主机/显示规格在 p16；此前部分文档写作 p13/p13–14 的引用已修正，数值与官方原文一致。
 
 ## 5. 上市后（2026-12-19 更新）
 - MAUDE 精确品牌 Signature 20 无匹配（阴性结果，不证明不存在不良事件）；
@@ -34,5 +37,5 @@
 
 ## FLAGSHIP-002 第1轮前端交付（2026-12-19）
 - [research-package-v1.json](../../data/flagship/05-VOLUSON-SIGNATURE-20.research-package-v1.json)：20项研究包、探头表、K233692 PCCP更正、AI与验证边界、3层展示、3个研发问题。
-- [media-index.json](../../data/flagship/05-VOLUSON-SIGNATURE-20.media-index.json)：官方页、20页官方宣传册、K233692、IFU链接、宣传册页5/6/13图与原创重绘建议。
+- [media-index.json](../../data/flagship/05-VOLUSON-SIGNATURE-20.media-index.json)：官方页、20页官方宣传册、K233692、IFU链接、宣传册页5/6/17–18图与原创重绘建议。
 - [publication-v1-zh.md](publication-v1-zh.md) / [publication-v1-en-summary.md](publication-v1-en-summary.md)。

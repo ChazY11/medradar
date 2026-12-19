@@ -83,11 +83,11 @@
       "parameter": "C1-6 XDclear 探头",
       "value": "2–5 MHz；扫描角 113°；192 阵元；曲率半径 55 mm；深度 50 cm；支持 CW、Shearwave",
       "applies_to": "probe option",
-      "condition": "official RU brochure p13 probe table",
+      "condition": "official RU brochure p17 probe table",
       "source_ids": [
         "G07"
       ],
-      "page": 13,
+      "page": 17,
       "evidence_grade": "C",
       "status": "vendor fact"
     },
@@ -95,11 +95,11 @@
       "parameter": "C2-9 XDclear 探头",
       "value": "3–9 MHz；扫描角 94°；192 阵元；半径 43 mm；深度 28 cm",
       "applies_to": "probe option",
-      "condition": "official RU brochure p13",
+      "condition": "official RU brochure p17",
       "source_ids": [
         "G07"
       ],
-      "page": 13,
+      "page": 17,
       "evidence_grade": "C",
       "status": "vendor fact"
     },
@@ -107,35 +107,35 @@
       "parameter": "C1-5 探头",
       "value": "2–5 MHz；扫描角 114°；192 阵元；半径 56.1 mm；深度 42 cm",
       "applies_to": "probe option",
-      "condition": "official RU brochure p13",
+      "condition": "official RU brochure p17",
       "source_ids": [
         "G07"
       ],
-      "page": 13,
+      "page": 17,
       "evidence_grade": "C",
       "status": "vendor fact"
     },
     {
       "parameter": "11L 线阵探头",
-      "value": "4–10 MHz；接触面 38.4 mm",
+      "value": "4–10 MHz；接触面 38.4 mm；192 阵元；深度 11 cm；支持压缩弹性成像",
       "applies_to": "superficial probe option",
-      "condition": "official RU brochure p13",
+      "condition": "official RU brochure p17",
       "source_ids": [
         "G07"
       ],
-      "page": 13,
+      "page": 17,
       "evidence_grade": "C",
       "status": "vendor fact"
     },
     {
       "parameter": "RAB6 探头",
-      "value": "2–8 MHz；扫描角 90°；192 阵元；半径 46.8 mm",
+      "value": "2–8 MHz；2D 扫描角 90°；192 阵元；半径 46.8 mm；深度 26 cm；体积扫描角 90°×85°",
       "applies_to": "3D/4D volume probe option",
-      "condition": "official RU brochure p13",
+      "condition": "official RU brochure p18",
       "source_ids": [
         "G07"
       ],
-      "page": 13,
+      "page": 18,
       "evidence_grade": "C",
       "status": "vendor fact"
     },
@@ -453,7 +453,8 @@
     "K233692清除不等于临床优效/独立AI验证",
     "MAUDE精确品牌阴性不等于不存在报告",
     "采购D级规格不得写成A级事实",
-    "不得把Voluson其他机型（E8/E10/Expert）数据外推到Signature 20"
+    "不得把Voluson其他机型（E8/E10/Expert）数据外推到Signature 20",
+    "2026-12-20 核对官方宣传册 PDF：探头参数表实际位于 p17–18（p16 为主机/显示规格）；原 p13–14 页码引用已修正，探头数值与官方原文一致。"
   ],
   "media_index_ref": "docs/data/flagship/05-VOLUSON-SIGNATURE-20.media-index.json"
 }
