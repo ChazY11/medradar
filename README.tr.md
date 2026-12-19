@@ -1,24 +1,6 @@
-<p align="center">
-  <a href="https://medradar.icu/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/showcase-banner-dark.svg">
-      <img src="docs/assets/brand/showcase-banner-light.svg" alt="MedRadar — Medical Device Intelligence. Tıbbi cihaz Ar-Ge, ürün ve strateji ekipleri için proaktif teknoloji istihbaratı." width="100%">
-    </picture>
-  </a>
-</p>
-
-<p align="center">
-  <strong>MedRadar · Medical Device Intelligence</strong><br>
-  Tıbbi cihaz Ar-Ge, ürün yönetimi ve stratejik kararlar için proaktif, kanıta bağlı teknoloji istihbaratı.
-</p>
-
-<p align="center">
-  <a href="https://medradar.icu/"><strong>Canlı Ürün</strong></a> ·
-  <a href="https://medradar.icu/library"><strong>Araştırma Merkezi</strong></a> ·
-  <a href="docs/INDEX.md">Dokümantasyon</a> ·
-  <a href="README.md">English</a> ·
-  <a href="README.zh-CN.md">中文</a>
-</p>
+<p align="center"><a href="https://medradar.icu/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/showcase-banner-dark.svg"><img src="docs/assets/brand/showcase-banner-light.svg" alt="MedRadar — Medical Device Intelligence. Tıbbi cihaz Ar-Ge, ürün ve strateji ekipleri için proaktif teknoloji istihbaratı." width="100%"></picture></a></p>
+<p align="center"><strong>MedRadar · Medical Device Intelligence</strong><br>Tıbbi cihaz Ar-Ge, ürün yönetimi ve stratejik kararlar için proaktif, kanıta bağlı teknoloji istihbaratı.</p>
+<p align="center"><a href="https://medradar.icu/"><strong>Canlı Ürün</strong></a> · <a href="https://medradar.icu/library"><strong>Araştırma Merkezi</strong></a> · <a href="docs/INDEX.md">Dokümantasyon</a> · <a href="README.md">English</a> · <a href="README.zh-CN.md">中文</a></p>
 
 > Neyin değiştiğini görün, ürün teknolojisinin nasıl evrildiğini anlayın ve önemli her iddianın kanıtına geri dönün.
 
@@ -47,11 +29,9 @@ Araştırma Merkezi, tıbbi cihaz Ar-Ge, ürün ve strateji okuyucuları için d
 
 ## Ürün Önizlemesi
 
-<a href="https://medradar.icu/library"><img src="docs/assets/screenshots/product-library-desktop.png" alt="MedRadar Araştırma Merkezi'nin rapor arama, filtreler, kanıt tarihleri ve inceleme durumu ile gerçek üretim ekran görüntüsü." width="100%"></a>
+<a href="https://medradar.icu/library"><img src="docs/assets/screenshots/product-library-desktop.svg" alt="MedRadar Araştırma Merkezi'nin rapor arama, filtreler, kanıt tarihleri ve inceleme durumu ile gerçek üretim ekran görüntüsü." width="100%"></a>
 
-<a href="https://medradar.icu/"><img src="docs/assets/screenshots/product-home-desktop.png" alt="MedRadar günlük istihbarat masasının ve araştırma girişlerinin gerçek üretim ekran görüntüsü." width="100%"></a>
-
-<sub>19 Aralık 2026 tarihinde <a href="https://medradar.icu/">medradar.icu</a> üretim sitesinden 1440×1000 görüntü alanıyla alınmış gerçek ekran görüntüleri. Arayüz, veri veya metin değiştirilmedi ve birleştirilmedi. Canlı ürün yeni kanıtlarla değişir. <a href="docs/assets/ASSETS.md">Varlık kaynağı</a>.</sub>
+<sub>19 Aralık 2026 tarihinde <a href="https://medradar.icu/library">medradar.icu/library</a> üretim sayfasından alınmış gerçek ekran görüntüsü. 1440×1000 özgün görüntü depo aktarımı için yeniden boyutlandırıldı ve JPEG ile sıkıştırıldı; arayüz, veri veya metin değiştirilmedi ve birleştirilmedi. <a href="docs/assets/ASSETS.md">Varlık kaynağı</a> · <a href="docs/assets/screenshots/showcase-capture-manifest.json">çekim manifestosu</a>.</sub>
 
 ## Temel Yetenekler
 
@@ -90,9 +70,7 @@ Bir sonucu yeniden kullanmadan önce [veri sözleşmesini](docs/product/DATA_CON
 
 ## Mimari
 
-<picture>
-  <img src="docs/assets/architecture/product-flow.svg" alt="MedRadar'ın kamuya açık kanıttan kimlik ve kaynak katmanı üzerinden istihbarat ve karar yüzeylerine uzanan uygulanmış akışının şeması." width="100%">
-</picture>
+<picture><img src="docs/assets/architecture/product-flow.svg" alt="MedRadar'ın kamuya açık kanıttan kimlik ve kaynak katmanı üzerinden istihbarat ve karar yüzeylerine uzanan uygulanmış akışının şeması." width="100%"></picture>
 
 <sub>Bu bir Illustration çalışmasıdır; çalışma zamanı telemetri şeması değildir. Kaynak kapsamı ve doğrulama düzeyi değişir. <a href="tools/homepage/build_showcase_assets.py">Deterministik üretim kodu</a>.</sub>
 
@@ -108,7 +86,6 @@ cd medradar
 pip install -e '.[product]'
 python -m medradar web --port 8787
 # http://127.0.0.1:8787
-
 medradar demo
 python -m pytest -q -o addopts=""
 ```
@@ -122,8 +99,6 @@ Kaynak adaptörleri ve ürün entegrasyonları; FDA/openFDA, ClinicalTrials.gov,
 [Canlı kapsam sayfası](https://medradar.icu/sources) güncel kullanılabilirliğin operasyonel kaynağıdır. [Veri envanteri](docs/DATA.md) ve [atıf notları](docs/ATTRIBUTION.md) veri seti ve yayıncı koşullarını açıklar. NMPA kapsamı ima edilmez: kullanılabilir kaynak yüklenmediğinde MedRadar sıfır değil, kapsam boşluğu gösterir.
 
 ## Tarihsel Araştırma ve Olumsuz Sonuçlar
-
-Önceki çalışmalar denetim ve tekrar üretim için korunur:
 
 - [Araştırma genel bakışı](docs/RESEARCH.md), [vaka kütüphanesi](docs/CASES.md) ve [kalibrasyon kaydı](docs/CALIBRATION.md).
 - [Eski araştırma sitesi](https://chazy11.github.io/medradar/research/) ve [üretilmiş araştırma çıktıları](https://chazy11.github.io/medradar/explore/).

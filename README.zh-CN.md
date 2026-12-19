@@ -1,25 +1,6 @@
-<p align="center">
-  <a href="https://medradar.icu/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/showcase-banner-dark.svg">
-      <img src="docs/assets/brand/showcase-banner-light.svg" alt="MedRadar 医疗器械技术情报：面向医疗器械研发、产品管理与战略决策的主动技术情报平台。" width="100%">
-    </picture>
-  </a>
-</p>
-
-<p align="center">
-  <strong>MedRadar · Medical Device Intelligence</strong><br>
-  面向医疗器械研发、产品管理和战略决策的主动技术情报平台。
-</p>
-
-<p align="center">
-  <a href="https://medradar.icu/"><strong>正式产品</strong></a> ·
-  <a href="https://medradar.icu/library"><strong>研究中心</strong></a> ·
-  <a href="docs/INDEX.md">文档</a> ·
-  <a href="#快速开始">快速开始</a> ·
-  <a href="README.md">English</a> ·
-  <a href="README.tr.md">Türkçe</a>
-</p>
+<p align="center"><a href="https://medradar.icu/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/showcase-banner-dark.svg"><img src="docs/assets/brand/showcase-banner-light.svg" alt="MedRadar 医疗器械技术情报：面向医疗器械研发、产品管理与战略决策的主动技术情报平台。" width="100%"></picture></a></p>
+<p align="center"><strong>MedRadar · Medical Device Intelligence</strong><br>面向医疗器械研发、产品管理和战略决策的主动技术情报平台。</p>
+<p align="center"><a href="https://medradar.icu/"><strong>正式产品</strong></a> · <a href="https://medradar.icu/library"><strong>研究中心</strong></a> · <a href="docs/INDEX.md">文档</a> · <a href="#快速开始">快速开始</a> · <a href="README.md">English</a> · <a href="README.tr.md">Türkçe</a></p>
 
 > 发现值得研发关注的变化，理解产品技术如何演进，并沿每个重要判断回到原始证据。
 
@@ -48,11 +29,9 @@ MedRadar 是已经运行的服务端渲染产品，用于发现医疗器械行�
 
 ## 产品预览
 
-<a href="https://medradar.icu/library"><img src="docs/assets/screenshots/product-library-desktop.png" alt="MedRadar 研究中心真实截图，包含报告检索、筛选、证据日期和评审状态。" width="100%"></a>
+<a href="https://medradar.icu/library"><img src="docs/assets/screenshots/product-library-desktop.svg" alt="MedRadar 研究中心真实截图，包含报告检索、筛选、证据日期和评审状态。" width="100%"></a>
 
-<a href="https://medradar.icu/"><img src="docs/assets/screenshots/product-home-desktop.png" alt="MedRadar 每日情报台真实截图，包含产品与企业研究入口及近期证据。" width="100%"></a>
-
-<sub>2026 年 12 月 19 日从 <a href="https://medradar.icu/">medradar.icu</a> 正式站截取，视口 1440×1000。未修改或拼接界面、数据与文字。正式产品会随新证据持续变化。<a href="docs/assets/ASSETS.md">资产来源</a>。</sub>
+<sub>2026 年 12 月 19 日从 <a href="https://medradar.icu/library">medradar.icu/library</a> 正式站截取。为便于仓库传输，将 1440×1000 原图缩放并采用 JPEG 压缩；未修改或拼接界面、数据与文字。正式产品会随新证据持续变化。<a href="docs/assets/ASSETS.md">资产来源</a> · <a href="docs/assets/screenshots/showcase-capture-manifest.json">截图清单</a>。</sub>
 
 ## 核心能力
 
@@ -91,9 +70,7 @@ MedRadar 遵循一条基本原则：**情报判断的价值取决于它背后的
 
 ## 架构
 
-<picture>
-  <img src="docs/assets/architecture/product-flow.svg" alt="MedRadar 已实现流程示意图：公开证据经身份与来源层进入情报能力，再抵达产品和研究界面。" width="100%">
-</picture>
+<picture><img src="docs/assets/architecture/product-flow.svg" alt="MedRadar 已实现流程示意图：公开证据经身份与来源层进入情报能力，再抵达产品和研究界面。" width="100%"></picture>
 
 <sub>这是 Illustration 示意图，不是运行监控拓扑。它概括仓库已实现的流程；不同来源的覆盖和验证程度仍有差异。由 <a href="tools/homepage/build_showcase_assets.py">tools/homepage/build_showcase_assets.py</a> 确定性生成。</sub>
 
@@ -113,23 +90,15 @@ MedRadar 遵循一条基本原则：**情报判断的价值取决于它背后的
 git clone https://github.com/ChazY11/medradar.git
 cd medradar
 pip install -e '.[product]'
-
-# 本地启动产品。
 python -m medradar web --port 8787
 # 打开 http://127.0.0.1:8787
-
-# 使用已提交快照运行离线演示。
 medradar demo
-
-# 运行离线测试。
 python -m pytest -q -o addopts=""
 ```
 
 全新克隆不包含完整生产数据库。实时采集需要网络，并受各发布方条款、可用性和速率限制约束。重建数据集前请阅读[文档索引](docs/INDEX.md)与[数据指南](docs/DATA.md)。
 
 ## 数据来源
-
-仓库包含以下来源族的适配器和产品集成：
 
 | 来源族 | 示例 | 证据边界 |
 |---|---|---|
@@ -172,8 +141,7 @@ MedRadar 提供研究与情报基础设施，不提供投资建议、临床指�
 
 [GitHub](https://github.com/ChazY11) · [MedRadar](https://medradar.icu/) · [研究中心](https://medradar.icu/library)
 
-<details>
-<summary>自动生成的仓库状态（工程元数据）</summary>
+<details><summary>自动生成的仓库状态（工程元数据）</summary>
 
 <!-- BEGIN GENERATED: status -->
 <!-- generated: do not edit by hand; regenerate with tools/governance/gen_views.py -->
@@ -195,5 +163,4 @@ MedRadar 提供研究与情报基础设施，不提供投资建议、临床指�
 
 治理门见 [`docs/governance/GOVERNANCE.md`](docs/governance/GOVERNANCE.md)，生成的研究索引见 [`docs/RESEARCH_INDEX.md`](docs/RESEARCH_INDEX.md)。
 <!-- END GENERATED: status -->
-
 </details>
