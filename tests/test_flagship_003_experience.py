@@ -230,3 +230,8 @@ def test_round104_copy_evidence_citation():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'data-copy-src' in html and '复制引用' in html
     assert 'b.dataset.copySrc' in html and 'b.dataset.copyUrl' in html
+
+
+def test_round106_hero_evidence_freshness_line():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert '证据截止 2026-12-19' in html and '29 条原始来源' in html and '中文为辅助翻译' in html
