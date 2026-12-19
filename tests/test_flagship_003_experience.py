@@ -138,3 +138,9 @@ def test_round78_inactive_hero_thumb_button_contrast():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert '.fp-hero-thumbs button[aria-pressed="false"]{background:#fff;color:var(--fp-accent)}' in html
     assert 'background:#fff;color:var(--fp-accent)' in html
+
+
+def test_round80_reading_presets_include_core_specs():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert "brief:['fp-overview','fp-scope','fp-specs','fp-postmarket','fp-origdocs']" in html
+    assert "'fp-system','fp-principle'" in html and "'fp-competitors','fp-insights','fp-evidence'" in html
