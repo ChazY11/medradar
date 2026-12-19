@@ -322,3 +322,9 @@
 ## 48. Round 90 · 修复浮动返回顶部按钮未绑定
 
 - 真实浏览器发现按钮在脚本之后解析导致 getElementById 返回 null；改为 DOMContentLoaded 后初始化，滚动显示与点击回顶恢复工作。
+
+
+## 49. Round 91 · PDF 官方结构渲染图页
+
+- PDF 增加官方 flower 结构渲染图页（Boston Scientific 原图，未修改；说明为观察结构而非工程示意图）。
+- PDF 更新至 14 页、893,911 bytes、21,807 字符、0 空白页。
