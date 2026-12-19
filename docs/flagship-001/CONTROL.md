@@ -119,3 +119,11 @@
 - 新增“原始文件直达”区、每个参数来源 ↗ 直达原文、证据中心每条“打开原文”与完整 URL。
 - 章节/侧栏/来源类型/企业名中文优先；保留原始英文标题与原始 URL。
 - 生产验证：/flagship/farawave-31mm 200；页面含 93 处直达原文触发、29 条来源 URL、157 个外链目标。
+
+
+## 14. Round 46 · ROLE 02 通用引擎整合
+
+- 生产版本：f2a68104abe27ef9d43862409886f971d31baafe。
+- PR #1501 已合并：medradar/flagship/ 20 个通用引擎模块与 tests/test_flagship_engine.py 进入 main 与生产。
+- 生产验证：/flagship 200、/flagship/farawave-31mm 200、PDF 200 application/pdf；引擎包 20 文件已部署。
+- PR #1418 剩余数据契约/数据更新文件仍待逐步整合。
