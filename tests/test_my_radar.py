@@ -701,3 +701,9 @@ def test_toggle_chips_have_aria_pressed():
     js = mr.SCRIPT
     for token in ["aria-pressed=\"'+(on?'true':'false')+'\" data-recent-co=", "aria-pressed=\"'+(panel.sector===s?'true':'false')+'\" data-sector=", "aria-pressed=\"'+(tpl===t.id?'true':'false')+'\" data-template=", "aria-pressed=\"'+(panel.draft.role_template===t.id?'true':'false')+'\" data-template="]:
         assert token in js, token
+
+
+def test_toast_removal_restores_tab_focus():
+    js = mr.SCRIPT
+    for token in ["undo();box.remove();var _t=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');", "if(box.parentNode){if(box.contains(document.activeElement)){var _t=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');"]:
+        assert token in js, token
