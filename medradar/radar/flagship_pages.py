@@ -194,7 +194,21 @@ PAGE_CSS = """
 .fp-index-head{padding:32px 40px 24px;border-bottom:1px solid var(--fp-line);background:linear-gradient(180deg,#ffffff,#f6f9ff)}.fp-index-head h1{max-width:24ch}.fp-index-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:26px 40px 36px}.fp-card{display:flex;flex-direction:column;min-width:0}.fp-card--featured{border-color:var(--fp-accent);box-shadow:0 4px 18px rgba(11,95,209,.08)}.fp-card--focus{outline:2px solid var(--fp-accent);outline-offset:2px}.fp-card-visual{height:122px;display:flex;align-items:center;justify-content:center;background:#eef5ff;border-bottom:1px solid var(--fp-line);color:var(--fp-accent)}.fp-mini{width:100%;height:118px}.fp-placeholder{font-size:12px;letter-spacing:.08em;color:var(--fp-muted);text-align:center;line-height:1.6}.fp-card-body{padding:16px}.fp-card-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--fp-muted)}.fp-company{font-weight:700}.fp-tag{display:inline-block;border:1px solid var(--fp-line);border-radius:999px;padding:2px 7px;font-size:11px;color:var(--fp-muted);white-space:nowrap}.fp-tag--live{border-color:#8fbde6;color:var(--fp-accent);background:#eef6ff}.fp-card h2{font-size:19px;line-height:1.3;margin:10px 0 8px;max-width:none}.fp-card-meta{font-size:12px;color:var(--fp-muted);font-family:ui-monospace,Consolas,monospace;margin:0 0 8px}.fp-card-source{font-size:12px;color:var(--fp-muted);margin:0 0 10px}.fp-meter{height:4px;background:#e3edf9;overflow:hidden;margin:0 0 14px}.fp-meter span{display:block;height:100%;background:var(--fp-accent)}.fp-card-link{font-weight:700;font-size:13px;text-decoration:none}.fp-card-link--muted{color:var(--fp-muted);font-weight:500}.fp-focusbox{margin:0 40px;border:1px solid var(--fp-line);background:#fff;padding:14px 16px;font-size:13px;line-height:1.7}.fp-focusbox b{color:var(--fp-accent)}.fp-index-search{display:flex;gap:8px;max-width:600px;margin-top:18px}.fp-index-search input{flex:1;min-width:0;min-height:44px;border:1px solid var(--fp-line);padding:8px 12px;font:inherit;background:#fff}.fp-index-search button{min-height:44px;padding:8px 16px;border:1px solid var(--fp-accent);background:var(--fp-accent);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .fp-mobile-toc{display:none;margin:12px 0;border:1px solid var(--fp-line);background:#fff}.fp-mobile-toc summary{padding:12px 14px;cursor:pointer;font-weight:700}.fp-mobile-toc a{display:block;padding:8px 14px;border-top:1px solid var(--fp-line);text-decoration:none}
 .fp-print{display:inline-flex}.fp-json{font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
-.fp-mode{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center}.fp-mode span{font-size:11px;color:var(--fp-muted);letter-spacing:.06em}.fp-mode button{min-height:34px;padding:4px 10px;border:1px solid var(--fp-line);background:#fff;color:var(--fp-ink);font:inherit;font-size:12px;cursor:pointer}.fp-mode button[aria-pressed="true"]{background:var(--fp-accent);border-color:var(--fp-accent);color:#fff}.fp-filter{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.fp-filter button{min-height:34px;padding:4px 10px;border:1px solid var(--fp-line);background:#fff;color:var(--fp-ink);font:inherit;font-size:12px;cursor:pointer}.fp-filter button[aria-pressed="true"]{background:var(--fp-accent);border-color:var(--fp-accent);color:#fff}.fp-filter-count{font-size:12px;color:var(--fp-muted);align-self:center;margin-left:4px}.fp-photo{margin:0;border:1px solid var(--fp-line);background:#fff;border-radius:4px;overflow:hidden}.fp-photo img{display:block;width:100%;height:auto;object-fit:contain;background:#f7f7f7}.fp-photo figcaption{font-size:12px;line-height:1.55;color:var(--fp-muted);padding:10px 12px}.fp-mini-img{width:100%;height:100%;object-fit:contain;background:#fff}.fp-orig{display:inline-flex;align-items:center;min-height:32px;padding:4px 10px;border:1px solid var(--fp-accent);color:var(--fp-accent);font-weight:700;font-size:12px;text-decoration:none;border-radius:3px}.fp-orig:hover{background:var(--fp-accent);color:#fff!important}.fp-url{word-break:break-all;font-family:ui-monospace,Consolas,monospace}.fp-orig-mini{font-weight:700}.fp-btn{white-space:normal;text-align:left}@media(max-width:980px){.fp-layout{grid-template-columns:1fr}.fp-side{display:none}.fp-mobile-toc{display:block}.fp-main{padding:2px 20px 28px}.fp-hero,.fp-index-head{padding:24px 20px}.fp-index-grid{padding:20px;grid-template-columns:1fr}.fp-grid{grid-template-columns:1fr}.fp-focusbox{margin:0 20px}}
+.fp-mode{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center}.fp-mode span{font-size:11px;color:var(--fp-muted);letter-spacing:.06em}.fp-mode button{min-height:34px;padding:4px 10px;border:1px solid var(--fp-line);background:#fff;color:var(--fp-ink);font:inherit;font-size:12px;cursor:pointer}.fp-mode button[aria-pressed="true"]{background:var(--fp-accent);border-color:var(--fp-accent);color:#fff}.fp-filter{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.fp-filter button{min-height:34px;padding:4px 10px;border:1px solid var(--fp-line);background:#fff;color:var(--fp-ink);font:inherit;font-size:12px;cursor:pointer}.fp-filter button[aria-pressed="true"]{background:var(--fp-accent);border-color:var(--fp-accent);color:#fff}.fp-filter-count{font-size:12px;color:var(--fp-muted);align-self:center;margin-left:4px}.fp-photo{margin:0;border:1px solid var(--fp-line);background:#fff;border-radius:4px;overflow:hidden}.fp-photo img{display:block;width:100%;height:auto;object-fit:contain;background:#f7f7f7}.fp-photo figcaption{font-size:12px;line-height:1.55;color:var(--fp-muted);padding:10px 12px}.fp-mini-img{width:100%;height:100%;object-fit:contain;background:#fff}.fp-orig{display:inline-flex;align-items:center;min-height:32px;padding:4px 10px;border:1px solid var(--fp-accent);color:var(--fp-accent);font-weight:700;font-size:12px;text-decoration:none;border-radius:3px}.fp-orig:hover{background:var(--fp-accent);color:#fff!important}.fp-url{word-break:break-all;font-family:ui-monospace,Consolas,monospace}.fp-orig-mini{font-weight:700}.fp-btn{white-space:normal;text-align:left}.fp-hero--product h1{font-size:clamp(25px,3.4vw,42px);max-width:24ch;margin:6px 0 8px}
+.fp-hero-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(280px,.82fr);gap:30px;align-items:start}
+.fp-hero-company{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--fp-accent);margin:0 0 2px}
+.fp-hero-one{font-size:15px;line-height:1.65;color:var(--fp-ink);margin:6px 0 14px;max-width:60ch}
+.fp-keygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 16px}
+.fp-stat{border-top:2px solid var(--fp-accent);padding:8px 10px;background:#fff;border-left:1px solid var(--fp-line);border-right:1px solid var(--fp-line);border-bottom:1px solid var(--fp-line)}
+.fp-stat b{display:block;font-size:17px;line-height:1.25;color:var(--fp-ink);font-weight:700}
+.fp-stat span{display:block;font-size:11px;color:var(--fp-muted);margin-top:2px}
+.fp-findings{margin:12px 0 0;border-left:3px solid var(--fp-warm);padding:8px 12px;background:#fbf3ed}
+.fp-findings b{display:block;font-size:12px;color:var(--fp-warm);margin-bottom:4px}
+.fp-findings a{display:block;font-size:13px;line-height:1.6;color:var(--fp-ink);text-decoration:none;padding:2px 0}
+.fp-findings a:hover{text-decoration:underline;color:var(--fp-accent)}
+.fp-hero-media .fp-photo{margin:0}.fp-hero-media img{max-height:330px;object-fit:contain;background:#f7f7f7}
+.fp-hero-media .fp-note{margin-top:8px}
+@media(max-width:900px){.fp-hero-grid{grid-template-columns:1fr;gap:18px}.fp-hero-media{order:-1}.fp-hero-media img{max-height:260px}}@media(max-width:980px){.fp-layout{grid-template-columns:1fr}.fp-side{display:none}.fp-mobile-toc{display:block}.fp-main{padding:2px 20px 28px}.fp-hero,.fp-index-head{padding:24px 20px}.fp-index-grid{padding:20px;grid-template-columns:1fr}.fp-grid{grid-template-columns:1fr}.fp-focusbox{margin:0 20px}}
 @media(max-width:520px){.fp h1{font-size:31px}.fp h2{font-size:21px}.fp-id{grid-template-columns:1fr}.fp-id div:nth-child(odd){border-right:0}.fp-timeline li{grid-template-columns:1fr;gap:2px}.fp-actions .fp-btn{flex:1 1 auto;justify-content:center}.fp-index-search{flex-direction:column}.fp-index-search button{width:100%}.fp-main{padding-left:14px;padding-right:14px}.fp-hero,.fp-index-head{padding-left:16px;padding-right:16px}}
 @media print{.fp-side,.fp-mobile-toc,.fp-actions,.fp-toggle{display:none!important}.fp{border:0}.fp-layout{display:block}.fp-main{padding:0}.fp-section{break-inside:avoid}.fp{background:#fff}}
 """
@@ -257,19 +271,34 @@ def _ids_table(data, ident):
         rows += f'<div><dt>{_e(l[0])}</dt><dd>{_e(l[1])}</dd></div><div><dt>{_e(r[0])}</dt><dd>{_e(r[1])}</dd></div>'
     return '<dl class="fp-id">' + rows + '</dl>'
 
+def _spec_cn(s):
+    p=str(s.get("parameter") or ""); v=str(s.get("value") or "—"); u=str(s.get("unit") or "")
+    ex=""
+    if "电极数" in p: v="20 个电极（每瓣 4 个，共 5 瓣）"; u="个"; ex="5 条 spline 各 4 个电极，构成篮状/花瓣式消融阵列。"
+    elif "导管轴外径" in p: v="12F（约 4.0 mm）"; u=""; ex="导管轴外径决定血管入路与鞘管兼容性；约 4.0 mm 为换算值。"
+    elif "可用长度" in p: v="115 cm"; u=""; ex="有效工作长度，影响经股静脉入路可到达的心腔位置。"
+    elif "完全展开远端直径" in p: v="31 mm（本目标型号）；同家族另有 35 mm"; u=""; ex="指远端完全展开后的直径，不是导管轴直径。"
+    elif "导丝兼容" in p: v="兼容导丝直径 0.035 英寸；最小长度 180 厘米"; u=""; ex="over-the-wire 操作需同时满足导丝直径与最小长度要求。"
+    elif "鞘管兼容" in p: v="FARADRIVE 可调弯鞘（有效长度 74 cm，REF M004PF21M402）"; u=""; ex="配套可调弯鞘，用于支撑与定向。"
+    elif "灭菌" in p or "使用" in p: v=v.replace("STERILE, EO（环氧乙烷）；single use","环氧乙烷灭菌（EO）；一次性使用"); u=""
+    if u in ("French","electrodes","inch / cm","cm"): u=""
+    return p, v, u, ex
+
 def _specs_table(data):
     specs = data.get("specifications") or []
     if not specs: return '<p class="fp-muted">公开参数尚未整理，详见证据中心。</p>'
     out=['<div class="fp-table-wrap"><table class="fp-table"><thead><tr><th>参数</th><th>公开值</th><th>适用范围/条件</th><th>证据</th></tr></thead><tbody>']
     for s in specs:
         if not isinstance(s, dict): continue
-        val = _e(s.get("value") or "未披露")
-        unit = (" " + _e(s.get("unit"))) if s.get("unit") else ""
+        pn, vv, uu, ex = _spec_cn(s)
+        val = _e(vv); unit = (" " + _e(uu)) if uu else ""
+        raw_val = _e(s.get("value") or "未披露") + ((" " + _e(s.get("unit"))) if s.get("unit") else "")
         ev = (f'<details class="fp-fact"><summary>查看证据</summary><div class="fp-fact-body">'
-              f'<b>原始值</b>：{val}{unit}<br><b>适用型号</b>：{_e(s.get("applies_to") or "—")}<br>'
-              f'<b>条件</b>：{_e(s.get("condition") or "—")}<br><b>来源</b>：{_src_links(s.get("source") or "未标注", data)}'
+              f'<b>原始值（英文原文）</b>：{raw_val}<br><b>适用型号</b>：{_e(s.get("applies_to") or "—")}<br>'
+              f'<b>条件（原文）</b>：{_e(s.get("condition") or "—")}<br><b>来源</b>：{_src_links(s.get("source") or "未标注", data)}'
               f'<br><b>证据等级</b>：{_e(s.get("grade") or "unknown")} · <b>状态</b>：{_e(s.get("status") or "—")}</div></details>')
-        out.append(f'<tr><td class="v">{_e(s.get("parameter") or "—")}</td><td>{val}{unit}</td><td>{_e(s.get("applies_to") or "—")}<br><span class="fp-small">{_e(s.get("condition") or "")}</span></td><td>{ev}</td></tr>')
+        exline = (f'<br><span class="fp-small">{_e(ex)}</span>') if ex else ''
+        out.append(f'<tr><td class="v">{_e(pn)}</td><td>{val}{unit}{exline}</td><td>{_e(s.get("applies_to") or "—")}<br><span class="fp-small">{_e(s.get("condition") or "")}</span></td><td>{ev}</td></tr>')
     out.append('</tbody></table></div><p class="fp-note">每行“查看证据”包含原始值、适用型号、条件、来源与证据等级；来源编号可跳转到下方原始证据中心。未公开项不填入推测数值。</p>')
     return "".join(out)
 
@@ -447,6 +476,7 @@ PRODUCT_JS = r'''<script>
     root.querySelectorAll('.fp-side a,.fp-mobile-toc a').forEach(function(a){ var sec=document.getElementById((a.getAttribute('href')||'').slice(1)); a.hidden=sec?!!sec.hidden:false; });
   }
   modeBtns.forEach(function(b){ b.addEventListener('click',function(){setDepth(b.dataset.depth);}); });
+  root.querySelectorAll('a[href^="#"]').forEach(function(a){ a.addEventListener('click',function(){ var id=(a.getAttribute('href')||'').slice(1); var sec=document.getElementById(id); if(sec && sec.hidden){ setDepth('all'); } }); });
   var fbtns=root.querySelectorAll('[data-ev]'); var items=root.querySelectorAll('.fp-src-item'); var count=document.getElementById('fp-filter-count');
   function setFilter(cat){
     fbtns.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.ev===cat?'true':'false');});
@@ -462,18 +492,56 @@ def product_html(data) -> str:
     from .pages import layout
     ident=_identity(data)
     title = data.get("title_zh") or data.get("title_en") or "旗舰技术档案"
-    body = f'''<style>{PAGE_CSS}</style><div class="fp">
+    is_fara = str(data.get("product_id", "")).endswith("01")
+    if is_fara:
+        hero = f'''<style>{PAGE_CSS}</style><div class="fp">
+<div class="fp-hero fp-hero--product">
+ <div class="fp-hero-grid">
+  <div class="fp-hero-copy">
+   <div class="fp-eyebrow">MedRadar Intelligence · 旗舰技术档案</div>
+   <p class="fp-hero-company">波士顿科学 · Boston Scientific</p>
+   <h1>{_e(title)}</h1>
+   <p class="fp-sub">{_e(data.get("title_en") or "")}</p>
+   <p class="fp-hero-one">用于药物难治性、复发性、症状性阵发性心房颤动肺静脉隔离的脉冲电场消融（Pulsed Field Ablation，PFA）导管；31 mm 目标型号。</p>
+   <div class="fp-keygrid">
+    <div class="fp-stat"><b>31 mm</b><span>完全展开远端直径（目标型号）</span></div>
+    <div class="fp-stat"><b>12F（约 4.0 mm）</b><span>导管轴外径</span></div>
+    <div class="fp-stat"><b>5 瓣 · 20 电极</b><span>每瓣 4 个电极</span></div>
+    <div class="fp-stat"><b>115 cm</b><span>有效工作长度</span></div>
+    <div class="fp-stat"><b>篮状 / 花瓣状</b><span>两种公开展开形态</span></div>
+    <div class="fp-stat"><b>脉冲电场消融</b><span>不可逆电穿孔（IRE）技术路线</span></div>
+   </div>
+   <div class="fp-actions"><a class="fp-btn" href="#fp-specs">查看技术参数</a><a class="fp-btn fp-btn--ghost" href="#fp-visual">查看产品结构</a><a class="fp-btn fp-btn--ghost" href="#fp-premarket">工程验证</a><a class="fp-btn fp-btn--ghost" href="#fp-postmarket">重点风险</a><a class="fp-btn fp-btn--ghost" href="#fp-origdocs">原始资料</a><a class="fp-btn" href="/flagship/farawave-31mm/report.pdf">下载中文研究报告 ↓</a></div>
+   <div class="fp-findings"><b>最值得先看的五个发现</b>
+    <a href="#fp-specs">→ 同一目标导管具有两种公开展开形态：篮状（basket）与花瓣状（flower）</a>
+    <a href="#fp-specs">→ 五瓣式远端结构共布置 20 个电极，每瓣 4 个</a>
+    <a href="#fp-premarket">→ 公开 FDA 审评资料包含多类导管工程与台架验证</a>
+    <a href="#fp-postmarket">→ 部分批次曾涉及远端电极环相关召回 Z-2278-2025</a>
+    <a href="#fp-trials">→ 原始 PAF 批准与后续持续性 AF 标签扩展具有不同证据基础</a>
+   </div>
+   <div class="fp-mode" role="group" aria-label="阅读深度"><span>阅读深度</span><button type="button" data-depth="brief" aria-pressed="false">30 秒概览</button><button type="button" data-depth="study" aria-pressed="false">5 分钟研究</button><button type="button" data-depth="all" aria-pressed="true">20 分钟深度</button></div>
+  </div>
+  <aside class="fp-hero-media">
+   <figure class="fp-photo"><img src="/flagship/assets/farawave-31mm-flower.jpg" alt="Boston Scientific FARAWAVE 31 mm 官方产品图：flower 形态" loading="eager"><figcaption>官方产品图：FARAWAVE 31 mm，flower 形态。来源：Boston Scientific 官方产品页，原图未修改。</figcaption></figure>
+  </aside>
+ </div>
+</div>
+'''
+    else:
+        hero = f'''<style>{PAGE_CSS}</style><div class="fp">
 <div class="fp-hero">
   <div class="fp-eyebrow">MedRadar Intelligence · 旗舰技术档案</div>
   <h1>{_e(title)}</h1>
   <p class="fp-sub">{_e(data.get("title_en") or "")}</p>
   <div class="fp-chips">{_id_links(data, ident)}</div>
-  <div class="fp-actions"><a class="fp-btn" href="#fp-evidence">查看原始证据中心 →</a><a class="fp-btn fp-btn--ghost" href="/flagship">全部旗舰技术档案</a><a class="fp-btn fp-btn--ghost" href="#fp-specs">参数与来源</a><button class="fp-btn fp-btn--ghost" type="button" onclick="window.print()">打印 / 另存为 PDF</button><a class="fp-btn" href="/flagship/farawave-31mm/report.pdf">下载 PDF 报告 ↓</a></div>
+  <div class="fp-actions"><a class="fp-btn" href="#fp-evidence">查看原始证据中心 →</a><a class="fp-btn fp-btn--ghost" href="/flagship">全部旗舰技术档案</a><a class="fp-btn fp-btn--ghost" href="#fp-specs">参数与来源</a><button class="fp-btn fp-btn--ghost" type="button" onclick="window.print()">打印 / 另存为 PDF</button></div>
   <div class="fp-mode" role="group" aria-label="阅读深度"><span>阅读深度</span><button type="button" data-depth="brief" aria-pressed="false">30 秒概览</button><button type="button" data-depth="study" aria-pressed="false">5 分钟研究</button><button type="button" data-depth="all" aria-pressed="true">20 分钟深度</button></div>
 </div>
-{_sections(data)}
+'''
+    body = hero + f'''{_sections(data)}
 </div>
 {PRODUCT_JS}'''
+
     return layout(title=str(title) + " · 旗舰技术档案 · MedRadar", body=body, active="flagship", meta='<meta name="medradar-page" content="flagship-product">')
 
 def index_html(q: str = "") -> str:
