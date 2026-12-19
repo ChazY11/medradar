@@ -119,6 +119,10 @@
 - `_company_matches` 纳入结构化 `company_names`；Essilor/TENDFO/B.Braun 等直接命中修复；B.Braun 变体别名同步 001A/001B。
 - 企业直接 33.98%（唯一事件）/53.22%（行级）；001A 测试 33 项、001B 测试 22 项通过。
 
+## 第 41 轮：企业主表扩充
+
+- 新增 44 家生产高频商业企业，001A curated 121/合并 154；001B 目录 154；企业直接 51.17%（唯一）/62.22%（行级）；001A 测试 34、001B 测试 23 通过。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。

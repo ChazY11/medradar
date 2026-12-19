@@ -138,3 +138,9 @@ PYTHONPATH=. python tools/my_radar_shadow_compare.py <production-json-dir> --out
 - 001A `_company_matches` 将结构化 `company_names` 纳入别名命中；Essilor International、Shanghai TENDFO、B.Braun Medical 等现在直接命中 canonical 企业；B.Braun 点号/空格变体别名同步到 001A/001B。
 - 生产样本：001A 企业直接（行级）51.45%→**53.22%**，唯一事件 31.64%→**33.98%**，任意匹配 34.38%；001B curated 48.07%。
 - 001A 测试 33 项、001B 测试 22 项通过。
+
+## 第 41 轮更新：企业主表补齐 44 家商业公司
+
+- 001A curated 121 / 合并 canonical 154；001B 目录 21+133=154。
+- 生产 15 天 622 行：001A 企业直接 62.22%（行级）/ 唯一事件 51.17%；001B curated 57.07%（行级）；001A/001B 测试 34/23 项通过。
+- 数量说明：企业覆盖大幅上升来自把生产 company 字段中的高频商业公司纳入 canonical；大学/医院/个人不纳入。
