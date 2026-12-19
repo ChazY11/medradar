@@ -37,5 +37,9 @@
 - 随机队列 350 ITT 与单臂 100 例需区分；不能把单臂结果混入随机比较。
 - 本档案数字来自 FDA P230007B SSED 原文提取；后续需交叉核对同行评议 TRILUMINATE 主论文。
 
-## 5. 待办
+## 5. 上市后（2026-12-19 更新）
+- MAUDE 宽口径 TriClip 2,684（含非心脏内镜夹）；精确 TRICLIP G4 SYSTEM 1,412（Death 10/Injury 933/Malfunction 469）；TriClip G4 Delivery 38（Injury 7/Malfunction 31）。
+- 召回 Z-0116-2023/Z-0117-2023 为 clip locking malfunction 更正（Process control），涉及 TriClip G4 CE/ROW/CLIN 型号 TCDS0302/0305/0303，未列已锁定的美国 TCDS0301-* 型号；不等同美国 G4 召回。详见 postmarket-maude-recall.md。
+
+## 6. 待办
 - G4 clip implant REF/UDI；IFU/eIFU 原件；ClinicalTrials.gov 交叉核对；MAUDE/召回；专利/竞品；bench/工程验证；商业战略。
