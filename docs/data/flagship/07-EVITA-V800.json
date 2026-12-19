@@ -234,12 +234,12 @@
       "status": "connected_with_result"
     },
     {
-      "source": "Dräger official PDF",
-      "status": "access_denied_403; search snippets only"
+      "status": "access_denied_403; search snippets only",
+      "planned_source": "Dräger official PDF"
     },
     {
-      "source": "MAUDE/recalls/patents/competitors",
-      "status": "not_yet_retrieved"
+      "status": "not_yet_retrieved",
+      "planned_source": "MAUDE/recalls/patents/competitors"
     }
   ],
   "postmarket": {
@@ -332,7 +332,10 @@
       "o2_inlet_flow_therapy": "max 10 L/min average"
     },
     "power": "approx 180 W with GS500 (IFU technical data)",
-    "evidence_grade": "A (vendor IFU text from public mirror; chapter extracted, page numbers not yet mapped)"
+    "evidence_grade": "A (vendor IFU text from public mirror; chapter extracted, page numbers not yet mapped)",
+    "source_ids": [
+      "V08"
+    ]
   },
   "postmarket_maude": {
     "query": "device.brand_name:\"Evita V800\"",
