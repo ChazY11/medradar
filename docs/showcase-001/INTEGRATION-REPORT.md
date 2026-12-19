@@ -7,7 +7,7 @@
 
 ## 1. 当前生产版本
 
-- **生产运行版本（已含全部代码改动）**：b41ac85daad9713dfeb5a1c02abea3dd017b7a66
+- **生产运行版本（已含全部代码改动）**：0b702bb3aa432a08a2a8207207a501dfbea32bb1
 - **生产内容**：研究中心 36 份深度研究报告在线（A01–A06、B01–B10、D01–D10、E01–E10），首页、每日情报、研究中心、产品与企业、公司对比等路由 200。
 - **生产回滚基线**：7bb3706cb34c0bc74bd1de0ebca10ff12acabbdf（36 份内容、基础导航与首页验证可用）。
 - **发布方式**：单一发布负责人；使用现有 deploy_release.sh；SHOWCASE-001 发布冻结文件生效，仅统一发布时显式放行；每次部署保留部署历史，可回滚。
@@ -42,8 +42,8 @@
 | **DeepSeek 产业深度（PROMETHEUS）** | PR #1327 首页通稿 relevance gate 初版（event_focus + API focus + 前端排序）；PR #1331 内容状态、品牌数据核实、质量标签与旗舰案例 A/B/C 文档 | 已合并；其 #1327 初版在完整生产标题下存在 Surgery/partnership 误判，已由 #1350 修正并补测试 |
 | **Kimi 01（GitHub/README）** | 窗口期内无独立 PR 交付 | 缺口；ROLE 02 已接管并交付 README 品牌统一（#1352） |
 | **Kimi 02（宣传首页模块）** | 窗口期内无独立 PR 交付 | 缺口；ROLE 02 已在现有稳定首页上交付品牌定位、搜索与三条旗舰路线（#1333/#1344） |
-| **Kimi 03（独立 UX 审计）** | 窗口期内无独立审计 Issue/报告交付 | 缺口；本轮由 ROLE 02 进行真实浏览器自审，未冒充独立审计 |
-| **Kimi 04（研究中心阅读体验）** | 窗口期内无独立 PR 交付 | 缺口；ROLE 02 已交付研究中心 tabs/旗舰卡/移动目录与阅读优化（#1333/#1350） |
+| **Kimi 03（独立 UX 审计）** | PR #1357 独立产品验收与浏览器回归（NO-GO 报告、证据与回归脚本，仍为 open；CI licence 未过）；创建 #1332/#1335/#1338/#1341 等 QA Issue | 已交付独立审计；未合并，失败项见未完成事项 |
+| **Kimi 04（研究中心阅读体验）** | PR #1354 专业研究出版体验：编辑式研究中心、报告阅读增强、移动目录/图表/进度、无 JS 降级；30/30 静态、16/16 组件、52/52 浏览器；已由 ROLE 02 合并并部署 | 已合并上线（#1354），替换临时 tabs/旗舰卡；本轮已集成测试适配 |
 
 > 说明：所有 PR 均使用仓库共享账号 ChazY11 提交；角色归属依据 PR 内容、文件边界与协作上下文判定。未交付的 Kimi 模块已记录缺口，未无限等待。
 
@@ -65,6 +65,13 @@
 | #1352 | ROLE 02：README 品牌与定位统一 | MERGED 8a896b15 |
 | #1353 | ROLE 02：品牌 404 + regulatory_approval 首条排序 | MERGED 5d744c68 |
 | #1355 | ROLE 02：品牌 404 Content-Type 单一化 | MERGED b41ac85d |
+| #1358 | 工程：器械之家采集修复 | MERGED be0df81b |
+| #1360 | 工程/内容：部署验证与监管 ID 检查记录 | MERGED 682dbddc |
+| #1361 | 工程/内容：首页 feed 排除 off-topic 通稿 | MERGED 4a49cfde |
+| #1354 | Kimi 04：研究中心专业出版体验 | MERGED a0c30f2e |
+| #1362 | ROLE 02：DI 链接、企业对比口径、README 文档链接、Pages CTA | MERGED b72765d7 |
+| #1363 | 产业深度/工程：为 36 份研究报告回填稳定 source_id | MERGED b780622f |
+| #1364–#1369 | 产业深度/工程：B10 方法标记、结构完整性测试、Infinity 消歧、DEAD FDA URL 修复、Silk 论文误配修复 | MERGED 0b702bb3 等 |
 
 ## 5. 三条旗舰演示路线验收结果
 
@@ -181,3 +188,30 @@
 - 404：浏览器请求返回 HTTP 404 + 单一 Content-Type: text/html; charset=utf-8，页面含「这个页面没有找到」、搜索框与四个返回入口。
 - 移动端：90 组页面×视口审计 0 页面级横向溢出；D01 320px、compare 768px 单独复测通过。
 - 本报告为 ROLE 02 自审结合真实浏览器与 HTTP 自动化验证；Kimi 03 独立 UX 审计未交付，已在未完成事项中列明。
+
+
+## 12. 夜间追加整合（12:45 CST 最终更新）
+
+### 新增交付
+- **Kimi 04 正式交付并入主分支**：PR #1354（研究中心专业出版体验）已合并并部署。研究中心现为编辑式研究出版物：旗舰专题、研究统计、组合筛选、近期发布、A/B/D/E 分卷目录、报告阅读增强（进度、当前章节、复制链接、返回位置、图片弹窗、移动目录默认收起、PDF 固定入口），样式与脚本限定在 mr-library，无外部依赖。原临时 tabs/旗舰卡被替换，相关测试已同步更新。详见 docs/showcase-001/RESEARCH-UX.md。
+- **Kimi 03 独立审计已到达**：PR #1357（NO-GO 报告、36 份 PDF 检查、真实浏览器回归脚本与证据）与 Issue #1332/#1335/#1336/#1338/#1339/#1341 等；PR 仍未合并（CI licence 未过），其结论作为独立 QA 证据保留，不与 ROLE 02 自审混淆。
+
+### 本轮已修复并部署的独立 QA 项
+- **#1342 DI 链接**：_identifier_chips 直接拼接已生成的安全链接，不再二次转义；生产 /device 页面 DI 显示为可点击 AccessGUDID 链接（已验证 escaped=False，链接存在）。
+- **#1351 企业对比口径**：集团分支补齐 group_entities，每个单法人列设置 level=entity；Mindray/Philips 不再出现“集团 vs 单法人”误判；Medtronic vs Johnson & Johnson 的每法人器械/试验/专利数值已恢复非空计算（已在线验证）。
+- **#1346 README 404 链接**：README.md / README.zh-CN.md / README.tr.md 的 Platform/Explore/Documentation 链接改为 GitHub Pages 静态文档绝对地址。
+- **#1340 GitHub Pages 入口**：docs/index.html 首屏加入「Open live product → https://medradar.icu/」，并注明该页是 2026-10-31 静态研究快照；GitHub Pages 已在线测到 CTA。
+- **#1343 首页通稿与 Infinity 消歧**：主分支已合并 #1361（feed 排除 off-topic）、#1365（Infinity 多候选消歧 + 多词查询）、#1369（Silk 品牌不再匹配丝素材料论文）。生产 /search?q=Infinity 现落到「Infinity · 多个器械候选」页，候选页未出现 Silk Fibroin / DNA-Silk 论文。
+- **#1348/#1364/#1366/#1368**：B10 missing_method 标记清理、36 份报告结构完整性测试、14 个失效 FDA 来源 URL 替换为已验证 openFDA 记录与来源 URL 可达性审计均已合并。
+- **#1349**：8 份 PDF 近空白尾页的审查记录已产出（PR #1354），修复归出版流水线后续处理。
+
+### 当前生产版本与验收
+- 生产运行版本更新为 **0b702bb3aa432a08a2a8207207a501dfbea32bb1**（已部署并校验成功）。
+- 生产核验：研究中心 mr-library 新 UI 生效；首页/研究中心/目录/发现页/D01 PDF/对比/404 可用；D01 的 10 个 FDA 原始 PDF 链接仍存在；GitHub Pages CTA 已出现。
+- 研究中心新 UI 浏览器审计：390/1440 已通过；320/768/1024/1920 追加审计进行中（已看到 320/768/1024 无页面级横向溢出）。
+
+### 仍未解决（独立 QA NO-GO 保留项，须如实告知 Founder）
+- **P0 数据身份/证据归属**：P200029 的 TheraSphere 论文错配、K213799 直接前代含 K043103、技术参数/证据正文损坏（#571/#573/#574/#575）；LigaSure 仍只落泛 GEI 产品码（#1060）；Infinity 已消歧但未逐一复核 73 篇历史关联论文。
+- **运维自检**：最新自检记录仍有失败项（audit evidence、number census、first-party links、entry probe、night verdict、event sweeps 等）且公共入口动态地址仍不适合长期引用（#1339/#1336）；本次部署的 deploy drift 需由工程侧按同一 SHA 重新记录完整 selfcheck。
+- **其他**：#1357 独立 QA PR 未合并（licence/CI）；实体 iPhone/Safari/微信未实测；A07–A10/C01–C10 14 份研究报告尚未补研。
+- 因此：三条指定旗舰路线可用于演示，但当前版本的独立 QA 结论仍为 **NO-GO（自由现场演示/开放访客）**，不得对外宣称全部问题已解决。
