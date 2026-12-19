@@ -29,6 +29,10 @@ from pathlib import Path
 
 DEFAULT_LEDGER = Path("/srv/medradar/data/radar/events_scan.jsonl")
 
+#: Older sweeps wrote sub-source names; current scan_events.sh records their parent step (`news`, `patents`).
+#: Merge legacy rows into the parent ledger so a healthy sweep is not reported as a stalled retired source.
+LEGACY_SOURCE_ALIASES = {"news_mdo": "news", "uspto_patents": "patents"}
+
 
 def _load(path: Path) -> list[dict]:
     rows: list[dict] = []
@@ -117,6 +121,7 @@ def summarise(rows: list[dict], *, now: datetime, max_age_hours: float,
     per: dict[str, dict] = {}
     for row in rows:
         source = str(row.get("source") or "?")
+        source = LEGACY_SOURCE_ALIASES.get(source, source)
         bucket = per.setdefault(source, {"runs": 0, "ok": 0, "fail": 0, "stored": 0, "updated": 0,
                                          "last_at": None, "last_ok_at": None,
                                          "ok_24h": 0, "fail_24h": 0})
