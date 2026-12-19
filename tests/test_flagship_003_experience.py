@@ -212,3 +212,9 @@ def test_round98_publication_quality_gate():
     ok2, missing2 = F._quality_gate(F._load('02-MICRA-AV2'))
     assert not ok2 and len(missing2) > 0
     assert 'micra-av2' in F._SLUGS and F._SLUGS['micra-av2'] == '02-MICRA-AV2'
+
+
+def test_round99_click_official_image_to_enlarge():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert '.fp-photo img{cursor:zoom-in}' in html
+    assert 'window.open(img.currentSrc||img.src' in html
