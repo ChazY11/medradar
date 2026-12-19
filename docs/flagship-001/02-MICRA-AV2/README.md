@@ -22,7 +22,7 @@
 - 这两项是 CT.gov 检索到的研究，不等同于 PMA 批准所依据的临床证据。
 
 ## 3. 尚未核验
-- 20 维纵向内容尚未建立：适应证/IFU、bench/工程验证、MAUDE、召回、专利、竞争产品、商业战略均待补；临床证据现状见 clinical-evidence-status.md（未建立 AV2 专属已发表临床证据；P150033 原始 SSED 为前代 Micra TPS）。
+- 20 维纵向内容仍在补齐：适应证/IFU、bench/工程验证、MAUDE、召回、专利、竞争产品、商业战略等；临床证据现状见 clinical-evidence-status.md（2026-12-20 PubMed 已核实 AV2 专属综述/建模/病例报告，仍无已完成的大规模 AV2 专属随机/长期对照结果；P150033 原始 SSED 为前代 Micra TPS，不可外推）。
 - 需取得 P150033 原始 SSED 与 S161 补充文件、Micra AV2 IFU、厂商官方产品页。
 - 需确认美国以外地区型号/配置与参考编号（UDI 描述含 US，当前仅锁定 US UDI）。
 - 需核对 is_combination_product 原始字段含义。
@@ -43,6 +43,9 @@
 
 ## FLAGSHIP-002 第4轮前端交付（2026-12-19）
 - [research-package-v1.json](../../data/flagship/02-MICRA-AV2.research-package-v1.json)、[media-index.json](../../data/flagship/02-MICRA-AV2.media-index.json)、[publication-v1-zh.md](publication-v1-zh.md)、[publication-v1-en-summary.md](publication-v1-en-summary.md)。
+
+## 6.1 20 分钟深读
+- 完整深读稿：[deep-read-20min.md](deep-read-20min.md)（S161、规格/寿命声明、legacy vs AV2 临床、MAUDE/软件召回边界、研发问题与未知项）。
 
 ## 7. AV2 文献复核（2026-12-20）
 - PubMed E-utilities 检索（Micra AV2 / Micra AV II / MC2AVR1）核对到 AV2 专属文献：
