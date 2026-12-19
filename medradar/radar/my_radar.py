@@ -11,6 +11,37 @@ import json
 import re
 import unicodedata
 from typing import Any, Iterable, Mapping, Sequence
+from pathlib import Path
+_PF_INDEX = None
+_PF_LOADED = False
+
+def _product_family_index() -> dict[str, dict[str, Any]]:
+    global _PF_INDEX, _PF_LOADED
+    if _PF_LOADED: return _PF_INDEX or {}
+    _PF_LOADED = True; idx: dict[str, dict[str, Any]] = {}
+    root = Path(__file__).resolve().parents[2]
+    try:
+        fam = json.loads((root / 'config' / 'product_families.json').read_text(encoding='utf-8'))
+        cat = json.loads((root / 'config' / 'product_catalog_zh.json').read_text(encoding='utf-8'))
+        for f in fam.get('families') or []:
+            for code in f.get('codes') or []:
+                c = str(code).upper(); ci = (cat.get(c) or {}) if isinstance(cat, dict) else {}
+                idx[c] = {'product_code': c, 'family_id': f.get('id'), 'family_name_zh': f.get('name_zh'), 'family_name_en': f.get('name_en'), 'category': f.get('category'), 'catalog_name_zh': ci.get('name_zh'), 'provenance': 'structured_product_code'}
+    except Exception:
+        idx = {}
+    _PF_INDEX = idx
+    return idx
+
+def product_family_matches_for_item(item: Mapping[str, Any]) -> list[dict[str, Any]]:
+    raw = item.get('product_code') if item.get('product_code') is not None else item.get('product_codes')
+    if raw is None: return []
+    codes = [str(x).strip().upper() for x in (raw if isinstance(raw, (list, tuple, set)) else [raw]) if str(x).strip()]
+    idx = _product_family_index(); out=[]
+    for code in codes:
+        m = idx.get(code) or {'product_code': code, 'family_id': None, 'family_name_zh': None, 'family_name_en': None, 'category': None, 'catalog_name_zh': None, 'provenance': 'structured_product_code'}
+        if 'resolved' not in m: m = dict(m); m['resolved'] = bool(m.get('family_id'))
+        out.append(m)
+    return out
 from .my_radar_companies import EXTRA_COMPANY_CATALOG
 from .my_radar_products import PRODUCTS
 from .my_radar_domains import EXTRA_TECH_DOMAINS
@@ -273,7 +304,14 @@ def build_payload(*, date: str, shown: Sequence[Mapping[str, Any]], day_total: i
             "domain_ids": domain_ids, "tech_ids": tech_ids, "tech_labels": tech_labels,
             "product_ids": product_ids_for_text(text),
             "search_text": _norm(text),
+            "product_codes": [],
+            "product_family_ids": [],
+            "product_family_matches": [],
         })
+        pfm = product_family_matches_for_item(item)
+        items[-1]['product_codes'] = [m['product_code'] for m in pfm]
+        items[-1]['product_family_ids'] = list(dict.fromkeys(m['family_id'] for m in pfm if m.get('family_id')))
+        items[-1]['product_family_matches'] = pfm
     return {
         "schema": DATA_SCHEMA, "prefs_schema_version": PREFS_SCHEMA_VERSION, "date": str(date),
         "day_total": int(day_total), "visible_total": int(visible_total), "folded_total": max(0, int(day_total) - int(visible_total)),

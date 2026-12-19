@@ -92,3 +92,10 @@
 - 001A `build_feed.safety_alerts`：仅 `product_recall` / `safety_alert` / `adverse_event_signal` 且原始 industry importance ≥4（高严重度阈值）；同一 15 天唯一事件口径：高严重度安全提示 19 个（召回18 + 安全警告1；高重要性不良事件0），另有低重要性召回/安全警告17个不进入高严重度通道。
 - 001A 与 001B 均将安全提示独立于个人过滤（不因 `not_interested`、屏蔽词、`ignored_event_ids` 或 hard filter 而隐藏）；001B 通道更宽（全部安全标签），001A 更严（高严重度）。产品侧若要求完全一致的条数，需要决定是否统一 importance 阈值与 adverse_event_signal 是否全量展示。
 - 001A 测试新增：高重要性 adverse_event_signal 进入 safety_alerts；不感兴趣事件类型仍在 global safety 中展示；测试总数 **31 项通过**。
+
+## 第 38 轮更新：001B payload 透传产品码与产品家族
+
+- 001B `my_radar.py` 复用现有 `config/product_families.json` / `product_catalog_zh.json`，在 payload item 新增只读字段：`product_codes`、`product_family_ids`、`product_family_matches`（含 family_id/family_name_zh/category/catalog_name_zh/provenance/resolved）。
+- 生产 15 天样本：622 行中 164 行带结构化 product_code；其中 163 行解析到产品家族（编码行解析率 99.4%，占全部行 26.2%）。没有 product_code 的行保持空数组，不猜测产品家族。
+- 001B UI 尚未使用新字段（本轮只改服务端元数据与测试），前端可利用这些字段实现产品家族筛选/稳定关注。
+- 001B 测试 19 项通过（新增 DRS -> mon_patient 患者监护、无 product_code 空值测试）。

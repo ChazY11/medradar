@@ -84,6 +84,10 @@
 - 001A 安全通道纳入高重要性 `adverse_event_signal` 且独立于个人过滤/not_interested；新增测试；001A 测试 31 项通过。
 - 记录 001A 高严重度安全通道（19 唯一事件）与 001B 全量安全提醒（112 行）的口径差异。
 
+## 第 38 轮新增
+
+- 001B payload 增加 `product_codes / product_family_ids / product_family_matches`；生产 622 行中 164 行带产品码、163 行解析到产品家族；001B 测试 19 项通过；UI 暂未消费。
+
 ## 当前企业覆盖
 
 - curated 77 家（含生产 daily 高频商业企业）+ 自动合并 `config/companies_device.json`（51 家）后共 **110 家 canonical 企业**；001B 目录已同步 yuwell，生产部署前仍为 109 curated。
