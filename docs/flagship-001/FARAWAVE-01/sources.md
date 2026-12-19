@@ -28,6 +28,9 @@
 | S20 | openFDA PulseSelect PMA/UDI | 监管数据库 | P230017（13 条）；PSCC100 UDI 00763000617554 | A | 新增自动 |
 | S21 | ClinicalTrials.gov NCT04198701 | 临床注册库 | PULSED AF，COMPLETED，421 入组 | A | 新增自动 |
 | S22 | Medtronic 官方规格搜索片段 | 厂商资料 | 9 电极、25mm loop、9F 轴、145cm、9.8F bond；完整PDF被拒 | C | 人工/部分 |
+| S23 | PMID 41649432 VOLT-AF 1年论文 | 同行评议 | 392 入组/320 treated；PAF 81.1%、PeAF 63.3%；安全总1.9% | B | 新增自动 |
+| S24 | Abbott Volt 官方临床证据页搜索片段 | 厂商资料 | balloon-filled basket，8 active splines；VOLT-AF 结果 | C | 人工/部分 |
+| S25 | Europace 12.5F balloon-in-basket 文献片段 | 同行评议片段 | 12.5F OTW；8 nitinol splines 17.7mm；3 磁传感器 | B/C | 人工/部分 |
 
 ## 2. 来源覆盖矩阵（强制状态）
 
@@ -52,11 +55,11 @@
 
 ## 3. 来源来源占比（产品档案指标）
 
-- 来源行总数：22（互斥分类）
+- 来源行总数：25（互斥分类）
 - 来自现有 MedRadar DB 的来源行：1（S12；实际命中 intel_event 4 条 P230030/FARAPULSE、报告多行）
-- 新增自动采集来源行：11（S03/S06/S11/S14/S15/S16/S17/S18/S19/S20/S21）
+- 新增自动采集来源行：12（S03/S06/S11/S14/S15/S16/S17/S18/S19/S20/S21/S23）
 - Founder 种子经自动/服务器核实：6（S01/S04/S05/S07/S08/S09）
-- 人工/部分：4（S02、S10、S13、S22）
+- 人工/部分：6（S02、S10、S13、S22、S24、S25）
 - 说明：这是来源行数口径，不是“信息条数”；人工研究判断贯穿证据分级、冲突处理、报告撰写。
 
 ## 4. 证据等级规则
