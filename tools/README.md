@@ -7,7 +7,7 @@ python tools/governance/gen_tool_index.py           # 重新生成
 python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 ```
 
-`tools/*.py` **149** 个，其中 **107** 个被某份文档或某个测试点名；**42** 个没有任何东西引用——它们仍然列出来，但那一列写着「否」，因为一个被点名却没人跑的工具和一个没被点名的工具都不是答案，而看不出区别最糟。
+`tools/*.py` **150** 个，其中 **107** 个被某份文档或某个测试点名；**43** 个没有任何东西引用——它们仍然列出来，但那一列写着「否」，因为一个被点名却没人跑的工具和一个没被点名的工具都不是答案，而看不出区别最糟。
 
 「点名」统计的是：`AGENTS.md`、`QUALITY_GATES.md`、`BACKLOG.md`、`docs/radar/AUDIT_20_ROUNDS.md`、`docs/radar/LINK_VERIFICATION.md`、`docs/radar/MERGE_PLAN.md`、`LEARNINGS.md`、`KNOWN_ISSUES.md`、`CONSTITUTION.md`，以及 `tests/test_*.py` 的全文。
 
@@ -97,6 +97,7 @@ python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 | `marked_cells_check.py` | 标记格数量的棘轮：census 看不见被标记的格子，所以**盲区本身**要有上限。 | 是 |
 | `maude_code_scope.py` | How many MAUDE events sit under the product codes a company registers devices in. | 是 |
 | `merge_plan_counts.py` | Print the numbers `docs/radar/MERGE_PLAN.md` states, so the file never has to carry them by hand. | 是 |
+| `my_radar_evaluate.py` | Evaluate MY-RADAR explainable classification/personalization on exported daily rows. | **否** |
 | `night_consistency.py` | Do the ages the pages print agree with each other, and with the last night that actually finished? | 是 |
 | `night_verdict.py` | Did the last acquisition run finish, and did any of its steps fail? | 是 |
 | `nightly_log.py` | One line per nightly step, so a stalled lane is visible without reading the journal. | 是 |
