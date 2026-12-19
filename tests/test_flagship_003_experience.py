@@ -178,3 +178,9 @@ def test_round89_floating_back_to_top():
 def test_round90_back_to_top_binds_after_dom_ready():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'function _initBackTop' in html and "document.addEventListener('DOMContentLoaded', _initBackTop)" in html
+
+
+def test_round92_evidence_center_search():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'fp-src-search' in html and '搜索证据' in html
+    assert 'el.textContent' in html and "_evcat" in html
