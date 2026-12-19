@@ -85,3 +85,10 @@
 
 - 001B 企业目录 `my_radar_companies.py` 新增 `yuwell`（鱼跃医疗），与 001A 企业主表同步；代码 curated 110 家（生产部署前仍为 109）。
 - 生产已部署 default_view 修复；CDP 复测：保存后刷新默认停留在“我的情报”，偏好完整保留，发现 3 条，全部 50 条；001B 测试 17 项通过。
+
+## 第 37 轮更新：001A/001B 全局安全通道口径
+
+- 001B #1567 已上线独立“平台安全提醒”通道：展示所有带 `product_recall` / `safety_alert` / `adverse_event_signal` 标签者，不限 importance；不因个人“不感兴趣”隐藏；生产 15 天 622 行样本行级命中 112 行（含重复、多标签事件）。
+- 001A `build_feed.safety_alerts`：仅 `product_recall` / `safety_alert` / `adverse_event_signal` 且原始 industry importance ≥4（高严重度阈值）；同一 15 天唯一事件口径：高严重度安全提示 19 个（召回18 + 安全警告1；高重要性不良事件0），另有低重要性召回/安全警告17个不进入高严重度通道。
+- 001A 与 001B 均将安全提示独立于个人过滤（不因 `not_interested`、屏蔽词、`ignored_event_ids` 或 hard filter 而隐藏）；001B 通道更宽（全部安全标签），001A 更严（高严重度）。产品侧若要求完全一致的条数，需要决定是否统一 importance 阈值与 adverse_event_signal 是否全量展示。
+- 001A 测试新增：高重要性 adverse_event_signal 进入 safety_alerts；不感兴趣事件类型仍在 global safety 中展示；测试总数 **31 项通过**。

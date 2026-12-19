@@ -113,3 +113,10 @@ PYTHONPATH=. python tools/my_radar_shadow_compare.py <production-json-dir> --out
 - 001A 与 001B 同步收紧领域泛词（volumetric、三维、控制台、delivery system）；001A 调整并购与试验结果正则、安全警示规则、企业主表（新增鱼跃 110 家，补 Edwards alias）。
 - 真实样本：001A 企业直接（行级）44.37%→**45.82%**；领域 explicit 24.92%→**21.54%**（收紧泛词）；技术 6.43% 不变；001B domain_any 46.62%→**45.82%**、tech_any 18.33%→**17.52%**。
 - 001A 测试 **30 项通过**；001B 测试 **16 项通过**。详见 `AUDIT-100-v2.md`。
+
+## 第 37 轮更新：安全通道口径对比
+
+- 001B 平台安全提醒：所有 `product_recall/safety_alert/adverse_event_signal`，行级 112/622（15 天样本，含重复）；不限 importance；独立于 My/Discovery 个人过滤。
+- 001A safety_alerts：三类事件且原始 importance≥4，唯一事件 19/256（召回18 + 安全警告1 + 高重要性不良事件0）；同样独立于个人硬过滤。
+- 001A 第37轮新增纳入高重要性 `adverse_event_signal` 并加测试；001A 测试 31 项通过。
+- 两者目的相同但阈值不同：001B 全量提示、001A 高严重度提示；页面条数差异属语义差异，不是 bug。

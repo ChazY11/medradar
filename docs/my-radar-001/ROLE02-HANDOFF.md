@@ -99,6 +99,11 @@
 - 生产 CDP 复测 default_view 修复生效：保存后刷新仍停留在“我的情报”，localStorage 偏好保留；发现 3 条，全部 50 条，无错误。
 - 001B 企业目录已同步 yuwell（鱼跃医疗），001B 测试 17 项通过；生产部署前 curated 仍显示 109。
 
+## 第 37 轮：安全通道口径
+
+- 001B 平台安全提醒：三类安全标签全量展示（不限 importance，15天样本112行/622行）；001A safety_alerts：三类且 importance≥4（19唯一事件/256）；两者均独立于个人过滤。
+- 001A 已纳入高重要性 adverse_event_signal；001A 测试 31 项通过。若要统一页面与后端条数，需产品侧选择阈值口径。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。

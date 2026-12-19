@@ -258,3 +258,8 @@ feed = build_daily_feed(daily_items, normalized_profile, catalogs)
 3. 用户可在界面调整岗位模板默认值；显式事件类型偏好必须覆盖岗位模板；提供 `personalization_enabled` 开关恢复平台原始 feed。
 4. 前端展示 `recommendation_reasons_zh`、`matched_rules`、`facts/analysis/unknowns` 与 `classification_confidence`；不得把 `personal_relevance.score` 展示为概率。
 5. 需要工程侧补的接口：profile CRUD、事件 feed 参数接收 profile、发现列表与全局安全入口；MY-RADAR 纯逻辑目录与契约由本 PR 提供。
+
+## 第 37 轮补充：`safety_alerts` 口径
+
+- 含 `product_recall` / `safety_alert` / `adverse_event_signal` 且原始行业 importance ≥4 的事件进入 `safety_alerts`，均标记 `global_safety=true`、`global_safety_reason_zh`。
+- 全局安全独立于 personal/discovery 的硬过滤（包括 `not_interested`、屏蔽词、`ignored_event_ids`）；001B 平台安全提醒通道展示所有安全标签（不限 importance），口径更宽；两者的条数不能直接等同。
