@@ -591,6 +591,37 @@ def _model_scope(data):
 <div class="fp-card"><h3>系统级证据 ≠ 单型号证据</h3><p>ADVENT 评价的是 FARAPULSE 系统；FARASTAR 发生器、连接电缆、FARADRIVE 可调弯鞘是配套对象，不是目标导管本身。系统级结果需与型号级证据分开表述。</p></div>
 </div>"""
 
+def _team_actions():
+    return """<div class="fp-grid">
+<div class="fp-card"><h3>研发工程师行动清单</h3><ul class="fp-unknowns">
+<li>明确区分 31 mm 与 35 mm，逐项对照本目标型号 REF M004PF41M401 的公开参数与适用条件。</li>
+<li>把篮状/花瓣形态展开、电极间距、贴靠稳定性、导丝与鞘管兼容性列入设计输入与台架验证矩阵。</li>
+<li>按 SSED 公开的 8 类台架项目（外观、尺寸、鞘管使用条件、电气、弯曲、压降、拉伸、腐蚀）建立对标清单，并补齐验收限值与原始测试方法。</li>
+<li>向原始资料核对脉冲波形、脉宽、间隔、电极时序等未公开参数；公开资料未披露的内容不写成设计事实。</li>
+<li>将系统级证据与型号级证据分开记录，避免把 FARASTAR/FARADRIVE 配套性能记为目标导管本体性能。</li>
+</ul></div>
+<div class="fp-card"><h3>注册工程师行动清单</h3><ul class="fp-unknowns">
+<li>核对 P230030 原始批准（2024-01-30）、S007（2025-07-03）等补充申请与适应证/标签边界。</li>
+<li>区分原始 PAF 适应证与后续持续性 AF 标签扩展，保留各自支持研究（ADVENT vs ADVANTAGE AF）与批准文件。</li>
+<li>确保每个监管结论回到 SSED、IFU、批准函或 FDA 数据库原始记录；中文译文标注为 MedRadar 辅助翻译，以英文原件为准。</li>
+<li>核对 UDI-DI 00191506043148、REF M004PF41M401、PMA P230030、产品码 QZI 与召回 Z-2278-2025 的一致性。</li>
+<li>任何“非劣效/优效/系统级”结论按原始研究设计与终点表述，不扩大标签或人群范围。</li>
+</ul></div>
+<div class="fp-card"><h3>质量工程师行动清单</h3><ul class="fp-unknowns">
+<li>将远端电极环成型、材料/组件来料、装配、检测与批次追溯纳入关键质量控制点。</li>
+<li>建立召回 Z-2278-2025 的批次字段、隔离与退回流程，并区分召回记录与发生率/现场失效率。</li>
+<li>MAUDE 报告数只作信号线索：31MM 862 条（故障 602、伤害 248、死亡 12）与宽口径 5,665 条均没有暴露分母，不能计算发生率。</li>
+<li>对不良事件逐例核对 UDI、事件类型、产品问题与随访因果，避免将“报告”误读为“已证实因果”。</li>
+<li>以原厂 SSED/IFU 与 FDA 召回/MAUDE 原文交叉核验，不依据二手媒体作质量结论。</li>
+</ul></div>
+<div class="fp-card"><h3>产品经理 / 战略负责人行动清单</h3><ul class="fp-unknowns">
+<li>对比 PulseSelect、Volt、FARAWAVE 时坚持同口径：研究设计、入组人群、终点定义与随访必须先对齐。</li>
+<li>理解系统锁定关系：FARAWAVE 导管需 FARASTAR 发生器/连接电缆，FARADRIVE 可调弯鞘为配套，不是独立可替换耗材。</li>
+<li>关注标签扩展（持续性 AF）与真实临床工作流、培训成本、并发症与召回对商业采用的影响。</li>
+<li>本页列出的未知问题可直接作为内部立项或尽调清单；原始证据入口与 PDF 报告支持团队评审。</li>
+</ul></div>
+</div><p class="fp-note">以上为基于公开证据的研究与行动建议，不构成临床、法规或法律意见；所有重要结论请回到原始文件核验。</p>"""
+
 def _sections(data):
     ident=_identity(data)
     groups=[
@@ -598,7 +629,7 @@ def _sections(data):
         ("B · 技术与结构",[("fp-visual","产品外观与结构"),("fp-specs","技术参数数据库"),("fp-system","系统与配套"),("fp-principle","工作原理")]),
         ("C · 监管与工程验证",[("fp-timeline","技术演进与监管"),("fp-premarket","工程验证与 FDA 审评")]),
         ("D · 临床与上市后风险",[("fp-trials","临床证据"),("fp-postmarket","上市后风险与召回")]),
-        ("E · 竞争与技术演进",[("fp-literature","专利与论文"),("fp-competitors","竞争产品"),("fp-insights","研发启示"),("fp-unknowns","未知与争议")]),
+        ("E · 竞争与技术演进",[("fp-literature","专利与论文"),("fp-competitors","竞争产品"),("fp-insights","研发启示"),("fp-actions","团队行动清单"),("fp-unknowns","未知与争议")]),
         ("F · 原始证据库",[("fp-evidence","原始证据中心")]),
     ]
     toc="".join('<div class="fp-navgroup"><b>'+_e(group)+'</b>'+''.join(f'<a href="#{sid}">{label}</a>' for sid,label in items)+'</div>' for group,items in groups)
@@ -624,6 +655,7 @@ def _sections(data):
     body.append(_section("fp-postmarket","11 · 上市后安全","上市后风险与重点召回 Z-2278-2025", _postmarket(data)))
     body.append(_section("fp-competitors","12 · 竞争格局","竞争产品与技术路线", _competitors(data)))
     body.append(_section("fp-insights","研发启示","研发启示：从公开证据到可验证工程判断", _insights(data)))
+    body.append(_section("fp-actions","团队行动清单","面向研发 / 注册 / 质量 / 产品的行动清单", _team_actions()))
     body.append(_section("fp-unknowns","13 · 未知与争议","未知与争议", _unknowns(data)))
     body.append(_section("fp-evidence","14 · 证据中心","原始证据中心", _sources(data)))
     return f'<div class="fp-layout"><aside class="fp-side"><b>本页目录</b>{toc}</aside><div class="fp-main"><details class="fp-mobile-toc"><summary>本页目录 / 章节</summary>{toc}</details>{"".join(body)}</div></div>'
