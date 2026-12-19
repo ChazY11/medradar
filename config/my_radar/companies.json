@@ -1455,6 +1455,62 @@
         "production daily company field observed 2026-12-05..19"
       ],
       "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "asahi_int_ecc",
+      "name_zh": "朝日英达科",
+      "name_en": "Asahi Intecc",
+      "aliases": [
+        "朝日英达科",
+        "Asahi Intecc"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "MY-RADAR-001B company catalog alignment"
+      ],
+      "provenance": "001b_catalog"
+    },
+    {
+      "canonical_company_id": "venus_medtech",
+      "name_zh": "启明医疗",
+      "name_en": "Venus Medtech",
+      "aliases": [
+        "启明医疗",
+        "Venus Medtech",
+        "VenusMedtech"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "MY-RADAR-001B company catalog alignment"
+      ],
+      "provenance": "001b_catalog"
+    },
+    {
+      "canonical_company_id": "peijia",
+      "name_zh": "沛嘉医疗",
+      "name_en": "Peijia Medical",
+      "aliases": [
+        "沛嘉医疗",
+        "Peijia",
+        "Peijia Medical"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "MY-RADAR-001B company catalog alignment"
+      ],
+      "provenance": "001b_catalog"
     }
   ]
 }

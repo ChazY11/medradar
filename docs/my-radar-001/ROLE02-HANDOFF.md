@@ -39,6 +39,12 @@
 - `feed(profile_id, daily_items)` 已串通 ProfileStore→daily_adapter→PersonalizationEngine；缺少 profile 时默认 `ProfileError`，显式 `allow_default=True` 才用默认 profile。
 - `frontend_view(feed)` 输出 `mode/counts/personal/discovery/safety_alerts/platform_feed/classification_version`，各列表分离。
 
+## 与已上线 001B 页面兼容（第 25 轮）
+
+- 工程侧已有 `/daily` 的 My Radar 001B（localStorage key `medradar.myradar.v1`，schema_version 1，21 企业/11 域/17 事件/6 模板）。
+- 新增 `compat_001b.py`：`prefs_001b_to_profile` / `profile_to_prefs_001b` 双向映射；未映射 ID 返回 warnings；建议先影子对比，不直接覆盖 localStorage。
+- 详细差异与语义风险见 `CONTRACT-ALIGNMENT-001B.md`。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。

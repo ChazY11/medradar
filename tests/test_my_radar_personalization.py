@@ -297,3 +297,23 @@ def test_observed_daily_companies_are_canonical_without_institution_pollution():
     assert e.classify({'title': '微創醫療发佈新产品'})['company_ids'] == ['microport']
     assert e.classify({'title': 'Shanghai United Imaging Healthcare Co., Ltd. 获 510(k) 清关'})['company_ids'] == ['united_imaging']
     assert e.classify({'title': 'Yale University study on PTSD'})['company_ids'] == []
+
+
+def test_001b_prefs_compatibility_mapping():
+    from medradar.myradar import prefs_001b_to_profile, profile_to_prefs_001b
+    e = engine()
+    prefs = {'schema_version':1,'selected_company_ids':['mindray','philips','fresenius','asahi_int_ecc','venus_medtech','peijia'],'selected_products':['MX850'],'selected_domains':['patient_monitoring','respiratory_anesthesia'],'selected_technologies':['spo2','pfa'],'selected_keywords':['血氧'],'selected_event_types':['recall','regulatory_approval'],'priority_rules':{'recall':'must','patent':'ignore'},'role_template':'regulatory','radar_discovery_disabled':True}
+    profile, warns = prefs_001b_to_profile(prefs, e.catalogs)
+    assert set(['mindray','philips','fresenius_medical_care','asahi_int_ecc','venus_medtech','peijia']) <= set(profile['company_ids'])
+    assert 'patient_monitoring' in profile['domain_ids'] and 'respiratory_support' in profile['domain_ids']
+    assert 'signal_quality' in profile['technology_ids'] and 'electrode_technology' in profile['technology_ids']
+    assert profile['event_type_preferences']['product_recall'] == 'must_follow'
+    assert profile['event_type_preferences']['patent_publication'] == 'not_interested'
+    assert profile['event_type_preferences']['regulatory_clearance_other'] == 'prioritize'
+    assert profile['role_id'] == 'regulatory_affairs' and profile['discovery_enabled'] is False
+    assert '血氧' in profile['keywords'] and 'MX850' in profile['keywords']
+    back, w2 = profile_to_prefs_001b({'company_ids':['philips','fresenius_medical_care'],'domain_ids':['patient_monitoring','respiratory_support'],'technology_ids':['signal_quality'],'event_type_preferences':{'product_recall':'must_follow','paper_publication':'not_interested'},'keywords':['血氧'],'discovery_enabled':False}, e.catalogs)
+    assert 'philips' in back['selected_company_ids'] and 'fresenius' in back['selected_company_ids']
+    assert 'patient_monitoring' in back['selected_domains'] and 'spo2' in back['selected_technologies']
+    assert back['priority_rules']['recall'] == 'must' and back['priority_rules']['research_paper'] == 'ignore'
+    assert back['radar_discovery_disabled'] is True
