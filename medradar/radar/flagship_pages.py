@@ -392,13 +392,19 @@ def _premarket(data):
     out=[]
     for p in data.get("premarket_verification") or []:
         if isinstance(p, dict): out.append(f'<div class="fp-card"><h3>{_e(p.get("category") or "验证")}</h3><p>{_e(p.get("evidence") or "—")}</p><p class="fp-small">等级 {_e(p.get("grade") or "—")} · {_e(p.get("status") or "—")}</p></div>')
-    return '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">尚未整理。</p>') + '</div>' + _orig_buttons(data, ["S04","S05"])
+    summ='<div class="fp-card" style="margin-bottom:12px"><h3>公开审评摘要中的工程验证（中文解读）</h3><ul class="fp-unknowns"><li>非临床/台架：审评摘要记录 12 项猪研究、49 只动物，全部达到验收标准（SSED 第 VIII 节）。</li><li>导管台架：8 类验证全部通过——外观、尺寸、13.1 Fr 鞘管使用条件、电气、弯曲、压降、拉伸（ISO 10555-1:2013）与腐蚀。</li><li>FARASTAR 连接电缆：4 项测试通过；发生器电气安全（IEC 60601-1 Ed3.2）、EMC（IEC 60601-1-2 Ed4.1）及系统验证/确认通过。</li><li>生物相容性：12 项测试通过；EO 灭菌 ISO 11135，SAL 10^-6；包装/生物负载通过。</li><li class="fp-small">注：公开摘要的逐项原始数值与验收限值尚未完整提取，需以 SSED 原件为准。</li></ul></div>'
+    return summ + '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">尚未整理。</p>') + '</div>' + _orig_buttons(data, ["S04","S05"])
 
 def _trials(data):
     out=[]
     for t in data.get("clinical_trials") or []:
         if not isinstance(t, dict): continue
         eff=t.get("primary_effectiveness") or {}; saf=t.get("primary_safety") or {}
+        acr=str(t.get("acronym") or "")
+        if "ADVANTAGE" in acr.upper():
+            out.append('<div class="fp-card" style="border-color:var(--fp-accent)"><h3>ADVANTAGE AF 临床研究 Phase 1（中文解读） · NCT05443594</h3><p><b>定位</b>：PMA P230030/S007 持续性 AF 标签扩展的支持性研究。</p><p><b>设计</b>：前瞻性、单臂、开放标签、多中心，无活性对照；有效性性能目标 40%，安全性性能目标 12%；12 个月随访。入组 355 例，其中治疗 260 例、导入 79 例。</p><p><b>证据边界</b>：单臂无对照，不能替代随机对照试验；结果用于支持标签扩展，不等同于与其他 PFA/热消融产品的头对头优效结论。</p></div>')
+        elif "ADVENT" in acr.upper():
+            out.append('<div class="fp-card" style="border-color:var(--fp-accent)"><h3>ADVENT 关键性随机对照研究（中文解读） · NCT04612244</h3><p><b>设计</b>：前瞻性、多中心、随机、单盲、贝叶斯自适应非劣效设计；80 例导入 + 626 例随机（313 例 PFA vs 313 例热消融；RFA 或冷冻球囊）。</p><p><b>主要有效性</b>：12 个月治疗成功（MITT 人群）73.3% vs 71.3%（贝叶斯后验均值；95% 可信区间 68.1–78.1% vs 66.0–76.3%）；原始比例 204/305 vs 194/302；15% 非劣效界值，SSED 认为非劣效成立。</p><p><b>主要安全性</b>：MITT 复合安全终点，PFA 6/305 vs 热消融 4/302；8% 非劣效界值，后验概率 >0.999 > 预设 0.966（SSED）；CT.gov 结果计数与 SSED 叙述一致。</p><p><b>边界</b>：ADVENT 是 FARAPULSE 系统级研究，不能等同于单一 31 mm 型号的独立临床结果；不能外推至未纳入或随访不完整患者；原始 SSED 为阵发性 AF（PAF），持续性 AF 标签扩展需见 P230030/S007。</p></div>')
         out.append(f'<div class="fp-card"><h3>{_e(t.get("acronym") or t.get("nct") or "试验")} · {_e(t.get("nct") or "")}</h3><p>{_e(t.get("title") or "")}</p><p><b>设计</b>：{_e(t.get("design") or "—")}</p><p><b>入组</b>：{_e(t.get("enrollment") or "—")} · <b>状态</b>：{_e(t.get("status") or "—")}</p><p><b>主要有效性</b>：{_e(eff.get("result") or eff.get("endpoint") or "—")}</p><p><b>主要安全性</b>：{_e(saf.get("endpoint") or "—")} {_e(saf.get("events") or saf.get("result") or "")}</p><p class="fp-small">局限：{_e(_clean(t.get("limitations") or "—"))} · 来源 {_src_links(_clean(t.get("sources") or ""), data)}</p></div>')
     ids=[]
     for trial in data.get("clinical_trials") or []:
@@ -427,6 +433,8 @@ def _postmarket(data):
         if isinstance(r, dict):
             batches="、".join(str(b) for b in (r.get("batch_numbers") or [])[:6])
             more=len(r.get("batch_numbers") or [])-6
+            if r.get("number") == "Z-2278-2025":
+                out.append('<div class="fp-alert" style="margin-top:12px"><b>召回中文解读：Z-2278-2025</b><br>受影响批次使用了特定制造设备，可能导致导管远端电极环出现裂纹。公开根因类别为不合格材料/组件。措施为紧急医疗器械移除与立即行动通知（2025 年 6 月）：隔离并退回受影响产品。召回记录未提供发生率或现场失效率。</div>')
             out.append(f'<div class="fp-alert" style="margin-top:12px"><b>重点召回 {_e(r.get("number") or "")}</b> · 产品 <b>{_e(r.get("product") or "")}</b> · UDI {_e(r.get("udi_di") or "—")}<br>发起 {_e(r.get("event_date_initiated") or "—")} · 公示 {_e(r.get("event_date_posted") or "—")} · 状态 {_e(r.get("status") or "—")}<br><b>问题</b>：{_e(r.get("reason") or "—")}<br><b>公开根因类别</b>：{_e(r.get("root_cause") or "—")}<br><b>措施</b>：{_e(r.get("action") or "—")}<br><b>受影响批次（示例）</b>：{_e(batches)}{(" 等共 " + str(len(r.get("batch_numbers") or [])) + " 个") if more>0 else ""}<br><span class="fp-small">来源 {_src_links(_clean(r.get("sources") or ""), data)} · {_e(r.get("limits") or "")}</span></div>')
     return "".join(out)
 
