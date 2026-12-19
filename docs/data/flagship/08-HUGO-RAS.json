@@ -12,12 +12,14 @@
       {
         "k": "K250725",
         "date": "2025-12-03",
-        "device": "Hugo RAS System"
+        "device": "Hugo RAS System",
+        "source": "U02"
       },
       {
         "k": "K261444",
         "date": "2026-11-13",
-        "device": "Hugo RAS System"
+        "device": "Hugo RAS System",
+        "source": "U02"
       }
     ],
     "applicant": "Covidien, LLC",

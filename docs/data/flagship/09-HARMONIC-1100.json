@@ -69,7 +69,7 @@
     {
       "id": "H02",
       "title": "openFDA UDI HAR1120/HAR1136 Ethicon",
-      "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:HAR1120&limit=5",
+      "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:HAR1120+OR+version_or_model_number:HAR1136&limit=5",
       "publisher": "FDA openFDA",
       "grade": "A",
       "note": "HAR1120 UDI 20705036026171/10705036026174; HAR1136 20705036026164/10705036026167; Ethicon; LFL; single use; sterile; public version 2026-04-07; Stryker reprocessed entries separate",

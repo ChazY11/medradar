@@ -1224,6 +1224,7 @@
     "status": "FARAWAVE has PulseSelect P230017 and Volt P250022 competitor dossiers from prior rounds; other products not yet all covered"
   },
   "pma_number_conflict_resolution": {
+    "source_ids": ["S04", "S06", "S26"],
     "pma": "P230030",
     "approval_letter": "P230030A.pdf",
     "approval_date": "2024-01-30",

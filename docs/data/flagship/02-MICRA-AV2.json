@@ -16,7 +16,8 @@
     "product_code": "PNJ",
     "regulation": "870.3610",
     "device_class": "3",
-    "device_description_udi": "TPS MC2AVR1 MICRA AV2 US"
+    "device_description_udi": "TPS MC2AVR1 MICRA AV2 US",
+    "source_ids": ["M01", "M02"]
   },
   "udi": {
     "brand": "Micra™ AV2",
@@ -32,7 +33,8 @@
     "public_version_date": "2026-05-06",
     "record_status": "Published",
     "is_combination_product_field": true,
-    "note": "is_combination_product=true is the raw openFDA UDI field; context requires IFU verification"
+    "note": "is_combination_product=true is the raw openFDA UDI field; context requires IFU verification",
+    "source_ids": ["M01"]
   },
   "regulatory": {
     "pma": "P150033",
@@ -446,11 +448,23 @@
     {
       "competitor": "Abbott AVEIR (VR/AR/DR) — leadless pacemaker",
       "regulatory": "AVEIR VR approved 2022; DR/AR approved 2023 per public Abbott announcements; PMA numbers pending",
-      "udi_examples": {
-        "VR_LSP112V": "05415067034472",
-        "VR_LSP202V": "05415067040725",
-        "AR_LSP203A": "05415067051189"
-      },
+      "udi_examples": [
+        {
+          "model": "LSP112V",
+          "udi_di": "05415067034472",
+          "source": "M14"
+        },
+        {
+          "model": "LSP202V",
+          "udi_di": "05415067040725",
+          "source": "M14"
+        },
+        {
+          "model": "LSP203A",
+          "udi_di": "05415067051189",
+          "source": "M14"
+        }
+      ],
       "evidence_note": "LEADLESS II Phase 2 200 patients 98% implant success; AVEIR DR i2i 98.3% 3-month implant success per company snippet; full papers/FDA docs pending"
     }
   ],
