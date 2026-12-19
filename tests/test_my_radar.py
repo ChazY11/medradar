@@ -402,3 +402,9 @@ def test_role_default_hint_and_tech_meta():
     for token in ['mr-tech-meta', '001A技术标签：', 'technology_labels_001a', 'mr-role-default-hint', '当前模板默认参考', '仅用于排序建议，不会自动关注']:
         assert token in js, token
     assert '.mr-tech-meta{' in mr.STYLE
+
+
+def test_reason_click_scrolls_to_section():
+    js = mr.SCRIPT
+    for token in ['function reasonSection(text)', 'openPanel(\'settings\',reasonSection(text))', "companies:'mr-sec-companies'", "products:'mr-sec-products'", 'scrollIntoView({block:\'start\'})', "if(/岗位模板|模板建议/.test(text))return 'events';"]:
+        assert token in js, token
