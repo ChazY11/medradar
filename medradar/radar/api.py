@@ -776,7 +776,9 @@ def build_router(service: RadarService | None = None) -> APIRouter:
             "acquisition": "并购", "product_launch": "上市", "licensing": "授权",
         }
         from .event_focus import classify_event
+        from .event_dedupe import dedupe_key
         items = []
+        seen_dedupe: dict[str, dict[str, Any]] = {}
         for row in rows:
             url = ""
             try:
@@ -790,7 +792,11 @@ def build_router(service: RadarService | None = None) -> APIRouter:
             identity = _identity_of(row.get("extra_json") or "", row.get("source_id") or "")
             focus = classify_event({"source_id": row.get("source_id"), "title": row.get("title"),
                                     "summary": row.get("summary")})
-            items.append({
+            dkey = dedupe_key({"source_id": row.get("source_id"), "extra_json": row.get("extra_json")})
+            if dkey and dkey in seen_dedupe:
+                seen_dedupe[dkey]["duplicate_count"] = int(seen_dedupe[dkey].get("duplicate_count", 1)) + 1
+                continue
+            item = {
                 "event_id": row["event_id"], "event_type": row["event_type"],
                 "label": ("媒体线索" if (row.get("source_id") or "").startswith("news_")
                           else labels.get(row["event_type"], row["event_type"])),
@@ -804,7 +810,11 @@ def build_router(service: RadarService | None = None) -> APIRouter:
                 "identity": identity,
                 "focus": focus["focus"],
                 "focus_reason": focus["reason"],
-            })
+                "duplicate_count": 1,
+            }
+            if dkey:
+                seen_dedupe[dkey] = item
+            items.append(item)
         # #1332: off-topic generic-newswire rows stay in the ledger but not in the reader-facing feed.
         if not include_off_topic:
             items = [item for item in items if item["focus"] != "off_topic"]
