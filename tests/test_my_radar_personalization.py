@@ -180,3 +180,25 @@ def test_profile_validation_defaults_and_product_registry():
     assert c['product_family_matches'][0]['category'] == '患者监护'
     c2 = e.classify({'title':'device', 'product_code':'DPS'})
     assert c2['product_family_ids'] and c2['product_family_matches'][0]['catalog_name_zh'] == '心电图机'
+
+
+def test_daily_adapter_and_product_family_profile():
+    from medradar.myradar import daily_item_to_event, build_daily_feed
+    e = engine()
+    item = {'event_id':'daily-1','title':'飞利浦发布 SpO2 血氧监测算法','summary':'血氧 PPG 低灌注 signal quality','url':'https://www.philips.com/example','source':'news','published_raw':'2026-12-18','kind':'regulatory','importance':4,'entity':'飞利浦','product_codes':['DRS']}
+    ev = daily_item_to_event(item)
+    assert ev['source_type'] == 'news' and ev['company_names'] == ['飞利浦'] and ev['product_codes'] == ['DRS']
+    prof = {'personalization_enabled':True,'strict_company':True,'company_ids':['philips'],'product_family_ids':['mon_patient'],'domain_ids':['patient_monitoring'],'keywords':['血氧'],'discovery_enabled':False}
+    feed = build_daily_feed([item], prof, e.catalogs)
+    assert feed['counts']['personal'] == 1
+    out = feed['personal'][0]
+    assert out['product_family_ids'] == ['mon_patient']
+    assert any(r['rule_type'] == 'product_family' for r in out['matched_rules'])
+    assert any('产品家族' in r for r in out['recommendation_reasons_zh'])
+
+
+def test_daily_adapter_handles_duns_entity_and_missing_url():
+    from medradar.myradar import daily_item_to_event
+    ev = daily_item_to_event({'id':'x','title':'FDA 召回某器械','summary':'中文摘要','entity':'DUNS 002397347','importance':4})
+    assert ev['company_names'] == ['DUNS 002397347']
+    assert ev['source_type'] == 'other' and ev['product_codes'] == []

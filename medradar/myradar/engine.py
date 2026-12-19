@@ -311,6 +311,14 @@ def personalize_event(classified: Mapping[str, Any], profile: Mapping[str, Any],
             if pm['product_id'] in set(profile.get('product_ids') or []):
                 add('product:'+pm['product_id'], 'product', pm['product_id'], RELEVANCE_WEIGHTS['product'], f'你关注了产品{pm.get("name_zh") or pm["product_id"]}，原文出现“{pm.get("matched_alias")}”。')
                 reasons.append(f'你关注了产品{pm.get("name_zh") or pm["product_id"]}。')
+        # structured product-code families (reused product_families register)
+        watched_families = set(profile.get('product_family_ids') or [])
+        for fm in classified.get('product_family_matches', []):
+            fid = fm.get('family_id')
+            if fid and fid in watched_families:
+                label = fm.get('family_name_zh') or fid
+                add('product_family:'+fid, 'product_family', fid, RELEVANCE_WEIGHTS['product'], f'命中你关注的产品家族：{label}（结构化产品码 {fm.get("product_code")}）。')
+                reasons.append(f'命中你关注的产品家族：{label}。')
         watched_domains = set(profile.get('domain_ids') or [])
         for dm in classified.get('domain_matches', []):
             did = dm.get('domain_id'); prov = dm.get('provenance')

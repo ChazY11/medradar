@@ -69,6 +69,7 @@
   "company_ids": ["mindray", "philips", "masimo"],
   "priority_company_ids": ["philips"],
   "product_ids": ["farawave", "micra_av2"],
+  "product_family_ids": ["mon_patient"],
   "domain_ids": ["patient_monitoring"],
   "priority_domain_ids": [],
   "technology_ids": ["medical_sensors", "dsp", "signal_quality"],
@@ -98,6 +99,21 @@
 - 510(k) 与 PMA、De Novo 分开；专利公开与授权分开；临床试验状态变化不默认当作结果；不良事件报告不写成已证实缺陷；MAUDE/MDR 保留报告级口径。
 - `kind` 与 `source_type` 原样保留在 `facts`/返回字段中；标准事件类型只是系统分析层，`analysis` 中标注证据与置信度；低置信度时含 `low_confidence_candidate`。
 - 原文未出现、由企业主营业务推导的标签标记 `inferred_from_company`，不写成原文事实。
+
+## 5.1 现有 daily item 适配器（ROLE02 直接调用）
+
+```python
+from medradar.myradar import daily_item_to_event, daily_items_to_events, build_daily_feed
+
+# 单条现有 daily item -> 标准事件
+event = daily_item_to_event(daily_item)
+# 整个每日 feed（profile 必须先 normalize_profile 校验）
+feed = build_daily_feed(daily_items, normalized_profile, catalogs)
+```
+
+- 保留现有 `title/summary/url/source/kind/importance/entity/sponsor` 的事实；`entity` 的说明性后缀（`——...`）自动去掉；`DUNS` 保留为未解析实体，不伪造公司。
+- 支持 `product_codes` / `product_code` / `device_product_code` 透传，交由 `product_families.json` 解析；无产品码时输出空列表。
+- `source_type` 由现有 `source` 或 URL 域保守推断；`summary` 既可传中文也可传原文，不自动翻译。
 
 ## 6. 真实样例（生产 2026-12-18 鱼跃医疗血氧仪公告，s1 profile）
 
