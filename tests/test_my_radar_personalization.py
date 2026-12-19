@@ -315,5 +315,26 @@ def test_001b_prefs_compatibility_mapping():
     back, w2 = profile_to_prefs_001b({'company_ids':['philips','fresenius_medical_care'],'domain_ids':['patient_monitoring','respiratory_support'],'technology_ids':['signal_quality'],'event_type_preferences':{'product_recall':'must_follow','paper_publication':'not_interested'},'keywords':['血氧'],'discovery_enabled':False}, e.catalogs)
     assert 'philips' in back['selected_company_ids'] and 'fresenius' in back['selected_company_ids']
     assert 'patient_monitoring' in back['selected_domains'] and 'spo2' in back['selected_technologies']
-    assert back['priority_rules']['recall'] == 'must' and back['priority_rules']['research_paper'] == 'ignore'
+    assert back['priority_rules']['product_recall'] == 'must' and back['priority_rules']['paper_publication'] == 'ignore'
     assert back['radar_discovery_disabled'] is True
+
+
+def test_001b_current_canonical_prefs_compat():
+    from medradar.myradar import prefs_001b_to_profile, profile_to_prefs_001b
+    e = engine()
+    prefs = {'schema_version':1,'selected_company_ids':['philips','jiuqiang_biotech','edwards','fresenius','united_imaging'],'selected_products':[],'selected_domains':['medical_imaging','surgical_robotics','patient_monitoring'],'selected_technologies':['spo2','surgical_robotics__robotic_platform'],'selected_keywords':['影像'],'selected_event_types':['fda_510k_clearance','clinical_trial_results'],'priority_rules':{'product_recall':'must','clinical_trial_results':'high'},'role_template':'algorithm_engineer','radar_discovery_disabled':False}
+    p, warns = prefs_001b_to_profile(prefs, e.catalogs)
+    assert set(['philips','jiuqiang_biotech','edwards_lifesciences','fresenius_medical_care','united_imaging']) <= set(p['company_ids'])
+    assert 'medical_imaging' in p['domain_ids'] and 'surgical_robotics' in p['domain_ids'] and 'patient_monitoring' in p['domain_ids']
+    assert 'signal_quality' in p['technology_ids']
+    assert p['event_type_preferences']['fda_510k_clearance'] == 'prioritize'
+    assert p['event_type_preferences']['clinical_trial_results'] == 'prioritize'
+    assert p['event_type_preferences']['product_recall'] == 'must_follow'
+    assert p['role_id'] == 'algorithm_engineer'
+    assert any('mapped to parent domain' in w for w in warns)
+    back, w2 = profile_to_prefs_001b(p, e.catalogs)
+    assert 'medical_imaging' in back['selected_domains'] and 'patient_monitoring' in back['selected_domains']
+    assert 'edwards' in back['selected_company_ids'] and 'fresenius' in back['selected_company_ids'] and 'jiuqiang_biotech' in back['selected_company_ids']
+    assert back['priority_rules']['product_recall'] == 'must'
+    assert back['role_template'] == 'algorithm_engineer'
+    assert 'clinical_trial_results' in back['selected_event_types']

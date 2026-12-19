@@ -63,6 +63,12 @@
 - 真实 622 行：`clinical_trial_status_change` 1→2、`clinical_trial_started` 112→111；结果保持 10；001B 测试 12 项通过。
 - 未改 UI/localStorage/prefs schema；待 ROLE03 部署回归。
 
+## 001B 最新 canonical 兼容（第 30 轮）
+
+- `compat_001b.py` 已跟进 001B 最新结构：企业 109、域 19、事件 31 canonical、模板 20；旧版 17 类事件/6 模板 prefs 仍可读。
+- 新子技术（`domain__subtech`）无法精确映射到 001A 技术时回退到父域并 warning；不伪造技术 ID。
+- 001A 测试 27 项通过；未改 UI/localStorage/prefs schema。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。

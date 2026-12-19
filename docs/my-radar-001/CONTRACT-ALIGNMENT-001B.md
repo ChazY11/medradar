@@ -6,9 +6,10 @@
 
 - 服务端模块：`medradar/radar/my_radar.py`（只读元数据，不保存用户偏好）；`medradar/radar/my_radar_assets.py` 内嵌前端脚本。
 - 数据 schema：`medradar.myradar.data.v1`；浏览器存储 key：`medradar.myradar.v1`；`schema_version: 1`。
-- 001B 目录规模：21 家企业、11 个技术域（含子技术）、17 个事件类型、6 个模板。
+- 001B 当前目录规模（截至 2026-12-20 main）：**109 家企业、19 个技术域（含子技术）、31 个 canonical 事件类型、20 个角色/优先级模板**。历史：初始为 21 企业 / 11 域 / 17 事件 / 6 模板；后续 #1539/#1541/#1543 已扩展到当前规模。
 - 偏好字段（localStorage）：`selected_company_ids`、`selected_products`、`selected_domains`、`selected_technologies`、`selected_keywords`、`selected_event_types`、`priority_rules`、`role_template`、`radar_discovery_disabled`、`ignored_event_ids`、`default_view`、`sort_preference` 等。
-- 优先级枚举：`must / high / normal / ignore`；001B 模板：`platform_default / rd_engineer / regulatory / product_manager / rd_management / custom`。
+- 优先级枚举：`must / high / normal / ignore`；001B 模板当前 20 个：平台默认、研发工程师、注册法规、产品经理、研发管理、完全自定义，以及硬件/嵌入式/算法/结构/材料/传感器/测试验证/系统/生产工艺/临床研究/注册法规工程师/质量经理/技术情报/研发总监等（历史 6 个 legacy 模板 ID 仍兼容）。
+- 001B 事件 ID 已通过 #1543 与 001A canonical 31 类对齐（`my_radar_events.py`，旧 17 类通过 legacy map 兼容）；#1546/#1549 已修复试验结果/状态误标。
 - 持久化完全在浏览器 localStorage，服务端不保存 profile；崩溃/存储不可用时回退默认。
 - 页面支持 My / All / Discovery 三个视图，发现视图按未选企业 + 已选领域/技术筛选。
 
@@ -17,11 +18,11 @@
 
 | 维度 | 001A 后端（本专项） | 001B 已上线页面 |
 |---|---|---|
-| 企业主表 | 106 canonical 企业（curated + 上游去重 + 生产 observed） | 21 家企业 + 当日 entity |
-| 技术域 | 20 一级 / 93 子方向 | 11 技术域（含子技术） |
+| 企业主表 | 109 canonical 企业（curated + 上游去重 + 生产 observed） | 109 家（原 21 + 001A 扩展 88）+ 当日 entity |
+| 技术域 | 20 一级 / 93 子方向 | 19 技术域（原 11 + 新增 8）+ 25 子技术 |
 | 技术标签 | 26 个跨产品技术 + 短词上下文 | 子技术关键词匹配 |
-| 事件类型 | 31 类（510k/PMA/De Novo、专利公开/授权、试验状态/结果区分） | 17 类用户友好事件 |
-| 岗位模板 | 15 个 | 6 个 |
+| 事件类型 | 31 类 canonical（510k/PMA/De Novo、专利公开/授权、试验状态/结果区分） | 31 类 canonical（与 001A ID 对齐；旧 17 类 legacy map 兼容） |
+| 岗位模板 | 15 个 | 20 个（含 6 个 legacy/扩展模板） |
 | Profile 存储 | ProfileStore SQLite（独立表，revision+审计） | 浏览器 localStorage（schema v1） |
 | 推荐理由 | matched_rules + 中文原因 + facts/analysis/unknowns | 匹配字段生成的用户可见原因 |
 | 企业严格语义 | strict_company 可配置，按母子公司时间边界 | 已选企业精确过滤，未映射子公司不合并 |
@@ -32,13 +33,16 @@
 `medradar/myradar/compat_001b.py`：
 
 - `prefs_001b_to_profile(prefs, catalogs, profile_id='001b-migration') -> (profile, warnings)`
-  - 把 localStorage 001B prefs 转为 001A 校验后的 profile；
-  - 企业按映射表转换（`fresenius -> fresenius_medical_care`、`edwards -> edwards_lifesciences` 等）；
-  - 领域/子技术按映射表展开（如 `respiratory_anesthesia -> [respiratory_support, anesthesia_equipment]`、`pfa -> [electrode_technology, energy_battery]`）；
-  - 事件类型映射到 001A 标准事件；`must/high/normal/ignore -> must_follow/prioritize/normal/not_interested`；
+  - 同时支持 001B 旧版 prefs 与当前 canonical prefs；
+  - 企业：当前 001B canonical ID 直接透传（如 `united_imaging`、`jiuqiang_biotech`）；仅对旧 ID 做 legacy 转换（`fresenius -> fresenius_medical_care`、`edwards -> edwards_lifesciences`）；
+  - 领域：当前 8 个新增域直接透传；旧 11 域按映射展开（如 `respiratory_anesthesia -> [respiratory_support, anesthesia_equipment]`）；
+  - 子技术：旧 13 个子技术映射到 001A tech；当前 `domain__subtech` 形式的新子技术保留其父域（例如 `surgical_robotics__robotic_platform -> surgical_robotics`）并产生 warning，不能精确到 001A 技术时不伪造；
+  - 事件类型：31 类 canonical ID 直接透传；旧 17 类 legacy 映射到 canonical；`must/high/normal/ignore -> must_follow/prioritize/normal/not_interested`；
+  - 角色模板：当前 20 个模板 ID 支持 direct（如 `algorithm_engineer`、`regulatory_affairs`、`rd_director`），旧 6 个模板仍按 legacy 映射；
   - 未映射产品保留为 keyword 并产生 warning；未识别的 001B 事件/企业/技术进入 warnings，不静默丢失。
 - `profile_to_prefs_001b(profile, catalogs) -> (prefs, warnings)`
-  - 反向投影供前端迁移；001A 中存在但 001B 目录没有的 ID 会被列出 warning；
+  - 反向投影供前端迁移：当前输出 canonical 事件 ID、当前模板 ID、直接公司/领域 ID，旧 ID `edwards/fresenius` 做反向兼容；
+  - 001A 中存在但 001B 目录没有的 ID / 无法精确映射的 001A 技术会列出 warning；
   - 输出字段与 001B schema_version 1 对齐（不写 localStorage，由工程侧决定是否覆盖）。
 
 已补齐 001B 目录中而 001A 原先缺失的 3 家企业：`asahi_int_ecc`、`venus_medtech`、`peijia`；001A 合并企业数由此前 106 增至 109（含上述 3 家 001B 对齐企业）。
@@ -59,6 +63,13 @@
 
 ## 6. 测试与验证
 
-- 新增 `test_001b_prefs_compatibility_mapping`：验证企业/领域/技术/事件/优先级/角色/发现开关双向映射及 warnings 逻辑。
-- 当前测试总数 26 项，全部通过。
+- 既有 `test_001b_prefs_compatibility_mapping`：旧 17 事件/6 模板/旧领域映射与 warnings。
+- 新增 `test_001b_current_canonical_prefs_compat`：当前 canonical 31 事件、20 模板、109 企业、19 域、new subtech 父域回退、反向映射。
+- 001A 测试总数 **27 项，全部通过**（001B 页面自身测试 12 项通过）。
 
+
+## 第 30 轮更新：兼容层跟进 001B 最新 canonical 结构
+
+- 工程侧已合并 #1539（企业 109）、#1541（技术域 19）、#1543（31 类 canonical 事件 + 20 模板）、#1546/#1549（试验分类修复）。
+- 本轮更新 `compat_001b.py`：旧 prefs 与当前 prefs 均可转换；当前 canonical ID 直接透传，旧 ID 保留 legacy 兼容；新增域直接透传；新子技术按父域回退并 warning；role 模板支持 20 个当前 ID；反向迁移输出 canonical ID。
+- 更新测试到 27 项，全部通过；未改 001B UI/localStorage/prefs schema。
