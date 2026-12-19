@@ -64,3 +64,5 @@ Schema: `medradar.flagship.evidence.v1`（resolved payload）/ `medradar.flagshi
 
 - 每款返回：slug/product_id/title_zh/title_en/identity/research_updated_at/sources、`specs_count`、`has_research_package`、`has_media_index`、`media_assets`、`research_package`（fda_documents/engineering_verification/rd_questions 计数）。
 - 供前端 `/flagship` 卡片直接使用，避免硬编码“仅 FARAWAVE 完整”判断；缺失研究包时 has_research_package=false，不伪造。
+
+- 探针更新：`tools/flagship_live_check.py` 现共 18 项（新增 `audit_portfolio_images_metadata`），生产 f2a68104 实测 18/18。
