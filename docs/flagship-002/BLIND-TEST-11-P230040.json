@@ -2,7 +2,7 @@
   "schema": "medradar.flagship.blind-probe.v1",
   "query": "P230040",
   "query_type": "pma",
-  "runtime_ms": 1735.44,
+  "runtime_ms": 5324.45,
   "identity": {
     "resolved": true,
     "method": "pma_number_exact+udi_product_code_broad",
@@ -82,6 +82,45 @@
         "gmdn_name": "Implantable pulmonary artery pressure monitoring system"
       }
     ],
+    "udi_candidate_quality": {
+      "broad_total": 39,
+      "related_by_applicant_or_name_token": 5,
+      "cross_brand_suspect": 34,
+      "cross_brand_ratio": 0.872,
+      "matched_tokens": [
+        "ENDOTRONIX",
+        "CORDELLA",
+        "CORPASS"
+      ],
+      "cross_brand_examples": [
+        {
+          "brand": "CardioMEMS™",
+          "company": "CARDIOMEMS, INC.",
+          "di": "05415067054838"
+        },
+        {
+          "brand": "CardioMEMS™",
+          "company": "CARDIOMEMS, INC.",
+          "di": "05415067049612"
+        },
+        {
+          "brand": "CardioMEMS™",
+          "company": "CARDIOMEMS, INC.",
+          "di": "05415067048325"
+        },
+        {
+          "brand": "CardioMEMS™",
+          "company": "CARDIOMEMS, INC.",
+          "di": "05415067047045"
+        },
+        {
+          "brand": "CardioMEMS™",
+          "company": "CARDIOMEMS, INC.",
+          "di": "05415067047038"
+        }
+      ],
+      "rule": "token_match_only_for_screening_not_identity_confirmation"
+    },
     "decision_dates": [
       "2024-06-20",
       "2024-08-22",
@@ -163,7 +202,8 @@
   ],
   "warnings_mismatch_limits": [
     "PMA exact query identifies the regulatory submission/system, not a single model/UDI; model/UDI candidates need review.",
-    "UDI device matches are broad (product code/brand), not an exact model selection; candidates must be reviewed."
+    "UDI device matches are broad (product code/brand), not an exact model selection; candidates must be reviewed.",
+    "broad UDI candidate quality: 34/39 rows are not matched by applicant/name tokens (token screening only, not identity confirmation)"
   ],
   "manual_interventions": [
     "review broad product-code UDI candidates and select target model/UDI before making device-level claims",

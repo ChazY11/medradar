@@ -118,6 +118,31 @@ def run_probe(query: str, db_path: str) -> dict[str, Any]:
     for r in udi_rows:
         b = str(r.get("brand_name") or "")
         udi_brands[b] = udi_brands.get(b, 0) + 1
+    # quantify broad-candidate misassociation risk by matching applicant/name tokens against UDI brand/company
+    _tokens: list[str] = []
+    for _src in [applicant] if False else []:
+        pass
+    _app = ""
+    if pma_rows: _app = str(pma_rows[0].get("applicant") or "")
+    elif k_rows: _app = str(k_rows[0].get("applicant") or "")
+    for _w in re.findall(r"[A-Za-z]{4,}", _app.upper()):
+        if _w not in ("INC", "LLC", "CORPORATION", "CORP", "MEDICAL", "SYSTEMS", "SYSTEM", "TECHNOLOGIES", "LIMITED", "COMPANY"):
+            _tokens.append(_w)
+    for _nm in names[:3]:
+        for _w in re.findall(r"[A-Za-z]{4,}", _nm.upper()):
+            if _w not in ("SYSTEM", "SYSTEMS", "PULMONARY", "ARTERY", "SENSOR", "CATHETER", "IMPLANTABLE", "MONITORING", "DEVICE") and _w not in _tokens:
+                _tokens.append(_w)
+    _related = 0; _cross = []
+    for _r in udi_rows:
+        _txt = (str(_r.get("brand_name") or "") + " " + str(_r.get("company_name") or "")).upper()
+        if _tokens and any(t in _txt for t in _tokens):
+            _related += 1
+        else:
+            _cross.append({"brand": _r.get("brand_name"), "company": _r.get("company_name"), "di": _r.get("di")})
+    udi_quality = {"broad_total": len(udi_rows), "related_by_applicant_or_name_token": _related,
+                   "cross_brand_suspect": len(_cross), "cross_brand_ratio": (round(len(_cross) / len(udi_rows), 3) if udi_rows else 0.0),
+                   "matched_tokens": _tokens[:6], "cross_brand_examples": _cross[:5],
+                   "rule": "token_match_only_for_screening_not_identity_confirmation"}
     coverage = [
         {"source": "pma_approval", "status": "found" if pma_rows else "absent", "records": len(pma_rows), "scope": "regulatory_submission(family/system)"},
         {"source": "fda_510k_page", "status": "found" if k_rows else "absent_for_query_or_not_in_slim_subset", "records": len(k_rows), "scope": "submission"},
@@ -136,6 +161,9 @@ def run_probe(query: str, db_path: str) -> dict[str, Any]:
     manual = []
     if qtype == "pma" and udi_rows: manual.append("review broad product-code UDI candidates and select target model/UDI before making device-level claims")
     if udi_rows and len(udi_brands) > 1 and qtype != "udi_di": manual.append("cross-brand false-positive risk in broad UDI candidates requires manual filtering")
+    if udi_rows and udi_quality["cross_brand_suspect"]:
+        _cs = udi_quality["cross_brand_suspect"]; _bt = udi_quality["broad_total"]
+        warnings.append(f"broad UDI candidate quality: {_cs}/{_bt} rows are not matched by applicant/name tokens (token screening only, not identity confirmation)")
     if docs and not spec_candidates: manual.append("no parameter candidates extracted from stored section text; manual SSED reading/full-text extraction required")
     if sections and all(s.get("section_name") != "device_description" for s in sections) is False and not spec_candidates: pass
     return {
@@ -144,7 +172,7 @@ def run_probe(query: str, db_path: str) -> dict[str, Any]:
                      "names": names[:5], "pma_number": pma_rows[0].get("pma_number") if pma_rows else None,
                      "applicant": (pma_rows[0].get("applicant") if pma_rows else (k_rows[0].get("applicant") if k_rows else (udi_rows[0].get("company_name") if udi_rows else None))),
                      "product_codes": pcs, "pma_rows": len(pma_rows), "k_rows": len(k_rows), "udi_rows": len(udi_rows),
-                     "udi_brands": udi_brands, "udi_sample": udi_rows[:5],
+                     "udi_brands": udi_brands, "udi_sample": udi_rows[:5], "udi_candidate_quality": udi_quality,
                      "decision_dates": [r.get("decision_date") for r in pma_rows[:3]]},
         "documents": {"count": len(docs), "document_ids": [d.get("document_id") for d in docs], "pages": [d.get("pages") for d in docs],
                       "text_chars": [d.get("text_chars") for d in docs], "sections": [s.get("section_name") for s in sections],
