@@ -224,20 +224,30 @@
       "id": "09",
       "name": "Ethicon HARMONIC 1100",
       "direction": "外科能量",
-      "status": "regulatory_anchor_locked",
+      "status": "specific_models_udi_510k_locked_initial_dossier",
       "regulatory_anchor": {
         "type": "510(k)",
         "k": "K254196",
         "date": "2026-09-17",
         "device": "HARMONIC 1100 Shears (HAR1120); HARMONIC 1100 Shears (HAR1136)",
         "applicant": "Ethicon Endo-Surgery, LLC",
-        "product_code": "GEI"
+        "product_code": "GEI",
+        "models": [
+          "HAR1120",
+          "HAR1136"
+        ],
+        "udi_dis": [
+          "20705036026171",
+          "20705036026164"
+        ]
       },
       "open_items": [
         "specific shears length/config/REF/UDI",
         "generator compatibility",
         "clinical/technical evidence"
-      ]
+      ],
+      "dossier_path": "docs/flagship-001/09-HARMONIC-1100/README.md",
+      "structured_data_path": "docs/data/flagship/09-HARMONIC-1100.json"
     },
     {
       "id": "10",
