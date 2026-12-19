@@ -57,7 +57,7 @@
 - **2026-12-19 12:05 增量核验**：36 份报告 manifest 中 155 个唯一监管/试验编号全部在权威注册库实时查到存在：130 个 FDA K/P 编号（openFDA 510k/pma）、24 个 NCT（ClinicalTrials.gov v2）、1 个 DEN（openFDA 510k 收录）；详见 `REGULATORY-ID-VERIFICATION.md`。这是编号存在性核验，不是报告论断/型号/数字全文核验。
 - **未做/未完成**：未逐篇读取 36 份报告全部 920 个来源 URL；未逐条核对所有数字、型号、图表与结论；未验证 AI 生成参考文献（当前全部 155 个编号存在，但未与每条结论逐句对应）；A 的 `claim_spotcheck_pending`、B 的 `source_link_check_pending`、D/E 的 `structural=warn` 仍存在（B10 的 `missing_method` 已核实为过时标记并移除：HTML/TOC 有「2. 范围与方法」）。
 
-- **来源 URL 可达性（2026-12-19 12:50；13:05 更新）**：对 169 个未在正文直链的唯一 URL 做 HEAD/GET：90 个 2xx/3xx，79 个非 2xx/3xx（200×68、203×22、403×32、404×31、429×2、网络错误×14；GET 复核 FDA PDF 6 个例子确认 404）。明细与修复清单见 `SOURCE-URL-CHECK-2026-12-19.md`；403/429/网络错误不等于坏链。2026-12-19 13:20 已完成两批修复共 16 个 404（14 个 openFDA 记录 URL + B04-S38 MDPI 文章页 + E09-S18 Medtronic 完整新闻稿，均验证 200），剩余 19 个 404 条目待逐项查证（其中 fda.gov 的 3 个 404 实为 abuse-detection 反爬跳转，不能判坏链），见 `SOURCE-404-FIXES-2026-12-19.md`。
+- **来源 URL 可达性（2026-12-19 12:50；13:05 更新）**：对 169 个未在正文直链的唯一 URL 做 HEAD/GET：90 个 2xx/3xx，79 个非 2xx/3xx（200×68、203×22、403×32、404×31、429×2、网络错误×14；GET 复核 FDA PDF 6 个例子确认 404）。明细与修复清单见 `SOURCE-URL-CHECK-2026-12-19.md`；403/429/网络错误不等于坏链。2026-12-19 13:35 累计修复 23 个 404 来源 URL（14 个 openFDA 记录 URL + B04-S38 MDPI + E09-S18 Medtronic + 7 个 Boston Scientific 官方新闻稿，均验证 200）；剩余 12 个 404 条目（3 个 fda.gov 为 abuse-detection 反爬、1 个 B04-S40 为 openFDA 无匹配查询边界、8 个待查证），见 `SOURCE-404-FIXES-2026-12-19.md`。
 
 ## 6. 五分钟浏览 MedRadar 能得到什么（验收问题）
 一位中国医疗器械研发总监用 5 分钟可带走：
