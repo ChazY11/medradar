@@ -6,7 +6,7 @@
 
 ## 1. 当前生产状态（2026-12-19 20:20 CST）
 
-- **生产运行版本**：8e039796865751068cb66ef304dd25ab2b72fdb1
+- **生产运行版本**：3cef206cc7946bfad61245abf4a33168335b75ac
 - **已上线**：
   - https://medradar.icu/flagship （200，十款旗舰案例中心）
   - https://medradar.icu/flagship/farawave-31mm （200，FARAWAVE 完整互动技术档案）
@@ -101,6 +101,13 @@
 
 ## 11. 真实图片与生产更新
 
-- 生产版本：8e039796865751068cb66ef304dd25ab2b72fdb1。
+- 生产版本：3cef206cc7946bfad61245abf4a33168335b75ac。
 - FARAWAVE 页面已使用 Boston Scientific 官方产品页的真实图片（未修改）：31 mm flower、basket/flower+导丝、FARASTAR 发生器、FARADRIVE 可调弯鞘；页面和卡片不再使用自绘/AI 生成图。
 - 图片通过 /flagship/assets/{name} 白名单路由提供；来源与官方原页链接标注在图注。
+
+
+## 12. Round 43 · 通用产品渲染器
+
+- 渲染器已泛化为读取任意旗舰产品结构化数据；非 FARAWAVE 产品在无真实图片时显示“官方产品图片待补充”，不借用 FARAWAVE 图片，不使用自绘/AI 图。
+- 新增 Micra AV2 数据渲染测试（MC2AVR1 / UDI 00763000078645），公开路由仍在质量门槛前保持 holding 404。
+- 生产版本同步至 3cef206c。
