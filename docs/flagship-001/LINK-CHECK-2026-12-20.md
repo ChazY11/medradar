@@ -45,3 +45,9 @@
 - IntelliVue MX850/750 手册公开副本（丹麦 Region Syddanmark 医院域名）：连接超时（curl 28，无法建立 443 连接）。
 - 结论：均不能作为已取得全文来源；未新增 source/source_id，Voluson 完整 IFU 与 IntelliVue 产品手册缺口仍保持开放。403/超时不等于链接永久失效，但本轮不纳入证据。
 - 未下载/未写入任何新 PDF；不改变既有证据等级与边界。
+
+## 第 93 轮 PMDA IntelliVue 附件获取尝试（2026-12-20）
+
+- URL：`https://www.pmda.go.jp/PmdaSearch/kikiDetail/ResultDataSetPDF/670277_30200BZX00248000_A_01_01`。
+- curl 返回 HTTP 200，但 `content_type=text/html; charset=UTF-8`，文件 4,958 字节，页面标题「エラー | 独立行政法人 医薬品医療機器総合機構」；不是 PDF。
+- 结论：未取得 PMDA 附件原文，不作为新来源；IntelliVue MX850 产品手册/PMDA 附件缺口保持开放；未新增 source/source_id。
