@@ -148,6 +148,22 @@
       "grade": "C",
       "note": "Snippet: FDA clearance March 14 2024 for model IS5000; high-level 3D vision/integrated hardware; no verified detailed specs",
       "evidence_grade": "C"
+    },
+    {
+      "id": "U10",
+      "title": "FDA K250725 510(k) clearance and summary (Hugo RAS; predicate Versius)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K250725.pdf",
+      "publisher": "FDA",
+      "grade": "A",
+      "note": "21 pages; p6 indications; p8 device description; p9 predicate Versius DEN230078; p10 7 DOF/open console/510deg; p14 treated N137; p18 SLR conversion; p20 SE conclusion"
+    },
+    {
+      "id": "U11",
+      "title": "Medtronic Hugo RAS User Guide PT00208514 (official PDF snippet)",
+      "url": "https://www.medtronic.com/content/dam/emanuals/mitg/PT00208514_Hugo_RAS_en_User_Guide.pdf",
+      "publisher": "Medtronic (vendor)",
+      "grade": "C",
+      "note": "Snippet p25 dimensions console max140cm, arm cart150-304.8cm, tower197cm; server got 1105-byte access denial"
     }
   ],
   "open_items": [
@@ -268,5 +284,7 @@
       "postmarket.recalls mirrored to top-level recalls"
     ],
     "status": "partial: remaining top-level Schema dimensions pending product-specific extraction"
-  }
+  },
+  "research_package_ref": "docs/data/flagship/08-HUGO-RAS.research-package-v1.json",
+  "media_index_ref": "docs/data/flagship/08-HUGO-RAS.media-index.json"
 }
