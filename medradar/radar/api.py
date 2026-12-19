@@ -1635,6 +1635,24 @@ def build_router(service: RadarService | None = None) -> APIRouter:
         payload["render"] = render_view(timeline, section_chars=section_chars)
         return payload
 
+    @router.get("/flagship")
+    def flagship(query: str = Query(..., min_length=1, max_length=200)) -> dict[str, Any]:
+        """Resolve one query against the unified flagship evidence files (docs/data/flagship/*.json)."""
+        from .flagship_evidence import resolve_flagship
+        return resolve_flagship(query)
+
+    @router.get("/flagship/products")
+    def flagship_products() -> dict[str, Any]:
+        from .flagship_evidence import list_products
+        products = list_products()
+        return {"schema": "medradar.flagship.products.v1", "count": len(products), "products": products}
+
+    @router.get("/flagship/audit")
+    def flagship_audit() -> dict[str, Any]:
+        from .flagship_evidence import audit_flagship
+        products = audit_flagship()
+        return {"schema": "medradar.flagship.audit.v1", "count": len(products), "products": products}
+
     @router.get("/device")
     def device(query: str = Query(..., min_length=1, max_length=120),
                limit: int = Query(25, ge=1, le=100),
@@ -1666,6 +1684,12 @@ def build_router(service: RadarService | None = None) -> APIRouter:
             return HTMLResponse(_DEVICE_PAGE.replace("{{BODY}}", body),
                                 status_code=error.status_code)
         body = f'<pre>{html.escape(payload["render"])}</pre>'
+        if isinstance(payload.get("flagship"), dict) and payload["flagship"].get("status") == "resolved":
+            try:
+                from .flagship_evidence import render_flagship_html
+                body = render_flagship_html(payload.get("flagship")) + body
+            except Exception:  # noqa: BLE001
+                pass
         return HTMLResponse(_DEVICE_PAGE.replace("{{BODY}}", body))
 
     return router

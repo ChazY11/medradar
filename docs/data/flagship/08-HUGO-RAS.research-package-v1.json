@@ -1,0 +1,460 @@
+{
+  "schema": "flagship-002.research-package.v1",
+  "contract_compatibility": {
+    "contract_version": "flagship-001.contract.v1",
+    "ui_schema": "flagship-001.ui.v1",
+    "note": "Additive research package for Medtronic Hugo RAS"
+  },
+  "product_id": "FLAGSHIP-001-08",
+  "slug": "hugo-ras",
+  "generated_at": "2026-12-19T14:00:00Z",
+  "title_zh": "Medtronic Hugo RAS 机器人辅助手术系统",
+  "title_en": "Medtronic Hugo RAS System",
+  "executive_summary_zh": "Medtronic Hugo RAS是模块化机器人手术系统（K250725，2025-12-03；K261444）；predicate为Versius DEN230078，open console、7自由度；Expand URO 144例/6中心单臂成功率98.5%；MAUDE 2,164品牌级。",
+  "technical_intro_zh": [
+    "Hugo RAS 是模块化手术机器人系统：软件操作、机电、线缆连接的设备与兼容器械/附件组成。主要组件包括 Surgeon Console（开放控制台/open architecture）、Arm Cart Assembly、System Tower（120V）、Sterile Interface Module、Endoscope Adapter、3D眼镜，以及多种 MRASI 单极/双极/持针器/抓钳等器械。K250725 510(k) summary 对比表列出7个自由度、510°机械臂运动范围、开放式控制台架构（predicate Versius亦7自由度）。",
+    "系统不含内置的刚体/内镜固定配置；兼容多种3D内镜、耗材与附件。官方用户指南片段列出尺寸：控制台高度最大140cm、Arm Cart 150–304.8cm、System Tower高197cm；更多配置/重量未在本轮取得原文。K250725适应证为成人、经培训医师在手术室中、按适应证文档进行微创泌尿外科手术。"
+  ],
+  "identity": {
+    "manufacturer": "Covidien, LLC (Medtronic)",
+    "brand": "Hugo RAS",
+    "product_family": "Hugo RAS System",
+    "k_numbers": [
+      {
+        "k": "K250725",
+        "date": "2025-12-03",
+        "device": "Hugo RAS System"
+      },
+      {
+        "k": "K261444",
+        "date": "2026-11-13",
+        "device": "Hugo RAS System"
+      }
+    ],
+    "applicant": "Covidien, LLC",
+    "product_code": "SCV",
+    "regulation": "21 CFR 878.4964",
+    "regulatory_class": "Class II",
+    "advisory": "General, Plastic Surgery",
+    "udi_company": "Covidien LP",
+    "representative_components": {
+      "surgeon_console": {
+        "model": "MRASC0001",
+        "udi": "10884521850859"
+      },
+      "arm_cart_assembly": {
+        "model": "MRASC0002",
+        "udi": "10884521850880"
+      },
+      "tower_120v": {
+        "model": "MRASC0003",
+        "udi": "10884521850866"
+      },
+      "sterile_interface_module": {
+        "model": "MRASA0003",
+        "udi": "10884521851030"
+      },
+      "endoscope_adapter": {
+        "model": "MRASA0002",
+        "udi": "10884521851047"
+      },
+      "glasses_3d_surgeon": {
+        "model": "MRASA0004",
+        "udi": "10884521826571"
+      },
+      "glasses_3d_observer": {
+        "model": "MRASA0005",
+        "udi": "10884521827684"
+      }
+    },
+    "instruments_examples": {
+      "MRASI0001": "Monopolar Curved Shears (multiple UDI variants)",
+      "MRASI0004": "Bipolar Fenestrated Grasper",
+      "MRASI0005": "Bipolar Maryland Forceps",
+      "MRASI0006": "Large Needle Driver",
+      "MRASI0007": "Extra Large Needle Driver",
+      "MRASI0010": "Secure Cadiere Forceps",
+      "MRASI0011": "Cadiere Forceps",
+      "MRASI0012": "Double Fenestrated Grasper",
+      "MRASI0016": "Toothed Grasper"
+    },
+    "udi_records_reviewed": 30,
+    "component_udi_note": "30 UDI records reviewed; representative values; multiple UDI variants per model; single market configuration/BOM not selected"
+  },
+  "indication": {
+    "text": "The Hugo RAS System is intended to assist in the accurate control of instruments and accessories including rigid endoscopes, blunt and sharp endoscopic dissectors, scissors, forceps/graspers, needle holders, electrosurgical tools and accessories for endoscopic manipulation of tissue, including grasping, cutting, blunt and sharp dissection, approximation, ligation, electrosurgery, and suturing during minimally invasive urologic surgical procedures. The system is indicated for adult use. It is intended to be used by trained physicians in an operating room environment in accordance with representative surgical procedures set forth in the Hugo RAS System Indications Document.",
+    "source_ids": [
+      "U10"
+    ],
+    "page": 6,
+    "grade": "A"
+  },
+  "key_parameters": [
+    {
+      "parameter": "架构",
+      "value": "模块化；open console architecture；软件操作、机电、线缆连接",
+      "applies_to": "Hugo RAS",
+      "condition": "K250725 Device Description p8 / Table1 p10",
+      "source_ids": [
+        "U10"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "自由度",
+      "value": "7 degrees of freedom（Hugo RAS；predicate Versius 7）",
+      "applies_to": "Hugo RAS",
+      "condition": "K250725 summary Table1 p10",
+      "source_ids": [
+        "U10"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "机械臂运动范围",
+      "value": "510 degrees of robotic arm range of motion（K250725 summary；原文排版See text）",
+      "applies_to": "Hugo RAS",
+      "condition": "K250725 summary Table1 p10",
+      "source_ids": [
+        "U10"
+      ],
+      "evidence_grade": "A/B",
+      "status": "fact; verify table"
+    },
+    {
+      "parameter": "物理尺寸（用户指南片段）",
+      "value": "Surgeon Console height max140cm；Arm Cart Height 150cm(min)–304.8cm(max)；System Tower height197cm",
+      "applies_to": "Hugo RAS components",
+      "condition": "official user guide snippet",
+      "source_ids": [
+        "U11"
+      ],
+      "evidence_grade": "C",
+      "status": "vendor snippet; verify full guide"
+    },
+    {
+      "parameter": "适应证",
+      "value": "成人微创泌尿外科手术；经培训医师、手术室；按Hugo RAS Indications Document",
+      "applies_to": "K250725",
+      "condition": "510(k) Indications for Use p6",
+      "source_ids": [
+        "U10"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "predicate",
+      "value": "Versius Surgical System（DEN230078）",
+      "applies_to": "K250725 510(k)",
+      "condition": "K250725 summary p9-20",
+      "source_ids": [
+        "U10"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    }
+  ],
+  "components": [
+    {
+      "component": "Surgeon Console MRASC0001",
+      "role": "开放架构控制台；术者控制",
+      "source_ids": [
+        "U01",
+        "U10"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "Arm Cart Assembly MRASC0002",
+      "role": "机械臂车/执行机构",
+      "source_ids": [
+        "U01",
+        "U10"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "Tower 120V MRASC0003",
+      "role": "系统塔/电源",
+      "source_ids": [
+        "U01"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "Sterile Interface Module MRASA0003 / Endoscope Adapter MRASA0002",
+      "role": "无菌接口/内镜适配",
+      "source_ids": [
+        "U01"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "Instruments MRASI*（单极弯剪、双极镊、持针器等）",
+      "role": "机器人手术器械",
+      "source_ids": [
+        "U01"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "3D glasses MRASA0004/0005",
+      "role": "术者/观察者3D眼镜",
+      "source_ids": [
+        "U01"
+      ],
+      "grade": "A"
+    }
+  ],
+  "technology_timeline": [
+    {
+      "date": "2025-12-03",
+      "event": "K250725 510(k) decision (Hugo RAS; predicate Versius DEN230078)",
+      "source_ids": [
+        "U10",
+        "U02"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2026-11-13",
+      "event": "K261444 510(k) decision",
+      "source_ids": [
+        "U02"
+      ],
+      "grade": "A"
+    }
+  ],
+  "fda_documents": [
+    {
+      "doc_id": "K250725",
+      "type": "510k_clearance_summary",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K250725.pdf",
+      "pages": 21,
+      "key_pages": [
+        {
+          "page": 2,
+          "excerpt": "Letter December 3, 2025; dated October 31, 2025; received November 3, 2025; Covidien; SCV; Class II; 21 CFR 878.4964"
+        },
+        {
+          "page": 6,
+          "excerpt": "Indications for Use: adult, trained physicians, OR, minimally invasive urologic procedures; instruments/accessories list"
+        },
+        {
+          "page": 8,
+          "excerpt": "Device Description: modular assembly of software-operated, electro-mechanical, cable-connected capital equipment with instruments/accessories"
+        },
+        {
+          "page": 9,
+          "excerpt": "Predicate: Versius Surgical System (DEN230078); same intended use and similar technological characteristics"
+        },
+        {
+          "page": 10,
+          "excerpt": "Table1: open console architecture; 7 degrees of freedom; 510 degrees robotic arm range of motion"
+        },
+        {
+          "page": 14,
+          "excerpt": "Expand URO baseline treated subjects total N=137 (cystectomy29, nephrectomy53, prostatectomy55)"
+        },
+        {
+          "page": 18,
+          "excerpt": "literature-based cohorts conversion 1.78% (95% PI 0.23–12.60)"
+        },
+        {
+          "page": 20,
+          "excerpt": "Conclusion: substantial equivalence to Versius established; Expand URO met performance goals"
+        }
+      ]
+    },
+    {
+      "doc_id": "K261444",
+      "type": "510k_record",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:K261444&limit=1",
+      "pages": null,
+      "key_pages": [
+        {
+          "page": null,
+          "excerpt": "Decision 2026-11-13; Hugo RAS System; Covidien LLC; SCV; General/Plastic Surgery"
+        }
+      ]
+    }
+  ],
+  "engineering_verification": [
+    {
+      "test": "510(k) 实质等同",
+      "acceptance": "predicate Versius DEN230078",
+      "result": "SE established; intended use/technological characteristics/performance testing",
+      "doc": "K250725",
+      "page": 20,
+      "grade": "A"
+    },
+    {
+      "test": "Expand URO IDE 临床性能",
+      "acceptance": "预设表现目标",
+      "result": "144 enrolled; 6 US centers; single-arm; published snippets report surgical success98.5% (95% CI94.8–99.8) vs goal85%; grade≥3 complications prostatectomy3.7%, nephrectomy1.9%, cystectomy17.9% vs goals20/20/45",
+      "doc": "NCT05696444 / U06/U07",
+      "page": null,
+      "grade": "B/C"
+    },
+    {
+      "test": "K250725临床数据",
+      "acceptance": "Expand URO treated subjects N=137",
+      "result": "baseline demographics and serious AE table in summary; p14–20",
+      "doc": "K250725",
+      "page": 14,
+      "grade": "A"
+    }
+  ],
+  "clinical_evidence": {
+    "expand_uro": {
+      "nct": "NCT05696444",
+      "design": "prospective, multicenter (6 US centers), single-arm urologic IDE; radical prostatectomy, partial/radical nephrectomy, radical cystectomy",
+      "status": "ACTIVE_NOT_RECRUITING",
+      "enrollment": 144,
+      "start": "2022-12-14",
+      "primary_completion": "2024-10-10",
+      "sponsor": "Medtronic - MITG",
+      "results": "surgical success98.5% (95CI94.8–99.8) vs goal85% p<0.0001; 30d grade≥3 complications prostatectomy3.7% (95CI0.5–12.7) vs20%; nephrectomy1.9% vs20%; cystectomy17.9% vs45% (from peer-reviewed/press snippets)",
+      "k250725_treated_n": 137,
+      "boundary": "single-arm vs performance goals, not randomized vs da Vinci; full paper/510(k) summary verification pending"
+    },
+    "competitors": {
+      "davinci5": "Intuitive da Vinci 5 IS5000, K232610 2024-03-14 (NAY), later K251739/K250442/K251213; no head-to-head",
+      "versius": "Versius is the K250725 predicate (DEN230078), not a head-to-head comparator"
+    }
+  },
+  "publications": {
+    "direct": [],
+    "background": [],
+    "status": "No independently verified product-specific peer-reviewed article fully accessed; BJUI/Urology Times snippets used for Expand URO"
+  },
+  "patents": {
+    "status": "not searched in this round",
+    "items": []
+  },
+  "postmarket": {
+    "maude": {
+      "query": "device.brand_name:\"Hugo RAS\"",
+      "total": 2164,
+      "event_type": {
+        "Injury": 50,
+        "Malfunction": 2114,
+        "Death": 0
+      },
+      "sample_100": {
+        "event_type": {
+          "Malfunction": 96,
+          "Injury": 4
+        },
+        "models": {
+          "MRASC0002": 34,
+          "MRASC0001": 16,
+          "MRASI0004": 13,
+          "MRASI0005": 10,
+          "MRASA0003": 9
+        }
+      },
+      "source_ids": [
+        "U03"
+      ],
+      "note": "brand-level, system components mixed; not incidence/failure rate; Death query no matches"
+    },
+    "recalls": {
+      "query": "product_description Hugo / Hugo RAS / recalling_firm Covidien AND Hugo",
+      "result": "no matches in executed openFDA queries; not proof of absence",
+      "source_ids": [
+        "U04"
+      ],
+      "next": "component-level and international search pending"
+    }
+  },
+  "rd_questions": [
+    {
+      "question": "Hugo K250725的predicate是谁，这代表什么？",
+      "core_finding": "K250725（2025-12-03）以Versius Surgical System（DEN230078）为legally marketed predicate，Hugo与Versius同为open console、7自由度；summary p20称SE基于预期用途/技术特性/性能测试，并在泌尿外科适应证差异上由Expand URO支持。",
+      "evidence": [
+        "K250725 p9,10,20"
+      ],
+      "reasoning": "510(k) SE是对predicate的实质等同结论，不是与da Vinci的随机优效比较，也不等于优于Versius。",
+      "limitations": "未取得K261444细节；缺少头对头研究；不能把SE写成临床优势。",
+      "rd_implication": "竞争定位应把监管路径与临床证据分开；研发宣称不能以“FDA cleared”替代与da Vinci/Versius的差异证据。",
+      "source_ids": [
+        "U10"
+      ]
+    },
+    {
+      "question": "Expand URO单臂数据能怎么用？",
+      "core_finding": "Expand URO（NCT05696444）144入组、6个美国中心、单臂；摘要片段报告手术成功率98.5%（95CI94.8–99.8）vs目标85%；30天grade≥3并发症前列腺3.7%、肾1.9%、膀胱17.9% vs目标20/20/45；K250725 p14列治疗137例（膀胱29、肾53、前列腺55）。",
+      "evidence": [
+        "NCT05696444",
+        "Medtronic press snippet",
+        "K250725 p14"
+      ],
+      "reasoning": "单臂性能目标设计用于支持安全有效性，不为随机比较；不同术式的并发症风险差异大。",
+      "limitations": "缺完整论文/原始数据；摘要片段与K250725治疗N=137需核对（144入组/137治疗）；不可与da Vinci历史数据直接比较。",
+      "rd_implication": "临床策略应按术式报告并标注单臂、性能目标；研发需收集术式分层真实世界数据。",
+      "source_ids": [
+        "U05",
+        "U06",
+        "U10"
+      ]
+    },
+    {
+      "question": "MAUDE 2,164和召回查询阴性如何解读？",
+      "core_finding": "品牌MAUDE 2,164（Injury50/Malfunction2114/Death0）；抽样前100条Malfunction96/Injury4，型号以MRASC0002 34、MRASC0001 16、MRASI类为主；openFDA召回查询无匹配，但阴性不等于不存在。",
+      "evidence": [
+        "openFDA MAUDE/recall"
+      ],
+      "reasoning": "品牌查询混合整机/组件/器械，Malfunction占绝大多数；召回查询范围有限。",
+      "limitations": "未做组件UDI级统计/国际召回检索；报告数不是故障率。",
+      "rd_implication": "机器人系统安全沟通须按组件（机械臂车/控制台/器械）拆分；品牌报告总数不适合做可靠性结论。",
+      "source_ids": [
+        "U03",
+        "U04"
+      ]
+    }
+  ],
+  "presentation_tiers": {
+    "executive_30s": "Medtronic Hugo RAS是模块化机器人手术系统（K250725，2025-12-03，SCV；K261444）；以Versius DEN230078为predicate，open console、7自由度；Expand URO 144例/6中心单臂成功率98.5%；MAUDE 2,164为整机品牌级，召回查询无匹配。",
+    "technical_5min": "说明模块化组件（Console/Arm Cart/Tower/Sterile Interface/Endoscope Adapter/3D眼镜/MRASI器械）、30条UDI、7自由度/510°运动范围与尺寸片段、K250725适应证与predicate Versius、Expand URO设计与结果、MAUDE/召回边界、da Vinci 5竞品不做头对头比较。",
+    "deep_20min": "展开K250725页码、SE与predicate对比、Expand URO 137治疗基线/入组144、并发症分层/文献SLR、MAUDE前100条组件、召回阴性边界、3个研发问题与媒体资料。"
+  },
+  "unknowns": [
+    "K250725 510(k)完整临床结果表与完整论文",
+    "K261444具体变更/适应证",
+    "单一市场配置/完整BOM和附件",
+    "官方用户指南完整页级尺寸/重量（PDF访问403）",
+    "独立临床/工程验证与比较研究",
+    "MAUDE组件UDI级统计/国际召回",
+    "专利与竞品同口径矩阵"
+  ],
+  "conflicts": [
+    {
+      "topic": "predicate",
+      "detail": "K250725 uses Versius DEN230078 as predicate; not da Vinci; SE is not clinical superiority"
+    },
+    {
+      "topic": "enrollment vs treated",
+      "detail": "CT.gov enrollment144 vs K250725 baseline table total137 treated; different analysis populations; verify"
+    },
+    {
+      "topic": "clinical snippets",
+      "detail": "98.5% success/grade≥3 3.7%,1.9%,17.9% from peer-reviewed/press snippets; full paper/510k summary pending"
+    },
+    {
+      "topic": "MAUDE",
+      "detail": "brand2164 mixed components; report counts not rates; recall query negative not absence"
+    }
+  ],
+  "boundaries": [
+    "MAUDE报告数不是故障率；Death为报告类型",
+    "K250725 SE不是与da Vinci的临床优效",
+    "Expand URO单臂 vs performance goals，不能跨研究比较",
+    "召回查询未命中不代表不存在",
+    "UDI代表值，非全部配置/批次"
+  ],
+  "media_index_ref": "docs/data/flagship/08-HUGO-RAS.media-index.json"
+}

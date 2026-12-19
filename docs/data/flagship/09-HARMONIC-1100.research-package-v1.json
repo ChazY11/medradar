@@ -1,0 +1,398 @@
+{
+  "schema": "flagship-002.research-package.v1",
+  "contract_compatibility": {
+    "contract_version": "flagship-001.contract.v1",
+    "ui_schema": "flagship-001.ui.v1",
+    "note": "Additive research package for Ethicon HARMONIC 1100"
+  },
+  "product_id": "FLAGSHIP-001-09",
+  "slug": "harmonic-1100",
+  "generated_at": "2026-12-19T14:15:00Z",
+  "title_zh": "Ethicon HARMONIC 1100 超声剪",
+  "title_en": "Ethicon HARMONIC 1100 Shears",
+  "executive_summary_zh": "Ethicon HARMONIC 1100是超声剪（HAR1120 20cm/HAR1136 36cm；K254196，2026-09-17）；5mm轴径、弯钳、Energy 1–5档+Advanced Hemostasis；K254196仅扩ENT适应证、无设计规格变更；区分Stryker再处理。",
+  "technical_intro_zh": [
+    "HARMONIC 1100 是无菌、单患者使用的高级超声能量器械：通过夹臂与刀片之间对软组织进行分离、抓取、凝血和切割；一体化手柄含两个能量按钮。Energy Button 可调功率1–5档；Energy Button with Advanced Hemostasis 用于大血管封闭，用户不可调。器械有20cm（HAR1120）与36cm（HAR1136）两种轴长，5mm轴径、弯钳头。",
+    "K254196适应证：在需要止血与最小热损伤时进行软组织切口；作为普通外科、儿科、妇科、泌尿科、胸外科、耳鼻喉科（本次新增）及淋巴管封闭/离断的辅助或替代电外科/激光/钢刀工具；使用 Energy Button with Advanced Hemostasis 可凝闭直径至7 mm（含7mm）的血管。ENT指征还需在距非目标热敏结构2.3–3mm以外进行血管/淋巴管/组织束结扎离断。模型HAR1120/HAR1136也出现在Stryker再处理产品中，本档案只覆盖Ethicon原厂单次使用产品。"
+  ],
+  "identity": {
+    "manufacturer": "Ethicon Endo-Surgery, LLC (Johnson & Johnson MedTech)",
+    "brand": "HARMONIC 1100",
+    "models": [
+      {
+        "model": "HAR1120",
+        "shaft_length": "20 cm",
+        "udi_dis": [
+          "20705036026171",
+          "10705036026174"
+        ],
+        "description": "HARMONIC 1100 Shears, 20cm Shaft Length"
+      },
+      {
+        "model": "HAR1136",
+        "shaft_length": "36 cm",
+        "udi_dis": [
+          "20705036026164",
+          "10705036026167"
+        ],
+        "description": "HARMONIC 1100 Shears, 36cm Shaft Length"
+      }
+    ],
+    "k_number": "K254196",
+    "decision_date": "2026-09-17",
+    "product_codes": [
+      "GEI",
+      "HGI",
+      "LFL"
+    ],
+    "regulation": "21 CFR 878.4400",
+    "device_class": "Class II",
+    "advisory": "General, Plastic Surgery",
+    "company_udi": "ETHICON ENDO-SURGERY, LLC",
+    "udi_public_version": "2026-04-07",
+    "sterile": true,
+    "single_use": true,
+    "rx": true,
+    "mri": "Labeling does not contain MRI Safety Information",
+    "separate_warning": "HAR1120/HAR1136 also under Stryker Sustainability Solutions reprocessed (different UDI 57613327586560/57613327586584; codes NLQ+LFL); not covered here"
+  },
+  "key_parameters": [
+    {
+      "parameter": "轴径",
+      "value": "5 mm",
+      "applies_to": "HAR1120/HAR1136",
+      "condition": "J&J official page snippet",
+      "source_ids": [
+        "H03"
+      ],
+      "evidence_grade": "C",
+      "status": "vendor fact"
+    },
+    {
+      "parameter": "轴长",
+      "value": "20 cm（HAR1120）/36 cm（HAR1136）",
+      "applies_to": "HAR1120/HAR1136",
+      "condition": "openFDA UDI / official page",
+      "source_ids": [
+        "H01",
+        "H02"
+      ],
+      "evidence_grade": "A/C",
+      "status": "fact"
+    },
+    {
+      "parameter": "钳头形状/尺寸",
+      "value": "Curved；jaw length18.87mm；jaw width2.78mm；jaw aperture15.32mm",
+      "applies_to": "HARMONIC 1100",
+      "condition": "J&J official page snippets",
+      "source_ids": [
+        "H03"
+      ],
+      "evidence_grade": "C",
+      "status": "vendor fact"
+    },
+    {
+      "parameter": "手柄",
+      "value": "Gun design; integrated handpiece; two energy buttons",
+      "applies_to": "HARMONIC 1100",
+      "condition": "K254196 p7 + J&J snippet",
+      "source_ids": [
+        "H10",
+        "H03"
+      ],
+      "evidence_grade": "A/C",
+      "status": "fact"
+    },
+    {
+      "parameter": "能量按钮",
+      "value": "Energy Button adjustable power1–5；Energy Button with Advanced Hemostasis for large vessel sealing, user cannot adjust",
+      "applies_to": "HAR1120/HAR1136",
+      "condition": "K254196 p7",
+      "source_ids": [
+        "H10"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "血管封闭上限",
+      "value": "up to and including 7 mm diameter, using Energy Button with Advanced Hemostasis",
+      "applies_to": "HARMONIC 1100",
+      "condition": "K254196 p8",
+      "source_ids": [
+        "H10"
+      ],
+      "evidence_grade": "A",
+      "status": "fact; button-specific"
+    },
+    {
+      "parameter": "ENT距离",
+      "value": "2.3–3 mm away from unintended thermally sensitive structures (ENT indication)",
+      "applies_to": "ENT procedures, pediatric and adult",
+      "condition": "K254196 p8",
+      "source_ids": [
+        "H10"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "灭菌/使用",
+      "value": "sterile; single-patient-use; Rx",
+      "applies_to": "HAR1120/HAR1136",
+      "condition": "openFDA UDI",
+      "source_ids": [
+        "H02"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "旋转/关节",
+      "value": "官方页片段冲突：EMEA 360º vs Greek 36（可能截断）；字段名称混用",
+      "applies_to": "HARMONIC 1100",
+      "condition": "official page snippets; verify",
+      "source_ids": [
+        "H03"
+      ],
+      "evidence_grade": "C",
+      "status": "conflict; verify"
+    }
+  ],
+  "components": [
+    {
+      "component": "HARMONIC 1100 Shears（HAR1120/HAR1136）",
+      "role": "超声剪；一体化手柄/刀片/夹臂；两个能量按钮",
+      "source_ids": [
+        "H10"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "独立作用",
+      "role": "通过超声振动同时切割和凝血；辅助/替代电外科、激光和钢刀",
+      "source_ids": [
+        "H10"
+      ],
+      "grade": "A"
+    }
+  ],
+  "technology_timeline": [
+    {
+      "date": "2026-08-19",
+      "event": "K254196 dated/received",
+      "source_ids": [
+        "H10"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2026-09-17",
+      "event": "K254196 510(k) decision; expands indications to ENT; no design/spec changes",
+      "source_ids": [
+        "H10",
+        "H01"
+      ],
+      "grade": "A"
+    }
+  ],
+  "fda_documents": [
+    {
+      "doc_id": "K254196",
+      "type": "510k_clearance_summary",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K254196.pdf",
+      "pages": 13,
+      "key_pages": [
+        {
+          "page": 1,
+          "excerpt": "September17,2026; Ethicon; 21 CFR878.4400; ClassII; Product Codes GEI,HGI,LFL; Dated/Received Aug19,2026"
+        },
+        {
+          "page": 5,
+          "excerpt": "Summary: trade names HAR1120 20cm/HAR1136 36cm; classification Electrosurgical Cutting Coagulation & Accessories; Predicate/reference"
+        },
+        {
+          "page": 7,
+          "excerpt": "Device Description: sterile single-patient-use; soft tissue dissection/grasping/coagulation/cutting; integrated handpiece; Energy Button power1-5; Advanced Hemostasis button not adjustable; two shaft lengths"
+        },
+        {
+          "page": 8,
+          "excerpt": "Indications: soft tissue incisions; adjunct/substitute electrosurgery/lasers/steel scalpel in general, pediatric, gynecologic, urologic, thoracic, ENT, lymphatic sealing/transection; vessels up to7mm using Advanced Hemostasis; ENT 2.3-3mm distance"
+        },
+        {
+          "page": 9,
+          "excerpt": "No design or specification changes for expanded ENT indication; equivalent device design/materials/chemical composition/energy source/mechanism; K200841/K160752 support IEC60601-1-2, IEC60601-1, ISO10993-1, sealed vessel burst, grasping force, tissue pad removal force"
+        },
+        {
+          "page": 11,
+          "excerpt": "Premier Healthcare Database retrospective cohort in ENT; observed complication profile did not indicate new/unexpected safety concern"
+        }
+      ]
+    }
+  ],
+  "engineering_verification": [
+    {
+      "test": "510(k) 实质等同/技术对比",
+      "acceptance": "design/materials/chemical composition/energy source/mechanism equivalent; no design/spec change",
+      "result": "K254196 SE (2026-09-17)",
+      "doc": "K254196",
+      "page": 9,
+      "grade": "A"
+    },
+    {
+      "test": "IEC/生物相容性/bench",
+      "acceptance": "IEC60601-1-2, IEC60601-1; ISO10993-1; sealed vessel burst pressure; grasping force; tissue pad removal force",
+      "result": "prior K200841/K160752 performance rationales/testing support equivalence",
+      "doc": "K254196",
+      "page": 9,
+      "grade": "A"
+    },
+    {
+      "test": "ENT临床支持",
+      "acceptance": "Premier retrospective cohort + SLR; no new safety concern",
+      "result": "supportive real-world data",
+      "doc": "K254196",
+      "page": 10,
+      "grade": "A"
+    }
+  ],
+  "clinical_evidence": {
+    "kl254196": {
+      "change": "ENT indication expansion only; no design/specification changes",
+      "support": "acute preclinical histology/thermal spread; Premier Healthcare Database retrospective descriptive observational cohort across HARMONIC shafted shears including HARMONIC 1100; systematic literature review",
+      "cohort": "ENT patients generally52–61 years; tonsillectomy/adenoidectomy mean45 years, 20.6%≤21 years",
+      "finding": "observed complication profile did not indicate a new/unexpected safety concern; family-level real-world evidence, not RCT",
+      "source": "K254196 p8-12",
+      "grade": "A"
+    },
+    "boundary": "Not a new device; no new clinical RCT; family-level retrospective evidence; do not present as HARMONIC 1100-specific RCT"
+  },
+  "publications": {
+    "direct": [],
+    "background": [],
+    "status": "FDA K254196 summary is primary; no independently verified peer-reviewed HARMONIC 1100 clinical article in this round"
+  },
+  "patents": {
+    "status": "not searched in this round",
+    "items": []
+  },
+  "postmarket": {
+    "maude": {
+      "query": "device.brand_name:\"HARMONIC 1100\"",
+      "total": 1887,
+      "event_type": {
+        "Death": 2,
+        "Injury": 46,
+        "Malfunction": 1839
+      },
+      "sample_100": {
+        "event_type": {
+          "Malfunction": 91,
+          "Injury": 9
+        },
+        "models": {
+          "HAR1136": 86,
+          "HAR1120": 15,
+          "HARHD20": 1
+        }
+      },
+      "source_ids": [
+        "H06"
+      ],
+      "note": "brand-level report counts not incidence; Death report type not adjudicated causality"
+    },
+    "recalls": {
+      "query": "product_description HARMONIC 1100/HAR1120/HAR1136",
+      "result": "no matches in executed openFDA queries; not proof of absence",
+      "source_ids": [
+        "H07"
+      ]
+    },
+    "warning": "Stryker reprocessed product separate; do not mix UDI/MAUDE/recall"
+  },
+  "competitor_comparison": [
+    {
+      "status": "pending; Stryker reprocessed is a separate product, not the same regulatory device; not a verified head-to-head competitor data"
+    }
+  ],
+  "rd_questions": [
+    {
+      "question": "K254196是新器械还是适应证扩展？",
+      "core_finding": "K254196（2026-09-17）扩展ENT适应证；p9明确无设计/规格变更；支持来自K200841/K160752测试与Premier数据库回顾/SLR。",
+      "evidence": [
+        "K254196 p8-12"
+      ],
+      "reasoning": "文件明确是indication expansion，技术未变；临床证据为家族级回顾性数据而非新RCT。",
+      "limitations": "无独立HARMONIC 1100 RCT；Premier回顾研究样本/混杂未完整提取。",
+      "rd_implication": "营销/研发不应把K254196说成新一代硬件；应聚焦ENT适应证和工作流证据等级。",
+      "source_ids": [
+        "H10"
+      ]
+    },
+    {
+      "question": "7mm血管封闭的适用条件是什么？",
+      "core_finding": "K254196 p8：using the Energy Button with Advanced Hemostasis，可封闭直径≤7mm（含7mm）血管；Energy Button可调1–5档，Advanced Hemostasis不可调；Stryker再处理IFU片段称Energy button up to5mm，二者是不同产品/按钮口径。",
+      "evidence": [
+        "K254196 p7-8",
+        "Stryker reprocessed IFU snippet"
+      ],
+      "reasoning": "7mm与5mm并非矛盾：按钮/产品类型不同；Stryker为再处理产品，不可代替Ethicon原厂IFU。",
+      "limitations": "未取得Ethicon原厂完整IFU原文与所有血管口径条件。",
+      "rd_implication": "临床材料需按按钮/血管直径/产品来源分别标注；避免混用原厂与再处理规格。",
+      "source_ids": [
+        "H10",
+        "H05"
+      ]
+    },
+    {
+      "question": "MAUDE 1,887与召回查询阴性说明什么？",
+      "core_finding": "HARMONIC 1100品牌MAUDE 1,887（Death2/Injury46/Malfunction1839）；抽样前100条Malfunction91/Injury9，HAR1136 86/HAR1120 15；openFDA召回查询无匹配（非不存在证明）；模型也在Stryker再处理产品中出现。",
+      "evidence": [
+        "H06",
+        "H07"
+      ],
+      "reasoning": "品牌级报告混合多个型号与产品来源，Malfunction多为耗材/系统相关信号；查询阴性范围有限。",
+      "limitations": "无Ethicon/Stryker UDI级分层统计；未逐条裁定因果。",
+      "rd_implication": "质量沟通需按原厂/再处理/型号分层；报告数不能做故障率或竞品优劣结论。",
+      "source_ids": [
+        "H06",
+        "H07"
+      ]
+    }
+  ],
+  "presentation_tiers": {
+    "executive_30s": "Ethicon HARMONIC 1100是超声剪（HAR1120 20cm/HAR1136 36cm；K254196，2026-09-17；GEI/HGI/LFL）；5mm轴径、弯钳、Energy 1–5档+Advanced Hemostasis；K254196仅扩ENT适应证、无设计规格变更；须区分Stryker再处理；无召回匹配。",
+    "technical_5min": "说明超声振动同步切割凝血、一体化手柄两个能量按钮、20/36cm轴长、5mm、弯钳尺寸；K254196扩展ENT适应证与2.3–3mm距离；7mm血管（Advanced Hemostasis）；K200841/K160752测试与Premier回顾/SLR；MAUDE1887边界；原厂vsStryker。",
+    "deep_20min": "展开K254196页码（p1、5、7–12）、适应证全文、按钮功率、技术等同与bench、Premier队列、SLR、MAUDE抽样、原厂/再处理区分、专利与竞品缺口、3个研发问题。"
+  },
+  "unknowns": [
+    "Ethicon原厂完整IFU原文页码与完整禁忌证",
+    "360° vs 36°旋转/关节字段核实",
+    "HARMONIC 1100-specific独立临床/bench数据",
+    "专利与竞品同口径对比",
+    "MAUDE UDI/型号级逐条审计（Ethicon vs Stryker）",
+    "完整配件/发生器兼容性与BOM"
+  ],
+  "conflicts": [
+    {
+      "topic": "rotation/articulation",
+      "detail": "official EMEA snippet 360º vs Greek snippet 36 (possibly truncated); field label ambiguous"
+    },
+    {
+      "topic": "vessel diameter",
+      "detail": "Ethicon K254196 says up to7mm using Advanced Hemostasis; Stryker reprocessed IFU snippet says Energy button up to5mm; different product/button"
+    },
+    {
+      "topic": "postmarket",
+      "detail": "MAUDE brand1887 mixes Ethicon models; Stryker reprocessed separate; recall query negative not absence"
+    }
+  ],
+  "boundaries": [
+    "K254196 is indication expansion (ENT), no design/spec changes; not a new hardware generation",
+    "MAUDE report counts are not failure rates; Death report type not causality",
+    "No recall matches in executed queries does not mean no recalls",
+    "Stryker reprocessed product must not be mixed with Ethicon original",
+    "Full original IFU not obtained; C-grade specs flagged"
+  ],
+  "media_index_ref": "docs/data/flagship/09-HARMONIC-1100.media-index.json"
+}
