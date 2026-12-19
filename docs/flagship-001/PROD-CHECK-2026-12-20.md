@@ -44,3 +44,9 @@
 - 优先产品路由复检：/flagship/voluson-signature-20、/flagship/intellivue-mx850、/flagship/evita-v800 均为 404（预期，未发布）。
 - 研究维度显示仍为旧机械列表值（Micra 3/18、TriClip 4/18、EVOQUE 5/18、Voluson 4/18、IntelliVue 4/18、Evita 4/18、Hugo 2/18、HARMONIC 1/18、Root 3/18）；与 PORTFOLIO 保留的 presence 列表一致。
 - 结论：数据部署已同步来源计数；剩余为 ROLE03 的内容页面接入/发布决策；本轮仅只读验证，不写生产。
+
+## 第 97 轮复检（2026-12-20）
+
+- `/flagship` 仍仅暴露 `/flagship/farawave-31mm` 一个完整产品页；其余 9 款仍为“资料准备中 / 尚未发布公开产品页”。
+- 9 个其他产品路由（voluson-signature-20、intellivue-mx850、evita-v800、micra-av2、triclip-g4、evoque、hugo-ras、harmonic-1100、masimo-root）均 HTTP 404。
+- 生产来源计数保持最新 main 值（如 Micra 17、Voluson 9、Evita 12）；无新增公开内容。
