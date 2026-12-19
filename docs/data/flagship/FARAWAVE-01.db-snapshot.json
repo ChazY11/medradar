@@ -703,7 +703,87 @@
     }
   ],
   "fda_document_sections": {
-    "count": 4
+    "count": 4,
+    "document": {
+      "document_id": 7,
+      "product_id": "P230030",
+      "title": "FARAPULSE™ Pulsed Field Ablation System (FARAWAVE™ Pulsed Field Ablation Catheter, FARASTAR™ Catheter Connection Cable,",
+      "pages": 40,
+      "text_chars": 112170
+    },
+    "sections": [
+      {
+        "section_id": 21,
+        "section_name": "device_description",
+        "heading_text": "V.    DEVICE DESCRIPTION",
+        "char_start": 6197,
+        "char_end": 14878,
+        "body_len": 6804,
+        "pma_codes_found": [
+          "P240030"
+        ],
+        "product_token_hits": {
+          "FARAPULSE": 6,
+          "FARAWAVE": 10,
+          "FARASTAR": 15
+        },
+        "opening_excerpt": "The Sphere-9 Catheter and Affera Ablation System are used in conjunction with the Affera Mapping System for card iac mapping, ablation, and pacing. Sphere-9 Catheter The FARAPULSE ",
+        "ending_excerpt": " the product requirements. FARAPULSE System must meet the design inputs defined in the user requirements. Result Passed Passed Passed Passed"
+      },
+      {
+        "section_id": 22,
+        "section_name": "biocompatibility",
+        "heading_text": "Biocompatibility",
+        "char_start": 14878,
+        "char_end": 22534,
+        "body_len": 5473,
+        "pma_codes_found": [
+          "P240030"
+        ],
+        "product_token_hits": {
+          "FARAPULSE": 7,
+          "FARAWAVE": 2,
+          "FARASTAR": 9
+        },
+        "opening_excerpt": "Biocompatibility testing was conducted in accordance with ISO 10993-1 \"Biological evaluation of medical devices - Part 1: Evaluation and testing within a risk management process\". ",
+        "ending_excerpt": " ce per Boston Scientifics internal procedures. To control the biobur den, the catheters are manufactured in a Controlled Environment Room."
+      },
+      {
+        "section_id": 23,
+        "section_name": "sterilization",
+        "heading_text": "Sterilization",
+        "char_start": 22534,
+        "char_end": 107163,
+        "body_len": 61970,
+        "pma_codes_found": [
+          "P240030"
+        ],
+        "product_token_hits": {
+          "FARAPULSE": 13,
+          "FARAWAVE": 1,
+          "FARASTAR": 1
+        },
+        "opening_excerpt": "PMA P240030: FDA Summary of Safety and Effectiveness Data 8 of 40 FARAWAVE catheters, FARASTAR Cathet er Connection Cable, and FARADRIVE Sheath are sterilized using ethylene oxide ",
+        "ending_excerpt": "beling. Post-approval Requirements and Re strictions: See approval order. PMA P240030: FDA Summary of Safety and Effectiveness Data 40 of 40"
+      },
+      {
+        "section_id": 24,
+        "section_name": "indications_for_use",
+        "heading_text": "indications for use",
+        "char_start": 107163,
+        "char_end": 112170,
+        "body_len": 0,
+        "pma_codes_found": [],
+        "product_token_hits": {
+          "FARAPULSE": 0,
+          "FARAWAVE": 0,
+          "FARASTAR": 0
+        },
+        "opening_excerpt": "",
+        "ending_excerpt": ""
+      }
+    ],
+    "queried_at": "2026-12-19T07:10:00Z"
   },
   "maude_failure_index": {
     "brand_farawave_count": 0,

@@ -11,6 +11,12 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from medradar.flagship import load_seed, refresh, resolve, stable_hash, validate_contract, verify_contract
+from medradar.flagship.sections import audit_document_sections
+from medradar.flagship.candidates import scan_candidates, discover
+from medradar.flagship.seeding import draft_seed_from_candidate, write_draft_seeds, promote_seed
+from medradar.flagship.quality import summarize_contract
+from medradar.flagship.index import build_index
+from medradar.flagship.diff import diff_contracts
 
 
 def _fixture(tmp_path: Path):
@@ -146,3 +152,118 @@ def test_farawave_contract_artifact_passes_seed_acceptance():
     assert report["passed"], [c for c in report["checks"] if not c["passed"]]
     assert report["checks_passed"] == report["checks_total"]
     assert contract["identity"]["target_variant_id"] == "variant:farawave-01"
+
+
+def test_section_audit_quarantines_mismatched_and_extracts_clean():
+    ref = {
+        "fda_document": [{"document_id": 9, "product_id": "P999001", "title": "ACME WIDGET Pulsed Field Ablation Catheter", "pages": 5}],
+        "fda_document_sections": {"count": 3, "sections": [
+            {"document_id": 9, "section_id": 1, "section_name": "device_description", "heading_text": "DEVICE DESCRIPTION", "char_start": 0, "char_end": 120,
+             "body_len": 120, "body": "ACME WIDGET is a 20 mm catheter with a 120 cm working length and 12F shaft."},
+            {"document_id": 9, "section_id": 2, "section_name": "sterilization", "heading_text": "Sterilization", "char_start": 120, "char_end": 200,
+             "body_len": 80, "body": "PMA P240030: unrelated document footer; ACME WIDGET sterilization."},
+            {"document_id": 9, "section_id": 3, "section_name": "indications", "heading_text": "Indications", "char_start": 200, "char_end": 200, "body_len": 0, "body": ""},
+        ]},
+    }
+    audit = audit_document_sections(ref)
+    assert audit["usable_section_ids"] == [1]
+    assert set(audit["quarantined_section_ids"]) == {2, 3}
+    codes = {f["code"] for f in audit["findings"]}
+    assert "section_pma_code_mismatch" in codes and "section_empty_body" in codes
+    extracted = audit["extracted_spec_candidates"]
+    assert any(x["value"] == "20" and x["unit"].lower() == "mm" for x in extracted)
+    assert any(x["value"] == "120" and x["unit"].lower() == "cm" for x in extracted)
+    assert all(x["confidence"] == "heuristic_unreviewed" for x in extracted)
+
+
+def test_quality_summary_reports_real_gaps():
+    artifact = ROOT / "docs" / "data" / "flagship" / "FARAWAVE-01.contract-v1.json"
+    if not artifact.is_file():
+        import pytest
+        pytest.skip("FARAWAVE contract artifact not present")
+    contract = json.loads(artifact.read_text(encoding="utf-8"))
+    q = summarize_contract(contract)
+    assert q["counts"]["claims"] == len(contract["claims"])
+    assert q["data_quality"]["section_count"] >= 1
+    assert q["data_quality"]["quarantined_sections"] >= 1
+    assert q["gaps"]["claims_without_page_or_section"] == q["counts"]["claims"] - q["claims"]["with_page_or_section"]
+    assert 0 <= q["claims"]["auto_sourced_ratio"] <= 1
+
+
+def test_config_driven_candidate_scan(tmp_path):
+    db_path = tmp_path / "scan_fixture.db"
+    con = sqlite3.connect(str(db_path))
+    con.executescript("""
+    CREATE TABLE udi_device (device_key TEXT, di TEXT, brand_name TEXT, company_name TEXT, version_or_model TEXT, catalog_number TEXT, product_codes TEXT);
+    CREATE VIRTUAL TABLE udi_brand_fts USING fts5(brand_name, tokenize='trigram');
+    CREATE VIRTUAL TABLE udi_model_fts USING fts5(version_or_model, tokenize='trigram');
+    CREATE TABLE pma_approval (pma_number TEXT, supplement_number TEXT, applicant TEXT, trade_name TEXT, generic_name TEXT, product_code TEXT, decision_date TEXT, decision_code TEXT);
+    CREATE TABLE fda_510k_page (k_number TEXT, device_name TEXT, applicant TEXT, product_code TEXT, regulation TEXT);
+    CREATE TABLE trial (nct_id TEXT, title TEXT, lead_sponsor TEXT, status TEXT, interventions TEXT);
+    """)
+    rows = [("di:1", "1", "ACME WIDGET", "ACME CORP", "AW20", "AW20", '["XYZ"]'),
+            ("di:2", "2", "ACME WIDGET", "ACME CORP", "AW30", "AW30", '["XYZ"]'),
+            ("di:3", "3", "OTHER BRAND", "OTHER CORP", "XX", "XX", '[]')]
+    for r in rows:
+        con.execute("INSERT INTO udi_device VALUES (?,?,?,?,?,?,?)", r)
+        con.execute("INSERT INTO udi_brand_fts(rowid, brand_name) VALUES (last_insert_rowid(), ?)", (r[2],))
+        con.execute("INSERT INTO udi_model_fts(rowid, version_or_model) VALUES (last_insert_rowid(), ?)", (r[4],))
+    con.execute("INSERT INTO pma_approval VALUES ('P999001','', 'ACME CORP','ACME WIDGET','generic','XYZ','2025-01-01','APPR')")
+    con.execute("INSERT INTO trial VALUES ('NCT99999999','ACME WIDGET trial','ACME CORP','COMPLETED','ACME WIDGET')")
+    con.commit(); con.close()
+    cfg = {"schema": "flagship-001.candidates.v1", "candidates": [{"number": "99", "slug": "ACME", "name": "Acme Widget", "queries": {"brand_fts": ["ACME"], "company_patterns": ["%acme%"], "model_fts": ["AW20"], "terms": ["ACME WIDGET"]}}]}
+    result = scan_candidates(str(db_path), cfg)
+    c = result["candidates"][0]
+    assert len(c["udi_rows"]) == 2
+    assert c["pma_samples"][0]["pma_number"] == "P999001"
+    assert len(c["trial_samples"]) == 1
+    assert scan_candidates(str(tmp_path / "missing.db"), cfg)["error"] == "reference_db_not_available"
+
+
+def test_index_and_diff(tmp_path):
+    seed = load_seed("FARAWAVE-01")
+    artifact = ROOT / "docs" / "data" / "flagship" / "FARAWAVE-01.contract-v1.json"
+    if not artifact.is_file():
+        import pytest
+        pytest.skip("FARAWAVE contract artifact not present")
+    c = json.loads(artifact.read_text(encoding="utf-8"))
+    idx_dir = tmp_path / "contracts"; idx_dir.mkdir()
+    (idx_dir / artifact.name).write_text(json.dumps(c, ensure_ascii=False), encoding="utf-8")
+    idx = build_index(idx_dir)
+    assert idx["summary"]["products"] == 1 and idx["products"][0]["slug"] == "farawave-01"
+    changed = json.loads(json.dumps(c)); changed["claims"][0]["evidence_excerpt"] = "changed for diff test"
+    d = diff_contracts(c, changed)
+    assert d["change_type"] == "changed" and d["claims_changed"] == 1
+    assert diff_contracts(c, c)["change_type"] == "unchanged"
+    assert diff_contracts(None, c)["change_type"] == "created"
+
+
+def test_discover_and_draft_seed_promotion(tmp_path):
+    db_path = tmp_path / "disc.db"
+    con = sqlite3.connect(str(db_path))
+    con.executescript("""
+    CREATE TABLE udi_device (device_key TEXT, di TEXT, brand_name TEXT, company_name TEXT, version_or_model TEXT, catalog_number TEXT, product_codes TEXT);
+    CREATE VIRTUAL TABLE udi_brand_fts USING fts5(brand_name, tokenize='trigram');
+    CREATE VIRTUAL TABLE udi_model_fts USING fts5(version_or_model, tokenize='trigram');
+    """)
+    for r in [("di:1", "1", "ACME WIDGET", "ACME CORP", "AW20", "AW20", '["XYZ"]'), ("di:2", "2", "ACME WIDGET", "ACME CORP", "AW30", "AW30", '["XYZ"]')]:
+        con.execute("INSERT INTO udi_device VALUES (?,?,?,?,?,?,?)", r)
+        con.execute("INSERT INTO udi_brand_fts(rowid, brand_name) VALUES (last_insert_rowid(), ?)", (r[2],))
+        con.execute("INSERT INTO udi_model_fts(rowid, version_or_model) VALUES (last_insert_rowid(), ?)", (r[4],))
+    con.commit(); con.close()
+    amb = discover("ACME WIDGET", str(db_path))
+    assert amb["status"] == "ambiguous" and len(amb["candidates"]) == 2
+    one = discover("AW20", str(db_path))
+    assert one["status"] == "candidate" and one["candidates"][0]["di"] == "1"
+    cfg = {"candidates": [{"number": "99", "slug": "ACME-99", "name": "Acme Widget", "manufacturer": "Acme Corp", "target_ready_for_seed": True,
+                           "anchors": {"udi_di": "1", "ref": "AW20", "brand_name": "ACME WIDGET", "product_codes": ["XYZ"]}, "observed_variants": [{"di": "2", "ref": "AW30"}]}]}
+    cfg_path = tmp_path / "candidates.json"; cfg_path.write_text(json.dumps(cfg), encoding="utf-8")
+    drafts = tmp_path / "drafts"; seeds = tmp_path / "seeds"; seeds.mkdir()
+    res = write_draft_seeds(str(cfg_path), str(drafts))
+    assert res["count"] == 1 and (drafts / "ACME-99.json").is_file()
+    refused = promote_seed("ACME-99", draft_dir=str(drafts), seeds_dir=str(seeds), confirm=False, reviewer="")
+    assert refused["status"] == "refused"
+    ok = promote_seed("ACME-99", draft_dir=str(drafts), seeds_dir=str(seeds), confirm=True, reviewer="industry-agent")
+    assert ok["status"] == "promoted" and (seeds / "ACME-99.json").is_file()
+    promoted = json.loads((seeds / "ACME-99.json").read_text(encoding="utf-8"))
+    assert promoted["seed_version"] == "flagship-001.seed.v1" and promoted["confirmation"]["status"] == "industry_confirmed"

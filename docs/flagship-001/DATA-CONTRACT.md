@@ -46,7 +46,7 @@
 }
 ```
 
-**FARAWAVE-01 实测**: 118 实体、41 EvidenceClaim、50 Relationship、18 coverage；离线快照构建约 0.13s。完整产物：`docs/data/flagship/FARAWAVE-01.contract-v1.json`。
+**FARAWAVE-01 实测**: 122 实体、41 EvidenceClaim、50 Relationship、19 coverage；离线快照构建约 0.13s。完整产物：`docs/data/flagship/FARAWAVE-01.contract-v1.json`。
 
 ## 4. 实体目录（Founder 24 类）
 
@@ -72,7 +72,7 @@
 | Recall | number, cfres_id, product, udi_di, dates, reason, batches, status | Z-2278-2025 |
 | SafetyNotice | event_id, title, source_id, event_date, first_detected_at | 2 条 BfArM FARAWAVE 安全通告 |
 | ProductImage | 图片 URL/出处/页码/许可（当前为空） | 不复制版权图；当前无合规入库图片 |
-| SourceDocument | title, url, publisher, source_type, evidence_grade, note, automation_origin, accessed_at | 19 个来源（S01–S18 + SRC-SEED） |
+| SourceDocument | title, url, publisher, source_type, evidence_grade, note, automation_origin, accessed_at | 23 个来源（S01–S22 + SRC-SEED） |
 | EvidenceClaim | 见 `5 | 顶层 claims，共 41 |
 | Relationship | 见 `6 | 顶层 relationships，共 50 |
 | ResearchQuestion | question, status, priority, basis | 8 个开放问题 |
@@ -121,7 +121,7 @@ Predicate：`manufactured_by, belongs_to_family, variant_of, part_of_system, com
 
 `coverage_matrix[]` 字段：`{source, status, result_count, result_summary, last_updated, error_reason, automation_origin}`。  
 状态枚举：found（已接入选回数据）、no_data（已查无匹配，不等于不存在）、not_connected（未接入/未配置）、inaccessible（访问失败/反爬/503/403）、failed（异常）。  
-**FARAWAVE 当前 18 行**: found 11 / no_data 2 / not_connected 4 / inaccessible 1 / failed 0。关键 found：udi_device 6、pma_approval 27、trial 1、fda_document 1（SSED 40 页）、radar events 4、research_report 57、existing_dossier 18 来源。旧 dossier “reference_slim 无直接命中”与实际查询冲突，已在 `conflicts` 显式保留为 superseded，当前以实时查询为准。
+**FARAWAVE 当前 18 行**: found 12 / no_data 2 / not_connected 4 / inaccessible 1 / failed 0。关键 found：udi_device 6、pma_approval 27、trial 1、fda_document 1（SSED 40 页）、radar events 4、research_report 57、existing_dossier 18 来源。旧 dossier “reference_slim 无直接命中”与实际查询冲突，已在 `conflicts` 显式保留为 superseded，当前以实时查询为准。
 
 **自动化分类映射**: Founder 六类 → 五枚举：AUTO_EXISTING（现有 DB/radar/只读快照）、AUTO_NEW（本专项新增自动采集/解析）、AGENT_RESEARCH（Agent 补充或档案映射结论）、MANUAL_VERIFIED（人工确认/种子/修正）、UNKNOWN（来源不明；保留 Founder UNKNOWN 含义）。  
 `automation_summary` 自动统计。当前 sources 19（AUTO_EXISTING 1 / AUTO_NEW 15 / AGENT_RESEARCH 0 / MANUAL_VERIFIED 3 / UNKNOWN 0）；claims 41（AUTO_EXISTING 4 / AUTO_NEW 29 / AGENT_RESEARCH 8 / MANUAL_VERIFIED 0 / UNKNOWN 0）。这些是来源/结论条数统计，不是完整度评分；人工判断贯穿分级和冲突处理。

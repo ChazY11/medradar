@@ -10,6 +10,7 @@ from typing import Any
 
 from .collect import collect_evidence, utc_now
 from .contract import build_contract, stable_hash, verify_contract
+from .diff import diff_contracts
 from .identity import DEFAULT_REFERENCE_DB, load_seed, resolve
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -115,9 +116,13 @@ def refresh(product: str, *, query: str | None = None, reference_db: str | None 
         contract = build_contract(seed, resolution, collection, run=run_entity, generated_at=started)
         current_hash = stable_hash(contract)
         existing_hash = previous_hash
-        if not existing_hash and out_file.is_file():
-            try: existing_hash = stable_hash(json.loads(out_file.read_text(encoding="utf-8")))
-            except ValueError: existing_hash = None
+        old_contract = None
+        if out_file.is_file():
+            try: old_contract = json.loads(out_file.read_text(encoding="utf-8"))
+            except ValueError: old_contract = None
+        if not existing_hash and old_contract is not None:
+            existing_hash = stable_hash(old_contract)
+        changes = diff_contracts(old_contract, contract)
         unchanged = bool(existing_hash and existing_hash == current_hash and out_file.is_file() and not force)
         stages.append({"name": "build", "status": "unchanged" if unchanged else "ok", "finished_at": utc_now(), "detail": {"content_hash": current_hash, "entities": {k: len(v) for k, v in (contract.get("entities") or {}).items() if v}, "claims": len(contract.get("claims") or [])}})
         if not unchanged:
@@ -145,7 +150,7 @@ def refresh(product: str, *, query: str | None = None, reference_db: str | None 
     report = {"status": "completed", "product": slug, "product_id": seed.get("product_id"), "run_id": run_id,
               "stage_status": {s["name"]: s["status"] for s in stages}, "artifact": _display_path(out_file),
               "content_hash": current_hash, "input_fingerprint": fp, "created": not unchanged, "cached": False,
-              "verify": verify, "stages": stages, "generated_at": started}
+              "verify": verify, "stages": stages, "changes": changes, "generated_at": started}
     _atomic_write(state_file, json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     return report
 

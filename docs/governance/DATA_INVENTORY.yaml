@@ -1452,3 +1452,33 @@ entries:
     status: GREEN
     content: json
     synthetic: false
+  - path: docs/data/flagship/candidates-02-10.scan.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship/index.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: config/flagship/candidates.json
+    source_id: curated_configuration
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: config/flagship/drafts/MICRA-AV2.json
+    source_id: curated_configuration
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: config/flagship/drafts/INTELLIVUE-MX850.json
+    source_id: curated_configuration
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: config/flagship/drafts/EVITA-V800.json
+    source_id: curated_configuration
+    status: GREEN
+    content: json
+    synthetic: false

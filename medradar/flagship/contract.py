@@ -7,6 +7,9 @@ import re
 from datetime import datetime, timezone
 from typing import Any
 
+from .sections import audit_document_sections
+from .quality import summarize_contract
+
 CONTRACT_VERSION = "flagship-001.contract.v1"
 ENTITY_TYPES = ("Manufacturer","Company","ProductFamily","Product","ProductVariant","DeviceIdentifier",
     "RegulatorySubmission","TechnicalSpecification","Component","Material","VerificationTest","ClinicalTrial",
@@ -102,6 +105,7 @@ def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, coll
     ref = str(ident.get("ref") or ""); di = str(ident.get("udi_di") or ""); pma = str(ident.get("pma") or "")
     dossier = collection.get("dossier") if isinstance(collection.get("dossier"), dict) else {}
     reference = collection.get("reference") or {}; radar = collection.get("radar") or {}
+    section_audit = audit_document_sections(reference)
     dossier_sources = dossier.get("sources") or [] if dossier else []
     source_map = {str(s.get("id")): s for s in dossier_sources if isinstance(s, dict) and s.get("id")}
     def _src_url(sid: str | None) -> str | None:
@@ -312,6 +316,12 @@ def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, coll
             _claim(claims, subject_id=target_id, claim_type="postmarket_maude_31mm_event_type_count", value=v, unit="reports", conditions=f"event_type={k}; exact brand string 31MM; report-level count, not incidence", source_id=maude31_src or maude_src, source_url=_src_url(maude31_src or maude_src), evidence_excerpt=f"MAUDE exact 31MM event_type {k}={v}", match_method="maude_31mm_report_count", evidence_grade="B", verification_status="supported", observed_at=observed_at, automation_origin="AUTO_NEW")
     mi = reference.get("maude_failure_index") or {}
     _claim(claims, subject_id=target_id, claim_type="maude_local_index_coverage", value=mi, unit=None, conditions="reference_slim.maude_failure_index lookup for brand/model/product_code; zero is not absence", source_id=radar_src, source_url=None, evidence_excerpt=f"brand={mi.get('brand_farawave_count')}; model={mi.get('model_target_count')}; qzi={mi.get('qzi_count')}", match_method="reference_snapshot_query", evidence_grade="B", verification_status="supported" if any((v or 0) for v in mi.values()) else "unknown", observed_at=observed_at, automation_origin="AUTO_EXISTING", source_table="reference_slim.maude_failure_index")
+    for cand in section_audit.get("extracted_spec_candidates") or []:
+        _claim(claims, subject_id=target_id, claim_type="document_section_spec_candidate", value=cand.get("value"), unit=cand.get("unit"),
+               conditions=f"locator={cand.get('locator')}; confidence={cand.get('confidence')}; review_status={cand.get('review_status')}",
+               source_id=official_src, source_url=_src_url(official_src), page_or_section=cand.get("locator"),
+               evidence_excerpt=str(cand.get("context") or "")[:500], match_method="fda_document_section_regex",
+               evidence_grade="C", verification_status="candidate", observed_at=observed_at, automation_origin="AUTO_NEW", source_table="fda_document_section")
     # --- research questions, report, run
     for q in dossier.get("unknowns") or []:
         qid = stable_id("question", sslug, q)
@@ -338,6 +348,8 @@ def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, coll
             legacy_conflicts.append({"topic": "dossier v0.1 coverage vs live query", "detail": f"legacy dossier coverage row '{src_txt}' ({item.get('status')}: {item.get('result')}) is superseded by live snapshot rows; live counts retained, legacy statement preserved here rather than silently merged."})
             continue
         _add_cov({"source": item.get("source"), "status": item.get("status"), "result": item.get("result"), "updated": None, "automation_origin": _origin(item.get("origin") or "existing_medradar")})
+    if section_audit.get("section_count"):
+        cov_map["reference_slim.fda_document_section"] = {"source": "reference_slim.fda_document_section", "status": "found", "result_count": section_audit.get("section_count"), "result_summary": f"usable={len(section_audit.get('usable_section_ids') or [])}; quarantined={len(section_audit.get('quarantined_section_ids') or [])}", "last_updated": None, "error_reason": None, "automation_origin": "AUTO_EXISTING"}
     coverage = sorted(cov_map.values(), key=lambda x: x["source"])
     conflicts = list(dossier.get("conflicts") or []) + legacy_conflicts
     # --- run entity
@@ -361,14 +373,16 @@ def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, coll
                 "relationships": sorted(rels, key=lambda r: r["id"]), "coverage_matrix": coverage,
                 "automation_summary": {"sources": auto, "claims": claims_auto, "coverage": coverage_counts, "entity_types": {k: len(v) for k, v in E.items()}},
                 "unknowns": list(dossier.get("unknowns") or []) or (["full BOM and internal manufacturing details not public"] if not dossier else []),
+                "data_quality": {"section_audit": section_audit},
                 "conflicts": conflicts, "source_origin": dossier.get("source_origin") or {}}
     # keep entities sorted by id for deterministic artifacts
     for k in E: E[k] = sorted(E[k], key=lambda x: str(x.get("id")))
+    contract["quality_summary"] = summarize_contract(contract)
     return contract
 
 
 def stable_hash(contract: dict[str, Any]) -> str:
-    payload = {k: contract.get(k) for k in ("contract_version","product_id","slug","identity","entities","claims","relationships","coverage_matrix","unknowns","conflicts")}
+    payload = {k: contract.get(k) for k in ("contract_version","product_id","slug","identity","entities","claims","relationships","coverage_matrix","unknowns","conflicts","data_quality","quality_summary")}
     # entity ResearchRun carries volatile timestamps; exclude it from idempotence hash
     payload["entities"] = {k: [r for r in v if r.get("type") != "ResearchRun"] if isinstance(v, list) else v for k, v in (payload.get("entities") or {}).items()}
     return hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")).hexdigest()

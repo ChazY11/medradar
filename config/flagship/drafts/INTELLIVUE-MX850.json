@@ -1,0 +1,59 @@
+{
+  "seed_version": "flagship-001.seed.draft.v1",
+  "slug": "INTELLIVUE-MX850",
+  "product_id": "FLAGSHIP-001-06",
+  "title_zh": "Philips IntelliVue MX850",
+  "title_en": "Philips IntelliVue MX850",
+  "aliases": {
+    "zh": [],
+    "en": [
+      "Philips IntelliVue MX850",
+      "IntelliVue Patient Monitor MX850"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Philips Medizin Systeme Böblingen GmbH",
+    "company": "Philips Medizin Systeme Böblingen GmbH",
+    "brand": "IntelliVue Patient Monitor MX850",
+    "family": "Philips IntelliVue MX850",
+    "product": "Philips IntelliVue MX850",
+    "variant_label": "IntelliVue Patient Monitor MX850",
+    "ref": "866470",
+    "udi_di": "00884838070790",
+    "pma": null,
+    "product_code": "MHX",
+    "recall_numbers": [],
+    "clinical_trials": [],
+    "system": null
+  },
+  "negative_terms": [],
+  "other_observed_variants": [],
+  "acceptance": {
+    "required_identifiers": {
+      "ref": "866470",
+      "udi_di": "00884838070790",
+      "product_code": "MHX"
+    },
+    "forbidden_target_variant_terms": [],
+    "required_trials": [],
+    "required_recalls": [],
+    "required_relations": [
+      "variant_of",
+      "belongs_to_family",
+      "manufactured_by"
+    ],
+    "system_scope_predicates": [],
+    "candidate_patent_predicate": "candidate_patent",
+    "min_claims": 1,
+    "required_spec_units": false
+  },
+  "confirmation": {
+    "status": "draft_pending_industry_confirmation",
+    "generated_at": "2026-12-19T06:51:32Z",
+    "note": "Automated anchors only; do not promote without industry confirmation."
+  },
+  "sources": [
+    "docs/data/flagship/candidates-02-10.scan.json"
+  ],
+  "notes": "No exact MX850 510k in fda_510k_page snapshot; older IntelliVue K records exist but not exact model-specific; UDI row is strong identity anchor"
+}

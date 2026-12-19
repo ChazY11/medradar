@@ -1,0 +1,205 @@
+{
+  "schema": "flagship-001.index.v1",
+  "generated_at": "2026-12-19T06:51:04Z",
+  "products": [
+    {
+      "product_id": "FLAGSHIP-001-01",
+      "slug": "farawave-01",
+      "title_zh": "Boston Scientific FARAWAVE 1.0 脉冲电场消融导管（31 mm）",
+      "title_en": "Boston Scientific FARAWAVE 1.0 Pulsed Field Ablation Catheter, 31 mm",
+      "contract_version": "flagship-001.contract.v1",
+      "generated_at": "2026-12-19T06:51:04Z",
+      "identity": {
+        "target_variant_id": "variant:farawave-01",
+        "ref": "M004PF41M401",
+        "udi_di": "00191506043148",
+        "pma": "P230030",
+        "product_code": "QZI"
+      },
+      "verify": {
+        "passed": true,
+        "checks_passed": 13,
+        "checks_total": 13
+      },
+      "counts": {
+        "claims": 41,
+        "coverage": 19,
+        "entities": 122,
+        "relationships": 50,
+        "research_questions": 9,
+        "sources": 23
+      },
+      "coverage_status": {
+        "found": 12,
+        "inaccessible": 1,
+        "no_data": 2,
+        "not_connected": 4
+      },
+      "auto_sourced_ratio": 0.805,
+      "data_quality": {
+        "finding_codes": {
+          "section_empty_body": 1,
+          "section_pma_code_mismatch": 3,
+          "section_product_name_absent": 1
+        },
+        "high_severity_findings": 3,
+        "quarantined_sections": 4,
+        "section_count": 4,
+        "usable_sections": 0
+      },
+      "gaps": {
+        "claims_without_page_or_section": 41,
+        "claims_without_source": 4,
+        "inaccessible_count": 1,
+        "no_data_count": 2,
+        "not_connected_count": 4,
+        "section_quarantined_count": 4
+      },
+      "content_hash": "09929da58003da180a035452564978d2d4a4cabb900e86f782973ce7cbff5654",
+      "artifact": "FARAWAVE-01.contract-v1.json"
+    }
+  ],
+  "candidates": [
+    {
+      "number": "02",
+      "slug": "MICRA-AV2",
+      "name": "Medtronic Micra AV2",
+      "manufacturer": "Medtronic, Inc.",
+      "status": "variant_ready_for_seed",
+      "target_ready_for_seed": true,
+      "anchors": {
+        "udi_di": "00763000078645",
+        "ref": "MC2AVR1",
+        "brand_name": "Micra™ AV2",
+        "product_codes": [
+          "PNJ"
+        ],
+        "pma": "P150033",
+        "pma_scope": "family/follow-up supplements mention MC2AVR1; not variant-exclusive"
+      }
+    },
+    {
+      "number": "03",
+      "slug": "TRICLIP-G4",
+      "name": "Abbott TriClip G4",
+      "manufacturer": "Abbott Medical",
+      "status": "regulatory_anchor_found_variant_unresolved",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "pma": "P230007",
+        "product_codes": [
+          "NPS"
+        ],
+        "trade_name": "TriClip Systems / TriClip Delivery System"
+      }
+    },
+    {
+      "number": "04",
+      "slug": "EVOQUE",
+      "name": "Edwards EVOQUE",
+      "manufacturer": "Edwards Lifesciences LLC",
+      "status": "family_and_variants_found_size_selection_required",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "pma": "P230013",
+        "product_codes": [
+          "NPW",
+          "QWA"
+        ],
+        "system_model": "9850EV"
+      }
+    },
+    {
+      "number": "05",
+      "slug": "VOLUSON-SIGNATURE-20",
+      "name": "GE HealthCare Voluson Signature 20",
+      "manufacturer": "GE HealthCare",
+      "status": "brand_found_target_unresolved",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "brand": "Voluson",
+        "company_observed": "GE Healthcare Austria GmbH & Co OG"
+      }
+    },
+    {
+      "number": "06",
+      "slug": "INTELLIVUE-MX850",
+      "name": "Philips IntelliVue MX850",
+      "manufacturer": "Philips Medizin Systeme Böblingen GmbH",
+      "status": "variant_ready_for_seed",
+      "target_ready_for_seed": true,
+      "anchors": {
+        "udi_di": "00884838070790",
+        "ref": "866470",
+        "model": "IntelliVue Patient Monitor MX850",
+        "brand_name": "IntelliVue Patient Monitor MX850",
+        "product_codes": [
+          "MHX"
+        ]
+      }
+    },
+    {
+      "number": "07",
+      "slug": "EVITA-V800",
+      "name": "Dräger Evita V800",
+      "manufacturer": "Drägerwerk AG & Co. KGaA",
+      "status": "variant_ready_for_seed",
+      "target_ready_for_seed": true,
+      "anchors": {
+        "udi_di": "04048675542148",
+        "ref": "8422500",
+        "brand_name": "Evita V800",
+        "product_codes": [
+          "CBK"
+        ]
+      }
+    },
+    {
+      "number": "08",
+      "slug": "HUGO-RAS",
+      "name": "Medtronic Hugo RAS",
+      "manufacturer": "Medtronic",
+      "status": "trial_anchor_only",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "trials": [
+          "NCT05715827",
+          "NCT05696444",
+          "NCT06445504"
+        ]
+      }
+    },
+    {
+      "number": "09",
+      "slug": "HARMONIC-1100",
+      "name": "Ethicon HARMONIC 1100",
+      "manufacturer": "Ethicon Endo-Surgery, LLC",
+      "status": "brand_found_target_unresolved",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "brand": "Harmonic",
+        "company_observed": "ETHICON ENDO-SURGERY, LLC"
+      }
+    },
+    {
+      "number": "10",
+      "slug": "MASIMO-ROOT",
+      "name": "Masimo Root",
+      "manufacturer": "Masimo Corporation",
+      "status": "family_variants_found_variant_selection_required",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "product_codes": [
+          "MWI"
+        ],
+        "company": "MASIMO CORPORATION"
+      }
+    }
+  ],
+  "summary": {
+    "products": 1,
+    "verified_products": 1,
+    "candidates": 9,
+    "candidates_ready_for_seed": 3
+  }
+}

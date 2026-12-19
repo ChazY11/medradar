@@ -75,7 +75,13 @@ def query_reference(db_path: str | None, seed: dict[str, Any]) -> tuple[dict[str
                 marks = ",".join("?" for _ in ids)
                 got, _ = _rows(db_path, f"SELECT COUNT(*) AS n FROM fda_document_section WHERE document_id IN ({marks})", tuple(ids))
                 sec_count = int((got or [{"n": 0}])[0].get("n") or 0)
-        out["fda_document_sections"] = {"count": sec_count}
+        sec_rows = []
+        if docs:
+            ids = [d["document_id"] for d in docs if d.get("document_id") is not None]
+            if ids:
+                marks = ",".join("?" for _ in ids)
+                sec_rows, _ = _rows(db_path, f"SELECT section_id,document_id,section_name,heading_text,char_start,char_end,length(body) AS body_len,body FROM fda_document_section WHERE document_id IN ({marks}) ORDER BY char_start LIMIT 200", tuple(ids))
+        out["fda_document_sections"] = {"count": sec_count, "sections": [{"document_id": r.get("document_id"), "section_id": r.get("section_id"), "section_name": r.get("section_name"), "heading_text": r.get("heading_text"), "char_start": r.get("char_start"), "char_end": r.get("char_end"), "body_len": r.get("body_len"), "body": r.get("body")} for r in (sec_rows or [])]}
         cov.append({"source": "reference_slim.fda_document", "status": "found" if docs else "no_data", "result_count": len(docs or []), "last_updated": None, "error_reason": err, "automation_origin": "AUTO_EXISTING", "note": f"pma={pma}; sections={sec_count}"})
     else:
         out["fda_document"] = []; out["fda_document_sections"] = {"count": 0}
@@ -140,6 +146,7 @@ def collect_evidence(seed: dict[str, Any], *, reference_db: str | None = None, r
             {"source": "reference_slim.pma_approval", "status": "found" if pma_rows else "no_data", "result_count": len(pma_rows), "last_updated": queried_at, "error_reason": None, "automation_origin": "AUTO_EXISTING"},
             {"source": "reference_slim.trial", "status": "found" if trials else "no_data", "result_count": len(trials), "last_updated": queried_at, "error_reason": None, "automation_origin": "AUTO_EXISTING"},
             {"source": "reference_slim.fda_document", "status": "found" if docs else "no_data", "result_count": len(docs), "last_updated": queried_at, "error_reason": None, "automation_origin": "AUTO_EXISTING", "note": f"sections={int(secs.get('count') or 0)}"},
+            {"source": "reference_slim.fda_document_section", "status": "found" if int(secs.get('count') or 0) else "no_data", "result_count": int(secs.get('count') or 0), "last_updated": queried_at, "error_reason": None, "automation_origin": "AUTO_EXISTING", "note": "section metadata; pollution quarantined (see data_quality)"},
             {"source": "reference_slim.maude_failure_index", "status": "found" if any((v or 0) > 0 for v in maude.values() if isinstance(v, int)) else "no_data", "result_count": sum(v or 0 for v in maude.values() if isinstance(v, int)), "last_updated": queried_at, "error_reason": None, "automation_origin": "AUTO_EXISTING", "note": "index lookup only; zero is not proof of absence"},
         ])
         # snapshot may include radar data too; fill radar

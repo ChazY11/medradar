@@ -1,0 +1,3570 @@
+{
+  "schema": "flagship-001.candidate-scan.v1",
+  "generated_at": "2026-12-19T06:48:42Z",
+  "source": "production reference_slim.db read-only queries (UDI FTS/PMA/510k/trial) on 2026-12-19",
+  "raw_evidence": {
+    "10": {
+      "name": "Masimo Root",
+      "brand_queries": [
+        {
+          "query": "ROOT",
+          "rows": 6,
+          "samples": [
+            {
+              "device_key": "di:07350046132030",
+              "di": "07350046132030",
+              "brand_name": "IRMA™ CO2 Root",
+              "company_name": "MASIMO CORPORATION",
+              "version_or_model": "CO2 Root",
+              "catalog_number": "4429",
+              "product_codes": "[\"CCK\"]"
+            },
+            {
+              "device_key": "di:00843997014168",
+              "di": "00843997014168",
+              "brand_name": "Root",
+              "company_name": "MASIMO CORPORATION",
+              "version_or_model": "9905",
+              "catalog_number": null,
+              "product_codes": "[\"MWI\"]"
+            },
+            {
+              "device_key": "di:00843997014151",
+              "di": "00843997014151",
+              "brand_name": "Root",
+              "company_name": "MASIMO CORPORATION",
+              "version_or_model": "9904",
+              "catalog_number": null,
+              "product_codes": "[\"MWI\"]"
+            },
+            {
+              "device_key": "di:00843997012904",
+              "di": "00843997012904",
+              "brand_name": "ISA AX + Root",
+              "company_name": "MASIMO CORPORATION",
+              "version_or_model": "4376",
+              "catalog_number": null,
+              "product_codes": "[]"
+            },
+            {
+              "device_key": "di:00843997011907",
+              "di": "00843997011907",
+              "brand_name": "Root™ with noninvasive blood pressure and temperature",
+              "company_name": "MASIMO CORPORATION",
+              "version_or_model": "9695",
+              "catalog_number": null,
+              "product_codes": "[\"MWI\"]"
+            },
+            {
+              "device_key": "di:00843997008280",
+              "di": "00843997008280",
+              "brand_name": "Root™",
+              "company_name": "MASIMO CORPORATION",
+              "version_or_model": "9515",
+              "catalog_number": null,
+              "product_codes": "[\"MWI\"]"
+            }
+          ]
+        }
+      ],
+      "distinct_companies_sample": [
+        "INTRINSIC THERAPEUTICS, INC.",
+        "MAILLEFER INSTRUMENTS HOLDING Sàrl",
+        "KaVo Dental GmbH",
+        "First Scientific Dental Materials GmbH",
+        "bredent GmbH & Co. KG",
+        "Gebr. Brasseler GmbH & Co. KG",
+        "IVOCLAR VIVADENT AKTIENGESELLSCHAFT",
+        "W.H. Holden, Inc.",
+        "EDGE ENDO LLC",
+        "JBC and Company",
+        "SCOTT'S DENTAL SUPPLY L.L.C.",
+        "BISCO INC.",
+        "PEARSON DENTAL SUPPLIES, INC.",
+        "TULSA DENTAL PRODUCTS LLC",
+        "PULPDENT CORPORATION"
+      ],
+      "model_queries": [
+        {
+          "query": "ROOT",
+          "rows": 10,
+          "samples": [
+            {
+              "device_key": "di:D716PROROOTES1",
+              "di": "D716PROROOTES1",
+              "brand_name": "ProRoot ES",
+              "company_name": "TULSA DENTAL PRODUCTS LLC",
+              "version_or_model": "PROROOTES",
+              "catalog_number": "PROROOTES",
+              "product_codes": "[\"KIF\"]"
+            },
+            {
+              "device_key": "di:D716PROROOT5W1",
+              "di": "D716PROROOT5W1",
+              "brand_name": "ProRoot MTA",
+              "company_name": "TULSA DENTAL PRODUCTS LLC",
+              "version_or_model": "PROROOT5W",
+              "catalog_number": "PROROOT5W",
+              "product_codes": "[\"KIF\"]"
+            },
+            {
+              "device_key": "di:D716PROROOT2W1",
+              "di": "D716PROROOT2W1",
+              "brand_name": "ProRoot MTA",
+              "company_name": "TULSA DENTAL PRODUCTS LLC",
+              "version_or_model": "PROROOT2W",
+              "catalog_number": "PROROOT2W",
+              "product_codes": "[\"KIF\"]"
+            },
+            {
+              "device_key": "di:D6501550AROOT0",
+              "di": "D6501550AROOT0",
+              "brand_name": "CONTEMPORARY ORTHO-JET POWDER",
+              "company_name": "LANG DENTAL MANUFACTURING CO., INC.",
+              "version_or_model": "2.3 KG ROOT BEER",
+              "catalog_number": "1550AROOT",
+              "product_codes": "[\"EBI\"]"
+            },
+            {
+              "device_key": "di:B9745039850",
+              "di": "B9745039850",
+              "brand_name": "Elevator",
+              "company_name": "DR.FRIGZ INTERNATIONAL(PVT)LTD,",
+              "version_or_model": "Dental Root Elevator",
+              "catalog_number": "503985",
+              "product_codes": "[\"EMJ\"]"
+            },
+            {
+              "device_key": "di:B9745039630",
+              "di": "B9745039630",
+              "brand_name": "Elevator",
+              "company_name": "DR.FRIGZ INTERNATIONAL(PVT)LTD,",
+              "version_or_model": "Dental Root Elevator",
+              "catalog_number": "503963",
+              "product_codes": "[\"EMJ\"]"
+            }
+          ]
+        }
+      ]
+    },
+    "02": {
+      "name": "Medtronic Micra AV2",
+      "brand_queries": [
+        {
+          "query": "MICRA",
+          "rows": 6,
+          "samples": [
+            {
+              "device_key": "di:00763000078683",
+              "di": "00763000078683",
+              "brand_name": "Micra™ VR2",
+              "company_name": "MEDTRONIC, INC.",
+              "version_or_model": "MC2VR01",
+              "catalog_number": null,
+              "product_codes": "[\"PNJ\"]"
+            },
+            {
+              "device_key": "di:00763000078645",
+              "di": "00763000078645",
+              "brand_name": "Micra™ AV2",
+              "company_name": "MEDTRONIC, INC.",
+              "version_or_model": "MC2AVR1",
+              "catalog_number": null,
+              "product_codes": "[\"PNJ\"]"
+            },
+            {
+              "device_key": "di:00763000078621",
+              "di": "00763000078621",
+              "brand_name": "Micra™ AV",
+              "company_name": "MEDTRONIC, INC.",
+              "version_or_model": "MC1AVR1",
+              "catalog_number": null,
+              "product_codes": "[\"PNJ\"]"
+            },
+            {
+              "device_key": "di:00643169711761",
+              "di": "00643169711761",
+              "brand_name": "Micra™",
+              "company_name": "MEDTRONIC, INC.",
+              "version_or_model": "MC1VR01US",
+              "catalog_number": null,
+              "product_codes": "[\"PNJ\"]"
+            },
+            {
+              "device_key": "di:00643169529748",
+              "di": "00643169529748",
+              "brand_name": "Micra™",
+              "company_name": "MEDTRONIC, INC.",
+              "version_or_model": "MC1VR01US",
+              "catalog_number": null,
+              "product_codes": "[\"PNJ\"]"
+            },
+            {
+              "device_key": "di:00643169359888",
+              "di": "00643169359888",
+              "brand_name": "Micra™ Introducer",
+              "company_name": "MEDTRONIC, INC.",
+              "version_or_model": "MI2355A",
+              "catalog_number": null,
+              "product_codes": "[\"DYB\"]"
+            }
+          ]
+        }
+      ],
+      "distinct_companies_sample": [
+        "MEDTRONIC, INC.",
+        "Roche Diagnostics GmbH"
+      ],
+      "model_queries": [
+        {
+          "query": "AV2",
+          "rows": 10,
+          "samples": [
+            {
+              "device_key": "di:J017AV2R25T540",
+              "di": "J017AV2R25T540",
+              "brand_name": "VITAPAN Plus",
+              "company_name": "Vita - Zahnfabrik H. Rauter Gesellschaft mit beschränkter Haftung & Co Kommanditgesellschaft",
+              "version_or_model": "AV2R25T54",
+              "catalog_number": null,
+              "product_codes": "[\"ELM\"]"
+            },
+            {
+              "device_key": "di:J017AV2R25T500",
+              "di": "J017AV2R25T500",
+              "brand_name": "VITAPAN Plus",
+              "company_name": "Vita - Zahnfabrik H. Rauter Gesellschaft mit beschränkter Haftung & Co Kommanditgesellschaft",
+              "version_or_model": "AV2R25T50",
+              "catalog_number": null,
+              "product_codes": "[\"ELM\"]"
+            },
+            {
+              "device_key": "di:J017AV2R25T480",
+              "di": "J017AV2R25T480",
+              "brand_name": "VITAPAN Plus",
+              "company_name": "Vita - Zahnfabrik H. Rauter Gesellschaft mit beschränkter Haftung & Co Kommanditgesellschaft",
+              "version_or_model": "AV2R25T48",
+              "catalog_number": null,
+              "product_codes": "[\"ELM\"]"
+            },
+            {
+              "device_key": "di:J017AV2R25T470",
+              "di": "J017AV2R25T470",
+              "brand_name": "VITAPAN Plus",
+              "company_name": "Vita - Zahnfabrik H. Rauter Gesellschaft mit beschränkter Haftung & Co Kommanditgesellschaft",
+              "version_or_model": "AV2R25T47",
+              "catalog_number": null,
+              "product_codes": "[\"ELM\"]"
+            },
+            {
+              "device_key": "di:J017AV2R25T460",
+              "di": "J017AV2R25T460",
+              "brand_name": "VITAPAN Plus",
+              "company_name": "Vita - Zahnfabrik H. Rauter Gesellschaft mit beschränkter Haftung & Co Kommanditgesellschaft",
+              "version_or_model": "AV2R25T46",
+              "catalog_number": null,
+              "product_codes": "[\"ELM\"]"
+            },
+            {
+              "device_key": "di:J017AV2R25T440",
+              "di": "J017AV2R25T440",
+              "brand_name": "VITAPAN Plus",
+              "company_name": "Vita - Zahnfabrik H. Rauter Gesellschaft mit beschränkter Haftung & Co Kommanditgesellschaft",
+              "version_or_model": "AV2R25T44",
+              "catalog_number": null,
+              "product_codes": "[\"ELM\"]"
+            }
+          ]
+        },
+        {
+          "query": "MC2AV",
+          "rows": 1,
+          "samples": [
+            {
+              "device_key": "di:00763000078645",
+              "di": "00763000078645",
+              "brand_name": "Micra™ AV2",
+              "company_name": "MEDTRONIC, INC.",
+              "version_or_model": "MC2AVR1",
+              "catalog_number": null,
+              "product_codes": "[\"PNJ\"]"
+            }
+          ]
+        }
+      ]
+    },
+    "03": {
+      "name": "Abbott TriClip G4",
+      "brand_queries": [
+        {
+          "query": "TRICLIP",
+          "rows": 0,
+          "samples": []
+        }
+      ],
+      "distinct_companies_sample": [
+        "ATRICURE, INC.",
+        "ST. JUDE MEDICAL, INC."
+      ],
+      "model_queries": [
+        {
+          "query": "TRICLIP",
+          "rows": 0,
+          "samples": []
+        },
+        {
+          "query": "G4",
+          "rows": 0,
+          "samples": []
+        }
+      ]
+    },
+    "04": {
+      "name": "Edwards EVOQUE",
+      "brand_queries": [
+        {
+          "query": "EVOQUE",
+          "rows": 13,
+          "samples": [
+            {
+              "device_key": "di:00690103219579",
+              "di": "00690103219579",
+              "brand_name": "Edwards EVOQUE Stabilizer",
+              "company_name": "Edwards Lifesciences LLC",
+              "version_or_model": "9850SZUS",
+              "catalog_number": "9850SZUS",
+              "product_codes": "[\"QWA\"]"
+            },
+            {
+              "device_key": "di:00690103219562",
+              "di": "00690103219562",
+              "brand_name": "Edwards EVOQUE Loading System",
+              "company_name": "Edwards Lifesciences LLC",
+              "version_or_model": "9850LSB",
+              "catalog_number": "9850LSBUS",
+              "product_codes": "[\"NPW\"]"
+            },
+            {
+              "device_key": "di:00690103219074",
+              "di": "00690103219074",
+              "brand_name": "Edwards EVOQUE Valve",
+              "company_name": "Edwards Lifesciences LLC",
+              "version_or_model": "9850EV56US",
+              "catalog_number": "9850EV56US",
+              "product_codes": "[\"NPW\"]"
+            },
+            {
+              "device_key": "di:00690103217773",
+              "di": "00690103217773",
+              "brand_name": "Edwards EVOQUE Loading System",
+              "company_name": "Edwards Lifesciences LLC",
+              "version_or_model": "9850LSAUS",
+              "catalog_number": "9850LSAUS",
+              "product_codes": "[\"NPW\"]"
+            },
+            {
+              "device_key": "di:00690103217520",
+              "di": "00690103217520",
+              "brand_name": "EVOQUE",
+              "company_name": "Edwards Lifesciences LLC",
+              "version_or_model": "9850TDSUS",
+              "catalog_number": "9850TDSUS",
+              "product_codes": "[\"NPW\"]"
+            },
+            {
+              "device_key": "di:00690103217513",
+              "di": "00690103217513",
+              "brand_name": "EVOQUE",
+              "company_name": "Edwards Lifesciences LLC",
+              "version_or_model": "9850SBUS",
+              "catalog_number": "9850SBUS",
+              "product_codes": "[\"QWA\"]"
+            },
+            {
+              "device_key": "di:00690103217506",
+              "di": "00690103217506",
+              "brand_name": "EVOQUE",
+              "company_name": "Edwards Lifesciences LLC",
+              "version_or_model": "9850DKUS",
+              "catalog_number": "9850DKUS",
+              "product_codes": "[\"NPW\"]"
+            },
+            {
+              "device_key": "di:00690103217490",
+              "di": "00690103217490",
+              "brand_name": "EVOQUE",
+              "company_name": "Edwards Lifesciences LLC",
+              "version_or_model": "9850LSUS",
+              "catalog_number": "9850LSUS",
+              "product_codes": "[\"NPW\"]"
+            },
+            {
+              "device_key": "di:00690103217483",
+              "di": "00690103217483",
+              "brand_name": "EVOQUE",
+              "company_name": "Edwards Lifesciences LLC",
+              "version_or_model": "9850PTUS",
+              "catalog_number": "9850PTUS",
+              "product_codes": "[\"QWA\"]"
+            },
+            {
+              "device_key": "di:00690103217476",
+              "di": "00690103217476",
+              "brand_name": "EVOQUE",
+              "company_name": "Edwards Lifesciences LLC",
+              "version_or_model": "9850BAUS",
+              "catalog_number": "9850BAUS",
+              "product_codes": "[\"QWA\"]"
+            },
+            {
+              "device_key": "di:00690103217469",
+              "di": "00690103217469",
+              "brand_name": "EVOQUE",
+              "company_name": "Edwards Lifesciences LLC",
+              "version_or_model": "9850EV52US",
+              "catalog_number": "9850EV52US",
+              "product_codes": "[\"NPW\"]"
+            },
+            {
+              "device_key": "di:00690103217452",
+              "di": "00690103217452",
+              "brand_name": "EVOQUE",
+              "company_name": "Edwards Lifesciences LLC",
+              "version_or_model": "9850EV48US",
+              "catalog_number": "9850EV48US",
+              "product_codes": "[\"NPW\"]"
+            }
+          ]
+        }
+      ],
+      "distinct_companies_sample": [
+        "Edwards Lifesciences LLC"
+      ],
+      "model_queries": [
+        {
+          "query": "EVOQUE",
+          "rows": 0,
+          "samples": []
+        }
+      ]
+    },
+    "05": {
+      "name": "GE HealthCare Voluson Signature 20",
+      "brand_queries": [
+        {
+          "query": "VOLUSON",
+          "rows": 25,
+          "samples": [
+            {
+              "device_key": "di:00840682145411",
+              "di": "00840682145411",
+              "brand_name": "Voluson",
+              "company_name": "GE Healthcare Austria GmbH & Co OG",
+              "version_or_model": "E BT19 to BT20 UPG",
+              "catalog_number": null,
+              "product_codes": "[\"IYO\", \"IYN\", \"ITX\"]"
+            },
+            {
+              "device_key": "di:00840682144353",
+              "di": "00840682144353",
+              "brand_name": "Voluson",
+              "company_name": "GE Healthcare Austria GmbH & Co OG",
+              "version_or_model": "E10 BT20",
+              "catalog_number": null,
+              "product_codes": "[\"IYN\", \"IYO\", \"ITX\"]"
+            },
+            {
+              "device_key": "di:00840682144346",
+              "di": "00840682144346",
+              "brand_name": "Voluson",
+              "company_name": "GE Healthcare Austria GmbH & Co OG",
+              "version_or_model": "VE8 BT20",
+              "catalog_number": null,
+              "product_codes": "[\"IYO\", \"IYN\", \"ITX\"]"
+            },
+            {
+              "device_key": "di:00840682144339",
+              "di": "00840682144339",
+              "brand_name": "Voluson",
+              "company_name": "GE Healthcare Austria GmbH & Co OG",
+              "version_or_model": "E6 BT20",
+              "catalog_number": null,
+              "product_codes": "[\"ITX\", \"IYO\", \"IYN\"]"
+            },
+            {
+              "device_key": "di:00840682142588",
+              "di": "00840682142588",
+              "brand_name": "Voluson",
+              "company_name": "GE Healthcare Austria GmbH & Co OG",
+              "version_or_model": "E BT17 to BT19 UPG",
+              "catalog_number": null,
+              "product_codes": "[\"IYN\", \"IYO\", \"ITX\"]"
+            },
+            {
+              "device_key": "di:00840682139533",
+              "di": "00840682139533",
+              "brand_name": "Voluson",
+              "company_name": "GE Healthcare Austria GmbH & Co OG",
+              "version_or_model": "E BT18 to BT19 UPG",
+              "catalog_number": null,
+              "product_codes": "[\"ITX\", \"IYN\", \"IYO\"]"
+            },
+            {
+              "device_key": "di:00840682139168",
+              "di": "00840682139168",
+              "brand_name": "Voluson",
+              "company_name": "GE Healthcare Austria GmbH & Co OG",
+              "version_or_model": "VE8 BT19",
+              "catalog_number": null,
+              "product_codes": "[\"ITX\", \"IYO\", \"IYN\"]"
+            },
+            {
+              "device_key": "di:00840682139151",
+              "di": "00840682139151",
+              "brand_name": "Voluson",
+              "company_name": "GE Healthcare Austria GmbH & Co OG",
+              "version_or_model": "E10 BT19",
+              "catalog_number": null,
+              "product_codes": "[\"ITX\", \"IYN\", \"IYO\"]"
+            },
+            {
+              "device_key": "di:00840682139144",
+              "di": "00840682139144",
+              "brand_name": "Voluson",
+              "company_name": "GE Healthcare Austria GmbH & Co OG",
+              "version_or_model": "E6 BT19",
+              "catalog_number": null,
+              "product_codes": "[\"IYO\", \"ITX\", \"IYN\"]"
+            },
+            {
+              "device_key": "di:00840682123945",
+              "di": "00840682123945",
+              "brand_name": "Voluson",
+              "company_name": "GE Healthcare Austria GmbH & Co OG",
+              "version_or_model": "E8 BT18",
+              "catalog_number": null,
+              "product_codes": "[\"IYO\", \"IYN\", \"ITX\"]"
+            },
+            {
+              "device_key": "di:00840682123938",
+              "di": "00840682123938",
+              "brand_name": "Voluson",
+              "company_name": "GE Healthcare Austria GmbH & Co OG",
+              "version_or_model": "E10 BT18",
+              "catalog_number": null,
+              "product_codes": "[\"ITX\", \"IYN\", \"IYO\"]"
+            },
+            {
+              "device_key": "di:00840682123907",
+              "di": "00840682123907",
+              "brand_name": "Voluson",
+              "company_name": "GE Healthcare Austria GmbH & Co OG",
+              "version_or_model": "E6 BT18",
+              "catalog_number": null,
+              "product_codes": "[\"IYO\", \"IYN\", \"ITX\"]"
+            }
+          ]
+        }
+      ],
+      "distinct_companies_sample": [
+        "GE Healthcare Austria GmbH & Co OG",
+        "GE Ultrasound Korea Ltd."
+      ],
+      "model_queries": [
+        {
+          "query": "SIGNATURE 20",
+          "rows": 10,
+          "samples": [
+            {
+              "device_key": "di:E314SIGNATUREOMS0",
+              "di": "E314SIGNATUREOMS0",
+              "brand_name": "Signature",
+              "company_name": "Materialise NV",
+              "version_or_model": "Signature online management system",
+              "catalog_number": "Signature online management system",
+              "product_codes": "[\"OUG\"]"
+            },
+            {
+              "device_key": "di:E314SIGNATURE0",
+              "di": "E314SIGNATURE0",
+              "brand_name": "Signature",
+              "company_name": "Materialise NV",
+              "version_or_model": "Signature Planner",
+              "catalog_number": "Signature Planner",
+              "product_codes": "[\"JWH\", \"MBH\", \"OOG\", \"OIY\", \"MBV\"]"
+            },
+            {
+              "device_key": "di:D950133952360",
+              "di": "D950133952360",
+              "brand_name": "Xtreme Power",
+              "company_name": "LARES RESEARCH",
+              "version_or_model": "XP5 Standard head signature grip",
+              "catalog_number": "13395-236",
+              "product_codes": "[\"EFB\"]"
+            },
+            {
+              "device_key": "di:D950133942360",
+              "di": "D950133942360",
+              "brand_name": "Xtreme Power",
+              "company_name": "LARES RESEARCH",
+              "version_or_model": "XP5 Standard head signature grip, optic",
+              "catalog_number": "13394-236",
+              "product_codes": "[\"EFB\"]"
+            },
+            {
+              "device_key": "di:D950133932360",
+              "di": "D950133932360",
+              "brand_name": "Xtreme Power",
+              "company_name": "LARES RESEARCH",
+              "version_or_model": "XP3 Standard head signature grip",
+              "catalog_number": "13393-236",
+              "product_codes": "[\"EFB\"]"
+            },
+            {
+              "device_key": "di:D950133922360",
+              "di": "D950133922360",
+              "brand_name": "Xtreme Power",
+              "company_name": "LARES RESEARCH",
+              "version_or_model": "XP3 Standard head signature grip, optic",
+              "catalog_number": "13392-236",
+              "product_codes": "[\"EFB\"]"
+            }
+          ]
+        },
+        {
+          "query": "SIG20",
+          "rows": 0,
+          "samples": []
+        }
+      ]
+    },
+    "06": {
+      "name": "Philips IntelliVue MX850",
+      "brand_queries": [
+        {
+          "query": "INTELLIVUE",
+          "rows": 25,
+          "samples": [
+            {
+              "device_key": "di:30884838085153",
+              "di": "30884838085153",
+              "brand_name": "IntelliVue NMT Hand-Adapter",
+              "company_name": "Philips Medizin Systeme Böblingen GmbH",
+              "version_or_model": "IntelliVue NMT Hand-Adapter",
+              "catalog_number": "989803199211",
+              "product_codes": "[\"MHX\"]"
+            },
+            {
+              "device_key": "di:00884838123175",
+              "di": "00884838123175",
+              "brand_name": "IntelliVue XDS Software",
+              "company_name": "Philips Medizin Systeme Böblingen GmbH",
+              "version_or_model": "IntelliVue XDS Software - R",
+              "catalog_number": "867019",
+              "product_codes": "[\"MSX\"]"
+            },
+            {
+              "device_key": "di:00884838109957",
+              "di": "00884838109957",
+              "brand_name": "IntelliVue XDS Software",
+              "company_name": "Philips Medizin Systeme Böblingen GmbH",
+              "version_or_model": "IntelliVue XDS Software",
+              "catalog_number": "867019",
+              "product_codes": "[\"MSX\"]"
+            },
+            {
+              "device_key": "di:00884838094253",
+              "di": "00884838094253",
+              "brand_name": "IntelliVue GuardianSoftware",
+              "company_name": "Philips Medizin Systeme Böblingen GmbH",
+              "version_or_model": "E",
+              "catalog_number": "866009",
+              "product_codes": "[\"DXJ\"]"
+            },
+            {
+              "device_key": "di:00884838092099",
+              "di": "00884838092099",
+              "brand_name": "IntelliVue XDS Software",
+              "company_name": "Philips Medizin Systeme Böblingen GmbH",
+              "version_or_model": "IntelliVue XDS Software",
+              "catalog_number": "867019",
+              "product_codes": "[\"MSX\"]"
+            },
+            {
+              "device_key": "di:00884838086760",
+              "di": "00884838086760",
+              "brand_name": "IntelliVue Multi-Measurement Module MMX",
+              "company_name": "Philips Medizin Systeme Böblingen GmbH",
+              "version_or_model": "IntelliVue MMX",
+              "catalog_number": "867036",
+              "product_codes": "[\"MHX\"]"
+            },
+            {
+              "device_key": "di:00884838085718",
+              "di": "00884838085718",
+              "brand_name": "IntelliVue GuardianSoftware",
+              "company_name": "Philips Medizin Systeme Böblingen GmbH",
+              "version_or_model": "IntelliVue GuardianSoftware",
+              "catalog_number": "866009",
+              "product_codes": "[\"DXJ\"]"
+            },
+            {
+              "device_key": "di:00884838085244",
+              "di": "00884838085244",
+              "brand_name": "IntelliVue Dock",
+              "company_name": "Philips Medizin Systeme Böblingen GmbH",
+              "version_or_model": "IntelliVue Dock",
+              "catalog_number": "867043",
+              "product_codes": "[\"MHX\"]"
+            },
+            {
+              "device_key": "di:00884838083585",
+              "di": "00884838083585",
+              "brand_name": "IntelliVue Microstream Extension",
+              "company_name": "Philips Medizin Systeme Böblingen GmbH",
+              "version_or_model": "IntelliVue Microstream Extension",
+              "catalog_number": "867041",
+              "product_codes": "[\"CCK\"]"
+            },
+            {
+              "device_key": "di:00884838083578",
+              "di": "00884838083578",
+              "brand_name": "IntelliVue Capnography Extension",
+              "company_name": "Philips Medizin Systeme Böblingen GmbH",
+              "version_or_model": "IntelliVue Capnography Extension",
+              "catalog_number": "867040",
+              "product_codes": "[\"CCK\"]"
+            },
+            {
+              "device_key": "di:00884838083547",
+              "di": "00884838083547",
+              "brand_name": "IntelliVue Hemodynamic Extension",
+              "company_name": "Philips Medizin Systeme Böblingen GmbH",
+              "version_or_model": "IntelliVue Hemodynamic Extension",
+              "catalog_number": "867039",
+              "product_codes": "[\"MHX\"]"
+            },
+            {
+              "device_key": "di:00884838083332",
+              "di": "00884838083332",
+              "brand_name": "IntelliVue Patient Monitor MX750",
+              "company_name": "Philips Medizin Systeme Böblingen GmbH",
+              "version_or_model": "IntelliVue Patient Monitor MX750",
+              "catalog_number": "866471",
+              "product_codes": "[\"MHX\"]"
+            }
+          ]
+        }
+      ],
+      "distinct_companies_sample": [
+        "CURBELL MEDICAL PRODUCTS, INC.",
+        "Philips Medizin Systeme Böblingen GmbH",
+        "Philips Medical Systems Hsg",
+        "MASIMO CORPORATION"
+      ],
+      "model_queries": [
+        {
+          "query": "MX850",
+          "rows": 1,
+          "samples": [
+            {
+              "device_key": "di:00884838070790",
+              "di": "00884838070790",
+              "brand_name": "IntelliVue Patient Monitor MX850",
+              "company_name": "Philips Medizin Systeme Böblingen GmbH",
+              "version_or_model": "IntelliVue Patient Monitor MX850",
+              "catalog_number": "866470",
+              "product_codes": "[\"MHX\"]"
+            }
+          ]
+        }
+      ]
+    },
+    "07": {
+      "name": "Draeger Evita V800",
+      "brand_queries": [
+        {
+          "query": "EVITA",
+          "rows": 0,
+          "samples": []
+        },
+        {
+          "query": "V800",
+          "rows": 0,
+          "samples": []
+        }
+      ],
+      "distinct_companies_sample": [
+        "OXAVITA S.R.L.",
+        "SKYTRON LLC",
+        "ALBERT BROWNE LIMITED",
+        "US Endoscopy",
+        "BIOS SRL",
+        "Qingdao Future Medical Technology Co., Ltd.",
+        "Shenzhen Jamr Technology Co., Ltd.",
+        "MIZUHO CORPORATION",
+        "Drägerwerk AG & Co. KGaA",
+        "KATENA PRODUCTS, INC.",
+        "JOHNSON & JOHNSON SURGICAL VISION, INC.",
+        "Lake Region Medical",
+        "Dongguan SIMZO Electronic Technology Co., Ltd.",
+        "STERIS CORPORATION",
+        "WOONSOCKET PRESCRIPTION CENTER, INCORPORATED"
+      ],
+      "model_queries": [
+        {
+          "query": "V800",
+          "rows": 10,
+          "samples": [
+            {
+              "device_key": "di:M202V8001",
+              "di": "M202V8001",
+              "brand_name": "MARTIN LEWIS G.C. SYSTEM",
+              "company_name": "Healthlink",
+              "version_or_model": "V800",
+              "catalog_number": "V800",
+              "product_codes": "[\"JTY\"]"
+            },
+            {
+              "device_key": "di:B139WV800311",
+              "di": "B139WV800311",
+              "brand_name": "JETi Thrombectomy System, Sterile Disposable Components Kit, 8Fr",
+              "company_name": "WALK VASCULAR L.L.C.",
+              "version_or_model": "WV8003-1",
+              "catalog_number": null,
+              "product_codes": "[\"DXE\"]"
+            },
+            {
+              "device_key": "di:B139WV80031",
+              "di": "B139WV80031",
+              "brand_name": "JETi Thrombectomy System, Sterile Disposable Components Kit, 8Fr",
+              "company_name": "WALK VASCULAR L.L.C.",
+              "version_or_model": "WV8003",
+              "catalog_number": null,
+              "product_codes": "[\"DXE\"]"
+            },
+            {
+              "device_key": "di:10889950041410",
+              "di": "10889950041410",
+              "brand_name": "HU-FRIEDY",
+              "company_name": "HU-FRIEDY MFG. CO., LLC",
+              "version_or_model": "ADV8008",
+              "catalog_number": "ADV8008",
+              "product_codes": "[\"ECP\"]"
+            },
+            {
+              "device_key": "di:10888439506730",
+              "di": "10888439506730",
+              "brand_name": "CARDINAL HEALTH",
+              "company_name": "Cardinal Health 200, LLC",
+              "version_or_model": "ADMV80018D",
+              "catalog_number": "ADMV80018D",
+              "product_codes": "[\"LRP\"]"
+            },
+            {
+              "device_key": "di:10887488962603",
+              "di": "10887488962603",
+              "brand_name": "CARDINAL HEALTH",
+              "company_name": "Cardinal Health 200, LLC",
+              "version_or_model": "ADMV80018C",
+              "catalog_number": "ADMV80018C",
+              "product_codes": "[\"LRP\"]"
+            }
+          ]
+        }
+      ]
+    },
+    "08": {
+      "name": "Medtronic Hugo RAS",
+      "brand_queries": [
+        {
+          "query": "HUGO",
+          "rows": 0,
+          "samples": []
+        }
+      ],
+      "distinct_companies_sample": [
+        "Covidien LP",
+        "Drive Devilbiss Healthcare",
+        "Dakewe (Shenzhen) Medical Equipment Co., Ltd."
+      ],
+      "model_queries": [
+        {
+          "query": "HUGO",
+          "rows": 10,
+          "samples": [
+            {
+              "device_key": "di:08435646248967",
+              "di": "08435646248967",
+              "brand_name": "ETNIA EYEWEAR CULTURE",
+              "company_name": "Etnia Barcelona, Llc.",
+              "version_or_model": "5 HUGO 56O CL",
+              "catalog_number": null,
+              "product_codes": "[\"HQZ\"]"
+            },
+            {
+              "device_key": "di:08435646248950",
+              "di": "08435646248950",
+              "brand_name": "ETNIA EYEWEAR CULTURE",
+              "company_name": "Etnia Barcelona, Llc.",
+              "version_or_model": "5 HUGO 56O GR",
+              "catalog_number": null,
+              "product_codes": "[\"HQZ\"]"
+            },
+            {
+              "device_key": "di:08435646248943",
+              "di": "08435646248943",
+              "brand_name": "ETNIA EYEWEAR CULTURE",
+              "company_name": "Etnia Barcelona, Llc.",
+              "version_or_model": "5 HUGO 56O HV",
+              "catalog_number": null,
+              "product_codes": "[\"HQZ\"]"
+            },
+            {
+              "device_key": "di:08435646248936",
+              "di": "08435646248936",
+              "brand_name": "ETNIA EYEWEAR CULTURE",
+              "company_name": "Etnia Barcelona, Llc.",
+              "version_or_model": "5 HUGO 56O BK",
+              "catalog_number": null,
+              "product_codes": "[\"HQZ\"]"
+            },
+            {
+              "device_key": "di:06971182571449",
+              "di": "06971182571449",
+              "brand_name": "HP-HUGO Automatic Tissue Processor",
+              "company_name": "Dakewe (Shenzhen) Medical Equipment Co., Ltd.",
+              "version_or_model": "HP-HUGO",
+              "catalog_number": null,
+              "product_codes": "[\"IEO\"]"
+            },
+            {
+              "device_key": "di:05712544163152",
+              "di": "05712544163152",
+              "brand_name": "Great Dane Spectacles",
+              "company_name": "Bellinger A/S",
+              "version_or_model": "Hugo-404",
+              "catalog_number": null,
+              "product_codes": "[\"HQZ\"]"
+            }
+          ]
+        }
+      ]
+    },
+    "09": {
+      "name": "Ethicon HARMONIC 1100",
+      "brand_queries": [
+        {
+          "query": "HARMONIC",
+          "rows": 25,
+          "samples": [
+            {
+              "device_key": "di:20705036023446",
+              "di": "20705036023446",
+              "brand_name": "Harmonic",
+              "company_name": "ETHICON ENDO-SURGERY, LLC",
+              "version_or_model": "HARHPBL",
+              "catalog_number": "HARHPBL",
+              "product_codes": "[\"LFL\"]"
+            },
+            {
+              "device_key": "di:20705036023422",
+              "di": "20705036023422",
+              "brand_name": "Harmonic",
+              "company_name": "ETHICON ENDO-SURGERY, LLC",
+              "version_or_model": "HARHPGR",
+              "catalog_number": "HARHPGR",
+              "product_codes": "[\"LFL\"]"
+            },
+            {
+              "device_key": "di:20705036013997",
+              "di": "20705036013997",
+              "brand_name": "Harmonic",
+              "company_name": "ETHICON ENDO-SURGERY, LLC",
+              "version_or_model": "HGA11",
+              "catalog_number": "HGA11",
+              "product_codes": "[\"GEI\"]"
+            },
+            {
+              "device_key": "di:20705036012624",
+              "di": "20705036012624",
+              "brand_name": "Harmonic",
+              "company_name": "ETHICON ENDO-SURGERY, LLC",
+              "version_or_model": "HST01",
+              "catalog_number": "HST01",
+              "product_codes": "[\"LRP\"]"
+            },
+            {
+              "device_key": "di:20705036003271",
+              "di": "20705036003271",
+              "brand_name": "HARMONIC",
+              "company_name": "ETHICON ENDO-SURGERY, LLC",
+              "version_or_model": "TTBLUE",
+              "catalog_number": "TTBLUE",
+              "product_codes": "[\"LFL\"]"
+            },
+            {
+              "device_key": "di:20705036002199",
+              "di": "20705036002199",
+              "brand_name": "Harmonic",
+              "company_name": "ETHICON ENDO-SURGERY, LLC",
+              "version_or_model": "HST02",
+              "catalog_number": "HST02",
+              "product_codes": "[\"LFL\"]"
+            },
+            {
+              "device_key": "di:20705036002175",
+              "di": "20705036002175",
+              "brand_name": "Harmonic",
+              "company_name": "ETHICON ENDO-SURGERY, LLC",
+              "version_or_model": "HSA06",
+              "catalog_number": "HSA06",
+              "product_codes": "[\"LFL\"]"
+            },
+            {
+              "device_key": "di:20705036002151",
+              "di": "20705036002151",
+              "brand_name": "Harmonic",
+              "company_name": "ETHICON ENDO-SURGERY, LLC",
+              "version_or_model": "HPBLUE",
+              "catalog_number": "HPBLUE",
+              "product_codes": "[\"LFL\"]"
+            },
+            {
+              "device_key": "di:20705036002144",
+              "di": "20705036002144",
+              "brand_name": "Harmonic",
+              "company_name": "ETHICON ENDO-SURGERY, LLC",
+              "version_or_model": "HP054",
+              "catalog_number": "HP054",
+              "product_codes": "[\"LFL\"]"
+            },
+            {
+              "device_key": "di:20705036002120",
+              "di": "20705036002120",
+              "brand_name": "Harmonic",
+              "company_name": "ETHICON ENDO-SURGERY, LLC",
+              "version_or_model": "HK105",
+              "catalog_number": "HK105",
+              "product_codes": "[\"LFL\"]"
+            },
+            {
+              "device_key": "di:20705036001635",
+              "di": "20705036001635",
+              "brand_name": "Harmonic",
+              "company_name": "ETHICON ENDO-SURGERY, LLC",
+              "version_or_model": "DH105",
+              "catalog_number": "DH105",
+              "product_codes": "[\"LFL\"]"
+            },
+            {
+              "device_key": "di:10705036035787",
+              "di": "10705036035787",
+              "brand_name": "Harmonic",
+              "company_name": "ETHICON ENDO-SURGERY, LLC",
+              "version_or_model": "HAR745",
+              "catalog_number": "HAR745",
+              "product_codes": "[\"LFL\"]"
+            }
+          ]
+        }
+      ],
+      "distinct_companies_sample": [
+        "ETHICON ENDO-SURGERY, LLC",
+        "DEPUY SPINE, LLC",
+        "INVENTIS SRL"
+      ],
+      "model_queries": [
+        {
+          "query": "1100",
+          "rows": 10,
+          "samples": [
+            {
+              "device_key": "di:07613389236507",
+              "di": "07613389236507",
+              "brand_name": "Amplifon",
+              "company_name": "Sonova AG",
+              "version_or_model": "075-3016-11002",
+              "catalog_number": "075-3016-11002",
+              "product_codes": "[\"OSM\"]"
+            },
+            {
+              "device_key": "di:07613336200957",
+              "di": "07613336200957",
+              "brand_name": "ASSY RGT DSPNR CARD BMK PREP KIT 266",
+              "company_name": "Ventana Medical Systems, Inc.",
+              "version_or_model": "09504311001",
+              "catalog_number": "09504311001",
+              "product_codes": "[\"JRC\"]"
+            },
+            {
+              "device_key": "di:07613336200599",
+              "di": "07613336200599",
+              "brand_name": "ASSY RGT DSPNR CARD BMK PREP KIT 230",
+              "company_name": "Ventana Medical Systems, Inc.",
+              "version_or_model": "09503811001",
+              "catalog_number": "09503811001",
+              "product_codes": "[\"JRC\"]"
+            },
+            {
+              "device_key": "di:07613336200360",
+              "di": "07613336200360",
+              "brand_name": "ASSY RGT DSPNR CARD BMK PREP KIT 534",
+              "company_name": "Ventana Medical Systems, Inc.",
+              "version_or_model": "09501100001",
+              "catalog_number": "09501100001",
+              "product_codes": "[\"JRC\"]"
+            },
+            {
+              "device_key": "di:07613336193341",
+              "di": "07613336193341",
+              "brand_name": "Floodlight MS U-Turn Test",
+              "company_name": "Roche Molecular Systems, Inc.",
+              "version_or_model": "09342311001",
+              "catalog_number": "09342311001",
+              "product_codes": "[\"GWW\"]"
+            },
+            {
+              "device_key": "di:07613336160596",
+              "di": "07613336160596",
+              "brand_name": "VENTANA MSLN (SP74) Assay",
+              "company_name": "Ventana Medical Systems, Inc.",
+              "version_or_model": "08508011001",
+              "catalog_number": "08508011001",
+              "product_codes": "[\"NJT\"]"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "detail_evidence": {
+    "details": {
+      "Micra": {
+        "udi": [
+          {
+            "device_key": "di:00763000078683",
+            "di": "00763000078683",
+            "brand_name": "Micra™ VR2",
+            "company_name": "MEDTRONIC, INC.",
+            "version_or_model": "MC2VR01",
+            "catalog_number": null,
+            "product_codes": "[\"PNJ\"]"
+          },
+          {
+            "device_key": "di:00763000078645",
+            "di": "00763000078645",
+            "brand_name": "Micra™ AV2",
+            "company_name": "MEDTRONIC, INC.",
+            "version_or_model": "MC2AVR1",
+            "catalog_number": null,
+            "product_codes": "[\"PNJ\"]"
+          },
+          {
+            "device_key": "di:00763000078621",
+            "di": "00763000078621",
+            "brand_name": "Micra™ AV",
+            "company_name": "MEDTRONIC, INC.",
+            "version_or_model": "MC1AVR1",
+            "catalog_number": null,
+            "product_codes": "[\"PNJ\"]"
+          },
+          {
+            "device_key": "di:00643169711761",
+            "di": "00643169711761",
+            "brand_name": "Micra™",
+            "company_name": "MEDTRONIC, INC.",
+            "version_or_model": "MC1VR01US",
+            "catalog_number": null,
+            "product_codes": "[\"PNJ\"]"
+          },
+          {
+            "device_key": "di:00643169529748",
+            "di": "00643169529748",
+            "brand_name": "Micra™",
+            "company_name": "MEDTRONIC, INC.",
+            "version_or_model": "MC1VR01US",
+            "catalog_number": null,
+            "product_codes": "[\"PNJ\"]"
+          },
+          {
+            "device_key": "di:00643169359888",
+            "di": "00643169359888",
+            "brand_name": "Micra™ Introducer",
+            "company_name": "MEDTRONIC, INC.",
+            "version_or_model": "MI2355A",
+            "catalog_number": null,
+            "product_codes": "[\"DYB\"]"
+          }
+        ],
+        "pma": [
+          {
+            "pma_number": "P150033",
+            "supplement_number": "S230",
+            "applicant": "Medtronic, Inc.",
+            "trade_name": "Micra Functional Testing on pNGHT and NGHT",
+            "decision_date": "2026-09-08",
+            "decision_code": "OK30",
+            "product_code": "PNJ"
+          },
+          {
+            "pma_number": "P150033",
+            "supplement_number": "S229",
+            "applicant": "Medtronic, Inc.",
+            "trade_name": "Micra AV TPS (MC1AVR1); Micra AV2 TPS (MC2AVR1); Micra TPS (MC1VR01); Micra VR2 TPS (MC2VR01)",
+            "decision_date": "2026-07-31",
+            "decision_code": "OK30",
+            "product_code": "PNJ"
+          },
+          {
+            "pma_number": "P150033",
+            "supplement_number": "S228",
+            "applicant": "Medtronic, Inc.",
+            "trade_name": "Micra AV TPS (MC1AVR1); Micra AV2 TPS (MC2AVR1); Micra TPS (MC1VR01); Micra VR2 TPS (MC2VR01)",
+            "decision_date": "2026-07-31",
+            "decision_code": "OK30",
+            "product_code": "PNJ"
+          },
+          {
+            "pma_number": "P150033",
+            "supplement_number": "S224",
+            "applicant": "Medtronic, Inc.",
+            "trade_name": "Micra™ Scalable Catheter Delivery System (Micra AV TPS MC1AVR1; Micra AV2 TPS MC2AVR1; Micra TPS MC1VR01; Micra VR2 TPS",
+            "decision_date": "2026-06-04",
+            "decision_code": "APPR",
+            "product_code": "PNJ"
+          },
+          {
+            "pma_number": "P150033",
+            "supplement_number": "S227",
+            "applicant": "Medtronic, Inc.",
+            "trade_name": "Micra Cathode Press Station 2",
+            "decision_date": "2026-05-08",
+            "decision_code": "OK30",
+            "product_code": "PNJ"
+          },
+          {
+            "pma_number": "P150033",
+            "supplement_number": "S223",
+            "applicant": "Medtronic, Inc.",
+            "trade_name": "Micra AV TPS (MC1AVR1); Micra AV2 TPS (MC2AVR1); Micra TPS (MC1VR01); Micra VR2 TPS (MC2VR01)",
+            "decision_date": "2026-04-30",
+            "decision_code": "APPR",
+            "product_code": "PNJ"
+          },
+          {
+            "pma_number": "P150033",
+            "supplement_number": "S226",
+            "applicant": "Medtronic, Inc.",
+            "trade_name": "Micra AV TPS; Micra AV2 TPS; Micra TPS; Micra VR2 TPS",
+            "decision_date": "2026-04-30",
+            "decision_code": "OK30",
+            "product_code": "PNJ"
+          },
+          {
+            "pma_number": "P150033",
+            "supplement_number": "S225",
+            "applicant": "Medtronic, Inc.",
+            "trade_name": "Micra Transcatheter Pacing System",
+            "decision_date": "2026-04-22",
+            "decision_code": "APPR",
+            "product_code": "PNJ"
+          }
+        ],
+        "k510": [
+          {
+            "error": "no such column: decision_date"
+          }
+        ],
+        "trial": [
+          {
+            "nct_id": "NCT02536118",
+            "title": "Micra Transcatheter Pacing System Post-Approval Registry",
+            "lead_sponsor": "Medtronic",
+            "status": "ACTIVE_NOT_RECRUITING"
+          },
+          {
+            "nct_id": "NCT04253184",
+            "title": "Micra AV Transcatheter Pacing System Post-Approval Registry",
+            "lead_sponsor": "Medtronic",
+            "status": "COMPLETED"
+          },
+          {
+            "nct_id": "NCT02004873",
+            "title": "Micra Transcatheter Pacing Study",
+            "lead_sponsor": "Medtronic Cardiac Rhythm and Heart Failure",
+            "status": "COMPLETED"
+          },
+          {
+            "nct_id": "NCT06100757",
+            "title": "Effect of Leadless Pacing on Heart Function",
+            "lead_sponsor": "Universitaire Ziekenhuizen KU Leuven",
+            "status": "COMPLETED"
+          },
+          {
+            "nct_id": "NCT02930980",
+            "title": "Micra Accelerometer Sensor Study 2",
+            "lead_sponsor": "Medtronic Cardiac Rhythm and Heart Failure",
+            "status": "COMPLETED"
+          }
+        ]
+      },
+      "TriClip": {
+        "udi": [],
+        "pma": [
+          {
+            "pma_number": "P230007",
+            "supplement_number": "S023",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "TriClip Systems",
+            "decision_date": "2026-06-25",
+            "decision_code": "OK30",
+            "product_code": "NPS"
+          },
+          {
+            "pma_number": "P230007",
+            "supplement_number": "S022",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "TriClip Delivery System",
+            "decision_date": "2026-05-28",
+            "decision_code": "OK30",
+            "product_code": "NPS"
+          },
+          {
+            "pma_number": "P230007",
+            "supplement_number": "S021",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "TriClip Systems",
+            "decision_date": "2026-05-14",
+            "decision_code": "OK30",
+            "product_code": "NPS"
+          },
+          {
+            "pma_number": "P230007",
+            "supplement_number": "S020",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "TriClip G4 System",
+            "decision_date": "2026-03-06",
+            "decision_code": "OK30",
+            "product_code": "NPS"
+          },
+          {
+            "pma_number": "P230007",
+            "supplement_number": "S019",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "TriClip™ G5 Delivery System (TCDS0801-NT, TCDS0801-NTW, TCDS0801-XT, TCDS0801-XTW)",
+            "decision_date": "2026-02-25",
+            "decision_code": "APPR",
+            "product_code": "NPS"
+          },
+          {
+            "pma_number": "P230007",
+            "supplement_number": "S018",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "TriClip G4 System",
+            "decision_date": "2025-10-17",
+            "decision_code": "OK30",
+            "product_code": "NPS"
+          },
+          {
+            "pma_number": "P230007",
+            "supplement_number": "S017",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "TriClip™ G4 Delivery System; TriClip™ G5 Delivery System",
+            "decision_date": "2025-09-30",
+            "decision_code": "OK30",
+            "product_code": "NPS"
+          },
+          {
+            "pma_number": "P230007",
+            "supplement_number": "S015",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "TriClip G5 Delivery System",
+            "decision_date": "2025-08-20",
+            "decision_code": "APPR",
+            "product_code": "NPS"
+          },
+          {
+            "pma_number": "P230007",
+            "supplement_number": "S016",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "TriClip Delivery System",
+            "decision_date": "2025-08-18",
+            "decision_code": "OK30",
+            "product_code": "NPS"
+          },
+          {
+            "pma_number": "P230007",
+            "supplement_number": "S013",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "TriClip™ G4 Delivery System; MitraClip™ G5 Delivery System, TriClip™ G5 Delivery System",
+            "decision_date": "2025-06-25",
+            "decision_code": "OK30",
+            "product_code": "NPS"
+          },
+          {
+            "pma_number": "P230007",
+            "supplement_number": "S012",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "TriClip G4 Delivery System;TriClip G5 Delivery System",
+            "decision_date": "2025-05-18",
+            "decision_code": "OK30",
+            "product_code": "NPS"
+          },
+          {
+            "pma_number": "P230007",
+            "supplement_number": "S010",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "TriClip G4 System",
+            "decision_date": "2025-05-09",
+            "decision_code": "APPR",
+            "product_code": "NPS"
+          }
+        ],
+        "k510": [
+          {
+            "error": "no such column: decision_date"
+          }
+        ],
+        "trial": [
+          {
+            "nct_id": "NCT07321899",
+            "title": "Transcatheter Tricuspid Valve Replacement With the Medtronic Intrepid™ Transcatheter Tricuspid Valve Replacement (TTVR) System in Severe Tricuspid Regurgitation",
+            "lead_sponsor": "Medtronic Cardiovascular",
+            "status": "RECRUITING"
+          },
+          {
+            "nct_id": "NCT01585779",
+            "title": "Contour 3D®/TriAd® Tricuspid Annuloplasty Ring Post-Market Clinical Trial",
+            "lead_sponsor": "Medtronic Cardiovascular",
+            "status": "COMPLETED"
+          },
+          {
+            "nct_id": "NCT02051621",
+            "title": "Therapy of Atrial Flutter by Afib Ablation",
+            "lead_sponsor": "University of Rostock",
+            "status": "UNKNOWN"
+          },
+          {
+            "nct_id": "NCT03775759",
+            "title": "Treatment of Tricuspid Valve Regurgitation in Patients Undergoing Left Ventricular Assist Device Implantation Study",
+            "lead_sponsor": "Duke University",
+            "status": "COMPLETED"
+          },
+          {
+            "nct_id": "NCT07633509",
+            "title": "The COMBINE-AF Trial",
+            "lead_sponsor": "Yunlong Wang",
+            "status": "NOT_YET_RECRUITING"
+          },
+          {
+            "nct_id": "NCT03904147",
+            "title": "TRILUMINATE Pivotal Trial",
+            "lead_sponsor": "Abbott Medical Devices",
+            "status": "ACTIVE_NOT_RECRUITING"
+          },
+          {
+            "nct_id": "NCT03227757",
+            "title": "TRILUMINATE Study With Abbott Transcatheter Clip Repair System in Patients With Moderate or Greater TR",
+            "lead_sponsor": "Abbott Medical Devices",
+            "status": "COMPLETED"
+          },
+          {
+            "nct_id": "NCT04483089",
+            "title": "An Observational Real-world Study Evaluating Severe Tricuspid Regurgitation Patients Treated With the Abbott TriClip™ Device (bRIGHT)",
+            "lead_sponsor": "Abbott Medical Devices",
+            "status": "ACTIVE_NOT_RECRUITING"
+          }
+        ]
+      },
+      "EVOQUE": {
+        "udi": [
+          {
+            "device_key": "di:00690103219579",
+            "di": "00690103219579",
+            "brand_name": "Edwards EVOQUE Stabilizer",
+            "company_name": "Edwards Lifesciences LLC",
+            "version_or_model": "9850SZUS",
+            "catalog_number": "9850SZUS",
+            "product_codes": "[\"QWA\"]"
+          },
+          {
+            "device_key": "di:00690103219562",
+            "di": "00690103219562",
+            "brand_name": "Edwards EVOQUE Loading System",
+            "company_name": "Edwards Lifesciences LLC",
+            "version_or_model": "9850LSB",
+            "catalog_number": "9850LSBUS",
+            "product_codes": "[\"NPW\"]"
+          },
+          {
+            "device_key": "di:00690103219074",
+            "di": "00690103219074",
+            "brand_name": "Edwards EVOQUE Valve",
+            "company_name": "Edwards Lifesciences LLC",
+            "version_or_model": "9850EV56US",
+            "catalog_number": "9850EV56US",
+            "product_codes": "[\"NPW\"]"
+          },
+          {
+            "device_key": "di:00690103217773",
+            "di": "00690103217773",
+            "brand_name": "Edwards EVOQUE Loading System",
+            "company_name": "Edwards Lifesciences LLC",
+            "version_or_model": "9850LSAUS",
+            "catalog_number": "9850LSAUS",
+            "product_codes": "[\"NPW\"]"
+          },
+          {
+            "device_key": "di:00690103217520",
+            "di": "00690103217520",
+            "brand_name": "EVOQUE",
+            "company_name": "Edwards Lifesciences LLC",
+            "version_or_model": "9850TDSUS",
+            "catalog_number": "9850TDSUS",
+            "product_codes": "[\"NPW\"]"
+          },
+          {
+            "device_key": "di:00690103217513",
+            "di": "00690103217513",
+            "brand_name": "EVOQUE",
+            "company_name": "Edwards Lifesciences LLC",
+            "version_or_model": "9850SBUS",
+            "catalog_number": "9850SBUS",
+            "product_codes": "[\"QWA\"]"
+          },
+          {
+            "device_key": "di:00690103217506",
+            "di": "00690103217506",
+            "brand_name": "EVOQUE",
+            "company_name": "Edwards Lifesciences LLC",
+            "version_or_model": "9850DKUS",
+            "catalog_number": "9850DKUS",
+            "product_codes": "[\"NPW\"]"
+          },
+          {
+            "device_key": "di:00690103217490",
+            "di": "00690103217490",
+            "brand_name": "EVOQUE",
+            "company_name": "Edwards Lifesciences LLC",
+            "version_or_model": "9850LSUS",
+            "catalog_number": "9850LSUS",
+            "product_codes": "[\"NPW\"]"
+          },
+          {
+            "device_key": "di:00690103217483",
+            "di": "00690103217483",
+            "brand_name": "EVOQUE",
+            "company_name": "Edwards Lifesciences LLC",
+            "version_or_model": "9850PTUS",
+            "catalog_number": "9850PTUS",
+            "product_codes": "[\"QWA\"]"
+          },
+          {
+            "device_key": "di:00690103217476",
+            "di": "00690103217476",
+            "brand_name": "EVOQUE",
+            "company_name": "Edwards Lifesciences LLC",
+            "version_or_model": "9850BAUS",
+            "catalog_number": "9850BAUS",
+            "product_codes": "[\"QWA\"]"
+          },
+          {
+            "device_key": "di:00690103217469",
+            "di": "00690103217469",
+            "brand_name": "EVOQUE",
+            "company_name": "Edwards Lifesciences LLC",
+            "version_or_model": "9850EV52US",
+            "catalog_number": "9850EV52US",
+            "product_codes": "[\"NPW\"]"
+          },
+          {
+            "device_key": "di:00690103217452",
+            "di": "00690103217452",
+            "brand_name": "EVOQUE",
+            "company_name": "Edwards Lifesciences LLC",
+            "version_or_model": "9850EV48US",
+            "catalog_number": "9850EV48US",
+            "product_codes": "[\"NPW\"]"
+          },
+          {
+            "device_key": "di:00690103217445",
+            "di": "00690103217445",
+            "brand_name": "EVOQUE",
+            "company_name": "Edwards Lifesciences LLC",
+            "version_or_model": "9850EV44US",
+            "catalog_number": "9850EV44US",
+            "product_codes": "[\"NPW\"]"
+          }
+        ],
+        "pma": [
+          {
+            "pma_number": "P230013",
+            "supplement_number": "S034",
+            "applicant": "Edwards Lifesciences, LLC",
+            "trade_name": "Edwards EVOQUE Tricuspid Valve Replacement System (9850EV)",
+            "decision_date": "2026-10-28",
+            "decision_code": "OK30",
+            "product_code": "NPW"
+          },
+          {
+            "pma_number": "P230013",
+            "supplement_number": "S033",
+            "applicant": "Edwards Lifesciences, LLC",
+            "trade_name": "EVOQUE Tricuspid Valve Replacement System",
+            "decision_date": "2026-10-21",
+            "decision_code": "APPR",
+            "product_code": "NPW"
+          },
+          {
+            "pma_number": "P230013",
+            "supplement_number": "S029",
+            "applicant": "Edwards Lifesciences, LLC",
+            "trade_name": "Edwards EVOQUE Tricuspid Valve Replacement System",
+            "decision_date": "2026-10-19",
+            "decision_code": "APPR",
+            "product_code": "NPW"
+          },
+          {
+            "pma_number": "P230013",
+            "supplement_number": "S027",
+            "applicant": "Edwards Lifesciences, LLC",
+            "trade_name": "EVOQUE Tricuspid Valve Replacement System",
+            "decision_date": "2026-09-16",
+            "decision_code": "APPR",
+            "product_code": "NPW"
+          },
+          {
+            "pma_number": "P230013",
+            "supplement_number": "S032",
+            "applicant": "Edwards Lifesciences, LLC",
+            "trade_name": "Edwards EVOQUE Tricuspid Valve Replacement System",
+            "decision_date": "2026-08-05",
+            "decision_code": "OK30",
+            "product_code": "NPW"
+          },
+          {
+            "pma_number": "P230013",
+            "supplement_number": "S031",
+            "applicant": "Edwards Lifesciences, LLC",
+            "trade_name": "EVOQUE Tricuspid Delivery System (9850TDS); EVOQUE dilator kit (9850DK)",
+            "decision_date": "2026-07-29",
+            "decision_code": "OK30",
+            "product_code": "NPW"
+          },
+          {
+            "pma_number": "P230013",
+            "supplement_number": "S030",
+            "applicant": "Edwards Lifesciences, LLC",
+            "trade_name": "Edwards EVOQUE Tricuspid Valve Replacement System",
+            "decision_date": "2026-05-26",
+            "decision_code": "OK30",
+            "product_code": "NPW"
+          },
+          {
+            "pma_number": "P230013",
+            "supplement_number": "S028",
+            "applicant": "Edwards Lifesciences, LLC",
+            "trade_name": "Edwards EVOQUE Loading System and Trimmer, Model 9850LSB",
+            "decision_date": "2026-04-29",
+            "decision_code": "OK30",
+            "product_code": "NPW"
+          },
+          {
+            "pma_number": "P230013",
+            "supplement_number": "S026",
+            "applicant": "Edwards Lifesciences, LLC",
+            "trade_name": "EVOQUE Tricuspid Valve Replacement System",
+            "decision_date": "2026-04-16",
+            "decision_code": "OK30",
+            "product_code": "NPW"
+          },
+          {
+            "pma_number": "P230013",
+            "supplement_number": "S025",
+            "applicant": "Edwards Lifesciences, LLC",
+            "trade_name": "Edwards EVOQUE Tricuspid Valve Replacement System",
+            "decision_date": "2026-04-10",
+            "decision_code": "APPR",
+            "product_code": "NPW"
+          },
+          {
+            "pma_number": "P230013",
+            "supplement_number": "S024",
+            "applicant": "Edwards Lifesciences, LLC",
+            "trade_name": "Edwards EVOQUE Heart Valve (sizes 44mm, 46mm, 48mm, 52mm)",
+            "decision_date": "2026-03-11",
+            "decision_code": "OK30",
+            "product_code": "NPW"
+          },
+          {
+            "pma_number": "P230013",
+            "supplement_number": "S023",
+            "applicant": "Edwards Lifesciences, LLC",
+            "trade_name": "Edwards EVOQUE Tricuspid Valve Replacement System (9850TDS)",
+            "decision_date": "2026-02-12",
+            "decision_code": "OK30",
+            "product_code": "NPW"
+          }
+        ],
+        "trial": [
+          {
+            "nct_id": "NCT07321899",
+            "title": "Transcatheter Tricuspid Valve Replacement With the Medtronic Intrepid™ Transcatheter Tricuspid Valve Replacement (TTVR) System in Severe Tricuspid Regurgitation",
+            "lead_sponsor": "Medtronic Cardiovascular",
+            "status": "RECRUITING"
+          }
+        ]
+      },
+      "Voluson": {
+        "udi": [
+          {
+            "device_key": "di:00840682145411",
+            "di": "00840682145411",
+            "brand_name": "Voluson",
+            "company_name": "GE Healthcare Austria GmbH & Co OG",
+            "version_or_model": "E BT19 to BT20 UPG",
+            "catalog_number": null,
+            "product_codes": "[\"IYO\", \"IYN\", \"ITX\"]"
+          },
+          {
+            "device_key": "di:00840682144353",
+            "di": "00840682144353",
+            "brand_name": "Voluson",
+            "company_name": "GE Healthcare Austria GmbH & Co OG",
+            "version_or_model": "E10 BT20",
+            "catalog_number": null,
+            "product_codes": "[\"IYN\", \"IYO\", \"ITX\"]"
+          },
+          {
+            "device_key": "di:00840682144346",
+            "di": "00840682144346",
+            "brand_name": "Voluson",
+            "company_name": "GE Healthcare Austria GmbH & Co OG",
+            "version_or_model": "VE8 BT20",
+            "catalog_number": null,
+            "product_codes": "[\"IYO\", \"IYN\", \"ITX\"]"
+          },
+          {
+            "device_key": "di:00840682144339",
+            "di": "00840682144339",
+            "brand_name": "Voluson",
+            "company_name": "GE Healthcare Austria GmbH & Co OG",
+            "version_or_model": "E6 BT20",
+            "catalog_number": null,
+            "product_codes": "[\"ITX\", \"IYO\", \"IYN\"]"
+          },
+          {
+            "device_key": "di:00840682143820",
+            "di": "00840682143820",
+            "brand_name": "Voluson",
+            "company_name": "GE Ultrasound Korea Ltd.",
+            "version_or_model": "S8t BT18",
+            "catalog_number": null,
+            "product_codes": "[\"IYN\", \"ITX\", \"IYO\"]"
+          },
+          {
+            "device_key": "di:00840682142588",
+            "di": "00840682142588",
+            "brand_name": "Voluson",
+            "company_name": "GE Healthcare Austria GmbH & Co OG",
+            "version_or_model": "E BT17 to BT19 UPG",
+            "catalog_number": null,
+            "product_codes": "[\"IYN\", \"IYO\", \"ITX\"]"
+          },
+          {
+            "device_key": "di:00840682139533",
+            "di": "00840682139533",
+            "brand_name": "Voluson",
+            "company_name": "GE Healthcare Austria GmbH & Co OG",
+            "version_or_model": "E BT18 to BT19 UPG",
+            "catalog_number": null,
+            "product_codes": "[\"ITX\", \"IYN\", \"IYO\"]"
+          },
+          {
+            "device_key": "di:00840682139168",
+            "di": "00840682139168",
+            "brand_name": "Voluson",
+            "company_name": "GE Healthcare Austria GmbH & Co OG",
+            "version_or_model": "VE8 BT19",
+            "catalog_number": null,
+            "product_codes": "[\"ITX\", \"IYO\", \"IYN\"]"
+          },
+          {
+            "device_key": "di:00840682139151",
+            "di": "00840682139151",
+            "brand_name": "Voluson",
+            "company_name": "GE Healthcare Austria GmbH & Co OG",
+            "version_or_model": "E10 BT19",
+            "catalog_number": null,
+            "product_codes": "[\"ITX\", \"IYN\", \"IYO\"]"
+          },
+          {
+            "device_key": "di:00840682139144",
+            "di": "00840682139144",
+            "brand_name": "Voluson",
+            "company_name": "GE Healthcare Austria GmbH & Co OG",
+            "version_or_model": "E6 BT19",
+            "catalog_number": null,
+            "product_codes": "[\"IYO\", \"ITX\", \"IYN\"]"
+          },
+          {
+            "device_key": "di:00840682138239",
+            "di": "00840682138239",
+            "brand_name": "VOLUSON",
+            "company_name": "GE Ultrasound Korea Ltd.",
+            "version_or_model": "S10 Expert BT18",
+            "catalog_number": null,
+            "product_codes": "[\"ITX\", \"IYO\", \"IYN\"]"
+          },
+          {
+            "device_key": "di:00840682138215",
+            "di": "00840682138215",
+            "brand_name": "VOLUSON",
+            "company_name": "GE Ultrasound Korea Ltd.",
+            "version_or_model": "S10 BT18",
+            "catalog_number": null,
+            "product_codes": "[\"IYO\", \"IYN\", \"ITX\"]"
+          },
+          {
+            "device_key": "di:00840682138208",
+            "di": "00840682138208",
+            "brand_name": "VOLUSON",
+            "company_name": "GE Ultrasound Korea Ltd.",
+            "version_or_model": "P6 BT18",
+            "catalog_number": null,
+            "product_codes": "[\"ITX\", \"IYN\", \"IYO\"]"
+          },
+          {
+            "device_key": "di:00840682138192",
+            "di": "00840682138192",
+            "brand_name": "VOLUSON",
+            "company_name": "GE Ultrasound Korea Ltd.",
+            "version_or_model": "P8 BT18",
+            "catalog_number": null,
+            "product_codes": "[\"IYO\", \"IYN\"]"
+          },
+          {
+            "device_key": "di:00840682138185",
+            "di": "00840682138185",
+            "brand_name": "VOLUSON",
+            "company_name": "GE Ultrasound Korea Ltd.",
+            "version_or_model": "S8 BT18",
+            "catalog_number": null,
+            "product_codes": "[\"ITX\", \"IYN\", \"IYO\"]"
+          },
+          {
+            "device_key": "di:00840682123945",
+            "di": "00840682123945",
+            "brand_name": "Voluson",
+            "company_name": "GE Healthcare Austria GmbH & Co OG",
+            "version_or_model": "E8 BT18",
+            "catalog_number": null,
+            "product_codes": "[\"IYO\", \"IYN\", \"ITX\"]"
+          },
+          {
+            "device_key": "di:00840682123938",
+            "di": "00840682123938",
+            "brand_name": "Voluson",
+            "company_name": "GE Healthcare Austria GmbH & Co OG",
+            "version_or_model": "E10 BT18",
+            "catalog_number": null,
+            "product_codes": "[\"ITX\", \"IYN\", \"IYO\"]"
+          },
+          {
+            "device_key": "di:00840682123907",
+            "di": "00840682123907",
+            "brand_name": "Voluson",
+            "company_name": "GE Healthcare Austria GmbH & Co OG",
+            "version_or_model": "E6 BT18",
+            "catalog_number": null,
+            "product_codes": "[\"IYO\", \"IYN\", \"ITX\"]"
+          },
+          {
+            "device_key": "di:00840682123891",
+            "di": "00840682123891",
+            "brand_name": "Voluson",
+            "company_name": "GE Healthcare Austria GmbH & Co OG",
+            "version_or_model": "E BT17 to BT18 UPG",
+            "catalog_number": null,
+            "product_codes": "[\"IYN\", \"IYO\", \"ITX\"]"
+          },
+          {
+            "device_key": "di:00840682122009",
+            "di": "00840682122009",
+            "brand_name": "VOLUSON",
+            "company_name": "GE Ultrasound Korea Ltd.",
+            "version_or_model": "S8 BT11 to BT12 UPG",
+            "catalog_number": null,
+            "product_codes": "[\"IYO\", \"ITX\", \"IYN\"]"
+          },
+          {
+            "device_key": "di:00840682121996",
+            "di": "00840682121996",
+            "brand_name": "VOLUSON",
+            "company_name": "GE Ultrasound Korea Ltd.",
+            "version_or_model": "S6 BT11 to BT12 UPG",
+            "catalog_number": null,
+            "product_codes": "[\"ITX\", \"IYN\", \"IYO\"]"
+          },
+          {
+            "device_key": "di:00840682120661",
+            "di": "00840682120661",
+            "brand_name": "Voluson",
+            "company_name": "GE Healthcare Austria GmbH & Co OG",
+            "version_or_model": "E BT16 to BT17 UPG",
+            "catalog_number": null,
+            "product_codes": "[\"IYN\", \"IYO\", \"ITX\"]"
+          },
+          {
+            "device_key": "di:00840682120197",
+            "di": "00840682120197",
+            "brand_name": "Voluson",
+            "company_name": "GE Healthcare Austria GmbH & Co OG",
+            "version_or_model": "E BT15 to BT17 UPG",
+            "catalog_number": null,
+            "product_codes": "[\"ITX\", \"IYN\", \"IYO\"]"
+          },
+          {
+            "device_key": "di:00840682119672",
+            "di": "00840682119672",
+            "brand_name": "Voluson",
+            "company_name": "GE Healthcare Austria GmbH & Co OG",
+            "version_or_model": "ie all BTs to BT14 UPG",
+            "catalog_number": null,
+            "product_codes": "[\"ITX\", \"IYO\", \"IYN\"]"
+          },
+          {
+            "device_key": "di:00840682118712",
+            "di": "00840682118712",
+            "brand_name": "Voluson",
+            "company_name": "GE Healthcare Austria GmbH & Co OG",
+            "version_or_model": "E BT10 to BT13 UPG",
+            "catalog_number": null,
+            "product_codes": "[\"ITX\", \"IYO\", \"IYN\"]"
+          },
+          {
+            "device_key": "di:00840682118705",
+            "di": "00840682118705",
+            "brand_name": "Voluson",
+            "company_name": "GE Healthcare Austria GmbH & Co OG",
+            "version_or_model": "E BT15 to BT16 UPG",
+            "catalog_number": null,
+            "product_codes": "[\"IYN\", \"ITX\", \"IYO\"]"
+          },
+          {
+            "device_key": "di:00840682118675",
+            "di": "00840682118675",
+            "brand_name": "Voluson",
+            "company_name": "GE Healthcare Austria GmbH & Co OG",
+            "version_or_model": "E BT12 to BT13 UPG",
+            "catalog_number": null,
+            "product_codes": "[\"IYO\", \"ITX\", \"IYN\"]"
+          },
+          {
+            "device_key": "di:00840682118545",
+            "di": "00840682118545",
+            "brand_name": "Voluson",
+            "company_name": "GE Ultrasound Korea Ltd.",
+            "version_or_model": "S6 BT12 to BT14 UPG",
+            "catalog_number": null,
+            "product_codes": "[\"ITX\", \"IYN\", \"IYO\"]"
+          },
+          {
+            "device_key": "di:00840682118538",
+            "di": "00840682118538",
+            "brand_name": "Voluson",
+            "company_name": "GE Ultrasound Korea Ltd.",
+            "version_or_model": "S8 BT14 to BT15 UPG",
+            "catalog_number": null,
+            "product_codes": "[\"ITX\", \"IYO\", \"IYN\"]"
+          },
+          {
+            "device_key": "di:00840682118514",
+            "di": "00840682118514",
+            "brand_name": "Voluson",
+            "company_name": "GE Ultrasound Korea Ltd.",
+            "version_or_model": "S8 BT12 to BT14 UPG",
+            "catalog_number": null,
+            "product_codes": "[\"IYO\", \"ITX\", \"IYN\"]"
+          },
+          {
+            "device_key": "di:00840682118507",
+            "di": "00840682118507",
+            "brand_name": "Voluson",
+            "company_name": "GE Ultrasound Korea Ltd.",
+            "version_or_model": "P8 BT13 to BT14 UPG",
+            "catalog_number": null,
+            "product_codes": "[\"IYO\", \"IYN\", \"ITX\"]"
+          },
+          {
+            "device_key": "di:00840682118484",
+            "di": "00840682118484",
+            "brand_name": "Voluson",
+            "company_name": "GE Ultrasound Korea Ltd.",
+            "version_or_model": "P8 BT14 to BT15 UPG",
+            "catalog_number": null,
+            "product_codes": "[\"IYO\", \"ITX\", \"IYN\"]"
+          },
+          {
+            "device_key": "di:00840682118477",
+            "di": "00840682118477",
+            "brand_name": "Voluson",
+            "company_name": "GE Ultrasound Korea Ltd.",
+            "version_or_model": "S6 BT14 to BT15 UPG",
+            "catalog_number": null,
+            "product_codes": "[\"ITX\", \"IYO\", \"IYN\"]"
+          },
+          {
+            "device_key": "di:00840682117951",
+            "di": "00840682117951",
+            "brand_name": "Voluson",
+            "company_name": "GE Healthcare Austria GmbH & Co OG",
+            "version_or_model": "E10 BT17",
+            "catalog_number": null,
+            "product_codes": "[\"ITX\", \"IYO\", \"IYN\"]"
+          },
+          {
+            "device_key": "di:00840682117944",
+            "di": "00840682117944",
+            "brand_name": "Voluson",
+            "company_name": "GE Healthcare Austria GmbH & Co OG",
+            "version_or_model": "E8 BT17",
+            "catalog_number": null,
+            "product_codes": "[\"IYO\", \"ITX\", \"IYN\"]"
+          },
+          {
+            "device_key": "di:00840682117937",
+            "di": "00840682117937",
+            "brand_name": "Voluson",
+            "company_name": "GE Healthcare Austria GmbH & Co OG",
+            "version_or_model": "E6 BT17",
+            "catalog_number": null,
+            "product_codes": "[\"ITX\", \"IYO\", \"IYN\"]"
+          },
+          {
+            "device_key": "di:00840682108256",
+            "di": "00840682108256",
+            "brand_name": "Voluson",
+            "company_name": "GE Ultrasound Korea Ltd.",
+            "version_or_model": "S8 Pro BT16",
+            "catalog_number": null,
+            "product_codes": "[\"IYO\", \"IYN\", \"ITX\"]"
+          },
+          {
+            "device_key": "di:00840682104326",
+            "di": "00840682104326",
+            "brand_name": "Voluson",
+            "company_name": "GE Ultrasound Korea Ltd.",
+            "version_or_model": "P6 BT16",
+            "catalog_number": null,
+            "product_codes": "[\"IYN\", \"ITX\", \"IYO\"]"
+          },
+          {
+            "device_key": "di:00840682104319",
+            "di": "00840682104319",
+            "brand_name": "Voluson",
+            "company_name": "GE Ultrasound Korea Ltd.",
+            "version_or_model": "S6 BT16",
+            "catalog_number": null,
+            "product_codes": "[\"IYN\", \"IYO\", \"ITX\"]"
+          },
+          {
+            "device_key": "di:00840682104241",
+            "di": "00840682104241",
+            "brand_name": "Voluson",
+            "company_name": "GE Ultrasound Korea Ltd.",
+            "version_or_model": "S8 BT16",
+            "catalog_number": null,
+            "product_codes": "[\"IYO\", \"ITX\", \"IYN\"]"
+          }
+        ],
+        "k510": [
+          {
+            "error": "no such column: decision_date"
+          }
+        ]
+      },
+      "MX850": {
+        "udi": [
+          {
+            "device_key": "di:00884838070790",
+            "di": "00884838070790",
+            "brand_name": "IntelliVue Patient Monitor MX850",
+            "company_name": "Philips Medizin Systeme Böblingen GmbH",
+            "version_or_model": "IntelliVue Patient Monitor MX850",
+            "catalog_number": "866470",
+            "product_codes": "[\"MHX\"]"
+          }
+        ],
+        "k510": [
+          {
+            "error": "no such column: decision_date"
+          }
+        ]
+      },
+      "Evita": {
+        "udi_evita": [
+          {
+            "device_key": "di:04048675548744",
+            "di": "04048675548744",
+            "brand_name": "Evita V600",
+            "company_name": "Drägerwerk AG & Co. KGaA",
+            "version_or_model": "8422300",
+            "catalog_number": null,
+            "product_codes": "[\"CBK\"]"
+          },
+          {
+            "device_key": "di:04048675542148",
+            "di": "04048675542148",
+            "brand_name": "Evita V800",
+            "company_name": "Drägerwerk AG & Co. KGaA",
+            "version_or_model": "8422500",
+            "catalog_number": null,
+            "product_codes": "[\"CBK\"]"
+          },
+          {
+            "device_key": "di:04048675421153",
+            "di": "04048675421153",
+            "brand_name": "Evita VPack inv w CO2 Cuvette",
+            "company_name": "Drägerwerk AG & Co. KGaA",
+            "version_or_model": "MP01656",
+            "catalog_number": null,
+            "product_codes": "[\"CAI\"]"
+          },
+          {
+            "device_key": "di:04048675421146",
+            "di": "04048675421146",
+            "brand_name": "Evita VPack invasive",
+            "company_name": "Drägerwerk AG & Co. KGaA",
+            "version_or_model": "MP01657",
+            "catalog_number": null,
+            "product_codes": "[\"CAI\"]"
+          },
+          {
+            "device_key": "di:04048675421023",
+            "di": "04048675421023",
+            "brand_name": "Evita inv VentPack/Coax CO2Cuv",
+            "company_name": "Drägerwerk AG & Co. KGaA",
+            "version_or_model": "MP01676",
+            "catalog_number": null,
+            "product_codes": "[\"CAI\"]"
+          },
+          {
+            "device_key": "di:04048675421016",
+            "di": "04048675421016",
+            "brand_name": "Evita inv VentPack/Coax",
+            "company_name": "Drägerwerk AG & Co. KGaA",
+            "version_or_model": "MP01677",
+            "catalog_number": null,
+            "product_codes": "[\"CAI\"]"
+          },
+          {
+            "device_key": "di:04048675012337",
+            "di": "04048675012337",
+            "brand_name": "Y-PIECE evita",
+            "company_name": "Drägerwerk AG & Co. KGaA",
+            "version_or_model": "8405435",
+            "catalog_number": null,
+            "product_codes": "[\"BZA\"]"
+          }
+        ],
+        "udi_v800": [],
+        "k510": [
+          {
+            "error": "no such column: decision_date"
+          }
+        ]
+      },
+      "Hugo": {
+        "udi": [],
+        "k510": [
+          {
+            "error": "no such column: decision_date"
+          }
+        ],
+        "trial": [
+          {
+            "nct_id": "NCT05715827",
+            "title": "A Prospective, Single-center, Single-arm, Pivotal Trial of the Medtronic Hugo™ Robotic Assisted Surgery (RAS) System",
+            "lead_sponsor": "Medtronic - MITG",
+            "status": "COMPLETED"
+          },
+          {
+            "nct_id": "NCT07901049",
+            "title": "Hugo™ RAS Urology Post-Market Clinical Study",
+            "lead_sponsor": "Medtronic - MITG",
+            "status": "NOT_YET_RECRUITING"
+          },
+          {
+            "nct_id": "NCT07120945",
+            "title": "Hugo™ Robotic-Assisted Surgery (RAS) System in Gynecological Subjects (Embrace Gynecology)",
+            "lead_sponsor": "Medtronic - MITG",
+            "status": "ACTIVE_NOT_RECRUITING"
+          },
+          {
+            "nct_id": "NCT07884994",
+            "title": "HUGO-SLEEVE: Evaluating the Feasibility of Robotic Sleeve Gastrectomy With a New Platform",
+            "lead_sponsor": "Universitätsklinikum Hamburg-Eppendorf",
+            "status": "RECRUITING"
+          },
+          {
+            "nct_id": "NCT07875192",
+            "title": "Hugo™ Robotic Assisted Surgery (RAS) System in Prostatectomy Patients Treated in an ASC Setting",
+            "lead_sponsor": "Central Ohio Urology Group",
+            "status": "RECRUITING"
+          },
+          {
+            "nct_id": "NCT05696444",
+            "title": "Medtronic Hugo™ Robotic Assisted Surgery (RAS) System in Urologic Surgery (Expand URO)",
+            "lead_sponsor": "Medtronic - MITG",
+            "status": "ACTIVE_NOT_RECRUITING"
+          },
+          {
+            "nct_id": "NCT06445504",
+            "title": "Medtronic Hugo™ Robotic Assisted Surgery (RAS) System in Hernia Surgery (Enable Hernia Repair)",
+            "lead_sponsor": "Medtronic - MITG",
+            "status": "ACTIVE_NOT_RECRUITING"
+          }
+        ]
+      },
+      "Harmonic": {
+        "udi": [],
+        "k510": [
+          {
+            "error": "no such column: decision_date"
+          }
+        ]
+      },
+      "Root": {
+        "udi_company": [
+          {
+            "device_key": "di:07350046132030",
+            "di": "07350046132030",
+            "brand_name": "IRMA™ CO2 Root",
+            "company_name": "MASIMO CORPORATION",
+            "version_or_model": "CO2 Root",
+            "catalog_number": "4429",
+            "product_codes": "[\"CCK\"]"
+          },
+          {
+            "device_key": "di:00843997014168",
+            "di": "00843997014168",
+            "brand_name": "Root",
+            "company_name": "MASIMO CORPORATION",
+            "version_or_model": "9905",
+            "catalog_number": null,
+            "product_codes": "[\"MWI\"]"
+          },
+          {
+            "device_key": "di:00843997014151",
+            "di": "00843997014151",
+            "brand_name": "Root",
+            "company_name": "MASIMO CORPORATION",
+            "version_or_model": "9904",
+            "catalog_number": null,
+            "product_codes": "[\"MWI\"]"
+          },
+          {
+            "device_key": "di:00843997012904",
+            "di": "00843997012904",
+            "brand_name": "ISA AX + Root",
+            "company_name": "MASIMO CORPORATION",
+            "version_or_model": "4376",
+            "catalog_number": null,
+            "product_codes": "[]"
+          },
+          {
+            "device_key": "di:00843997011907",
+            "di": "00843997011907",
+            "brand_name": "Root™ with noninvasive blood pressure and temperature",
+            "company_name": "MASIMO CORPORATION",
+            "version_or_model": "9695",
+            "catalog_number": null,
+            "product_codes": "[\"MWI\"]"
+          },
+          {
+            "device_key": "di:00843997008280",
+            "di": "00843997008280",
+            "brand_name": "Root™",
+            "company_name": "MASIMO CORPORATION",
+            "version_or_model": "9515",
+            "catalog_number": null,
+            "product_codes": "[\"MWI\"]"
+          }
+        ],
+        "pma": [
+          {
+            "pma_number": "P150004",
+            "supplement_number": "S101",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "Dorsal Root Ganglion Stimulation (DRG) EPG",
+            "decision_date": "2026-10-28",
+            "decision_code": "OK30",
+            "product_code": "PMP"
+          },
+          {
+            "pma_number": "P150004",
+            "supplement_number": "S100",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "Proclaim DRG IPG",
+            "decision_date": "2026-09-23",
+            "decision_code": "APPR",
+            "product_code": "PMP"
+          },
+          {
+            "pma_number": "P150004",
+            "supplement_number": "S099",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "Dorsal Root Ganglion (DRG) IPG",
+            "decision_date": "2026-07-26",
+            "decision_code": "OK30",
+            "product_code": "PMP"
+          },
+          {
+            "pma_number": "P150004",
+            "supplement_number": "S095",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "Dorsal Root Ganglion (DRG) Implantable Pulse Generator (IPG)",
+            "decision_date": "2026-06-30",
+            "decision_code": "APPR",
+            "product_code": "PMP"
+          },
+          {
+            "pma_number": "P150004",
+            "supplement_number": "S094",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "Proclaim™ Dorsal Root Ganglion (DRG) IPG",
+            "decision_date": "2026-04-30",
+            "decision_code": "OK30",
+            "product_code": "PMP"
+          },
+          {
+            "pma_number": "P150004",
+            "supplement_number": "S093",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "Proclaim™ Doral Root Ganglion (DRG) IPG",
+            "decision_date": "2026-03-13",
+            "decision_code": "OK30",
+            "product_code": "PMP"
+          },
+          {
+            "pma_number": "P150004",
+            "supplement_number": "S085",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "Proclaim Dorsal Root Ganglion (DRG) Neurostimulator System",
+            "decision_date": "2026-01-13",
+            "decision_code": "APPR",
+            "product_code": "PMP"
+          },
+          {
+            "pma_number": "P150004",
+            "supplement_number": "S092",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "Proclaim Dorsal Root Ganglion (DRG) System",
+            "decision_date": "2025-12-23",
+            "decision_code": "OK30",
+            "product_code": "PMP"
+          },
+          {
+            "pma_number": "P150004",
+            "supplement_number": "S090",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "Dorsal Root Ganglion (DRG) Neurostimulation System",
+            "decision_date": "2025-11-07",
+            "decision_code": "APPR",
+            "product_code": "PMP"
+          },
+          {
+            "pma_number": "P150004",
+            "supplement_number": "S088",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "Proclaim™ DRG System",
+            "decision_date": "2025-09-26",
+            "decision_code": "APPR",
+            "product_code": "PMP"
+          },
+          {
+            "pma_number": "P150004",
+            "supplement_number": "S091",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "DRG Neurostimulation System",
+            "decision_date": "2025-09-25",
+            "decision_code": "OK30",
+            "product_code": "PMP"
+          },
+          {
+            "pma_number": "P150004",
+            "supplement_number": "S089",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "Proclaim™ Doral Root Ganglion (DRG) IPG",
+            "decision_date": "2025-08-29",
+            "decision_code": "OK30",
+            "product_code": "PMP"
+          },
+          {
+            "pma_number": "P150004",
+            "supplement_number": "S087",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "Proclaim DRG IPG",
+            "decision_date": "2025-07-23",
+            "decision_code": "OK30",
+            "product_code": "PMP"
+          },
+          {
+            "pma_number": "P150004",
+            "supplement_number": "S086",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "Proclaim DRG IPG",
+            "decision_date": "2025-07-02",
+            "decision_code": "OK30",
+            "product_code": "PMP"
+          },
+          {
+            "pma_number": "P150004",
+            "supplement_number": "S082",
+            "applicant": "ABBOTT MEDICAL",
+            "trade_name": "Dorsal Root Ganglion (DRG) External Pulse Generator (EPG)",
+            "decision_date": "2025-03-12",
+            "decision_code": "APPR",
+            "product_code": "PMP"
+          }
+        ],
+        "k510": [
+          {
+            "error": "no such column: decision_date"
+          }
+        ]
+      }
+    },
+    "details2": {
+      "EVOQUE_all": [
+        {
+          "di": "00690103219579",
+          "brand_name": "Edwards EVOQUE Stabilizer",
+          "company_name": "Edwards Lifesciences LLC",
+          "version_or_model": "9850SZUS",
+          "catalog_number": "9850SZUS",
+          "product_codes": "[\"QWA\"]"
+        },
+        {
+          "di": "00690103219562",
+          "brand_name": "Edwards EVOQUE Loading System",
+          "company_name": "Edwards Lifesciences LLC",
+          "version_or_model": "9850LSB",
+          "catalog_number": "9850LSBUS",
+          "product_codes": "[\"NPW\"]"
+        },
+        {
+          "di": "00690103219074",
+          "brand_name": "Edwards EVOQUE Valve",
+          "company_name": "Edwards Lifesciences LLC",
+          "version_or_model": "9850EV56US",
+          "catalog_number": "9850EV56US",
+          "product_codes": "[\"NPW\"]"
+        },
+        {
+          "di": "00690103217773",
+          "brand_name": "Edwards EVOQUE Loading System",
+          "company_name": "Edwards Lifesciences LLC",
+          "version_or_model": "9850LSAUS",
+          "catalog_number": "9850LSAUS",
+          "product_codes": "[\"NPW\"]"
+        },
+        {
+          "di": "00690103217520",
+          "brand_name": "EVOQUE",
+          "company_name": "Edwards Lifesciences LLC",
+          "version_or_model": "9850TDSUS",
+          "catalog_number": "9850TDSUS",
+          "product_codes": "[\"NPW\"]"
+        },
+        {
+          "di": "00690103217513",
+          "brand_name": "EVOQUE",
+          "company_name": "Edwards Lifesciences LLC",
+          "version_or_model": "9850SBUS",
+          "catalog_number": "9850SBUS",
+          "product_codes": "[\"QWA\"]"
+        },
+        {
+          "di": "00690103217506",
+          "brand_name": "EVOQUE",
+          "company_name": "Edwards Lifesciences LLC",
+          "version_or_model": "9850DKUS",
+          "catalog_number": "9850DKUS",
+          "product_codes": "[\"NPW\"]"
+        },
+        {
+          "di": "00690103217490",
+          "brand_name": "EVOQUE",
+          "company_name": "Edwards Lifesciences LLC",
+          "version_or_model": "9850LSUS",
+          "catalog_number": "9850LSUS",
+          "product_codes": "[\"NPW\"]"
+        },
+        {
+          "di": "00690103217483",
+          "brand_name": "EVOQUE",
+          "company_name": "Edwards Lifesciences LLC",
+          "version_or_model": "9850PTUS",
+          "catalog_number": "9850PTUS",
+          "product_codes": "[\"QWA\"]"
+        },
+        {
+          "di": "00690103217476",
+          "brand_name": "EVOQUE",
+          "company_name": "Edwards Lifesciences LLC",
+          "version_or_model": "9850BAUS",
+          "catalog_number": "9850BAUS",
+          "product_codes": "[\"QWA\"]"
+        },
+        {
+          "di": "00690103217469",
+          "brand_name": "EVOQUE",
+          "company_name": "Edwards Lifesciences LLC",
+          "version_or_model": "9850EV52US",
+          "catalog_number": "9850EV52US",
+          "product_codes": "[\"NPW\"]"
+        },
+        {
+          "di": "00690103217452",
+          "brand_name": "EVOQUE",
+          "company_name": "Edwards Lifesciences LLC",
+          "version_or_model": "9850EV48US",
+          "catalog_number": "9850EV48US",
+          "product_codes": "[\"NPW\"]"
+        },
+        {
+          "di": "00690103217445",
+          "brand_name": "EVOQUE",
+          "company_name": "Edwards Lifesciences LLC",
+          "version_or_model": "9850EV44US",
+          "catalog_number": "9850EV44US",
+          "product_codes": "[\"NPW\"]"
+        }
+      ],
+      "Voluson_distinct": [
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "E BT19 to BT20 UPG"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "E10 BT20"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "VE8 BT20"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "E6 BT20"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "S8t BT18"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "E BT17 to BT19 UPG"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "E BT18 to BT19 UPG"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "VE8 BT19"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "E10 BT19"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "E6 BT19"
+        },
+        {
+          "brand_name": "VOLUSON",
+          "version_or_model": "S10 Expert BT18"
+        },
+        {
+          "brand_name": "VOLUSON",
+          "version_or_model": "S10 BT18"
+        },
+        {
+          "brand_name": "VOLUSON",
+          "version_or_model": "P6 BT18"
+        },
+        {
+          "brand_name": "VOLUSON",
+          "version_or_model": "P8 BT18"
+        },
+        {
+          "brand_name": "VOLUSON",
+          "version_or_model": "S8 BT18"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "E8 BT18"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "E10 BT18"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "E6 BT18"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "E BT17 to BT18 UPG"
+        },
+        {
+          "brand_name": "VOLUSON",
+          "version_or_model": "S8 BT11 to BT12 UPG"
+        },
+        {
+          "brand_name": "VOLUSON",
+          "version_or_model": "S6 BT11 to BT12 UPG"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "E BT16 to BT17 UPG"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "E BT15 to BT17 UPG"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "ie all BTs to BT14 UPG"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "E BT10 to BT13 UPG"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "E BT15 to BT16 UPG"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "E BT12 to BT13 UPG"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "S6 BT12 to BT14 UPG"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "S8 BT14 to BT15 UPG"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "S8 BT12 to BT14 UPG"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "P8 BT13 to BT14 UPG"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "P8 BT14 to BT15 UPG"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "S6 BT14 to BT15 UPG"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "E10 BT17"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "E8 BT17"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "E6 BT17"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "S8 Pro BT16"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "P6 BT16"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "S6 BT16"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "S8 BT16"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "S10 BT16"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "P8 BT16"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "E10 BT16"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "E8 BT16"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "E6 BT16"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "Signature 20 BT27"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "Expert 22 BT27"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "Expert 18 BT27"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "Expert 20 BT27"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "Performance 18"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "Performance 16"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "Exp BT24 to BT25 UPG"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "Expert 22 BT25"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "Expert 18 BT25"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "Expert 20 BT25"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "Expert 22 BT24"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "Expert 20 BT24"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "Expert 18 BT24"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "Exp to BT24 UPG"
+        },
+        {
+          "brand_name": "Voluson",
+          "version_or_model": "Signature 18"
+        }
+      ],
+      "Harmonic_distinct": [
+        {
+          "brand_name": "Harmonic",
+          "version_or_model": "HARHPBL",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic",
+          "version_or_model": "HARHPGR",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "HARMONIC OSTEOVUE",
+          "version_or_model": "HARSB",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic",
+          "version_or_model": "HGA11",
+          "product_codes": "[\"GEI\"]"
+        },
+        {
+          "brand_name": "Harmonic",
+          "version_or_model": "HST01",
+          "product_codes": "[\"LRP\"]"
+        },
+        {
+          "brand_name": "HARMONIC",
+          "version_or_model": "TTBLUE",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic",
+          "version_or_model": "HST02",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic",
+          "version_or_model": "HSA06",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic",
+          "version_or_model": "HPBLUE",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic",
+          "version_or_model": "HP054",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic",
+          "version_or_model": "HK105",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic",
+          "version_or_model": "DH105",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic",
+          "version_or_model": "HAR745",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic",
+          "version_or_model": "HAR736",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic",
+          "version_or_model": "HAR723",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic",
+          "version_or_model": "HAR1120",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic",
+          "version_or_model": "HAR1136",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic",
+          "version_or_model": "NSLX137S",
+          "product_codes": "[\"HGI\", \"GEI\"]"
+        },
+        {
+          "brand_name": "Harmonic",
+          "version_or_model": "NSLX125S",
+          "product_codes": "[\"GEI\", \"HGI\"]"
+        },
+        {
+          "brand_name": "Harmonic",
+          "version_or_model": "HARHD36",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic",
+          "version_or_model": "HARHD20",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic",
+          "version_or_model": "HAR17F",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic ACE",
+          "version_or_model": "HARH23",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic Focus",
+          "version_or_model": "HAR9F",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic ACE",
+          "version_or_model": "HARH45",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic ACE",
+          "version_or_model": "HARH36",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic ACE",
+          "version_or_model": "HAR36",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic ACE",
+          "version_or_model": "HAR23",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic Synergy",
+          "version_or_model": "SNGHK2",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic",
+          "version_or_model": "HSA08",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "HARMONIC WAVE",
+          "version_or_model": "WAVE18S",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "HARMONIC",
+          "version_or_model": "TLB01",
+          "product_codes": "[\"MDM\"]"
+        },
+        {
+          "brand_name": "Harmonic Synergy",
+          "version_or_model": "SNGHK",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic Synergy",
+          "version_or_model": "SNGCB",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic LaparoSonic",
+          "version_or_model": "HDH05",
+          "product_codes": "[\"GEI\"]"
+        },
+        {
+          "brand_name": "Harmonic",
+          "version_or_model": "HC325",
+          "product_codes": "[\"GEI\"]"
+        },
+        {
+          "brand_name": "Harmonic LaparaSonic",
+          "version_or_model": "HBC05",
+          "product_codes": "[\"GEI\"]"
+        },
+        {
+          "brand_name": "Harmonic Focus",
+          "version_or_model": "FCS9",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic Focus",
+          "version_or_model": "FCS17",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic Ace",
+          "version_or_model": "ACE45E",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic Ace",
+          "version_or_model": "ACE36E",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic Ace",
+          "version_or_model": "ACE23E",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "Harmonic Ace",
+          "version_or_model": "ACE14S",
+          "product_codes": "[\"LFL\"]"
+        },
+        {
+          "brand_name": "HARMONICA",
+          "version_or_model": "HARMONICA",
+          "product_codes": "[\"ERA\"]"
+        }
+      ],
+      "Root_all": [
+        {
+          "di": "07350046132030",
+          "brand_name": "IRMA™ CO2 Root",
+          "company_name": "MASIMO CORPORATION",
+          "version_or_model": "CO2 Root",
+          "catalog_number": "4429",
+          "product_codes": "[\"CCK\"]"
+        },
+        {
+          "di": "00843997014168",
+          "brand_name": "Root",
+          "company_name": "MASIMO CORPORATION",
+          "version_or_model": "9905",
+          "catalog_number": null,
+          "product_codes": "[\"MWI\"]"
+        },
+        {
+          "di": "00843997014151",
+          "brand_name": "Root",
+          "company_name": "MASIMO CORPORATION",
+          "version_or_model": "9904",
+          "catalog_number": null,
+          "product_codes": "[\"MWI\"]"
+        },
+        {
+          "di": "00843997012904",
+          "brand_name": "ISA AX + Root",
+          "company_name": "MASIMO CORPORATION",
+          "version_or_model": "4376",
+          "catalog_number": null,
+          "product_codes": "[]"
+        },
+        {
+          "di": "00843997011907",
+          "brand_name": "Root™ with noninvasive blood pressure and temperature",
+          "company_name": "MASIMO CORPORATION",
+          "version_or_model": "9695",
+          "catalog_number": null,
+          "product_codes": "[\"MWI\"]"
+        },
+        {
+          "di": "00843997008280",
+          "brand_name": "Root™",
+          "company_name": "MASIMO CORPORATION",
+          "version_or_model": "9515",
+          "catalog_number": null,
+          "product_codes": "[\"MWI\"]"
+        }
+      ],
+      "Evita_all": [
+        {
+          "di": "04048675548744",
+          "brand_name": "Evita V600",
+          "company_name": "Drägerwerk AG & Co. KGaA",
+          "version_or_model": "8422300",
+          "catalog_number": null,
+          "product_codes": "[\"CBK\"]"
+        },
+        {
+          "di": "04048675542148",
+          "brand_name": "Evita V800",
+          "company_name": "Drägerwerk AG & Co. KGaA",
+          "version_or_model": "8422500",
+          "catalog_number": null,
+          "product_codes": "[\"CBK\"]"
+        },
+        {
+          "di": "04048675421153",
+          "brand_name": "Evita VPack inv w CO2 Cuvette",
+          "company_name": "Drägerwerk AG & Co. KGaA",
+          "version_or_model": "MP01656",
+          "catalog_number": null,
+          "product_codes": "[\"CAI\"]"
+        },
+        {
+          "di": "04048675421146",
+          "brand_name": "Evita VPack invasive",
+          "company_name": "Drägerwerk AG & Co. KGaA",
+          "version_or_model": "MP01657",
+          "catalog_number": null,
+          "product_codes": "[\"CAI\"]"
+        },
+        {
+          "di": "04048675421023",
+          "brand_name": "Evita inv VentPack/Coax CO2Cuv",
+          "company_name": "Drägerwerk AG & Co. KGaA",
+          "version_or_model": "MP01676",
+          "catalog_number": null,
+          "product_codes": "[\"CAI\"]"
+        },
+        {
+          "di": "04048675421016",
+          "brand_name": "Evita inv VentPack/Coax",
+          "company_name": "Drägerwerk AG & Co. KGaA",
+          "version_or_model": "MP01677",
+          "catalog_number": null,
+          "product_codes": "[\"CAI\"]"
+        },
+        {
+          "di": "04048675012337",
+          "brand_name": "Y-PIECE evita",
+          "company_name": "Drägerwerk AG & Co. KGaA",
+          "version_or_model": "8405435",
+          "catalog_number": null,
+          "product_codes": "[\"BZA\"]"
+        }
+      ],
+      "k510": {
+        "Micra": [],
+        "TriClip": [],
+        "EVOQUE": [],
+        "Voluson": [],
+        "MX850": [],
+        "INTELLIVUE": [
+          {
+            "k_number": "K061052",
+            "device_name": "THE PHILIPS INTELLIVUE PATIENT MONITORS, MODELS MP20,MP30,MP40,MP50,MP60,MP70,MP80,MP90",
+            "applicant": "Philips Medical Systems North America, Inc. Hewlett-Packard-Str",
+            "product_code": "MHX",
+            "regulation": "870.1025"
+          },
+          {
+            "k_number": "K062392",
+            "device_name": "PHILIPS MP5 INTELLIVUE PATIENT MONITOR",
+            "applicant": "Philips Medizin Systeme Boeblingen GmbH Hewlett-Packard St",
+            "product_code": "MHX",
+            "regulation": "870.1025"
+          },
+          {
+            "k_number": "K050141",
+            "device_name": "THE PHILIPS MP20, MP30, MP40, MP50, MP60, MP70 AND MP90 INTELLIVUE PATIENT MONITORS",
+            "applicant": "Philips Medizin Systeme Boeblingen GmbH Hewlett-Packard St",
+            "product_code": "MHX",
+            "regulation": "870.1025"
+          },
+          {
+            "k_number": "K050742",
+            "device_name": "M3290A INTELLIVUE INFORMATION CENTER SOFTWARE RELEASE G.00",
+            "applicant": "Philips Medical Systems",
+            "product_code": "MHX",
+            "regulation": "870.1025"
+          },
+          {
+            "k_number": "K053522",
+            "device_name": "PHILIPS MP40, MP50, MP60, MP70, MP80 AND MP90 INTELLIVUE PATIENT MONITORS, RELEASE D.00",
+            "applicant": "Philips Medizin Systeme Boeblingen GmbH Hewlett-Packard St",
+            "product_code": "MHX",
+            "regulation": "870.1025"
+          },
+          {
+            "k_number": "K040259",
+            "device_name": "MASIMO SET INTELLIVUE PULSE OXIMETER MODULE",
+            "applicant": "Masimo Corp",
+            "product_code": "DQA",
+            "regulation": "870.2700"
+          },
+          {
+            "k_number": "K042845",
+            "device_name": "THE PHILIPS MP20, MP30, MP40, MP50, MP60, MP70, AND MP90 INTELLIVUE PATIENT MONITORS",
+            "applicant": "Philips Medizin Systeme Boblingen GmbH Hewlett Packard St",
+            "product_code": "MSX",
+            "regulation": "870.2300"
+          }
+        ],
+        "Evita": [],
+        "Hugo": [],
+        "Harmonic": [
+          {
+            "k_number": "K072203",
+            "device_name": "HARMONIC 10CM COMBINATION HOOK BLADE",
+            "applicant": "Ethicon Endo-Surgery, LLC",
+            "product_code": "LFL",
+            "regulation": null
+          }
+        ],
+        "Root": [],
+        "Masimo": [
+          {
+            "k_number": "K061204",
+            "device_name": "MASIMO SET RADICAL 7 PULSE CO-OXIMETER",
+            "applicant": "Masimo Corporation",
+            "product_code": "DQA",
+            "regulation": "870.2700"
+          },
+          {
+            "k_number": "K053269",
+            "device_name": "MASIMO SET RAD-8 PULSE OXIMETER",
+            "applicant": "Masimo Corporation",
+            "product_code": "DQA",
+            "regulation": "870.2700"
+          },
+          {
+            "k_number": "K040259",
+            "device_name": "MASIMO SET INTELLIVUE PULSE OXIMETER MODULE",
+            "applicant": "Masimo Corp",
+            "product_code": "DQA",
+            "regulation": "870.2700"
+          }
+        ]
+      },
+      "TriClip_trials": [
+        {
+          "nct_id": "NCT03227757",
+          "title": "TRILUMINATE Study With Abbott Transcatheter Clip Repair System in Patients With Moderate or Greater TR",
+          "lead_sponsor": "Abbott Medical Devices",
+          "status": "COMPLETED"
+        },
+        {
+          "nct_id": "NCT03904147",
+          "title": "TRILUMINATE Pivotal Trial",
+          "lead_sponsor": "Abbott Medical Devices",
+          "status": "ACTIVE_NOT_RECRUITING"
+        },
+        {
+          "nct_id": "NCT04483089",
+          "title": "An Observational Real-world Study Evaluating Severe Tricuspid Regurgitation Patients Treated With the Abbott TriClip™ Device (bRIGHT)",
+          "lead_sponsor": "Abbott Medical Devices",
+          "status": "ACTIVE_NOT_RECRUITING"
+        },
+        {
+          "nct_id": "NCT06920745",
+          "title": "TriClip CED RWE Study",
+          "lead_sponsor": "Abbott Medical Devices",
+          "status": "RECRUITING"
+        },
+        {
+          "nct_id": "NCT07509658",
+          "title": "TriClip Japan Post-Approval Study",
+          "lead_sponsor": "Abbott Medical Devices",
+          "status": "RECRUITING"
+        },
+        {
+          "nct_id": "NCT07586995",
+          "title": "A Post-Market Assessment of the Safety and Performance of the TriClip™ System",
+          "lead_sponsor": "Abbott Medical Devices",
+          "status": "RECRUITING"
+        }
+      ],
+      "Hugo_trials": [
+        {
+          "nct_id": "NCT05715827",
+          "title": "A Prospective, Single-center, Single-arm, Pivotal Trial of the Medtronic Hugo™ Robotic Assisted Surgery (RAS) System",
+          "lead_sponsor": "Medtronic - MITG",
+          "status": "COMPLETED"
+        },
+        {
+          "nct_id": "NCT07901049",
+          "title": "Hugo™ RAS Urology Post-Market Clinical Study",
+          "lead_sponsor": "Medtronic - MITG",
+          "status": "NOT_YET_RECRUITING"
+        },
+        {
+          "nct_id": "NCT07120945",
+          "title": "Hugo™ Robotic-Assisted Surgery (RAS) System in Gynecological Subjects (Embrace Gynecology)",
+          "lead_sponsor": "Medtronic - MITG",
+          "status": "ACTIVE_NOT_RECRUITING"
+        },
+        {
+          "nct_id": "NCT07884994",
+          "title": "HUGO-SLEEVE: Evaluating the Feasibility of Robotic Sleeve Gastrectomy With a New Platform",
+          "lead_sponsor": "Universitätsklinikum Hamburg-Eppendorf",
+          "status": "RECRUITING"
+        },
+        {
+          "nct_id": "NCT07875192",
+          "title": "Hugo™ Robotic Assisted Surgery (RAS) System in Prostatectomy Patients Treated in an ASC Setting",
+          "lead_sponsor": "Central Ohio Urology Group",
+          "status": "RECRUITING"
+        },
+        {
+          "nct_id": "NCT05696444",
+          "title": "Medtronic Hugo™ Robotic Assisted Surgery (RAS) System in Urologic Surgery (Expand URO)",
+          "lead_sponsor": "Medtronic - MITG",
+          "status": "ACTIVE_NOT_RECRUITING"
+        },
+        {
+          "nct_id": "NCT06445504",
+          "title": "Medtronic Hugo™ Robotic Assisted Surgery (RAS) System in Hernia Surgery (Enable Hernia Repair)",
+          "lead_sponsor": "Medtronic - MITG",
+          "status": "ACTIVE_NOT_RECRUITING"
+        }
+      ]
+    }
+  },
+  "candidates": [
+    {
+      "number": "02",
+      "slug": "MICRA-AV2",
+      "name": "Medtronic Micra AV2",
+      "manufacturer": "Medtronic, Inc.",
+      "status": "variant_ready_for_seed",
+      "target_ready_for_seed": true,
+      "anchors": {
+        "udi_di": "00763000078645",
+        "ref": "MC2AVR1",
+        "brand_name": "Micra™ AV2",
+        "product_codes": [
+          "PNJ"
+        ],
+        "pma": "P150033",
+        "pma_scope": "family/follow-up supplements mention MC2AVR1; not variant-exclusive"
+      },
+      "observed_variants": [
+        {
+          "di": "00763000078683",
+          "ref": "MC2VR01",
+          "brand": "Micra™ VR2"
+        },
+        {
+          "di": "00763000078645",
+          "ref": "MC2AVR1",
+          "brand": "Micra™ AV2"
+        }
+      ],
+      "trials_related": [
+        "NCT04253184",
+        "NCT02536118"
+      ],
+      "gaps": [
+        "PMA P150033 is family-level (Micra); no variant-exclusive AV2 pivotal trial verified in snapshot",
+        "openFDA exact 510k none (PMA family)"
+      ],
+      "evidence_file": "docs/data/flagship/candidates-02-10.scan.json"
+    },
+    {
+      "number": "03",
+      "slug": "TRICLIP-G4",
+      "name": "Abbott TriClip G4",
+      "manufacturer": "Abbott Medical",
+      "status": "regulatory_anchor_found_variant_unresolved",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "pma": "P230007",
+        "product_codes": [
+          "NPS"
+        ],
+        "trade_name": "TriClip Systems / TriClip Delivery System"
+      },
+      "observed_variants": [],
+      "trials_related": [
+        "NCT03904147",
+        "NCT03227757",
+        "NCT04483089"
+      ],
+      "gaps": [
+        "No TriClip UDI-DI/REF in reference_slim udi_device snapshot",
+        "G4 vs XT/other variant not locked",
+        "FDA PMA confirmed TriClip system; exact G4 REF/UDI needs manufacturer/openFDA live check"
+      ],
+      "evidence_file": "docs/data/flagship/candidates-02-10.scan.json"
+    },
+    {
+      "number": "04",
+      "slug": "EVOQUE",
+      "name": "Edwards EVOQUE",
+      "manufacturer": "Edwards Lifesciences LLC",
+      "status": "family_and_variants_found_size_selection_required",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "pma": "P230013",
+        "product_codes": [
+          "NPW",
+          "QWA"
+        ],
+        "system_model": "9850EV"
+      },
+      "observed_variants": [
+        {
+          "di": "00690103219074",
+          "ref": "9850EV56US",
+          "brand": "Edwards EVOQUE Valve"
+        },
+        {
+          "di": "00690103217469",
+          "ref": "9850EV52US",
+          "brand": "Edwards EVOQUE Valve"
+        },
+        {
+          "di": "00690103217452",
+          "ref": "9850EV48US",
+          "brand": "Edwards EVOQUE Valve"
+        },
+        {
+          "di": "00690103217445",
+          "ref": "9850EV44US",
+          "brand": "Edwards EVOQUE Valve"
+        },
+        {
+          "di": "006901032194?",
+          "ref": "9850EV",
+          "brand": "Edwards EVOQUE Valve"
+        }
+      ],
+      "gaps": [
+        "Multiple valve sizes/models (44/48/52/56) and system components; target size not specified by Founder",
+        "Stabilizer/Loading System separate UDI rows must not merge",
+        "Trial search NCT07321899 was unrelated Medtronic Intrepid; no EVOQUE trial confirmed in snapshot"
+      ],
+      "evidence_file": "docs/data/flagship/candidates-02-10.scan.json"
+    },
+    {
+      "number": "05",
+      "slug": "VOLUSON-SIGNATURE-20",
+      "name": "GE HealthCare Voluson Signature 20",
+      "manufacturer": "GE HealthCare",
+      "status": "brand_found_target_unresolved",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "brand": "Voluson",
+        "company_observed": "GE Healthcare Austria GmbH & Co OG"
+      },
+      "observed_variants": [],
+      "gaps": [
+        "No Signature/Signature 20 model in reference_slim Voluson UDI rows (only legacy E10/VE8/E6/S8/P8 等)",
+        "No 510k match in fda_510k_page snapshot; exact model/REF/UDI requires live source check"
+      ],
+      "evidence_file": "docs/data/flagship/candidates-02-10.scan.json"
+    },
+    {
+      "number": "06",
+      "slug": "INTELLIVUE-MX850",
+      "name": "Philips IntelliVue MX850",
+      "manufacturer": "Philips Medizin Systeme Böblingen GmbH",
+      "status": "variant_ready_for_seed",
+      "target_ready_for_seed": true,
+      "anchors": {
+        "udi_di": "00884838070790",
+        "ref": "866470",
+        "model": "IntelliVue Patient Monitor MX850",
+        "brand_name": "IntelliVue Patient Monitor MX850",
+        "product_codes": [
+          "MHX"
+        ]
+      },
+      "observed_variants": [],
+      "gaps": [
+        "No exact MX850 510k in fda_510k_page snapshot; older IntelliVue K records exist but not exact model-specific; UDI row is strong identity anchor"
+      ],
+      "evidence_file": "docs/data/flagship/candidates-02-10.scan.json"
+    },
+    {
+      "number": "07",
+      "slug": "EVITA-V800",
+      "name": "Dräger Evita V800",
+      "manufacturer": "Drägerwerk AG & Co. KGaA",
+      "status": "variant_ready_for_seed",
+      "target_ready_for_seed": true,
+      "anchors": {
+        "udi_di": "04048675542148",
+        "ref": "8422500",
+        "brand_name": "Evita V800",
+        "product_codes": [
+          "CBK"
+        ]
+      },
+      "observed_variants": [
+        {
+          "di": "04048675548744",
+          "ref": "8422300",
+          "brand": "Evita V600"
+        }
+      ],
+      "gaps": [
+        "No exact Evita V800 510k in fda_510k_page snapshot",
+        "Unicode company name Dräger requires careful normalization"
+      ],
+      "evidence_file": "docs/data/flagship/candidates-02-10.scan.json"
+    },
+    {
+      "number": "08",
+      "slug": "HUGO-RAS",
+      "name": "Medtronic Hugo RAS",
+      "manufacturer": "Medtronic",
+      "status": "trial_anchor_only",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "trials": [
+          "NCT05715827",
+          "NCT05696444",
+          "NCT06445504"
+        ]
+      },
+      "observed_variants": [],
+      "gaps": [
+        "No Hugo UDI rows in reference_slim udi_device snapshot (FTS+company query 0)",
+        "No Hugo 510k/PMA match in reference tables",
+        "Multiple robot components/configurations; exact system/arm REF/UDI requires deeper source scan"
+      ],
+      "evidence_file": "docs/data/flagship/candidates-02-10.scan.json"
+    },
+    {
+      "number": "09",
+      "slug": "HARMONIC-1100",
+      "name": "Ethicon HARMONIC 1100",
+      "manufacturer": "Ethicon Endo-Surgery, LLC",
+      "status": "brand_found_target_unresolved",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "brand": "Harmonic",
+        "company_observed": "ETHICON ENDO-SURGERY, LLC"
+      },
+      "observed_variants": [],
+      "gaps": [
+        "HARMONIC UDI rows exist but none contains 1100 in brand/model in snapshot",
+        "fda_510k_page has no HARMONIC 1100 exact match; target generator/shear variant needs live openFDA/manufacturer check"
+      ],
+      "evidence_file": "docs/data/flagship/candidates-02-10.scan.json"
+    },
+    {
+      "number": "10",
+      "slug": "MASIMO-ROOT",
+      "name": "Masimo Root",
+      "manufacturer": "Masimo Corporation",
+      "status": "family_variants_found_variant_selection_required",
+      "target_ready_for_seed": false,
+      "anchors": {
+        "product_codes": [
+          "MWI"
+        ],
+        "company": "MASIMO CORPORATION"
+      },
+      "observed_variants": [
+        {
+          "di": "00843997014168",
+          "ref": "9905",
+          "brand": "Root"
+        },
+        {
+          "di": "00843997014151",
+          "ref": "9904",
+          "brand": "Root"
+        },
+        {
+          "di": "00843997011907",
+          "ref": "9695",
+          "brand": "Root™ with noninvasive blood pressure and temperature"
+        },
+        {
+          "di": "00843997008280",
+          "ref": "9515",
+          "brand": "Root™"
+        },
+        {
+          "di": "07350046132030",
+          "ref": "4429",
+          "brand": "IRMA™ CO2 Root",
+          "exclude": true,
+          "reason": "CO2 accessory, not Root monitor platform"
+        }
+      ],
+      "gaps": [
+        "Multiple Root variants/configurations; target model not specified by Founder",
+        "P150004 belongs to Abbott DRG, not Masimo Root — excluded",
+        "No Masimo Root 510k in reference snapshot; exact variant selection required"
+      ],
+      "evidence_file": "docs/data/flagship/candidates-02-10.scan.json"
+    }
+  ]
+}
