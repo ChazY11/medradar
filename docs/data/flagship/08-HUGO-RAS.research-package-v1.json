@@ -413,26 +413,27 @@
         "K250725 p9,10,20"
       ],
       "reasoning": "510(k) SE是对predicate的实质等同结论，不是与da Vinci的随机优效比较，也不等于优于Versius。",
-      "limitations": "未取得K261444细节；缺少头对头研究；不能把SE写成临床优势。",
+      "limitations": "K261444 适应证/摘要镜像已补充（B 级）；仍缺官方 K261444 PDF 原文、完整 K250725 差异细节与头对头研究；不能把 SE 写成临床优势。",
       "rd_implication": "竞争定位应把监管路径与临床证据分开；研发宣称不能以“FDA cleared”替代与da Vinci/Versius的差异证据。",
       "source_ids": [
-        "U10"
+        "U10",
+        "U12"
       ]
     },
     {
       "question": "Expand URO单臂数据能怎么用？",
-      "core_finding": "Expand URO（NCT05696444）144入组、6个美国中心、单臂；摘要片段报告手术成功率98.5%（95CI94.8–99.8）vs目标85%；30天grade≥3并发症前列腺3.7%、肾1.9%、膀胱17.9% vs目标20/20/45；K250725 p14列治疗137例（膀胱29、肾53、前列腺55）。",
+      "core_finding": "Expand URO（NCT05696444）BJU International 2026 主论文（PMID 42132526）：144 例入组、137 例手术（55 根治性前列腺切除、29 根治性膀胱切除、53 肾切除），6 个美国中心、单臂；转换率 1.5%、手术成功率 98.5%；30 天 Clavien-Dindo≥III 并发症：前列腺 3.7%、膀胱 17.9%、肾 1.9%；切缘阳性 21.8%/7.1%/2.4%；主要安全与有效性终点达标；对照为预设性能目标，不是与 da Vinci 的随机比较。",
       "evidence": [
+        "BJU Int 2026 PMID 42132526 (DOI 10.1111/bju.70314)",
         "NCT05696444",
-        "Medtronic press snippet",
         "K250725 p14"
       ],
       "reasoning": "单臂性能目标设计用于支持安全有效性，不为随机比较；不同术式的并发症风险差异大。",
-      "limitations": "缺完整论文/原始数据；摘要片段与K250725治疗N=137需核对（144入组/137治疗）；不可与da Vinci历史数据直接比较。",
+      "limitations": "单臂、性能目标设计；摘要/论文未提供与 da Vinci 的头对头比较；需完整术式长期真实世界数据。",
       "rd_implication": "临床策略应按术式报告并标注单臂、性能目标；研发需收集术式分层真实世界数据。",
       "source_ids": [
         "U05",
-        "U06",
+        "U07",
         "U10"
       ]
     },
@@ -454,7 +455,7 @@
   "presentation_tiers": {
     "executive_30s": "Medtronic Hugo RAS是模块化机器人手术系统（K250725，2025-12-03，SCV；K261444）；以Versius DEN230078为predicate，open console、7自由度；Expand URO 144例/6中心单臂成功率98.5%；MAUDE 2,164为整机品牌级，召回查询无匹配。",
     "technical_5min": "说明模块化组件（Console/Arm Cart/Tower/Sterile Interface/Endoscope Adapter/3D眼镜/MRASI器械）、30条UDI、7自由度/510°运动范围与尺寸片段、K250725适应证与predicate Versius、Expand URO设计与结果、MAUDE/召回边界、da Vinci 5竞品不做头对头比较。",
-    "deep_20min": "展开K250725页码、SE与predicate对比、Expand URO 137治疗基线/入组144、并发症分层/文献SLR、MAUDE前100条组件、召回阴性边界、3个研发问题与媒体资料。"
+    "deep_20min": "展开K250725页码、SE与predicate对比、Expand URO 137治疗基线/入组144、并发症分层/文献SLR、MAUDE前100条组件、召回阴性边界、3个研发问题与媒体资料。 完整深读见 docs/flagship-001/08-HUGO-RAS/deep-read-20min.md"
   },
   "unknowns": [
     "K250725 完整 510(k) 临床结果表仍需官方 PDF 原始页核对（主论文 PMID 42132526 已核实）",
