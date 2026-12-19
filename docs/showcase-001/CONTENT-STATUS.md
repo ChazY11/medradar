@@ -1,3 +1,5 @@
+> **ROLE 更正（2026-12-19 Founder FLAGSHIP-002 指令）**：本文件为历史记录；文中“ROLE 02”作为技术整合/唯一生产发布负责人的称谓已过时。当前角色：ROLE 01 产业深度，ROLE 02 工程建设/研究引擎/数据，ROLE 03 技术整合/前端/唯一常规生产发布。生产发布由 ROLE 03 统一负责。详见 docs/flagship-002/ROLE-ALIGNMENT.md。
+
 # SHOWCASE-001 · 产业内容状态（ROLE 03）
 
 更新时间：2026-12-19 12:05 CST（服务器 UTC 2026-12-18T18:55Z）。负责人：PROMETHEUS / 产业内容总负责人。
