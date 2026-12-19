@@ -94,6 +94,26 @@ def _add_rel(rels: list[dict[str, Any]], subject_id: str, predicate: str, object
                  "verification_status": verification_status, "evidence_claim_ids": claim_ids or [], "note": note})
 
 
+def _norm_unit(unit: Any) -> str:
+    u = str(unit or "").strip().casefold().replace(" ", "")
+    return {"french": "f", "inch": "in", "degc": "°c", "degrees c": "°c"}.get(u, u)
+
+
+def _value_unit_keys(value: Any, unit: Any) -> set[tuple[str, str]]:
+    keys: set[tuple[str, str]] = set()
+    sv = str(value or "").strip()
+    if not sv: return keys
+    keys.add((sv.casefold(), _norm_unit(unit)))
+    m = re.match(r"^(\d+(?:\.\d+)?)\s*(French|F|mm|cm|in|inch|°C|degC)\b", sv, re.I)
+    if m:
+        keys.add((m.group(1), _norm_unit(m.group(2))))
+    if unit:
+        m2 = re.match(r"^\s*(-?\d+(?:\.\d+)?)\b", sv)
+        if m2:
+            keys.add((m2.group(1), _norm_unit(unit)))
+    return keys
+
+
 def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, collection: dict[str, Any], *,
                    run: dict[str, Any] | None = None, generated_at: str | None = None) -> dict[str, Any]:
     ident = seed.get("identity") or {}; product_id = str(seed.get("product_id") or "")
@@ -104,6 +124,7 @@ def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, coll
     system_name = str(ident.get("system") or "").strip(); system_id = f"product:system:{slug(system_name)}" if system_name else None
     ref = str(ident.get("ref") or ""); di = str(ident.get("udi_di") or ""); pma = str(ident.get("pma") or "")
     dossier = collection.get("dossier") if isinstance(collection.get("dossier"), dict) else {}
+    pdf_audit = collection.get("pdf_audit") if isinstance(collection.get("pdf_audit"), dict) else {}
     reference = collection.get("reference") or {}; radar = collection.get("radar") or {}
     section_audit = audit_document_sections(reference)
     dossier_sources = dossier.get("sources") or [] if dossier else []
@@ -341,7 +362,8 @@ def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, coll
         if not cname: continue
         cpid = stable_id("product", sslug, "competitor", cname)
         csids = _source_ids(comp.get("source") or comp.get("sources") or comp.get("evidence_source"))
-        cgrade = str(comp.get("evidence_grade") or comp.get("grade") or "C")
+        _g = re.match(r"[A-E]", str(comp.get("evidence_grade") or comp.get("grade") or "C").strip().upper())
+        cgrade = _g.group(0) if _g else "C"
         E["Product"].append(_ent("Product", cpid, name=cname, role="competitor", family_id=None, system_id=None,
                                  status=comp.get("status"), relation_to_target=comp.get("relation"), evidence_grade=cgrade,
                                  attributes={k: v for k, v in comp.items() if k not in ("competitor", "name")},
@@ -353,6 +375,51 @@ def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, coll
                source_id=(csids[0] if csids else None), source_ids=csids, source_url=_src_url(csids[0] if csids else None),
                evidence_excerpt=json.dumps(comp, ensure_ascii=False)[:700], match_method="dossier_competitor_extraction",
                evidence_grade=cgrade, verification_status=_verification(cgrade, comp.get("status")), observed_at=observed_at, automation_origin="AGENT_RESEARCH")
+    pdf_summary: list[dict[str, Any]] = []
+    pdf_candidates_by_value: dict[tuple[str, str], list[str]] = {}
+    for d in pdf_audit.get("documents") or []:
+        if not isinstance(d, dict): continue
+        doc = d.get("document") or {}; audit = d.get("audit") or {}
+        doc_id = str(doc.get("doc_id") or ""); kind = str(doc.get("kind") or "")
+        psrc = "PDF-" + (doc_id or stable_id("pdf", doc.get("sha256"))[:8])
+        p_url = doc.get("source_url") or f"https://www.accessdata.fda.gov/cdrh_docs/pdf23/{doc_id}.pdf" if doc_id else None
+        E["SourceDocument"].append(_ent("SourceDocument", psrc, title=f"{doc_id} {kind} (page-level audit)", url=p_url, publisher="FDA",
+                                        source_type=kind, evidence_grade="A", note=f"sha256={doc.get('sha256')}; pages={doc.get('pages')}; integrity={audit.get('document_integrity')}; no full text committed",
+                                        automation_origin="AUTO_NEW", accessed_at=pdf_audit.get("generated_at") or generated_at, source_ids=[]))
+        pdf_summary.append({"doc_id": doc_id, "kind": kind, "sha256": doc.get("sha256"), "pages": doc.get("pages"),
+                            "integrity": audit.get("document_integrity"), "empty_pages": len(audit.get("empty_pages") or []),
+                            "pma_mismatch_pages": len(audit.get("pma_mismatch_pages") or []),
+                            "spec_candidates": len(d.get("spec_candidates") or [])})
+        label = doc_id or "PDF"
+        for cand in (d.get("spec_candidates") or [])[:30]:
+            val = str(cand.get("value") or ""); unit = str(cand.get("unit") or "")
+            page_loc = f"{label} p.{cand.get('page')}"
+            for key in _value_unit_keys(val, unit):
+                pdf_candidates_by_value.setdefault(key, []).append(page_loc)
+            _claim(claims, subject_id=target_id, claim_type="fda_pdf_spec_candidate", value=val, unit=unit or None,
+                   conditions=f"doc={label}; page={cand.get('page')}; confidence={cand.get('confidence')}; review_status={cand.get('review_status')}; context={str(cand.get('context') or '')[:120]}",
+                   source_id=psrc, source_url=p_url, page_or_section=page_loc, evidence_excerpt=str(cand.get("context") or "")[:400],
+                   match_method="fda_pdf_regex_page_extraction", evidence_grade="C", verification_status="candidate",
+                   observed_at=observed_at, conflict_status=("unresolved_document_footer_pma_conflict" if audit.get("document_integrity") != "ok" else "none"),
+                   automation_origin="AUTO_NEW", source_table=f"pdf:{label}")
+    # attach page citations to existing claims when value+unit matches PDF page candidates (prefer clean docs; max 6 locators)
+    clean_docs = {str((d.get("document") or {}).get("doc_id")) for d in pdf_audit.get("documents") or [] if (d.get("audit") or {}).get("document_integrity") == "ok"}
+    for cl in claims:
+        if cl.get("page_or_section") or cl.get("match_method") == "fda_pdf_regex_page_extraction": continue
+        if not str(cl.get("claim_id") or "").startswith("claim:"): continue
+        ck = _value_unit_keys(cl.get("value"), cl.get("unit"))
+        ck = {k for k in ck if k[0] and k[0].lower() not in ("unknown", "none", "null")}
+        locs: list[str] = []
+        for k in ck:
+            for loc in pdf_candidates_by_value.get(k) or []:
+                if loc not in locs: locs.append(loc)
+        if not locs: continue
+        clean = [x for x in locs if x.split(" p.")[0] in clean_docs]
+        chosen = clean or locs
+        uniq = list(dict.fromkeys(chosen))[:6]
+        if uniq:
+            cl["page_or_section"] = "; ".join(uniq)
+            cl["citation_match_method"] = "pdf_spec_candidate_value_unit_match"
     # --- research questions, report, run
     for q in dossier.get("unknowns") or []:
         qid = stable_id("question", sslug, q)
@@ -404,7 +471,7 @@ def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, coll
                 "relationships": sorted(rels, key=lambda r: r["id"]), "coverage_matrix": coverage,
                 "automation_summary": {"sources": auto, "claims": claims_auto, "coverage": coverage_counts, "entity_types": {k: len(v) for k, v in E.items()}},
                 "unknowns": list(dossier.get("unknowns") or []) or (["full BOM and internal manufacturing details not public"] if not dossier else []),
-                "data_quality": {"section_audit": section_audit},
+                "data_quality": {"section_audit": section_audit, "pdf_audit": pdf_summary},
                 "conflicts": conflicts, "source_origin": dossier.get("source_origin") or {}}
     # keep entities sorted by id for deterministic artifacts
     for k in E: E[k] = sorted(E[k], key=lambda x: str(x.get("id")))

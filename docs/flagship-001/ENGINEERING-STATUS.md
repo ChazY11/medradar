@@ -89,3 +89,13 @@
 - `docs/data/flagship/FARAWAVE-01.contract-v1.json`、`FARAWAVE-01.db-snapshot.json`、`runs/FARAWAVE-01.run.json`
 - `tests/test_flagship_engine.py`
 - `docs/governance/DATA_INVENTORY.yaml`、`DATA_LICENSES.yaml`（数据文件登记）、`pyproject.toml`（seed 打包）
+
+
+## 8. Round 11–31 进展（50 轮计划，21/50 accepted）
+
+- 同步 main（#1411/#1412/#1409）最新 dossier；契约当前 **131 实体 / 104 claims / 52 rel / 24 coverage / 29 sources**；verify **14/14**；tests **12 passed**。
+- 章节审计：发现 P230030 fda_document_section 4 章节全部隔离（3 PMA P240030 不一致、1 空正文，section21 疑 Sphere-9/Affera 混入）；通用 sections.py 隔离 + 仅可用章节抽取。
+- 真实 PDF 页级证据：下载 FDA P230030B SSED（40 页，sha 007713…，实际 PDF 全部页脚 P240030 冲突）与 P230030C IFU（65 页，sha ad6d…，干净）；新增 pdf_extract.py/CLI pdf-extract，生成 FARAWAVE-01.fda-pages.json（无全文）；接入 PDF 规格候选 60 claims 与页码匹配：**page_or_section 0→64/104**（IFU 优先，冲突保留）；仍为 heuristic/candidate 需复核。
+- 通用能力：质量摘要 quality、多产品 index、diff/变更记录、snapshot、discover、validate-seeds、evidence 索引、candidates 扫描（九款）、draft-seeds/promote-seed（3 份 pending drafts，未自动提升）。
+- 竞品映射：Product(role=competitor)+competes_with+competitor_landscape；FDA 文档元数据 DB-FDA-* + fda_document_inventory。
+- 生产边界：所有生产查询只读；未改 DB/未部署；PDF 临时文件仅在 D 盘；提交产物不含 PDF 全文/凭据。

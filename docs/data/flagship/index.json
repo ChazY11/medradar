@@ -1,6 +1,6 @@
 {
   "schema": "flagship-001.index.v1",
-  "generated_at": "2026-12-19T06:53:35Z",
+  "generated_at": "2026-12-19T06:59:11Z",
   "products": [
     {
       "product_id": "FLAGSHIP-001-01",
@@ -8,7 +8,7 @@
       "title_zh": "Boston Scientific FARAWAVE 1.0 脉冲电场消融导管（31 mm）",
       "title_en": "Boston Scientific FARAWAVE 1.0 Pulsed Field Ablation Catheter, 31 mm",
       "contract_version": "flagship-001.contract.v1",
-      "generated_at": "2026-12-19T06:53:35Z",
+      "generated_at": "2026-12-19T06:58:54Z",
       "identity": {
         "target_variant_id": "variant:farawave-01",
         "ref": "M004PF41M401",
@@ -22,20 +22,20 @@
         "checks_total": 14
       },
       "counts": {
-        "claims": 44,
-        "coverage": 23,
-        "entities": 129,
+        "claims": 104,
+        "coverage": 24,
+        "entities": 131,
         "relationships": 52,
         "research_questions": 10,
-        "sources": 27
+        "sources": 29
       },
       "coverage_status": {
-        "found": 12,
+        "found": 13,
         "inaccessible": 1,
         "no_data": 6,
         "not_connected": 4
       },
-      "auto_sourced_ratio": 0.773,
+      "auto_sourced_ratio": 0.904,
       "data_quality": {
         "finding_codes": {
           "section_empty_body": 1,
@@ -48,14 +48,14 @@
         "usable_sections": 0
       },
       "gaps": {
-        "claims_without_page_or_section": 44,
+        "claims_without_page_or_section": 40,
         "claims_without_source": 4,
         "inaccessible_count": 1,
         "no_data_count": 6,
         "not_connected_count": 4,
         "section_quarantined_count": 4
       },
-      "content_hash": "d56c66d14fdad3ef9eebfedcdb97b4e9b9f8283d6ed6f2c09e92371beae4c8f5",
+      "content_hash": "1bddcd70eb4d3162b10099ea638969edcd1deda5b9bfc0a09e5e5cb9fd96f044",
       "artifact": "FARAWAVE-01.contract-v1.json"
     }
   ],

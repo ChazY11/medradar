@@ -9,6 +9,7 @@ from .candidates import discover, load_candidates, scan_candidates
 from .seeding import write_draft_seeds, promote_seed
 from .seeds import validate_seed
 from .evidence import build_evidence_index
+from .pdf_extract import extract_pdf
 from .collect import build_snapshot, collect_evidence
 from .contract import verify_contract
 from .identity import list_seeds, load_seed, resolve
@@ -145,6 +146,27 @@ def cmd_evidence(args: argparse.Namespace) -> int:
     _emit({"counts": idx["counts"], "out": out}); return 0
 
 
+def cmd_pdf_extract(args: argparse.Namespace) -> int:
+    docs = []
+    for spec in args.pdf or []:
+        parts = spec.split("|")
+        if len(parts) < 3: raise SystemExit("--pdf format: DOC_ID|KIND|PATH")
+        doc_id, kind, path = parts[0], parts[1], "|".join(parts[2:])
+        docs.append({"doc_id": doc_id, "kind": kind, "product_id": args.pma or "", "title": args.title or "", "source_url": args.url or "", "path": path})
+    out_docs = []
+    for d in docs:
+        meta = {"doc_id": d["doc_id"], "kind": d["kind"], "product_id": d["product_id"], "title": d["title"], "source_url": d["source_url"]}
+        res = extract_pdf(d["path"], document=meta)
+        if "error" in res:
+            _emit({"error": res["error"], "doc": d["doc_id"]}); return 1
+        res["document"].pop("path", None); out_docs.append(res)
+    payload = {"schema": "flagship-001.pdf-pages.v1", "product_id": args.product_id, "generated_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).replace(microsecond=0).isoformat().replace("+00:00","Z"), "documents": out_docs}
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True); Path(args.out).write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _emit({"out": args.out, "documents": [{"doc_id": x["document"].get("doc_id"), "pages": x["document"].get("pages"), "sha256": x["document"].get("sha256"), "integrity": x["audit"].get("document_integrity"), "spec_candidates": len(x.get("spec_candidates") or [])} for x in out_docs]})
+    return 0
+
+
 def cmd_discover(args: argparse.Namespace) -> int:
     _emit(discover(args.query, args.reference_db)); return 0
 
@@ -198,6 +220,7 @@ def build_parser() -> argparse.ArgumentParser:
     for name in ("--reference-db","--radar-db","--reference-snapshot","--dossier","--out","--state","--query"): p.add_argument(name, default=None)
     p.add_argument("--product", required=True); p.add_argument("--force", action="store_true"); p.set_defaults(func=cmd_refresh)
     p = sub.add_parser("list", help="list seeded products"); p.set_defaults(func=cmd_list)
+    p = sub.add_parser("pdf-extract", help="page-level audit/extraction of local FDA PDFs (no full text committed)"); p.add_argument("--product-id", required=True); p.add_argument("--pma", default=None); p.add_argument("--title", default=None); p.add_argument("--url", default=None); p.add_argument("--pdf", action="append", required=True); p.add_argument("--out", default=None); p.set_defaults(func=cmd_pdf_extract)
     p = sub.add_parser("validate-seeds", help="validate seed configs"); p.add_argument("--dir", default=None); p.set_defaults(func=cmd_validate_seeds)
     p = sub.add_parser("evidence", help="build claim-to-evidence trace index"); p.add_argument("--contract", default=None); p.add_argument("--product", default=None); p.add_argument("--out", default=None); p.set_defaults(func=cmd_evidence)
     p = sub.add_parser("snapshot", help="build a body-free snapshot from read-only reference/radar DBs"); p.add_argument("--product", required=True); p.add_argument("--reference-db", default=None); p.add_argument("--radar-db", default=None); p.add_argument("--out", default=None); p.set_defaults(func=cmd_snapshot)

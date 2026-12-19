@@ -2,7 +2,7 @@
   "status": "completed",
   "product": "FARAWAVE-01",
   "product_id": "FLAGSHIP-001-01",
-  "run_id": "run:FARAWAVE-01:20261219T065335Z",
+  "run_id": "run:FARAWAVE-01:20261219T065854Z",
   "stage_status": {
     "resolve": "ok",
     "collect": "ok",
@@ -10,8 +10,8 @@
     "verify": "ok"
   },
   "artifact": "docs/data/flagship/FARAWAVE-01.contract-v1.json",
-  "content_hash": "d56c66d14fdad3ef9eebfedcdb97b4e9b9f8283d6ed6f2c09e92371beae4c8f5",
-  "input_fingerprint": "6ddaad84b78863dd37e3aadc53467f47c47a951d0da62a4ae039b4bbd99d9c84",
+  "content_hash": "1bddcd70eb4d3162b10099ea638969edcd1deda5b9bfc0a09e5e5cb9fd96f044",
+  "input_fingerprint": "eba4ffafd7c3eab1ed54e5bd241a526011bf312a7fbece06f9a4582b96d4e713",
   "created": true,
   "cached": false,
   "verify": {
@@ -25,7 +25,7 @@
       {
         "name": "schema_valid",
         "passed": true,
-        "detail": "0 errors; {'entities': 129, 'claims': 44, 'relationships': 52, 'coverage': 23}"
+        "detail": "0 errors; {'entities': 131, 'claims': 104, 'relationships': 52, 'coverage': 24}"
       },
       {
         "name": "target_variant_exists",
@@ -55,7 +55,7 @@
       {
         "name": "official_document_sources",
         "passed": true,
-        "detail": "27 source documents; has PMA/official technical source=True"
+        "detail": "29 source documents; has PMA/official technical source=True"
       },
       {
         "name": "technical_specs_with_units",
@@ -90,19 +90,19 @@
       {
         "name": "claims_present",
         "passed": true,
-        "detail": "claims=44"
+        "detail": "claims=104"
       }
     ],
-    "content_hash": "d56c66d14fdad3ef9eebfedcdb97b4e9b9f8283d6ed6f2c09e92371beae4c8f5",
+    "content_hash": "1bddcd70eb4d3162b10099ea638969edcd1deda5b9bfc0a09e5e5cb9fd96f044",
     "validation": {
       "ok": true,
       "errors": [],
       "error_count": 0,
       "counts": {
-        "entities": 129,
-        "claims": 44,
+        "entities": 131,
+        "claims": 104,
         "relationships": 52,
-        "coverage": 23
+        "coverage": 24
       }
     }
   },
@@ -110,7 +110,7 @@
     {
       "name": "resolve",
       "status": "ok",
-      "finished_at": "2026-12-19T06:53:35Z",
+      "finished_at": "2026-12-19T06:58:54Z",
       "detail": {
         "status": "resolved",
         "selected": "variant:FARAWAVE-01",
@@ -120,18 +120,18 @@
     {
       "name": "collect",
       "status": "ok",
-      "finished_at": "2026-12-19T06:53:35Z",
+      "finished_at": "2026-12-19T06:58:54Z",
       "detail": {
-        "coverage_rows": 13,
+        "coverage_rows": 14,
         "dossier": true
       }
     },
     {
       "name": "build",
       "status": "ok",
-      "finished_at": "2026-12-19T06:53:35Z",
+      "finished_at": "2026-12-19T06:58:54Z",
       "detail": {
-        "content_hash": "d56c66d14fdad3ef9eebfedcdb97b4e9b9f8283d6ed6f2c09e92371beae4c8f5",
+        "content_hash": "1bddcd70eb4d3162b10099ea638969edcd1deda5b9bfc0a09e5e5cb9fd96f044",
         "entities": {
           "Manufacturer": 1,
           "Company": 1,
@@ -149,18 +149,18 @@
           "Patent": 1,
           "Recall": 1,
           "SafetyNotice": 2,
-          "SourceDocument": 27,
+          "SourceDocument": 29,
           "ResearchQuestion": 10,
           "ResearchReport": 1,
           "ResearchRun": 1
         },
-        "claims": 44
+        "claims": 104
       }
     },
     {
       "name": "verify",
       "status": "ok",
-      "finished_at": "2026-12-19T06:53:35Z",
+      "finished_at": "2026-12-19T06:58:54Z",
       "detail": {
         "passed": true,
         "checks_passed": 14,
@@ -173,15 +173,12 @@
     "change_type": "changed",
     "entities_added": {
       "ResearchRun": [
-        "run:FARAWAVE-01:20261219T065335Z"
-      ],
-      "SourceDocument": [
-        "DB-FDA-7"
+        "run:FARAWAVE-01:20261219T065854Z"
       ]
     },
     "entities_removed": {
       "ResearchRun": [
-        "run:FARAWAVE-01:20261219T065314Z"
+        "run:FARAWAVE-01:20261219T065839Z"
       ]
     },
     "entities_changed": {
@@ -294,6 +291,8 @@
         "question:f4ce28b5e21bc4ba"
       ],
       "SourceDocument": [
+        "PDF-P230030B",
+        "PDF-P230030C",
         "S01",
         "S02",
         "S03",
@@ -344,16 +343,18 @@
         "test:7d045dce7d090381"
       ]
     },
-    "claims_added": 1,
-    "claims_removed": 0,
-    "claims_changed": 41,
+    "claims_added": 24,
+    "claims_removed": 24,
+    "claims_changed": 78,
     "relationships_added": 0,
     "relationships_removed": 0,
     "relationships_changed": 0,
-    "coverage_changed": 0,
-    "coverage_changed_sources": [],
+    "coverage_changed": 1,
+    "coverage_changed_sources": [
+      "fda_pdf_page_audit"
+    ],
     "data_quality_findings_added": [],
     "data_quality_findings_removed": []
   },
-  "generated_at": "2026-12-19T06:53:35Z"
+  "generated_at": "2026-12-19T06:58:54Z"
 }

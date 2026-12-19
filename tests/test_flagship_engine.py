@@ -17,6 +17,7 @@ from medradar.flagship.seeding import draft_seed_from_candidate, write_draft_see
 from medradar.flagship.collect import build_snapshot
 from medradar.flagship.seeds import validate_seed
 from medradar.flagship.evidence import build_evidence_index
+from medradar.flagship.pdf_extract import audit_pages, extract_spec_candidates, match_claims_to_pages
 from medradar.flagship.quality import summarize_contract
 from medradar.flagship.index import build_index
 from medradar.flagship.diff import diff_contracts
@@ -322,3 +323,17 @@ def test_seed_validation_fda_metadata_and_evidence_index():
     assert idx["counts"]["claims"] == len(c["claims"])
     assert idx["counts"]["sources_with_claims"] > 0
     assert any(s["id"].startswith("DB-FDA-") for s in idx["sources"])
+
+
+def test_pdf_page_candidates_and_claim_matching():
+    pages = [(1, "FARAWAVE 31 mm catheter has 20 electrodes; shaft 12F."), (2, "Working length 115 cm; temps -29 to 60 °C.")]
+    doc = {"doc_id": "TESTDOC", "product_id": "P999001", "title": "ACME WIDGET 31 mm catheter"}
+    audit = audit_pages(pages, document=doc)
+    assert audit["page_count"] == 2 and audit["pma_mismatch_pages"] == []
+    cands = extract_spec_candidates(pages, document=doc)
+    assert any(c["value"] == "31" and c["unit"].lower() == "mm" and c["page"] == 1 for c in cands)
+    assert all(c["confidence"] == "heuristic_unreviewed" and c["review_status"] == "unreviewed" for c in cands)
+    claims = [{"claim_id": "claim:1", "value": "31", "unit": "mm"}, {"claim_id": "claim:2", "value": "115", "unit": "cm"}, {"claim_id": "claim:3", "value": "9", "unit": "mm"}]
+    matched = match_claims_to_pages(claims, pages, document_label="TESTDOC")
+    assert matched["claim:1"] == ["TESTDOC p.1"] and matched["claim:2"] == ["TESTDOC p.2"]
+    assert "claim:3" not in matched

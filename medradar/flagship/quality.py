@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter
+import re
 from typing import Any
 
 
@@ -14,7 +15,7 @@ def summarize_contract(contract: dict[str, Any]) -> dict[str, Any]:
     cov_status = Counter(str(c.get("status") or "unknown") for c in coverage)
     claim_by_origin = Counter(str(c.get("automation_origin") or "UNKNOWN") for c in claims)
     claim_by_verification = Counter(str(c.get("verification_status") or "unknown") for c in claims)
-    claim_by_grade = Counter(str(c.get("evidence_grade") or "unknown") for c in claims)
+    claim_by_grade = Counter((re.match(r"[A-E]", str(c.get("evidence_grade") or "").strip().upper()).group(0) if re.match(r"[A-E]", str(c.get("evidence_grade") or "").strip().upper()) else "unknown") for c in claims)
     sources = contract.get("entities", {}).get("SourceDocument") or []
     dq = (contract.get("data_quality") or {}).get("section_audit") or {}
     findings = dq.get("findings") or []

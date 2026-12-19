@@ -145,7 +145,7 @@ def query_radar(db_path: str | None, seed: dict[str, Any]) -> tuple[dict[str, An
 
 
 def collect_evidence(seed: dict[str, Any], *, reference_db: str | None = None, radar_db: str | None = None,
-                     reference_snapshot: str | None = None, dossier: str | None = None) -> dict[str, Any]:
+                     reference_snapshot: str | None = None, dossier: str | None = None, pdf_audit: str | None = None) -> dict[str, Any]:
     ident = seed.get("identity") or {}
     coverage: list[dict[str, Any]] = []
     reference: dict[str, Any] = {}
@@ -194,9 +194,19 @@ def collect_evidence(seed: dict[str, Any], *, reference_db: str | None = None, r
             coverage.append({"source": "existing_dossier", "status": "failed", "result_count": 0, "last_updated": None, "error_reason": f"invalid JSON: {exc}", "automation_origin": "AGENT_RESEARCH"})
     elif dossier:
         coverage.append({"source": "existing_dossier", "status": "no_data", "result_count": 0, "last_updated": None, "error_reason": "dossier path not found", "automation_origin": "AGENT_RESEARCH"})
-    return {"collected_at": utc_now(), "reference": reference, "radar": radar, "dossier": dossier_data,
+    pdf_data = None
+    if pdf_audit and os.path.isfile(pdf_audit):
+        try:
+            pdf_data = json.loads(Path(pdf_audit).read_text(encoding="utf-8"))
+            docs = pdf_data.get("documents") or []
+            coverage.append({"source": "fda_pdf_page_audit", "status": "found", "result_count": len(docs), "last_updated": pdf_data.get("generated_at"), "error_reason": None, "automation_origin": "AUTO_NEW", "note": f"documents={[(d.get('document') or {}).get('doc_id') for d in docs]}"})
+        except ValueError as exc:
+            coverage.append({"source": "fda_pdf_page_audit", "status": "failed", "result_count": 0, "last_updated": None, "error_reason": f"invalid JSON: {exc}", "automation_origin": "AUTO_NEW"})
+    elif pdf_audit:
+        coverage.append({"source": "fda_pdf_page_audit", "status": "no_data", "result_count": 0, "last_updated": None, "error_reason": "pdf audit path not found", "automation_origin": "AUTO_NEW"})
+    return {"collected_at": utc_now(), "reference": reference, "radar": radar, "dossier": dossier_data, "pdf_audit": pdf_data,
             "coverage": coverage, "inputs": {"reference_db": reference_db, "radar_db": radar_db,
-            "reference_snapshot": reference_snapshot, "dossier": dossier}}
+            "reference_snapshot": reference_snapshot, "dossier": dossier, "pdf_audit": pdf_audit}}
 
 
 def build_snapshot(seed: dict[str, Any], reference_db: str, radar_db: str | None = None) -> dict[str, Any]:

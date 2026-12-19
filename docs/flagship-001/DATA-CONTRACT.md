@@ -24,7 +24,10 @@
 | 研究输入档案（现有） | `docs/data/flagship/<SLUG>.json` | 产业深度 Agent 维护的 v1 聚合档案 |
 | DB 只读快照 | `docs/data/flagship/<SLUG>.db-snapshot.json` | 生产 reference_slim/radar.db 只读查询结果（当前 FARAWAVE 样例） |
 | 契约产物 | `docs/data/flagship/<SLUG>.contract-v1.json` | 机器可读契约；FARAWAVE-01 已生成 |
-| 运行状态 | `docs/data/flagship/runs/<SLUG>.run.json` | 断点/幂等状态、Stage 结果、verify 报告 |
+| 运行状态 | `docs/data/flagship/runs/<SLUG>.run.json` | 断点/幂等状态、Stage 结果、verify 报告、变更 diff |
+| PDF 页级证据 | `docs/data/flagship/<SLUG>.fda-pages.json` | 真实 PDF 页元数据/审计/短规格候选（不含全文） |
+| 证据追溯索引 | `docs/data/flagship/<SLUG>.evidence.json` | claim→source→locator/grade/status 与 source→claims |
+| 多产品索引 | `docs/data/flagship/index.json` | 产品/验证/质量/候选/seeds 汇总 |
 | 数据治理 | `docs/governance/DATA_INVENTORY.yaml` / `DATA_LICENSES.yaml` | 新数据文件同 PR 登记；seed=curated_configuration，docs/data=medradar_derived_artifacts |
 | 工程状态 | `docs/flagship-001/ENGINEERING-STATUS.md` | 盘点、能力/缺口、资源影响、下一步 |
 
@@ -223,3 +226,32 @@ FARAWAVE verify：passed=true，13/13 checks（`docs/data/flagship/runs/FARAWAVE
 - 旧 `flagship-001.product.v1` 由产业深度 Agent 维护；引擎只读不覆盖；新结论先入 dossier 再重建契约。
 - 新核实产品只新增 seed 即可进入流水线；算法/页面禁止硬编码产品名、尺寸、PMA、关键词。
 - 已知缺口：`page_or_section` 未逐条页码化；OCR 置信度/复核状态字段未启用；个体 AdverseEvent 未导入；ProductImage 为空；其余九款 seed 未核实；完整 PDF/表格自动解析及外部源自动抓取待建设。
+
+
+## 13. v1.1 增量（Round 11–31，向后兼容）
+
+### 新增顶层字段
+- `data_quality.section_audit`：reference_slim `fda_document_section` 审计；FARAWAVE 4 章节全部隔离（3 PMA mismatch + 1 空正文）。
+- `data_quality.pdf_audit`：真实 FDA PDF 页级审计摘要（P230030B 40 页页脚 P240030 冲突；P230030C IFU 65 页干净）。
+- `quality_summary`：claims 来源/验证/等级/页码覆盖率、coverage 状态、章节隔离与缺口。
+
+### 新增 claim 类型 / 证据边界
+- `fda_document_inventory`：官方 FDA 文档元数据（pages/text_chars/sha256），对应 SourceDocument `DB-FDA-<document_id>`。
+- `fda_pdf_spec_candidate`：从真实 PDF 按通用数值+单位正则抽取的页级候选（60 条；`C`、`candidate`、`heuristic_unreviewed`，需人工复核；SSED 文档冲突保留为 `unresolved_document_footer_pma_conflict`）。
+- `competitor_landscape`：竞品映射（Product role=competitor + `competes_with`），不得当作头对头临床结论。
+- 页码引用匹配：`citation_match_method=pdf_spec_candidate_value_unit_match`；F↔French 等单位归一；优先干净 IFU 页；仅值+单位匹配且页面数≤6 时填 `page_or_section`。
+
+### 新增谓词
+- `competes_with`（market scope，竞品关系）。
+
+### 新增 CLI（均通用，配置驱动）
+`quality` / `index` / `diff` / `discover` / `snapshot` / `pdf-extract` / `validate-seeds` / `evidence` / `candidates` / `scan-candidates` / `draft-seeds` / `promote-seed`。
+
+### 候选/草稿 seed 流程
+- `config/flagship/candidates.json`：九款候选查询配置 + 真实扫描状态（3 款锚点可建草稿：Micra AV2 / MX850 / Evita V800；其余待核实）。
+- `config/flagship/drafts/*.json`：automated anchors + pending industry confirmation；`promote-seed` 必须 `--confirm --by` 才生成正式 seed，不自动提升。
+
+### 当前实测覆盖（FARAWAVE-01）
+- coverage 24 行：found 13 / no_data 6 / not_connected 4 / inaccessible 1；新增 premarket/510k/论文链接（均 no_data，0 命中不猜测）。
+- claims 104：A 24 / B 13 / C 63 / E 4；candidate 61；with_page_or_section 64/104；auto_sourced_ratio 0.904（candidate 未当已确认事实）。
+- 已知缺口：PDF 候选仍为 heuristic/unreviewed；SSED 页脚冲突保留；其余九款身份/研究尚未完成；MAUDE 个体/召回/海外通告/专利全文/学术库自动采集与 OCR 引擎仍待建设；page_or_section 仍有 40 条未定位。

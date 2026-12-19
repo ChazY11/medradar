@@ -30,10 +30,12 @@ def default_paths(slug: str) -> dict[str, str | None]:
     rad = os.environ.get("MEDRADAR_RADAR_DB") or "/srv/medradar/data/radar/radar.db"
     snapshot = ROOT / "docs" / "data" / "flagship" / f"{slug}.db-snapshot.json"
     dossier = ROOT / "docs" / "data" / "flagship" / f"{slug}.json"
+    pdf_audit = ROOT / "docs" / "data" / "flagship" / f"{slug}.fda-pages.json"
     return {"reference_db": ref if Path(ref).is_file() else None,
             "radar_db": rad if Path(rad).is_file() else None,
             "reference_snapshot": str(snapshot) if snapshot.is_file() else None,
             "dossier": str(dossier) if dossier.is_file() else None,
+            "pdf_audit": str(pdf_audit) if pdf_audit.is_file() else None,
             "out": str(ROOT / "docs" / "data" / "flagship" / f"{slug}.contract-v1.json"),
             "state": str(ROOT / "docs" / "data" / "flagship" / "runs" / f"{slug}.run.json")}
 
@@ -41,7 +43,7 @@ def default_paths(slug: str) -> dict[str, str | None]:
 def _fingerprint(paths: dict[str, Any], seed: dict[str, Any]) -> str:
     h = hashlib.sha256()
     h.update(json.dumps(seed, ensure_ascii=False, sort_keys=True).encode("utf-8"))
-    for key in ("reference_snapshot", "dossier"):
+    for key in ("reference_snapshot", "dossier", "pdf_audit"):
         p = paths.get(key)
         if p and Path(str(p)).is_file():
             h.update(key.encode()); h.update(Path(str(p)).read_bytes())
@@ -72,7 +74,7 @@ def _atomic_write(path: Path, text: str) -> None:
 
 
 def refresh(product: str, *, query: str | None = None, reference_db: str | None = None, radar_db: str | None = None,
-            reference_snapshot: str | None = None, dossier: str | None = None, out_path: str | None = None,
+            reference_snapshot: str | None = None, dossier: str | None = None, pdf_audit: str | None = None, out_path: str | None = None,
             state_path: str | None = None, force: bool = False, seed_path: str | None = None) -> dict[str, Any]:
     seed = load_seed(seed_path or product)
     slug = str(seed.get("slug") or product)
@@ -81,8 +83,9 @@ def refresh(product: str, *, query: str | None = None, reference_db: str | None 
              "radar_db": radar_db if radar_db is not None else defaults["radar_db"],
              "reference_snapshot": reference_snapshot if reference_snapshot is not None else defaults["reference_snapshot"],
              "dossier": dossier if dossier is not None else defaults["dossier"],
+             "pdf_audit": pdf_audit if pdf_audit is not None else defaults.get("pdf_audit"),
              "out": out_path or defaults["out"], "state": state_path or defaults["state"]}
-    for _k in ("reference_db", "radar_db", "reference_snapshot", "dossier"):
+    for _k in ("reference_db", "radar_db", "reference_snapshot", "dossier", "pdf_audit"):
         if paths.get(_k) == "": paths[_k] = None
     state_file = Path(str(paths["state"])); out_file = Path(str(paths["out"]))
     fp = _fingerprint(paths, seed)
@@ -104,7 +107,7 @@ def refresh(product: str, *, query: str | None = None, reference_db: str | None 
         stages.append({"name": "resolve", "status": "failed", "finished_at": utc_now(), "detail": resolution})
     try:
         collection = collect_evidence(seed, reference_db=paths.get("reference_db"), radar_db=paths.get("radar_db"),
-                                      reference_snapshot=paths.get("reference_snapshot"), dossier=paths.get("dossier"))
+                                      reference_snapshot=paths.get("reference_snapshot"), dossier=paths.get("dossier"), pdf_audit=paths.get("pdf_audit"))
         collection = _sanitize_paths(collection)
         stages.append({"name": "collect", "status": "ok", "finished_at": utc_now(), "detail": {"coverage_rows": len(collection.get("coverage") or []), "dossier": bool(collection.get("dossier"))}})
     except Exception as exc:
