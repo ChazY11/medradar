@@ -9,7 +9,6 @@
     "status_values": [
       "in_use_official",
       "official_image_ready",
-      "official_image_url_collected",
       "pending_official_image"
     ],
     "downloaded_assets_policy": "Official images mirrored locally only for verified official page assets; copyright remains with manufacturer; review reuse permission before public production deployment."
@@ -17,11 +16,11 @@
   "counts": {
     "products": 10,
     "in_use_official": 1,
-    "official_image_ready": 3,
-    "official_image_url_collected": 2,
+    "official_image_ready": 5,
     "pending_official_image": 4,
-    "official_assets_in_use": 7,
-    "official_assets_downloaded_reviewed": 8
+    "official_assets_in_use": 9,
+    "official_assets_downloaded_reviewed": 10,
+    "official_assets_total": 10
   },
   "products": [
     {
@@ -155,19 +154,24 @@
       "product_id": "02-MICRA-AV2",
       "brand": "Medtronic",
       "product": "Micra AV2",
-      "status": "official_image_url_collected",
+      "status": "official_image_ready",
       "official_source_page": "https://www.medtronic.com/en-ae/healthcare-professionals/products/cardiac-rhythm/pacing-systems/pacemakers/micra-av2-leadless-pacemaker.html",
       "assets": [
         {
           "asset_id": "MICRA-AV2-IMG1",
           "url": "https://www.medtronic.com/content/dam/medtronic-wide/imagery/product/cardiac-rhythm/pacing-systems/micra-av2-pacemaker-prodmast.psd.thumb.3600.3600.png",
-          "source": "Medtronic official Micra AV2 product page preload/og:image",
-          "status": "official_image_url_collected",
-          "wired_in": [],
-          "note": "Official product image URL extracted from Medtronic official page DOM 2026-12-19; direct download returned 1105-byte access/challenge HTML; pending browser-authenticated download and visual review."
+          "local_path": "/flagship/assets/micra-av2-official.png",
+          "dimensions": "2500x2500",
+          "sha256": "f8aa71af015ef6d1a8f84bf591cd339082eedb1acc0b115c50358b53a2907bf6",
+          "source": "Medtronic official Micra AV2 product page imagery",
+          "status": "downloaded_official_reviewed",
+          "wired_in": [
+            "flagship_pages.py index card"
+          ],
+          "note": "Downloaded through browser page context 2026-12-19; visually reviewed (device labelled Medtronic Micra AV2); local mirror in repo; copyright Medtronic."
         }
       ],
-      "note": "Official product image URL found 2026-12-19 via local Chrome DOM; image binary download still blocked (1105-byte challenge page); frontend must keep explicit placeholder until local verified file or approved hotlink."
+      "note": "Official Micra AV2 product image downloaded, visually reviewed and wired into /flagship index card. Copyright Medtronic; production reuse permission pending."
     },
     {
       "product_id": "03-TRICLIP-G4",
@@ -191,27 +195,24 @@
       "product_id": "08-HUGO-RAS",
       "brand": "Medtronic / Covidien",
       "product": "Hugo RAS",
-      "status": "official_image_url_collected",
+      "status": "official_image_ready",
       "official_source_page": "https://www.medtronic.com/en-us/healthcare-professionals/specialties/surgical-robotics/hugo-robotic-assisted-surgery/products-and-system.html",
       "assets": [
         {
           "asset_id": "HUGO-IMG1",
           "url": "https://www.medtronic.com/content/dam/medtronic-wide/public/united-states/products/surgical-robotics/robotic-assisted-surgery/hugo-ras-system-numbered.jpg",
+          "local_path": "/flagship/assets/hugo-ras-system-numbered.jpg",
+          "dimensions": "1922x1282",
+          "sha256": "82b9b7093f4e6c7b3c061eb2132585ea5b5a8f9a5171b301e0390c47b5c9971d",
           "source": "Medtronic official Hugo RAS Products and System page",
-          "status": "official_image_url_collected",
-          "wired_in": [],
-          "note": "Official page DOM asset 2026-12-19; image binary download returned 1105-byte challenge HTML; pending visual review."
-        },
-        {
-          "asset_id": "HUGO-IMG2",
-          "url": "https://www.medtronic.com/content/dam/medtronic-wide/public/united-states/products/surgical-robotics/robotic-assisted-surgery/hugo-product-system-banner-supp.jpg",
-          "source": "Medtronic official Hugo RAS Products and System page",
-          "status": "official_image_url_collected",
-          "wired_in": [],
-          "note": "Official page DOM banner asset 2026-12-19; binary download blocked; pending visual review."
+          "status": "downloaded_official_reviewed",
+          "wired_in": [
+            "flagship_pages.py index card"
+          ],
+          "note": "Downloaded through browser page context 2026-12-19; visually reviewed (official Hugo RAS system numbered overview with Medtronic branding); local mirror in repo; copyright Medtronic."
         }
       ],
-      "note": "Official Hugo RAS product image URLs found 2026-12-19 via local Chrome DOM; binary download still blocked (1105-byte challenge page); frontend placeholder remains."
+      "note": "Official Hugo RAS numbered system image downloaded, visually reviewed and wired into /flagship index card. AVIF banner from same page excluded pending further review."
     },
     {
       "product_id": "09-HARMONIC-1100",
