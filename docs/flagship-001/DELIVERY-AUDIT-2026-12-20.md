@@ -78,7 +78,7 @@
 
 ## 11. SCHEMA 迁移映射（2026-12-20）
 
-- 新增 [SCHEMA-MIGRATION-MAP-2026-12-20.md](SCHEMA-MIGRATION-MAP-2026-12-20.md) 与机器可读 `docs/data/flagship/FLAGSHIP-002.schema-migration-map-v1.json`。
+- 新增 [SCHEMA-MIGRATION-MAP-2026-12-20.md](SCHEMA-MIGRATION-MAP-2026-12-20.md) 与机器可读 `docs/data/flagship-migration/FLAGSHIP-002.schema-migration-map-v1.json`。
 - 9 款有 W002，共缺 140 个区块；10 款有 W003，共 82 个扩展顶层键；严格同名匹配下 research-package 已有 10 个候选区块。
 - 仅作 ROLE02 迁移评估输入，不自动改主档；扩展键不得在消费者确认前删除。
 
@@ -89,3 +89,11 @@
 ## 13. 文档完整性与 404 替代探测（2026-12-20）
 
 - 详见 [DOC-INTEGRITY-AUDIT-2026-12-20.md](DOC-INTEGRITY-AUDIT-2026-12-20.md)：docs/flagship-001 下 89 个 Markdown 文件、130 个相对链接、0 断链；Evita E03 与 Masimo Root R05 的 404 替代探测无可用同内容官方 URL。
+
+## 14. 跨文件引用审计（2026-12-20）
+
+- 十款主档 `*_ref` 字段检查：9 款第二代主档的 18 条 `research_package_ref`/`media_index_ref` 全部指向 main 中存在的文件；`FARAWAVE-01.competitors[0].model_ref` 是竞品型号文本，不是文件引用。
+- 发现 FARAWAVE-01 主档缺少 `research_package_ref` 与 `media_index_ref`；已补为有效路径。
+- portfolio-index 的 50 条路径全部有效。
+- 将 schema-migration-map JSON 移出 `docs/data/flagship/` 到 `docs/data/flagship-migration/`，避免证据门 F002；同时更新 DATA_INVENTORY 与相关文档链接。
+- 证据门预期：35 文件 / 0 fail / 20 warn。

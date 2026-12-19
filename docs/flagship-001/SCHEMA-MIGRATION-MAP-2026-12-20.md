@@ -23,7 +23,7 @@
 ## 汇总
 - 有 W002 缺失的产品：9；缺失区块总计：140；其中 research-package 已有同名键的候选区块：10。
 - 有 W003 扩展键的产品：10；扩展顶层键总计：82（FARAWAVE 28/28 但仍有扩展键）。
-- 机器可读映射另存：`docs/data/flagship/FLAGSHIP-002.schema-migration-map-v1.json`。
+- 机器可读映射另存：`docs/data/flagship-migration/FLAGSHIP-002.schema-migration-map-v1.json`。
 
 ## 说明与边界
 - 本表仅为迁移评估输入；不改变现有主档、不减少警告本身。
