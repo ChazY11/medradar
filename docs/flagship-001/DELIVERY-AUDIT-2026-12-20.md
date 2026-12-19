@@ -123,3 +123,7 @@
 - 十款 README、中文出版稿、英文摘要齐全；9/9 非 FARAWAVE 深读稿存在；portfolio-index 的 deep_read_count=9、media_asset_total=91、rd_questions_total=31、all_passed=true。
 - 生产 `/flagship`：仅 `/flagship/farawave-31mm` 一个完整产品页；其余 9 款显示资料准备中；9 个产品路由全部 404（未发布）；生产来源计数为最新值（17/12/9/9/9/12/12/8/8）。
 - 结论：研究交付层与可消费元数据已在 main 完成；公开页面发布仍由 ROLE03 决定；未改生产。
+
+## 18. 证据等级分布总览（2026-12-20）
+
+- 新增 [EVIDENCE-GRADE-DISTRIBUTION-2026-12-20.md](EVIDENCE-GRADE-DISTRIBUTION-2026-12-20.md)：十款来源等级机械分布与合计（A=58, A/C=1, B=30, B/C=1, C=31, D=3, E=1）；仅结构计数，不代表临床优效或完整性。
