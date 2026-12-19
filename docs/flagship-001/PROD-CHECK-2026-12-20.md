@@ -34,3 +34,13 @@
 - 本检查只验证生产公开页面的可见文本与路由状态，不验证生产部署版本 SHA 或页面内部实现。
 - 生产计数滞后不等于研究内容滞后；main 中证据门为 0 fail / 20 warn（结构类余留）。
 
+
+## 第 81 轮复检（2026-12-20，部署后）
+
+- `/flagship` HTTP 200；生产页面来源计数已更新为最新 main 值：
+  - Micra AV2 17、TriClip G4 12、EVOQUE 9、Voluson 9、IntelliVue 9、Evita 12、Hugo 12、HARMONIC 8、Masimo Root 8（FARAWAVE 29 不变）。
+- 此前“旧计数 15/6/7/6/5/8/9/7/4”已不再适用；说明 PORTFOLIO 刷新已部署到生产。
+- 但公开可进入的完整产品页仍只有 `/flagship/farawave-31mm`：其余 9 款仍显示“资料准备中 / 尚未发布公开产品页”，来源数虽更新但未发布页面。
+- 优先产品路由复检：/flagship/voluson-signature-20、/flagship/intellivue-mx850、/flagship/evita-v800 均为 404（预期，未发布）。
+- 研究维度显示仍为旧机械列表值（Micra 3/18、TriClip 4/18、EVOQUE 5/18、Voluson 4/18、IntelliVue 4/18、Evita 4/18、Hugo 2/18、HARMONIC 1/18、Root 3/18）；与 PORTFOLIO 保留的 presence 列表一致。
+- 结论：数据部署已同步来源计数；剩余为 ROLE03 的内容页面接入/发布决策；本轮仅只读验证，不写生产。
