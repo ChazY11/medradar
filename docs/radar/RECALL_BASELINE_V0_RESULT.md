@@ -50,7 +50,7 @@
 现在的口径：
 
 * observation：`published_at`（没有或格式不对时退回 `event_at`）→ `first_observed_at`；
-* intel_event：`event_date` → `first_detected_at`；
+* intel_event：`source_published_at`（缺失或格式不对时退回 `event_date`）→ `first_detected_at`；
 * 两个日期缺任何一个就**不报时延**（`latency_days: null`），行内写清缺的是哪一个；
 * 中位数只算**同一件事**、且**有数**的行，并写出计了几条（`latency_n`）；
 * `search` 去掉从未生效的窗口参数，报告不再印窗口——匹配本来就是全库（`match_scope: corpus-wide`）。
