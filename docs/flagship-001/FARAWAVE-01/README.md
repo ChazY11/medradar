@@ -2,7 +2,7 @@
 
 **产品**: FARAWAVE 1.0 Pulsed Field Ablation Catheter, 31 mm
 **REF**: M004PF41M401 · **UDI-DI**: 00191506043148 · **PMA**: P230030 · **FDA Product Code**: QZI · **召回**: Z-2278-2025 · **临床**: ADVENT, NCT04612244
-**版本状态**: v0.2（2026-12-19，S007/ADVANTAGE AF 原文核验更新）；本档案不替代完整监管申报文件与法律意见。
+**版本状态**: v0.3（2026-12-19，S007/ADVANTAGE AF 与 MAUDE 31MM 精确分析更新）；本档案不替代完整监管申报文件与法律意见。
 
 > **证据等级**: A=具体型号原始文件直接确认；B=准确型号或明确适用产品的可靠直接证据；C=同系列/同平台/明确关联的系统级证据；D=企业/领域背景；E=未证实候选。
 > **状态**: fact=已公开事实；conflict=来源冲突保留；unknown=公开资料未披露；candidate=候选线索。
@@ -100,8 +100,9 @@ FARAWAVE 用于肺静脉隔离（PVI）治疗药物难治性、复发性、症�
 
 ## 9. 专利研究（候选，非确认）
 
-- **WO2018201037A1**：标题线索 *Systems, devices, and methods for delivery of pulsed electric fields*；受让人线索 Farapulse, Inc.；申请日线索 2017-04-28、公开 2018-11-01；Founder 链接。Google Patents 本机/服务器访问返回 503，全文未完整提取。[S10]
-- **关联等级 E**：目前不能确认该专利族的具体权利要求被 M004PF41M401 采用；只能作为技术背景和后续专利族检索起点。下一轮需检索同族、权利要求、附图及引用网络，并区分 Farapulse、Boston Scientific 与历史主体。
+- **WO2018201037A1**：公开检索片段标题为 *Systems, devices, and methods for delivery of pulsed electric field ablative energy to endocardial tissue*；受让人线索 Farapulse, Inc.；发明人线索 Raju Viswanathan、Allan Zingeler、Gary Long、Jean-Luc Pageard、Brittney Hachey；Founder 链接。[S10]
+- **全文获取状态**：Google Patents 503；WIPO Patentscope 页面可打开但为 JS 动态内容无法提取正文；FPO 连接重置；Espacenet 403；Justia 403。仅在搜索片段层面取得书目线索，权利要求/附图/同族全文尚未取得。
+- **关联等级 E（维持）**：不能确认该专利族的具体权利要求被 M004PF41M401 采用；只能作为技术背景和后续检索起点。下一轮需继续通过 EPO/WIPO 官方检索或人工查阅取得全文。
 
 ## 10. 学术论文
 
@@ -142,8 +143,7 @@ FARAWAVE 用于肺静脉隔离（PVI）治疗药物难治性、复发性、症�
 
 ## 14. 上市后不良事件
 
-openFDA MAUDE 以 device.brand_name:FARAWAVE 检索，查询时点 total = **5,665** 条；包含 FARAWAVE 各品牌变体（含 31MM 标记）与不同报告类型。不能把 5,665 当作 M004PF41M401 的故障数或故障率；也不能由报告数推出发生率。 [S11]
-需下一轮把 UDI/型号/事件描述逐条匹配，按失效模式分类；本轮只记录查询口径与若干样本（如 MDR 18679683/18680002/18686301，品牌含 31MM）。
+openFDA MAUDE 宽口径 device.brand_name:FARAWAVE 查询时点 total = **5,665** 条；进一步用精确品牌 FARAWAVE PULSED FIELD ABLATION CATHETER, 31MM 拉取并分析 **862 条**：Malfunction 602、Injury 248、Death 12；其中 21 条 UDI-DI 精确等于 00191506043148，28 条含任一 UDI，1 条有 removal_correction_number。报告数和 product_problem 码不能当作故障数/发生率，Death=12 也不等于器械因果死亡。 [S11][S18] 详细分析见 maude-31mm-analysis.md。
 
 ## 15. 全球召回与安全警示（重点）
 
@@ -196,6 +196,6 @@ openFDA MAUDE 以 device.brand_name:FARAWAVE 检索，查询时点 total = **5,6
 
 ## 20. 完整参考资料与证据索引
 
-完整来源表、覆盖矩阵与证据等级见 docs/flagship-001/FARAWAVE-01/sources.md；机器可读记录见 docs/data/flagship/FARAWAVE-01.json；参数与证据表见 docs/flagship-001/FARAWAVE-01/parameters-and-evidence.md；英文摘要见 docs/flagship-001/FARAWAVE-01/en-summary.md。
+完整来源表、覆盖矩阵与证据等级见 docs/flagship-001/FARAWAVE-01/sources.md；机器可读记录见 docs/data/flagship/FARAWAVE-01.json；参数与证据表见 docs/flagship-001/FARAWAVE-01/parameters-and-evidence.md；MAUDE 精确分析见 docs/flagship-001/FARAWAVE-01/maude-31mm-analysis.md；英文摘要见 docs/flagship-001/FARAWAVE-01/en-summary.md。
 
 **访问日期**: 2026-12-19（UTC）。**原始文件**: SSED P230030B.pdf、IFU P230030C.pdf 已在服务器端下载并提取文本用于核验；生产服务器只读查询未写入任何数据。**未部署公共前端**。

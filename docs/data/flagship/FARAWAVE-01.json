@@ -1,6 +1,6 @@
 {
   "schema_version": "flagship-001.product.v1",
-  "generated_at": "2026-12-19T06:30:00Z",
+  "generated_at": "2026-12-19T06:45:00Z",
   "product_id": "FLAGSHIP-001-01",
   "title_zh": "Boston Scientific FARAWAVE 1.0 脉冲电场消融导管（31 mm）",
   "title_en": "Boston Scientific FARAWAVE 1.0 Pulsed Field Ablation Catheter, 31 mm",
@@ -295,14 +295,16 @@
   "patent_candidates": [
     {
       "publication_number": "WO2018201037A1",
-      "title": "Systems, devices, and methods for delivery of pulsed electric fields",
+      "title": "Systems, devices, and methods for delivery of pulsed electric field ablative energy to endocardial tissue",
       "assignee": "Farapulse, Inc.",
       "filing_date": "2017-04-28",
       "publication_date": "2018-11-01",
       "url": "https://patents.google.com/patent/WO2018201037A1",
-      "relation_to_product": "candidate only; not confirmed to be incorporated into M004PF41M401",
+      "relation_to_product": "candidate only; cannot confirm that this patent family is incorporated into M004PF41M401",
       "evidence_grade": "E",
-      "status": "candidate; full text not retrieved (Google returned 503)"
+      "status": "candidate; full text not retrieved (Google returned 503)",
+      "inventors": "Raju Viswanathan; Allan Zingeler; Gary Long; Jean-Luc Pageard; Brittney Hachey (per public search snippets)",
+      "full_text_status": "unavailable after attempts: Google Patents 503, WIPO Patentscope JS page no extractable text, FPO connection reset, Espacenet 403, Justia 403; only bibliographic search snippets available"
     }
   ],
   "literature": [
@@ -467,7 +469,60 @@
     ],
     "sources": [
       "S11"
-    ]
+    ],
+    "maude_31mm_analysis": {
+      "query_brand": "FARAWAVE PULSED FIELD ABLATION CATHETER, 31MM",
+      "query_url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22FARAWAVE%20PULSED%20FIELD%20ABLATION%20CATHETER%2C%2031MM%22",
+      "retrieved": "2026-12-19",
+      "total": 862,
+      "event_type": {
+        "Malfunction": 602,
+        "Injury": 248,
+        "Death": 12
+      },
+      "top_product_problems": {
+        "Adverse Event Without Identified Device or Use Problem": 473,
+        "Entrapment of Device": 469,
+        "Off-Label Use": 187,
+        "Detachment of Device or Device Component": 172,
+        "Improper Flow or Infusion": 128,
+        "Material Twisted/Bent": 105,
+        "Fluid/Blood Leak": 105,
+        "Positioning Failure": 92,
+        "Material Integrity Problem": 88,
+        "Device Contamination with Chemical or Other Material": 74
+      },
+      "year_counts": {
+        "2023": 21,
+        "2024": 662,
+        "2025": 129,
+        "2026": 50
+      },
+      "keyword_narrative_counts": {
+        "perforat": 22,
+        "tamponad": 30,
+        "stroke": 18,
+        "death": 10,
+        "crack": 9,
+        "fracture": 2,
+        "electrode": 6,
+        "disconnect": 10,
+        "phrenic": 3,
+        "thromb": 9,
+        "steam pop": 1,
+        "coronary spasm": 8
+      },
+      "udi_exact_target": 21,
+      "any_udi": 28,
+      "removal_or_correction_number": 1,
+      "caveats": [
+        "report counts not incidence/failure rate",
+        "brand-level query, not UDI-level denominator",
+        "product_problem codes can overlap and are not mutually exclusive",
+        "keyword counts are narrative terms, not adjudicated causality",
+        "Death=12 event_type records require case-level review; cannot attribute automatically"
+      ]
+    }
   },
   "recalls": [
     {
@@ -606,7 +661,8 @@
         "S14",
         "S15",
         "S16",
-        "S17"
+        "S17",
+        "S18"
       ]
     },
     "founder_seed_verified": {
@@ -627,13 +683,13 @@
       ]
     },
     "counts": {
-      "source_rows_total": 17,
+      "source_rows_total": 18,
       "existing_medradar_source_rows": 1,
-      "new_automated_source_rows": 7,
+      "new_automated_source_rows": 8,
       "founder_seed_verified_source_rows": 6,
       "manual_partial_source_rows": 3
     },
-    "note": "来源行数互斥分类共17行；现有 MedRadar DB 只读命中 4 条 P230030 事件；新增 S15-S17 为 FDA S007 原始文件"
+    "note": "互斥分类共18行；S18为精确31MM品牌MAUDE分析；MAUDE 866/5,665仅为检索口径，不是故障率"
   },
   "sources": [
     {
@@ -804,6 +860,16 @@
       "type": "ifu",
       "evidence_grade": "A",
       "note": "S007 updated FARAWAVE IFU text for M004PF41M401/M402",
+      "origin": "new_automated"
+    },
+    {
+      "id": "S18",
+      "title": "openFDA MAUDE exact 31MM brand analysis (862 records)",
+      "url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22FARAWAVE%20PULSED%20FIELD%20ABLATION%20CATHETER%2C%2031MM%22",
+      "publisher": "FDA openFDA",
+      "type": "postmarket_maude_analysis",
+      "evidence_grade": "B",
+      "note": "862 records fetched and analyzed: Malfunction 602, Injury 248, Death 12; top product problems; 21 exact target UDI records; not incidence/failure rate",
       "origin": "new_automated"
     }
   ],
