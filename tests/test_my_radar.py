@@ -184,3 +184,11 @@ def test_product_follow_uses_stable_001a_product_ids():
     payload = mr.build_payload(date='2026-12-19', shown=[{'event_id': 'p1', 'kind': 'other', 'title': 'Medtronic Micra AV2 launch', 'summary': 'Micra AV2 新版本', 'company': 'Medtronic', 'importance': 4}], day_total=1, visible_total=1, only='', dates=[])
     assert len(payload['products']) == 10
     assert payload['items'][0]['product_ids'] == ['micra_av2']
+
+
+def test_settings_save_persists_default_view_before_writing_prefs():
+    src = mr.SCRIPT
+    i = src.index("保存设置")
+    seg = src[i:i+900]
+    assert "prefs.default_view='my'" in seg
+    assert seg.index("prefs.default_view='my'") < seg.index("savePrefs(prefs)")

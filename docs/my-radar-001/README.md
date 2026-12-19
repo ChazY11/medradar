@@ -62,6 +62,10 @@
 
 - profile 支持 `ignored_event_ids` 单条忽略；全局安全提示独立，不被个人忽略隐藏；001B 双向兼容；001A 测试 28 项通过。
 
+## 第 33 轮新增
+
+- 生产 CDP E2E：设置面板/保存/localStorage/刷新恢复/Discovery 全部验证；发现并修复 `default_view` 写入顺序导致刷新回退“全部”的 bug；001B 测试 13 项通过。
+
 ## 当前企业覆盖
 
 - curated 76 家（含生产 daily 高频商业企业）+ 自动合并 `config/companies_device.json`（51 家）后共 **109 家 canonical 企业**。
