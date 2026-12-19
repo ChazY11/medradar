@@ -50,3 +50,9 @@
 - `/flagship` 仍仅暴露 `/flagship/farawave-31mm` 一个完整产品页；其余 9 款仍为“资料准备中 / 尚未发布公开产品页”。
 - 9 个其他产品路由（voluson-signature-20、intellivue-mx850、evita-v800、micra-av2、triclip-g4、evoque、hugo-ras、harmonic-1100、masimo-root）均 HTTP 404。
 - 生产来源计数保持最新 main 值（如 Micra 17、Voluson 9、Evita 12）；无新增公开内容。
+
+## 第 96 轮复检（2026-12-20）
+
+- `/flagship` HTTP 200；仍仅 `/flagship/farawave-31mm` 一个公开产品页；其余 9 款显示资料准备中。
+- 9 个其他产品路由均 HTTP 404（未发布，状态与第 97/81 轮一致）。
+- 未发现新发布页面；生产计数仍保持最新 main 值。
