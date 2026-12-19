@@ -232,3 +232,7 @@ openFDA MAUDE 宽口径 device.brand_name:FARAWAVE 查询时点 total = **5,665*
 
 ## 2026-12-19 更新：专利 WO2018201037A1
 - Google Patents页面成功取得（990,616 bytes HTML）：申请PCT/US2018/029938、优先权2017-04-28、申请2018-04-27、公开2018-11-01、受让人Farapulse Inc；摘要与权利要求1（splines/电极/双构型）已提取；Google状态Ceased待WIPO官方复核；patent_candidates升级为B。详见 patent-wo2018201037a1.md。
+
+
+## 2026-12-19 更新：US10172673B2
+- 同族相关专利 US10172673B2（Farapulse；优先权2016-01-05，申请2017-09-21，授权2019-01-08；Google状态Active；29 claims）；claim1为splines/distal cap/不重叠loops；证据B；详见 patent-us10172673b2.md。

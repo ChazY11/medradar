@@ -311,6 +311,22 @@
       "claim_1_summary": "Apparatus with first catheter lumen, second catheter extending distally, set of splines with electrodes and insulated leads, second catheter longitudinal translation to transition between first configuration (splines generally parallel to longitudinal axis) and second configuration (splines extend distal to second catheter)",
       "related_priority": "US15/711,266 / US10172673B2 (Google page relation)",
       "doc": "docs/flagship-001/FARAWAVE-01/patent-wo2018201037a1.md"
+    },
+    {
+      "publication_number": "US10172673B2",
+      "title": "Systems devices, and methods for delivery of pulsed electric field ablative energy to endocardial tissue",
+      "assignee": "Farapulse, Inc.",
+      "priority_date": "2016-01-05",
+      "filing_date": "2017-09-21",
+      "publication_date": "2019-01-08",
+      "related_application": "US15/711,266",
+      "status": "Active per Google Patents",
+      "claims_count": 29,
+      "evidence_grade": "B",
+      "claim_1_summary": "Apparatus with catheter shaft lumen, splines with electrodes, distal cap, splines transition between first configuration (plane intersecting longitudinal axis) and second configuration (non-overlapping loops with three concave curves)",
+      "relation_to_product": "related Farapulse PFA patent family; legal scope vs FARAWAVE requires analysis",
+      "doc": "docs/flagship-001/FARAWAVE-01/patent-us10172673b2.md",
+      "full_text_status": "retrieved from Google Patents HTML 1,836,868 bytes; abstract and claim 1 extracted; official USPTO copy pending"
     }
   ],
   "literature": [
@@ -1112,6 +1128,14 @@
       "grade": "A",
       "note": "4,108,155 bytes; text 374,057 chars; 12F (4mm), 31/35mm, compatible with FARADRIVE sheath; US IFU",
       "evidence_grade": "A"
+    },
+    {
+      "id": "S29",
+      "title": "Google Patents US10172673B2",
+      "url": "https://patents.google.com/patent/US10172673B2/en",
+      "publisher": "Google Patents (USPTO text)",
+      "grade": "B",
+      "note": "HTML 1,836,868 bytes; priority 2016-01-05; filing 2017-09-21; grant 2019-01-08; assignee Farapulse; status Active; 29 claims; claim 1 extracted"
     }
   ],
   "coverage_matrix": [
