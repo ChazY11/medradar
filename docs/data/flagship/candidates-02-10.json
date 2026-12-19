@@ -263,7 +263,7 @@
       "id": "10",
       "name": "Masimo Root",
       "direction": "患者监护平台",
-      "status": "regulatory_anchor_locked",
+      "status": "specific_models_udi_510k_locked_initial_dossier",
       "regulatory_anchor": {
         "type": "510(k)",
         "k_numbers": [
@@ -278,13 +278,27 @@
             "device": "Masimo Root Monitoring System and Accessories"
           }
         ],
-        "applicant": "Masimo Corporation"
+        "applicant": "Masimo Corporation",
+        "models": [
+          "9515",
+          "9695",
+          "9904",
+          "9905"
+        ],
+        "udi_dis": [
+          "00843997008280",
+          "00843997011907",
+          "00843997014151",
+          "00843997014168"
+        ]
       },
       "open_items": [
         "specific Root model/modules/REF/UDI",
         "region/configuration",
         "clinical/technical evidence"
-      ]
+      ],
+      "dossier_path": "docs/flagship-001/10-MASIMO-ROOT/README.md",
+      "structured_data_path": "docs/data/flagship/10-MASIMO-ROOT.json"
     }
   ]
 }
