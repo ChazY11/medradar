@@ -441,3 +441,9 @@ def test_bookmark_empty_state():
     js = mr.SCRIPT
     for token in ['bookmark_empty', 'bookmark_other', '还没有收藏的情报。', '当前日报没有你的收藏。', '你共收藏了 ', '可切换到其他日期查看。']:
         assert token in js, token
+
+
+def test_recent_companies_chips():
+    js = mr.SCRIPT
+    for token in ['mr-co-recent', 'data-recent-co', '最近选择：', 'b.dataset.recentCo', 'selectedToggle(panel.draft.selected_company_ids,_rid']:
+        assert token in js, token
