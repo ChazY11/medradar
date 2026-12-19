@@ -12,6 +12,7 @@ import re
 import unicodedata
 from typing import Any, Iterable, Mapping, Sequence
 from .my_radar_companies import EXTRA_COMPANY_CATALOG
+from .my_radar_products import PRODUCTS
 from .my_radar_domains import EXTRA_TECH_DOMAINS
 
 DATA_SCHEMA = "medradar.myradar.data.v1"
@@ -270,13 +271,14 @@ def build_payload(*, date: str, shown: Sequence[Mapping[str, Any]], day_total: i
             "analysis": str(item.get("analysis") or ""), "unknown": str(item.get("unknown") or ""),
             "published_raw": str(item.get("published_raw") or ""), "url": url, "sources": sources,
             "domain_ids": domain_ids, "tech_ids": tech_ids, "tech_labels": tech_labels,
+            "product_ids": product_ids_for_text(text),
             "search_text": _norm(text),
         })
     return {
         "schema": DATA_SCHEMA, "prefs_schema_version": PREFS_SCHEMA_VERSION, "date": str(date),
         "day_total": int(day_total), "visible_total": int(visible_total), "folded_total": max(0, int(day_total) - int(visible_total)),
         "only": str(only or ""), "generated_at": generated_at or "", "dates": list(dates)[:14],
-        "items": items, "companies": catalog, "domains": TECH_DOMAINS, "event_types": EVENT_TYPES,
+        "items": items, "companies": catalog, "domains": TECH_DOMAINS, "products": PRODUCTS, "event_types": EVENT_TYPES,
         "templates": TEMPLATES, "legacy_event_map": LEGACY_EVENT_MAP,
     }
 
@@ -292,6 +294,50 @@ def scope_note(day_total: int, visible_total: int) -> str:
         return f"<p class=\"small muted mr-scope\" id=\"daily-scope-note\">口径说明：当日采集 {int(day_total)} 条，本页 {int(visible_total)} 条全部参与筛选与搜索（不是只筛前 50 条）。</p>"
     return (f"<p class=\"small muted mr-scope\" id=\"daily-scope-note\">口径说明：当日采集 <b>{int(day_total)}</b> 条，本页可筛 <b>{int(visible_total)}</b> 条；"
             f"另有 <b>{int(folded)}</b> 条“仅公告重大事项、无正文”的 8-K 被折叠在说明段中，不进入筛选列表。筛选计数以本页全部 {int(visible_total)} 条为准。</p>")
+
+
+def _compact(value: Any) -> str:
+    return re.sub(r"[^a-z0-9\u4e00-\u9fff]+", "", _norm(value))
+
+
+def product_ids_for_text(text: Any) -> list[str]:
+    """Stable 001A product ids mentioned by a title/summary/slug; explicit aliases only."""
+    compact = _compact(text)
+    if not compact:
+        return []
+    out: list[str] = []
+    for prod in PRODUCTS:
+        for alias in prod.get("aliases", []):
+            a = _compact(alias)
+            if len(a) >= 4 and a in compact:
+                out.append(str(prod["id"]))
+                break
+    return list(dict.fromkeys(out))
+
+
+def product_id_for_text(text: Any) -> str:
+    ids = product_ids_for_text(text)
+    return ids[0] if ids else ""
+
+
+def product_follow_html(*, product_id: str = "", text: Any = "") -> str:
+    import html as _html
+    pid = str(product_id or "").strip() or product_id_for_text(text)
+    if not pid:
+        return ""
+    prod = next((p for p in PRODUCTS if p["id"] == pid), None)
+    if prod is None:
+        return ""
+    label = str(prod.get("label") or pid)
+    return ('<div class="card mr-product-follow" data-mr-follow-product="' + _html.escape(pid, quote=True) + '"'
+            ' data-mr-name="' + _html.escape(label, quote=True) + '"'
+            ' style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0">'
+            '<button type="button" class="mr-product-follow-btn" aria-pressed="false"'
+            ' style="min-height:44px;padding:8px 14px;border:1px solid #b4c8e0;border-radius:10px;background:#fff;color:#0b2545;font:inherit;cursor:pointer">关注该产品</button>'
+            '<span>关注「' + _html.escape(label) + '」后，每日情报的「我的情报」会优先展示该产品动态。</span>'
+            '<a href="/daily" style="min-height:44px;display:inline-flex;align-items:center">去「我的雷达」查看 →</a>'
+            '<span class="mr-product-follow-note small muted" style="flex-basis:100%">使用稳定产品 ID 保存；设置保存在当前浏览器，暂不跨设备同步。</span>'
+            '</div>')
 
 
 def company_id_for(name: str, duns: str = "") -> str:
@@ -333,4 +379,4 @@ def render_root(date: str, payload: Mapping[str, Any]) -> str:
             "<script type=\"application/json\" id=\"my-radar-data\">" + json_for_script(payload) + "</script>")
 
 
-from .my_radar_assets import COMPANY_FOLLOW_SCRIPT, SCRIPT, STYLE  # noqa: E402  (kept at end to keep data defs readable)
+from .my_radar_assets import COMPANY_FOLLOW_SCRIPT, PRODUCT_FOLLOW_SCRIPT, SCRIPT, STYLE  # noqa: E402  (kept at end to keep data defs readable)

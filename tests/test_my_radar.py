@@ -168,3 +168,19 @@ def test_company_follow_on_detail_page():
     html = mr.company_follow_html('Philips Medical Systems Nederland B.V.', '413819707')
     assert 'data-mr-follow="philips"' in html and '关注企业' in html and '/daily' in html and '暂不跨设备同步' in html
     assert 'selected_company_ids' in mr.COMPANY_FOLLOW_SCRIPT and 'medaradar.myradar.v1' in mr.COMPANY_FOLLOW_SCRIPT
+
+
+def test_product_follow_uses_stable_001a_product_ids():
+    assert len(mr.PRODUCTS) == 10
+    assert mr.product_id_for_text('Boston Scientific FARAWAVE 1.0 31 mm Pulsed Field Ablation Catheter') == 'farawave'
+    assert mr.product_id_for_text('Medtronic Micra AV2 leadless pacemaker') == 'micra_av2'
+    assert mr.product_id_for_text('Edwards EVOQUE tricuspid valve') == 'evoque'
+    assert mr.product_id_for_text('no known product here') == ''
+    assert mr.product_ids_for_text('Micra AV2 and EVOQUE') == ['micra_av2', 'evoque']
+    html = mr.product_follow_html(text='Boston Scientific FARAWAVE 1.0 31 mm')
+    assert 'data-mr-follow-product="farawave"' in html and '关注该产品' in html and '稳定产品 ID' in html
+    assert mr.product_follow_html(text='no known product') == ''
+    assert 'selected_products' in mr.PRODUCT_FOLLOW_SCRIPT and 'medaradar.myradar.v1' in mr.PRODUCT_FOLLOW_SCRIPT
+    payload = mr.build_payload(date='2026-12-19', shown=[{'event_id': 'p1', 'kind': 'other', 'title': 'Medtronic Micra AV2 launch', 'summary': 'Micra AV2 新版本', 'company': 'Medtronic', 'importance': 4}], day_total=1, visible_total=1, only='', dates=[])
+    assert len(payload['products']) == 10
+    assert payload['items'][0]['product_ids'] == ['micra_av2']
