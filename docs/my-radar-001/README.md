@@ -74,9 +74,14 @@
 
 - 100 条真实事件审计 v2：修复 8 类误匹配；001A 测试 30 项、001B 测试 16 项通过；详见 `AUDIT-100-v2.md`。
 
+## 第 36 轮新增
+
+- 生产部署后 E2E 复测通过：default_view 修复生效，刷新默认进入“我的情报”；偏好保留，发现 3 条，全部 50 条。
+- 001B 企业目录同步 `yuwell`（鱼跃医疗）；001B 测试 17 项通过。
+
 ## 当前企业覆盖
 
-- curated 77 家（含生产 daily 高频商业企业）+ 自动合并 `config/companies_device.json`（51 家）后共 **110 家 canonical 企业**（生产当前部署仍为 109 curated，待下轮部署同步鱼跃）。
+- curated 77 家（含生产 daily 高频商业企业）+ 自动合并 `config/companies_device.json`（51 家）后共 **110 家 canonical 企业**；001B 目录已同步 yuwell，生产部署前仍为 109 curated。
 
 ## 快速验证
 

@@ -94,6 +94,11 @@
 - 8 类误判修复；001A 企业主表增至 110 家（新增鱼跃/补 Edwards alias）；001A 测试 30 项、001B 测试 16 项通过；001B 域词同步收紧。
 - 生产尚未部署本轮及 default_view 修复；详见 `AUDIT-100-v2.md`。
 
+## 第 36 轮：部署后复测
+
+- 生产 CDP 复测 default_view 修复生效：保存后刷新仍停留在“我的情报”，localStorage 偏好保留；发现 3 条，全部 50 条，无错误。
+- 001B 企业目录已同步 yuwell（鱼跃医疗），001B 测试 17 项通过；生产部署前 curated 仍显示 109。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。
