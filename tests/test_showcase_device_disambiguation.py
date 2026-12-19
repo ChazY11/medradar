@@ -31,3 +31,18 @@ def test_multiword_query_must_keep_every_token():
     assert _filter_query_tokens([drager_only, cable], 'Drager Infinity') == []
     assert _filter_query_tokens([drager_only], 'Dräger Infinity') == []
     assert _filter_query_tokens([drager_only], 'Infinity') == [drager_only]
+
+
+def test_silk_brand_does_not_emit_generic_silk_term():
+    from types import SimpleNamespace
+    from medradar.radar.device_view import _paper_term_lists
+    ref = SimpleNamespace(brand_name="Silk'n", version_or_model='Infinity', company_name='HOME SKINOVATIONS LTD')
+    device_terms, company_terms = _paper_term_lists(ref)
+    assert 'silkn' in device_terms
+    assert 'silk' not in device_terms
+    assert 'silk' not in company_terms
+
+
+def test_infinity_is_not_a_discriminating_paper_term():
+    from medradar.radar.papers_index import STRUCTURAL_WORDS
+    assert 'infinity' in STRUCTURAL_WORDS
