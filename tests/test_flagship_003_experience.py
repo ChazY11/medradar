@@ -362,3 +362,9 @@ def test_round142_parameter_category_counts():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert '全部（15）' in html
     assert '电极系统（' in html
+
+
+def test_round144_chinese_fda_indications_boundary():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    for needle in ('适应症与标签边界','2024-01-30 获 PMA P230030 批准','后续标签扩展（持续性 AF）','发作持续时间','≥ 1 年','不把原始 PAF 适应证扩大到所有持续性 AF'):
+        assert needle in html, needle
