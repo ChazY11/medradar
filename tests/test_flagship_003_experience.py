@@ -33,3 +33,9 @@ def test_round54_parameter_filter_and_original_buttons():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'data-speccat' in html and 'fp-spec-count' in html
     assert '打开原始文件 S04' in html and '打开原始文件 S05' in html
+
+
+def test_round55_chinese_summaries_for_premarket_trials_recall():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    for needle in ('公开审评摘要中的工程验证（中文解读）','ADVENT 关键性随机对照研究（中文解读）','ADVANTAGE AF 临床研究 Phase 1（中文解读）','召回中文解读：Z-2278-2025','远端电极环出现裂纹'):
+        assert needle in html, needle
