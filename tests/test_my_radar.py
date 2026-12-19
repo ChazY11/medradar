@@ -606,5 +606,13 @@ def test_tech_search_no_domain_hint():
 
 def test_discovery_reduce_supports_001a_tech():
     js = mr.SCRIPT
-    for token in ['function activeSavedTechA(){', 'aa=activeSavedTechA()', "var ta=(eff.techA||[]).filter(function(x){return muted.indexOf(x)<0;});", "(it.technology_ids_001a||[]).filter(function(id){return (prefs.selected_technologies_001a||[]).indexOf(id)>=0;})", "var _md=mutedDomains();(eff.techA||[]).forEach"]:
+    for token in ['function activeSavedTechA(){', 'aa=activeSavedTechA()', "var ta=(eff.techA||[]).filter(function(x){return muted.indexOf(x)<0;});", "(it.technology_ids_001a||[]).filter(function(id){return (prefs.selected_technologies_001a||[]).indexOf(id)>=0;})", "var _md=mutedDomains();var tl=[]", "(eff.techA||[]).forEach(function(id){if(_md.indexOf(id)<0"]:
+        assert token in js, token
+
+
+def test_discovery_reduce_keyword_no_false_mute():
+    js = mr.SCRIPT
+    assert "if(!targets.length){toast('该条来自关键词匹配，请在设置中调整关键词');return;}" in js
+    assert 'targets=(it.domain_ids||[]).slice(0,1)' not in js
+    for token in ["eff.domains.forEach(function(id){if(_md.indexOf(id)<0&&item.domain_ids.indexOf(id)>=0)", "eff.tech.forEach(function(id){if(_md.indexOf(id)<0&&item.tech_ids.indexOf(id)>=0)"]:
         assert token in js, token
