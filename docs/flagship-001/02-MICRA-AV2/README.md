@@ -39,3 +39,7 @@
 
 ## 竞品补充（2026-12-19）
 - Abbott AVEIR VR/AR/DR 为无导线起搏器同领域竞品（VR 2022、AR/DR 2023 公开信息）；AVEIR VR 代表 UDI 05415067034472、AR 05415067051189；不做跨试验疗效比较。详见 competitor-aveir.md。
+
+
+## FLAGSHIP-002 第4轮前端交付（2026-12-19）
+- [research-package-v1.json](../../data/flagship/02-MICRA-AV2.research-package-v1.json)、[media-index.json](../../data/flagship/02-MICRA-AV2.media-index.json)、[publication-v1-zh.md](publication-v1-zh.md)、[publication-v1-en-summary.md](publication-v1-en-summary.md)。
