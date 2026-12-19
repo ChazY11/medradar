@@ -1241,5 +1241,11 @@
     "compared": "P230030C vs P230030S007D WARNINGS sections",
     "result": "largely unchanged; principal additions: EMI bullet referencing FARASTAR capital equipment IFU; minor wording harmonization (thromboembolism/thromboemboli; thromboembolic/thrombotic). No dedicated posterior-wall warning found in extracted WARNINGS body; new LAPW section handles procedure details.",
     "note": "initial text comparison, not legal redline; full PRECAUTIONS not yet diffed"
+  },
+  "s007_precautions_diff": {
+    "original": "P230030C",
+    "s007": "P230030S007D",
+    "result": "all S007 PRECAUTIONS bullets match original; original extra bullet 'limited data in patients older than 75 years' is absent from S007 full text (0 hits for older than 75/75 years)",
+    "implication": "cannot infer rationale; do not claim >75 safety established; follow-up with FDA S007 approval/SSED and ADVANTAGE AF age subgroups"
   }
 }
