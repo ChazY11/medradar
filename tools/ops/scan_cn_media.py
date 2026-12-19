@@ -136,20 +136,42 @@ def main(argv: list[str] | None = None) -> int:
     from medradar.radar.ledger import ObservationLedger
 
     run_id = f"{SOURCE_ID}:{_now()}"
+    # 全部站点都读不到 ≠ 看过了没有新闻。2026-12-19 实测 qixieke.com 首页返回 **HTTP 404**
+    # （站点自己的 ThinkPHP `_STORAGE_WRITE_ERROR_`：`Runtime/Cache/...` 写不进去）。
+    # 旧路径在这一天照样调用 note_source_success，于是台账 consecutive_failures=0、
+    # last_success_check_at=此刻，链上的 events_scan.jsonl 记 ok=true found=0——
+    # 「读不到」被写成「健康」。这正是 DATA_STRATEGY §2c 点名的静默零条。
+    unreadable = bool(cn_media.SITES) and all(site_id in failures for site_id in cn_media.SITES)
     # 台账先开：`observation` 表由 ObservationLedger 建（schema 的唯一来源）。先写观测再开台账，
     # 在一个新库上会 `no such table: observation` 崩掉——2026-12-19 在 /tmp 的空库上实测到。
     with ObservationLedger(args.store) as ledger:
+        # ensure_source 必须在 note_source_failure 之前：后者只 UPDATE source_state，
+        # 没有这一行时连续失败计数会加在一个不存在的源上（新库实测 0 行受影响、失败凭空消失）。
+        ledger.ensure_source(SOURCE_ID, label="器械之家（B 网络·中文行业媒体）",
+                             adapter_version="events/cn_media.py@1358",
+                             cadence_hours=2, access_state="ENABLED",
+                             access_reason="qixieke.com homepage list, no key required")
+        if failures:
+            for site_id, why in failures.items():
+                ledger.note_source_failure(SOURCE_ID, run_id=run_id, message=f"{site_id}: {why}")
+        if unreadable:
+            print(f"  台账: {len(failures)}/{len(cn_media.SITES)} 个站点都没读到 —— 记一次失败，不记成功")
+            return 1  # 非零退出：链上的 step 才会把它记成 ok=false / FAILED+1
         observations = record_observations(args.store, merged, run_id=run_id)
         with EventStore(args.store) as store:
             stored = store.upsert_many(merged, source_id=SOURCE_ID)
         print(f"  入库: 新增 {stored['inserted']} · 更新 {stored['updated']}"
               f"   (观测 {observations['inserted']}/{observations['updated']})")
-        ledger.ensure_source(SOURCE_ID, label="器械之家（B 网络·中文行业媒体）",
-                             adapter_version="events/cn_media.py@1358",
-                             cadence_hours=2, access_state="ENABLED",
-                             access_reason="qixieke.com homepage list, no key required")
-        ledger.note_source_success(SOURCE_ID, run_id=run_id, observed_update=bool(observations["inserted"]))
-    print(f"  台账: 已登记 {SOURCE_ID} 并记一次成功")
+        if failures:
+            # 部分失败：读到的那部分照常入库，但不宣称整体成功（不能把 consecutive_failures 清零）。
+            ledger.note_source_observed(SOURCE_ID, run_id=run_id)
+        else:
+            ledger.note_source_success(SOURCE_ID, run_id=run_id,
+                                       observed_update=bool(observations["inserted"]))
+    if failures:
+        print(f"  台账: 已登记 {SOURCE_ID}，{len(failures)} 个站点失败、其余仍有产出")
+    else:
+        print(f"  台账: 已登记 {SOURCE_ID} 并记一次成功")
     return 0
 
 

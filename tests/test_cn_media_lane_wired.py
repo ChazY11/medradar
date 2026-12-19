@@ -122,3 +122,80 @@ def test_a_blocked_site_is_reported_not_swallowed(tmp_path, monkeypatch, capsys)
     assert module.main(["--dry"]) == 0
     out = capsys.readouterr().out
     assert "! cn_qixieke：HTTPError 403 Forbidden" in out, "失败要说出来，不能看起来像「没有新闻」"
+
+
+def test_a_site_that_cannot_be_read_is_a_failure_not_a_success(tmp_path, monkeypatch, capsys):
+    """2026-12-19 实测：qixieke.com 首页返回 HTTP 404（站点自己的 ThinkPHP `_STORAGE_WRITE_ERROR_`）。
+
+    旧路径把这一天写成「成功」——consecutive_failures=0、last_success_check_at=此刻、
+    链上的 events_scan.jsonl 记 ok=true found=0，也就是「读不到」冒充「看过了，没有新闻」。
+    """
+    module = _load_scanner()
+    monkeypatch.setattr(module.cn_media, "collect",
+                        lambda **kwargs: ([], {"cn_qixieke": "https://www.qixieke.com/: HTTP 404"}))
+
+    store = tmp_path / "radar.db"
+    assert module.main(["--store", str(store), "--limit", "2"]) == 1, \
+        "全部站点都读不到时必须非零退出，链上的 step 才会记 ok=false 并把这次算进 FAILED"
+    out = capsys.readouterr().out
+    assert "记一次失败" in out
+
+    import sqlite3
+
+    with sqlite3.connect(store) as connection:
+        state = connection.execute(
+            "SELECT consecutive_failures, last_success_check_at, last_failure_message"
+            " FROM source_state WHERE source_id = 'cn_media_qixieke'").fetchone()
+        failure_rows = connection.execute(
+            "SELECT COUNT(*) FROM source_failure WHERE source = 'cn_media_qixieke'").fetchone()[0]
+    assert state is not None, "源必须已经登记，否则失败计数无处可记"
+    assert state[0] == 1, "连续失败要 +1，否则健康页仍然显示 OK"
+    assert state[1] is None, "读不到站点就不能写 last_success_check_at"
+    assert "HTTP 404" in (state[2] or ""), "失败原因要留在台账上，下一个人才能看见为什么是 0 条"
+    assert failure_rows == 1
+
+
+def test_a_healthy_site_with_no_matching_titles_is_still_a_success(tmp_path, monkeypatch):
+    """区分两件长得一样的事：站点读到了但标题都没命中（成功，0 条）vs 站点读不到（失败）。"""
+    module = _load_scanner()
+    monkeypatch.setattr(module.cn_media, "collect", lambda **kwargs: ([], {}))
+
+    store = tmp_path / "radar.db"
+    assert module.main(["--store", str(store), "--limit", "2"]) == 0
+
+    import sqlite3
+
+    with sqlite3.connect(store) as connection:
+        state = connection.execute(
+            "SELECT consecutive_failures, last_success_check_at"
+            " FROM source_state WHERE source_id = 'cn_media_qixieke'").fetchone()
+        failure_rows = connection.execute("SELECT COUNT(*) FROM source_failure").fetchone()[0]
+    assert state is not None and state[0] == 0 and state[1], "读到了、只是没有命中，这是成功"
+    assert failure_rows == 0
+
+
+def test_a_partial_failure_still_stores_what_it_read_and_does_not_claim_full_success(tmp_path, monkeypatch):
+    module = _load_scanner()
+    events = [_event("美敦力CEO：加大并购", url="https://www.qixieke.com/detailPage.html?id=3786-142",
+                     event_date="2026-12-18")]
+    monkeypatch.setattr(module.cn_media, "SITES", {**module.cn_media.SITES,
+                                                   "cn_other": {"url": "https://example.invalid/",
+                                                                "base": "https://example.invalid",
+                                                                "label": "第二条中文媒体"}})
+    monkeypatch.setattr(module.cn_media, "collect",
+                        lambda **kwargs: (list(events), {"cn_other": "HTTP 503"}))
+
+    store = tmp_path / "radar.db"
+    assert module.main(["--store", str(store), "--limit", "2"]) == 0, "有站点读到了就照常入库"
+
+    import sqlite3
+
+    with sqlite3.connect(store) as connection:
+        state = connection.execute(
+            "SELECT consecutive_failures, last_success_check_at"
+            " FROM source_state WHERE source_id = 'cn_media_qixieke'").fetchone()
+        observations = connection.execute(
+            "SELECT COUNT(*) FROM observation WHERE source = 'cn_media_qixieke'").fetchone()[0]
+    assert observations == 1
+    assert state is not None and state[0] == 1, "部分失败要留痕，不能被算成一次完整成功"
+    assert state[1] is None, "部分失败不能把 last_success_check_at 写成本次"
