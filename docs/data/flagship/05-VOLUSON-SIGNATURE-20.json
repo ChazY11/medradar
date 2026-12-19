@@ -73,7 +73,7 @@
       "url": "https://api.fda.gov/device/udi.json?search=brand_name:Voluson+AND+device_description:Signature&limit=10",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "Signature 20 UDI 00195278633804 (MR Unsafe, pub 2024-03-19); Signature 20 BT27 UDI 00198953121382 (MR Safe, pub 2026-06-05); GE Ultrasound Korea; codes IYN/IYO/ITX",
+      "note": "Signature 20 UDI 00195278633804 (MR Unsafe, pub 2024-03-19); Signature 20 BT27 UDI 00198953121382 (MR Safe, pub 2026-06-05); GE Ultrasound Korea; codes IYN/IYO/ITX 2026-12-20 link probe: fetch TypeError (network transient; openFDA API returned data in earlier rounds; not proof dead).",
       "evidence_grade": "A"
     },
     {
@@ -82,7 +82,7 @@
       "url": "https://api.fda.gov/device/510k.json?search=k_number:K233692+OR+k_number:K262393&limit=5",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "K233692 (2024-03-07) Signature 20/18; K262393 (2026-11-17) Signature 16/18/20; IYN; Radiology; URL query pinned to the cited k_numbers - a bare device_name:Voluson+Signature is not a phrase in Lucene and matched 127 records, returning neither K number (tools/flagship_citation_probe.py, 2026-12-19)",
+      "note": "K233692 (2024-03-07) Signature 20/18; K262393 (2026-11-17) Signature 16/18/20; IYN; Radiology; URL query pinned to the cited k_numbers - a bare device_name:Voluson+Signature is not a phrase in Lucene and matched 127 records, returning neither K number (tools/flagship_citation_probe.py, 2026-12-19) 2026-12-20 link probe: fetch TypeError (network transient; API previously worked; not proof dead).",
       "evidence_grade": "A"
     },
     {
@@ -109,7 +109,7 @@
       "url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22Voluson%20Signature%2020%22",
       "publisher": "FDA openFDA",
       "grade": "B",
-      "note": "NOT_FOUND 0 matches; negative exact-brand query, not absence proof",
+      "note": "NOT_FOUND 0 matches; negative exact-brand query, not absence proof 2026-12-20 link probe: HTTP 404 is openFDA's no-match response (zero results), not a dead/incorrect URL.",
       "evidence_grade": "B"
     },
     {
@@ -135,7 +135,7 @@
       "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/K233692.pdf",
       "publisher": "FDA",
       "grade": "A",
-      "note": "11 text pages; July 1, 2024 admin correction re PCCP; cleared March 7, 2024; indications/modes p8; standards p10"
+      "note": "11 text pages; July 1, 2024 admin correction re PCCP; cleared March 7, 2024; indications/modes p8; standards p10 2026-12-20 link probe: HTTP 200 (PDF accessible on recheck)."
     },
     {
       "id": "G09",
