@@ -350,7 +350,7 @@
         "Malfunction": 1880
       },
       "source_ids": [
-        "M01"
+        "M08"
       ],
       "note": "brand-level; includes legacy/other Micra? must not equate to MC2AVR1; report counts not incidence"
     },
@@ -361,7 +361,7 @@
         "component": "Micra VR2 AV2 application D00U022",
         "note": "software recall; not implant body recall",
         "source_ids": [
-          "M08"
+          "M09"
         ]
       }
     ],
@@ -387,7 +387,7 @@
   "rd_questions": [
     {
       "question": "Micra AV2是否有AV2专属临床证据？",
-      "core_finding": "本轮未找到AV2专属已发表临床；P150033B的98.3% adequate PCT来自2016旧Micra TPS（744/725/719），不能归到AV2；EMAV2(NCT07356505,150)和DANCE AFIB(NCT07344961,50)仍在招募。",
+      "core_finding": "PubMed 2026-12-20 检索发现 AV2 专属已发表文献（2024 综述、2025 AVS 算法建模、2025 寿命建模、2025-2026 病例报告），但未发现已完成的大规模 AV2 专属随机/长期对照结果；P150033B 的 98.3% adequate PCT 来自 2016 旧 Micra TPS（744/725/719），不能归到 AV2；EMAV2（NCT07356505，150）与 DANCE AFIB（NCT07344961，50）仍招募中。",
       "evidence": [
         "P150033B SSED",
         "P150033/S161 openFDA",
@@ -395,8 +395,13 @@
         "NCT07344961"
       ],
       "reasoning": "S161为2023-04-20新模型批准；原版SSED为2016年旧平台；在研研究无结果。",
-      "limitations": "缺少S161 SSED/批准信原文与AV2专属论文。",
-      "rd_implication": "产品宣称应把AV2表述为工程迭代+VDD算法，而不是引用旧平台98.3%当AV2疗效。"
+      "limitations": "缺少 S161 SSED/批准信原文、完整 IFU 与 AV2 专属长期对照结果；现有 AV2 文献以综述/建模/单例病例为主。",
+      "rd_implication": "产品宣称应把AV2表述为工程迭代+VDD算法，而不是引用旧平台98.3%当AV2疗效。",
+      "source_ids": [
+        "M02",
+        "M03",
+        "M04"
+      ]
     },
     {
       "question": "品牌3,438条MAUDE和SmartSync召回怎么归因？",
@@ -407,7 +412,11 @@
       ],
       "reasoning": "品牌层查询混合Micra型号；召回原因/组件指向体外软件应用。",
       "limitations": "缺少MC2AVR1 UDI级逐条审查和软件修复版本。",
-      "rd_implication": "质量与临床沟通需分别报告设备本体与软件风险；不能把软件召回当植入物失效。"
+      "rd_implication": "质量与临床沟通需分别报告设备本体与软件风险；不能把软件召回当植入物失效。",
+      "source_ids": [
+        "M08",
+        "M09"
+      ]
     },
     {
       "question": "0.8mL/1.75g和16–17年寿命能直接支撑优势宣称吗？",
@@ -418,13 +427,17 @@
       ],
       "reasoning": "物理尺寸为产品规格，寿命预测依赖起搏比例/振幅/阻抗等条件；当前无AV2长期独立数据。",
       "limitations": "完整IFU/SureScan手册与真实世界数据未取得。",
-      "rd_implication": "竞品对比需标注物理规格来源与寿命模型假设；不得把预测中位寿命写成临床随访结果。"
+      "rd_implication": "竞品对比需标注物理规格来源与寿命模型假设；不得把预测中位寿命写成临床随访结果。",
+      "source_ids": [
+        "M16",
+        "M17"
+      ]
     }
   ],
   "presentation_tiers": {
     "executive_30s": "Micra AV2（MC2AVR1）是新一代无导线右心室起搏器，S161于2023-04-20批准，0.8mL/1.75g/25.9mm、MR Conditional；无AV2专属已发表临床，MAUDE 3438为品牌级，Z-2127/Z-2128是SmartSync软件召回而非本体召回。",
     "technical_5min": "说明VDD起搏与静息AV同步、经股静脉植入、规格0.8mL/1.75g/25.9mm/6.7mm/20.1Fr、Lithium-hybrid CFx battery、MRI≤3T厂商片段、P150033B旧Micra TPS数据与AV2专属缺口、MAUDE/软件召回、竞品AVEIR VR/AR/DR。",
-    "deep_20min": "展开：P150033/S161、旧SSED 744/725/719与98.3% PCT、AV2专属临床缺口和两项在研研究、MAUDE品牌层与软件召回、0.8mL/寿命厂商声明、媒体索引与证据边界。"
+    "deep_20min": "展开：P150033/S161、旧SSED 744/725/719与98.3% PCT、AV2专属临床缺口和两项在研研究、MAUDE品牌层与软件召回、0.8mL/寿命厂商声明、媒体索引与证据边界。 完整深读见 docs/flagship-001/02-MICRA-AV2/deep-read-20min.md"
   },
   "unknowns": [
     "完整S161 SSED/批准信原文",
