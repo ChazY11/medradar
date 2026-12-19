@@ -19,7 +19,7 @@
 | 钳宽 | 2.78 mm |
 | 钳开口 | 15.32 mm |
 | 手柄 | Gun design（手枪式） |
-| 旋转/关节角度 | 官方片段冲突：EMEA 页显示 360º；希腊页片段显示 36（可能截断），字段名混用；待原文核实 |
+| 旋转/关节角度 | **360º**（Degrees of Articulation；2026-12-20 多语言官方 J&J MedTech 页面一致，旧的 36 为截断误读） |
 
 ## 3. 适应证与禁忌证（IFU 片段，C 级）
 - 适应证：在需要止血与最小热损伤时进行软组织切割；作为电外科、激光和钢制手术刀的辅助或替代，用于普通外科、儿科、妇科、泌尿科、胸外科，以及淋巴管闭合与离断。
@@ -41,3 +41,8 @@
 
 ## FLAGSHIP-002 第8轮前端交付（2026-12-19）
 - [research-package-v1.json](../../data/flagship/09-HARMONIC-1100.research-package-v1.json)、[media-index.json](../../data/flagship/09-HARMONIC-1100.media-index.json)、[publication-v1-zh.md](publication-v1-zh.md)、[publication-v1-en-summary.md](publication-v1-en-summary.md)。
+
+## 7. 2026-12-20 旋转/血管闭合参数核验
+- 多语言官方 J&J MedTech 产品页（EMEA、希腊、荷兰、法国-比利时）一致显示 **Degrees of Articulation = 360º**；此前 36 为截断误读，冲突解决。
+- Ethicon IFU 索引摘要（越南 MOH 镜像；ETHICON 501477414 Rev A）确认：Energy button with Advanced Hemostasis 用于至多 7 mm（含）血管；轴可通过 rotation knob 连续旋转；完整 PDF 仍 403，证据等级 C（摘要片段）。
+- Stryker 再处理版 IFU 是不同产品/不同 UDI，不能与 Ethicon 原厂 7 mm 口径混用。

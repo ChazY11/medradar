@@ -81,7 +81,7 @@
       "url": "https://www.jnjmedtech.com/en-EMEA/product/harmonic-1100-shears",
       "publisher": "J&J MedTech / Ethicon (vendor)",
       "grade": "C",
-      "note": "Codes HAR1120/HAR1136; shaft diameter 5mm; lengths 20/36cm; curved jaw; jaw length 18.87mm; jaw width 2.78mm; gun design; articulation 360 snippet conflicting 36 on Greek page",
+      "note": "Codes HAR1120/HAR1136; shaft diameter 5mm; lengths 20/36cm; curved jaw; jaw length 18.87mm; jaw width 2.78mm; gun design; articulation 360 snippet conflicting 36 on Greek page Multiple official J&J MedTech locale pages (EMEA, el-GR, nl-NL, fr-BE) fetched 2026-12-20: Degrees of Articulation = 360º; Greek page also lists 360º (earlier 36 was truncation).",
       "evidence_grade": "C"
     },
     {
@@ -90,7 +90,7 @@
       "url": "https://imda.moh.gov.vn/documents/10182/66337193/upload_00012757_1743504195803.pdf",
       "publisher": "Ethicon IFU uploaded to Vietnam MOH (vendor document)",
       "grade": "C",
-      "note": "Indications: soft tissue incision with bleeding control/minimal thermal injury; general/pediatric/gynecologic/urologic/thoracic/lymphatic; contraindications: bone cutting, contraceptive tubal occlusion; vessels up to 7mm with Advanced Hemostasis snippet",
+      "note": "Indications: soft tissue incision with bleeding control/minimal thermal injury; general/pediatric/gynecologic/urologic/thoracic/lymphatic; contraindications: bone cutting, contraceptive tubal occlusion; vessels up to 7mm with Advanced Hemostasis snippet Indexed IFU snippet (Vietnam MOH, ETHICON 501477414 Rev A, accessed via search index 2026-12-20): Energy button with Advanced Hemostasis is indicated for vessels up to and including 7 mm; instrument shaft can be rotated continuously using the rotation knob. Full PDF still 403.",
       "evidence_grade": "C"
     },
     {
