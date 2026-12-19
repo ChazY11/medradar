@@ -1,6 +1,6 @@
 {
   "schema_version": "flagship-001.product.v1",
-  "generated_at": "2026-12-19T07:00:00Z",
+  "generated_at": "2026-12-19T07:10:00Z",
   "product_id": "FLAGSHIP-001-01",
   "title_zh": "Boston Scientific FARAWAVE 1.0 脉冲电场消融导管（31 mm）",
   "title_en": "Boston Scientific FARAWAVE 1.0 Pulsed Field Ablation Catheter, 31 mm",
@@ -627,17 +627,59 @@
   },
   "competitors": [
     {
-      "competitor": "Medtronic PulseSelect PFA catheter",
-      "status": "candidate; same PFA category; PMA/product code and 31/35 mm comparable specs not verified in this round",
-      "evidence_grade": "E"
+      "competitor": "Medtronic PulseSelect PFA loop catheter (PSCC100 / PSG100 system)",
+      "status": "verified core regulatory identity; same-caliber comparison pending cross-trial caveat",
+      "brand": "PulseSelect™",
+      "manufacturer": "Medtronic, Inc.",
+      "model_ref": "PSCC100 (loop catheter); generator PSG100; UDI-DI PSCC100 00763000617554",
+      "pma": "P230017 (original 2023-12-13; 13 openFDA records as of query)",
+      "product_code": "QZI",
+      "indications": "cardiac electrophysiological mapping and treatment of drug-refractory, recurrent, symptomatic paroxysmal AF or persistent AF (episode duration <1 year) when used with PulseSelect PFA system (P230017B SSED)",
+      "specs_vendor_snippets": [
+        "9 electrodes",
+        "25 mm loop diameter",
+        "9F shaft with bidirectional steering",
+        "overall length 145 cm",
+        "outside diameter at array-to-shaft bond 9.8 Fr (3.25 mm)",
+        "fixed electrode spacing"
+      ],
+      "spec_sources": [
+        "S22"
+      ],
+      "trial": {
+        "nct": "NCT04198701",
+        "acronym": "PULSED AF",
+        "design": "prospective, multi-center, non-randomized, unblinded worldwide pre-market study; 12-month follow-up",
+        "enrollment": 421,
+        "primary_analysis": "150 paroxysmal + 150 persistent",
+        "effectiveness": {
+          "paroxysmal": "100/150 (66.7%) without primary effectiveness failure at 12 months",
+          "persistent": "83/150 (55.3%) without primary effectiveness failure at 12 months"
+        },
+        "safety": {
+          "paroxysmal": "1/150; 0.7% (95% CI 0.1-4.6%)",
+          "persistent": "1/150; 0.7% (95% CI 0.1-4.6%)"
+        },
+        "sources": [
+          "S21",
+          "S19"
+        ]
+      },
+      "sources": [
+        "S19",
+        "S20",
+        "S21",
+        "S22"
+      ],
+      "evidence_grade": "A/B (regulatory/CT), C (vendor specs via snippets)"
     },
     {
       "competitor": "Abbott Volt PFA system",
-      "status": "candidate; same PFA category; details not verified",
+      "status": "candidate; not verified in this round",
       "evidence_grade": "E"
     },
     {
-      "note": "No comparative conclusion is made until same-indication, same-version, same-endpoint data are collected; do not mix PAF with persistent AF or catheter vs system outcomes."
+      "note": "Comparison is context only: FARAWAVE ADVENT is randomized vs thermal ablation; PulseSelect PULSED AF is non-randomized/unblinded; endpoints and populations differ (PAF vs both PAF/PsAF). Do not compare percentages or claim superiority."
     }
   ],
   "china_implications": [
@@ -696,13 +738,7 @@
     "existing_medradar_db": {
       "sources": [
         "S12"
-      ],
-      "events_hit": {
-        "FARAWAVE": 2,
-        "FARAPULSE": 3,
-        "P230030": 4
-      },
-      "reports_hit": "research_report device 多行重复；未命中 UDI/召回/NCT/PubMed/专利"
+      ]
     },
     "new_automated": {
       "sources": [
@@ -713,7 +749,10 @@
         "S15",
         "S16",
         "S17",
-        "S18"
+        "S18",
+        "S19",
+        "S20",
+        "S21"
       ]
     },
     "founder_seed_verified": {
@@ -730,17 +769,18 @@
       "sources": [
         "S02",
         "S10",
-        "S13"
+        "S13",
+        "S22"
       ]
     },
     "counts": {
-      "source_rows_total": 18,
+      "source_rows_total": 22,
       "existing_medradar_source_rows": 1,
-      "new_automated_source_rows": 8,
+      "new_automated_source_rows": 11,
       "founder_seed_verified_source_rows": 6,
-      "manual_partial_source_rows": 3
+      "manual_partial_source_rows": 4
     },
-    "note": "互斥分类共18行；S18为精确31MM品牌MAUDE分析；MAUDE 866/5,665仅为检索口径，不是故障率"
+    "note": "互斥分类22行；S19-S22为竞争产品资料"
   },
   "sources": [
     {
@@ -922,6 +962,46 @@
       "evidence_grade": "B",
       "note": "862 records fetched and analyzed: Malfunction 602, Injury 248, Death 12; top product problems; 21 exact target UDI records; not incidence/failure rate",
       "origin": "new_automated"
+    },
+    {
+      "id": "S19",
+      "title": "FDA P230017 PulseSelect SSED / approval (P230017B.pdf; P230017A.pdf)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230017B.pdf",
+      "publisher": "FDA",
+      "type": "pma_ssed_approval",
+      "evidence_grade": "A",
+      "note": "Original approval 2023-12-13; indications PAF or persistent AF (episode <1y); PULSED AF non-randomized, 150+150 primary analysis; effectiveness 66.7% vs55.3%; safety 0.7% each; performance goal 13% safety",
+      "origin": "new_automated"
+    },
+    {
+      "id": "S20",
+      "title": "openFDA PulseSelect PMA P230017 and UDI PSCC100",
+      "url": "https://api.fda.gov/device/pma.json?search=pma_number:P230017&limit=50",
+      "publisher": "FDA openFDA",
+      "type": "pma_udi_registry",
+      "evidence_grade": "A",
+      "note": "13 PMA records; PSCC100 UDI-DI 00763000617554, description CATHETER PSCC100 PULSESELECT US 25MM; single use; sterile; no MRI Safety info",
+      "origin": "new_automated"
+    },
+    {
+      "id": "S21",
+      "title": "ClinicalTrials.gov NCT04198701 — PULSED AF",
+      "url": "https://clinicaltrials.gov/study/NCT04198701",
+      "publisher": "NLM",
+      "type": "clinical_trial_registry",
+      "evidence_grade": "A",
+      "note": "COMPLETED; enrollment 421; start 2019-12-10; primary completion 2022-11-28; sponsor Medtronic Cardiac Ablation Solutions; primary results PAF 100/150, PsAF 83/150; safety 1/150 each",
+      "origin": "new_automated"
+    },
+    {
+      "id": "S22",
+      "title": "Medtronic PulseSelect official product/spec sheet snippets",
+      "url": "https://www.medtronic.com/en-ie/l/e/emea/cardiac-rhythm/pulsed-field-ablation.html",
+      "publisher": "Medtronic (vendor)",
+      "type": "official_product_spec_snippet",
+      "evidence_grade": "C",
+      "note": "Search snippets of official Medtronic spec sheet: 9 electrodes, 25mm loop, 9F shaft bidirectional steering, 145cm overall length, 9.8F at array-shaft bond; full PDF was blocked (1105 byte access denied response), treat as vendor claim pending full-page verification",
+      "origin": "manual_web"
     }
   ],
   "coverage_matrix": [
