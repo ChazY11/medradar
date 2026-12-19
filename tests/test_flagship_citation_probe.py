@@ -220,12 +220,44 @@ def test_only_the_sources_that_own_a_cited_identifier_are_fetched(tmp_path):
 
 #: Same explicit kind list ``tools/flagship_evidence_check.py`` F004 recognises - not a wildcard.
 _KIND_RE = re.compile(r"\Aflagship-001\.(product|candidates|portfolio|schema-audit)\.v[0-9]+\Z")
-#: The flagship-002 companions (four ``*.media-index.json`` + four ``*.research-package-v1.json``,
-#: merged 2026-12-19 #1463-#1469) declare their family in ``schema`` instead of ``schema_version``
-#: and carry no ``sources`` table. Recognised by an explicit pattern, not a wildcard, exactly as
+#: The flagship-002 documents declare their family in ``schema`` instead of ``schema_version``
+#: and carry no ``sources`` table: four ``*.media-index.json`` + four
+#: ``*.research-package-v1.json`` (merged 2026-12-19 #1463-#1469) plus the two roll-ups
+#: ``FLAGSHIP-002.portfolio-index-v1.json`` and ``FLAGSHIP-002.real-product-images-v1.json``
+#: (FLAGSHIP-002 rounds 10-14). Recognised by an explicit pattern, not a wildcard, exactly as
 #: ``tools/flagship_evidence_check.py`` does - before this list the loop below failed on the first
 #: companion with "unrecognised schema_version None".
-_COMPANION_KIND_RE = re.compile(r"\Aflagship-002\.(media-index|research-package)\.v[0-9]+\Z")
+#:
+#: This copy drifted once already: the gate learned the two roll-ups and this list did not, so the
+#: loop below went red on ``FLAGSHIP-002.portfolio-index-v1.json`` while the gate printed 0 fail
+#: (2026-12-19). The list stays explicit - a wildcard would stop the test from noticing an
+#: unrecognised kind - and ``test_the_companion_kind_list_here_matches_the_gate`` below makes the
+#: drift itself a failure with a message that says which side is wrong.
+_COMPANION_KINDS = ("media-index", "research-package", "portfolio-index", "real-product-images")
+_COMPANION_KIND_RE = re.compile(r"\Aflagship-002\.(%s)\.v[0-9]+\Z" % "|".join(_COMPANION_KINDS))
+
+
+def test_the_companion_kind_list_here_matches_the_gate():
+    """Two copies of one list is how the loop below went red on a green gate (2026-12-19).
+
+    Not a restatement of the gate's rule: it asserts the *lists agree*, so a third companion kind
+    added on one side only fails here first, naming both sides, instead of failing inside the
+    loop with "unrecognised schema_version None".
+    """
+    from tools.flagship_evidence_check import COMPANION_KINDS, COMPANION_SCHEMA_RE
+
+    assert tuple(_COMPANION_KINDS) == tuple(COMPANION_KINDS), (
+        f"citation probe knows {_COMPANION_KINDS}, the gate knows {tuple(COMPANION_KINDS)}"
+    )
+    for kind in COMPANION_KINDS:
+        schema = f"flagship-002.{kind}.v1"
+        assert _COMPANION_KIND_RE.match(schema), (kind, _COMPANION_KIND_RE.pattern)
+        assert COMPANION_SCHEMA_RE.match(schema), (kind, COMPANION_SCHEMA_RE.pattern)
+    # Neither side may become a wildcard without failing here.
+    for kind in ("mystery", "media-index-2"):
+        schema = f"flagship-002.{kind}.v1"
+        assert not _COMPANION_KIND_RE.match(schema), schema
+        assert not COMPANION_SCHEMA_RE.match(schema), schema
 
 
 def test_every_identifier_in_the_live_product_dossiers_is_attributed_to_a_source():
@@ -240,7 +272,8 @@ def test_every_identifier_in_the_live_product_dossiers_is_attributed_to_a_source
     them - ``primary_id``/``regulatory``/``recall``) and ``candidates-02-10.json`` screens
     candidates (34); neither carries a ``sources`` table, so ``attribute()`` has nothing to
     resolve an identifier *against* and every token necessarily comes back ``skipped``. The
-    flagship-002 companions (media-index / research-package) are skipped the same way: they
+    flagship-002 documents (media-index / research-package / portfolio-index /
+    real-product-images) are skipped the same way: they
     declare ``schema`` rather than ``schema_version`` and carry no ``sources`` table. The
     exclusion is guarded below: any file that is not kind ``product`` but *does* carry a
     ``sources`` table is a product dossier in disguise and fails, and the loop must still have
