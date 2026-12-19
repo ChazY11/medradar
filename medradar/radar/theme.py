@@ -33,7 +33,18 @@ CSS = """
   --shadow:0 1px 2px rgba(11,37,69,.05); --shadow-hover:0 5px 18px rgba(11,37,69,.10);
   --radius:6px; --radius-sm:4px;
   --font:"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --measure:72ch;
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#071426; --bg-soft:#0c1f38; --fg:#e8f2ff; --fg-soft:#bfd3ec;
+    --muted:#93aac4; --line:#1e3854; --line-strong:#2f4e73;
+    --card:#0d213a; --card-soft:#102a48;
+    --accent:#66b3ff; --accent-soft:#15365c; --accent-ink:#bfe0ff;
+    --ok:#5fd0b5; --warn:#f0b35e; --bad:#ff8f80;
+    --shadow:0 1px 2px rgba(0,0,0,.35); --shadow-hover:0 2px 6px rgba(0,0,0,.5);
+  }
 }
 @media (prefers-color-scheme:dark){
   :root{
