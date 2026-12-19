@@ -119,6 +119,21 @@ def _status(row):
 def _mini_visual() -> str:
     return '<img class="fp-mini-img" src="/flagship/assets/farawave-31mm-flower.jpg" alt="Boston Scientific FARAWAVE 31 mm 官方产品图（flower 形态）" loading="lazy">'
 
+_OFFICIAL_CARD_IMAGES = {
+    "06-INTELLIVUE-MX850": ("/flagship/assets/intellivue-mx850-official.jpg", "Philips IntelliVue MX850 官方产品图"),
+    "04-EVOQUE": ("/flagship/assets/evoque-tout.png", "Edwards EVOQUE 官方产品图"),
+    "05-VOLUSON-SIGNATURE-20": ("/flagship/assets/voluson-signature-20-hero.png", "GE HealthCare Voluson Signature 20 官方产品图"),
+}
+
+def _card_visual(fid: str) -> str:
+    if fid == "FARAWAVE-01":
+        return _mini_visual()
+    item = _OFFICIAL_CARD_IMAGES.get(fid)
+    if item:
+        src, alt = item
+        return '<img class="fp-mini-img" src="' + _e(src) + '" alt="' + _e(alt) + '" loading="lazy" decoding="async">'
+    return '<div class="fp-placeholder" aria-hidden="true">官方原图待补</div>'
+
 def _index_cards(rows, focus=""):
     q = (focus or "").lower()
     cards = []
@@ -135,7 +150,7 @@ def _index_cards(rows, focus=""):
         total = int(r.get("schema_dimensions_total") or 18)
         pct = int(round(100 * n_present / total)) if total else 0
         tag = '<span class="fp-tag fp-tag--live">旗舰完整档案</span>' if _has_full(r) else '<span class="fp-tag">资料准备中</span>'
-        visual = _mini_visual() if _has_full(r) else '<div class="fp-placeholder" aria-hidden="true">研究档案<br>准备中</div>'
+        visual = _card_visual(fid)
         if _has_full(r):
             link = '<a class="fp-card-link" href="/flagship/' + _e(slug) + '">进入完整技术档案 →</a>'
             cls = "fp-card fp-card--featured"
@@ -521,10 +536,20 @@ def register(router: Any) -> None:
     def flagship_asset(name: str) -> Any:
         from fastapi.responses import FileResponse
         from fastapi import HTTPException
-        allowed = {"farawave-31mm-flower.jpg", "farawave-31mm-basket-angle.jpg", "farastar-generator-official.png", "faradrive-sheath-official.jpg"}
-        if name not in allowed:
+        allowed = {
+            "farawave-31mm-flower.jpg": "docs/flagship-001/FARAWAVE-01/assets/farawave-31mm-flower.jpg",
+            "farawave-31mm-basket-angle.jpg": "docs/flagship-001/FARAWAVE-01/assets/farawave-31mm-basket-angle.jpg",
+            "farastar-generator-official.png": "docs/flagship-001/FARAWAVE-01/assets/farastar-generator-official.png",
+            "faradrive-sheath-official.jpg": "docs/flagship-001/FARAWAVE-01/assets/faradrive-sheath-official.jpg",
+            "intellivue-mx850-official.jpg": "docs/flagship-001/06-INTELLIVUE-MX850/assets/intellivue-mx850-official.jpg",
+            "evoque-tout.png": "docs/flagship-001/04-EVOQUE/assets/evoque-tout.png",
+            "evoque-system-brochure.jpg": "docs/flagship-001/04-EVOQUE/assets/evoque-system-brochure.jpg",
+            "voluson-signature-20-hero.png": "docs/flagship-001/05-VOLUSON-SIGNATURE-20/assets/voluson-signature-20-hero.png",
+        }
+        rel = allowed.get(name)
+        if not rel:
             raise HTTPException(status_code=404, detail="asset not found")
-        p = Path(__file__).resolve().parents[2] / "docs/flagship-001/FARAWAVE-01/assets" / name
+        p = Path(__file__).resolve().parents[2] / rel
         if not p.is_file():
             raise HTTPException(status_code=404, detail="asset not found")
         return FileResponse(str(p), media_type="image/png" if name.endswith(".png") else "image/jpeg")

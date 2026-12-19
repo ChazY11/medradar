@@ -8,18 +8,18 @@
     "attribution": "link original source; copyright remains with source; verify reuse permission before any local mirror",
     "status_values": [
       "in_use_official",
-      "official_image_url_collected",
+      "official_image_ready",
       "pending_official_image"
-    ]
+    ],
+    "downloaded_assets_policy": "Official images mirrored locally only for verified official page assets; copyright remains with manufacturer; review reuse permission before public production deployment."
   },
   "counts": {
     "products": 10,
     "in_use_official": 1,
-    "official_image_url_collected": 3,
+    "official_image_ready": 3,
     "pending_official_image": 6,
-    "official_assets_in_use": 4,
-    "official_image_urls_collected": 4,
-    "total_official_assets": 8
+    "official_assets_in_use": 7,
+    "official_assets_downloaded_reviewed": 8
   },
   "products": [
     {
@@ -76,16 +76,21 @@
       "product_id": "06-INTELLIVUE-MX850",
       "brand": "Philips",
       "product": "IntelliVue MX850",
-      "status": "official_image_url_collected",
+      "status": "official_image_ready",
       "official_source_page": "https://www.philips.com/healthcare/product/HC866470/intellivue-mx850-patient-monitor",
       "assets": [
         {
           "asset_id": "MX850-IMG1",
           "url": "https://images.philips.com/is/image/philipsconsumer/7a1df1a54ca4420a9c76aa8b00db4b44",
           "source": "Philips official product page og:image",
-          "status": "official_image_url_collected",
-          "wired_in": [],
-          "note": "Official Philips image URL captured 2026-12-19; pending visual review and ROLE03 wiring."
+          "status": "downloaded_official_reviewed",
+          "wired_in": [
+            "flagship_pages.py index card"
+          ],
+          "note": "Official Philips image downloaded 2026-12-19, visually reviewed (IntelliVue MX850 monitor photo), local mirror in repo; copyright Philips.",
+          "local_path": "/flagship/assets/intellivue-mx850-official.jpg",
+          "dimensions": "1400x933",
+          "sha256": "a0ee77417df0eedc2ab7fcb805fe55bd5883dfd449fae6a8058123ac70e00f1e"
         }
       ]
     },
@@ -93,24 +98,32 @@
       "product_id": "04-EVOQUE",
       "brand": "Edwards Lifesciences",
       "product": "EVOQUE Tricuspid Valve Replacement System",
-      "status": "official_image_url_collected",
+      "status": "official_image_ready",
       "official_source_page": "https://www.edwards.com/healthcare-professionals/products-services/transcatheter-mitral-tricuspid-technologies/evoque-tricuspid-valve-replacement-system-old",
       "assets": [
         {
           "asset_id": "EVOQUE-IMG1",
           "url": "https://assets-us-01.kc-usercontent.com:443/6239a81e-8f0f-0040-a1df-b4932a10f6ae/2ff69ed4-4059-482f-bd3c-346be4e6cb58/brochure%20-%20EVOQUE%20system%20brochure.jpg",
           "source": "Edwards official EVOQUE system brochure image on product page",
-          "status": "official_image_url_collected",
+          "status": "downloaded_official_reviewed",
           "wired_in": [],
-          "note": "Official brochure image (not a generated graphic); verify image content/crop and reuse permission before mirroring."
+          "note": "Official Edwards EVOQUE brochure cover image downloaded 2026-12-19, visually reviewed (brochure cover, not a standalone product-on-white cutout); local mirror pending permission; not yet wired.",
+          "local_path": "/flagship/assets/evoque-system-brochure.jpg",
+          "dimensions": "514x328",
+          "sha256": "9c12566e67a78588ca618fe2ec851df412f7093807d7e53de398815bb6c74e53"
         },
         {
           "asset_id": "EVOQUE-IMG2",
           "url": "https://assets-us-01.kc-usercontent.com:443/6239a81e-8f0f-0040-a1df-b4932a10f6ae/40ad7a9e-12df-4f15-bf89-579e8c923fc4/evoque-tout.png",
           "source": "Edwards official EVOQUE product page image (evoque-tout.png)",
-          "status": "official_image_url_collected",
-          "wired_in": [],
-          "note": "Official Edwards EVOQUE tout/product image URL found 2026-12-19; pending visual review and ROLE03 wiring."
+          "status": "downloaded_official_reviewed",
+          "wired_in": [
+            "flagship_pages.py index card"
+          ],
+          "note": "Official Edwards evoque-tout.png downloaded 2026-12-19, visually reviewed (EVOQUE valve product image); local mirror in repo; copyright Edwards.",
+          "local_path": "/flagship/assets/evoque-tout.png",
+          "dimensions": "1440x764",
+          "sha256": "a0f89b7fd8fab8fd5af5ac2b7ee6c57845b689eddb71190ef8be481e29b9263c"
         }
       ]
     },
@@ -118,16 +131,21 @@
       "product_id": "05-VOLUSON-SIGNATURE-20",
       "brand": "GE HealthCare",
       "product": "Voluson Signature 20",
-      "status": "official_image_url_collected",
+      "status": "official_image_ready",
       "official_source_page": "https://www.gehealthcare.com/middle-east/products/ultrasound/voluson/voluson-signature20",
       "assets": [
         {
           "asset_id": "VOLUSON-IMG1",
           "url": "https://s7d9.scene7.com/is/image/gehealthcare/Voluson-Signature-20-Hero-Banner-1?$desktop-1920x650$&fmt=avif",
           "source": "GE HealthCare official product page hero banner",
-          "status": "official_image_url_collected",
-          "wired_in": [],
-          "note": "Official hero banner cand. 2026-12-19; verify framing and browser compatibility before wiring."
+          "status": "downloaded_official_reviewed",
+          "wired_in": [
+            "flagship_pages.py index card"
+          ],
+          "note": "Official GE HealthCare Hero Banner PNG downloaded 2026-12-19, visually reviewed (Voluson Signature 20 console), wide banner; local mirror in repo; copyright GE HealthCare.",
+          "local_path": "/flagship/assets/voluson-signature-20-hero.png",
+          "dimensions": "1600x467",
+          "sha256": "4f20dbb3654e1197a03378fab8973aa459cfff92f408dbbe951c3673da01b3c8"
         }
       ]
     },
