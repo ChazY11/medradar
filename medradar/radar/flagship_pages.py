@@ -581,7 +581,12 @@ def _sources(data):
         orig_link = f'<a class="fp-orig" href="{_e(url)}" target="_blank" rel="noopener noreferrer">打开原文 ↗</a>' if url.startswith(("http://","https://")) else ''
         out.append(f'<details class="fp-src-item" data-cat="{cat(s)}" id="src-{_e(sid)}"><summary><span class="fp-src-id">{_e(sid)}</span><span class="fp-src-title">{title_html}</span><span class="fp-grade {gcls}">证据 {_e(grade.upper())}</span><span class="fp-src-meta">{_e(s.get("publisher") or "")} · {_e(typ_cn)}</span></summary><div class="fp-src-body"><p><b>中文摘要</b>：{_e(SOURCE_CN.get(sid,"—"))}</p><p><b>支持内容</b>：{_e(s.get("note") or s.get("supports") or "—")}</p><p><b>来源 / 读取状态</b>：{_e(s.get("origin") or "—")}</p><p>{orig_link} <button type="button" class="fp-orig" data-back-claim>↑ 返回上一结论</button></p><p class="fp-small">原始链接：<span class="fp-url">{_e(url)}</span></p></div></details>')
     bar='<div class="fp-filter" role="group" aria-label="证据分类"><button type="button" data-ev="all" aria-pressed="true">全部</button><button type="button" data-ev="regulatory" aria-pressed="false">监管</button><button type="button" data-ev="clinical" aria-pressed="false">临床</button><button type="button" data-ev="literature" aria-pressed="false">论文</button><button type="button" data-ev="patent" aria-pressed="false">专利</button><button type="button" data-ev="safety" aria-pressed="false">安全</button><button type="button" data-ev="company" aria-pressed="false">企业/其他</button><button type="button" class="fp-orig" id="fp-open-all-details">展开全部证据</button><button type="button" class="fp-orig" id="fp-close-all-details">收起全部证据</button><input type="search" id="fp-src-search" placeholder="搜索证据：SSED、召回、PulseSelect…" aria-label="搜索证据"><span class="fp-filter-count" id="fp-filter-count"></span></div>'
-    return bar + '<div class="fp-src-list">' + ("".join(out) or '<p class="fp-muted">暂无来源。</p>') + '</div>'
+    _srcs=[s for s in (data.get("sources") or []) if isinstance(s,dict)]
+    def _gc(pred):
+        return sum(1 for s in _srcs if pred(str(s.get("evidence_grade") or s.get("grade") or "").lower()))
+    _ca=_gc(lambda x:x.startswith("a")); _cb=_gc(lambda x:x.startswith("b")); _cc=_gc(lambda x:x.startswith("c")); _co=len(_srcs)-_ca-_cb-_cc
+    summary=f'<div class="fp-alert" style="margin-bottom:10px"><b>证据总览</b>：共 {len(_srcs)} 条来源 · A 级 {_ca} · B 级 {_cb} · C 级 {_cc} · 其他 {_co}。每条来源均附中文摘要与原始链接；A 级为监管/官方原始文件，B 级为论文/候选研究等线索，C 级为厂商公开资料，待核验项单独标注。</div>'
+    return summary + bar + '<div class="fp-src-list">' + ("".join(out) or '<p class="fp-muted">暂无来源。</p>') + '</div>'
 
 def _original_docs(data):
     items=[]
