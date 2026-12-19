@@ -1,11 +1,14 @@
 """SHOWCASE-001 #1332: homepage/API event feed excludes off-topic generic newswire rows."""
 from __future__ import annotations
 
-import pytest
+import unittest
 
-fastapi_testclient = pytest.importorskip("fastapi.testclient")
-from medradar.radar.api import RadarService, build_router
-from medradar.radar.ledger import ObservationLedger
+try:  # fastapi is optional in the offline suite
+    from fastapi.testclient import TestClient
+    from medradar.radar.api import RadarService, build_router
+    from medradar.radar.ledger import ObservationLedger
+except ModuleNotFoundError:  # pragma: no cover
+    raise unittest.SkipTest("fastapi is not installed (optional product extra)")
 
 
 def _client(tmp_path):
@@ -29,7 +32,7 @@ def _client(tmp_path):
             " VALUES (?, 'product_launch', ?, datetime('now'), datetime('now'), 'news_prnews_health',"
             " 0.5, 0.8, '[]', '{}', datetime('now'))", (eid, title))
     ledger.con.commit()
-    return fastapi_testclient.TestClient(build_router(RadarService(str(tmp_path))))
+    return TestClient(build_router(RadarService(str(tmp_path))))
 
 
 def test_events_default_excludes_off_topic_and_counts_match(tmp_path):
