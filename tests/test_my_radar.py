@@ -512,3 +512,10 @@ def test_saved_preferences_summary():
     for token in ['mr-saved-summary', '已保存关注：', '尚未保存关注条件；当前“我的情报”显示全部情报。', '岗位模板 ', '（仅参考）', '修改关注', '去设置']:
         assert token in js, token
     assert '.mr-saved-summary{' in mr.STYLE
+
+
+
+def test_saved_summary_clickable_sections():
+    js = mr.SCRIPT
+    for token in ['bb.dataset.summarySec', "openPanel('settings',bb.dataset.summarySec)", "['企业 '+", "'companies']", "'products']", "'domains']", "'events']"]:
+        assert token in js, token
