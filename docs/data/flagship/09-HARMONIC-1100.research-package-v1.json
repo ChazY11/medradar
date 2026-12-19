@@ -277,12 +277,20 @@
       "source": "K254196 p8-12",
       "grade": "A"
     },
-    "boundary": "Not a new device; no new clinical RCT; family-level retrospective evidence; do not present as HARMONIC 1100-specific RCT"
+    "boundary": "Not a new device; no new clinical RCT; family-level retrospective evidence; do not present as HARMONIC 1100-specific RCT",
+    "pubmed_search_2026_12_20": {
+      "queries": [
+        "HARMONIC 1100",
+        "HAR1120 OR HAR1136"
+      ],
+      "hits": "110 / 0",
+      "note": "Phrase query HARMONIC 1100 is dominated by physics harmonic papers (110 records; non-device); HAR1120/HAR1136 exact query returned 0. No product-specific clinical validation identified; K254196 ENT expansion relies on family-level Premier/SLR/preclinical evidence, not a new RCT."
+    }
   },
   "publications": {
     "direct": [],
     "background": [],
-    "status": "FDA K254196 summary is primary; no independently verified peer-reviewed HARMONIC 1100 clinical article in this round"
+    "status": "PubMed 2026-12-20: HARMONIC 1100 phrase query polluted by physics harmonics; HAR1120/HAR1136 0; no product-specific clinical validation identified; K254196 is family/preclinical/SLR evidence."
   },
   "patents": {
     "status": "not searched in this round",
@@ -405,7 +413,8 @@
     "No recall matches in executed queries does not mean no recalls",
     "Stryker reprocessed product must not be mixed with Ethicon original",
     "Full original IFU not obtained; C-grade specs flagged",
-    "2026-12-20：多语言官方产品页确认 Degrees of Articulation=360º；Ethicon IFU 索引摘要（ETHICON 501477414 Rev A）确认 Advanced Hemostasis ≤7 mm 与轴连续旋转；仍为 C 级厂商/IFU 片段证据，完整 IFU 原文未下载，Stryker 再处理版不混用。"
+    "2026-12-20：多语言官方产品页确认 Degrees of Articulation=360º；Ethicon IFU 索引摘要（ETHICON 501477414 Rev A）确认 Advanced Hemostasis ≤7 mm 与轴连续旋转；仍为 C 级厂商/IFU 片段证据，完整 IFU 原文未下载，Stryker 再处理版不混用。",
+    "PubMed 2026-12-20：HARMONIC 1100 查询 110 条多为物理谐波文献；HAR1120/HAR1136 0 条；无 HARMONIC 1100 产品级独立临床验证；K254196 为家族级回顾/临床前/SLR证据，不是新 RCT。"
   ],
   "media_index_ref": "docs/data/flagship/09-HARMONIC-1100.media-index.json"
 }

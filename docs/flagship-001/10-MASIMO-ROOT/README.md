@@ -42,3 +42,7 @@
   - p139：10.1 in（25.65 cm）对角线，背光 Active Matrix TFT LCD，1280×800，24-bit RGB，多点触控 P-Cap；Wi-Fi 802.11 a/b/g；蓝牙 2402–2480 MHz max 1.3 dBm；WEP/WPA/WPA2/802.1X 系列加密认证。
 - 下载并提取官方宣传册 **plm-11662d**（8 页，11,993,756 bytes）p8：Root 尺寸 11×10.5×5.5 in（27.94×26.67×13.97 cm）、重量 <8 lb（3.63 kg）、标称功耗 65 W max、电池 10.8V/4h；与 IFU 的 180 VA max、10–40°C 存在版本/口径差异，保留 conflict；德国产品信息片段报 3.37kg 亦记录。
 - Root-specific 临床证据仍未建立；IFU 平台/模块数据不外推为 Root 临床结局。
+
+## 6.1 PubMed 检索复核（2026-12-20）
+- Masimo Root 查询 48 条被 PubMed 翻译为 masimo AND plant roots；Masimo AND Root AND monitoring 36 条主要为 Masimo 脉搏血氧/可穿戴研究。
+- 未识别 Root 平台产品级临床验证；模块/连接设备数据不等于 Root 整机临床结局。
