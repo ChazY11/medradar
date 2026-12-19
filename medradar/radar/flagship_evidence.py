@@ -196,10 +196,21 @@ def _load_products(explicit_dir: str | Path | None = None, explicit_aliases: str
 
 def list_products(explicit_dir: str | Path | None = None) -> list[dict[str, Any]]:
     out = []
+    dd = data_dir(explicit_dir)
     for p in _load_products(explicit_dir):
-        out.append({"slug": p["slug"], "product_id": p["product_id"], "title_zh": p["title_zh"], "title_en": p["title_en"],
+        raw = p["raw"]; slug = p["slug"]; base = Path(p["path"]).parent
+        rp_file = base / f"{slug}.research-package-v1.json"; mi_file = base / f"{slug}.media-index.json"
+        rp = _load_json(rp_file) if rp_file.is_file() else None
+        mi = _load_json(mi_file) if mi_file.is_file() else None
+        mi_assets = len(mi.get("assets") or []) if isinstance(mi, dict) and isinstance(mi.get("assets"), list) else 0
+        out.append({"slug": slug, "product_id": p["product_id"], "title_zh": p["title_zh"], "title_en": p["title_en"],
                     "identity": {k: p["identity"].get(k) for k in ("manufacturer", "brand", "product_family", "specific_model", "ref", "udi_di", "pma", "product_code") if p["identity"].get(k)},
-                    "research_updated_at": p["raw"].get("generated_at"), "sources": len(p["raw"].get("sources") or [])})
+                    "research_updated_at": raw.get("generated_at"), "sources": len(raw.get("sources") or []),
+                    "specs_count": len(raw.get("specifications") or []),
+                    "has_research_package": isinstance(rp, dict), "has_media_index": isinstance(mi, dict), "media_assets": mi_assets,
+                    "research_package": {"fda_documents": len((rp or {}).get("fda_documents") or []),
+                                         "engineering_verification": len((rp or {}).get("engineering_verification") or []),
+                                         "rd_questions": len((rp or {}).get("rd_questions") or [])} if isinstance(rp, dict) else None})
     return out
 
 

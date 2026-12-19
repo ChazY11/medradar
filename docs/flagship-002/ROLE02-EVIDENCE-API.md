@@ -59,3 +59,8 @@ Schema: `medradar.flagship.evidence.v1`（resolved payload）/ `medradar.flagshi
 
 - `audit_flagship()` 逐款增加 `portfolio_index`（priority_tier/priority_order/publication_exists_zh/en/metrics）与 `official_images`（status/official_source_page/asset_count/assets），读取自 `FLAGSHIP-002.portfolio-index-v1.json` 与 `FLAGSHIP-002.real-product-images-v1.json`；无数据时为空对象，不伪造。
 - 映射按 product_id/slug 回退（portfolio/image 文件的 `product_id` 为 slug 形式，如 FARAWAVE-01）。
+
+## 产品索引 `/api/radar/flagship/products` 字段增强
+
+- 每款返回：slug/product_id/title_zh/title_en/identity/research_updated_at/sources、`specs_count`、`has_research_package`、`has_media_index`、`media_assets`、`research_package`（fda_documents/engineering_verification/rd_questions 计数）。
+- 供前端 `/flagship` 卡片直接使用，避免硬编码“仅 FARAWAVE 完整”判断；缺失研究包时 has_research_package=false，不伪造。
