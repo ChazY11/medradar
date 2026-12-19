@@ -59,3 +59,7 @@
 
 ## 10. 同领域对比
 - 与 Abbott TriClip G4（TEER）的 TTVR vs TEER 结构化对比见 docs/flagship-001/TRICUSPID-COMPARISON.md；两者设计/终点不同，不得直接比较百分比。
+
+
+## FLAGSHIP-002 第6轮前端交付（2026-12-19）
+- [research-package-v1.json](../../data/flagship/04-EVOQUE.research-package-v1.json)、[media-index.json](../../data/flagship/04-EVOQUE.media-index.json)、[publication-v1-zh.md](publication-v1-zh.md)、[publication-v1-en-summary.md](publication-v1-en-summary.md)。

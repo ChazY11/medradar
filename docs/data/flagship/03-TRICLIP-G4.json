@@ -139,6 +139,22 @@
       "publisher": "FDA openFDA",
       "grade": "A",
       "note": "TriClip 14 records incl G4 delivery systems, TSGC0201 guide, G5 delivery systems, shared accessories; MitraClip 13 records; no separate TriClip G4 implant UDI found"
+    },
+    {
+      "id": "T07",
+      "title": "Abbott TriClip official product page",
+      "url": "https://www.cardiovascular.abbott/us/en/hcp/products/structural-heart/transcatheter-valve-solutions/triclip.html",
+      "publisher": "Abbott (vendor)",
+      "grade": "C",
+      "note": "HTTP 200; TEER overview; generic corporate OG image not product-specific"
+    },
+    {
+      "id": "T08",
+      "title": "ANMAT Argentina TriClip G4 dimension document",
+      "url": "http://boletin.anmat.gob.ar/Mayo_2022/Dispo_4233-22.pdf",
+      "publisher": "ANMAT",
+      "grade": "C",
+      "note": "Snippet: implant arm width max 4mm NT/XT, max 6mm NTW/XTW; verify official IFU"
     }
   ],
   "open_items": [
@@ -287,5 +303,7 @@
       "postmarket.recalls mirrored to top-level recalls"
     ],
     "status": "partial: remaining top-level Schema dimensions pending product-specific extraction"
-  }
+  },
+  "research_package_ref": "docs/data/flagship/03-TRICLIP-G4.research-package-v1.json",
+  "media_index_ref": "docs/data/flagship/03-TRICLIP-G4.media-index.json"
 }

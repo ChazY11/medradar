@@ -222,6 +222,22 @@
       "publisher": "Abbott (vendor)",
       "grade": "C",
       "note": "Snippet: AVEIR DR i2i Global Clinical Investigation met 3 primary endpoints; 98.3% system implant success at 3 months; CE Mark 2024"
+    },
+    {
+      "id": "M16",
+      "title": "Medtronic Micra AV2 official healthcare-professional product page",
+      "url": "https://www.medtronic.com/en-ae/healthcare-professionals/products/cardiac-rhythm/pacing-systems/pacemakers/micra-av2-leadless-pacemaker.html",
+      "publisher": "Medtronic (vendor)",
+      "grade": "C",
+      "note": "Ordering info 0.8mL/1.75g/25.9mm/6.7mm/20.1Fr; battery; VDD indication snippet; MR Conditional/SureScan snippet"
+    },
+    {
+      "id": "M17",
+      "title": "Medtronic Micra AV2 spec sheet and Micra portfolio brochure (official PDF)",
+      "url": "https://www.medtronic.com/content/dam/medtronic-wide/public/asia-pacific/india/products/cardiac-vascular/cardiac-rhythm/pacing-systems/micra-av2-spec-sheet.pdf",
+      "publisher": "Medtronic (vendor)",
+      "grade": "C",
+      "note": "Spec snippet; server fetch returned 1105-byte access denial; brochure claims projected longevity nearly 16-17 years and >80% one device for life (vendor claim)"
     }
   ],
   "coverage_matrix": [
@@ -468,5 +484,7 @@
       "evidence_note": "LEADLESS II Phase 2 200 patients 98% implant success; AVEIR DR i2i 98.3% 3-month implant success per company snippet; full papers/FDA docs pending"
     }
   ],
-  "comparison_doc": "docs/flagship-001/02-MICRA-AV2/competitor-aveir.md"
+  "comparison_doc": "docs/flagship-001/02-MICRA-AV2/competitor-aveir.md",
+  "research_package_ref": "docs/data/flagship/02-MICRA-AV2.research-package-v1.json",
+  "media_index_ref": "docs/data/flagship/02-MICRA-AV2.media-index.json"
 }
