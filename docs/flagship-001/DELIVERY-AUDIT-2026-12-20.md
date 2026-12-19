@@ -67,3 +67,7 @@
 ## 8. 独立临床/算法验证边界交接表（2026-12-20）
 
 - 详见 [VALIDATION-BOUNDARIES-2026-12-20.md](VALIDATION-BOUNDARIES-2026-12-20.md)：十款产品各自的验证现状、已核实文献类型与不能当作独立验证的内容；覆盖 2026-12-20 PubMed 检索边界。
+
+## 9. 媒体索引一致性审计（2026-12-20）
+
+- 详见 [MEDIA-INDEX-AUDIT-2026-12-20.md](MEDIA-INDEX-AUDIT-2026-12-20.md)：十款共 91 个资产；每款 2 个 original redraw/chart 候选均为 redraw_required；无缺失 source_url；真实产品图登记表为 1 in_use_official / 5 official_image_ready / 4 pending_official_image。
