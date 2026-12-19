@@ -1,5 +1,6 @@
 {
   "schema_version": "flagship-001.product.v1",
+  "generated_at": "2026-12-19T08:52:39Z",
   "product_id": "FLAGSHIP-001-10",
   "title_zh": "Masimo Root 多参数患者监护平台",
   "title_en": "Masimo Root Patient Monitoring Platform",
@@ -105,10 +106,10 @@
     {
       "id": "R02",
       "title": "openFDA 510(k) K151644/K142394",
-      "url": "https://api.fda.gov/device/510k.json?search=device_name:Masimo+Root&limit=10",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:K151644+OR+k_number:K142394&limit=5",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "K151644 2016-02-12 Root Vital Signs Monitoring System and Accessories; K142394 2014-11-25 Root Monitoring System and Accessories; MWI; Cardiovascular",
+      "note": "K151644 2016-02-12 Root Vital Signs Monitoring System and Accessories; K142394 2014-11-25 Root Monitoring System and Accessories; MWI; Cardiovascular; URL query pinned to the cited k_numbers - a bare device_name:Masimo+Root is not a phrase in Lucene and matched 2004 records, so neither K number reached the 10-row page (tools/flagship_citation_probe.py, 2026-12-19)",
       "evidence_grade": "A"
     },
     {

@@ -225,14 +225,17 @@
   "coverage_matrix": [
     {
       "source": "openFDA UDI",
+      "source_ids": ["M01"],
       "status": "connected_with_result"
     },
     {
       "source": "openFDA PMA",
+      "source_ids": ["M02"],
       "status": "connected_with_result"
     },
     {
       "source": "ClinicalTrials.gov search",
+      "source_ids": ["M03"],
       "status": "connected_with_result"
     },
     {

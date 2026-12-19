@@ -1,5 +1,6 @@
 {
   "schema_version": "flagship-001.product.v1",
+  "generated_at": "2026-12-19T07:56:25Z",
   "product_id": "FLAGSHIP-001-07",
   "title_zh": "Dräger Evita V800 重症监护呼吸机",
   "title_en": "Dräger Evita V800 Intensive Care Ventilator",
@@ -176,10 +177,16 @@
   "coverage_matrix": [
     {
       "source": "openFDA UDI",
+      "source_ids": [
+        "V01"
+      ],
       "status": "connected_with_results"
     },
     {
       "source": "openFDA 510k",
+      "source_ids": [
+        "V02"
+      ],
       "status": "connected_with_result"
     },
     {
