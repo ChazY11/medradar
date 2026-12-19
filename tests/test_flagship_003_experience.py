@@ -321,3 +321,8 @@ def test_round128_mobile_toc_closes_after_navigation():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert "querySelectorAll('.fp-mobile-toc a')" in html
     assert "a.closest('details')" in html
+
+
+def test_round129_reading_progress_bar():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert "id='fp-progress'" in html and 'scrollHeight' in html and 'window.scrollY' in html
