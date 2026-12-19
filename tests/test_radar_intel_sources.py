@@ -12059,7 +12059,8 @@ def test_the_stable_entry_is_a_state_with_a_vantage_and_a_time(tmp_path):
     assert "测不了自己的入站" in tool or "cannot test" in tool.lower()
 
     ops = (_Path(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
-    assert "{_entry_block(radar_dir=radar_dir)}" in ops
+    assert "_entry_block(radar_dir=radar_dir)" in ops
+    assert "历史/备用动态隧道记录（不是当前入口）" in ops
     # The caller passes None in practice (`service.paths` has no `radar`), so the block must fall back to the environment
     # variable the service sets - otherwise it reports "no record" forever while the record sits on disk.
     assert 'os.environ.get("MEDRADAR_RADAR_DIR")' in ops
