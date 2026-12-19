@@ -253,3 +253,9 @@ def test_round109_parameter_search_clear_and_empty():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'fp-spec-clear' in html and '清空参数搜索' in html
     assert 'fp-spec-empty' in html and '未找到匹配的参数' in html
+
+
+def test_round110_copy_all_source_citations():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'fp-copy-all-src' in html and '复制全部来源' in html
+    assert "lines.join('\\n')" in html
