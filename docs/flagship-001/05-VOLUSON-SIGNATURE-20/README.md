@@ -26,3 +26,7 @@
 - 下载 GE IFU/技术数据 PDF 原文并核对显示/深度/探头/配置；
 - 补 MAUDE/召回、临床/工程验证、专利、竞品、商业战略；
 - 锁定具体探头/配置与 UDI（本档案目前锁定主机 UDI）。
+
+## 5. 上市后（2026-12-19 更新）
+- MAUDE 精确品牌 Signature 20 无匹配（阴性结果，不证明不存在不良事件）；
+- Voluson 家族召回为旧 E6/E8/E10/730 或 IC9-RS 探头（J48691PJ）；无 Signature 20 主机召回；详见 postmarket-maude-recall.md。
