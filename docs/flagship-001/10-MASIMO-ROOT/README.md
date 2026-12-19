@@ -22,3 +22,7 @@
 ## 4. 待办
 - 选定目标型号/配置，获取 IFU/技术规格；
 - MAUDE/召回、专利/竞品、临床/工程验证、商业战略。
+
+## 5. 上市后（2026-12-19 更新）
+- MAUDE Masimo Root total 245：Death 2 / Injury 2 / Malfunction 241；不是故障率/因果。
+- openFDA 召回查询暂无 Masimo Root 匹配（不是不存在证明）；详见 postmarket-maude-recall.md。

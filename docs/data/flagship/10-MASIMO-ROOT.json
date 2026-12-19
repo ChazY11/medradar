@@ -108,7 +108,53 @@
       "publisher": "FDA openFDA",
       "grade": "A",
       "note": "K151644 2016-02-12 Root Vital Signs Monitoring System and Accessories; K142394 2014-11-25 Root Monitoring System and Accessories; MWI; Cardiovascular"
+    },
+    {
+      "id": "R03",
+      "title": "openFDA MAUDE Masimo Root summary",
+      "url": "https://api.fda.gov/device/event.json?search=device.brand_name:Root+AND+device.manufacturer_d_name:Masimo",
+      "publisher": "FDA openFDA",
+      "grade": "B",
+      "note": "Death2/Injury2/Malfunction241; sample100 9695 64/9515 18"
+    },
+    {
+      "id": "R04",
+      "title": "openFDA recall queries Masimo Root",
+      "url": "https://api.fda.gov/device/recall.json?search=product_description:Root+AND+recalling_firm:Masimo",
+      "publisher": "FDA openFDA",
+      "grade": "B",
+      "note": "No matches; not proof of absence"
     }
   ],
-  "open_items_note": "No single Root model selected yet; 9515 base with 9695/9904/9905 configurations documented; choose target configuration with engineering team next"
+  "open_items_note": "No single Root model selected yet; 9515 base with 9695/9904/9905 configurations documented; choose target configuration with engineering team next",
+  "postmarket": {
+    "maude": {
+      "query": "device.brand_name:Root AND device.manufacturer_d_name:Masimo",
+      "total": 245,
+      "event_type": {
+        "Death": 2,
+        "Injury": 2,
+        "Malfunction": 241
+      },
+      "sample_100": {
+        "event_type": {
+          "Malfunction": 98,
+          "Injury": 1,
+          "Death": 1
+        },
+        "models": {
+          "9515": 18,
+          "9695": 64,
+          "24452": 2,
+          "25062": 3,
+          "25930": 2,
+          "26224": 3
+        }
+      },
+      "caveat": "brand/manufacturer-level not configuration-specific; report counts not failure rate; Death report type not causality"
+    },
+    "recalls": {
+      "result": "no matches in executed openFDA queries; not proof of absence"
+    }
+  }
 }
