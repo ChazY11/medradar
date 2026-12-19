@@ -552,7 +552,7 @@ def test_discovery_empty_state():
 
 def test_panel_focus_restored_after_render():
     js = mr.SCRIPT
-    for token in ['function _capturePanelFocus()', 'function _restorePanelFocus()', "_panelFocus={attr:attr,val:ds[k],tag:ae.tagName}", 'try{e.focus();}', "input:not([type=hidden]):not([disabled])", '_capturePanelFocus();']:
+    for token in ['function _capturePanelFocus()', 'function _restorePanelFocus()', "_panelFocus={attr:attr,val:ds[k],tag:ae.tagName,secId:", 'try{e.focus();}', "input:not([type=hidden]):not([disabled])", '_capturePanelFocus();']:
         assert token in js, token
 
 
@@ -665,3 +665,33 @@ def test_legacy_store_migrates_to_main_store():
         assert "var LEGACY_STORE='" + legacy + "'" in script
         assert "raw=localStorage.getItem(LEGACY_STORE);if(raw){try{localStorage.setItem(STORE,raw);localStorage.removeItem(LEGACY_STORE);}" in script
         assert "var STORE='" + store + "'" in script
+
+
+def test_escape_clears_panel_inputs_before_close():
+    js = mr.SCRIPT
+    for token in ["if(e.key==='Escape'){var _tg=e.target;", "_tg.id==='mr-tech-q'||_tg.id==='mr-co-q'||_tg.id==='mr-kw-input'", "_tg.value='';", "_tg.id!=='mr-kw-input'", "dispatchEvent(new Event('input',{bubbles:true}))", "closePanel();return;"]:
+        assert token in js, token
+
+
+def test_removed_control_focus_falls_back_to_section():
+    js = mr.SCRIPT
+    for token in ["var _sec=ae.closest?ae.closest('.mr-sec'):null;", "secId:_sec&&_sec.id?_sec.id:''", "if(pf.secId){var _sc=document.getElementById(pf.secId);", "_cand[j].offsetWidth||_cand[j].offsetHeight"]:
+        assert token in js, token
+
+
+def test_attr_fallback_focuses_first_visible_body_control():
+    js = mr.SCRIPT
+    for token in ["var _fb=document.getElementById('mr-panel-body');", "var _fbc=_fb.querySelectorAll(", "_fbc[K].offsetWidth||_fbc[K].offsetHeight"]:
+        assert token in js, token
+
+
+def test_onboarding_finish_focuses_selected_tab():
+    js = mr.SCRIPT
+    for token in ["skip.addEventListener('click',function(){prefs.onboarded=true;savePrefs(prefs);renderAll();var _mt=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');", "ui.mode=hasSavedPrefs()?'my':'all';closePanel();renderAll();var _mt=", "close.addEventListener('click',function(){closePanel();renderAll();var _mt="]:
+        assert token in js, token
+
+
+def test_onboarding_skip_step4_saves_prefs():
+    js = mr.SCRIPT
+    token = "skip.addEventListener('click',function(){if(panel.step===4){panel.draft.onboarded=true;prefs=sanitize(panel.draft);"
+    assert token in js

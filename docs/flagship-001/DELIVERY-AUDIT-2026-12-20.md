@@ -137,3 +137,16 @@
   - deep_read_exists 与 9 款深读文件存在性一致；validation.deep_read_count=9；all_passed=true；
   - 未发现 mismatch（0 issues）。
 - 边界：聚合一致性只说明机械计数/路径同步；不代表事实正确或临床完整性。
+
+## 20. 契约版本一致性审计（2026-12-20）
+
+- 十款 research-package 全部声明 `contract_version: flagship-001.contract.v1`、`ui_schema: flagship-001.ui.v1`；仅 note 文本按产品不同（预期）。
+- portfolio-index 同样声明 contract_version/ui_schema 对应值；schema 为 `flagship-002.portfolio-index.v1`；media-index 为 `flagship-002.media-index.v1`；research-package 为 `flagship-002.research-package.v1`。
+- 未发现版本漂移/缺失。
+
+## 21. 第 98 轮最终质量门复核（2026-12-20）
+
+- 证据门：**35 files / 0 fail / 20 warn**（W002×10 + W003×10；W004=0、W005=0）。
+- 交接脚本：**products=10、json_files=35、md_files=91、relative_links=193、errors=0**。
+- 20 份中英文出版稿的来源页脚链接已计入并通过；无新断链。
+- 边界：结构/路径检查通过；事实真伪与医学质量仍需人工审阅；生产未改。

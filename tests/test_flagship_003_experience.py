@@ -350,3 +350,15 @@ def test_round139_hero_shows_evidence_grade_counts():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert '条原始来源（A 级' in html and 'B 级' in html and 'C 级' in html
     assert '每条来源附中文摘要与原文链接' in html
+
+
+def test_round140_commercial_information_boundary():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    for needle in ('商业化、收入与市场信息核验边界','收入/市场份额','医院采购价格明细','Farapulse 被波士顿科学收购的日期与对价','部分核验；SEC EDGAR 与投资者材料待查'):
+        assert needle in html, needle
+
+
+def test_round142_parameter_category_counts():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert '全部（15）' in html
+    assert '电极系统（' in html

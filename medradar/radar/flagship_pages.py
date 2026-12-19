@@ -345,7 +345,8 @@ def _specs_table(data):
         if isinstance(s,dict):
             c=_spec_category(str(s.get("parameter") or ""))
             if c not in cats: cats.append(c)
-    bar='<div class="fp-filter" role="group" aria-label="参数分类"><button type="button" data-speccat="all" aria-pressed="true">全部</button>'+''.join(f'<button type="button" data-speccat="{_e(c)}" aria-pressed="false">{_e(c)}</button>' for c in cats)+'<input type="search" id="fp-spec-search" placeholder="搜索参数：电极、导丝、长度…" aria-label="搜索参数"><button type="button" class="fp-orig" id="fp-spec-clear">清空参数搜索</button><button type="button" class="fp-orig" id="fp-copy-specs">复制参数表</button><span class="fp-filter-count" id="fp-spec-count" aria-live="polite"></span></div>'
+    _cc={c:sum(1 for s in specs if isinstance(s,dict) and _spec_category(str(s.get("parameter") or ""))==c) for c in cats}
+    bar='<div class="fp-filter" role="group" aria-label="参数分类"><button type="button" data-speccat="all" aria-pressed="true">全部（'+str(len(specs))+'）</button>'+''.join(f'<button type="button" data-speccat="{_e(c)}" aria-pressed="false">{_e(c)}（{_cc[c]}）</button>' for c in cats)+'<input type="search" id="fp-spec-search" placeholder="搜索参数：电极、导丝、长度…" aria-label="搜索参数"><button type="button" class="fp-orig" id="fp-spec-clear">清空参数搜索</button><button type="button" class="fp-orig" id="fp-copy-specs">复制参数表</button><span class="fp-filter-count" id="fp-spec-count" aria-live="polite"></span></div>'
     out=[bar,'<div class="fp-table-wrap"><table class="fp-table"><thead><tr><th>参数</th><th>公开值</th><th>适用范围/条件</th><th>证据</th></tr></thead><tbody>']
     for s in specs:
         if not isinstance(s, dict): continue
@@ -704,6 +705,18 @@ def _materials(data):
     ul="".join(f'<li>{_e(trans.get(str(x),str(x)))}</li>' for x in unk)
     return f'<div class="fp-grid"><div class="fp-card"><h3>公开材料与结构信息</h3><ul class="fp-unknowns">{dl or "<li>尚未整理</li>"}</ul></div><div class="fp-card"><h3>未公开的材料与工艺细节</h3><ul class="fp-unknowns">{ul or "<li>暂无</li>"}</ul></div></div><p class="fp-note">公开材料信息来自 IFU/UDI；完整 BOM、合金成分、绝缘层叠与制造公差未公开，不以推测补齐。IFU 仅提示含钴，不提供完整材料成分表。</p>'
 
+def _commercial(data):
+    c=data.get("commercial") or {}
+    company=str(c.get("company") or "—")
+    tr={"manufacturer/recall firm; product page commercial positioning; PMA and UDI records":"制造商/召回企业；产品页商业定位；PMA 与 UDI 记录",
+        "partial; SEC EDGAR and investor materials pending":"部分核验；SEC EDGAR 与投资者材料待查",
+        "acquisition date/consideration of Farapulse by Boston Scientific (requires press release/SEC)":"Farapulse 被波士顿科学收购的日期与对价（需新闻稿/SEC 文件）",
+        "revenue/market share":"收入/市场份额","detailed hospital pricing":"医院采购价格明细"}
+    verified=tr.get(str(c.get("verified") or "—"),str(c.get("verified") or "—"))
+    nv=c.get("not_verified") or []; status=tr.get(str(c.get("status") or "—"),str(c.get("status") or "—"))
+    nvl="".join(f"<li>{_e(tr.get(str(x),str(x)))}</li>" for x in nv)
+    return f'<div class="fp-grid"><div class="fp-card"><h3>公司/申请人</h3><p>{_e(company)}</p><p class="fp-small">状态：{_e(status)}</p></div><div class="fp-card"><h3>已核验</h3><p>{_e(verified)}</p></div><div class="fp-card"><h3>未核验 / 不写成事实</h3><ul class="fp-unknowns">{nvl or "<li>暂无</li>"}</ul></div></div><p class="fp-note">商业化数据仅限已核验公开来源；收入、市场份额、确切的医院采购价格、收购对价等未取得 SEC/投资者材料或公开定价依据，不填入推测数字。</p>'
+
 def _sections(data):
     ident=_identity(data)
     groups=[
@@ -711,7 +724,7 @@ def _sections(data):
         ("B · 技术与结构",[("fp-visual","产品外观与结构"),("fp-specs","技术参数数据库"),("fp-materials","材料与公开 BOM 边界"),("fp-system","系统与配套"),("fp-principle","工作原理")]),
         ("C · 监管与工程验证",[("fp-timeline","技术演进与监管"),("fp-premarket","工程验证与 FDA 审评")]),
         ("D · 临床与上市后风险",[("fp-trials","临床证据"),("fp-postmarket","上市后风险与召回")]),
-        ("E · 竞争与技术演进",[("fp-literature","专利与论文"),("fp-competitors","竞争产品"),("fp-insights","研发启示"),("fp-actions","团队行动清单"),("fp-china","中国研发启示"),("fp-unknowns","未知与争议")]),
+        ("E · 竞争与技术演进",[("fp-literature","专利与论文"),("fp-competitors","竞争产品"),("fp-commercial","商业化与市场边界"),("fp-insights","研发启示"),("fp-actions","团队行动清单"),("fp-china","中国研发启示"),("fp-unknowns","未知与争议")]),
         ("F · 原始证据库",[("fp-evidence","原始证据中心")]),
     ]
     toc="".join('<div class="fp-navgroup"><b>'+_e(group)+'</b>'+''.join(f'<a href="#{sid}">{label}</a>' for sid,label in items)+'</div>' for group,items in groups)
@@ -738,6 +751,7 @@ def _sections(data):
     body.append(_section("fp-literature","10 · 专利与论文","专利与学术研究", _literature(data)))
     body.append(_section("fp-postmarket","11 · 上市后安全","上市后风险与重点召回 Z-2278-2025", _postmarket(data)))
     body.append(_section("fp-competitors","12 · 竞争格局","竞争产品与技术路线", _competitors(data)))
+    body.append(_section("fp-commercial","商业化与市场边界","商业化、收入与市场信息核验边界", _commercial(data)))
     body.append(_section("fp-insights","研发启示","研发启示：从公开证据到可验证工程判断", _insights(data)))
     body.append(_section("fp-actions","团队行动清单","面向研发 / 注册 / 质量 / 产品的行动清单", _team_actions()))
     body.append(_section("fp-china","中国研发启示","中国研发、注册与质量启示", _china_implications(data)))
