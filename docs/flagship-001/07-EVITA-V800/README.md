@@ -54,6 +54,9 @@
 ## FLAGSHIP-002 第3轮前端交付（2026-12-19）
 - [research-package-v1.json](../../data/flagship/07-EVITA-V800.research-package-v1.json)、[media-index.json](../../data/flagship/07-EVITA-V800.media-index.json)、[publication-v1-zh.md](publication-v1-zh.md)、[publication-v1-en-summary.md](publication-v1-en-summary.md)。
 
+## 7.1 20 分钟深读
+- 完整深读稿：[deep-read-20min.md](deep-read-20min.md)（IFU 3.1n、V01–V12、K253647、召回/报警边界、研发问题与未知项）。
+
 ## 8. K253647 更新（2026-12-20）
 
 - openFDA A 级记录：K253647，decision 2026-05-07，Evita (V800)/Evita (V600)，Draegerwerk AG & CO Kgaa，CBK，Anesthesiology，Traditional，510(k) Summary。
