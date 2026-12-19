@@ -376,12 +376,20 @@
   "clinical_evidence": {
     "product_specific_studies": [],
     "finding": "本轮未找到Evita V800产品级同行评议临床/算法验证；现有证据为IFU、510(k)摘要、召回与厂商声明。",
-    "boundary": "不得把旧版Evita/Babylog或其他通气机型研究外推至Evita V800"
+    "boundary": "不得把旧版Evita/Babylog或其他通气机型研究外推至Evita V800",
+    "pubmed_search_2026_12_20": {
+      "queries": [
+        "Evita V800",
+        "Evita V600 OR Evita V800"
+      ],
+      "hits": 0,
+      "note": "Exact PubMed searches returned 0 records on 2026-12-20; no product-level independent clinical/algorithm validation identified. K222024/K253647 remain regulatory/bench-testing evidence, not clinical superiority."
+    }
   },
   "publications": {
     "direct": [],
     "background": [],
-    "status": "No product-specific peer-reviewed study verified in this round"
+    "status": "PubMed 2026-12-20: exact queries for Evita V800/V600 returned 0 records; no product-level independent clinical/algorithm validation identified."
   },
   "patents": {
     "status": "not searched in this round",
@@ -539,7 +547,8 @@
     "召回Terminated不代表问题未发生",
     "官方产品页片段为C级，IFU技术数据为A级",
     "不得跨机型/旧版Evita研究外推",
-    "2026-12-20 新增 K253647（decision 2026-05-07）openFDA A 级记录 + Innolitics 镜像的 FDA 510(k) Summary（B 级）；官方 FDA PDF 本环境未下载；K253647 摘要说明实验室测试，未要求临床数据，不代表临床优效。"
+    "2026-12-20 新增 K253647（decision 2026-05-07）openFDA A 级记录 + Innolitics 镜像的 FDA 510(k) Summary（B 级）；官方 FDA PDF 本环境未下载；K253647 摘要说明实验室测试，未要求临床数据，不代表临床优效。",
+    "PubMed 2026-12-20：Evita V800 及 Evita V600 OR Evita V800 精确检索均 0 条；无产品级独立临床/算法验证；K253647 摘要称未要求临床数据，不代表临床优效。"
   ],
   "media_index_ref": "docs/data/flagship/07-EVITA-V800.media-index.json"
 }

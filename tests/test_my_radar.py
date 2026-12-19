@@ -554,3 +554,27 @@ def test_panel_focus_restored_after_render():
     js = mr.SCRIPT
     for token in ['function _capturePanelFocus()', 'function _restorePanelFocus()', "_panelFocus={attr:attr,val:ds[k],tag:ae.tagName}", 'try{e.focus();}', "input:not([type=hidden]):not([disabled])", '_capturePanelFocus();']:
         assert token in js, token
+
+
+def test_pref_limits_enforced_immediately():
+    js = mr.SCRIPT
+    for token in ["收藏已达上限 '+MR_LIMITS.bookmarks", "已标记不感兴趣达上限 '+MR_LIMITS.ignored_event_ids", 'id="mr-kw-input" maxlength="60"', "inp.value.trim().slice(0,60)", "自定义关键词最多 '+MR_LIMITS.selected_keywords"]:
+        assert token in js, token
+
+
+def test_clear_section_buttons():
+    js = mr.SCRIPT
+    for token in ['data-clear="products">清空已选产品/产品族', 'data-clear="tech">清空已选技术方向/001A/关键词', 'data-clear="events">清空已选重点事件/重要性规则', "panel.draft.selected_products=[];panel.draft.selected_product_families=[];", "panel.draft.selected_technologies_001a=[];panel.draft.selected_keywords=[];", "panel.draft.selected_event_types=[];panel.draft.priority_rules={};"]:
+        assert token in js, token
+
+
+def test_onboarding_summary_all_dimensions():
+    js = mr.SCRIPT
+    for token in ['你已设置：', '产品/型号 <b>', '产品族 <b>', '001A技术 <b>', '关键词 <b>', '重点事件类型 <b>', '岗位模板 <b>', '（仅参考，不自动关注）', '尚未选择关注条件；之后可在“我的关注 / 重要性设置”中调整。']:
+        assert token in js, token
+
+
+def test_prefs_export_selects_textarea():
+    js = mr.SCRIPT
+    for token in ['ta.focus();ta.select();', '已生成备份文本并选中，请复制保存；不要公开分享']:
+        assert token in js, token

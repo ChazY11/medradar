@@ -49,3 +49,7 @@
 - 多语言官方 J&J MedTech 产品页（EMEA、希腊、荷兰、法国-比利时）一致显示 **Degrees of Articulation = 360º**；此前 36 为截断误读，冲突解决。
 - Ethicon IFU 索引摘要（越南 MOH 镜像；ETHICON 501477414 Rev A）确认：Energy button with Advanced Hemostasis 用于至多 7 mm（含）血管；轴可通过 rotation knob 连续旋转；完整 PDF 仍 403，证据等级 C（摘要片段）。
 - Stryker 再处理版 IFU 是不同产品/不同 UDI，不能与 Ethicon 原厂 7 mm 口径混用。
+
+## 7.1 PubMed 检索复核（2026-12-20）
+- HARMONIC 1100 查询 110 条，多为物理谐波文献（非器械）；HAR1120/HAR1136 精确查询 0 条。
+- 未识别 HARMONIC 1100 产品级独立临床验证；K254196 为家族级 Premier 回顾 + SLR + 临床前证据，不是新 RCT。

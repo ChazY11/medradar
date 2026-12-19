@@ -243,6 +243,8 @@ PAGE_CSS = """
 .fp-photo img{cursor:zoom-in}
 
 @media print{.fp-side,.fp-mobile-toc,.fp-hero-thumbs,.fp-share,.fp-back-top,.fp-filter,.fp-actions,.mr-product-follow{display:none!important}.fp-layout{display:block!important}.fp-section[hidden]{display:block!important}.fp-hero-grid{display:block!important}.fp{background:#fff;border:0}.fp-hero--product{background:#fff}.fp-main{max-width:100%}.fp-spec-row[hidden]{display:table-row!important}.fp-src-item[hidden]{display:block!important}a{color:inherit;text-decoration:none}}
+
+.fp-skip{position:absolute;left:-9999px;top:0;z-index:100;background:#fff;color:var(--fp-accent);padding:8px 12px;border:1px solid var(--fp-accent);border-radius:3px}.fp-skip:focus{left:12px}
 """
 
 def _visual_block(data=None) -> str:
@@ -423,7 +425,14 @@ def _timeline(data):
             if t.get("primary_completion"): ev.append((t.get("primary_completion"), f"{t.get('acronym') or t.get('nct') or '临床试验'} 主要完成", "研究状态：" + str(t.get("status") or "—"), _clean(t.get("sources") or "")))
     for g in data.get("generation_evolution") or []:
         if isinstance(g, dict) and g.get("label"):
-            ev.append(("产品代际", g.get("label"), g.get("relation") or "", _clean(g.get("evidence") or g.get("source") or "")))
+            _lab=str(g.get("label") or ""); _rel=str(g.get("relation") or "")
+            if "FARAWAVE 1.0" in _lab:
+                _lab="FARAWAVE 1.0（31/35 mm）"; _rel="当前目标产品代际（31/35 mm）"
+            elif "FARAWAVE NAV" in _lab:
+                _lab="FARAWAVE NAV 脉冲电场消融导管"; _rel="PMA 补充 S003/S007 中列为额外系统组件；不等同于目标型号，确切代际/差异待核验"
+            elif "FARAPULSE" in _lab or "FARAPOINT" in _lab:
+                _rel="后续补充中的系统家族名称；无原始文件支持时不称为目标导管的直接前代/后代"
+            ev.append(("产品代际", _lab, _rel, _clean(g.get("evidence") or g.get("source") or "")))
     def key(x):
         return str(x[0] or "9999")
     ev.sort(key=key)
@@ -721,7 +730,7 @@ def _sections(data):
     body.append(_section("fp-china","中国研发启示","中国研发、注册与质量启示", _china_implications(data)))
     body.append(_section("fp-unknowns","13 · 未知与争议","未知与争议", _unknowns(data)))
     body.append(_section("fp-evidence","14 · 证据中心","原始证据中心", _sources(data)))
-    return f'<div class="fp-layout"><aside class="fp-side"><b>本页目录</b>{toc}</aside><div class="fp-main"><details class="fp-mobile-toc"><summary>本页目录 / 章节</summary>{toc}</details>{"".join(body)}</div></div>'
+    return f'<a class="fp-skip" href="#fp-main">跳到正文</a><div class="fp-layout"><aside class="fp-side" aria-label="本页目录"><b>本页目录</b>{toc}</aside><div class="fp-main" id="fp-main"><details class="fp-mobile-toc"><summary>本页目录 / 章节</summary>{toc}</details>{"".join(body)}</div></div>'
 
 PRODUCT_JS = r'''<script>
 (function(){
@@ -847,6 +856,19 @@ def product_html(data) -> str:
     share_meta = f'<meta name="description" content="{_e(desc)}"><meta property="og:title" content="{_e(title)} · 旗舰技术档案 · MedRadar"><meta property="og:description" content="{_e(desc)}"><meta property="og:type" content="article"><meta name="twitter:card" content="summary">'
     if is_fara:
         share_meta += '<meta property="og:image" content="https://medradar.icu/flagship/assets/farawave-31mm-flower.jpg"><meta property="og:image:alt" content="Boston Scientific FARAWAVE 31 mm 官方产品图（flower 形态）"><meta property="og:url" content="https://medradar.icu/flagship/farawave-31mm"><link rel="canonical" href="https://medradar.icu/flagship/farawave-31mm">'
+    if is_fara:
+        _faq_pairs=[
+            ("这是什么产品？","FARAWAVE 1.0 31 mm 脉冲电场消融导管，5 条 spline、20 个电极，配套 FARASTAR 发生器/连接电缆与 FARADRIVE 可调弯鞘；依据 PMA P230030 与 ADVENT 系统级研究。"),
+            ("31 mm、35 mm 与 FARAWAVE NAV 如何区分？","本页目标为 31 mm（REF M004PF41M401、UDI-DI 00191506043148）；35 mm 为另一型号（REF M004PF41M402）；NAV 为后续/平行系统家族成员，不等同于本型号。"),
+            ("ADVENT 与 ADVANTAGE AF 有什么区别？","ADVENT 为 PAF 随机对照非劣效系统级研究；ADVANTAGE AF Phase 1 为持续性 AF 标签扩展（P230030/S007）支持性单臂研究，不能替代随机对照。"),
+            ("召回 Z-2278-2025 是什么问题？","部分受影响批次导管远端电极环可能因特定制造设备产生裂纹；公开根因类别为不合格材料/组件；措施为紧急医疗器械移除；未提供发生率。"),
+            ("证据等级如何阅读？","A 级为监管/官方原始文件；B 级为同行评审论文、结构化研究或候选专利线索；C 级为厂商公开资料；待核验为尚未取得原始文件或完成交叉核对。"),
+            ("中文是官方译本吗？","不是。中文为 MedRadar 辅助翻译；原始英文标题、数值、链接与文件全部保留，以原始文件为准。")
+        ]
+        _faq_ld={"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in _faq_pairs]}
+        _dev_ld={"@context":"https://schema.org","@type":"MedicalDevice","name":"Boston Scientific FARAWAVE 1.0 Pulsed Field Ablation Catheter, 31 mm","alternateName":"FARAWAVE 1.0 31 mm 脉冲电场消融导管","manufacturer":{"@type":"Organization","name":"Boston Scientific"},"model":"M004PF41M401","identifier":"00191506043148","url":"https://medradar.icu/flagship/farawave-31mm","image":"https://medradar.icu/flagship/assets/farawave-31mm-flower.jpg","description":"31 mm、12F、5瓣20电极、115cm；ADVENT/ADVANTAGE AF 证据与 29 条原始来源中文研发情报档案。"}
+        for _ld in (_faq_ld,_dev_ld):
+            share_meta += '<script type="application/ld+json">' + json.dumps(_ld, ensure_ascii=False).replace("</", "<\\/") + '</script>'
     preload = '<link rel="preload" as="image" href="/flagship/assets/farawave-31mm-flower.jpg" fetchpriority="high">' if is_fara else ''
     body += '<button type="button" id="fp-back-top" class="fp-back-top" aria-label="返回页面顶部">↑ 顶部</button>'
     return layout(title=str(title) + " · 旗舰技术档案 · MedRadar", body=body, active="flagship", meta='<meta name="medradar-page" content="flagship-product">' + share_meta + preload, scripts=(_my_radar.PRODUCT_FOLLOW_SCRIPT if _mr_follow else ""))

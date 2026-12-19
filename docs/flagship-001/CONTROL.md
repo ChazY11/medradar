@@ -459,3 +459,18 @@
 ## 73. Round 118 · 复制当前参数表
 
 - 参数工具栏新增“复制参数表”，按当前搜索/分类可见行生成 TSV：分类/参数、公开值与解释、适用范围/条件；可粘贴到 Excel。
+
+
+## 74. Round 119 · 结构化数据 JSON-LD
+
+- 页面新增 FAQPage 与 MedicalDevice JSON-LD，包含中文问答、产品名、制造商、型号、UDI、官方图片与中文摘要；为搜索/机器理解提供结构化语义。
+
+
+## 75. Round 122 · 无障碍跳转链接与主内容地标
+
+- 新增“跳到正文” skip link（键盘聚焦可见，指向 #fp-main）；主内容容器新增 id=fp-main；侧栏添加 aria-label=本页目录。
+
+
+## 76. Round 123 · 代际演进时间轴中文化
+
+- 将 generation_evolution 的 FARAWAVE 1.0、FARAWAVE NAV、FARAPULSE/FARAPOINT 关系说明改为中文，明确不等同/待核验/不称前后代。

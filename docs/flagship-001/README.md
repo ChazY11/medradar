@@ -52,3 +52,11 @@
 
 ## 深读稿覆盖（2026-12-20）
 - 9 款非 FARAWAVE 产品均已提供 `deep-read-20min.md` 真实深读稿（详见 DELIVERY-AUDIT-2026-12-20.md 第 6 节）；证据门重跑 35 文件 / 0 fail / 24 warn。
+
+
+## 验证边界
+- [VALIDATION-BOUNDARIES-2026-12-20.md](VALIDATION-BOUNDARIES-2026-12-20.md)：十款产品的独立临床/算法验证现状与不可当作验证的内容。
+
+
+## 媒体索引审计
+- [MEDIA-INDEX-AUDIT-2026-12-20.md](MEDIA-INDEX-AUDIT-2026-12-20.md)：十款媒体索引资产/usage_status 与真实产品图策略一致性审计。
