@@ -79,6 +79,11 @@
 - 生产 `/daily/2026-12-19` 已见 My Radar：128 企业（109 curated + 19 daily 实体）、19 域、31 事件、20 模板；Chrome headless 初始化成功。
 - 详细证据与验证边界见 `PRODUCTION-VERIFY.md`；未做生产写入。
 
+## 生产 E2E 与 default_view 修复（第 33 轮）
+
+- 0001B 设置保存逻辑在 `savePrefs()` 前补 `prefs.default_view='my'`，修复刷新后回退全部视图；001B 测试 13 项通过。
+- 生产 CDP 验证其余路径正常；详情见 `PRODUCTION-VERIFY.md` 第 5 节；待 ROLE03 部署验证修复。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。

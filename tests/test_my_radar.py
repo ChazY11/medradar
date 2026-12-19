@@ -186,6 +186,14 @@ def test_product_follow_uses_stable_001a_product_ids():
     assert payload['items'][0]['product_ids'] == ['micra_av2']
 
 
+def test_settings_save_persists_default_view_before_writing_prefs():
+    src = mr.SCRIPT
+    i = src.index("保存设置")
+    seg = src[i:i+900]
+    assert "prefs.default_view='my'" in seg
+    assert seg.index("prefs.default_view='my'") < seg.index("savePrefs(prefs)")
+
+
 def test_discovery_controls_present():
     js = mr.SCRIPT
     for token in ['discovery_muted_domains', '减少此类推荐', '关闭雷达发现', '重新开启雷达发现', '恢复被减少的推荐', '这些企业可能尚未被你关注']:
