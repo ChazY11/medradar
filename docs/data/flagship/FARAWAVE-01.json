@@ -1236,5 +1236,10 @@
       "ADVANTAGE Clinical AF Study Phase 1"
     ],
     "limit": "episode duration <1 year; not all long-standing persistent AF"
+  },
+  "s007_warning_diff": {
+    "compared": "P230030C vs P230030S007D WARNINGS sections",
+    "result": "largely unchanged; principal additions: EMI bullet referencing FARASTAR capital equipment IFU; minor wording harmonization (thromboembolism/thromboemboli; thromboembolic/thrombotic). No dedicated posterior-wall warning found in extracted WARNINGS body; new LAPW section handles procedure details.",
+    "note": "initial text comparison, not legal redline; full PRECAUTIONS not yet diffed"
   }
 }
