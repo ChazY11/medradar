@@ -184,3 +184,8 @@ def test_round92_evidence_center_search():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'fp-src-search' in html and '搜索证据' in html
     assert 'el.textContent' in html and "_evcat" in html
+
+
+def test_round94_evidence_grade_summary():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert '证据总览' in html and '共 29 条来源' in html and 'A 级' in html
