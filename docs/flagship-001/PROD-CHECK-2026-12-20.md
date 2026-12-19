@@ -1,0 +1,36 @@
+# FLAGSHIP-002 生产旗舰中心只读检查（2026-12-20）
+
+## 检查对象
+
+- https://medradar.icu/flagship（HTTP 200）
+- /flagship/farawave-31mm
+- 尝试 /flagship/voluson-signature-20、/flagship/intellivue-mx850、/flagship/evita-v800（均 HTTP 404）
+
+## 生产页面当前状态
+
+- 仅 **FARAWAVE 1.0 31 mm** 为“旗舰完整档案”，链接到 /flagship/farawave-31mm；页面显示来源 29 条、研究维度 18/18。
+- 其余 9 款均显示“资料准备中 / 尚未发布公开产品页”。
+- 生产页显示的是旧组合快照计数（与 2026-12-19 PORTFOLIO 旧值一致）：
+  - Micra AV2：来源 15 · 维度 3/18
+  - TriClip G4：来源 6 · 维度 4/18
+  - EVOQUE：来源 7 · 维度 5/18
+  - Voluson Signature 20：来源 6 · 维度 4/18
+  - IntelliVue MX850：来源 5 · 维度 4/18
+  - Evita V800：来源 8 · 维度 4/18
+  - Hugo RAS：来源 9 · 维度 2/18
+  - HARMONIC 1100：来源 7 · 维度 1/18
+  - Masimo Root：来源 4 · 维度 3/18
+- 与最新 main 主档计数（17/12/9/9/9/12/12/8/8）不一致；说明本轮 PORTFOLIO 刷新尚未部署到生产。
+
+## 结论与 ROLE03 交接
+
+1. 当前公开面仍只有 FARAWAVE；生产 9 款“资料准备中”状态与旧计数未变。
+2. main 已合入刷新后的 PORTFOLIO/PORTFOLIO-INDEX/SCHEMA-AUDIT 与 9 份深读稿；ROLE03 部署/重建后，生产计数应更新为最新来源数（17/12/9/9/9/12/12/8/8），但页面是否展示深读稿/研究包内容仍由 ROLE03 的页面实现决定。
+3. 9 款尚未有公开产品页，优先产品路由当前 404 属预期；不代表研究数据缺失（研究包、媒体索引、README、中英文稿、深读稿均在 main）。
+4. 发布前仍需 ROLE03 做最终内容/证据复核与页面验收；本检查仅只读 HTTP，不写生产数据。
+
+## 边界
+
+- 本检查只验证生产公开页面的可见文本与路由状态，不验证生产部署版本 SHA 或页面内部实现。
+- 生产计数滞后不等于研究内容滞后；main 中证据门为 0 fail / 20 warn（结构类余留）。
+
