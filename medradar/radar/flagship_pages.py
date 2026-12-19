@@ -758,12 +758,14 @@ def product_html(data) -> str:
   <div class="fp-mode" role="group" aria-label="阅读深度"><span>阅读深度</span><button type="button" data-depth="brief" aria-pressed="false">30 秒概览</button><button type="button" data-depth="study" aria-pressed="false">5 分钟研究</button><button type="button" data-depth="all" aria-pressed="true">20 分钟深度</button></div>
 </div>
 '''
-    body = hero + f'''{_sections(data)}
+    from . import my_radar as _my_radar
+    _mr_follow = _my_radar.product_follow_html(text=" ".join(str(data.get(k) or "") for k in ("title_zh", "title_en", "product_id", "slug", "title")))
+    body = _mr_follow + hero + f'''{_sections(data)}
 </div>
 {PRODUCT_JS}'''
 
     preload = '<link rel="preload" as="image" href="/flagship/assets/farawave-31mm-flower.jpg" fetchpriority="high">' if str(data.get("product_id", "")).endswith("01") else ''
-    return layout(title=str(title) + " · 旗舰技术档案 · MedRadar", body=body, active="flagship", meta='<meta name="medradar-page" content="flagship-product">' + preload)
+    return layout(title=str(title) + " · 旗舰技术档案 · MedRadar", body=body, active="flagship", meta='<meta name="medradar-page" content="flagship-product">' + preload, scripts=(_my_radar.PRODUCT_FOLLOW_SCRIPT if _mr_follow else ""))
 
 def index_html(q: str = "") -> str:
     from .pages import layout
