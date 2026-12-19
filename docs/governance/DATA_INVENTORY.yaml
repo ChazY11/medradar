@@ -1477,3 +1477,8 @@ entries:
     status: GREEN
     content: json
     synthetic: false
+  - path: docs/data/flagship/08-HUGO-RAS.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false

@@ -1,0 +1,33 @@
+# FLAGSHIP-001-08 · Medtronic Hugo RAS 初始系统档案（v0.1）
+
+## 1. 监管与制造商
+- 制造商/申请人：Covidien, LLC（Medtronic）；UDI 公司 Covidien LP。
+- 510(k)：**K250725**（2025-12-03，Hugo RAS System）；**K261444**（2026-11-13，Hugo RAS System）；Product Code **SCV**；Advisory Committee General, Plastic Surgery；Summary。
+
+## 2. 已锁定系统组件（UDI 代表值）
+| 组件 | 型号 | UDI（代表） |
+|---|---|---|
+| Surgeon Console | MRASC0001 | 10884521850859 |
+| Arm Cart Assembly | MRASC0002 | 10884521850880 |
+| Tower, 120 V | MRASC0003 | 10884521850866 |
+| Sterile Interface Module | MRASA0003 | 10884521851030 |
+| Endoscope Adapter | MRASA0002 | 10884521851047 |
+| 3D Glasses, Observer | MRASA0005 | 10884521827684 |
+| 3D Glasses, Surgeon | MRASA0004 | 10884521826571 |
+
+代表器械（每个型号存在多个 UDI 变体）：
+- Monopolar Curved Shears：MRASI0001
+- Bipolar Maryland Forceps：MRASI0005（10884521850965）
+- Large Needle Driver：MRASI0006（10884521850972）
+- Extra Large Needle Driver：MRASI0007（10884521850989）
+- Secure Cadiere Forceps：MRASI0010
+- Cadiere Forceps：MRASI0011（10884521851024）
+- Double Fenestrated Grasper：MRASI0012（10884521851016）
+- Bipolar Fenestrated Grasper：MRASI0004（10884521850958）
+- Toothed Grasper：MRASI0016（10884521851023）
+
+注：openFDA 返回 30 条 Hugo RAS UDI 记录，同型号存在多个 UDI 变体；本档案列代表值，完整组件/BOM 与单一市场配置尚未选定。
+
+## 3. 待办
+- 选定目标配置与地区，获取完整组件 BOM 和官方 IFU/技术规格；
+- 临床试验/结果、bench/工程验证、MAUDE/召回、专利/竞品、商业战略。
