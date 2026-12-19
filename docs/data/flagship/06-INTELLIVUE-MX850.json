@@ -86,11 +86,11 @@
     },
     {
       "id": "X03",
-      "title": "Philips IntelliVue MX850 official product page snippets",
-      "url": "https://acc.philips.co.uk/healthcare/product/HC866470/intellivue-mx850-bedside-patient-monitor",
+      "title": "Philips IntelliVue MX850 official product page (Specifications section, acc.philips.no)",
+      "url": "https://acc.philips.no/healthcare/product/HC866470",
       "publisher": "Philips (vendor)",
       "grade": "C",
-      "note": "22 inch widescreen; 1920x1080; pCAP; 16 waves; up to 8 module slots; weight max 11 kg; dimensions 544x388x217 mm",
+      "note": "Fetched 2026-12-20 HTTP 200; previous acc.philips.co.uk URL returned not-found template; Specifications section lists 22in 1920x1080 pCAP, 16 waves max, up to 8 module slots with 2 FMX-4 racks, 2 independent displays, cybersecurity measures.",
       "evidence_grade": "C"
     },
     {
@@ -134,6 +134,14 @@
       "publisher": "FDA",
       "grade": "A",
       "note": "15 pages; p2-3: MX750/MX850/FMX-4 modifications of MX800/FMS-4; new electronics, GUI, Electronic Strip Recording, Remote Apps HTML5/PDF; intended use unchanged"
+    },
+    {
+      "id": "X09",
+      "title": "Philips Patient monitors IntelliVue MX750 / MX850 — Build the foundations for cybersecure remote monitoring and diagnosis (2 pages, Apr 2022; 4522 991 72911)",
+      "url": "https://www.documents.philips.com/assets/20220725/946406b871af493ab3ffaedd00de2907.pdf",
+      "publisher": "Philips (vendor)",
+      "grade": "C",
+      "note": "Official 2-page vendor brochure downloaded 2026-12-20 (2,827,270 bytes, 2 pages). p1-2 describe end-to-end encryption with PIC iX; remote connectivity via PIC iX Web/Mobile, XDS, Active Display, Philips Medical Tablet; interoperability IntelliBridge/Capsule; optional iPC Windows applications. Vendor claims; not independent security validation."
     }
   ],
   "open_items": [

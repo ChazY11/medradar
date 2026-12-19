@@ -17,6 +17,9 @@ K210906（2021-10-07）将MX750/MX850/FMX-4作为MX800/FMS-4的修改型号：�
 - UDI 00884838070790，public version 2024-12-20；MR Unsafe。
 
 ### 2. 已核实系统规格（来源等级）
+- 2026-12-20 复核：原 acc.philips.co.uk 页面失效，已改用 acc.philips.no/healthcare/product/HC866470（HTTP 200）；官网 Specifications 确认 22in/1920×1080/Full HD pCAP、16 waves max、最多8槽（2×FMX-4）、最多2台独立显示（Active Display/XDS，LAN加密）。
+- Philips 官方2页宣传册（Apr 2022，4522 991 72911）p1–2：与PIC iX端到端加密、PIC iX Web/Mobile/XDS/Active Display/Medical Tablet远程连接、IntelliBridge/Capsule互操作、iPC Windows应用；均属厂商C级声明。
+
 - A级（UDI描述）：22英寸（547mm）光学贴合LCD TFT宽屏；投射电容触摸；兼容测量模块/服务器；100BaseT LAN、RS232、4 USB、护士呼叫、ECG同步、2 MSL、2×FMX-4/8槽；RFID。
 - C级（Philips官方页片段）：1920×1080 Full HD pCAP、最大16条波形、最多8槽、最大11kg、544×388×217mm。重量/尺寸及显示参数需完整IFU原文复核。
 
