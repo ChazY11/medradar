@@ -242,3 +242,15 @@ def test_b_braun_punctuation_variant_maps():
     cat = mr.build_company_catalog([])
     assert mr.map_company_ids({'company':'B.Braun Medical, Inc.'}, cat) == ['b_braun']
     assert mr.map_company_ids({'company':'B Braun Medical Inc'}, cat) == ['b_braun']
+
+
+def test_product_family_metadata_search_and_ui():
+    item = {'event_id': 'pf1', 'kind': 'other', 'title': 'Monitor X', 'summary': '监护仪', 'company': 'Mindray', 'importance': 4, 'product_code': 'DRS'}
+    p = mr.build_payload(date='2026-12-19', shown=[item], day_total=1, visible_total=1, only='', dates=['2026-12-19'])
+    it = p['items'][0]
+    assert it['product_codes'] == ['DRS']
+    assert it['product_family_ids'] == ['mon_patient']
+    assert 'drs' in it['search_text'] and '患者监护' in it['search_text']
+    js = mr.SCRIPT
+    for token in ['mr-product-meta', '产品码：', '产品族：', '产品族未细分（仅产品码）', '关联产品族：']:
+        assert token in js, token
