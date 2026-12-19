@@ -27,6 +27,11 @@
 - 工程保存 profile 前调用 `normalize_profile()`，未知 ID 返回 `ProfileError`（类似现有 watchlist 拼写保护），不要静默扩大为全量 feed。
 - 岗位模板用 `role_defaults()` 展示默认建议；用户显式事件偏好覆盖模板。
 
+## profile 持久化参考（第 20 轮）
+
+- 可直接实例化 `ProfileStore(path, catalogs)`；保存/更新强制校验与 revision 冲突保护；独立 SQLite 表不触碰 `human.db`。
+- 若工程侧采用自己的用户偏好存储，至少保留本契约的字段与校验语义；用户显式设置优先于岗位模板。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。

@@ -202,3 +202,27 @@ def test_daily_adapter_handles_duns_entity_and_missing_url():
     ev = daily_item_to_event({'id':'x','title':'FDA 召回某器械','summary':'中文摘要','entity':'DUNS 002397347','importance':4})
     assert ev['company_names'] == ['DUNS 002397347']
     assert ev['source_type'] == 'other' and ev['product_codes'] == []
+
+
+def test_profile_store_save_update_revision_and_audit(tmp_path):
+    from medradar.myradar import ProfileStore, ProfileError
+    e = engine(); store = ProfileStore(str(tmp_path / 'my_radar.db'), e.catalogs)
+    try:
+        saved = store.save({'profile_id':'u1','company_ids':['philips'],'domain_ids':['patient_monitoring'],'role_id':'algorithm_engineer'})
+        assert saved['revision'] == 1 and saved['profile']['company_ids'] == ['philips']
+        upd = store.save({'profile_id':'u1','company_ids':['philips','masimo']}, profile_id='u1', expected_revision=1)
+        assert upd['revision'] == 2 and upd['profile']['company_ids'] == ['philips','masimo']
+        try:
+            store.save({'profile_id':'u1','company_ids':['philips']}, profile_id='u1', expected_revision=1); raise AssertionError('expected conflict')
+        except ProfileError:
+            pass
+        try:
+            store.save({'company_ids':['typo_company']}, profile_id='u2'); raise AssertionError('expected unknown company')
+        except ProfileError:
+            pass
+        assert store.get('u2') is None
+        trail = store.audit_trail('u1')
+        assert [x['action'] for x in trail] == ['profile.create','profile.update']
+        assert store.delete('u1') is True and store.get('u1') is None
+    finally:
+        store.close()
