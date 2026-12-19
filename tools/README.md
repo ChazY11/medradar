@@ -7,7 +7,7 @@ python tools/governance/gen_tool_index.py           # 重新生成
 python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 ```
 
-`tools/*.py` **147** 个，其中 **107** 个被某份文档或某个测试点名；**40** 个没有任何东西引用——它们仍然列出来，但那一列写着「否」，因为一个被点名却没人跑的工具和一个没被点名的工具都不是答案，而看不出区别最糟。
+`tools/*.py` **148** 个，其中 **107** 个被某份文档或某个测试点名；**41** 个没有任何东西引用——它们仍然列出来，但那一列写着「否」，因为一个被点名却没人跑的工具和一个没被点名的工具都不是答案，而看不出区别最糟。
 
 「点名」统计的是：`AGENTS.md`、`QUALITY_GATES.md`、`BACKLOG.md`、`docs/radar/AUDIT_20_ROUNDS.md`、`docs/radar/LINK_VERIFICATION.md`、`docs/radar/MERGE_PLAN.md`、`LEARNINGS.md`、`KNOWN_ISSUES.md`、`CONSTITUTION.md`，以及 `tests/test_*.py` 的全文。
 
@@ -76,6 +76,7 @@ python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 | `final_audit.py` | End-to-end audit: re-run the record's load-bearing scripts and check every claim-bearing artifact. | **否** |
 | `first_party_audit.py` | Which identifiers does a page show, and which of them actually open the record? | 是 |
 | `fix_claim_p2.py` | Repair claim P2: point it at a committed artifact instead of an uncommitted 5.6 MB prediction dump. | **否** |
+| `flagship_blind_probe.py` | Generic read-only blind probe for an unstudied device (no flagship JSON, no hardcoded conclusions). | **否** |
 | `flagship_citation_probe.py` | Does a dossier's citation *reproduce* the record it cites? (FLAGSHIP-001, network probe) | 是 |
 | `flagship_evidence_check.py` | Evidence gate for the FLAGSHIP-001 machine-readable dossiers under ``docs/data/flagship/``. | 是 |
 | `fulltext.py` | Fetch open-access full text into the same sidecar shape the 510(k) corpus uses. | 是 |

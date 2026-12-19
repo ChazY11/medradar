@@ -5073,6 +5073,15 @@ def _device_one_liner(head: Any, timeline: Any = None, *, failures: Any = None, 
 
     口径照抄那几张卡片：**公司级/品牌族这类限定词不能丢** —— 一个不带限定的「5 在研试验」会被读成「这台器械有 5 个」。
     """
+    _flagship_doc = getattr(timeline, "flagship", None)
+    if isinstance(_flagship_doc, dict) and _flagship_doc.get("status") == "resolved":
+        try:
+            from .flagship_evidence import render_flagship_summary as _render_flagship_summary
+            _flagship_line = _render_flagship_summary(_flagship_doc)
+            if _flagship_line:
+                return _flagship_line
+        except Exception:  # noqa: BLE001
+            pass
     clearances = 0
     dates: list[str] = []
     try:
@@ -5941,8 +5950,36 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
                    code_peers_gap: str = "", company_alternatives: Sequence[str] = (),
                    alias_from: str = "") -> str:
     refs = timeline.refs
+    _flagship = None
+    _flagship_html = ""
+    _flagship_summary = ""
+    _render_flagship_html = None
+    _render_flagship_summary = None
+    try:
+        from .flagship_evidence import (
+            resolve_flagship as _resolve_flagship,
+            render_flagship_html as _render_flagship_html,
+            render_flagship_summary as _render_flagship_summary,
+        )
+        _flagship = _resolve_flagship(query, refs=refs)
+        try:
+            timeline.flagship = _flagship
+        except Exception:  # noqa: BLE001
+            pass
+        _flagship_html = _render_flagship_html(_flagship) if _flagship else ""
+        _flagship_summary = _render_flagship_summary(_flagship) if _flagship else ""
+    except Exception:  # noqa: BLE001 - old page must still work without flagship data
+        _flagship = None
     if _device_needs_disambiguation(refs, query):
-        return _device_choice_page(refs, query)
+        _choice = _device_choice_page(refs, query)
+        if _flagship and _render_flagship_html:
+            try:
+                _compact = _render_flagship_html(_flagship, compact=True)
+                if _compact:
+                    _choice = _choice.replace("</body>", _compact + "</body>")
+            except Exception:  # noqa: BLE001
+                pass
+        return _choice
     if not refs:
         shape = _device_id_shape(query)
         # Two different misses. An identifier-shaped string that is absent is a coverage statement; anything
@@ -6002,7 +6039,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
                   '<a href="/device?query=X1209255">X1209255</a> · '
                   '<a href="/device?query=K213506">K213506</a> · '
                   '<a href="/device?query=Medtronic">Medtronic</a></p>'
-                + brand_evidence)
+                + _flagship_html + brand_evidence)
         return layout(title="没有找到 · MedRadar", body=body, active="device")
 
     head = refs[0]
@@ -6482,6 +6519,11 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
         timeline, failures, trials, patents, papers,
         lineage_state=_lineage_state, lineage_note=_lineage_note,
         decision_page=_decision_page_record((next(iter(timeline.clearances), "") or ""))))
+    if _flagship_summary:
+        zero_notes_html = ""
+        _question_ledger = ""
+    _legacy_scope_note = ('<p class="small muted">注：以下旧 510(k)/UDI 索引段落未包含上方旗舰档案；旧索引计数仅代表旧登记链。</p>'
+                          if _flagship_summary else "")
     body = f"""
 {_device_crumbs(head)}
 <h1>{esc(subject_name)}</h1>
@@ -6492,6 +6534,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 <div class="chips">{_identifier_chips(head)}</div>
 {_device_one_liner(head, timeline, failures=failures, trials=trials, papers=papers, patents=patents,
                    spec_count=spec_count)}
+{_flagship_html}
 {_company_alternatives_line(query, company_alternatives)}
 {_area_line(timeline)}
 <!-- The device's own record first. Before this, 批文/规格/失效 sat at line 20 of the rendered text, below the
@@ -6505,6 +6548,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 {_device_evidence_timeline(timeline, store)}
 {_official_and_direct_html(timeline)}
 <h2 id="s1">1 · 批文与规格</h2>
+{_legacy_scope_note}
 <p class="small muted">导出：<a href="/download?kind=device&format=md&q={esc(query)}">Markdown</a>
  · <a href="/download?kind=device&format=csv&q={esc(query)}">CSV</a>
  · <a href="/download?kind=device&format=json&q={esc(query)}">JSON</a>

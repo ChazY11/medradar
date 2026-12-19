@@ -1,0 +1,41 @@
+# ROLE 02 · 统一证据读取 API 契约（FLAGSHIP-002）
+
+Schema: `medradar.flagship.evidence.v1`（resolved payload）/ `medradar.flagship.resolution.v1`（resolution）/ `medradar.flagship.audit.v1`（audit）。
+
+## 端点（仅只读）
+| 端点 | 说明 |
+|---|---|
+| `GET /api/radar/flagship?query=<UDI/REF/PMA/K号/品牌/别名>` | 解析并返回统一旗舰证据 payload（含 scopes、sections、counts、data_conflicts） |
+| `GET /api/radar/flagship/products` | 十款产品摘要列表 |
+| `GET /api/radar/flagship/audit` | 十款接入审计（身份解析/来源/研究包/媒体/未知/前端可读区块） |
+| `GET /api/radar/device?query=...` | 原设备 API，响应新增 `flagship` |
+| `GET /api/devices/{id}` | 产品 API，自动附带 `flagship_evidence` |
+| `GET /api/flagship/resolve?query=...` / `/api/flagship/products` / `/api/flagship/audit` | 产品 API 命名空间等价入口 |
+
+## Payload 顶层字段
+- `schema, status(resolved|ambiguous|variant_excluded|not_found), query, slug, product_id, matched_by, confidence`
+- `title_zh, title_en, research_updated_at, source_file, identity`
+- `scope_notes[]`（适用边界：系统级 PMA/ADVENT、MAUDE 分口径、专利候选、研究包合并、组合索引冲突）
+- `data_conflicts[]`（`topic, portfolio_value, dossier_value, resolution, authoritative_source_file`）
+- `sections`：`specifications, components, fda_documents, original_pdfs, bench_tests, clinical_trials, publications, patents, maude, recalls, competitors, technology_timeline, regulatory, indications, regulatory_s007, sources, coverage_matrix, unknowns, conflicts, research_package, media_index, data_conflicts`
+- `counts`：原档案计数 + `research_package, rp_documents, rp_bench_tests, rp_rd_questions, media_assets`
+- `candidates[]`（ambiguous 候选）、`excluded[]`（NAV/35mm 等排除）
+
+## 每条重要证据的必需字段
+`source_id`, `source_url`, `page_or_section`, `subject_id`, `match_method`, `evidence_grade`, `verification_status`, `scope`, `observed_at`（另有 `source_ids[]`, `original_status`）。
+
+## 范围口径（前端必须按 scope 显示，禁止合并）
+- 系统级监管：PMA P230030 属 FARAPULSE 系统/家族；不是 31mm 型号独立批准。
+- 临床：ADVENT 为系统级研究，不是 31mm 单型号独立结果。
+- MAUDE（FARAWAVE）：`udi_exact_target=21`（UDI 精确）；`brand_string_31mm_catheter_not_udi_specific=862`；`brand_broad_not_device_specific=5665`；`any_udi_not_device_exact=28`。四者不可相加，均为报告数，不是发生率/故障率/因果。
+- 专利：`company_candidate_patent` 仅候选，不等于本型号内部实现 / FTO。
+- 研究包：`sections.research_package` 来自 ROLE01 `*.research-package-v1.json`，页级文档/工程验证只在原研究包提供页码时展示。
+- 组合索引冲突：PORTFOLIO 的 `maude=not extracted` 与专项档案冲突时以专项为准，冲突保留在 `data_conflicts`。
+
+## 示例（FARAWAVE 31mm）
+`GET /api/radar/flagship?query=00191506043148` → `status=resolved`, `matched_by=udi_di`, 15 规格、15 FDA 文档 / 9 PDF、3 台架验证、2 临床试验、1 召回、4 MAUDE 口径、29 来源；`sections.research_package` 含 6 页级 FDA 文档、9 项工程验证、4 研发问题；`sections.media_index.asset_count=12`。
+
+## 未完成/限制（如实）
+- 08/09/10 尚无 ROLE01 研究包；7/10 已有（含 EVOQUE）。
+- 本 PR 只读 JSON，无 DB 写入/迁移；生产发布由 ROLE03 负责。
+- `/flagship` 页面/重定向由 #1462 提供；本 API 与之共享产品身份但不替代其前端渲染。
