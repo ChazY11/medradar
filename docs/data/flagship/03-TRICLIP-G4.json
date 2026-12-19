@@ -168,5 +168,10 @@
       "T04",
       "T05"
     ]
+  },
+  "competitive_landscape": {
+    "peer": "04-EVOQUE",
+    "comparison_doc": "docs/flagship-001/TRICUSPID-COMPARISON.md",
+    "note": "Different technology (TTVR vs TEER), trial designs and endpoints; no cross-trial superiority comparison"
   }
 }
