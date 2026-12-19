@@ -177,7 +177,8 @@
         "clinical/technical evidence"
       ],
       "dossier_path": "docs/flagship-001/06-INTELLIVUE-MX850/README.md",
-      "structured_data_path": "docs/data/flagship/06-INTELLIVUE-MX850.json"
+      "structured_data_path": "docs/data/flagship/06-INTELLIVUE-MX850.json",
+      "postmarket_summary": "MAUDE MX850 23 (Injury1/Malfunction22/Death0); recall Z-0870-2026 all serials, did not alarm, Use error, 1,913,441 units, Open Classified"
     },
     {
       "id": "07",
