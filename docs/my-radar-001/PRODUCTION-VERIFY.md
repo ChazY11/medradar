@@ -52,3 +52,19 @@ Chrome headless 渲染：
 chrome --headless=new --disable-gpu --virtual-time-budget=12000 --dump-dom https://medradar.icu/daily/2026-12-19 > daily.html
 ```
 
+
+## 5. CDP 交互 E2E（第 33 轮，2026-12-20）
+
+使用 Chrome DevTools Protocol 在独立 D 盘临时 profile 中执行（只读服务器；仅浏览器本地 localStorage，测试后清除）：
+
+1. 首次打开：`#my-radar-root` mode=all；50 条可筛；三标签可见；0 个可见错误。
+2. 点击 `#mr-open`：设置面板 `我的雷达设置` 打开；渲染 120 个企业复选项（UI 只显示前 120 家）与 19 个技术域复选项；Philips、patient_monitoring 可选中。
+3. 选择 Philips + patient_monitoring + 事件 `product_recall=必须关注`，点击“保存设置”：
+   - localStorage `medradar.myradar.v1` 写入 `selected_company_ids:['philips']`、`selected_domains:['patient_monitoring']`、`priority_rules:{product_recall:'must'}`、`onboarded:true`；
+   - 当前页切到 My 模式；当日该组合命中 0 条（诚实空结果）。
+4. 刷新页面：localStorage 偏好完整保留；雷达发现显示 3 条；全部视图仍显示 50 条。
+5. **发现 bug**：保存后 `default_view` 仍为 `all`，刷新后页面回到“全部”而非“我的情报”。根因：保存处理先调用 `savePrefs(prefs)`，随后才设置 `prefs.default_view='my'`。
+6. 修复（`my_radar_assets.py`）：在 `savePrefs(prefs)` 之前设置 `prefs.default_view='my'`。新增静态回归断言；001B 测试 13 项通过。
+
+> 修复代码已合并/待部署时以实际部署为准；本轮 E2E 是在修复前生产页面执行的证据。未写服务器数据库或用户账号偏好。
+
