@@ -1,0 +1,178 @@
+{
+  "schema": "flagship-002.real-product-images.v1",
+  "generated_at": "2026-12-19T13:20:00Z",
+  "policy": {
+    "source": "Official manufacturer product pages, official brochures/IFU, or regulator documents only",
+    "generated_images": "not allowed in public frontend",
+    "self_drawn_svgs": "not allowed as product imagery",
+    "attribution": "link original source; copyright remains with source; verify reuse permission before any local mirror",
+    "status_values": [
+      "in_use_official",
+      "official_image_url_collected",
+      "pending_official_image"
+    ]
+  },
+  "counts": {
+    "products": 10,
+    "in_use_official": 1,
+    "official_image_url_collected": 3,
+    "pending_official_image": 6
+  },
+  "products": [
+    {
+      "product_id": "FARAWAVE-01",
+      "brand": "Boston Scientific",
+      "product": "FARAWAVE 1.0 31 mm Pulsed Field Ablation Catheter",
+      "status": "in_use_official",
+      "official_source_page": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+      "assets": [
+        {
+          "asset_id": "FARAWAVE-01-IMG1",
+          "local_path": "/flagship/assets/farawave-31mm-flower.jpg",
+          "alt": "FARAWAVE 31 mm official product image (flower position)",
+          "source": "Boston Scientific official product page",
+          "status": "in_use_official",
+          "wired_in": [
+            "flagship_pages.py",
+            "showcase_pages.py"
+          ]
+        },
+        {
+          "asset_id": "FARAWAVE-01-IMG2",
+          "local_path": "/flagship/assets/farawave-31mm-basket-angle.jpg",
+          "alt": "FARAWAVE 31 mm official product image (basket/flower + guidewire)",
+          "source": "Boston Scientific official product page",
+          "status": "in_use_official",
+          "wired_in": [
+            "flagship_pages.py"
+          ]
+        },
+        {
+          "asset_id": "FARASTAR-IMG1",
+          "local_path": "/flagship/assets/farastar-generator-official.png",
+          "alt": "FARASTAR 发生器官方产品图",
+          "source": "Boston Scientific official product page",
+          "status": "in_use_official",
+          "wired_in": [
+            "flagship_pages.py"
+          ]
+        },
+        {
+          "asset_id": "FARADRIVE-IMG1",
+          "local_path": "/flagship/assets/faradrive-sheath-official.jpg",
+          "alt": "FARADRIVE 可调弯鞘官方产品图",
+          "source": "Boston Scientific official product page",
+          "status": "in_use_official",
+          "wired_in": [
+            "flagship_pages.py"
+          ]
+        }
+      ]
+    },
+    {
+      "product_id": "06-INTELLIVUE-MX850",
+      "brand": "Philips",
+      "product": "IntelliVue MX850",
+      "status": "official_image_url_collected",
+      "official_source_page": "https://www.philips.com/healthcare/product/HC866470/intellivue-mx850-patient-monitor",
+      "assets": [
+        {
+          "asset_id": "MX850-IMG1",
+          "url": "https://images.philips.com/is/image/philipsconsumer/7a1df1a54ca4420a9c76aa8b00db4b44",
+          "source": "Philips official product page og:image",
+          "status": "official_image_url_collected",
+          "wired_in": [],
+          "note": "Official Philips image URL captured 2026-12-19; pending visual review and ROLE03 wiring."
+        }
+      ]
+    },
+    {
+      "product_id": "04-EVOQUE",
+      "brand": "Edwards Lifesciences",
+      "product": "EVOQUE Tricuspid Valve Replacement System",
+      "status": "official_image_url_collected",
+      "official_source_page": "https://www.edwards.com/healthcare-professionals/products-services/transcatheter-mitral-tricuspid-technologies/evoque-tricuspid-valve-replacement-system-old",
+      "assets": [
+        {
+          "asset_id": "EVOQUE-IMG1",
+          "url": "https://assets-us-01.kc-usercontent.com:443/6239a81e-8f0f-0040-a1df-b4932a10f6ae/2ff69ed4-4059-482f-bd3c-346be4e6cb58/brochure%20-%20EVOQUE%20system%20brochure.jpg",
+          "source": "Edwards official EVOQUE system brochure image on product page",
+          "status": "official_image_url_collected",
+          "wired_in": [],
+          "note": "Official brochure image (not a generated graphic); verify image content/crop and reuse permission before mirroring."
+        }
+      ]
+    },
+    {
+      "product_id": "05-VOLUSON-SIGNATURE-20",
+      "brand": "GE HealthCare",
+      "product": "Voluson Signature 20",
+      "status": "official_image_url_collected",
+      "official_source_page": "https://www.gehealthcare.com/middle-east/products/ultrasound/voluson/voluson-signature20",
+      "assets": [
+        {
+          "asset_id": "VOLUSON-IMG1",
+          "url": "https://s7d9.scene7.com/is/image/gehealthcare/Voluson-Signature-20-Hero-Banner-1?$desktop-1920x650$&fmt=avif",
+          "source": "GE HealthCare official product page hero banner",
+          "status": "official_image_url_collected",
+          "wired_in": [],
+          "note": "Official hero banner cand. 2026-12-19; verify framing and browser compatibility before wiring."
+        }
+      ]
+    },
+    {
+      "product_id": "02-MICRA-AV2",
+      "brand": "Medtronic",
+      "product": "Micra AV2",
+      "status": "pending_official_image",
+      "official_source_page": "https://www.medtronic.com/en-ae/healthcare-professionals/products/cardiac-rhythm/pacing-systems/pacemakers/micra-av2-leadless-pacemaker.html",
+      "assets": [],
+      "note": "Medtronic page returned access-denied (1105 bytes) from server; no real product image URL verified yet. Frontend must use explicit placeholder."
+    },
+    {
+      "product_id": "03-TRICLIP-G4",
+      "brand": "Abbott",
+      "product": "TriClip G4",
+      "status": "pending_official_image",
+      "official_source_page": "https://www.cardiovascular.abbott/us/en/hcp/products/structural-heart/transcatheter-valve-solutions/triclip.html",
+      "assets": [],
+      "note": "Official page OG image is corporate banner, not product-specific; no official product image URL verified yet."
+    },
+    {
+      "product_id": "07-EVITA-V800",
+      "brand": "Draeger",
+      "product": "Evita V800",
+      "status": "pending_official_image",
+      "official_source_page": "https://www.draeger.com/en_US/Products/Ventilation/Evita-V800",
+      "assets": [],
+      "note": "Draeger product page returned HTTP 403; official product photo URL not verified yet."
+    },
+    {
+      "product_id": "08-HUGO-RAS",
+      "brand": "Medtronic / Covidien",
+      "product": "Hugo RAS",
+      "status": "pending_official_image",
+      "official_source_page": "https://www.medtronic.com/en-us/healthcare-professionals/specialties/surgical-robotics/hugo-robotic-assisted-surgery/products-and-system.html",
+      "assets": [],
+      "note": "Medtronic page returned 1105-byte access denial; official user guide PDF also denied; no real product photo URL verified yet."
+    },
+    {
+      "product_id": "09-HARMONIC-1100",
+      "brand": "J&J MedTech / Ethicon",
+      "product": "HARMONIC 1100",
+      "status": "pending_official_image",
+      "official_source_page": "https://www.jnjmedtech.com/en-US/products/surgery/surgical-energy/harmonic-1100-shears/",
+      "assets": [],
+      "note": "Official page returned HTTP 403; no official product image URL verified yet."
+    },
+    {
+      "product_id": "10-MASIMO-ROOT",
+      "brand": "Masimo",
+      "product": "Root",
+      "status": "pending_official_image",
+      "official_source_page": "https://www.masimo.com/products/root/",
+      "assets": [],
+      "note": "Masimo page returned HTTP 403; no official product image URL verified yet."
+    }
+  ]
+}

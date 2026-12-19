@@ -1592,3 +1592,13 @@ entries:
     status: GREEN
     content: json
     synthetic: false
+  - path: docs/data/flagship/FLAGSHIP-002.portfolio-index-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship/FLAGSHIP-002.real-product-images-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
