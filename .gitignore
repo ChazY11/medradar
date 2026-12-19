@@ -58,3 +58,9 @@ medradar/product/activation.json
 # 工具运行状态（verdict_sweep 的棘轮），不是源文件：可再生，不入库
 .wkf/
 *.git-commit-msg.txt
+
+# SHOWCASE-001: local browser/PDF evidence; the tracked .log files preserve every run.
+verifier/runs/research-center-browser.json
+verifier/runs/research-center-pdf-audit.json
+verifier/runs/research-center-integration.json
+docs/showcase-001/screenshots/

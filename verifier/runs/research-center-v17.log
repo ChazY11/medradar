@@ -1,0 +1,25 @@
+
+timestamp=2026-12-19T03:38:23.771766+00:00
+command=playwright-cli --raw run-code --filename=verifier/v17/browser.js
+exit_code=1
+values=empty browser output; browser was not open
+
+timestamp=2026-12-19T03:39:45.303Z
+command=playwright-cli run-code --filename=verifier/v17/browser.js
+exit_code=1
+values={"checks":88,"passed":8,"failed":80,"reportViewportChecks":72,"screenshots":84,"errors":2}; global CSS collisions: nowrap tracks, 74px TOC, sticky report header
+
+timestamp=2026-12-19T03:42:53.034Z
+command=playwright-cli run-code --filename=verifier/v17/browser.js
+exit_code=1
+values={"checks":88,"passed":87,"failed":1,"reportViewportChecks":72,"screenshots":12,"errors":1}; remaining no-JS hit interception from sticky .report-head
+
+timestamp=2026-12-19T03:44:46.587Z
+command=playwright-cli run-code --filename=verifier/v17/browser.js
+exit_code=0
+values={"checks":90,"passed":90,"failed":0,"reportViewportChecks":72,"screenshots":12,"errors":0}
+
+timestamp=2026-12-19T03:48:48.334Z
+command=playwright-cli run-code --filename=verifier/v17/browser.js
+exit_code=0
+values={"checks":90,"passed":90,"failed":0,"reportViewportChecks":72,"screenshots":12,"errors":0}; final --production preview entrypoint
