@@ -519,3 +519,8 @@ def test_saved_summary_clickable_sections():
     js = mr.SCRIPT
     for token in ['bb.dataset.summarySec', "openPanel('settings',bb.dataset.summarySec)", "['企业 '+", "'companies']", "'products']", "'domains']", "'events']"]:
         assert token in js, token
+
+
+def test_prefs_backup_textarea_accessible_name():
+    js = mr.SCRIPT
+    assert 'id="mr-prefs-json" aria-label="偏好备份文本（导出/导入）"' in js
