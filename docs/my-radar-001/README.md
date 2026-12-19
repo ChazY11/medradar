@@ -70,9 +70,13 @@
 
 - 001A 区分中国 NMPA 注册证获批（regulatory_clearance_other）与变更/延续（regulatory_change_other）；生产唯一事件 clearance_other 3→11、change_other 24→16；001A 测试 29 项通过。
 
+## 第 35 轮新增
+
+- 100 条真实事件审计 v2：修复 8 类误匹配；001A 测试 30 项、001B 测试 16 项通过；详见 `AUDIT-100-v2.md`。
+
 ## 当前企业覆盖
 
-- curated 76 家（含生产 daily 高频商业企业）+ 自动合并 `config/companies_device.json`（51 家）后共 **109 家 canonical 企业**。
+- curated 77 家（含生产 daily 高频商业企业）+ 自动合并 `config/companies_device.json`（51 家）后共 **110 家 canonical 企业**（生产当前部署仍为 109 curated，待下轮部署同步鱼跃）。
 
 ## 快速验证
 

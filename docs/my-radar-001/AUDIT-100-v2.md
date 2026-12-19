@@ -1,0 +1,42 @@
+# MY-RADAR-001A · 100 条真实事件人工审计 v2（第 35 轮）
+
+> 样本：生产 2026-12-05 至 12-19 的 15 个 daily JSON，去重得到 256 个唯一事件；使用固定随机种子 20261220 抽取 100 个唯一事件。对每条查看标题、摘要、现有 kind、001A 事件类型/企业/领域/技术输出，标记明显误匹配。单审（AI），不是双人独立标注，不计算精确率。
+
+## 1. 审计发现的 8 类错误与修复
+
+| # | 错误样例 | 误判 | 根因 | 修复 |
+|---|---|---|---|---|
+| 1 | B.Braun `Infusomat Volumetric Infusion Pump` | 归入 `ultrasound_imaging` | 超声域泛词 `volumetric` | 移除裸 volumetric，改为 `volumetric ultrasound` / 容积超声等短语 |
+| 2 | `ORBIT 3D Body Scanner`、`Three-Dimensional VR...` | 归入 `ultrasound_imaging` | 超声域泛词 `三维` | 移除裸“三维/4D”，只保留“三维超声/4D超声/容积超声” |
+| 3 | `Tablo Hemodialysis System Console`、`Bolt CONSOLE SEISMIQ IVL` | 归入 `surgical_robotics` | 机器人域泛词“控制台/open console” | 001A 与 001B 都收紧为“手术机器人控制台/surgeon console/robot console”等短语 |
+| 4 | `PrisMax V2-US Hemodialysis Delivery System` | 归入 `cardiovascular_intervention` | 心血管域泛词 `delivery system` | 改为“导管输送系统/catheter delivery system/stent delivery system”等 |
+| 5 | `Target Global Acquisition I Corp. 提交 8-K` | 误判 `acquisition` | 并购正则匹配公司名中的 `Acquisition` | 去掉裸 acquisition，改为 `acquir(e/ed/ing)`、`acquisition of`、merger/takeover/buyout/buy 等动作词 |
+| 6 | `Clinical Outcomes and Parental Satisfaction of Zirconia Crowns` | 误判 `clinical_trial_results` | 001A 结果正则包含裸 `outcome` | 收紧为 results/结果/达到主要终点/primary endpoint met/readout/topline；观察性研究 Outcomes 标题不再算结果 |
+| 7 | `MHRA: Do not use heated or frozen tummy belts...risk of serious burns` | 误判 `regulatory_change_other` | 安全警告正则未覆盖该措辞 | 增加 `do not use ... risk`、`stop using affected`、`警告勿用` 等安全警示模式，归 `safety_alert` |
+| 8 | `Edwards recalls Ecliptis...`、`鱼跃医疗...取得医疗器械注册证` | 企业未识别 | 缺 Edwards 简称 / 缺鱼跃 canonical 实体 | 001A 增加 Edwards alias，新增 `yuwell`（鱼跃医疗）canonical 实体；企业主表 110 家（curated 77 + 合并上游去重） |
+
+## 2. 修复后真实样本指标（生产 daily JSON，15 天/622 行/256 唯一事件）
+
+| 指标 | 修复后 |
+|---|---:|
+| 企业直接命中（唯一事件） | 29.30% |
+| 企业任意匹配（唯一事件） | 33.20% |
+| 领域原文明确（唯一事件） | 22.27% |
+| 技术原文明确（唯一事件） | 7.03% |
+| 产品家族解析（唯一事件） | 12.89% |
+| 标准事件类型非 other | 93.75% |
+| 未分类 other | 6.25% |
+
+行级（622 行）影子对比口径：001A 企业直接 45.82%、领域 explicit 21.54%、技术 6.43%；001B 经收紧后 domain_any 45.82%、tech_any 17.52%、company_curated 47.43%。
+
+001A 唯一事件类型分布（修复后）：`regulatory_clearance_other` 11、`regulatory_change_other` 14、`fda_510k_clearance` 31、`clinical_trial_status_change` 100、`product_recall` 34、`other` 16、`financial_report` 24、`financing` 7、`acquisition` 6、`safety_alert` 2、`organization_people_change` 5、`partnership` 2、`paper_publication` 1、`guideline_update` 1、`new_product_launch` 1、`manufacturing_change` 1。
+
+## 3. 残留与限制
+
+- 本次为单人逐条审计（100 条），不是双盲/双人独立标注；不对外宣称准确率。
+- 真实样本中大学、医院、研究机构不作为公司（只进入当日动态实体）；这会降低“企业”口径但不污染 canonical 公司主表。
+- ClinicalTrials.gov 记录大多归 `clinical_trial_status_change`（100 条）；只有显式结果词才归结果，仍可能漏掉未使用标准措辞的真实结果新闻。
+- 领域标签仍是粗粒度主题标签；新域词表在 001B 仍为简单子串匹配，覆盖提升不等于精度。
+- 产品家族依赖结构化 `product_code`（164/622 行），无码事件仍无法解析。
+- 001B 页面最新代码尚未包含本轮 001A 修复（仅同类“控制台”词已同步到 001B 域模块）；生产部署由 ROLE03 执行。
+

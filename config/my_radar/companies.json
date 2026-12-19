@@ -359,7 +359,8 @@
       "aliases": [
         "Edwards Lifesciences LLC",
         "Edwards Lifesciences Corporation",
-        "爱德华"
+        "爱德华",
+        "Edwards"
       ],
       "brands": [
         "EVOQUE",
@@ -1511,6 +1512,27 @@
         "MY-RADAR-001B company catalog alignment"
       ],
       "provenance": "001b_catalog"
+    },
+    {
+      "canonical_company_id": "yuwell",
+      "name_zh": "鱼跃医疗",
+      "name_en": "Yuwell",
+      "aliases": [
+        "鱼跃医疗（002223）",
+        "鱼跃医疗",
+        "鱼跃",
+        "Yuwell",
+        "Jiangsu Yuyue Medical"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
     }
   ]
 }
