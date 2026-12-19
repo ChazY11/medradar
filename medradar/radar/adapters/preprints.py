@@ -21,6 +21,8 @@ inventing a publication date for it today would be a fabrication.
 from __future__ import annotations
 from ..watermark import utc_today
 
+import html
+import re
 from datetime import date, timedelta
 from typing import Any, Iterable, Mapping
 
@@ -143,17 +145,46 @@ class PreprintAdapter:
         return RuleMapper(self.taxonomy).map(record)
 
 
+_TAG = re.compile(r"</?[A-Za-z][^>]*>")
+#: Inline markup that sits *inside* a word on both servers - ``2<sup>nd</sup>-line``,
+#: ``<i>Escherichia coli</i>``. Collapsed to nothing so the word survives whole; block-ish tags
+#: are handled by ``_TAG`` and become a space so two words on either side cannot be joined.
+_INLINE_TAG = re.compile(
+    r"</?(?:i|b|u|em|strong|sup|sub|span|scp|sc|tt|small|var|code)(?:\s[^>]*)?>", re.IGNORECASE)
+_ZERO_WIDTH = re.compile(r"[\u200b\u200c\u200d\ufeff]")
+
+
+def _plain(value: Any) -> str:
+    """Unescape entities, strip real HTML tags, remove zero-width and collapse spaces.
+
+    bioRxiv/medRxiv answer in JSON, but a JSON string is not a promise of plain text: some
+    titles and abstracts carry entities (``&amp;``) or markup. Nothing downstream cleans them
+    again - a tag or entity would be stored verbatim in ``observation.title``/``text`` and
+    quoted back to the reader, and a search for ``B`` would miss ``&amp;``. Only tags that
+    start with a letter are stripped, so ``<=0.5`` and ``>=32`` survive. Inline tags vanish
+    into nothing rather than becoming a space: ``2<sup>nd</sup>-line`` has to stay the single
+    word ``2nd-line`` or a search for it misses the record.
+    """
+    text = html.unescape(str(value or ""))
+    text = _INLINE_TAG.sub("", text)
+    text = _TAG.sub(" ", text)
+    text = _ZERO_WIDTH.sub("", text)
+    return " ".join(text.split())
+
+
 def _record(raw: Mapping[str, Any], server: str) -> RawRecord | None:
-    doi = str(raw.get("doi") or "").strip()
-    title = " ".join(str(raw.get("title") or "").split())
+    doi = _plain(raw.get("doi"))
+    title = _plain(raw.get("title"))
     if not doi and not title:
         return None
     posted = normalize_moment(raw.get("date"))
-    authors = [part.strip() for part in str(raw.get("authors") or "").split(";") if part.strip()]
-    institution = str(raw.get("author_corresponding_institution") or "").strip()
-    published = str(raw.get("published") or "NA").strip()
-    abstract = " ".join(str(raw.get("abstract") or "").split())
-    category = str(raw.get("category") or "").strip()
+    # Clean before splitting: an entity's own `;` (``&amp;``) is not an author separator.
+    authors = [name for part in _plain(raw.get("authors")).split(";")
+               if (name := part.strip())]
+    institution = _plain(raw.get("author_corresponding_institution"))
+    published = _plain(raw.get("published")) or "NA"
+    abstract = _plain(raw.get("abstract"))
+    category = _plain(raw.get("category"))
 
     return RawRecord(
         source="preprints",
