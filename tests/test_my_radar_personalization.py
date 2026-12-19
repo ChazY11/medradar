@@ -358,3 +358,12 @@ def test_ignored_event_ids_excludes_personal_but_not_global_safety():
     assert pp['ignored_event_ids'] == ['s1']
     back, w2 = profile_to_prefs_001b(pp, e.catalogs)
     assert back['ignored_event_ids'] == ['s1']
+
+
+def test_nmpa_registration_approval_vs_change():
+    e = engine()
+    assert e.classify({'title':'九强生物（300406）：关于取得医疗器械注册证书的公告','summary':'公司产品取得注册证'})['event_type_ids'] == ['regulatory_clearance_other']
+    assert e.classify({'title':'康泰医学（300869）：关于公司医疗器械注册证变更的公告'})['event_type_ids'] == ['regulatory_change_other']
+    assert e.classify({'title':'阳普医疗（300030）：关于全资子公司医疗器械产品完成延续注册的公告'})['event_type_ids'] == ['regulatory_change_other']
+    assert e.classify({'title':'维力医疗关于公司产品获得二类医疗器械注册证的公告'})['event_type_ids'] == ['regulatory_clearance_other']
+    assert e.classify({'title':'CMS extends enrollment deadline','kind':'approval'})['event_type_ids'] == ['regulatory_change_other']

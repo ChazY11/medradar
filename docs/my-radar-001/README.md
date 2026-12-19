@@ -66,6 +66,10 @@
 
 - 生产 CDP E2E：设置面板/保存/localStorage/刷新恢复/Discovery 全部验证；发现并修复 `default_view` 写入顺序导致刷新回退“全部”的 bug；001B 测试 13 项通过。
 
+## 第 34 轮新增
+
+- 001A 区分中国 NMPA 注册证获批（regulatory_clearance_other）与变更/延续（regulatory_change_other）；生产唯一事件 clearance_other 3→11、change_other 24→16；001A 测试 29 项通过。
+
 ## 当前企业覆盖
 
 - curated 76 家（含生产 daily 高频商业企业）+ 自动合并 `config/companies_device.json`（51 家）后共 **109 家 canonical 企业**。

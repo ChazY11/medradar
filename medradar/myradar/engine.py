@@ -108,6 +108,10 @@ def _event_type(text: str, event: Mapping[str, Any]) -> tuple[str, str, float]:
         return 'paper_publication', 'paper/research wording', 0.78
     if rx(r'(conference|symposium|trade show|展会|学术会议)'):
         return 'conference_market', 'conference/market wording', 0.72
+    if rx(r'(变更注册|延续注册|注册证变更|注册变更|延续注册证|注销注册|撤销注册)'):
+        return 'regulatory_change_other', 'registration change/renewal wording', 0.74
+    if rx(r'(取得.{0,20}注册证|获得.{0,20}注册证|获.{0,12}注册证|批准注册|注册证获批|医疗器械注册证|医疗器械注册证书|注册证书)'):
+        return 'regulatory_clearance_other', 'NMPA/regional medical device registration approval wording', 0.76
     fallback = {'merger':'acquisition','licensing':'partnership','approval':'regulatory_change_other','clearance':'fda_510k_clearance','clinical':'paper_publication','trial':'clinical_trial_status_change','regulatory':'regulatory_change_other'}.get(kind)
     if fallback:
         return fallback, 'existing kind fallback: '+kind, 0.52
