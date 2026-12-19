@@ -146,7 +146,7 @@
       "role": "22英寸显示/触摸/报警/数据管理主机",
       "source_ids": [
         "X01",
-        "X05"
+        "X08"
       ],
       "grade": "A"
     },
@@ -155,7 +155,7 @@
       "role": "4槽模块架；MX850最多连接2个（并行或串行），合计8槽",
       "source_ids": [
         "X01",
-        "X05"
+        "X08"
       ],
       "grade": "A"
     },
@@ -163,7 +163,7 @@
       "component": "External measurement modules",
       "role": "通过FMX-4连接以获取生理测量",
       "source_ids": [
-        "X05"
+        "X08"
       ],
       "grade": "A"
     },
@@ -181,7 +181,7 @@
       "date": "2021-10-07",
       "event": "K210906 510(k) 决定：MX750/MX850/FMX-4；predicate MX800/FMS-4",
       "source_ids": [
-        "X05",
+        "X08",
         "X02"
       ],
       "grade": "A"
@@ -214,7 +214,7 @@
       "date": "2025-10-31",
       "event": "召回 Z-0870-2026 发起（监测仪未报警风险）",
       "source_ids": [
-        "X04"
+        "X05"
       ],
       "grade": "A"
     },
@@ -365,7 +365,7 @@
       "action": "URGENT Medical Device Correction notice dated 2025-10-31; distributors forward notice and collect response forms; consignees notify users and re-evaluate/reconfigure devices",
       "quantity": "1,913,441 units",
       "source_ids": [
-        "X04"
+        "X05"
       ]
     },
     "safety_notices": [
@@ -405,7 +405,7 @@
       "limitations": "FDA召回未给各报告裁定因果；FSN无法计算发生率或伤害概率。",
       "rd_implication": "报警管理设计应强制显性状态、二次确认、关键报警不可永久静音/关闭，并纳入可用性验证。",
       "source_ids": [
-        "X04",
+        "X05",
         "X06"
       ]
     },
@@ -432,14 +432,14 @@
       "limitations": "未取得全部软硬件差异清单；不能据此推断性能提升幅度。",
       "rd_implication": "竞争对比应区分测量平台延续、显示/工作流软件升级与真正的新临床能力；市场宣传需对应到具体变更。",
       "source_ids": [
-        "X05"
+        "X08"
       ]
     }
   ],
   "presentation_tiers": {
     "executive_30s": "Philips IntelliVue MX850是22英寸高端床旁监护仪（866470，MHX）；K210906显示其是MX800/FMS-4的硬件软件演进。最大风险是报警管理与网络可用性：Z-0870-2026未报警召回1,913,441台（Use error）；2026年FSN还披露AD75/AD85+R.00.01/R.00.02的OCSP重启风险。",
     "technical_5min": "讲清22英寸1920×1080 pCAP、16波形、2×FMX-4最多8槽、LAN/RS232/4USB/护士呼叫/ECG同步/2MSL/RFID；K210906硬件/GUI/Electronic Strip/Remote Applications变更；报警关闭(2025 FSN/Z-0870)与OCSP重启(2026 FSN)两条风险链；与MX800的换代逻辑；证据缺口。",
-    "deep_20min": "展开：UDI/版本/510k时间线、K210906 p2-3技术变更、连接与模块架构、Z-0870-2026召回1,913,441台与Use error、FSN 2025/2026原文细节、MAUDE 23条边界、从两条风险链提炼报警/网络工程要求、媒体与原始文件链接。"
+    "deep_20min": "展开：UDI/版本/510k时间线、K210906 p2-3技术变更、连接与模块架构、Z-0870-2026召回1,913,441台与Use error、FSN 2025/2026原文细节、MAUDE 23条边界、从两条风险链提炼报警/网络工程要求、媒体与原始文件链接。 完整深读见 docs/flagship-001/06-INTELLIVUE-MX850/deep-read-20min.md"
   },
   "unknowns": [
     "完整Philips MX850 IFU/技术数据原文与页码（越南MOH 403）",
