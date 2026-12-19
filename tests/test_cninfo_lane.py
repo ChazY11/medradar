@@ -51,9 +51,13 @@ def test_the_lane_is_registered_and_scheduled():
     root = Path(__file__).resolve().parents[1]
     registry = (root / "tools" / "ops" / "source_registry.py").read_text(encoding="utf-8")
     script = (root / "deploy" / "intel" / "scan_events.sh").read_text(encoding="utf-8")
+    # `NETWORKS` 住在 `medradar/radar/source_health.py`（运维工具反过来引用它，所以它是唯一来源）。
+    # 本条断言原本读的是 `source_registry.py`，那里从来没有这个字典，于是它从写下那天起就必红——
+    # 2026-12-19 实测：干净工作树上也失败。要求不变，只是改成读真正持有它的文件。
+    health = (root / "medradar" / "radar" / "source_health.py").read_text(encoding="utf-8")
 
     assert '"cninfo_announcements"' in registry, "要进台账"
-    assert '"A 商业与战略": ["sec_edgar", "hkex_news", "cninfo_announcements"]' in registry, \
+    assert '"A 商业与战略": ["sec_edgar", "hkex_news", "cninfo_announcements"]' in health, \
         "A 网络要包含这条中国来源"
     assert "scan_cninfo.py" in script, "要接进两小时扫描链"
 
