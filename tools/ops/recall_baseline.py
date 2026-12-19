@@ -28,6 +28,10 @@ from pathlib import Path
 DEFAULT_DB = "/srv/medradar/data/radar/radar.db"
 DEFAULT_BASELINE = "/srv/medradar/radar/app/docs/radar/RECALL_BASELINE_V0.json"
 
+#: How close the world's own date has to be before a hit counts as **this** event.
+#: EVOLUTION-002 R20 measured the difference this threshold makes: keyword coverage 8/10, same event 1/10.
+SAME_EVENT_DAYS = 90
+
 
 def _ro(db: str) -> sqlite3.Connection:
     connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=30)
@@ -80,21 +84,36 @@ def search(connection: sqlite3.Connection, event: dict, window_before: int, wind
         return {"id": event["id"], "found": False,
                 "reason": "no observation or event title matched company ∩ product anywhere in the corpus"}
 
-    # Verified against the world's own date when we have one, otherwise fall back to the baseline's date.
-    def _distance(item: dict) -> float:
+    def _world(item: dict) -> datetime | None:
+        """The world's own date for a candidate, or None when the row carries no usable one."""
+        if not item.get("world_date"):
+            return None
         try:
-            world = _moment(item["world_date"]) if item.get("world_date") else date
+            return _moment(item["world_date"])
         except (TypeError, ValueError):
-            world = date
-        return abs((world - date).total_seconds())
+            return None
 
-    best = min(candidates, key=_distance)
+    def _rank(item: dict) -> tuple[int, float]:
+        """A candidate the world dates outranks one it does not.
+
+        An undated row used to borrow the baseline's own date and score distance **0**, so it beat every dated
+        row: the event was reported "world date not verified" while a dated match for the same event sat further
+        down the same list. Nearest dated row first; undated rows only when nothing is dated.
+        """
+        world = _world(item)
+        if world is None:
+            return (1, 0.0)
+        return (0, abs((world - date).total_seconds()))
+
+    best = min(candidates, key=_rank)
+    world = _world(best)
+    same_event = world is not None and abs((world - date).total_seconds()) <= SAME_EVENT_DAYS * 86400
     latency = (_moment(best["seen_at"]) - date).total_seconds() / 86400
     return {"id": event["id"], "found": True, "best": best,
             "latency_days": round(latency, 1),
             "observations": len(hits), "events": len(event_hits),
-            "date_agrees_with_world": bool(best.get("world_date"))
-            and abs((_moment(best["world_date"]) - date).total_seconds()) <= 90 * 86400}
+            "same_event": same_event,
+            "date_agrees_with_world": same_event}
 
 
 def run(db: str, baseline_path: str) -> dict:
@@ -108,8 +127,15 @@ def run(db: str, baseline_path: str) -> dict:
     finally:
         connection.close()
     found = [item for item in results if item["found"]]
+    same_event = [item for item in results if item.get("same_event")]
+    total = len(results)
     return {"baseline": baseline_path, "window": {"before_days": before, "after_days": after},
-            "events": len(results), "found": len(found), "missed": len(results) - len(found),
+            "events": total, "found": len(found), "missed": total - len(found),
+            "same_event": len(same_event),
+            # Two different questions with two different answers (R20: 8/10 vs 1/10). Both are printed, and the
+            # one the founder measures is `discovery_rate` - never `keyword_coverage`.
+            "keyword_coverage": round(len(found) / total, 3) if total else None,
+            "discovery_rate": round(len(same_event) / total, 3) if total else None,
             "results": results}
 
 
@@ -126,11 +152,20 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     print(f"漏报基准 v0 · {report['events']} 条外部已知事件 · "
           f"窗口 -{report['window']['before_days']}d..+{report['window']['after_days']}d")
-    print(f"命中 {report['found']} · 未发现 {report['missed']}")
+    print(f"同事件发现 {report['same_event']}/{report['events']} ({(report['discovery_rate'] or 0) * 100:.1f}%)"
+          f"   ← 发现率：世界日期与样本日期相差 ≤{SAME_EVENT_DAYS} 天")
+    print(f"关键词覆盖 {report['found']}/{report['events']} ({(report['keyword_coverage'] or 0) * 100:.1f}%)"
+          f"   ← 只是「同公司 ∩ 同产品」出现在标题里，**不是**发现了同一件事")
+    print(f"未发现 {report['missed']}")
     for item in report["results"]:
         if item["found"]:
             best = item["best"]
-            agrees = "世界日期一致" if item.get("date_agrees_with_world") else "世界日期未核"
+            if item.get("same_event"):
+                agrees = "同一件事"
+            elif best.get("world_date"):
+                agrees = "另一件事"
+            else:
+                agrees = "世界日期未核"
             world = (best.get("world_date") or "—")[:10]
             print(f"  ✓ {item['id']:<26} {best['kind']:<11} {best['source']:<20} "
                   f"世界日期 {world:<10} 时延 {item['latency_days']:>8.1f} 天 · {agrees} · {best['title'][:36]}")
