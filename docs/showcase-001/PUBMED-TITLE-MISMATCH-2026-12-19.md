@@ -41,3 +41,12 @@
 - 词重合规则：manifest 标题（去除 'PubMed <id> —' 前缀）与 NCBI 标题归一化后，实词重合度 < 0.6 列人工复核；
 - 修正前用 NCBI esummary 确认新 PMID 的标题与年份精确匹配；
 - 本次仅审计 manifest 中 PubMed 链接的直接 PMID，不含 PubMed 检索 query 结果或其他 DOI/网页链接。
+
+## 14:10 追加修复 2 个（NCBI 标题精确验证）
+| 报告 | source_id | 旧 PMID | 新 PMID | 正确论文 |
+|---|---|---|---|---|
+| B06 | B06-S14 | 30152768 | 30145927 | Percutaneous Repair or Medical Treatment for Secondary Mitral Regurgitation (2018-12-13) |
+| B10 | B10-S21 | 38608458 | 37888915 | Drug-Eluting Resorbable Scaffold versus Angioplasty for Infrapopliteal Artery Disease (2024-01-04) |
+
+- 累计已修复 7/19 个错链（上一轮 5 + 本轮 2）；**剩余 12 个错链**：21855041、30216990、36178950、31611145、30190063、30437928、28861241、29728389、30468926、34414182、37014645、39214957。
+- 先前的 5 个修复不变。
