@@ -144,3 +144,8 @@ def test_round80_reading_presets_include_core_specs():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert "brief:['fp-overview','fp-scope','fp-specs','fp-postmarket','fp-origdocs']" in html
     assert "'fp-system','fp-principle'" in html and "'fp-competitors','fp-insights','fp-evidence'" in html
+
+
+def test_round82_raw_english_trials_collapsed():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert '查看原始英文临床试验记录' in html

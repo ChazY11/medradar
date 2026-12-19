@@ -421,7 +421,7 @@ def _premarket(data):
     return summ + '<details class="fp-fact"><summary>查看原始英文验证记录（FDA SSED/审评字段）</summary><div class="fp-fact-body"><div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">尚未整理。</p>') + '</div></div></details>' + _orig_buttons(data, ["S04","S05"])
 
 def _trials(data):
-    out=[]
+    out=[]; raw=[]
     for t in data.get("clinical_trials") or []:
         if not isinstance(t, dict): continue
         eff=t.get("primary_effectiveness") or {}; saf=t.get("primary_safety") or {}
@@ -430,11 +430,11 @@ def _trials(data):
             out.append('<div class="fp-card" style="border-color:var(--fp-accent)"><h3>ADVANTAGE AF 临床研究 Phase 1（中文解读） · NCT05443594</h3><p><b>定位</b>：PMA P230030/S007 持续性 AF 标签扩展的支持性研究。</p><p><b>设计</b>：前瞻性、单臂、开放标签、多中心，无活性对照；有效性性能目标 40%，安全性性能目标 12%；12 个月随访。入组 355 例，其中治疗 260 例、导入 79 例。</p><p><b>证据边界</b>：单臂无对照，不能替代随机对照试验；结果用于支持标签扩展，不等同于与其他 PFA/热消融产品的头对头优效结论。</p></div>')
         elif "ADVENT" in acr.upper():
             out.append('<div class="fp-card" style="border-color:var(--fp-accent)"><h3>ADVENT 关键性随机对照研究（中文解读） · NCT04612244</h3><p><b>设计</b>：前瞻性、多中心、随机、单盲、贝叶斯自适应非劣效设计；80 例导入 + 626 例随机（313 例 PFA vs 313 例热消融；RFA 或冷冻球囊）。</p><p><b>主要有效性</b>：12 个月治疗成功（MITT 人群）73.3% vs 71.3%（贝叶斯后验均值；95% 可信区间 68.1–78.1% vs 66.0–76.3%）；原始比例 204/305 vs 194/302；15% 非劣效界值，SSED 认为非劣效成立。</p><p><b>主要安全性</b>：MITT 复合安全终点，PFA 6/305 vs 热消融 4/302；8% 非劣效界值，后验概率 >0.999 > 预设 0.966（SSED）；CT.gov 结果计数与 SSED 叙述一致。</p><p><b>边界</b>：ADVENT 是 FARAPULSE 系统级研究，不能等同于单一 31 mm 型号的独立临床结果；不能外推至未纳入或随访不完整患者；原始 SSED 为阵发性 AF（PAF），持续性 AF 标签扩展需见 P230030/S007。</p></div>')
-        out.append(f'<div class="fp-card"><h3>{_e(t.get("acronym") or t.get("nct") or "试验")} · {_e(t.get("nct") or "")}</h3><p>{_e(t.get("title") or "")}</p><p><b>设计</b>：{_e(t.get("design") or "—")}</p><p><b>入组</b>：{_e(t.get("enrollment") or "—")} · <b>状态</b>：{_e(t.get("status") or "—")}</p><p><b>主要有效性</b>：{_e(eff.get("result") or eff.get("endpoint") or "—")}</p><p><b>主要安全性</b>：{_e(saf.get("endpoint") or "—")} {_e(saf.get("events") or saf.get("result") or "")}</p><p class="fp-small">局限：{_e(_clean(t.get("limitations") or "—"))} · 来源 {_src_links(_clean(t.get("sources") or ""), data)}</p></div>')
+        raw.append(f'<div class="fp-card"><h3>{_e(t.get("acronym") or t.get("nct") or "试验")} · {_e(t.get("nct") or "")}</h3><p>{_e(t.get("title") or "")}</p><p><b>设计</b>：{_e(t.get("design") or "—")}</p><p><b>入组</b>：{_e(t.get("enrollment") or "—")} · <b>状态</b>：{_e(t.get("status") or "—")}</p><p><b>主要有效性</b>：{_e(eff.get("result") or eff.get("endpoint") or "—")}</p><p><b>主要安全性</b>：{_e(saf.get("endpoint") or "—")} {_e(saf.get("events") or saf.get("result") or "")}</p><p class="fp-small">局限：{_e(_clean(t.get("limitations") or "—"))} · 来源 {_src_links(_clean(t.get("sources") or ""), data)}</p></div>')
     ids=[]
     for trial in data.get("clinical_trials") or []:
         if isinstance(trial, dict): ids += re.findall(r"S\d{2}", _clean(trial.get("sources") or ""))
-    return '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">暂无临床研究记录。</p>') + '</div>' + _orig_buttons(data, ids)
+    return '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">暂无临床研究记录。</p>') + '</div>' + '<details class="fp-fact"><summary>查看原始英文临床试验记录</summary><div class="fp-fact-body"><div class="fp-grid">' + "".join(raw) + '</div></div></details>' + _orig_buttons(data, ids)
 
 def _literature(data):
     out=[]
