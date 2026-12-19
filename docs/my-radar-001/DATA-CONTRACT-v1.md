@@ -66,6 +66,24 @@
 - 保存前强制 `normalize_profile`，未知 ID 抛 `ProfileError`；`expected_revision` 防止并发覆盖。
 - 工程 Agent 可直接使用该参考实现，或按同样表字段接入自己的 profile 存储；不修改现有 `HumanStore`。
 
+## 2.3 端到端服务层（MyRadarService）
+
+```python
+from medradar.myradar import Catalogs, ProfileStore, MyRadarService
+
+cats = Catalogs()
+store = ProfileStore('data/my_radar.db', cats)
+svc = MyRadarService(cats, store)
+saved = svc.save_profile({'profile_id': 'u1', 'company_ids': ['philips'], 'keywords': ['血氧']})
+feed = svc.feed('u1', daily_items)          # ProfileStore -> daily adapter -> build_feed
+view = svc.frontend_view(feed)               # counts + personal/discovery/safety/platform_feed 分离
+preview = svc.preview(profile_dict, daily_items)
+```
+
+- `profile not found` 默认抛 `ProfileError`；`allow_default=True` 时按空默认 profile 返回并标记 `profile_source=default`。
+- 保存 profile 后可直接 feed；显式关闭 `personalization_enabled` 时返回 `platform_default`，`personal=[]`。
+- 前端投影不混合 discovery 与 personal；`safety_alerts` 单独返回。
+
 ## 3. 用户画像输入（`profile`）
 
 ```json
