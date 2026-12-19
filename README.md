@@ -118,7 +118,7 @@ Rows marked **limited** work but carry a named, measured gap. The dashed lane on
 - **Limited** — works, with a named and measured gap (for example entity resolution at 35.2 % / 52.4 %).
 - **Draft** — an open PR or branch; not shipped, not served, not claimed.
 
-Platform detail, source inventory and coverage: **[the Platform page ↗](https://medradar.icu/platform/)**
+Platform detail, source inventory and coverage: **[the Platform page ↗](https://chazy11.github.io/medradar/platform/)**
 · repository navigation: [`docs/INDEX.md`](docs/INDEX.md).
 
 ---
@@ -222,7 +222,7 @@ None is a mock-up; none shows a feature that does not exist on `main`.
 <p align="center"><sub><b>Page:</b> <code>docs/report.html</code> (generated Chinese report, nineteen chapters) · <b>snapshot:</b> 2026-10-31 · <b>package:</b> v0.5.0 · <b>offline artefact:</b> yes — self-contained HTML · <b>on main:</b> yes · <b>note:</b> the report is Chinese-first today; the site and this README are English.</sub></p>
 
 Explore every artefact — dashboard, report, replay, figures and the data audit — on the
-**[Explore page ↗](https://medradar.icu/explore/)**.
+**[Explore page ↗](https://chazy11.github.io/medradar/explore/)**.
 
 ---
 
@@ -256,7 +256,7 @@ python experiments/reverse_rd_v2/run_v2.py --db data/medradar.sqlite --holdouts 
 - **First run:** [`medradar/onboarding.py`](medradar/onboarding.py) · `medradar --help`
 - **Data contract:** [`docs/SCHEMA.md`](docs/SCHEMA.md) · **data inventory:** [`docs/DATA.md`](docs/DATA.md)
 - **Method contract:** [`docs/METHODS.md`](docs/METHODS.md) · **assumption register:** [`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md)
-- **Reproduction guide:** **[Documentation page ↗](https://medradar.icu/documentation/)** · [`docs/INDEX.md`](docs/INDEX.md)
+- **Reproduction guide:** **[Documentation page ↗](https://chazy11.github.io/medradar/documentation/)** · [`docs/INDEX.md`](docs/INDEX.md)
 
 ---
 

@@ -88,7 +88,7 @@ MedRadar 把公开、免费的监管、临床试验与公司披露证据，收�
 - **有限** —— 可用，但有明确且可度量的缺口（例如实体解析 35.2 % / 52.4 %）。
 - **草案** —— 开放 PR 或分支；未发布、未上线、不作声明。
 
-平台细节、数据源清单与覆盖质量见 **[Platform 页面 ↗](https://medradar.icu/platform/)**，
+平台细节、数据源清单与覆盖质量见 **[Platform 页面 ↗](https://chazy11.github.io/medradar/platform/)**，
 仓库内导航见 [`docs/INDEX.md`](docs/INDEX.md)。
 
 ---
@@ -187,7 +187,7 @@ MedRadar 把公开、免费的监管、临床试验与公司披露证据，收�
 <p align="center"><sub><b>对应页面：</b><code>docs/report.html</code>（生成式中英文报告，十九章） · <b>数据快照：</b>2026-10-31 · <b>包版本：</b>v0.5.0 · <b>离线演示：</b>是 —— 自包含 HTML · <b>是否在 main：</b>是 · <b>说明：</b>报告目前以中文为主，站点与本 README 为英文。</sub></p>
 
 看板、报告、回放、研究图与数据审计入口都在
-**[Explore 页面 ↗](https://medradar.icu/explore/)**。
+**[Explore 页面 ↗](https://chazy11.github.io/medradar/explore/)**。
 
 ---
 
@@ -221,7 +221,7 @@ python experiments/reverse_rd_v2/run_v2.py --db data/medradar.sqlite --holdouts 
 - **首次运行：** [`medradar/onboarding.py`](medradar/onboarding.py) · `medradar --help`
 - **数据契约：** [`docs/SCHEMA.md`](docs/SCHEMA.md) · **数据清单：** [`docs/DATA.md`](docs/DATA.md)
 - **方法契约：** [`docs/METHODS.md`](docs/METHODS.md) · **假设登记：** [`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md)
-- **复现指南：** **[Documentation 页面 ↗](https://medradar.icu/documentation/)** · [`docs/INDEX.md`](docs/INDEX.md)
+- **复现指南：** **[Documentation 页面 ↗](https://chazy11.github.io/medradar/documentation/)** · [`docs/INDEX.md`](docs/INDEX.md)
 
 ---
 
