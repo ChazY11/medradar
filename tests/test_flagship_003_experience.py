@@ -39,3 +39,9 @@ def test_round55_chinese_summaries_for_premarket_trials_recall():
     html=F.product_html(F._load('FARAWAVE-01'))
     for needle in ('公开审评摘要中的工程验证（中文解读）','ADVENT 关键性随机对照研究（中文解读）','ADVANTAGE AF 临床研究 Phase 1（中文解读）','召回中文解读：Z-2278-2025','远端电极环出现裂纹'):
         assert needle in html, needle
+
+
+def test_round57_chinese_competitor_table():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    for needle in ('竞争产品中文对比','美敦力 PulseSelect','雅培 Volt PFA','PAF 100/150（66.7%）','PAF 81.1%（95% CI 74.3–86.3）','不能直接横向比较'):
+        assert needle in html, needle
