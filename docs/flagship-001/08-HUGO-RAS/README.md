@@ -28,6 +28,10 @@
 
 注：openFDA 返回 30 条 Hugo RAS UDI 记录，同型号存在多个 UDI 变体；本档案列代表值，完整组件/BOM 与单一市场配置尚未选定。
 
-## 3. 待办
+## 3. 上市后（2026-12-19 更新）
+- MAUDE 品牌 Hugo RAS total 2,164：Injury 50 / Malfunction 2,114 / Death 0；采样前100条以 MRASC0002/MRASC0001/MRASI* 为主；不是故障率。
+- openFDA 召回查询暂无 Hugo 匹配（不是不存在证明）；详见 postmarket-maude-recall.md。
+
+## 4. 待办
 - 选定目标配置与地区，获取完整组件 BOM 和官方 IFU/技术规格；
 - 临床试验/结果、bench/工程验证、MAUDE/召回、专利/竞品、商业战略。
