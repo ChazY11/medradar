@@ -5073,6 +5073,15 @@ def _device_one_liner(head: Any, timeline: Any = None, *, failures: Any = None, 
 
     口径照抄那几张卡片：**公司级/品牌族这类限定词不能丢** —— 一个不带限定的「5 在研试验」会被读成「这台器械有 5 个」。
     """
+    _flagship_doc = getattr(timeline, "flagship", None)
+    if isinstance(_flagship_doc, dict) and _flagship_doc.get("status") == "resolved":
+        try:
+            from .flagship_evidence import render_flagship_summary as _render_flagship_summary
+            _flagship_line = _render_flagship_summary(_flagship_doc)
+            if _flagship_line:
+                return _flagship_line
+        except Exception:  # noqa: BLE001
+            pass
     clearances = 0
     dates: list[str] = []
     try:
@@ -5953,6 +5962,10 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
             render_flagship_summary as _render_flagship_summary,
         )
         _flagship = _resolve_flagship(query, refs=refs)
+        try:
+            timeline.flagship = _flagship
+        except Exception:  # noqa: BLE001
+            pass
         _flagship_html = _render_flagship_html(_flagship) if _flagship else ""
         _flagship_summary = _render_flagship_summary(_flagship) if _flagship else ""
     except Exception:  # noqa: BLE001 - old page must still work without flagship data
@@ -6506,7 +6519,11 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
         timeline, failures, trials, patents, papers,
         lineage_state=_lineage_state, lineage_note=_lineage_note,
         decision_page=_decision_page_record((next(iter(timeline.clearances), "") or ""))))
-    _legacy_suffix = "（旧 510(k)/UDI 索引，未含旗舰档案）" if _flagship_summary else ""
+    if _flagship_summary:
+        zero_notes_html = ""
+        _question_ledger = ""
+    _legacy_scope_note = ('<p class="small muted">注：以下旧 510(k)/UDI 索引段落未包含上方旗舰档案；旧索引计数仅代表旧登记链。</p>'
+                          if _flagship_summary else "")
     body = f"""
 {_device_crumbs(head)}
 <h1>{esc(subject_name)}</h1>
@@ -6515,7 +6532,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 <p class="lede"><a href="/company?q={esc(quote(head.company_name or ''))}">{esc(head.company_name or "厂商未知")}</a>
 {('· 型号 ' + esc(head.version_or_model)) if head.version_or_model else ''}</p>
 <div class="chips">{_identifier_chips(head)}</div>
-{_flagship_summary or _device_one_liner(head, timeline, failures=failures, trials=trials, papers=papers, patents=patents,
+{_device_one_liner(head, timeline, failures=failures, trials=trials, papers=papers, patents=patents,
                    spec_count=spec_count)}
 {_flagship_html}
 {_company_alternatives_line(query, company_alternatives)}
@@ -6523,14 +6540,15 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 <!-- The device's own record first. Before this, 批文/规格/失效 sat at line 20 of the rendered text, below the
      field's word-frequency chips and a competitor leaderboard - a reader arriving with a K number had to scroll
      past two sections about other things to learn whether this device is cleared. -->
-{"" if _flagship_summary else _device_verdict(head, failures, store)}
-{"" if _flagship_summary else _question_ledger}
-{"" if _flagship_summary else zero_notes_html}
+{_device_verdict(head, failures, store)}
+{_question_ledger}
+{zero_notes_html}
 {shelf}
 
 {_device_evidence_timeline(timeline, store)}
 {_official_and_direct_html(timeline)}
-<h2 id="s1">1 · 批文与规格{_legacy_suffix}</h2>
+<h2 id="s1">1 · 批文与规格</h2>
+{_legacy_scope_note}
 <p class="small muted">导出：<a href="/download?kind=device&format=md&q={esc(query)}">Markdown</a>
  · <a href="/download?kind=device&format=csv&q={esc(query)}">CSV</a>
  · <a href="/download?kind=device&format=json&q={esc(query)}">JSON</a>
@@ -6545,18 +6563,18 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 {_generation_diff_html}
 {_successors_html}
 
-<h2 id="s2">2 · 现场失效{_legacy_suffix}</h2>
+<h2 id="s2">2 · 现场失效</h2>
 <p class="muted small">来源：MAUDE 失效记录。匹配强度决定这条数字有多可信。</p>
 {_maude_coverage_line(store)}
 {failure_html}
 
-<h2 id="s3">3 · 在研试验{_legacy_suffix}</h2>
+<h2 id="s3">3 · 在研试验</h2>
 <p class="muted small">来源：ClinicalTrials.gov。这是"正在做什么"，不是"做成了什么"。</p>
 {trial_split_note}
 {trial_cap_note}
 {trial_html}
 
-<h2 id="s4">4 · 专利{_legacy_suffix}</h2>
+<h2 id="s4">4 · 专利</h2>
 <p class="muted small">{_patent_tier_line()}</p>
 <p class="muted small">{_patent_source_line(patents)}</p>
 {patent_html}
@@ -6565,7 +6583,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 <b>不是</b>「这些专利用在了这台器械上」。后者属于内部设计信息，
 公开资料里没有，我们不会从公司、产品类别或附图去推。</p>
 
-<h2 id="s5">5 · 相关论文{_legacy_suffix}</h2>
+<h2 id="s5">5 · 相关论文</h2>
 <p class="muted small">来源：已归档全文。提到名称不等于研究这台设备。</p>
 {direct_rows}
 {paper_html}
