@@ -321,6 +321,31 @@ def match_technologies_001a(item: Mapping[str, Any]) -> tuple[list[str], list[st
     return list(dict.fromkeys(ids)), list(dict.fromkeys(labels))
 
 
+
+
+def role_default_catalog_001a() -> dict[str, dict[str, list[str]]]:
+    """001A role templates mapped onto 001B-supported 001A technologies and exactly-overlapping domains (soft suggestions only)."""
+    root = Path(__file__).resolve().parents[2]
+    try:
+        raw = json.loads((root / 'config' / 'my_radar' / 'role_templates.json').read_text(encoding='utf-8'))
+    except Exception:
+        return {}
+    tech_ids = {t['id'] for t in technology_catalog_001a()}
+    dom_ids = {d.get('id') for d in TECH_DOMAINS}
+    out: dict[str, dict[str, list[str]]] = {}
+    for role in raw.get('roles') or []:
+        rid = str(role.get('id') or '').strip()
+        if not rid:
+            continue
+        out[rid] = {
+            'technologies': [x for x in (role.get('default_technologies') or []) if x in tech_ids],
+            'domains': [x for x in (role.get('default_domains') or []) if x in dom_ids],
+        }
+    if 'regulatory_affairs' in out:
+        out['regulatory'] = out['regulatory_affairs']
+    return out
+
+
 def build_payload(*, date: str, shown: Sequence[Mapping[str, Any]], day_total: int, visible_total: int, only: str, dates: Sequence[str], generated_at: str | None = None) -> dict[str, Any]:
     catalog = build_company_catalog(shown)
     items: list[dict[str, Any]] = []
@@ -372,7 +397,8 @@ def build_payload(*, date: str, shown: Sequence[Mapping[str, Any]], day_total: i
         "day_total": int(day_total), "visible_total": int(visible_total), "folded_total": max(0, int(day_total) - int(visible_total)),
         "only": str(only or ""), "generated_at": generated_at or "", "dates": list(dates)[:14],
         "items": items, "companies": catalog, "domains": TECH_DOMAINS, "products": PRODUCTS,
-        "technologies_001a": [{"id": t["id"], "label": t["label"]} for t in technology_catalog_001a()], "event_types": EVENT_TYPES,
+        "technologies_001a": [{"id": t["id"], "label": t["label"]} for t in technology_catalog_001a()],
+        "role_defaults": role_default_catalog_001a(), "event_types": EVENT_TYPES,
         "templates": TEMPLATES, "legacy_event_map": LEGACY_EVENT_MAP,
     }
 
