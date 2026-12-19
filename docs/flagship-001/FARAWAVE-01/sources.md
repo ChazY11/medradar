@@ -24,6 +24,10 @@
 | S16 | FDA P230030/S007 SSED（P230030S007B.pdf） | PMA 补充 SSED | 32 页；ADVANTAGE AF Phase 1 NCT05443594；有效性 63.5% / 安全 2.3% | A | 新增自动 |
 | S17 | FDA P230030/S007 IFU（P230030S007D.pdf） | 更新说明书 | S007 版本 FARAWAVE IFU | A | 新增自动 |
 | S18 | openFDA MAUDE 精确 31MM 品牌分析 | 不良事件分析 | 862 条：Malfunction 602 / Injury 248 / Death 12；21 条精确目标 UDI | B | 新增自动 |
+| S19 | FDA P230017 PulseSelect SSED/批准 | PMA 技术文件 | PULSED AF 150+150；有效性 66.7%/55.3%；安全 0.7% each | A | 新增自动 |
+| S20 | openFDA PulseSelect PMA/UDI | 监管数据库 | P230017（13 条）；PSCC100 UDI 00763000617554 | A | 新增自动 |
+| S21 | ClinicalTrials.gov NCT04198701 | 临床注册库 | PULSED AF，COMPLETED，421 入组 | A | 新增自动 |
+| S22 | Medtronic 官方规格搜索片段 | 厂商资料 | 9 电极、25mm loop、9F 轴、145cm、9.8F bond；完整PDF被拒 | C | 人工/部分 |
 
 ## 2. 来源覆盖矩阵（强制状态）
 
@@ -48,11 +52,11 @@
 
 ## 3. 来源来源占比（产品档案指标）
 
-- 来源行总数：18（互斥分类）
+- 来源行总数：22（互斥分类）
 - 来自现有 MedRadar DB 的来源行：1（S12；实际命中 intel_event 4 条 P230030/FARAPULSE、报告多行）
-- 新增自动采集来源行：8（S03/S06/S11/S14/S15/S16/S17/S18）
+- 新增自动采集来源行：11（S03/S06/S11/S14/S15/S16/S17/S18/S19/S20/S21）
 - Founder 种子经自动/服务器核实：6（S01/S04/S05/S07/S08/S09）
-- 人工/部分：3（S02、S10、S13）
+- 人工/部分：4（S02、S10、S13、S22）
 - 说明：这是来源行数口径，不是“信息条数”；人工研究判断贯穿证据分级、冲突处理、报告撰写。
 
 ## 4. 证据等级规则

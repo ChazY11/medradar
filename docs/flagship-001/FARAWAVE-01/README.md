@@ -2,7 +2,7 @@
 
 **产品**: FARAWAVE 1.0 Pulsed Field Ablation Catheter, 31 mm
 **REF**: M004PF41M401 · **UDI-DI**: 00191506043148 · **PMA**: P230030 · **FDA Product Code**: QZI · **召回**: Z-2278-2025 · **临床**: ADVENT, NCT04612244
-**版本状态**: v0.4（2026-12-19，MAUDE 精确 UDI 21 条交叉核查更新）；本档案不替代完整监管申报文件与法律意见。
+**版本状态**: v0.5（2026-12-19，新增 Medtronic PulseSelect 同口径竞争者档案）；本档案不替代完整监管申报文件与法律意见。
 
 > **证据等级**: A=具体型号原始文件直接确认；B=准确型号或明确适用产品的可靠直接证据；C=同系列/同平台/明确关联的系统级证据；D=企业/领域背景；E=未证实候选。
 > **状态**: fact=已公开事实；conflict=来源冲突保留；unknown=公开资料未披露；candidate=候选线索。
@@ -164,16 +164,17 @@ openFDA MAUDE 宽口径 device.brand_name:FARAWAVE 查询时点 total = **5,665*
 
 ## 17. 真实竞争产品对比
 
-本轮只锁定比较框架，**不下结论**：
+本轮已对 Medtronic PulseSelect 做核心身份/监管/规格/临床研究同口径核对，仍**不下跨试验疗效优劣结论**：
 
-| 维度 | FARAWAVE 1.0 31 mm | Medtronic PulseSelect（候选） | Abbott Volt（候选） |
+| 维度 | FARAWAVE 1.0 31 mm | Medtronic PulseSelect PFA loop catheter | Abbott Volt（候选） |
 |---|---|---|---|
-| 技术路线 | PFA，5 splines×4 electrodes，basket/flower | PFA；待核验 | PFA；待核验 |
-| 具体型号/REF/UDI | M004PF41M401 / 00191506043148 | 未核验 | 未核验 |
-| 适应证/版本 | PAF 原始；后续标签扩展待 S007 原文 | 未核验 | 未核验 |
-| 同口径临床结果 | ADVENT 系统级 | 未收集 | 未收集 |
+| 技术路线 | 5 splines×4 electrodes，basket/flower | loop 9 electrodes（厂商片段），固定间距 | PFA；待核验 |
+| 具体型号/REF/UDI | M004PF41M401 / 00191506043148 | PSCC100 / 00763000617554；发生器 PSG100 | 未核验 |
+| PMA/适应证 | P230030；PAF + 持续性 AF（<1年）S007 | P230017（2023-12-13）；PAF 或持续性 AF（<1年） | 未核验 |
+| 关键规格 | 12F、115cm、31/35mm、20 电极、OTW 0.035" | 9F 轴（bond 9.8F）、145cm、25mm loop、9 电极（厂商片段） | 未核验 |
+| 同口径临床 | ADVENT 随机对照 706；ADVANTAGE AF 单臂 260 | PULSED AF 单臂 421（PAF 100/150，PsAF 83/150；安全 1/150 each） | 未收集 |
 
-必须先取得同适应证、同版本、同终点的官方数据再比较；不得混淆系统与导管、PAF 与持续性 AF 或不同测试条件。竞争产品官方资料与 PMA/UDI 核验列入下一轮。
+**结论限制**：PulseSelect 与 FARAWAVE 的研究设计不同（ADVENT 随机对照 vs PULSED AF 非随机单臂），不能直接比较成功率或宣称优劣；Abbott Volt 仍待核验；Medtronic 厂商规格来自搜索片段且完整 PDF 抓取被拒，需人工复核。详见 competitor-pulseselect.md。
 
 ## 18. 对中国医疗器械研发企业的启示（研究建议，不是既成事实）
 
