@@ -274,3 +274,9 @@
 ## 39. Round 77 · 分享预览图与规范链接
 
 - FARAWAVE 新增 og:image（官方 flower 原图）、og:image:alt、og:url 与 canonical 链接。
+
+
+## 40. Round 78 · 修复首屏切换按钮对比度
+
+- 真实截图发现未激活的 basket 切换按钮文字与背景同为蓝色、不可读；为 .fp-orig 补白底，并为 [aria-pressed=false] 明确白底蓝字。
+- 1440/390 截图页面级溢出 0；修复后按钮可读。
