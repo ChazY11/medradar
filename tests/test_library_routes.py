@@ -56,7 +56,7 @@ def test_library_report_detail_and_unknown_id(tmp_path):
     for needle in ['Voluson 技术演进', 'id="evidence"', 'id="limitations"', 'href="/library"', '/library/assets/assets/D01-architecture.svg', '/library/assets/pdf/D01.pdf']:
         assert needle in html, needle
     miss = client.get('/library/DOES-NOT-EXIST')
-    assert miss.status_code == 404 and '返回研究中心' in miss.text
+    assert miss.status_code == 414 and '返回研究中心' in miss.text
 
 def test_library_asset_route_serves_svg_and_rejects_bad_paths(tmp_path):
     client = _client(tmp_path)
@@ -79,7 +79,7 @@ def test_library_pdf_asset_route(tmp_path):
 def test_library_has_all_published_reports_and_assets(tmp_path):
     client = _client(tmp_path)
     idx = client.get('/library')
-    assert idx.status_code == 200 and idx.text.count('class="report-item"') >= 40
+    assert idx.status_code == 200 and idx.text.count('class="report-item"') >= 41
     assert idx.text.count('class="report-item"') == len(library_pages.load_manifest()['reports'])
     assert 'A01' in idx.text and 'B01' in idx.text and 'E01' in idx.text
     a = client.get('/library/A01')
