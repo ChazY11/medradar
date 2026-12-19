@@ -1,6 +1,6 @@
 # 36 份研究报告质量标签（机读版）
 
-生成时间：2026-12-19；`evidence_verified` 全为 false；仅 D01/A01/A02 为部分独立核验。
+生成时间：2026-12-19；2026-12-19 12:05 增量：manifest 的 155 个唯一监管/试验编号全部在 openFDA/ClinicalTrials.gov 查到（存在性核验；非全文核验）。`evidence_verified` 全为 false；仅 D01/A01/A02 为部分独立核验。
 
 | ID | Track | quality_label | evidence_label |
 |---|---|---|---|
