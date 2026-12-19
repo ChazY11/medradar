@@ -269,3 +269,8 @@
 ## 38. Round 76 · 中文分享元数据
 
 - FARAWAVE 页面新增中文 description、og:title、og:description、og:type 与 twitter:card，分享/搜索预览使用中文技术摘要。
+
+
+## 39. Round 77 · 分享预览图与规范链接
+
+- FARAWAVE 新增 og:image（官方 flower 原图）、og:image:alt、og:url 与 canonical 链接。
