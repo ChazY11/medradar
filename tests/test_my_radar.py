@@ -395,3 +395,10 @@ def test_role_defaults_soft_suggestions():
     js = mr.SCRIPT
     for token in ['role_default:5', 'DATA.role_defaults', '模板建议，不代表你的关注', '你的岗位模板（']:
         assert token in js, token
+
+
+def test_role_default_hint_and_tech_meta():
+    js = mr.SCRIPT
+    for token in ['mr-tech-meta', '001A技术标签：', 'technology_labels_001a', 'mr-role-default-hint', '当前模板默认参考', '仅用于排序建议，不会自动关注']:
+        assert token in js, token
+    assert '.mr-tech-meta{' in mr.STYLE
