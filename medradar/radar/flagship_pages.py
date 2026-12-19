@@ -623,6 +623,16 @@ def _original_docs(data):
         items.append(f'<a class="fp-btn fp-btn--ghost" href="{_e(url)}" target="_blank" rel="noopener noreferrer">{_e(label)} ↗</a>')
     return '<div class="fp-actions" style="margin-top:0">'+''.join(items)+'</div><p class="fp-note">以上全部直接跳转到原始文件/原始网页；原始标题、原文内容与原始 PDF 均保持不变。完整来源列表及证据等级见“证据中心”。</p>'
 
+def _faq():
+    return """<div class="fp-grid">
+<div class="fp-card"><h3>这是什么产品？</h3><p>波士顿科学 FARAWAVE 1.0 31 mm 脉冲电场消融（PFA）导管，5 条 spline / 20 个电极，需配合 FARASTAR 发生器、连接电缆与 FARADRIVE 可调弯鞘；原始适应证为阵发性 AF 的肺静脉隔离，依据 PMA P230030 与 ADVENT 系统级研究。</p><p class="fp-small">证据：S04、S05、S06、S08。</p></div>
+<div class="fp-card"><h3>31 mm、35 mm 和 FARAWAVE NAV 有什么区别？</h3><p>本页目标为 31 mm，REF <b>M004PF41M401</b>、UDI-DI 00191506043148；35 mm 是另一型号（REF M004PF41M402）；FARAWAVE NAV 是后续/平行系统家族成员，不等同于本型号。三者不能混用参数、临床或召回数据。</p></div>
+<div class="fp-card"><h3>ADVENT 和 ADVANTAGE AF 有什么不同？</h3><p>ADVENT 是 PAF 随机对照非劣效研究（FARAPULSE 系统 vs 热消融），是系统级证据；ADVANTAGE AF Phase 1 是持续性 AF 标签扩展（P230030/S007）支持性单臂研究，不能替代随机对照。</p></div>
+<div class="fp-card"><h3>召回 Z-2278-2025 是什么问题？</h3><p>部分受影响批次的导管远端电极环可能因特定制造设备产生裂纹；公开根因类别为不合格材料/组件，措施为紧急医疗器械移除与退回。召回记录未给出发生率或现场失效率。</p></div>
+<div class="fp-card"><h3>证据等级如何阅读？</h3><p>A 级 = 监管原件/官方注册数据/原始说明书或审评文件；B 级 = 同行评审论文、结构化二次研究或候选专利线索；C 级 = 厂商公开资料；待核验 = 尚未取得原始文件或完成交叉核对。全部 29 条来源可直接跳转原文。</p></div>
+<div class="fp-card"><h3>页面上的中文是官方译本吗？</h3><p>不是。中文为 MedRadar 辅助翻译与中文知识整理，不是 FDA 或制造商官方中文译本；原始英文标题、数值、链接与原始文件全部保留，决策时以原始文件为准。</p></div>
+</div>"""
+
 def _model_scope(data):
     return """<div class="fp-grid">
 <div class="fp-card"><h3>本页目标型号：FARAWAVE 1.0 31 mm</h3><p>产品编号（REF）<b>M004PF41M401</b>；UDI-DI <b>00191506043148</b>；所属系统 PMA <b>P230030</b>。本页所有“目标导管”表述均指此型号。</p></div>
@@ -665,7 +675,7 @@ def _team_actions():
 def _sections(data):
     ident=_identity(data)
     groups=[
-        ("A · 产品概览",[("fp-overview","产品概览"),("fp-scope","型号与对象区分"),("fp-identity","精确身份"),("fp-origdocs","原始文件直达"),("fp-glossary","术语与证据等级")]),
+        ("A · 产品概览",[("fp-overview","产品概览"),("fp-scope","型号与对象区分"),("fp-faq","研发速答"),("fp-identity","精确身份"),("fp-origdocs","原始文件直达"),("fp-glossary","术语与证据等级")]),
         ("B · 技术与结构",[("fp-visual","产品外观与结构"),("fp-specs","技术参数数据库"),("fp-system","系统与配套"),("fp-principle","工作原理")]),
         ("C · 监管与工程验证",[("fp-timeline","技术演进与监管"),("fp-premarket","工程验证与 FDA 审评")]),
         ("D · 临床与上市后风险",[("fp-trials","临床证据"),("fp-postmarket","上市后风险与召回")]),
@@ -681,6 +691,7 @@ def _sections(data):
     caveat = "FARAWAVE 1.0 31 mm 是波士顿科学 FARAPULSE PFA 系统的导管组件；ADVENT 为系统级研究，不能等同于单一 31 mm 型号的独立临床结果。未公开的工程细节不会用推测补齐。" if is_fara else "本页由已核验结构化研究数据渲染；正式公开前仍需达到研究覆盖与证据质量门槛，缺失字段不会用推测补齐。"
     body.append(_section("fp-overview","01 · 产品概览", overview_title, f'<p>{_e(overview_text)}</p><div class="fp-chips">{_id_links(data,ident)}</div><div class="fp-alert" style="margin-top:14px"><b>读这篇档案前</b>：{_e(caveat)}</div>'))
     body.append(_section("fp-scope","型号与对象区分","先确认：本页到底在讲哪一台产品", _model_scope(data)))
+    body.append(_section("fp-faq","研发速答","工程师常问：6 个问题快速看懂", _faq()))
     body.append(_section("fp-origdocs","原始文件直达","原始文件、PDF 与官方网站", _original_docs(data)))
     body.append(_section("fp-glossary","术语与证据等级","术语、缩写与证据等级说明", _glossary()))
     body.append(_section("fp-visual","02 · 结构探索","产品外观与结构探索", _visual_block(data)))
@@ -704,7 +715,7 @@ PRODUCT_JS = r'''<script>
 (function(){
   var root=document.querySelector('.fp'); if(!root) return;
   var modeBtns=root.querySelectorAll('[data-depth]'); var sections=Array.from(root.querySelectorAll('.fp-section'));
-  var visible={brief:['fp-overview','fp-scope','fp-specs','fp-postmarket','fp-origdocs'],study:['fp-overview','fp-scope','fp-visual','fp-identity','fp-specs','fp-system','fp-principle','fp-trials','fp-postmarket','fp-competitors','fp-insights','fp-evidence']};
+  var visible={brief:['fp-overview','fp-scope','fp-faq','fp-specs','fp-postmarket','fp-origdocs'],study:['fp-overview','fp-scope','fp-visual','fp-identity','fp-specs','fp-system','fp-principle','fp-trials','fp-postmarket','fp-competitors','fp-insights','fp-evidence']};
   function setDepth(mode){
     modeBtns.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.depth===mode?'true':'false');});
     sections.forEach(function(s){ s.hidden = mode!=='all' && !(visible[mode]||[]).includes(s.id); });
