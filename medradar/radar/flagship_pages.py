@@ -778,6 +778,7 @@ def product_html(data) -> str:
    <p class="fp-hero-company">波士顿科学 · Boston Scientific</p>
    <h1>{_e(title)}</h1>
    <p class="fp-sub">{_e(data.get("title_en") or "")}</p>
+   <p class="fp-small" style="margin:4px 0 0">证据截止 {_e(str(data.get("generated_at") or "2026-12-19")[:10])} · {len(data.get("sources") or [])} 条原始来源 · 每条来源附中文摘要与原文链接 · 中文为辅助翻译</p>
    <p class="fp-hero-one">用于药物难治性、复发性、症状性阵发性心房颤动肺静脉隔离的脉冲电场消融（Pulsed Field Ablation，PFA）导管；31 mm 目标型号。</p>
    <div class="fp-keygrid">
     <div class="fp-stat"><b>31 mm</b><span>完全展开远端直径（目标型号）</span></div>
