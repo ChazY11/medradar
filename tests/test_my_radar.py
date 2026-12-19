@@ -552,7 +552,7 @@ def test_discovery_empty_state():
 
 def test_panel_focus_restored_after_render():
     js = mr.SCRIPT
-    for token in ['function _capturePanelFocus()', 'function _restorePanelFocus()', "_panelFocus={attr:attr,val:ds[k],tag:ae.tagName}", 'try{e.focus();}', "input:not([type=hidden]):not([disabled])", '_capturePanelFocus();']:
+    for token in ['function _capturePanelFocus()', 'function _restorePanelFocus()', "_panelFocus={attr:attr,val:ds[k],tag:ae.tagName,secId:", 'try{e.focus();}', "input:not([type=hidden]):not([disabled])", '_capturePanelFocus();']:
         assert token in js, token
 
 
@@ -670,4 +670,10 @@ def test_legacy_store_migrates_to_main_store():
 def test_escape_clears_panel_inputs_before_close():
     js = mr.SCRIPT
     for token in ["if(e.key==='Escape'){var _tg=e.target;", "_tg.id==='mr-tech-q'||_tg.id==='mr-co-q'||_tg.id==='mr-kw-input'", "_tg.value='';", "_tg.id!=='mr-kw-input'", "dispatchEvent(new Event('input',{bubbles:true}))", "closePanel();return;"]:
+        assert token in js, token
+
+
+def test_removed_control_focus_falls_back_to_section():
+    js = mr.SCRIPT
+    for token in ["var _sec=ae.closest?ae.closest('.mr-sec'):null;", "secId:_sec&&_sec.id?_sec.id:''", "if(pf.secId){var _sc=document.getElementById(pf.secId);", "_cand[j].offsetWidth||_cand[j].offsetHeight"]:
         assert token in js, token
