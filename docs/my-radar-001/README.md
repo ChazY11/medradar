@@ -21,6 +21,11 @@
 - profile 新增 `product_family_ids`，支持按现有产品家族（如 mon_patient 患者监护）匹配带 product_codes 的事件。
 - 19 项测试通过。
 
+## 第 20 轮新增
+
+- `ProfileStore`：独立 SQLite 的 profile 保存/读取/更新/删除/审计参考实现，强制 profile 校验与 revision 冲突保护。
+- 20 项测试通过。
+
 ## 当前企业覆盖
 
 - curated 27 家 + 自动合并 `config/companies_device.json`（51 家）后共 **60 家 canonical 企业**。

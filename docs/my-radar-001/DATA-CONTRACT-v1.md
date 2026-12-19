@@ -59,6 +59,13 @@
 - `role_defaults(role_id, catalogs)`：供前端展示岗位默认建议。
 - `merge_profile(base, overrides, catalogs)`：显式覆盖并重新校验。
 
+## 2.2 profile 持久化参考实现（ProfileStore）
+
+- `medradar.myradar.ProfileStore(path, catalogs)` 使用独立 SQLite 文件（与现有 `human.db` 分离），表：`my_radar_profile`、`my_radar_profile_audit`。
+- 方法：`get(profile_id)`、`list()`、`save(profile, profile_id=None, actor='user', expected_revision=None)`、`delete(profile_id)`、`audit_trail(profile_id=None)`、`close()`。
+- 保存前强制 `normalize_profile`，未知 ID 抛 `ProfileError`；`expected_revision` 防止并发覆盖。
+- 工程 Agent 可直接使用该参考实现，或按同样表字段接入自己的 profile 存储；不修改现有 `HumanStore`。
+
 ## 3. 用户画像输入（`profile`）
 
 ```json
