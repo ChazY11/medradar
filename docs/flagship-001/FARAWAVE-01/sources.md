@@ -20,6 +20,9 @@
 | S12 | MedRadar radar.db | 内部数据库 | FARAWAVE 2 / FARAPULSE 3 / P230030 4 events；研究队列报告多行 | B | 现有 MedRadar |
 | S13 | 公开媒体（Pharmacy Times 等） | 行业媒体 | 持续性 AF 标签扩展报道线索 | D | 人工/搜索 |
 | S14 | openFDA classification QZI | 分类 | QZI 通用名称含 Irreversible Electroporation | A | 新增自动 |
+| S15 | FDA P230030/S007 批准信（P230030S007A.pdf） | PMA 补充批准信 | 2025-07-03；Filed 2024-11-25 / Amended 2025-04-04；确认 S007 与有效期 12 个月 | A | 新增自动 |
+| S16 | FDA P230030/S007 SSED（P230030S007B.pdf） | PMA 补充 SSED | 32 页；ADVANTAGE AF Phase 1 NCT05443594；有效性 63.5% / 安全 2.3% | A | 新增自动 |
+| S17 | FDA P230030/S007 IFU（P230030S007D.pdf） | 更新说明书 | S007 版本 FARAWAVE IFU | A | 新增自动 |
 
 ## 2. 来源覆盖矩阵（强制状态）
 
@@ -44,10 +47,10 @@
 
 ## 3. 来源来源占比（产品档案指标）
 
-- 来源行总数：14
+- 来源行总数：17（互斥分类）
 - 来自现有 MedRadar DB 的来源行：1（S12；实际命中 intel_event 4 条 P230030/FARAPULSE、报告多行）
-- 新增自动采集来源行：4（S03/S06/S11/S14；加上 Founder 链接的自动抓取 S01/S04/S05/S07/S08/S09 等）
-- Founder 种子经自动/服务器核实：8（含 S01、S04、S05、S07、S08、S09、S10、S13 线索）
+- 新增自动采集来源行：7（S03/S06/S11/S14/S15/S16/S17）
+- Founder 种子经自动/服务器核实：6（S01/S04/S05/S07/S08/S09）
 - 人工/部分：3（S02、S10、S13）
 - 说明：这是来源行数口径，不是“信息条数”；人工研究判断贯穿证据分级、冲突处理、报告撰写。
 
