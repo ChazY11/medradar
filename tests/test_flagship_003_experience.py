@@ -120,3 +120,9 @@ def test_round74_hero_official_image_switcher():
     assert 'data-heroimg' in html and 'fp-hero-thumbs' in html
     assert 'farawave-31mm-flower.jpg' in html and 'farawave-31mm-basket-angle.jpg' in html
     assert 'id="fp-hero-img"' in html
+
+
+def test_round76_farawave_chinese_share_metadata():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    for needle in ('<meta name="description" content="波士顿科学 FARAWAVE 1.0 31 mm 脉冲电场消融导管', '<meta property="og:title"', '<meta property="og:description"', '<meta property="og:type" content="article">'):
+        assert needle in html, needle

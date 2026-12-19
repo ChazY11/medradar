@@ -767,8 +767,11 @@ def product_html(data) -> str:
 </div>
 {PRODUCT_JS}'''
 
-    preload = '<link rel="preload" as="image" href="/flagship/assets/farawave-31mm-flower.jpg" fetchpriority="high">' if str(data.get("product_id", "")).endswith("01") else ''
-    return layout(title=str(title) + " · 旗舰技术档案 · MedRadar", body=body, active="flagship", meta='<meta name="medradar-page" content="flagship-product">' + preload, scripts=(_my_radar.PRODUCT_FOLLOW_SCRIPT if _mr_follow else ""))
+    is_fara = str(data.get("product_id", "")).endswith("01")
+    desc = "波士顿科学 FARAWAVE 1.0 31 mm 脉冲电场消融导管：31 mm、12F、5 瓣 20 电极、115 cm；含中文工程参数、ADVENT/ADVANTAGE AF 临床证据、召回 Z-2278-2025、竞品对比与 29 条原始来源直达。" if is_fara else (str(data.get("title_zh") or data.get("title_en") or "") + "：MedRadar 旗舰技术档案，中文结构化参数与原始证据。")
+    share_meta = f'<meta name="description" content="{_e(desc)}"><meta property="og:title" content="{_e(title)} · 旗舰技术档案 · MedRadar"><meta property="og:description" content="{_e(desc)}"><meta property="og:type" content="article"><meta name="twitter:card" content="summary">'
+    preload = '<link rel="preload" as="image" href="/flagship/assets/farawave-31mm-flower.jpg" fetchpriority="high">' if is_fara else ''
+    return layout(title=str(title) + " · 旗舰技术档案 · MedRadar", body=body, active="flagship", meta='<meta name="medradar-page" content="flagship-product">' + share_meta + preload, scripts=(_my_radar.PRODUCT_FOLLOW_SCRIPT if _mr_follow else ""))
 
 def index_html(q: str = "") -> str:
     from .pages import layout
