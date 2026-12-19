@@ -78,6 +78,22 @@
       "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007B.pdf",
       "publisher": "FDA",
       "grade": "A"
+    },
+    {
+      "id": "T04",
+      "title": "openFDA MAUDE TriClip/G4 brand queries",
+      "url": "https://api.fda.gov/device/event.json?search=device.brand_name:TriClip",
+      "publisher": "FDA openFDA",
+      "grade": "B",
+      "note": "Broad TriClip 2684; exact TRICLIP G4 SYSTEM 1412; G4 delivery 38; broad includes non-cardiac endoscopic clips"
+    },
+    {
+      "id": "T05",
+      "title": "openFDA recalls Z-0116-2023 and Z-0117-2023",
+      "url": "https://api.fda.gov/device/recall.json?search=product_description:TriClip&limit=20",
+      "publisher": "FDA openFDA",
+      "grade": "B",
+      "note": "Clip locking malfunctions; TriClip G4 CE/ROW/CLIN TCDS0302/TCDS0305/TCDS0303; not US TCDS0301; quantities 20045/767"
     }
   ],
   "open_items": [
@@ -85,5 +101,72 @@
     "original IFU/eIFU text",
     "peer-reviewed TRILUMINATE primary publication cross-check",
     "MAUDE/recalls/patents/competitors/bench/commercial"
-  ]
+  ],
+  "postmarket": {
+    "maude": {
+      "broad_brand_query": {
+        "query": "device.brand_name:TriClip",
+        "total": 2684,
+        "event_type": {
+          "Death": 87,
+          "Injury": 1502,
+          "Malfunction": 1095
+        },
+        "caveat": "includes non-cardiac TriClip Endoscopic Clipping Device and other TriClip brands; not TriClip G4-specific"
+      },
+      "g4_system": {
+        "query": "TRICLIP G4 SYSTEM",
+        "total": 1412,
+        "event_type": {
+          "Death": 10,
+          "Injury": 933,
+          "Malfunction": 469
+        }
+      },
+      "g4_delivery": {
+        "query": "TRICLIP G4 DELIVERY SYSTEM (TCDS)",
+        "total": 38,
+        "event_type": {
+          "Injury": 7,
+          "Malfunction": 31
+        }
+      },
+      "legacy_delivery": {
+        "query": "TRICLIP DELIVERY SYSTEM (TCDS)",
+        "event_type": {
+          "Death": 72,
+          "Injury": 144,
+          "Malfunction": 36
+        }
+      },
+      "caveat": "report counts are not incidence/failure rate; Death is report type; brand-level not UDI/REF denominator"
+    },
+    "recalls": [
+      {
+        "number": "Z-0116-2023",
+        "created": "2022-09-08",
+        "status": "Open, Classified",
+        "reason": "increase in clip locking malfunctions; contributing causes may be clip locking component material properties and use conditions",
+        "root_cause": "Process control",
+        "scope": "includes MitraClip and TriClip XT/NT CE/ROW and TriClip G4 NT/NTW/XT/XTW CE/ROW models TCDS0202/TCDS0205/TCDS0302/TCDS0305; cardiac",
+        "quantity": "20,045",
+        "us_301_models_listed": false
+      },
+      {
+        "number": "Z-0117-2023",
+        "created": "2022-09-08",
+        "status": "Open, Classified",
+        "reason": "same clip locking malfunctions",
+        "root_cause": "Process control",
+        "scope": "clinical models TCDS0203/TCDS0303 including TriClip G4 NT/NTW/XT/XTW CLIN",
+        "quantity": "767",
+        "us_301_models_listed": false
+      }
+    ],
+    "interpretation": "Recall records list TriClip G4 CE/ROW/CLIN models TCDS0302/0305/0303, not US TCDS0301-* locked models; do not treat as US G4 recall without verification; Process control root cause is significant",
+    "sources": [
+      "T04",
+      "T05"
+    ]
+  }
 }

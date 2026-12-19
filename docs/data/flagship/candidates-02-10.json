@@ -66,7 +66,8 @@
       ],
       "clinical_evidence_summary": "TRILUMINATE Pivotal SSED: 350 randomized 1:1; FS 2.16 p=0.0311; win ratio 1.44; 30d TR moderate or less 87.0% vs 5.4%; 30d MAE freedom 98.3%; 6MWD not met",
       "dossier_path": "docs/flagship-001/03-TRICLIP-G4/README.md",
-      "structured_data_path": "docs/data/flagship/03-TRICLIP-G4.json"
+      "structured_data_path": "docs/data/flagship/03-TRICLIP-G4.json",
+      "postmarket_summary": "MAUDE broad TriClip 2684; exact TRICLIP G4 SYSTEM 1412; G4 delivery 38; recalls Z-0116/Z-0117 TriClip G4 CE/ROW/CLIN models, not US TCDS0301"
     },
     {
       "id": "04",
