@@ -109,7 +109,7 @@
       "applies_to": "Root",
       "condition": "K151644 p8/p12",
       "source_ids": [
-        "R06"
+        "R05"
       ],
       "evidence_grade": "A",
       "status": "fact"
@@ -431,7 +431,7 @@
       "limitations": "各模块/参数有独立清关资料，但Root作为整机的临床结果未做；需查各模块。",
       "rd_implication": "市场传播不能把Root平台描述为具有独立临床疗效；研发需按每个模块/参数建立临床与工程证据。",
       "source_ids": [
-        "R06"
+        "R05"
       ]
     },
     {
@@ -444,7 +444,7 @@
       "limitations": "不同型号9515/9695/9904/9905与模块对应关系、内部/外部模块清单未完全匹配。",
       "rd_implication": "竞争对比应区分平台连接能力与具体参数模块（NIBP/Temp/SpO2/CO2等）；不能把模块性能笼统归属Root平台。",
       "source_ids": [
-        "R06"
+        "R05"
       ]
     },
     {
@@ -466,7 +466,7 @@
   "presentation_tiers": {
     "executive_30s": "Masimo Root是模块化患者监护与连接平台（MWI；K151644/K142394）；Root本体是用户界面/数据通道，K151644相对K142394新增内部NIBP与温度模块；p13无Root本体临床性能测试；MAUDE 245品牌级，召回查询无匹配；多配置9515/9695/9904/9905。",
     "technical_5min": "说明平台定位、MOC-9/ISA/Radical-7/Radius-7模块、K151644/K142394、内部NIBP/Temp新增、尺寸/重量/环境规格、NIBP全年龄段、报警IEC60601-1-8/可用性/软件验证、无Root临床测试、MAUDE/召回边界、多配置选择。",
-    "deep_20min": "展开K151644页码、Indications、NIBP模块人群、Root作为pass-through、predicate对比、MOC-9模块生态、MAUDE抽样、召回查询、目标配置选择与3个研发问题。"
+    "deep_20min": "展开K151644页码、Indications、NIBP模块人群、Root作为pass-through、predicate对比、MOC-9模块生态、MAUDE抽样、召回查询、目标配置选择与3个研发问题。 完整深读见 docs/flagship-001/10-MASIMO-ROOT/deep-read-20min.md"
   },
   "unknowns": [
     "选定单一Root目标配置/区域",
