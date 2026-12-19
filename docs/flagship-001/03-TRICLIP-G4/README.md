@@ -50,3 +50,7 @@
 
 ## 2026-12-19 更新：UDI家族/G4植入物现状
 - 确认G4四型号UDI、TSGC0201与共享配件；发现G5（TCDS0801系列）属新产品；openFDA未找到独立TriClip G4 implant UDI记录（不等于不存在），implant REF/UDI仍待锁定。详见 udi-family-status.md。
+
+
+## FLAGSHIP-002 第5轮前端交付（2026-12-19）
+- [research-package-v1.json](../../data/flagship/03-TRICLIP-G4.research-package-v1.json)、[media-index.json](../../data/flagship/03-TRICLIP-G4.media-index.json)、[publication-v1-zh.md](publication-v1-zh.md)、[publication-v1-en-summary.md](publication-v1-en-summary.md)。
