@@ -525,3 +525,8 @@
 ## 86. Round 135 · Micra AV2 复制前边界审计
 
 - 核对 Micra 研究包：legacy P150033B 明确 not AV2-specific；AV2-specific 无已完成大型随机试验；禁止将 legacy 结局归属 AV2。Micra 质量门槛继续不通过，保持 404 研究中，不发布不成熟页面。
+
+
+## 87. Round 136 · PDF 产品代际与型号边界
+
+- PDF 新增产品代际与型号边界章节（31mm、35mm、NAV、FARAPULSE/FARAPOINT）；15 页、923,428 bytes、23,436 字符、0 空白页。
