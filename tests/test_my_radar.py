@@ -422,3 +422,10 @@ def test_role_domain_mapping_001a_to_001b():
         for d in r['domains']:
             assert d in ids
     assert mr.ROLE_DOMAIN_MAP_001A_001B['cardiovascular_intervention'] == 'cardiovascular'
+
+
+def test_settings_section_nav():
+    js = mr.SCRIPT
+    for token in ['mr-sec-nav', 'data-sec-nav="products"', 'data-sec-nav="domains"', 'data-sec-nav="companies"', 'data-sec-nav="events"', 'data-sec-nav="backup"', "function scrollSettingsSection(key)", "if(b.dataset.secNav){scrollSettingsSection(b.dataset.secNav);return;}"]:
+        assert token in js, token
+    assert '.mr-sec-nav{' in mr.STYLE and 'position:sticky' in mr.STYLE
