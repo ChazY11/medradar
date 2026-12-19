@@ -264,3 +264,8 @@
 
 - 首屏右侧新增 flower / basket+导丝官方产品图切换按钮，仅使用 Boston Scientific 官方原图（未修改）。
 - 切换按钮更新首图 src/alt 与 aria-pressed 状态。
+
+
+## 38. Round 76 · 中文分享元数据
+
+- FARAWAVE 页面新增中文 description、og:title、og:description、og:type 与 twitter:card，分享/搜索预览使用中文技术摘要。
