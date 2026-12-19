@@ -31,6 +31,11 @@
 - `MyRadarService`：ProfileStore → daily adapter → PersonalizationEngine.feed 端到端服务层，含 preview/feed/frontend_view。
 - 22 项测试通过。
 
+## 第 22 轮新增
+
+- 生产 daily JSON 对齐：优先 `company` 字段，透传 `product_code`/`sources`/`analysis`/`unknown`/`entity_context`/`product_code_context`/`repeat_of`/`source_kind`。
+- 24 项测试通过。
+
 ## 当前企业覆盖
 
 - curated 27 家 + 自动合并 `config/companies_device.json`（51 家）后共 **60 家 canonical 企业**。

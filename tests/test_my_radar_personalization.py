@@ -264,3 +264,27 @@ def test_service_rejects_unknown_profile_fields(tmp_path):
         pass
     assert svc.get_profile('u2') is None
     store.close()
+
+
+def test_daily_adapter_uses_production_json_fields():
+    from medradar.myradar import daily_item_to_event, build_daily_feed
+    e = engine()
+    item = {'event_id':'prod-1','title':'FDA 召回：Brainlab SE — Navigation SW','company':'Brainlab SE','entity_name':'BRAINLAB SE','entity_duns':'314482980','product_code':'HAW','url':'https://www.accessdata.fda.gov/x','source':'FDA 召回','published_raw':'2026-12-18','kind':'regulatory','importance':4,'sources':[{'name':'FDA 召回','url':'https://www.accessdata.fda.gov/x'}],'analysis':'神经导航软件召回','unknown':'召回原因截断','repeat_of':'prev-id','entity_context':{'devices':911},'product_code_context':'code ctx'}
+    ev = daily_item_to_event(item)
+    assert ev['company_names'] == ['Brainlab SE']
+    assert ev['product_codes'] == ['HAW'] and ev['repeat_of'] == 'prev-id'
+    assert ev['source_type'] == 'fda' and ev['original_unknown'] == '召回原因截断'
+    assert ev['entity_context'] == {'devices':911} and ev['product_code_context'] == 'code ctx'
+    c = e.classify(ev)
+    assert c['product_codes'] == ['HAW']
+    assert any('原 daily 未披露' in u for u in c['unknowns'])
+    assert c['source_kind'] is None and c['repeat_of'] == 'prev-id'
+    prof = {'personalization_enabled':True,'strict_company':True,'company_ids':['brainlab_se'] if 'brainlab_se' in e.catalogs.by_company else [],'discovery_enabled':False}
+    # product code family must resolve even without a curated company entry
+    assert c['product_family_matches'][0]['resolved'] is True
+
+
+def test_daily_adapter_prefers_company_over_entity_name():
+    from medradar.myradar import daily_item_to_event
+    ev = daily_item_to_event({'id':'p2','title':'x','company':'B Braun Medical Inc','entity_name':'PATHWAY','entity_duns':'080312381','url':'https://fda.gov/x'})
+    assert ev['company_names'] == ['B Braun Medical Inc']
