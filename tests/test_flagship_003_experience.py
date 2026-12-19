@@ -338,3 +338,9 @@ def test_round131_materials_and_bom_boundary():
     html=F.product_html(F._load('FARAWAVE-01'))
     for needle in ('材料与公开 BOM 边界','含钴（CAS 7440-48-4，IFU）','不透射线标记与不透射线头端（IFU）','单根无菌导管；环氧乙烷（ETO）灭菌（IFU/UDI）','一次性使用（IFU/UDI）','完整物料清单（BOM）'):
         assert needle in html, needle
+
+
+def test_round133_active_toc_aria_current():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert "a.setAttribute('aria-current','true')" in html
+    assert "a.removeAttribute('aria-current')" in html
