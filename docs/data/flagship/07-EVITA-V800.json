@@ -129,7 +129,7 @@
       "url": "https://www.draeger.com/Content/Documents/Products/evita-v800-pi-dmc-100381-en-us.pdf",
       "publisher": "Dräger (vendor)",
       "grade": "C",
-      "note": "Server request 403; snippets: RR/VT ranges, modes, display/power/weight values",
+      "note": "Server request 403; snippets: RR/VT ranges, modes, display/power/weight values 2026-12-20 link probe: fetch TypeError (network/blocked; not proof dead).",
       "evidence_grade": "C"
     },
     {
@@ -138,7 +138,7 @@
       "url": "https://www.draeger.com/Content/Documents/TDoc/IFU_2680105_03_zh_delivery.pdf",
       "publisher": "Dräger (vendor)",
       "grade": "C",
-      "note": "Server request 403; snippets: modes list, display 18.5 in, weights approx 16 kg unit/7 kg display/23 kg combined/trolley 33 kg; pressure range 0-55 mbar etc",
+      "note": "Server request 403; snippets: modes list, display 18.5 in, weights approx 16 kg unit/7 kg display/23 kg combined/trolley 33 kg; pressure range 0-55 mbar etc 2026-12-20 link probe: HTTP 404 (current URL dead); snippets retained as search-index evidence, not full-text.",
       "evidence_grade": "C"
     },
     {
@@ -147,7 +147,7 @@
       "url": "https://draeger.com/Content/Documents/Products/evita-v800-ds-dmc-111230-en-2606-1.pdf",
       "publisher": "Dräger (vendor)",
       "grade": "C",
-      "note": "Snippet: VT adults 100-3000 mL, pediatric 20-300 mL, neonates 2-100 mL",
+      "note": "Snippet: VT adults 100-3000 mL, pediatric 20-300 mL, neonates 2-100 mL 2026-12-20 link probe: HTTP 200 (datasheet accessible).",
       "evidence_grade": "C"
     },
     {
@@ -174,7 +174,7 @@
       "url": "https://vimda.moh.gov.vn/documents/10182/85623516/upload_00021423_1783586034010.pdf",
       "publisher": "Dräger IFU uploaded to Vietnam MOH (vendor document)",
       "grade": "A",
-      "note": "7.4MB PDF; extracted 785,431 chars; Technical data 16.9/16.10: weights 16.5kg/7kg/23.5kg/34kg; screen 18.5in 1366x768; O2 pressure 2.7-6.0 bar; max 180 L/min; approx 180W with GS500",
+      "note": "7.4MB PDF; extracted 785,431 chars; Technical data 16.9/16.10: weights 16.5kg/7kg/23.5kg/34kg; screen 18.5in 1366x768; O2 pressure 2.7-6.0 bar; max 180 L/min; approx 180W with GS500 2026-12-20 link probe: timeout/TypeError (not proof dead); previously downloaded 7.4MB mirror.",
       "evidence_grade": "A"
     },
     {
@@ -183,7 +183,7 @@
       "url": "https://www.draeger.com/en-us_us/Products/Evita-V800",
       "publisher": "Dräger (vendor)",
       "grade": "C",
-      "note": "Search snippet: adults/pediatrics/neonates; HFNC up to 80 L/min with max pressure limit; max 180 L/min; 18.3in capacitive glass touchscreen; product page fetch 403"
+      "note": "Search snippet: adults/pediatrics/neonates; HFNC up to 80 L/min with max pressure limit; max 180 L/min; 18.3in capacitive glass touchscreen; product page fetch 403 2026-12-20 link probe: HTTP 403."
     },
     {
       "id": "V10",
@@ -191,7 +191,7 @@
       "url": "https://vimda.moh.gov.vn/documents/10182/85623516/upload_00021423_1783586034010.pdf?version=1.0&fileId=85661691",
       "publisher": "Dräger IFU public mirror",
       "grade": "A",
-      "note": "7.4MB, 785,431 chars text; modes, alarms p183, monitoring p202, technical data §16.9/16.10, O2 therapy p163"
+      "note": "7.4MB, 785,431 chars text; modes, alarms p183, monitoring p202, technical data §16.9/16.10, O2 therapy p163 2026-12-20 link probe: timeout/TypeError (not proof dead); same mirror file as V08."
     },
     {
       "id": "V11",
