@@ -108,3 +108,8 @@ def test_round70_raw_english_records_collapsed():
     html=F.product_html(F._load('FARAWAVE-01'))
     for needle in ('查看原始英文验证记录（FDA SSED/审评字段）','查看原始英文竞品记录与证据链接'):
         assert needle in html, needle
+
+
+def test_round72_src_link_records_parent_section():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert "h.indexOf('#src-')===0" in html and "closest('.fp-section')" in html
