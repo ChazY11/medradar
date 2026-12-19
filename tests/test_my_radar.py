@@ -198,3 +198,9 @@ def test_discovery_controls_present():
     js = mr.SCRIPT
     for token in ['discovery_muted_domains', '减少此类推荐', '关闭雷达发现', '重新开启雷达发现', '恢复被减少的推荐', '这些企业可能尚未被你关注']:
         assert token in js, token
+
+
+def test_global_safety_lane_present():
+    js = mr.SCRIPT
+    for token in ['SAFETY_TAGS', 'product_recall', 'safety_alert', 'adverse_event_signal', '平台安全提醒', '不因「不感兴趣」隐藏', '在日报中定位']:
+        assert token in js, token
