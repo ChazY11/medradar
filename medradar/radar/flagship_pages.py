@@ -589,7 +589,7 @@ def product_html(data) -> str:
    <div class="fp-mode" role="group" aria-label="阅读深度"><span>阅读深度</span><button type="button" data-depth="brief" aria-pressed="false">30 秒概览</button><button type="button" data-depth="study" aria-pressed="false">5 分钟研究</button><button type="button" data-depth="all" aria-pressed="true">20 分钟深度</button></div>
   </div>
   <aside class="fp-hero-media">
-   <figure class="fp-photo"><img src="/flagship/assets/farawave-31mm-flower.jpg" alt="Boston Scientific FARAWAVE 31 mm 官方产品图：flower 形态" loading="eager"><figcaption>官方产品图：FARAWAVE 31 mm，flower 形态。来源：Boston Scientific 官方产品页，原图未修改。</figcaption></figure>
+   <figure class="fp-photo"><img src="/flagship/assets/farawave-31mm-flower.jpg" alt="Boston Scientific FARAWAVE 31 mm 官方产品图：flower 形态" width="1302" height="1302" loading="eager" fetchpriority="high" decoding="async"><figcaption>官方产品图：FARAWAVE 31 mm，flower 形态。来源：Boston Scientific 官方产品页，原图未修改。</figcaption></figure>
   </aside>
  </div>
 </div>
@@ -609,7 +609,8 @@ def product_html(data) -> str:
 </div>
 {PRODUCT_JS}'''
 
-    return layout(title=str(title) + " · 旗舰技术档案 · MedRadar", body=body, active="flagship", meta='<meta name="medradar-page" content="flagship-product">')
+    preload = '<link rel="preload" as="image" href="/flagship/assets/farawave-31mm-flower.jpg" fetchpriority="high">' if str(data.get("product_id", "")).endswith("01") else ''
+    return layout(title=str(title) + " · 旗舰技术档案 · MedRadar", body=body, active="flagship", meta='<meta name="medradar-page" content="flagship-product">' + preload)
 
 def index_html(q: str = "") -> str:
     from .pages import layout
