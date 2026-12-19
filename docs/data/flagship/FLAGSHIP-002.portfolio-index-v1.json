@@ -16,7 +16,9 @@
     "all_en": true,
     "media_asset_total": 91,
     "rd_questions_total": 31,
-    "all_passed": true
+    "all_passed": true,
+    "deep_read_count": 9,
+    "all_non_reference_deep_reads": true
   },
   "frontend_asset_policy": {
     "real_product_images_only": true,
@@ -60,7 +62,10 @@
         "patent_drawing": 2,
         "original_redraw_candidate": 1,
         "original_chart_candidate": 1
-      }
+      },
+      "deep_read_path": null,
+      "deep_read_exists": false,
+      "deep_read_note": "Live interactive product page /flagship/farawave-31mm; no separate deep-read file"
     },
     {
       "product_id": "05-VOLUSON-SIGNATURE-20",
@@ -97,7 +102,9 @@
         "official_brochure_table": 2,
         "original_redraw_candidate": 1,
         "original_chart_candidate": 1
-      }
+      },
+      "deep_read_path": "docs/flagship-001/05-VOLUSON-SIGNATURE-20/deep-read-20min.md",
+      "deep_read_exists": true
     },
     {
       "product_id": "06-INTELLIVUE-MX850",
@@ -134,7 +141,9 @@
         "original_redraw_candidate": 1,
         "original_chart_candidate": 1,
         "official_brochure_pdf": 1
-      }
+      },
+      "deep_read_path": "docs/flagship-001/06-INTELLIVUE-MX850/deep-read-20min.md",
+      "deep_read_exists": true
     },
     {
       "product_id": "07-EVITA-V800",
@@ -172,7 +181,9 @@
         "original_redraw_candidate": 1,
         "original_chart_candidate": 1,
         "regulatory_510k_summary_mirror": 1
-      }
+      },
+      "deep_read_path": "docs/flagship-001/07-EVITA-V800/deep-read-20min.md",
+      "deep_read_exists": true
     },
     {
       "product_id": "02-MICRA-AV2",
@@ -209,7 +220,9 @@
         "regulatory_maude_record": 1,
         "original_redraw_candidate": 1,
         "original_chart_candidate": 1
-      }
+      },
+      "deep_read_path": "docs/flagship-001/02-MICRA-AV2/deep-read-20min.md",
+      "deep_read_exists": true
     },
     {
       "product_id": "03-TRICLIP-G4",
@@ -247,7 +260,9 @@
         "official_product_page_snippet": 1,
         "original_redraw_candidate": 1,
         "original_chart_candidate": 1
-      }
+      },
+      "deep_read_path": "docs/flagship-001/03-TRICLIP-G4/deep-read-20min.md",
+      "deep_read_exists": true
     },
     {
       "product_id": "04-EVOQUE",
@@ -284,7 +299,9 @@
         "regulatory_recall_record": 1,
         "original_redraw_candidate": 1,
         "original_chart_candidate": 1
-      }
+      },
+      "deep_read_path": "docs/flagship-001/04-EVOQUE/deep-read-20min.md",
+      "deep_read_exists": true
     },
     {
       "product_id": "08-HUGO-RAS",
@@ -319,7 +336,9 @@
         "regulatory_record": 1,
         "original_redraw_candidate": 1,
         "original_chart_candidate": 1
-      }
+      },
+      "deep_read_path": "docs/flagship-001/08-HUGO-RAS/deep-read-20min.md",
+      "deep_read_exists": true
     },
     {
       "product_id": "09-HARMONIC-1100",
@@ -355,7 +374,9 @@
         "ifu_link": 1,
         "original_redraw_candidate": 1,
         "original_chart_candidate": 1
-      }
+      },
+      "deep_read_path": "docs/flagship-001/09-HARMONIC-1100/deep-read-20min.md",
+      "deep_read_exists": true
     },
     {
       "product_id": "10-MASIMO-ROOT",
@@ -392,7 +413,9 @@
         "original_chart_candidate": 1,
         "official_ifu_operator_manual": 1,
         "official_brochure_pdf": 1
-      }
+      },
+      "deep_read_path": "docs/flagship-001/10-MASIMO-ROOT/deep-read-20min.md",
+      "deep_read_exists": true
     }
   ]
 }
