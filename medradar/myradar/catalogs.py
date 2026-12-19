@@ -65,6 +65,7 @@ class Catalogs:
         """Reuse existing product_families + product_catalog_zh for structured product-code resolution."""
         self.product_families = []
         self.product_family_by_code = {}
+        self.product_family_ids = set()
         self.product_catalog_zh = {}
         families_path = self.root.parent / 'product_families.json'
         catalog_path = self.root.parent / 'product_catalog_zh.json'
@@ -76,6 +77,8 @@ class Catalogs:
         except Exception:
             self.product_families = []; self.product_catalog_zh = {}
         for fam in self.product_families:
+            if fam.get('id'):
+                self.product_family_ids.add(str(fam.get('id')))
             for code in fam.get('codes') or []:
                 self.product_family_by_code[str(code).upper()] = {'family_id': fam.get('id'), 'family_name_zh': fam.get('name_zh'), 'family_name_en': fam.get('name_en'), 'category': fam.get('category')}
 

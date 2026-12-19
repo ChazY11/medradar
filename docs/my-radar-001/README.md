@@ -15,6 +15,12 @@
 - 复用现有 `product_families.json` / `product_catalog_zh.json`：结构化 `product_codes` 解析为产品家族与中文品类。
 - 17 项单元测试全部通过。
 
+## 第 19 轮新增
+
+- `daily_adapter.py`：直接桥接现有 daily item → 标准事件 / `build_daily_feed`。
+- profile 新增 `product_family_ids`，支持按现有产品家族（如 mon_patient 患者监护）匹配带 product_codes 的事件。
+- 19 项测试通过。
+
 ## 当前企业覆盖
 
 - curated 27 家 + 自动合并 `config/companies_device.json`（51 家）后共 **60 家 canonical 企业**。

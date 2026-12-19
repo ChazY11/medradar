@@ -10,10 +10,16 @@
 - `config/my_radar/event_types.json`：31 个标准事件类型及 510k/PMA/专利/试验/不良事件消歧规则。
 - `config/my_radar/role_templates.json`：15 个岗位默认模板（可被用户显式设置覆盖）。
 - `config/my_radar/products.json`：10 个旗舰产品别名映射（首版）。
-- `medradar/myradar/`：`Catalogs` 加载器、`classify_event()`、`personalize_event()`、`build_feed()`、`dedupe_events()`、`PersonalizationEngine`、`profile.py`（normalize/default/role_defaults/merge；未知 ID fail-closed）。
+- `medradar/myradar/`：`Catalogs` 加载器、`classify_event()`、`personalize_event()`、`build_feed()`、`dedupe_events()`、`PersonalizationEngine`、`profile.py`（normalize/default/role_defaults/merge；未知 ID fail-closed）、`daily_adapter.py`（daily item→标准事件/`build_daily_feed`）。
 - `tests/test_my_radar_personalization.py`：12 项规则/场景/边界测试。
 - `tools/my_radar_evaluate.py`：真实样本只读评估脚本。
 - `docs/my-radar-001/BASELINE.md`、`DATA-CONTRACT-v1.md`、`EVALUATION.md`。
+
+## 现有 daily 接入（第 19 轮）
+
+- 直接调用 `daily_item_to_event(item)` 或 `build_daily_feed(items, normalized_profile, catalogs)`；无需改现有 daily JSON 生成逻辑。
+- profile 新增 `product_family_ids`，事件带 `product_codes` 时可按产品家族命中（复用 204 个产品家族、7097 个产品码）。
+- 适配器不会补造企业/产品：DUNS 保留为未解析实体，`entity` 的 `——...` 说明文字会被去掉，`product_codes` 缺失时为空。
 
 ## 产品与 profile 对接
 
