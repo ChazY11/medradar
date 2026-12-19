@@ -329,3 +329,9 @@ def test_8k_item_financial_report():
     et, tags = mr.classify_event({'kind': 'other', 'title': 'Valion Bio, Inc. 提交 8-K（重大事项）', 'summary': 'Valion Bio提交8-K披露重大事项', 'analysis': '', 'unknown': '', 'source': 'SEC EDGAR 8-K'})
     assert et == 'financial_report'
     assert 'financial_report' in tags
+
+
+def test_pref_limits_and_import_size_guard():
+    js = mr.SCRIPT
+    for token in ['MR_LIMITS={selected_company_ids:200', 'selected_keywords:50', '.slice(0,lim)', "k==='selected_keywords'?60:80", 'Object.keys(EVENTS).concat(Object.keys(DATA.legacy_event_map||{}))', 'maxlength="200000"', '备份文本过长（上限 200KB）']:
+        assert token in js, token
