@@ -11,6 +11,7 @@ import json
 import re
 import unicodedata
 from typing import Any, Iterable, Mapping, Sequence
+from .my_radar_companies import EXTRA_COMPANY_CATALOG
 
 DATA_SCHEMA = "medradar.myradar.data.v1"
 PREFS_SCHEMA_VERSION = 1
@@ -40,6 +41,8 @@ COMPANY_CATALOG: list[dict[str, Any]] = [
     {"id": "venus_medtech", "zh": "启明医疗", "en": "Venus Medtech", "aliases": ["启明医疗", "Venus Medtech"], "sector": "心血管介入"},
     {"id": "peijia", "zh": "沛嘉医疗", "en": "Peijia Medical", "aliases": ["沛嘉医疗", "Peijia"], "sector": "心血管介入"},
 ]
+
+COMPANY_CATALOG.extend(EXTRA_COMPANY_CATALOG)
 
 # First-version user-facing technology taxonomy. Domain IDs are stable; keywords are matched against
 # the daily item text (title/summary/analysis/unknown) and are intentionally transparent to explain.
