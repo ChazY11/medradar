@@ -106,3 +106,12 @@
 - 最小长度产品：中文 HARMONIC 1100（约 2,530 字）、英文 HARMONIC 1100（约 480 词）、深读 HARMONIC 1100（约 3,171 字）；仍具备完整 10 个标题章节。
 - 结论：结构交付均存在且非空；长度不是质量/真实性的替代指标，证据等级与边界仍以 research-package 与各文档为准。
 - 本轮未修改出版物/深读稿内容。
+
+## 16. research-package 契约完整性审计（2026-12-20）
+
+- 十款 rp 均为 `flagship-002.research-package.v1`；必需字段（identity、key_parameters、components、technology_timeline、engineering_verification、clinical_evidence、publications、patents、postmarket、rd_questions、presentation_tiers、unknowns、conflicts、boundaries、media_index_ref）全部存在，无缺。
+- 三层展示键 `executive_30s` / `technical_5min` / `deep_20min` 十款全部存在。
+- executive_summary_zh 长度：137–150 字符（均 ≤150）；研发问题：FARAWAVE 4 个，其余 9 款各 3 个（均 ≥3）。
+- `media_index_ref` 十款全部指向 main 中存在的媒体索引。
+- 说明：rp 的 `sources` 表计数为 0 属正常——rp 使用 source_ids 引用主档 `sources` 表（各产品 8–29 条）；不是缺少来源。
+- 本轮未修改 research-package 内容。
