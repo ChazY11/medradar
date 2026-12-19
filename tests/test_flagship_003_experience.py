@@ -224,3 +224,9 @@ def test_round102_engineer_faq_section():
     html=F.product_html(F._load('FARAWAVE-01'))
     for needle in ('研发速答','工程师常问：6 个问题快速看懂','31 mm、35 mm 和 FARAWAVE NAV 有什么区别？','ADVENT 和 ADVANTAGE AF 有什么不同？','召回 Z-2278-2025 是什么问题？'):
         assert needle in html, needle
+
+
+def test_round104_copy_evidence_citation():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'data-copy-src' in html and '复制引用' in html
+    assert 'b.dataset.copySrc' in html and 'b.dataset.copyUrl' in html
