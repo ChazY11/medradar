@@ -1,0 +1,492 @@
+{
+  "schema": "flagship-002.research-package.v1",
+  "contract_compatibility": {
+    "contract_version": "flagship-001.contract.v1",
+    "ui_schema": "flagship-001.ui.v1",
+    "note": "Additive research package for Abbott TriClip G4"
+  },
+  "product_id": "FLAGSHIP-001-03",
+  "slug": "triclip-g4",
+  "generated_at": "2026-12-19T13:30:00Z",
+  "title_zh": "Abbott TriClip G4 经导管三尖瓣缘对缘修复系统",
+  "title_en": "Abbott TriClip G4 Transcatheter Edge-to-Edge Repair System",
+  "executive_summary_zh": "Abbott TriClip G4是TEER三尖瓣修复系统（P230007，NPS）；TRILUMINATE 350例随机复合终点达标（FS2.16，p=0.0311；win ratio1.44），KCCQ驱动，6MWD未达标；G4植入物UDI未锁定，Z-0116/0117仅CE/ROW/CLIN。",
+  "technical_intro_zh": [
+    "TriClip G4 是经导管缘对缘修复（TEER）系统，用于症状性重度三尖瓣反流（TR）患者。TriClip G4系统采用新一代码输送系统（较TriClip Delivery System有轻微设计变更），沿用TriClip可调弯导引鞘；与旧TriClip相比增加两种clip尺寸，总计四种长度/宽度选项（NT、NTW、XT、XTW）。SSED说明TriClip植入物在配方、几何、灭菌和制造工艺上与MitraClip植入物相同；FDA批准适应证为改善优化药物治疗后症状性重度TR且外科手术风险中高、预期可降至moderate或以下患者的生活质量/功能状态。",
+    "G4 Delivery System已锁定四个型号/UDI（TCDS0301-NT/NTW/XT/XTW）；G4 clip implant的独立REF/UDI在openFDA查询中尚未找到。G5（TCDS0801系列）为另一代输送系统，不能与G4混用。"
+  ],
+  "identity": {
+    "manufacturer": "Abbott Medical",
+    "brand": "TriClip G4 System",
+    "product_family": "TriClip",
+    "pma": "P230007",
+    "original_approval": "2024-04-01",
+    "product_code": "NPS",
+    "records_count": 24,
+    "delivery_models": [
+      {
+        "model": "TCDS0301-NT",
+        "udi_di": "05415067047700"
+      },
+      {
+        "model": "TCDS0301-NTW",
+        "udi_di": "05415067047724"
+      },
+      {
+        "model": "TCDS0301-XT",
+        "udi_di": "05415067047731"
+      },
+      {
+        "model": "TCDS0301-XTW",
+        "udi_di": "05415067047755"
+      }
+    ],
+    "guide_model": {
+      "model": "TSGC0201",
+      "desc": "Steerable Guide Catheter",
+      "udi_di": "05415067047748"
+    },
+    "shared_accessories": {
+      "SZR07": "05415067035967",
+      "SZR08": "05415067046529",
+      "LFT07": "05415067035974",
+      "PLT07": "05415067035950"
+    },
+    "g4_clip_implant_status": "REF/UDI unverified in openFDA TriClip/MitraClip brand queries; not proof of absence",
+    "company_udi": "ST. JUDE MEDICAL, INC.",
+    "mri_safety": "MR Conditional",
+    "breakthrough_date": "2020-11-19",
+    "panel_date": "2024-02-13",
+    "g5_separate_generation": [
+      "TCDS0801-NT/ NTW/ XT/ XTW",
+      "TSGC0801"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "系统/技术",
+      "value": "经导管三尖瓣缘对缘修复（TEER）",
+      "applies_to": "TriClip G4",
+      "condition": "Abbott official page/SSED",
+      "source_ids": [
+        "T07",
+        "T03"
+      ],
+      "evidence_grade": "A/C",
+      "status": "fact"
+    },
+    {
+      "parameter": "G4 Delivery System型号",
+      "value": "TCDS0301-NT / NTW / XT / XTW",
+      "applies_to": "US G4 delivery system",
+      "condition": "openFDA UDI",
+      "source_ids": [
+        "T02",
+        "T06"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "G4 Delivery System UDI",
+      "value": "05415067047700 / 05415067047724 / 05415067047731 / 05415067047755",
+      "applies_to": "TCDS0301-*",
+      "condition": "openFDA UDI",
+      "source_ids": [
+        "T02",
+        "T06"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "植入物构型",
+      "value": "四种植入物长度/宽度：NT、NTW、XT、XTW；臂宽片段 NT/XT最大4mm、NTW/XTW最大6mm",
+      "applies_to": "TriClip G4 implant",
+      "condition": "SSED p11 + Argentina ANMAT doc snippet",
+      "source_ids": [
+        "T03",
+        "T08"
+      ],
+      "evidence_grade": "A/C",
+      "status": "fact (implant UDI pending)"
+    },
+    {
+      "parameter": "植入物与MitraClip关系",
+      "value": "TriClip implant identical to MitraClip implant in formulation, geometry, sterilization and manufacturing",
+      "applies_to": "TriClip implant",
+      "condition": "SSED p10",
+      "source_ids": [
+        "T03"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "鞘管",
+      "value": "TriClip Steerable Guide Catheter（TSGC0201；G4与旧代共用）",
+      "applies_to": "TriClip system",
+      "condition": "SSED p11 + UDI",
+      "source_ids": [
+        "T03",
+        "T06"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "货架期",
+      "value": "G4 Delivery System 12个月；TriClip SGC 18个月",
+      "applies_to": "packaging/functional testing",
+      "condition": "SSED p10",
+      "source_ids": [
+        "T03"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "MRI",
+      "value": "MR Conditional",
+      "applies_to": "G4 Delivery System/UDI",
+      "condition": "openFDA UDI",
+      "source_ids": [
+        "T02"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    }
+  ],
+  "components": [
+    {
+      "component": "TriClip G4 Delivery System",
+      "role": "经股静脉输送、定位与释放clip；四型号",
+      "source_ids": [
+        "T02",
+        "T03"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "TriClip G4 clip implant",
+      "role": "夹合三尖瓣叶，持续TEER；本档案REF/UDI待锁定",
+      "source_ids": [
+        "T03"
+      ],
+      "grade": "A (description only)"
+    },
+    {
+      "component": "TriClip Steerable Guide Catheter（TSGC0201）",
+      "role": "可调弯导引鞘，G4与旧代共用",
+      "source_ids": [
+        "T03",
+        "T06"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "Accessories（稳定器/升降/支撑板）",
+      "role": "MitraClip与TriClip共享配件",
+      "source_ids": [
+        "T06"
+      ],
+      "grade": "A"
+    }
+  ],
+  "technology_timeline": [
+    {
+      "date": "2020-11-19",
+      "event": "FDA Breakthrough Device designation",
+      "source_ids": [
+        "T03"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2024-02-13",
+      "event": "FDA Circulatory System Devices Panel: safe 14-0-0, effective 12-2-0, benefit-risk 13-1-0",
+      "source_ids": [
+        "T03"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2024-04-01",
+      "event": "PMA P230007 approval",
+      "source_ids": [
+        "T01",
+        "T03"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2022-09-08",
+      "event": "Recall Z-0116-2023 / Z-0117-2023 initiated (CE/ROW/CLIN clip locking malfunction)",
+      "source_ids": [
+        "T05"
+      ],
+      "grade": "A"
+    }
+  ],
+  "fda_documents": [
+    {
+      "doc_id": "P230007B",
+      "type": "pma_ssed",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007B.pdf",
+      "pages": 52,
+      "key_pages": [
+        {
+          "page": 1,
+          "excerpt": "TriClip G4 System, NPS, Abbott Medical; panel Feb 13 2024; approval April 1 2024; Breakthrough Nov 19 2020"
+        },
+        {
+          "page": 10,
+          "excerpt": "animal studies: GLP porcine chronic 30-day and 90-day, 15 adult pigs; TriClip implant identical to MitraClip implant in formulation, geometry, sterilization, manufacturing; shelf life 12 months G4 delivery, 18 months SGC"
+        },
+        {
+          "page": 11,
+          "excerpt": "TRILUMINATE Pivotal NCT03904147; G4 delivery minor design changes; same SGC; two additional clip sizes (four total)"
+        },
+        {
+          "page": 25,
+          "excerpt": "Primary endpoint: FS 2.16, 2-sided p=0.0311; win ratio 1.44 (95% CI 1.03–2.08); KCCQ improvement >=15 points 21% vs 7%"
+        },
+        {
+          "page": 26,
+          "excerpt": "Secondary: 30-day freedom from MAEs 98.3%; KCCQ change 12.34 vs 0.61; 30-day TR<=moderate 87.0% vs 5.4%; 6MWD -8.12 vs -25.17m p=0.2482 not met"
+        },
+        {
+          "page": 30,
+          "excerpt": "implant success 170/172 (98.8%) attempted procedure; mean 2.2±0.7 clips"
+        },
+        {
+          "page": 48,
+          "excerpt": "Panel votes safe 14-0-0, effective 12-2-0, benefit-risk 13-1-0"
+        }
+      ]
+    },
+    {
+      "doc_id": "P230007A",
+      "type": "approval_letter",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007A.pdf",
+      "pages": null,
+      "key_pages": [
+        {
+          "page": 1,
+          "excerpt": "PMA P230007 approval; post-approval/registry conditions; FDA notice of approval April 1, 2024"
+        }
+      ]
+    }
+  ],
+  "engineering_verification": [
+    {
+      "test": "GLP慢性猪研究(30/90天)",
+      "acceptance": "组织学/器械性能/安全",
+      "result": "15 adult pigs; through 90 days; pre-specified performance criteria met",
+      "doc": "P230007B",
+      "page": 10,
+      "grade": "A"
+    },
+    {
+      "test": "植入物材料/制造与MitraClip一致性",
+      "acceptance": "配方、几何、灭菌、制造相同",
+      "result": "stated identical",
+      "doc": "P230007B",
+      "page": 10,
+      "grade": "A"
+    },
+    {
+      "test": "TRILUMINATE Pivotal随机队列",
+      "acceptance": "主要终点优效0.05",
+      "result": "FS 2.16 p=0.0311; win ratio 1.44 (1.03-2.08)",
+      "doc": "P230007B",
+      "page": 25,
+      "grade": "A"
+    },
+    {
+      "test": "30天MAE freedom",
+      "acceptance": "性能目标90%",
+      "result": "98.3% (lower 95% CL 96.3% > 90%, p<0.0001)",
+      "doc": "P230007B",
+      "page": 49,
+      "grade": "A"
+    }
+  ],
+  "clinical_evidence": {
+    "triluminate_pivotal": {
+      "nct": "NCT03904147",
+      "ide": "G170118",
+      "design": "prospective, randomized 1:1 + single-arm cohort; primary analysis 350 ITT (175/175), full randomized cohort 572, single-arm 100",
+      "primary_endpoint": "12-month hierarchical composite (FS 2.16, p=0.0311; win ratio 1.44 [1.03,2.08]); KCCQ>=15 points wins 21% device vs 7% control",
+      "secondary": {
+        "mae_freedom_30d": "98.3% [96.3,100]; goal90%; met",
+        "kccq_12m": "12.34 vs 0.61; p<0.0001; met",
+        "tr_moderate_or_less_30d": "87.0% (141/162) vs 5.4% (8/147); p<0.0001; met",
+        "six_mwd_12m": "-8.12 vs -25.17 m; p=0.2482; NOT met"
+      },
+      "procedural": "implant success 170/172 (98.8%); mean 2.2±0.7 clips",
+      "single_arm": "100 attempted; 30d TR reduction>=1 grade 98.9% (87/88); freedom MAE 30d 100%; 6MWD +13.7m p=0.109 not met"
+    },
+    "boundaries": [
+      "Primary analysis population 350; full randomized cohort 572; adaptive sample-size re-estimation",
+      "Primary endpoint driven by KCCQ improvement, HF hospitalization numerically higher? (device 6% vs control 10% wins in win ratio analysis); do not overstate mortality effect",
+      "6MWD not met; single-arm not randomized",
+      "Not directly comparable with EVOQUE TTVR or other trials"
+    ]
+  },
+  "publications": {
+    "direct": [],
+    "background": [],
+    "status": "SSED/panel/FDA are primary regulatory sources; no independently verified peer-reviewed article in this round"
+  },
+  "patents": {
+    "status": "not searched in this round",
+    "items": []
+  },
+  "postmarket": {
+    "maude": {
+      "broad_TriClip": {
+        "total": 2684,
+        "event_type": {
+          "Death": 87,
+          "Injury": 1502,
+          "Malfunction": 1095
+        },
+        "caveat": "includes non-cardiac TriClip endoscopic clipping device; not G4-specific"
+      },
+      "g4_system": {
+        "total": 1412,
+        "event_type": {
+          "Death": 10,
+          "Injury": 933,
+          "Malfunction": 469
+        }
+      },
+      "g4_delivery": {
+        "total": 38,
+        "event_type": {
+          "Injury": 7,
+          "Malfunction": 31
+        }
+      },
+      "legacy_delivery": {
+        "total": 252,
+        "event_type": {
+          "Death": 72,
+          "Injury": 144,
+          "Malfunction": 36
+        }
+      },
+      "note": "brand-level report counts, not incidence; Death not adjudicated causality"
+    },
+    "recalls": [
+      {
+        "number": "Z-0116-2023",
+        "created": "2022-09-08",
+        "status": "Open, Classified",
+        "reason": "clip locking malfunctions; contributing causes material properties/use conditions",
+        "root_cause": "Process control",
+        "scope": "MitraClip + TriClip XT/NT CE/ROW and TriClip G4 NT/NTW/XT/XTW CE/ROW models TCDS0202/TCDS0205/TCDS0302/TCDS0305; quantity 20,045",
+        "us_301_models_listed": false
+      },
+      {
+        "number": "Z-0117-2023",
+        "created": "2022-09-08",
+        "status": "Open, Classified",
+        "reason": "same clip locking malfunctions",
+        "root_cause": "Process control",
+        "scope": "clinical models TCDS0203/TCDS0303 including TriClip G4 NT/NTW/XT/XTW CLIN; quantity 767",
+        "us_301_models_listed": false
+      }
+    ],
+    "interpretation": "CE/ROW/CLIN recall does not list US TCDS0301-* models; do not claim US G4 recall; Process control root cause significant"
+  },
+  "competitor_comparison": [
+    {
+      "competitor": "Edwards EVOQUE (TTVR, P230013, TRISCEND II)",
+      "note": "Different technology (TTVR vs TEER), trial design and endpoints; no cross-trial percentage comparison; see TRICUSPID-COMPARISON.md"
+    }
+  ],
+  "rd_questions": [
+    {
+      "question": "TRILUMINATE主要终点达标，能否理解为降低死亡/心衰？",
+      "core_finding": "主要分层复合终点FS 2.16(p=0.0311)达标，win ratio 1.44；但主要驱动是KCCQ改善（≥15分 wins21% vs 7%），全因死亡/TV手术12月KM 9.4% vs10.6%，心衰住院在win ratio分析中对照组略多（6% vs10% wins），6MWD未达标(p=0.2482)。",
+      "evidence": [
+        "SSED P230007B p25-27"
+      ],
+      "reasoning": "终点层次和组件显示获益主要在生活质量/功能；死亡率/手术率数据不支持替代终点外推。",
+      "limitations": "随机分析350例；KCCQ为患者报告结局；无长期头对头与硬终点优效。",
+      "rd_implication": "工程/临床宣称必须按患者获益域区分：生活质量改善≠死亡率降低；需以KCCQ、TR分级和功能指标分别呈现。",
+      "source_ids": [
+        "T03"
+      ]
+    },
+    {
+      "question": "TriClip G4的“新”在哪里？",
+      "core_finding": "G4植入物在配方、几何、灭菌、制造上与MitraClip相同；G4 Delivery System相对TriClip Delivery有轻微设计变更，使用同一TriClip Steerable Guide Catheter；G4新增两种clip尺寸，总计四种。",
+      "evidence": [
+        "SSED p10-11"
+      ],
+      "reasoning": "这是平台通用植入物+迭代输送系统+更大尺寸选择，不是全新材料或全新clip机制。",
+      "limitations": "完整G4/旧代设计差异与尺寸详细参数需IFU/工程文件；植入物REF/UDI尚未锁定。",
+      "rd_implication": "竞争差异化应在可操控性、尺寸选择与临床工作流，而不是“全新植入物材料”；需在展示中明确代际。",
+      "source_ids": [
+        "T03"
+      ]
+    },
+    {
+      "question": "召回Z-0116/0117是否意味着美国TriClip G4被召回？",
+      "core_finding": "召回涉及TriClip G4 NT/NTW/XT/XTW CE/ROW/CLIN型号（TCDS0302/TCDS0303/TCDS0305），未列出美国TCDS0301-*；根因Process control；数量20,045+767；Open, Classified。",
+      "evidence": [
+        "Z-0116-2023",
+        "Z-0117-2023"
+      ],
+      "reasoning": "监管文本的型号前缀/地区不同，不能把CE/ROW/CLIN召回移植到美国上市型号；但仍提示clip locking平台质量风险。",
+      "limitations": "未取得完整召回附件与Abbott通知；需核对各国/批次。",
+      "rd_implication": "质量风险按地区/型号/批次管理；平台通用clip locking机制应纳入设计验证；销售话术不得误报或隐瞒地区召回。",
+      "source_ids": [
+        "T05"
+      ]
+    }
+  ],
+  "presentation_tiers": {
+    "executive_30s": "Abbott TriClip G4是TEER三尖瓣修复系统（P230007, 2024-04-01, NPS）；TRILUMINATE Pivotal 350例随机，主要复合终点达标（FS2.16, p=0.0311; win ratio1.44），KCCQ改善驱动，6MWD未达标；G4植入物与MitraClip植入物同配方/几何，植入物UDI尚未锁定；Z-0116/0117只涉及CE/ROW/CLIN非美国TCDS0301。",
+    "technical_5min": "说明TEER机制、G4 Delivery四型号UDI、共用导引鞘、四种植入物尺寸、G4 vs旧代变化；TRILUMINATE主要/次要终点；30天MAE 98.3%、TR≤moderate 30天87% vs5.4%、KCCQ12.34 vs0.61、6MWD未达标；MAUDE 1412/38/252分层；CE/ROW/CLIN召回边界；与EVOQUE TTVR比较限制。",
+    "deep_20min": "展开：SSED页码证据、随机队列350/全队列572/单臂100、primary endpoint组件、FDA panel投票、GLP动物15头猪、G4/G5区分、MAUDE查询分层、Z-0116/Z-0117与US TCDS0301关系、3个研发问题及竞品对比边界。"
+  },
+  "unknowns": [
+    "TriClip G4 clip implant REF/UDI及完整配置",
+    "完整IFU/技术参数、输送系统尺寸/操控差异",
+    "G4与旧代/ G5详细技术差异",
+    "独立同行评议TRILUMINATE论文及长期5年结果",
+    "专利与竞品同口径矩阵",
+    "MAUDE UDI/型号级逐条审计"
+  ],
+  "conflicts": [
+    {
+      "topic": "primary endpoint",
+      "detail": "FS 2.16 p=0.0311达标但获益主要KCCQ驱动；6MWD未达标；不能简化为死亡/心衰优效"
+    },
+    {
+      "topic": "clinical cohorts",
+      "detail": "Primary analysis 350 ITT; full randomized 572; single-arm 100; adaptive design; do not mix percentages"
+    },
+    {
+      "topic": "recall region",
+      "detail": "Z-0116/0117 CE/ROW/CLIN TCDS0302/03/05 not US TCDS0301-*; no US G4 recall claim"
+    },
+    {
+      "topic": "G4/G5",
+      "detail": "G5 TCDS0801/TSGC0801 separate generation; not G4"
+    }
+  ],
+  "boundaries": [
+    "MAUDE报告数非发生率；Death为报告类型非裁定因果",
+    "Z-0116/0117不是美国TCDS0301召回",
+    "TRILUMINATE primary endpoint不证明死亡率获益",
+    "TriClip G4 clip implant REF/UDI仍未知",
+    "不与EVOQUE跨试验比较百分比",
+    "专利未检索/不构成FTO结论"
+  ],
+  "media_index_ref": "docs/data/flagship/03-TRICLIP-G4.media-index.json"
+}
