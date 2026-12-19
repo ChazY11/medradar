@@ -584,3 +584,9 @@ def test_bookmark_and_ignore_aria_pressed():
     js = mr.SCRIPT
     for token in ["mark.setAttribute('aria-pressed',_mk?'true':'false');", "no.setAttribute('aria-pressed',_ig?'true':'false');"]:
         assert token in js, token
+
+
+def test_tech_search_filters_001a_catalog():
+    js = mr.SCRIPT
+    for token in ['data-ta-search', 'mr-tech-a-nohit', "l.style.display=hit?'':'none'", '没有匹配的 001A 技术。', "var _hit=!_taSearch||_hay.indexOf(_taSearch)>=0"]:
+        assert token in js, token
