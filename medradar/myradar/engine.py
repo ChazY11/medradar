@@ -34,6 +34,14 @@ def _date(event: Mapping[str, Any]) -> str | None:
 def _contains(text: str, term: str) -> bool:
     return _contains_term(text, str(term or ''))
 
+def _company_alias_hit(text: str, alias: str) -> bool:
+    a = str(alias or '')
+    import re as _re
+    if _re.search(r'[\u4e00-\u9fff]', a) and len(a) <= 3:
+        # conservative CJK boundary: an alias inside a longer CJK company name is not a match (e.g. 强生 vs 九强生物)
+        return bool(_re.search(r'(?<![\u4e00-\u9fff])' + _re.escape(a), text))
+    return _contains_term(text, a)
+
 def _source_type(event: Mapping[str, Any]) -> str:
     return str(event.get('source_type') or event.get('source') or event.get('kind') or '').lower()
 
@@ -58,10 +66,14 @@ def _event_type(text: str, event: Mapping[str, Any]) -> tuple[str, str, float]:
         return 'patent_grant', 'explicit patent grant wording', 0.86
     if rx(r'(patent (application|publication)|published patent|专利公开|公开号)'):
         return 'patent_publication', 'explicit patent publication wording', 0.84
+    if rx(r'((\\bFDA\\b.*\\b(approv|approves|approval|nod)\\b)|wins FDA approval|FDA nod)'):
+        return 'regulatory_clearance_other', 'FDA approval/nod wording without 510(k)/PMA/De Novo detail', 0.68
     if rx(r'(guideline|指南|consensus statement|共识)'):
         return 'guideline_update', 'guideline wording', 0.86
-    if rx(r'(\bIEC\s*\d|\bISO\s*\d|ANSI|standard update|标准更新)'):
+    if rx(r'(\bIEC\b|\bISO\b|\bANSI\b|standard update|标准更新)'):
         return 'standard_update', 'standard wording', 0.84
+    if rx(r'(raises?\s+\$|funding round|financing|series [A-E]|invests?\s+\$|investment)'):
+        return 'financing', 'financing/investment wording', 0.84
     if rx(r'(clinical trial|\bNCT\d{8}\b|clinicaltrials|trial (results?|status|start)|primary endpoint|met endpoint|outcome)'):
         if rx(r'(primary endpoint|met endpoint|results|outcome|topline|readout|达到主要终点|结果)'):
             return 'clinical_trial_results', 'trial results/endpoint wording', 0.84
@@ -121,7 +133,7 @@ def _company_matches(text: str, event: Mapping[str, Any], cats: Catalogs) -> lis
     found = {}
     for alias, cid, _ in cats._company_aliases:
         if cid in found: continue
-        if _contains(text, alias) or _contains(title, alias):
+        if _company_alias_hit(text, alias) or _company_alias_hit(title, alias):
             in_struct = any(_contains(x, alias) or _contains(alias, x) for x in structured if x)
             in_title = _contains(title, alias)
             if cid in explicit: role = str(explicit[cid]); basis = 'explicit company_roles'; conf = 0.96
