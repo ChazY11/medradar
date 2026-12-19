@@ -84,6 +84,11 @@
 - 0001B 设置保存逻辑在 `savePrefs()` 前补 `prefs.default_view='my'`，修复刷新后回退全部视图；001B 测试 13 项通过。
 - 生产 CDP 验证其余路径正常；详情见 `PRODUCTION-VERIFY.md` 第 5 节；待 ROLE03 部署验证修复。
 
+## 第 34 轮：中国注册证分类
+
+- 001A 区分“取得/获得注册证”(`regulatory_clearance_other`) 与“变更/延续注册”(`regulatory_change_other`)；生产唯一事件 `regulatory_clearance_other` 3→11、`regulatory_change_other` 24→16；001A 测试 29 项通过。
+- 未改 001B；生产 default_view 修复仍待 ROLE03 部署。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。

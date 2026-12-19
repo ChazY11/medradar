@@ -21,7 +21,7 @@
 ### 事件类型分布（行级）
 
 - 001B（最新 main canonical 31 类，含 #1546 + 第29轮 status 排序修复）：fda_510k_clearance 135、clinical_trial_started 111、product_recall 82、other 63、regulatory_clearance_other 48、acquisition 36、regulatory_change_other 36、financing 23、safety_alert 19、investment 12、adverse_event_signal 11、clinical_trial_results 10、clinical_trial_status_change 2、partnership 10、organization_people_change 10、financial_report 5、new_product_launch 4、guideline_update 3、new_technology_disclosure 2。
-- 001A：fda_510k_clearance 139、regulatory_change_other 79、clinical_trial_status_change 127、product_recall 88、other 66、financial_report 33、financing 25、acquisition 21、fda_pma/clearance other 11、organization_people_change 10、partnership 7、paper_publication 5、guideline_update 4、clinical_trial_results 3、new_product_launch 3。
+- 001A：fda_510k_clearance 139、clinical_trial_status_change 127、product_recall 88、other 66、regulatory_change_other（第34轮调整后）16、financial_report 33、financing 25、acquisition 21、regulatory_clearance_other 11、organization_people_change 10、partnership 7、paper_publication 5、guideline_update 4、clinical_trial_results 3、new_product_launch 3（唯一事件口径；clearance_other 由 3 增至 11、change_other 由 24 降至 16）。
 - 差异：工程侧 #1543 已把 001B 事件类型升级为 001A 的 31 类 canonical 事件（`my_radar_events.py`），事件 ID 基本对齐；剩余差异主要在 heuristic 命中阈值：001B 更宽松（clinical_trial_started 109、results 10），001A 更保守（clinical_trial_status_change 127、results 3）。两者事件语义已同构，覆盖差异不等于精度差异。
 
 ## 3. prefs 场景对比（全部 15 天，001B 行级；001A 唯一事件级）
@@ -95,3 +95,14 @@ PYTHONPATH=. python tools/my_radar_shadow_compare.py <production-json-dir> --out
 - 本轮补修残留优先级：`CANON_ORDER` 将 `clinical_trial_status_change` 放到 `clinical_trial_started` 之前，使“暂停/终止/恢复”的试验记录主类型为状态变化而非启动。真实 622 行：`clinical_trial_status_change` **1 → 2**、`clinical_trial_started` **112 → 111**，其他不变。
 - 001B 测试：**12 项通过**（11 个 #1546 后现有测试 + 新增 status/started 优先级测试）；001A 测试 26 项通过。
 - 未改 UI、localStorage、prefs schema；待 ROLE03 部署并做浏览器回归。
+
+## 第 34 轮更新：中国 NMPA 注册证获批 vs 变更/延续分类
+
+- 真实生产 daily JSON（15 天/622 行/256 唯一事件）中，原先把大量中文“取得医疗器械注册证书”公告统一归 `regulatory_change_other`。
+- 001A `_event_type` 新增规则（在 fallback 前）：
+  - 取得/获得注册证、批准注册、注册证获批、医疗器械注册证书等 → `regulatory_clearance_other`；
+  - 变更注册、延续注册、注册证变更/延续、注销/撤销注册 → `regulatory_change_other`。
+- 真实唯一事件变化：`regulatory_clearance_other` **3 → 11**；`regulatory_change_other` **24 → 16**；其他事件类型不变（`fda_510k_clearance` 31、`clinical_trial_status_change` 97、`product_recall` 34 等）。
+- 保留 `kind='approval'` 但无注册证措辞的 CMS 类事件仍归 `regulatory_change_other`（未扩大许可判定）。
+- 001A 测试 **29 项通过**（新增 NMPA 获批/变更/延续回归）。
+- 未改 001B UI/prefs；本轮为 001A 分类精度改进。
