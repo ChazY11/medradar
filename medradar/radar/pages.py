@@ -193,6 +193,8 @@ def layout(*, title: str, body: str, active: str = "", meta: str = "", scripts: 
     return (
         "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">"
         "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+        "<link rel=\"icon\" href=\"/favicon.svg\" type=\"image/svg+xml\">"
+        "<link rel=\"apple-touch-icon\" href=\"/favicon.svg\">"
         f"<title>{esc(title)}</title>{meta}{_css_tag()}</head><body>"
         '<a class="skip" href="#content">跳到正文</a>'
         # Round 385, 20-round page-performance block. Measured 2026-12-07: the nav carried **twelve** links in one

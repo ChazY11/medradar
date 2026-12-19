@@ -1,0 +1,18 @@
+"""SHOWCASE-001 #1337: pages declare a valid favicon and /favicon.ico resolves to it."""
+from __future__ import annotations
+
+import pathlib
+
+
+def test_pages_head_declares_favicon():
+    from medradar.radar.pages import layout
+    html = layout(title='MedRadar', body='<p>x</p>')
+    assert '<link rel="icon" href="/favicon.svg" type="image/svg+xml">' in html
+    assert '<link rel="apple-touch-icon" href="/favicon.svg">' in html
+
+
+def test_favicon_ico_redirects_to_svg():
+    root = pathlib.Path(__file__).resolve().parents[1]
+    api = (root / 'medradar' / 'product' / 'api.py').read_text(encoding='utf-8')
+    assert '@app.get("/favicon.ico")' in api
+    assert 'RedirectResponse("/favicon.svg"' in api
