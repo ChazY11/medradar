@@ -24,3 +24,9 @@
 ## 5. 监管语境
 - S007 为 PMA 增补，具体批准日期与标签变更见 FDA S007 审批函（P230030S007A）；ADVANTAGE AF 结果见既有 S007 SSED 档案。
 - 本文件不等于完整逐字标签；临床使用以 FDA 最新批准标签为准。
+
+## 6. S007 审批函关键信息（P230030S007A）
+- 日期：**2025-07-03**；Re: **P230030/S007**；申请人 Boston Scientific Corporation；Product Code **QZI**。
+- 提交：2024-11-25；修订：2025-04-04。
+- 批准范围：扩展适应证至 drug-refractory、symptomatic Persistent Atrial Fibrillation（episode duration less than one year）的肺静脉 + 后壁隔离；器械范围包含 FARAWAVE 与 FARAWAVE NAV PFA catheters。
+- 该证据与 IFU P230030S007D 的适应证文字一致。
