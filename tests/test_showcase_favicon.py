@@ -16,3 +16,10 @@ def test_favicon_ico_redirects_to_svg():
     api = (root / 'medradar' / 'product' / 'api.py').read_text(encoding='utf-8')
     assert '@app.get("/favicon.ico")' in api
     assert 'RedirectResponse("/favicon.svg"' in api
+
+
+def test_link_audit_knows_the_external_favicon_route():
+    root = pathlib.Path(__file__).resolve().parents[1]
+    audit = (root / 'tools' / 'link_audit.py').read_text(encoding='utf-8')
+    assert '"/favicon.svg"' in audit
+    assert 'EXTERNAL_ROUTES' in audit

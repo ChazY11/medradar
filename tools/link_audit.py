@@ -36,6 +36,10 @@ from urllib.parse import parse_qsl, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = ("medradar/radar/pages.py", "medradar/radar/api.py", "medradar/radar/gaps.py")
 
+#: Routes mounted on the same app outside the radar routers. `/favicon.svg` is implemented by
+#: `medradar/product/api.py` (`@app.get("/favicon.svg")`) and is linked by every page head.
+EXTERNAL_ROUTES = {"/favicon.svg": {"name": "favicon", "params": set()}}
+
 #: `@router.get("/trials")` and friends. The prefix is stripped: pages are mounted at the site root.
 ROUTE = re.compile(r'@router\.(?:get|post)\(\s*["\']([^"\']+)["\']')
 #: `def trials_view(limit: int = Query(50, ...), dir: str = Query("", ...), q: str = Query("", ...))`
@@ -108,6 +112,9 @@ def audit() -> dict[str, Any]:
             # parameter if *some* route with that path takes it - otherwise the later module silently hides the earlier one.
             known.setdefault(path_name, {"name": info["name"], "params": set()})
             known[path_name]["params"] |= info["params"]
+
+    for _path, _info in EXTERNAL_ROUTES.items():
+        known.setdefault(_path, {"name": _info["name"], "params": set(_info["params"])})
 
     if not known:
         return {"verdict": "unknown", "reason": "一个路由都没解析到——这个检查器自己坏了", "findings": [],
