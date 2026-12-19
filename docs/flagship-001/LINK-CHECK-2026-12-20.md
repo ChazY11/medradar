@@ -21,3 +21,20 @@
 - Evita V03/V04/V05/V08/V09/V10 note 增加探测状态；V04 明确 2026-12-20 HTTP 404；V05 200。
 - IntelliVue 全部 200，无需改动。
 
+
+## 其余七款来源探测（2026-12-20，同方法）
+
+- **Micra AV2**：17/17 HTTP 200。
+- **TriClip G4**：T01–T08 等 8 条 HTTP 200；T09–T12（PubMed）HTTP 203（可达，非死链）。
+- **EVOQUE**：9/9 HTTP 200。
+- **Hugo RAS**：9 条 200；U04 openFDA 召回查询 HTTP 404（零匹配正常响应，不证明无召回）；U06 Medtronic 新闻页 403（防抓取）；U07 PubMed 203（可达）。
+- **HARMONIC 1100**：5 条 200；H03 J&J 产品页 403（防抓取）；H04 越南 MOH 镜像 TypeError（受限/网络，既有 403 记录）；H07 openFDA 召回查询 404（零匹配，不证明无召回）。
+- **Masimo Root**：6 条 200；R04 openFDA 召回查询 404（零匹配，不证明无召回）；R06 Masimo 产品页 403（防抓取）。
+- **FARAWAVE-01**：22 条 200；S02 AccessGUDID 202；S09/S23 PubMed 203；S25 OUP 403（防抓取）；S10/S29 Google Patents 超时（AbortError，网络/反爬，不判定死链）；S12 为 internal:/// 内部数据引用（非网页链接，预计 non-HTTP）。
+- 解释：本检查只确认 HTTP 可达性；404 需区分 openFDA 零匹配与真实死链；403/超时/TypeError/203 均不直接判为失效。
+
+## 主档备注更新（其余七款）
+
+- Hugo U04、HARMONIC H07、Masimo Root R04：注明 openFDA 404 为零匹配、非死链/非无召回证明。
+- FARAWAVE S12：注明为内部数据引用，非外部链接。
+- 其余 200/203/403/超时来源未改动 URL 或证据等级。

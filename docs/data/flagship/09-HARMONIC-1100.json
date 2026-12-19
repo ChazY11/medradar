@@ -117,7 +117,7 @@
       "url": "https://api.fda.gov/device/recall.json?search=product_description:%22HARMONIC%201100%22",
       "publisher": "FDA openFDA",
       "grade": "B",
-      "note": "No matches; not proof of absence",
+      "note": "No matches; not proof of absence 2026-12-20 link probe: HTTP 404 is openFDA no-match response for the executed query, not proof of absence or dead URL.",
       "evidence_grade": "B"
     },
     {

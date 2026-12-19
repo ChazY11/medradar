@@ -969,7 +969,7 @@
       "publisher": "MedRadar",
       "type": "existing_internal_db",
       "evidence_grade": "B",
-      "note": "只读查询：intel_event 精确命中 FARAWAVE 2、FARAPULSE 3、P230030 4（P230030/S026、S027 等），research_report device 报告多行重复；未命中 Z-2278-2025/M004PF41M401/UDI/NCT/40412875",
+      "note": "只读查询：intel_event 精确命中 FARAWAVE 2、FARAPULSE 3、P230030 4（P230030/S026、S027 等），research_report device 报告多行重复；未命中 Z-2278-2025/M004PF41M401/UDI/NCT/40412875 2026-12-20 link probe: internal:/// path is expected non-HTTP internal data reference, not an external web link.",
       "origin": "existing_medradar"
     },
     {
