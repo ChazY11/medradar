@@ -242,3 +242,8 @@ def test_round107_evidence_category_button_counts():
     assert '全部（29）' in html
     for cat in ('监管（','临床（','论文（','专利（','安全（','企业/其他（'):
         assert cat in html, cat
+
+
+def test_round108_parameter_search():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'fp-spec-search' in html and '搜索参数' in html and "spq.addEventListener('input'" in html

@@ -339,7 +339,7 @@ def _specs_table(data):
         if isinstance(s,dict):
             c=_spec_category(str(s.get("parameter") or ""))
             if c not in cats: cats.append(c)
-    bar='<div class="fp-filter" role="group" aria-label="参数分类"><button type="button" data-speccat="all" aria-pressed="true">全部</button>'+''.join(f'<button type="button" data-speccat="{_e(c)}" aria-pressed="false">{_e(c)}</button>' for c in cats)+'<span class="fp-filter-count" id="fp-spec-count"></span></div>'
+    bar='<div class="fp-filter" role="group" aria-label="参数分类"><button type="button" data-speccat="all" aria-pressed="true">全部</button>'+''.join(f'<button type="button" data-speccat="{_e(c)}" aria-pressed="false">{_e(c)}</button>' for c in cats)+'<input type="search" id="fp-spec-search" placeholder="搜索参数：电极、导丝、长度…" aria-label="搜索参数"><span class="fp-filter-count" id="fp-spec-count"></span></div>'
     out=[bar,'<div class="fp-table-wrap"><table class="fp-table"><thead><tr><th>参数</th><th>公开值</th><th>适用范围/条件</th><th>证据</th></tr></thead><tbody>']
     for s in specs:
         if not isinstance(s, dict): continue
@@ -741,12 +741,16 @@ PRODUCT_JS = r'''<script>
   if(cb) cb.addEventListener('click', function(){ items.forEach(function(d){ d.open=false; }); });
   setFilter('all');
   var sbtns=root.querySelectorAll('[data-speccat]'); var srows=root.querySelectorAll('.fp-spec-row'); var scount=document.getElementById('fp-spec-count');
+  var spq=document.getElementById('fp-spec-search'); var _spcat='all';
   function setSpec(cat){
+    _spcat=cat;
     sbtns.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.speccat===cat?'true':'false');});
-    var n=0; srows.forEach(function(el){ var on=cat==='all'||el.dataset.speccat===cat; el.hidden=!on; if(on)n++; });
+    var q=(spq && spq.value ? spq.value.trim().toLowerCase() : '');
+    var n=0; srows.forEach(function(el){ var inCat=(cat==='all'||el.dataset.speccat===cat); var inText=(!q || (el.textContent||'').toLowerCase().indexOf(q)>=0); var on=inCat&&inText; el.hidden=!on; if(on)n++; });
     if(scount) scount.textContent='显示 '+n+' / '+srows.length+' 项';
   }
   sbtns.forEach(function(b){ b.addEventListener('click',function(){setSpec(b.dataset.speccat);}); });
+  if(spq) spq.addEventListener('input', function(){ setSpec(_spcat); });
   setSpec('all');
   root.querySelectorAll('[data-share]').forEach(function(b){ b.addEventListener('click', function(){ var u=new URL(location.href); u.hash=b.dataset.share; if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(u.toString()).then(function(){ b.textContent='已复制'; setTimeout(function(){ b.textContent='复制本节链接'; },1500); }); } else { window.prompt('复制本节链接', u.toString()); } }); });
   modeBtns.forEach(function(b){ b.addEventListener('click', function(){ var u=new URL(location.href); u.searchParams.set('mode', b.dataset.depth); history.replaceState(null,'',u); }); });
