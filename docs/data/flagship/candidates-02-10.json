@@ -172,14 +172,18 @@
       "id": "07",
       "name": "Dräger Evita V800",
       "direction": "呼吸机",
-      "status": "regulatory_anchor_locked",
+      "status": "specific_model_udi_510k_locked_initial_dossier",
       "regulatory_anchor": {
         "type": "510(k)",
         "k": "K222024",
         "date": "2023-05-16",
         "device": "Evita V800, Evita V600",
         "applicant": "Draegerwerk AG & Co KGaA",
-        "product_code": "CBK"
+        "product_code": "CBK",
+        "model": "8422500",
+        "udi_di": "04048675542148",
+        "dossier_path": "docs/flagship-001/07-EVITA-V800/README.md",
+        "structured_data_path": "docs/data/flagship/07-EVITA-V800.json"
       },
       "open_items": [
         "specific Ventilator configuration/REF/UDI",
