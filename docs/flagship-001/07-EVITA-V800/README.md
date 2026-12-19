@@ -5,6 +5,7 @@
 - 品牌/型号：Evita V800 / **8422500**。
 - UDI-DI：**04048675542148**（GS1 Primary）。
 - FDA 510(k)：**K222024**，决定日期 2023-05-16；Device Name: Evita V800, Evita V600；Product Code **CBK**；Advisory Committee Anesthesiology。
+- 后续 FDA 510(k)：**K253647**，决定日期 **2026-05-07**；Device Name: Evita (V800); Evita (V600)；Product Code CBK；Advisory Committee Anesthesiology；Traditional；openFDA 记录为 A 级，摘要通过 Innolitics 镜像（B 级）读取。
 - UDI 记录：public version date 2026-07-20；MR Unsafe；非无菌；非 single-use。
 
 ## 2. 通气模式与治疗类型（Dräger 官方技术资料检索片段，C 级）
@@ -52,3 +53,11 @@
 
 ## FLAGSHIP-002 第3轮前端交付（2026-12-19）
 - [research-package-v1.json](../../data/flagship/07-EVITA-V800.research-package-v1.json)、[media-index.json](../../data/flagship/07-EVITA-V800.media-index.json)、[publication-v1-zh.md](publication-v1-zh.md)、[publication-v1-en-summary.md](publication-v1-en-summary.md)。
+
+## 8. K253647 更新（2026-12-20）
+
+- openFDA A 级记录：K253647，decision 2026-05-07，Evita (V800)/Evita (V600)，Draegerwerk AG & CO Kgaa，CBK，Anesthesiology，Traditional，510(k) Summary。
+- 摘要镜像（Innolitics，B 级）Indications for Use：成人、儿童及新生儿（最小体重 0.4 kg）；需临时或长期呼吸支持；医院/医疗房间固定使用或院内患者转运；由合格受训医护人员使用。
+- 摘要列出的增强：自动驱动压计算、可选分钟通气量报警来源、NTP 时间同步、软件更新支持服务器触发交付。
+- 摘要称 K253647 的实质等同性依据为 bench testing（电气安全、EMC、报警系统、生物相容性、软件验证/确认等），未要求临床数据；这只是监管摘要事实，不代表临床优效。
+- 官方 FDA K253647 PDF 本环境未下载；摘要采用 Innolitics 镜像（B 级）；原始 PDF 链接：https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253647.pdf（需后续复核）。
