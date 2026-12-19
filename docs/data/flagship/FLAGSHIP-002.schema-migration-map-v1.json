@@ -56,7 +56,102 @@
         "status",
         "udi"
       ],
-      "note": "Migration candidates only; field-level evidence/grade review required before copy. Do not delete extra keys before consumer migration."
+      "note": "Migration candidates only; field-level evidence/grade review required before copy. Do not delete extra keys before consumer migration.",
+      "semantic_migration_candidates": {
+        "indications": [
+          {
+            "source": "research_package",
+            "field": "indication_fragment",
+            "confidence": "partial"
+          },
+          {
+            "source": "main_extra",
+            "field": "indications_partial",
+            "confidence": "partial"
+          }
+        ],
+        "system_components": [
+          {
+            "source": "research_package",
+            "field": "components",
+            "confidence": "partial"
+          }
+        ],
+        "technology_principle": [
+          {
+            "source": "research_package",
+            "field": "technical_intro_zh",
+            "confidence": "partial"
+          }
+        ],
+        "generation_evolution": [
+          {
+            "source": "research_package",
+            "field": "technology_timeline",
+            "confidence": "partial"
+          }
+        ],
+        "patent_candidates": [
+          {
+            "source": "research_package",
+            "field": "patents",
+            "confidence": "partial"
+          }
+        ],
+        "literature": [
+          {
+            "source": "research_package",
+            "field": "publications",
+            "confidence": "partial"
+          }
+        ],
+        "clinical_trials": [
+          {
+            "source": "research_package",
+            "field": "clinical_evidence",
+            "confidence": "partial"
+          }
+        ],
+        "premarket_verification": [
+          {
+            "source": "research_package",
+            "field": "engineering_verification",
+            "confidence": "partial"
+          },
+          {
+            "source": "research_package",
+            "field": "fda_documents",
+            "confidence": "partial"
+          }
+        ],
+        "unknowns": [
+          {
+            "source": "research_package",
+            "field": "unknowns",
+            "confidence": "direct"
+          },
+          {
+            "source": "main_extra",
+            "field": "open_items",
+            "confidence": "partial"
+          }
+        ],
+        "conflicts": [
+          {
+            "source": "research_package",
+            "field": "conflicts",
+            "confidence": "direct"
+          }
+        ]
+      },
+      "semantic_no_candidate_sections": [
+        "components_materials",
+        "workflow",
+        "commercial",
+        "china_implications",
+        "source_origin"
+      ],
+      "semantic_candidate_sections_count": 10
     },
     {
       "file": "docs/data/flagship/03-TRICLIP-G4.json",
@@ -110,7 +205,98 @@
         "schema_normalization",
         "status"
       ],
-      "note": "Migration candidates only; field-level evidence/grade review required before copy. Do not delete extra keys before consumer migration."
+      "note": "Migration candidates only; field-level evidence/grade review required before copy. Do not delete extra keys before consumer migration.",
+      "semantic_migration_candidates": {
+        "system_components": [
+          {
+            "source": "research_package",
+            "field": "components",
+            "confidence": "partial"
+          }
+        ],
+        "specifications": [
+          {
+            "source": "research_package",
+            "field": "key_parameters",
+            "confidence": "partial"
+          }
+        ],
+        "technology_principle": [
+          {
+            "source": "research_package",
+            "field": "technical_intro_zh",
+            "confidence": "partial"
+          }
+        ],
+        "generation_evolution": [
+          {
+            "source": "research_package",
+            "field": "technology_timeline",
+            "confidence": "partial"
+          }
+        ],
+        "patent_candidates": [
+          {
+            "source": "research_package",
+            "field": "patents",
+            "confidence": "partial"
+          }
+        ],
+        "literature": [
+          {
+            "source": "research_package",
+            "field": "publications",
+            "confidence": "partial"
+          }
+        ],
+        "premarket_verification": [
+          {
+            "source": "research_package",
+            "field": "engineering_verification",
+            "confidence": "partial"
+          },
+          {
+            "source": "research_package",
+            "field": "fda_documents",
+            "confidence": "partial"
+          }
+        ],
+        "competitors": [
+          {
+            "source": "research_package",
+            "field": "competitor_comparison",
+            "confidence": "partial"
+          }
+        ],
+        "unknowns": [
+          {
+            "source": "research_package",
+            "field": "unknowns",
+            "confidence": "direct"
+          },
+          {
+            "source": "main_extra",
+            "field": "open_items",
+            "confidence": "partial"
+          }
+        ],
+        "conflicts": [
+          {
+            "source": "research_package",
+            "field": "conflicts",
+            "confidence": "direct"
+          }
+        ]
+      },
+      "semantic_no_candidate_sections": [
+        "components_materials",
+        "workflow",
+        "commercial",
+        "china_implications",
+        "source_origin",
+        "coverage_matrix"
+      ],
+      "semantic_candidate_sections_count": 10
     },
     {
       "file": "docs/data/flagship/04-EVOQUE.json",
@@ -162,7 +348,95 @@
         "size_table",
         "status"
       ],
-      "note": "Migration candidates only; field-level evidence/grade review required before copy. Do not delete extra keys before consumer migration."
+      "note": "Migration candidates only; field-level evidence/grade review required before copy. Do not delete extra keys before consumer migration.",
+      "semantic_migration_candidates": {
+        "specifications": [
+          {
+            "source": "research_package",
+            "field": "key_parameters",
+            "confidence": "partial"
+          },
+          {
+            "source": "research_package",
+            "field": "size_table",
+            "confidence": "partial"
+          }
+        ],
+        "technology_principle": [
+          {
+            "source": "research_package",
+            "field": "technical_intro_zh",
+            "confidence": "partial"
+          }
+        ],
+        "generation_evolution": [
+          {
+            "source": "research_package",
+            "field": "technology_timeline",
+            "confidence": "partial"
+          }
+        ],
+        "patent_candidates": [
+          {
+            "source": "research_package",
+            "field": "patents",
+            "confidence": "partial"
+          }
+        ],
+        "literature": [
+          {
+            "source": "research_package",
+            "field": "publications",
+            "confidence": "partial"
+          }
+        ],
+        "premarket_verification": [
+          {
+            "source": "research_package",
+            "field": "engineering_verification",
+            "confidence": "partial"
+          },
+          {
+            "source": "research_package",
+            "field": "fda_documents",
+            "confidence": "partial"
+          }
+        ],
+        "competitors": [
+          {
+            "source": "research_package",
+            "field": "competitor_comparison",
+            "confidence": "partial"
+          }
+        ],
+        "unknowns": [
+          {
+            "source": "research_package",
+            "field": "unknowns",
+            "confidence": "direct"
+          },
+          {
+            "source": "main_extra",
+            "field": "open_items",
+            "confidence": "partial"
+          }
+        ],
+        "conflicts": [
+          {
+            "source": "research_package",
+            "field": "conflicts",
+            "confidence": "direct"
+          }
+        ]
+      },
+      "semantic_no_candidate_sections": [
+        "components_materials",
+        "workflow",
+        "commercial",
+        "china_implications",
+        "source_origin"
+      ],
+      "semantic_candidate_sections_count": 9
     },
     {
       "file": "docs/data/flagship/05-VOLUSON-SIGNATURE-20.json",
@@ -211,7 +485,80 @@
         "schema_normalization",
         "status"
       ],
-      "note": "Migration candidates only; field-level evidence/grade review required before copy. Do not delete extra keys before consumer migration."
+      "note": "Migration candidates only; field-level evidence/grade review required before copy. Do not delete extra keys before consumer migration.",
+      "semantic_migration_candidates": {
+        "system_components": [
+          {
+            "source": "research_package",
+            "field": "components",
+            "confidence": "partial"
+          }
+        ],
+        "technology_principle": [
+          {
+            "source": "research_package",
+            "field": "technical_intro_zh",
+            "confidence": "partial"
+          }
+        ],
+        "generation_evolution": [
+          {
+            "source": "research_package",
+            "field": "technology_timeline",
+            "confidence": "partial"
+          }
+        ],
+        "patent_candidates": [
+          {
+            "source": "research_package",
+            "field": "patents",
+            "confidence": "partial"
+          }
+        ],
+        "literature": [
+          {
+            "source": "research_package",
+            "field": "publications",
+            "confidence": "partial"
+          }
+        ],
+        "clinical_trials": [
+          {
+            "source": "research_package",
+            "field": "clinical_evidence",
+            "confidence": "partial"
+          }
+        ],
+        "premarket_verification": [
+          {
+            "source": "research_package",
+            "field": "engineering_verification",
+            "confidence": "partial"
+          },
+          {
+            "source": "research_package",
+            "field": "fda_documents",
+            "confidence": "partial"
+          }
+        ],
+        "competitors": [
+          {
+            "source": "research_package",
+            "field": "competitor_comparison",
+            "confidence": "partial"
+          }
+        ]
+      },
+      "semantic_no_candidate_sections": [
+        "indications",
+        "components_materials",
+        "workflow",
+        "commercial",
+        "china_implications",
+        "source_origin",
+        "coverage_matrix"
+      ],
+      "semantic_candidate_sections_count": 8
     },
     {
       "file": "docs/data/flagship/06-INTELLIVUE-MX850.json",
@@ -261,7 +608,80 @@
         "schema_normalization",
         "status"
       ],
-      "note": "Migration candidates only; field-level evidence/grade review required before copy. Do not delete extra keys before consumer migration."
+      "note": "Migration candidates only; field-level evidence/grade review required before copy. Do not delete extra keys before consumer migration.",
+      "semantic_migration_candidates": {
+        "system_components": [
+          {
+            "source": "research_package",
+            "field": "components",
+            "confidence": "partial"
+          }
+        ],
+        "technology_principle": [
+          {
+            "source": "research_package",
+            "field": "technical_intro_zh",
+            "confidence": "partial"
+          }
+        ],
+        "generation_evolution": [
+          {
+            "source": "research_package",
+            "field": "technology_timeline",
+            "confidence": "partial"
+          }
+        ],
+        "patent_candidates": [
+          {
+            "source": "research_package",
+            "field": "patents",
+            "confidence": "partial"
+          }
+        ],
+        "literature": [
+          {
+            "source": "research_package",
+            "field": "publications",
+            "confidence": "partial"
+          }
+        ],
+        "clinical_trials": [
+          {
+            "source": "research_package",
+            "field": "clinical_evidence",
+            "confidence": "partial"
+          }
+        ],
+        "premarket_verification": [
+          {
+            "source": "research_package",
+            "field": "engineering_verification",
+            "confidence": "partial"
+          },
+          {
+            "source": "research_package",
+            "field": "fda_and_safety_documents",
+            "confidence": "partial"
+          }
+        ],
+        "competitors": [
+          {
+            "source": "research_package",
+            "field": "competitor_comparison",
+            "confidence": "partial"
+          }
+        ]
+      },
+      "semantic_no_candidate_sections": [
+        "indications",
+        "components_materials",
+        "workflow",
+        "commercial",
+        "china_implications",
+        "source_origin",
+        "coverage_matrix"
+      ],
+      "semantic_candidate_sections_count": 8
     },
     {
       "file": "docs/data/flagship/07-EVITA-V800.json",
@@ -309,7 +729,79 @@
         "specifications_verified_from_ifu",
         "status"
       ],
-      "note": "Migration candidates only; field-level evidence/grade review required before copy. Do not delete extra keys before consumer migration."
+      "note": "Migration candidates only; field-level evidence/grade review required before copy. Do not delete extra keys before consumer migration.",
+      "semantic_migration_candidates": {
+        "system_components": [
+          {
+            "source": "research_package",
+            "field": "components",
+            "confidence": "partial"
+          }
+        ],
+        "technology_principle": [
+          {
+            "source": "research_package",
+            "field": "technical_intro_zh",
+            "confidence": "partial"
+          }
+        ],
+        "generation_evolution": [
+          {
+            "source": "research_package",
+            "field": "technology_timeline",
+            "confidence": "partial"
+          }
+        ],
+        "patent_candidates": [
+          {
+            "source": "research_package",
+            "field": "patents",
+            "confidence": "partial"
+          }
+        ],
+        "literature": [
+          {
+            "source": "research_package",
+            "field": "publications",
+            "confidence": "partial"
+          }
+        ],
+        "clinical_trials": [
+          {
+            "source": "research_package",
+            "field": "clinical_evidence",
+            "confidence": "partial"
+          }
+        ],
+        "premarket_verification": [
+          {
+            "source": "research_package",
+            "field": "engineering_verification",
+            "confidence": "partial"
+          },
+          {
+            "source": "research_package",
+            "field": "fda_documents",
+            "confidence": "partial"
+          }
+        ],
+        "competitors": [
+          {
+            "source": "research_package",
+            "field": "competitor_comparison",
+            "confidence": "partial"
+          }
+        ]
+      },
+      "semantic_no_candidate_sections": [
+        "indications",
+        "components_materials",
+        "workflow",
+        "commercial",
+        "china_implications",
+        "source_origin"
+      ],
+      "semantic_candidate_sections_count": 8
     },
     {
       "file": "docs/data/flagship/08-HUGO-RAS.json",
@@ -364,7 +856,110 @@
         "schema_normalization",
         "status"
       ],
-      "note": "Migration candidates only; field-level evidence/grade review required before copy. Do not delete extra keys before consumer migration."
+      "note": "Migration candidates only; field-level evidence/grade review required before copy. Do not delete extra keys before consumer migration.",
+      "semantic_migration_candidates": {
+        "indications": [
+          {
+            "source": "research_package",
+            "field": "indication",
+            "confidence": "partial"
+          },
+          {
+            "source": "research_package",
+            "field": "indication_k261444",
+            "confidence": "partial"
+          }
+        ],
+        "system_components": [
+          {
+            "source": "research_package",
+            "field": "components",
+            "confidence": "partial"
+          }
+        ],
+        "specifications": [
+          {
+            "source": "research_package",
+            "field": "key_parameters",
+            "confidence": "partial"
+          }
+        ],
+        "technology_principle": [
+          {
+            "source": "research_package",
+            "field": "technical_intro_zh",
+            "confidence": "partial"
+          }
+        ],
+        "generation_evolution": [
+          {
+            "source": "research_package",
+            "field": "technology_timeline",
+            "confidence": "partial"
+          }
+        ],
+        "patent_candidates": [
+          {
+            "source": "research_package",
+            "field": "patents",
+            "confidence": "partial"
+          }
+        ],
+        "literature": [
+          {
+            "source": "research_package",
+            "field": "publications",
+            "confidence": "partial"
+          }
+        ],
+        "regulatory": [
+          {
+            "source": "research_package",
+            "field": "fda_documents",
+            "confidence": "partial"
+          }
+        ],
+        "premarket_verification": [
+          {
+            "source": "research_package",
+            "field": "engineering_verification",
+            "confidence": "partial"
+          },
+          {
+            "source": "research_package",
+            "field": "fda_documents",
+            "confidence": "partial"
+          }
+        ],
+        "unknowns": [
+          {
+            "source": "research_package",
+            "field": "unknowns",
+            "confidence": "direct"
+          },
+          {
+            "source": "main_extra",
+            "field": "open_items",
+            "confidence": "partial"
+          }
+        ],
+        "conflicts": [
+          {
+            "source": "research_package",
+            "field": "conflicts",
+            "confidence": "direct"
+          }
+        ]
+      },
+      "semantic_no_candidate_sections": [
+        "components_materials",
+        "workflow",
+        "commercial",
+        "china_implications",
+        "source_origin",
+        "coverage_matrix"
+      ],
+      "semantic_candidate_sections_count": 11
     },
     {
       "file": "docs/data/flagship/09-HARMONIC-1100.json",
@@ -423,7 +1018,112 @@
         "separate_product_warning",
         "status"
       ],
-      "note": "Migration candidates only; field-level evidence/grade review required before copy. Do not delete extra keys before consumer migration."
+      "note": "Migration candidates only; field-level evidence/grade review required before copy. Do not delete extra keys before consumer migration.",
+      "semantic_migration_candidates": {
+        "indications": [
+          {
+            "source": "main_extra",
+            "field": "intended_use",
+            "confidence": "partial"
+          }
+        ],
+        "system_components": [
+          {
+            "source": "research_package",
+            "field": "components",
+            "confidence": "partial"
+          }
+        ],
+        "technology_principle": [
+          {
+            "source": "research_package",
+            "field": "technical_intro_zh",
+            "confidence": "partial"
+          }
+        ],
+        "generation_evolution": [
+          {
+            "source": "research_package",
+            "field": "technology_timeline",
+            "confidence": "partial"
+          }
+        ],
+        "patent_candidates": [
+          {
+            "source": "research_package",
+            "field": "patents",
+            "confidence": "partial"
+          }
+        ],
+        "literature": [
+          {
+            "source": "research_package",
+            "field": "publications",
+            "confidence": "partial"
+          }
+        ],
+        "clinical_trials": [
+          {
+            "source": "research_package",
+            "field": "clinical_evidence",
+            "confidence": "partial"
+          }
+        ],
+        "regulatory": [
+          {
+            "source": "research_package",
+            "field": "fda_documents",
+            "confidence": "partial"
+          }
+        ],
+        "premarket_verification": [
+          {
+            "source": "research_package",
+            "field": "engineering_verification",
+            "confidence": "partial"
+          },
+          {
+            "source": "research_package",
+            "field": "fda_documents",
+            "confidence": "partial"
+          }
+        ],
+        "competitors": [
+          {
+            "source": "research_package",
+            "field": "competitor_comparison",
+            "confidence": "partial"
+          }
+        ],
+        "unknowns": [
+          {
+            "source": "research_package",
+            "field": "unknowns",
+            "confidence": "direct"
+          },
+          {
+            "source": "main_extra",
+            "field": "open_items",
+            "confidence": "partial"
+          }
+        ],
+        "conflicts": [
+          {
+            "source": "research_package",
+            "field": "conflicts",
+            "confidence": "direct"
+          }
+        ]
+      },
+      "semantic_no_candidate_sections": [
+        "components_materials",
+        "workflow",
+        "commercial",
+        "china_implications",
+        "source_origin",
+        "coverage_matrix"
+      ],
+      "semantic_candidate_sections_count": 12
     },
     {
       "file": "docs/data/flagship/10-MASIMO-ROOT.json",
@@ -475,7 +1175,87 @@
         "schema_normalization",
         "status"
       ],
-      "note": "Migration candidates only; field-level evidence/grade review required before copy. Do not delete extra keys before consumer migration."
+      "note": "Migration candidates only; field-level evidence/grade review required before copy. Do not delete extra keys before consumer migration.",
+      "semantic_migration_candidates": {
+        "system_components": [
+          {
+            "source": "research_package",
+            "field": "components",
+            "confidence": "partial"
+          }
+        ],
+        "specifications": [
+          {
+            "source": "research_package",
+            "field": "key_parameters",
+            "confidence": "partial"
+          }
+        ],
+        "technology_principle": [
+          {
+            "source": "research_package",
+            "field": "technical_intro_zh",
+            "confidence": "partial"
+          }
+        ],
+        "generation_evolution": [
+          {
+            "source": "research_package",
+            "field": "technology_timeline",
+            "confidence": "partial"
+          }
+        ],
+        "patent_candidates": [
+          {
+            "source": "research_package",
+            "field": "patents",
+            "confidence": "partial"
+          }
+        ],
+        "literature": [
+          {
+            "source": "research_package",
+            "field": "publications",
+            "confidence": "partial"
+          }
+        ],
+        "clinical_trials": [
+          {
+            "source": "research_package",
+            "field": "clinical_evidence",
+            "confidence": "partial"
+          }
+        ],
+        "premarket_verification": [
+          {
+            "source": "research_package",
+            "field": "engineering_verification",
+            "confidence": "partial"
+          },
+          {
+            "source": "research_package",
+            "field": "fda_documents",
+            "confidence": "partial"
+          }
+        ],
+        "competitors": [
+          {
+            "source": "research_package",
+            "field": "competitor_comparison",
+            "confidence": "partial"
+          }
+        ]
+      },
+      "semantic_no_candidate_sections": [
+        "indications",
+        "components_materials",
+        "workflow",
+        "commercial",
+        "china_implications",
+        "source_origin",
+        "coverage_matrix"
+      ],
+      "semantic_candidate_sections_count": 9
     },
     {
       "file": "docs/data/flagship/FARAWAVE-01.json",
@@ -496,7 +1276,10 @@
         "schema_normalization",
         "sheath_caliber"
       ],
-      "note": "Migration candidates only; field-level evidence/grade review required before copy. Do not delete extra keys before consumer migration."
+      "note": "Migration candidates only; field-level evidence/grade review required before copy. Do not delete extra keys before consumer migration.",
+      "semantic_migration_candidates": {},
+      "semantic_no_candidate_sections": [],
+      "semantic_candidate_sections_count": 0
     }
   ],
   "summary": {
@@ -504,6 +1287,8 @@
     "w002_total_missing_sections": 140,
     "w003_products": 10,
     "w003_total_extra_keys": 82,
-    "candidate_sections_in_rp": 10
+    "candidate_sections_in_rp": 10,
+    "semantic_candidate_sections_total": 85,
+    "note": "Semantic candidates are field-level review inputs, not automatic migrations; direct/partial confidence; no fabricated evidence."
   }
 }
