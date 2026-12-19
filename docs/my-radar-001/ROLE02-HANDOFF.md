@@ -114,6 +114,11 @@
 - `_company_matches` 同一企业保留最高置信度匹配；繁简/多别名不再因首命中正文而锁为 mentioned_only；微創醫療等恢复 direct 命中。
 - 生产样本企业直接 29.30%→31.64%（唯一事件）、45.82%→51.45%（行级）；001A 测试 32 项通过。
 
+## 第 40 轮：结构化企业名匹配
+
+- `_company_matches` 纳入结构化 `company_names`；Essilor/TENDFO/B.Braun 等直接命中修复；B.Braun 变体别名同步 001A/001B。
+- 企业直接 33.98%（唯一事件）/53.22%（行级）；001A 测试 33 项、001B 测试 22 项通过。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。

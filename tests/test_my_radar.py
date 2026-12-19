@@ -236,3 +236,9 @@ def test_product_codes_family_in_payload():
     shown2=[{'event_id':'p2','kind':'other','title':'x','summary':'','company':'','importance':1}]
     it2=mr.build_payload(date='2026-12-19', shown=shown2, day_total=1, visible_total=1, only='', dates=[])['items'][0]
     assert it2['product_codes'] == [] and it2['product_family_ids'] == []
+
+
+def test_b_braun_punctuation_variant_maps():
+    cat = mr.build_company_catalog([])
+    assert mr.map_company_ids({'company':'B.Braun Medical, Inc.'}, cat) == ['b_braun']
+    assert mr.map_company_ids({'company':'B Braun Medical Inc'}, cat) == ['b_braun']

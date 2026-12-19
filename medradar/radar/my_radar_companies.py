@@ -67,6 +67,10 @@ EXTRA_COMPANY_CATALOG = [
       "B Braun",
       "B. Braun Melsungen",
       "B. Braun Medical",
+      "B. Braun Medical, Inc.",
+      "B.Braun",
+      "B.Braun Medical",
+      "B.Braun Medical, Inc.",
       "Aesculap",
       "贝朗医疗"
     ],

@@ -132,3 +132,9 @@ PYTHONPATH=. python tools/my_radar_shadow_compare.py <production-json-dir> --out
 - 001A `_company_matches` 不再首命中锁定同一 canonical 企业，改为保留最高置信度候选（结构化字段/title 优先于正文提及）；修复繁简别名导致 `mentioned_only` 错过直接企业匹配的问题。
 - 生产样本：001A 企业直接命中（行级）**45.82% → 51.45%**；唯一事件 **29.30% → 31.64%**；001B curated 47.43% → 47.91%（含鱼跃同步后的目录）。
 - 001A 测试 32 项通过。
+
+## 第 40 轮更新：结构化 company_names 别名匹配
+
+- 001A `_company_matches` 将结构化 `company_names` 纳入别名命中；Essilor International、Shanghai TENDFO、B.Braun Medical 等现在直接命中 canonical 企业；B.Braun 点号/空格变体别名同步到 001A/001B。
+- 生产样本：001A 企业直接（行级）51.45%→**53.22%**，唯一事件 31.64%→**33.98%**，任意匹配 34.38%；001B curated 48.07%。
+- 001A 测试 33 项、001B 测试 22 项通过。
