@@ -116,13 +116,14 @@
     },
     {
       "parameter": "血管封闭上限",
-      "value": "up to and including 7 mm diameter, using Energy Button with Advanced Hemostasis",
+      "value": "Ethicon：Energy button with Advanced Hemostasis 用于直径至多 7 mm（含 7 mm）的血管；K254196 p8 (A) 与 Ethicon IFU 索引摘要 H04 (C) 一致；Stryker 再处理版 IFU 属不同产品，不混用。",
       "applies_to": "HARMONIC 1100",
-      "condition": "K254196 p8",
+      "condition": "K254196 p8 (A) + Ethicon HARMONIC 1100 IFU indexed snippet (H04, 501477414 Rev A; full PDF 403)",
       "source_ids": [
-        "H10"
+        "H10",
+        "H04"
       ],
-      "evidence_grade": "A",
+      "evidence_grade": "A/C",
       "status": "fact; button-specific"
     },
     {
@@ -149,14 +150,25 @@
     },
     {
       "parameter": "旋转/关节",
-      "value": "官方页片段冲突：EMEA 360º vs Greek 36（可能截断）；字段名称混用",
+      "value": "Degrees of Articulation = 360º；多语言官方 J&J MedTech 产品页一致（EMEA/希腊/荷兰/法国-比利时）；此前 36 为截断误读",
       "applies_to": "HARMONIC 1100",
-      "condition": "official page snippets; verify",
+      "condition": "official J&J MedTech product pages (multiple locales), Device Specifications; fetched 2026-12-20",
       "source_ids": [
         "H03"
       ],
       "evidence_grade": "C",
-      "status": "conflict; verify"
+      "status": "vendor fact (multi-locale)"
+    },
+    {
+      "parameter": "轴旋转",
+      "value": "Instrument shaft can be rotated continuously using the rotation knob（连续旋转）",
+      "applies_to": "HARMONIC 1100 Shears HAR1120/HAR1136",
+      "condition": "Ethicon IFU indexed snippet (Vietnam MOH mirror; ETHICON 501477414 Rev A), Device Description / Instructions for Use",
+      "source_ids": [
+        "H04"
+      ],
+      "evidence_grade": "C",
+      "status": "IFU snippet"
     }
   ],
   "components": [
@@ -367,7 +379,7 @@
   },
   "unknowns": [
     "Ethicon原厂完整IFU原文页码与完整禁忌证",
-    "360° vs 36°旋转/关节字段核实",
+    "360°/36° 字段已核实并解决（官方多语言页均 360º）；完整 Ethicon IFU 原文页码/完整禁忌证仍待取得",
     "HARMONIC 1100-specific独立临床/bench数据",
     "专利与竞品同口径对比",
     "MAUDE UDI/型号级逐条审计（Ethicon vs Stryker）",
@@ -375,12 +387,12 @@
   ],
   "conflicts": [
     {
-      "topic": "rotation/articulation",
-      "detail": "official EMEA snippet 360º vs Greek snippet 36 (possibly truncated); field label ambiguous"
+      "topic": "rotation/articulation: resolved",
+      "detail": "Earlier Greek-page snippet showed 36 vs EMEA 360; multi-locale official J&J pages (EMEA, el-GR, nl-NL, fr-BE) all list Degrees of Articulation 360º; 36 is treated as truncation."
     },
     {
-      "topic": "vessel diameter",
-      "detail": "Ethicon K254196 says up to7mm using Advanced Hemostasis; Stryker reprocessed IFU snippet says Energy button up to5mm; different product/button"
+      "topic": "vascular sealing: Ethicon vs Stryker",
+      "detail": "Ethicon IFU indexed snippet (ETHICON 501477414 Rev A) states Energy + Advanced Hemostasis for vessels up to and including 7 mm; Stryker reprocessed IFU snippet uses different wording/limits and is a different product; do not mix. Full Ethicon IFU still not downloaded."
     },
     {
       "topic": "postmarket",
@@ -392,7 +404,8 @@
     "MAUDE report counts are not failure rates; Death report type not causality",
     "No recall matches in executed queries does not mean no recalls",
     "Stryker reprocessed product must not be mixed with Ethicon original",
-    "Full original IFU not obtained; C-grade specs flagged"
+    "Full original IFU not obtained; C-grade specs flagged",
+    "2026-12-20：多语言官方产品页确认 Degrees of Articulation=360º；Ethicon IFU 索引摘要（ETHICON 501477414 Rev A）确认 Advanced Hemostasis ≤7 mm 与轴连续旋转；仍为 C 级厂商/IFU 片段证据，完整 IFU 原文未下载，Stryker 再处理版不混用。"
   ],
   "media_index_ref": "docs/data/flagship/09-HARMONIC-1100.media-index.json"
 }
