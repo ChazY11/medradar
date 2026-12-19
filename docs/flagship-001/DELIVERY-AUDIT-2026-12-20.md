@@ -85,3 +85,7 @@
 ## 12. 最终交接索引（2026-12-20）
 
 - 详见 [HANDOFF-INDEX-2026-12-20.md](HANDOFF-INDEX-2026-12-20.md)：逐产品交付表、全部审计/迁移文档入口、ROLE02/ROLE03 待办与边界。
+
+## 13. 文档完整性与 404 替代探测（2026-12-20）
+
+- 详见 [DOC-INTEGRITY-AUDIT-2026-12-20.md](DOC-INTEGRITY-AUDIT-2026-12-20.md)：docs/flagship-001 下 89 个 Markdown 文件、130 个相对链接、0 断链；Evita E03 与 Masimo Root R05 的 404 替代探测无可用同内容官方 URL。
