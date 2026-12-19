@@ -13,7 +13,7 @@
   "executive_summary_zh": "GE Voluson Signature 20 是妇产超声系统，K233692于2024-03-07清除，宣传册披露XDclear单晶探头、Voluson Unity架构与SonoLyst/fetalHS等AI工具；基础版与BT27的MRI标签不同，当前无独立临床验证，宣传效率需谨慎引用。",
   "technical_intro_zh": [
     "Voluson Signature 20 是 GE HealthCare 的专家级妇产超声系统（Track 3），采用移动式主机、键盘控制面板、彩色 LCD/TFT 触摸屏与 DICOM 网络能力；支持 B、M、PW/CW/Color/Power/Tissue Doppler、HD-Flow、Harmonic、3D/4D、Shearwave Elastography、B-Flow、Contrast 等模式（K233692）。",
-    "官方宣传册强调 Voluson Unity 架构、XDclear 单晶探头技术、Shadow Reduction、Radiantflow、Augment、SlowflowHD，以及 SonoLyst/SonoLystX/SonoLystIR/SonoLystlive、fetalHS 等 AI/自动化工具。这些属于厂商描述，尚未在本次检索中找到同行评议的产品级独立验证；采购资料中的主屏23.8英寸、触摸屏14英寸、深度50cm仅作为D级线索。"
+    "官方宣传册强调 Voluson Unity 架构、XDclear 单晶探头技术、Shadow Reduction、Radiantflow、Augment、SlowflowHD，以及 SonoLyst/SonoLystX/SonoLystIR/SonoLystlive、fetalHS 等 AI/自动化工具。这些属于厂商描述，尚未在本次检索中找到同行评议的产品级独立验证；官方宣传册 p16 披露主屏 23.8 英寸/1920×1080、14 英寸电容触摸屏/1920×1080（C 级厂商资料）；工作深度 50 cm 仍为采购 D 级线索，待 IFU 原文核实。"
   ],
   "identity": {
     "manufacturer": "GE HealthCare (UDI company GE Ultrasound Korea Ltd.)",
@@ -151,15 +151,27 @@
       "status": "fact with version distinction"
     },
     {
-      "parameter": "主屏/触摸屏/深度（线索）",
-      "value": "主屏约23.8英寸；触摸屏约14英寸；工作深度可达50cm",
-      "applies_to": "Signature 18/20 procurement specs",
-      "condition": "Spanish public procurement snippets",
+      "parameter": "主机显示与触控（官方宣传册 p16）",
+      "value": "主显示器：LCD 23.8 英寸，1920×1080，可水平旋转 180°；触控面板：电容式彩色触摸屏 14 英寸，1920×1080，支持手势操作；控制面板高度行程 25 cm、水平旋转 60°",
+      "applies_to": "Voluson Signature 20/18 system",
+      "condition": "official RU brochure p16 system specifications",
+      "source_ids": [
+        "G07"
+      ],
+      "page": 16,
+      "evidence_grade": "C",
+      "status": "vendor fact"
+    },
+    {
+      "parameter": "工作深度（采购线索，待IFU核实）",
+      "value": "工作深度可达 50 cm（采购资料线索，非 GE 官方，待 GE IFU 原文核实）",
+      "applies_to": "Voluson Signature 20/18 system",
+      "condition": "public procurement D-level description",
       "source_ids": [
         "G04"
       ],
       "evidence_grade": "D",
-      "status": "lead only; verify GE IFU"
+      "status": "lead"
     }
   ],
   "components": [
@@ -425,7 +437,7 @@
   "unknowns": [
     "完整GE Signature 20 IFU/技术数据原文页码（越南MOH镜像403）",
     "全部探头型号清单、频率/阵元/深度与生产配置",
-    "主屏/触摸屏/深度等官方核实（当前为采购D级）",
+    "工作深度 50cm 与完整配置需 GE IFU 官方核实（主屏/触摸屏已由官方宣传册 p16 核实，C级厂商资料）",
     "SonoLyst/fetalHS/ Radiantflow 等AI工作流的独立验证与软件版本",
     "完整BOM/工程技术细节",
     "专利与竞品同口径矩阵",
@@ -442,7 +454,7 @@
     },
     {
       "topic": "display/depth",
-      "detail": "采购文件D级规格（23.8in/14in/50cm）尚未由GE IFU核实"
+      "detail": "官方宣传册 p16 已核实主显示器 23.8 英寸/1920×1080、14 英寸电容触摸屏/1920×1080、控制面板高度行程 25cm/水平旋转 60°（C级厂商资料）；工作深度 50cm 仍为采购 D 级线索，待 GE IFU 核实。"
     },
     {
       "topic": "AI claims",
