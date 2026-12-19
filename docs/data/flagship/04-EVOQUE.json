@@ -1,0 +1,202 @@
+{
+  "schema_version": "flagship-001.product.v1",
+  "generated_at": "2026-12-19T08:45:00Z",
+  "product_id": "FLAGSHIP-001-04",
+  "title_zh": "Edwards EVOQUE 经导管三尖瓣置换系统",
+  "title_en": "Edwards EVOQUE Tricuspid Valve Replacement System",
+  "status": "identity, four US sizes, UDI and eIFU verified; initial dossier; 20-dim clinical/postmarket pending",
+  "identity": {
+    "manufacturer": "Edwards Lifesciences, LLC",
+    "brand": "Edwards EVOQUE",
+    "product_family": "EVOQUE Tricuspid Valve Replacement System",
+    "pma": "P230013",
+    "original_approval": "2024-02-01",
+    "product_code": "NPW",
+    "records_count": 34,
+    "valve_models": [
+      {
+        "size_mm": 44,
+        "model": "9850EV44US",
+        "udi_di": "00690103217445",
+        "mri_safety": "MR Conditional"
+      },
+      {
+        "size_mm": 48,
+        "model": "9850EV48US",
+        "udi_di": "00690103217452",
+        "mri_safety": "MR Conditional"
+      },
+      {
+        "size_mm": 52,
+        "model": "9850EV52US",
+        "udi_di": "00690103217469",
+        "mri_safety": "MR Conditional"
+      },
+      {
+        "size_mm": 56,
+        "model": "9850EV56US",
+        "udi_di": "00690103219074",
+        "mri_safety": "MR Conditional",
+        "note": "S004 2024-10-03 added 56 mm valve size"
+      }
+    ],
+    "delivery_system": {
+      "model": "9850TDSUS",
+      "udi_di": "00690103217520",
+      "description": "Edwards EVOQUE Tricuspid Delivery System"
+    },
+    "loading_system": {
+      "model": "9850LSAUS/9850LSB",
+      "udi_dis": [
+        "00690103217773",
+        "00690103219562"
+      ]
+    },
+    "dilator_kit": {
+      "model": "9850DKUS",
+      "udi_di": "00690103217506",
+      "description": "Edwards EVOQUE Dilator Kit (24, 28, 33 Fr dilators)"
+    }
+  },
+  "indications": "The EVOQUE tricuspid valve replacement system is indicated for the improvement of health status in patients with symptomatic severe tricuspid regurgitation despite being treated optimally with medical therapy for whom tricuspid valve replacement is deemed appropriate by a Heart Team.",
+  "contraindications": "Patients who cannot tolerate an anticoagulation/antiplatelet regimen, who have active bacterial endocarditis or other active infections, or who have untreatable hypersensitivity to nitinol alloys (nickel and titanium).",
+  "device_description": {
+    "valve": "Trileaflet bovine pericardial tissue valve, nitinol frame, fabric skirt; packaged and terminally sterilized in glutaraldehyde.",
+    "sizing_basis": "Native valve annulus measured by CT; consider anatomy and imaging modality",
+    "sterility": "Valve: sterile by terminal liquid sterilization in glutaraldehyde, non-pyrogenic; delivery system/dilator kit/loading system: EO sterilized; stabilizer: EO sterilized; base/plate reusable/single-use non-sterile",
+    "mri": "MR Conditional: static field 1.5 and 3 T only; maximum spatial gradient ≤3000 gauss/cm (30.0 T/m); whole-body averaged SAR ≤2.0 W/kg; normal operating mode; non-clinical testing: max temperature rise 4°C after 15 min continuous scan; image artifact ~0.8 cm at 3T",
+    "delivery": "Outer diameter 28 F; transfemoral venous approach; crimped valve; handle knobs for flex/depth/capsule/release",
+    "dilators": "24F, 28F, 33F hydrophilic-coated dilators"
+  },
+  "size_table": {
+    "columns": [
+      "Device diameter (recommended valve size)",
+      "Systole recommended treatable perimeter-derived diameter range (mm)",
+      "Systole max treatable annulus length (mm)",
+      "Diastole recommended treatable perimeter-derived diameter range (mm)",
+      "Diastole max treatable annulus length (mm)"
+    ],
+    "rows": [
+      [
+        44,
+        "36.5-43",
+        45.5,
+        "39.6-45.5",
+        50
+      ],
+      [
+        48,
+        "40-47",
+        49.5,
+        "43.2-49.5",
+        54
+      ],
+      [
+        52,
+        "45-51",
+        53.5,
+        "46.8-53.5",
+        58
+      ],
+      [
+        56,
+        "48-55",
+        57.5,
+        "50.4-57.5",
+        62
+      ]
+    ]
+  },
+  "system_components": [
+    "EVOQUE Valve (44/48/52/56 mm)",
+    "EVOQUE Tricuspid Delivery System 9850TDS",
+    "EVOQUE Loading System 9850LSA/9850LSB",
+    "EVOQUE Dilator Kit 9850DK (24/28/33F)",
+    "Stabilizer 9850SB",
+    "Stabilizer Base 9850BA",
+    "Stabilizer Plate 9850PT",
+    "Reusable Rail 10500RL",
+    "Reusable Platform 10000UP",
+    "Reusable Plate"
+  ],
+  "clinical_trials": [
+    {
+      "nct": "NCT04482062",
+      "acronym": "TRISCEND II Pivotal Trial",
+      "status": "ACTIVE_NOT_RECRUITING",
+      "enrollment": 864,
+      "start": "2021-04-09",
+      "primary_completion": "2025-12-05",
+      "sponsor": "Edwards Lifesciences",
+      "design_note": "Pivotal trial; published results not yet verified in this round; do not cite outcome numbers yet"
+    }
+  ],
+  "sources": [
+    {
+      "id": "E01",
+      "title": "openFDA PMA P230013 EVOQUE (34 records)",
+      "url": "https://api.fda.gov/device/pma.json?search=pma_number:P230013&limit=50",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "Original approval 2024-02-01; S004 2024-10-03 added 56 mm; NPW"
+    },
+    {
+      "id": "E02",
+      "title": "openFDA UDI EVOQUE valve sizes and system models",
+      "url": "https://api.fda.gov/device/udi.json?search=brand_name:EVOQUE&limit=50",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "44/48/52/56mm valves and UDI-DIs; delivery/loading/dilator/apparatus models"
+    },
+    {
+      "id": "E03",
+      "title": "Edwards EVOQUE Instructions for Use DOC-0559068A (eIFU PDF)",
+      "url": "https://eifu.edwards.com/eifu/tmtt-production-eifus/DOC-0559068A.pdf",
+      "publisher": "Edwards Lifesciences (vendor)",
+      "grade": "A",
+      "note": "Downloaded server-side 2.6MB; 110,779 chars text; indications, contraindications, device description, size table, 28F delivery, dilators, MRI conditions, sterilization"
+    },
+    {
+      "id": "E04",
+      "title": "ClinicalTrials.gov NCT04482062 TRISCEND II Pivotal Trial",
+      "url": "https://clinicaltrials.gov/study/NCT04482062",
+      "publisher": "NLM",
+      "grade": "A",
+      "note": "ACTIVE_NOT_RECRUITING; enrollment 864; start 2021-04-09; primary completion 2025-12-05; sponsor Edwards Lifesciences"
+    }
+  ],
+  "coverage_matrix": [
+    {
+      "source": "openFDA PMA",
+      "status": "connected_with_results"
+    },
+    {
+      "source": "openFDA UDI",
+      "status": "connected_with_results"
+    },
+    {
+      "source": "Edwards eIFU",
+      "status": "connected_with_results"
+    },
+    {
+      "source": "ClinicalTrials.gov",
+      "status": "connected_with_results"
+    },
+    {
+      "source": "PMA SSED/published TRISCEND II results",
+      "status": "not_yet_retrieved"
+    },
+    {
+      "source": "MAUDE/recalls/patents/competitors",
+      "status": "not_yet_retrieved"
+    }
+  ],
+  "open_items": [
+    "TRISCEND II published primary results and exact endpoint definitions",
+    "PMA P230013 original SSED/supplements",
+    "postmarket MAUDE/recall analysis",
+    "patents/competitors",
+    "bench/engineering validation",
+    "commercial strategy"
+  ]
+}

@@ -57,7 +57,7 @@
       "id": "04",
       "name": "Edwards EVOQUE",
       "direction": "三尖瓣置换",
-      "status": "regulatory_anchor_locked",
+      "status": "specific_sizes_and_udi_locked_initial_dossier",
       "regulatory_anchor": {
         "type": "PMA",
         "pma": "P230013",
@@ -65,12 +65,27 @@
         "date": "2024-02-01",
         "description": "Edwards EVOQUE Tricuspid Valve Replacement System approval; S004 2024-10-03 added 56 mm valve size",
         "product_code": "NPW",
-        "records_count": 34
+        "records_count": 34,
+        "model_numbers": [
+          "9850EV44US",
+          "9850EV48US",
+          "9850EV52US",
+          "9850EV56US"
+        ],
+        "udi_dis": [
+          "00690103217445",
+          "00690103217452",
+          "00690103217469",
+          "00690103219074"
+        ],
+        "dossier_path": "docs/flagship-001/04-EVOQUE/README.md",
+        "structured_data_path": "docs/data/flagship/04-EVOQUE.json"
       },
       "open_items": [
-        "specific valve size/model/REF/UDI",
-        "indications and clinical evidence",
-        "delivery system configuration"
+        "US sizes 44/48/52/56 locked; ex-US configurations pending",
+        "20-dimension longitudinal dossier (clinical results, bench, patents, postmarket, competitors)",
+        "PMA P230013 SSED original/supplements not yet retrieved",
+        "TRISCEND II published clinical results not yet verified"
       ]
     },
     {
