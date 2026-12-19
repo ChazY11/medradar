@@ -137,3 +137,9 @@
   - deep_read_exists 与 9 款深读文件存在性一致；validation.deep_read_count=9；all_passed=true；
   - 未发现 mismatch（0 issues）。
 - 边界：聚合一致性只说明机械计数/路径同步；不代表事实正确或临床完整性。
+
+## 20. 契约版本一致性审计（2026-12-20）
+
+- 十款 research-package 全部声明 `contract_version: flagship-001.contract.v1`、`ui_schema: flagship-001.ui.v1`；仅 note 文本按产品不同（预期）。
+- portfolio-index 同样声明 contract_version/ui_schema 对应值；schema 为 `flagship-002.portfolio-index.v1`；media-index 为 `flagship-002.media-index.v1`；research-package 为 `flagship-002.research-package.v1`。
+- 未发现版本漂移/缺失。
