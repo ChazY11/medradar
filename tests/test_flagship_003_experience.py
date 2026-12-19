@@ -368,3 +368,9 @@ def test_round144_chinese_fda_indications_boundary():
     html=F.product_html(F._load('FARAWAVE-01'))
     for needle in ('适应症与标签边界','2024-01-30 获 PMA P230030 批准','后续标签扩展（持续性 AF）','发作持续时间','≥ 1 年','不把原始 PAF 适应证扩大到所有持续性 AF'):
         assert needle in html, needle
+
+
+def test_round147_print_opens_and_restores_details():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert "addEventListener('beforeprint'" in html and "addEventListener('afterprint'" in html
+    assert 'd.open=true' in html and '_closedBeforePrint' in html
