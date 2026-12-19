@@ -160,15 +160,33 @@ def test_the_live_dossiers_pass_the_gate_with_the_real_counters():
     assert f"{len(live)} file(s), 0 fail" in out, out.splitlines()[-1]
     for path in live:
         assert str(path.relative_to(ROOT)) in out, path
-    # The counters that check_file used to throw away.
-    assert "graded=21" in out and "schema=10/28" in out
+    # The counters that check_file used to throw away, *derived* rather than frozen for the same
+    # reason: MICRA's graded count was 21 when this line was written and 36 by the end of
+    # 2026-12-19 (schema 10/28 -> 13/28), so the frozen literal went red because a dossier got
+    # better, not because the gate broke. Every product line must still carry both counters.
     assert "schema=28/28" in out
     graded, unrated = _graded_counts(LIVE / "FARAWAVE-01.json")
     assert graded > 0, "FARAWAVE has graded citations; a zero counter means the walk broke"
     assert f"graded={graded}  unrated={unrated}" in out, out
+    graded, unrated = _graded_counts(LIVE / "02-MICRA-AV2.json")
+    assert graded > 0, "MICRA has graded citations; a zero counter means the walk broke"
+    assert f"graded={graded}  unrated={unrated}" in out, out
+    lines = out.splitlines()
+    product_rows = [
+        lines[i] + "\n" + lines[i + 1]
+        for i, line in enumerate(lines[:-1])
+        if line.startswith("docs/data/flagship/") and "kind=product" in line
+    ]
+    assert len(product_rows) >= 10, out
+    for row in product_rows:
+        assert "graded=" in row and re.search(r"schema=\d+/28", row), row
     assert "candidates=9" in out
     # The rolled-up index merged from main is a known kind, not an F002 failure.
     assert "PORTFOLIO.json  kind=portfolio" in out, out
+    # SCHEMA-AUDIT.json (#1450) is the other roll-up: it tabulates section presence and
+    # declares flagship-001.schema-audit.v1. Before it was a known kind the live gate printed
+    # "13 file(s), 1 fail" and this test went red (2026-12-19).
+    assert "SCHEMA-AUDIT.json  kind=schema-audit" in out, out
 
 
 def test_the_live_report_names_micras_gaps_and_no_miscoded_citation():
@@ -239,6 +257,37 @@ def test_a_portfolio_index_is_a_known_kind_and_not_failed_for_product_sections(t
     assert code == 0, out
     assert "FAIL" not in out
     assert "kind=portfolio" in out
+
+
+def test_a_schema_audit_rollup_is_a_known_kind_and_not_failed_for_product_sections(tmp_path):
+    """docs/data/flagship/SCHEMA-AUDIT.json (merged from #1450) declares
+    ``flagship-001.schema-audit.v1``; like PORTFOLIO.json it is a roll-up over the ten dossiers
+    and carries neither ``sources`` nor ``product_id``."""
+    doc = {
+        "schema_version": "flagship-001.schema-audit.v1",
+        "generated_at": "2026-12-19T10:35:00Z",
+        "dimensions": ["identity", "indications"],
+        "products": [{"file": "FARAWAVE-01", "product_id": "FLAGSHIP-001-01"}],
+    }
+    _write(tmp_path, "SCHEMA-AUDIT.json", doc)
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 0, out
+    assert "FAIL" not in out
+    assert "kind=schema-audit" in out
+
+
+def test_a_schema_audit_rollup_still_has_to_carry_an_iso_generated_at(tmp_path):
+    """Recognising the kind must not switch off the header checks it shares with every file."""
+    doc = {
+        "schema_version": "flagship-001.schema-audit.v1",
+        "generated_at": "yesterday",
+        "dimensions": ["identity"],
+        "products": [],
+    }
+    _write(tmp_path, "SCHEMA-AUDIT.json", doc)
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 1, out
+    assert "FAIL F003" in out
 
 
 def test_an_unknown_schema_version_kind_still_fails_F002(tmp_path):
