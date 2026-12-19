@@ -241,6 +241,8 @@ PAGE_CSS = """
 .fp-side a.active{color:var(--fp-accent)!important;font-weight:700;background:#eef4ff;border-radius:3px}
 
 .fp-photo img{cursor:zoom-in}
+
+@media print{.fp-side,.fp-mobile-toc,.fp-hero-thumbs,.fp-share,.fp-back-top,.fp-filter,.fp-actions,.mr-product-follow{display:none!important}.fp-layout{display:block!important}.fp-section[hidden]{display:block!important}.fp-hero-grid{display:block!important}.fp{background:#fff;border:0}.fp-hero--product{background:#fff}.fp-main{max-width:100%}.fp-spec-row[hidden]{display:table-row!important}.fp-src-item[hidden]{display:block!important}a{color:inherit;text-decoration:none}}
 """
 
 def _visual_block(data=None) -> str:
@@ -805,7 +807,7 @@ def product_html(data) -> str:
     <div class="fp-stat"><b>篮状 / 花瓣状</b><span>两种公开展开形态</span></div>
     <div class="fp-stat"><b>脉冲电场消融</b><span>不可逆电穿孔（IRE）技术路线</span></div>
    </div>
-   <div class="fp-actions"><a class="fp-btn" href="#fp-specs">查看技术参数</a><a class="fp-btn fp-btn--ghost" href="#fp-visual">查看产品结构</a><a class="fp-btn fp-btn--ghost" href="#fp-premarket">工程验证</a><a class="fp-btn fp-btn--ghost" href="#fp-postmarket">重点风险</a><a class="fp-btn fp-btn--ghost" href="#fp-origdocs">原始资料</a><a class="fp-btn" href="/flagship/farawave-31mm/report.pdf">下载中文研究报告 ↓</a></div>
+   <div class="fp-actions"><a class="fp-btn" href="#fp-specs">查看技术参数</a><a class="fp-btn fp-btn--ghost" href="#fp-visual">查看产品结构</a><a class="fp-btn fp-btn--ghost" href="#fp-premarket">工程验证</a><a class="fp-btn fp-btn--ghost" href="#fp-postmarket">重点风险</a><a class="fp-btn fp-btn--ghost" href="#fp-origdocs">原始资料</a><a class="fp-btn" href="/flagship/farawave-31mm/report.pdf">下载中文研究报告 ↓</a><button type="button" class="fp-btn fp-btn--ghost" onclick="var a=document.querySelector('[data-depth=all]'); if(a){{a.click();}} setTimeout(function(){{window.print();}},60);">打印本页</button></div>
    <div class="fp-findings"><b>最值得先看的五个发现</b>
     <a href="#fp-specs">→ 同一目标导管具有两种公开展开形态：篮状（basket）与花瓣状（flower）</a>
     <a href="#fp-specs">→ 五瓣式远端结构共布置 20 个电极，每瓣 4 个</a>

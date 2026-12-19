@@ -270,3 +270,9 @@ def test_round114_china_implications_section():
 def test_round116_parameter_rows_show_evidence_grade():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert '查看证据 · 等级' in html
+
+
+def test_round117_print_friendly_page():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert '打印本页' in html and '@media print' in html
+    assert 'window.print()' in html and '.fp-section[hidden]{display:block!important}' in html
