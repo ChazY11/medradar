@@ -464,3 +464,8 @@
 ## 74. Round 119 · 结构化数据 JSON-LD
 
 - 页面新增 FAQPage 与 MedicalDevice JSON-LD，包含中文问答、产品名、制造商、型号、UDI、官方图片与中文摘要；为搜索/机器理解提供结构化语义。
+
+
+## 75. Round 122 · 无障碍跳转链接与主内容地标
+
+- 新增“跳到正文” skip link（键盘聚焦可见，指向 #fp-main）；主内容容器新增 id=fp-main；侧栏添加 aria-label=本页目录。

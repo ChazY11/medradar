@@ -288,3 +288,9 @@ def test_round119_faq_and_medicaldevice_jsonld():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'application/ld+json' in html and 'FAQPage' in html and 'MedicalDevice' in html
     assert 'FARAWAVE 1.0 31 mm 脉冲电场消融导管' in html
+
+
+def test_round122_skip_link_and_main_landmark():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'class="fp-skip"' in html and 'href="#fp-main"' in html
+    assert 'id="fp-main"' in html and 'aria-label="本页目录"' in html
