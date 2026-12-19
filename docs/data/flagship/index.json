@@ -1,6 +1,6 @@
 {
   "schema": "flagship-001.index.v1",
-  "generated_at": "2026-12-19T06:59:11Z",
+  "generated_at": "2026-12-19T07:03:31Z",
   "products": [
     {
       "product_id": "FLAGSHIP-001-01",
@@ -8,7 +8,7 @@
       "title_zh": "Boston Scientific FARAWAVE 1.0 脉冲电场消融导管（31 mm）",
       "title_en": "Boston Scientific FARAWAVE 1.0 Pulsed Field Ablation Catheter, 31 mm",
       "contract_version": "flagship-001.contract.v1",
-      "generated_at": "2026-12-19T06:58:54Z",
+      "generated_at": "2026-12-19T07:03:01Z",
       "identity": {
         "target_variant_id": "variant:farawave-01",
         "ref": "M004PF41M401",
@@ -22,7 +22,7 @@
         "checks_total": 14
       },
       "counts": {
-        "claims": 104,
+        "claims": 105,
         "coverage": 24,
         "entities": 131,
         "relationships": 52,
@@ -35,7 +35,7 @@
         "no_data": 6,
         "not_connected": 4
       },
-      "auto_sourced_ratio": 0.904,
+      "auto_sourced_ratio": 0.905,
       "data_quality": {
         "finding_codes": {
           "section_empty_body": 1,
@@ -48,15 +48,66 @@
         "usable_sections": 0
       },
       "gaps": {
-        "claims_without_page_or_section": 40,
+        "claims_without_page_or_section": 41,
         "claims_without_source": 4,
         "inaccessible_count": 1,
         "no_data_count": 6,
         "not_connected_count": 4,
         "section_quarantined_count": 4
       },
-      "content_hash": "1bddcd70eb4d3162b10099ea638969edcd1deda5b9bfc0a09e5e5cb9fd96f044",
+      "content_hash": "19e3f517b848d04ac2ce03d8db2b8a51ca813c943f5bd3d3cd5da4a1e3d87bee",
       "artifact": "FARAWAVE-01.contract-v1.json"
+    },
+    {
+      "product_id": "FLAGSHIP-001-02",
+      "slug": "micra-av2",
+      "title_zh": "Medtronic Micra AV2",
+      "title_en": "Medtronic Micra AV2",
+      "contract_version": "flagship-001.contract.v1",
+      "generated_at": "2026-12-19T07:03:30Z",
+      "identity": {
+        "target_variant_id": "variant:micra-av2",
+        "ref": "MC2AVR1",
+        "udi_di": "00763000078645",
+        "pma": "P150033",
+        "product_code": "PNJ"
+      },
+      "verify": {
+        "passed": true,
+        "checks_passed": 14,
+        "checks_total": 14
+      },
+      "counts": {
+        "claims": 6,
+        "coverage": 19,
+        "entities": 255,
+        "relationships": 19,
+        "research_questions": 0,
+        "sources": 4
+      },
+      "coverage_status": {
+        "found": 11,
+        "no_data": 5,
+        "not_connected": 3
+      },
+      "auto_sourced_ratio": 0.333,
+      "data_quality": {
+        "finding_codes": {},
+        "high_severity_findings": 0,
+        "quarantined_sections": 0,
+        "section_count": 0,
+        "usable_sections": 0
+      },
+      "gaps": {
+        "claims_without_page_or_section": 6,
+        "claims_without_source": 1,
+        "inaccessible_count": 0,
+        "no_data_count": 5,
+        "not_connected_count": 3,
+        "section_quarantined_count": 0
+      },
+      "content_hash": "e86bc147b5d96623d5b1fb1b1c387795a6a4cdd7c2acfb01df1661fccdb524f7",
+      "artifact": "MICRA-AV2.contract-v1.json"
     }
   ],
   "candidates": [
@@ -65,7 +116,7 @@
       "slug": "MICRA-AV2",
       "name": "Medtronic Micra AV2",
       "manufacturer": "Medtronic, Inc.",
-      "status": "variant_ready_for_seed",
+      "status": "specific_identity_locked_initial_dossier",
       "target_ready_for_seed": true,
       "anchors": {
         "udi_di": "00763000078645",
@@ -83,7 +134,7 @@
       "slug": "TRICLIP-G4",
       "name": "Abbott TriClip G4",
       "manufacturer": "Abbott Medical",
-      "status": "regulatory_anchor_found_variant_unresolved",
+      "status": "regulatory_anchor_locked",
       "target_ready_for_seed": false,
       "anchors": {
         "pma": "P230007",
@@ -98,7 +149,7 @@
       "slug": "EVOQUE",
       "name": "Edwards EVOQUE",
       "manufacturer": "Edwards Lifesciences LLC",
-      "status": "family_and_variants_found_size_selection_required",
+      "status": "regulatory_anchor_locked",
       "target_ready_for_seed": false,
       "anchors": {
         "pma": "P230013",
@@ -114,7 +165,7 @@
       "slug": "VOLUSON-SIGNATURE-20",
       "name": "GE HealthCare Voluson Signature 20",
       "manufacturer": "GE HealthCare",
-      "status": "brand_found_target_unresolved",
+      "status": "regulatory_anchor_locked",
       "target_ready_for_seed": false,
       "anchors": {
         "brand": "Voluson",
@@ -126,7 +177,7 @@
       "slug": "INTELLIVUE-MX850",
       "name": "Philips IntelliVue MX850",
       "manufacturer": "Philips Medizin Systeme Böblingen GmbH",
-      "status": "variant_ready_for_seed",
+      "status": "regulatory_anchor_locked",
       "target_ready_for_seed": true,
       "anchors": {
         "udi_di": "00884838070790",
@@ -143,7 +194,7 @@
       "slug": "EVITA-V800",
       "name": "Dräger Evita V800",
       "manufacturer": "Drägerwerk AG & Co. KGaA",
-      "status": "variant_ready_for_seed",
+      "status": "regulatory_anchor_locked",
       "target_ready_for_seed": true,
       "anchors": {
         "udi_di": "04048675542148",
@@ -159,7 +210,7 @@
       "slug": "HUGO-RAS",
       "name": "Medtronic Hugo RAS",
       "manufacturer": "Medtronic",
-      "status": "trial_anchor_only",
+      "status": "regulatory_anchor_locked",
       "target_ready_for_seed": false,
       "anchors": {
         "trials": [
@@ -174,11 +225,18 @@
       "slug": "HARMONIC-1100",
       "name": "Ethicon HARMONIC 1100",
       "manufacturer": "Ethicon Endo-Surgery, LLC",
-      "status": "brand_found_target_unresolved",
+      "status": "regulatory_anchor_locked",
       "target_ready_for_seed": false,
       "anchors": {
         "brand": "Harmonic",
-        "company_observed": "ETHICON ENDO-SURGERY, LLC"
+        "company_observed": "ETHICON ENDO-SURGERY, LLC",
+        "model_refs": [
+          "HAR1120",
+          "HAR1136"
+        ],
+        "product_codes": [
+          "GEI"
+        ]
       }
     },
     {
@@ -186,7 +244,7 @@
       "slug": "MASIMO-ROOT",
       "name": "Masimo Root",
       "manufacturer": "Masimo Corporation",
-      "status": "family_variants_found_variant_selection_required",
+      "status": "regulatory_anchor_locked",
       "target_ready_for_seed": false,
       "anchors": {
         "product_codes": [
@@ -206,13 +264,27 @@
       "pma": "P230030",
       "seed_version": "flagship-001.seed.v1",
       "confirmation": null
+    },
+    {
+      "slug": "MICRA-AV2",
+      "product_id": "FLAGSHIP-001-02",
+      "title_zh": "Medtronic Micra AV2",
+      "ref": "MC2AVR1",
+      "udi_di": "00763000078645",
+      "pma": "P150033",
+      "seed_version": "flagship-001.seed.v1",
+      "confirmation": {
+        "status": "industry_confirmed",
+        "confirmed_by": "industry-agent(#1414)",
+        "confirmed_at": "2026-12-19T07:02:05Z"
+      }
     }
   ],
   "summary": {
-    "products": 1,
-    "verified_products": 1,
+    "products": 2,
+    "verified_products": 2,
     "candidates": 9,
     "candidates_ready_for_seed": 3,
-    "seeds": 1
+    "seeds": 2
   }
 }

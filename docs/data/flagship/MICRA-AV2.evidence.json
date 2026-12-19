@@ -1,0 +1,217 @@
+{
+  "schema": "flagship-001.evidence.v1",
+  "product_id": "FLAGSHIP-001-02",
+  "slug": "micra-av2",
+  "counts": {
+    "claims": 6,
+    "sources": 4,
+    "sources_with_claims": 3
+  },
+  "claims": [
+    {
+      "claim_id": "claim:0656959879b8486b",
+      "subject_id": "variant:micra-av2",
+      "claim_type": "regulatory_anchor_record",
+      "value_preview": "{\"ao_statement\": \"Approval for two new models in the Micra Transcatheter Pacing System family, the Micra VR2 and the Micra AV2.\", \"applicant\": \"Medtronic, Inc.\", \"decision_date\": \"2023-04-20\", \"generic_name\": \"Leadless pacemaker\", \"openfda_class\": \"3\", \"openfda_device_name\": \"Leadless Pacemaker\", \"openfda_regulation\": \"870.3610\", \"pma\": \"P150033\", \"reason\": \"Labeling Change - Indications/instructi",
+      "unit": null,
+      "conditions": "pma=P150033; supplement=S161; decision=2023-04-20; family/device-level regulatory record",
+      "source_id": "M02",
+      "source_ids": [
+        "M02"
+      ],
+      "source_url": "https://api.fda.gov/device/pma.json?search=pma_number:P150033+AND+supplement_number:S161&limit=5",
+      "page_or_section": null,
+      "evidence_excerpt": "{\"pma\": \"P150033\", \"supplement\": \"S161\", \"decision_date\": \"2023-04-20\", \"type\": \"Normal 180 Day Track\", \"reason\": \"Labeling Change - Indications/instructions/shelf life/tradename\", \"applicant\": \"Medtronic, Inc.\", \"generic_name\": \"Leadless pacemaker\", \"trade_name\": \"Micra VR2 Transcatheter Pacing System, Micra AV2 Transcatheter Pacing System, Micra VR2/AV2 Application Software\", \"ao_statement\": \"Approval for two new models in the Micra Transcatheter Pacing System family, the Micra VR2 and the Micra AV2.\", \"openfda_device_name\": \"Leadless Pacemaker\", \"openfda_regulation\": \"870.3610\", \"openfda_class\": \"3\", \"source\": \"openFDA PMA API\"}",
+      "match_method": "dossier_regulatory_extraction",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "UNKNOWN",
+      "observed_at": "2026-12-19T07:03:30Z"
+    },
+    {
+      "claim_id": "claim:1b59bd88bcc5f0c8",
+      "subject_id": "variant:micra-av2",
+      "claim_type": "maude_local_index_coverage",
+      "value_preview": "{\"brand_matches\": 1, \"model_matches\": 0, \"product_code_matches\": 0}",
+      "unit": null,
+      "conditions": "reference_slim.maude_failure_index lookup for brand/model/product_code; zero is not absence",
+      "source_id": null,
+      "source_ids": [],
+      "source_url": null,
+      "page_or_section": null,
+      "evidence_excerpt": "brand=None; model=None; qzi=None",
+      "match_method": "reference_snapshot_query",
+      "evidence_grade": "B",
+      "verification_status": "supported",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_EXISTING",
+      "observed_at": "2026-12-19T07:03:30Z"
+    },
+    {
+      "claim_id": "claim:4a94301977e9a78f",
+      "subject_id": "trial:NCT07344961",
+      "claim_type": "clinical_trial_candidate",
+      "value_preview": "NCT07344961: Determinates of Atrial Tracking and Prevalence of Atrial Fibrillation in the Micra AV2 (DANCE AFIB)",
+      "unit": null,
+      "conditions": "status=RECRUITING; note=not product approval trial; candidate registry entry, not product approval evidence",
+      "source_id": "M03",
+      "source_ids": [
+        "M03"
+      ],
+      "source_url": null,
+      "page_or_section": null,
+      "evidence_excerpt": "not product approval trial",
+      "match_method": "dossier_trial_candidate_extraction",
+      "evidence_grade": "B",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AGENT_RESEARCH",
+      "observed_at": "2026-12-19T07:03:30Z"
+    },
+    {
+      "claim_id": "claim:4d760e751acf5f85",
+      "subject_id": "variant:micra-av2",
+      "claim_type": "udi_record_attributes",
+      "value_preview": "{\"brand\": \"Micra™ AV2\", \"company\": \"Medtronic, Inc.\", \"description\": \"TPS MC2AVR1 MICRA AV2 US\", \"is_combination_product_field\": true, \"model\": \"MC2AVR1\", \"mri_safety\": \"MR Conditional\", \"note\": \"is_combination_product=true is the raw openFDA UDI field; context requires IFU verification\", \"prescription\": true, \"primary_di\": \"00763000078645\", \"product_code\": \"PNJ\", \"public_version_date\": \"2026-05-0",
+      "unit": null,
+      "conditions": "openFDA UDI record attributes; is_combination_product field requires IFU/regulatory context",
+      "source_id": "M01",
+      "source_ids": [
+        "M01"
+      ],
+      "source_url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:MC2AVR1&limit=5",
+      "page_or_section": null,
+      "evidence_excerpt": "{\"brand\": \"Micra™ AV2\", \"model\": \"MC2AVR1\", \"company\": \"Medtronic, Inc.\", \"description\": \"TPS MC2AVR1 MICRA AV2 US\", \"primary_di\": \"00763000078645\", \"sterile\": true, \"single_use\": true, \"prescription\": true, \"mri_safety\": \"MR Conditional\", \"product_code\": \"PNJ\", \"public_version_date\": \"2026-05-06\", \"record_status\": \"Published\", \"is_combination_product_field\": true, \"note\": \"is_combination_product=true is the raw openFDA UDI field; context requires IFU verification\"}",
+      "match_method": "dossier_udi_extraction",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "UNKNOWN",
+      "observed_at": "2026-12-19T07:03:30Z"
+    },
+    {
+      "claim_id": "claim:7a311c11ad12ecb7",
+      "subject_id": "trial:NCT07356505",
+      "claim_type": "clinical_trial_candidate",
+      "value_preview": "NCT07356505: Efficacy and Safety of Micra AV2 Transcatheter Pacing System",
+      "unit": null,
+      "conditions": "status=RECRUITING; note=not product approval trial; independent registry entry found by CT.gov search; candidate registry entry, not product approval evidence",
+      "source_id": "M03",
+      "source_ids": [
+        "M03"
+      ],
+      "source_url": null,
+      "page_or_section": null,
+      "evidence_excerpt": "not product approval trial; independent registry entry found by CT.gov search",
+      "match_method": "dossier_trial_candidate_extraction",
+      "evidence_grade": "B",
+      "verification_status": "candidate",
+      "conflict_status": "none",
+      "automation_origin": "AGENT_RESEARCH",
+      "observed_at": "2026-12-19T07:03:30Z"
+    },
+    {
+      "claim_id": "claim:fa3066b674985930",
+      "subject_id": "variant:micra-av2",
+      "claim_type": "pma_record_count",
+      "value_preview": "226",
+      "unit": "records",
+      "conditions": "pma=P150033; system-level PMA records",
+      "source_id": "M02",
+      "source_ids": [
+        "M02"
+      ],
+      "source_url": "https://api.fda.gov/device/pma.json?search=pma_number:P150033+AND+supplement_number:S161&limit=5",
+      "page_or_section": null,
+      "evidence_excerpt": "openFDA pma_approval rows for P150033: 226",
+      "match_method": "reference_snapshot_query",
+      "evidence_grade": "A",
+      "verification_status": "confirmed",
+      "conflict_status": "none",
+      "automation_origin": "AUTO_EXISTING",
+      "observed_at": "2026-12-19T07:03:30Z"
+    }
+  ],
+  "sources": [
+    {
+      "id": "M01",
+      "title": "openFDA UDI MC2AVR1 (Micra AV2)",
+      "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:MC2AVR1&limit=5",
+      "publisher": "FDA openFDA",
+      "source_type": null,
+      "evidence_grade": "A",
+      "automation_origin": "UNKNOWN",
+      "claim_ids": [
+        "claim:4d760e751acf5f85"
+      ],
+      "claim_count": 1
+    },
+    {
+      "id": "M02",
+      "title": "openFDA PMA P150033/S161 Micra AV2",
+      "url": "https://api.fda.gov/device/pma.json?search=pma_number:P150033+AND+supplement_number:S161&limit=5",
+      "publisher": "FDA openFDA",
+      "source_type": null,
+      "evidence_grade": "A",
+      "automation_origin": "UNKNOWN",
+      "claim_ids": [
+        "claim:0656959879b8486b",
+        "claim:fa3066b674985930"
+      ],
+      "claim_count": 2
+    },
+    {
+      "id": "M03",
+      "title": "ClinicalTrials.gov query Micra AV2",
+      "url": "https://clinicaltrials.gov/api/v2/studies?query.term=Micra%20AV2&pageSize=5",
+      "publisher": "NLM ClinicalTrials.gov",
+      "source_type": null,
+      "evidence_grade": "B",
+      "automation_origin": "UNKNOWN",
+      "claim_ids": [
+        "claim:4a94301977e9a78f",
+        "claim:7a311c11ad12ecb7"
+      ],
+      "claim_count": 2
+    },
+    {
+      "id": "SRC-SEED",
+      "title": "FLAGSHIP-001 confirmed product seed",
+      "url": null,
+      "publisher": "MedRadar",
+      "source_type": "seed",
+      "evidence_grade": "A",
+      "automation_origin": "MANUAL_VERIFIED",
+      "claim_ids": [],
+      "claim_count": 0
+    }
+  ],
+  "by_source": {
+    "M02": [
+      "claim:0656959879b8486b",
+      "claim:fa3066b674985930"
+    ],
+    "M03": [
+      "claim:4a94301977e9a78f",
+      "claim:7a311c11ad12ecb7"
+    ],
+    "M01": [
+      "claim:4d760e751acf5f85"
+    ]
+  },
+  "by_subject": {
+    "variant:micra-av2": [
+      "claim:0656959879b8486b",
+      "claim:1b59bd88bcc5f0c8",
+      "claim:4d760e751acf5f85",
+      "claim:fa3066b674985930"
+    ],
+    "trial:NCT07344961": [
+      "claim:4a94301977e9a78f"
+    ],
+    "trial:NCT07356505": [
+      "claim:7a311c11ad12ecb7"
+    ]
+  }
+}

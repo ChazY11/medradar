@@ -337,3 +337,17 @@ def test_pdf_page_candidates_and_claim_matching():
     matched = match_claims_to_pages(claims, pages, document_label="TESTDOC")
     assert matched["claim:1"] == ["TESTDOC p.1"] and matched["claim:2"] == ["TESTDOC p.2"]
     assert "claim:3" not in matched
+
+
+def test_micra_av2_contract_artifact_passes_seed_acceptance():
+    seed = load_seed("MICRA-AV2")
+    artifact = ROOT / "docs" / "data" / "flagship" / "MICRA-AV2.contract-v1.json"
+    if not artifact.is_file():
+        import pytest
+        pytest.skip("MICRA-AV2 contract artifact not present")
+    contract = json.loads(artifact.read_text(encoding="utf-8"))
+    rep = verify_contract(contract, seed)
+    assert rep["passed"], [c for c in rep["checks"] if not c["passed"]]
+    assert contract["product_id"] == "FLAGSHIP-001-02"
+    assert any(c.get("claim_type") == "clinical_trial_candidate" for c in contract["claims"])
+    assert any(c.get("claim_type") == "udi_record_attributes" for c in contract["claims"])

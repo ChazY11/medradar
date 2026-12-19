@@ -4,7 +4,7 @@
 
 | # | 候选产品 | 方向 | 已核实监管锚点 | 状态/下一步 |
 |---|---|---|---|---|
-| 02 | Medtronic Micra AV2 | 无导线起搏 | PMA **P150033**；S161（2023-04-20）批准 Micra VR2/AV2 新型号，后续记录型号 **MC2AVR1**（Micra AV2 TPS）；Product Code PNJ | 监管锚点已锁定；补 REF/UDI、地区配置、AV2 专属临床证据 |
+| 02 | Medtronic Micra AV2 | 无导线起搏 | PMA **P150033**；S161（2023-04-20）；型号 **MC2AVR1**；UDI-DI **00763000078645**；Micra™ AV2 / Medtronic；PNJ（Leadless pacemaker）；MR Conditional、single use、Rx | **具体型号/UDI 已锁定，初始档案见 02-MICRA-AV2/**；补地区配置、20维证据、IFU/MRI 条件原文 |
 | 03 | Abbott TriClip G4 | 三尖瓣 TEER | PMA **P230007** 原始批准 2024-04-01（TriClip G4 System）；Product Code NPS；openFDA 24 条记录 | 监管锚点已锁定；补 G4 Clip Delivery System 型号/REF/UDI、SSED 适应证/临床 |
 | 04 | Edwards EVOQUE | 三尖瓣置换 | PMA **P230013** 原始批准 2024-02-01（EVOQUE Tricuspid Valve Replacement System）；S004（2024-10-03）新增 56 mm valve size；Product Code NPW；34 条记录 | 监管锚点已锁定；补具体尺寸/型号/REF/UDI、适应证与临床 |
 | 05 | GE HealthCare Voluson Signature 20 | 妇产超声 | 510(k) **K233692**（2024-03-07，Voluson Signature 20/18）；**K262393**（2026-11-17，Signature 16/18/20）；Product Code IYN | 监管锚点已锁定；补系统/探头配置、REF/UDI |

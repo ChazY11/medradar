@@ -54,12 +54,18 @@
     "supplement": "S161",
     "date": "2023-04-20",
     "description": "Approval for two new models in the Micra Transcatheter Pacing System family, the Micra VR2 and Micra AV2; model string MC2AVR1 appears in later P150033 records",
-    "product_code": "PNJ"
+    "product_code": "PNJ",
+    "udi_di": "00763000078645",
+    "brand": "Micra™ AV2",
+    "company": "Medtronic, Inc.",
+    "udi_public_version_date": "2026-05-06"
   },
-  "regulatory_anchor_status": "regulatory_anchor_locked",
+  "regulatory_anchor_status": "specific_identity_locked_initial_dossier",
+  "dossier_path": "docs/data/flagship/02-MICRA-AV2.json",
+  "dossier_readme": "docs/flagship-001/02-MICRA-AV2/README.md",
   "confirmation": {
     "status": "draft_pending_industry_confirmation",
-    "generated_at": "2026-12-19T07:00:27Z",
+    "generated_at": "2026-12-19T07:02:05Z",
     "note": "Automated anchors only; do not promote without industry confirmation."
   },
   "sources": [

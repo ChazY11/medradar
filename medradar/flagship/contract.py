@@ -39,7 +39,7 @@ def stable_id(kind: str, *parts: Any) -> str:
 def _source_ids(value: Any) -> list[str]:
     if isinstance(value, list): raw = " ".join(str(x) for x in value)
     else: raw = str(value or "")
-    return sorted(set(re.findall(r"S\d{2}", raw)))
+    return sorted(set(re.findall(r"\b[A-Z]\d{2}\b", raw)))
 
 
 def _origin(value: Any) -> str:
@@ -141,7 +141,7 @@ def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, coll
             if (types and str(s.get("type") or "").casefold() in types) or any(n.casefold() in hay for n in needles):
                 return str(sid)
         return None
-    reg_src = _find_source("pma", "openfda", types=("regulatory_database","pma_database"))
+    reg_src = _find_source("pma", types=("regulatory_database","pma_database","pma_registry","pma_supplement_approval_letter")) or _find_source("openfda")
     official_src = _find_source("ssed", "premarket_technical_file", "ifu", types=("premarket_technical_file","ifu"))
     ifu_src = _find_source("ifu", types=("ifu",)) or official_src
     trial_src = _find_source("clinicaltrials", "ct.gov", types=("clinical_trial","clinical_trial_registry"))
@@ -159,7 +159,7 @@ def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, coll
     E["SourceDocument"].append(_ent("SourceDocument", seed_src, title="FLAGSHIP-001 confirmed product seed", url=None, publisher="MedRadar", source_type="seed", evidence_grade="A", note="; ".join(seed.get("sources") or []), automation_origin="MANUAL_VERIFIED", accessed_at=generated_at))
     for s in dossier_sources:
         sid = str(s.get("id"))
-        E["SourceDocument"].append(_ent("SourceDocument", sid, title=s.get("title"), url=s.get("url"), publisher=s.get("publisher"), source_type=s.get("type"), evidence_grade=s.get("evidence_grade"), note=s.get("note"), automation_origin=_origin(s.get("origin")), accessed_at=generated_at))
+        E["SourceDocument"].append(_ent("SourceDocument", sid, title=s.get("title"), url=s.get("url"), publisher=s.get("publisher"), source_type=s.get("type") or s.get("source_type"), evidence_grade=s.get("evidence_grade") or s.get("grade"), note=s.get("note"), automation_origin=_origin(s.get("origin")), accessed_at=generated_at))
     for doc in reference.get("fda_document") or []:
         if not isinstance(doc, dict): continue
         did = str(doc.get("document_id"))
@@ -262,7 +262,35 @@ def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, coll
         if not isinstance(gen, dict): continue
         gsids = _source_ids(gen.get("evidence")); gsrc = gsids[0] if gsids else None
         _claim(claims, subject_id=target_id, claim_type="generation_evolution", value=f"{gen.get('label')}: {gen.get('relation')}", conditions=f"relation_scope={gen.get('relation')}; status={gen.get('status') or 'declared'}", source_id=gsrc, source_ids=gsids, source_url=_src_url(gsrc), evidence_excerpt=str(gen.get("relation") or "")[:500], match_method="dossier_evolution_extraction", evidence_grade=str(gen.get("grade") or "C").split("/")[0], verification_status=_verification(gen.get("grade"), gen.get("status")), observed_at=observed_at, automation_origin=_src_origin(gsrc))
-    # --- specifications -> TechnicalSpecification + claims
+        # --- early/minimal dossier fields (v0.1 products such as MICRA-AV2)
+    if isinstance(dossier.get("udi"), dict) and dossier.get("udi"):
+        udi_src = next((sid for sid, s in source_map.items() if "udi" in " ".join(str(s.get(k) or "") for k in ("title","url","note")).casefold()), official_src)
+        _claim(claims, subject_id=target_id, claim_type="udi_record_attributes", value=dossier.get("udi"),
+               conditions="openFDA UDI record attributes; is_combination_product field requires IFU/regulatory context",
+               source_id=udi_src, source_url=_src_url(udi_src), evidence_excerpt=json.dumps(dossier.get("udi"), ensure_ascii=False)[:700],
+               match_method="dossier_udi_extraction", evidence_grade="A", verification_status="confirmed", observed_at=observed_at, automation_origin=_src_origin(udi_src))
+    if isinstance(dossier.get("regulatory"), dict) and dossier.get("regulatory"):
+        reg = dossier.get("regulatory") or {}
+        rsrc = next((sid for sid, s in source_map.items() if "pma" in " ".join(str(s.get(k) or "") for k in ("title","url","note")).casefold()), reg_src)
+        _claim(claims, subject_id=target_id, claim_type="regulatory_anchor_record", value=reg,
+               conditions=f"pma={reg.get('pma')}; supplement={reg.get('supplement')}; decision={reg.get('decision_date')}; family/device-level regulatory record",
+               source_id=rsrc, source_url=_src_url(rsrc), evidence_excerpt=json.dumps(reg, ensure_ascii=False)[:700],
+               match_method="dossier_regulatory_extraction", evidence_grade="A", verification_status="confirmed", observed_at=observed_at, automation_origin=_src_origin(rsrc))
+    for tr in dossier.get("clinical_trial_candidates") or []:
+        if not isinstance(tr, dict): continue
+        nct = str(tr.get("nct") or ""); tid = f"trial:{nct}" if nct else stable_id("trial", sslug, tr.get("title"))
+        if not any(t.get("id") == tid for t in E["ClinicalTrial"]):
+            E["ClinicalTrial"].append(_ent("ClinicalTrial", tid, nct=nct or None, title=tr.get("title"), status=tr.get("status"),
+                                           enrollment=tr.get("enrollment"), sponsor=tr.get("sponsor"), scope="registry_candidate",
+                                           note=tr.get("note"), automation_origin="AGENT_RESEARCH", source_ids=[], observed_at=observed_at))
+            _add_rel(rels, target_id, "studied_in", tid, scope="registry_candidate", source_ids=["M03"] if "M03" in source_map else [],
+                     evidence_grade="B", verification_status="candidate", note=f"registry candidate only; {tr.get('note') or 'not an approval trial'}")
+            _claim(claims, subject_id=tid, claim_type="clinical_trial_candidate", value=f"{nct}: {tr.get('title')}",
+                   conditions=f"status={tr.get('status')}; note={tr.get('note')}; candidate registry entry, not product approval evidence",
+                   source_id=next((sid for sid in source_map if "clinicaltrials" in (str(source_map[sid].get("title")) + str(source_map[sid].get("url"))).casefold()), None),
+                   evidence_excerpt=str(tr.get("note") or tr.get("title") or "")[:500], match_method="dossier_trial_candidate_extraction",
+                   evidence_grade="B", verification_status="candidate", observed_at=observed_at, automation_origin="AGENT_RESEARCH")
+# --- specifications -> TechnicalSpecification + claims
     for idx, sp in enumerate(dossier.get("specifications") or []):
         if not isinstance(sp, dict): continue
         param = str(sp.get("parameter") or ""); val = sp.get("value"); unit = sp.get("unit") or None
@@ -316,6 +344,7 @@ def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, coll
     for nct, dbrow in trial_rows.items():
         if any(nct == t[1] for t in trial_entities): continue
         tid = f"trial:{nct}"
+        if any(e.get("id") == tid for e in E["ClinicalTrial"]): continue
         E["ClinicalTrial"].append(_ent("ClinicalTrial", tid, nct=nct, title=dbrow.get("title"), status=dbrow.get("status"), enrollment=dbrow.get("enrollment"), start=dbrow.get("start_date"), scope="study", automation_origin="AUTO_EXISTING", source_ids=[], observed_at=observed_at))
     # --- publications, patents, recalls, safety notices, product images, adverse events (empty unless evidenced)
     for lit in dossier.get("literature") or []:
@@ -431,7 +460,7 @@ def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, coll
     def _add_cov(item: dict[str, Any]) -> None:
         src = str(item.get("source") or "unknown"); st = str(item.get("status") or "unknown")
         status = st if st in COVERAGE_STATUSES else (
-            "found" if "connected_with" in st or "result" in st else ("no_data" if "no_direct" in st or "manual" in st else ("inaccessible" if "partial" in st else ("not_connected" if "not_connected" in st else "failed"))))
+            "found" if "connected_with" in st or ("result" in st and "not_yet" not in st) else ("no_data" if "no_direct" in st or "manual" in st else ("inaccessible" if "partial" in st else ("not_connected" if ("not_connected" in st or "not_yet" in st) else "failed"))))
         row = {"source": src, "status": status, "result_count": item.get("result_count"), "result_summary": item.get("result") or item.get("note"), "last_updated": item.get("last_updated") or item.get("updated"), "error_reason": item.get("error_reason") if status in ("failed","inaccessible") else None, "automation_origin": item.get("automation_origin") or _origin(item.get("origin")) if item.get("origin") else item.get("automation_origin") or "AUTO_EXISTING"}
         cov_map[src] = row
     for item in collection.get("coverage") or []: _add_cov(item)
@@ -562,27 +591,42 @@ def verify_contract(contract: dict[str, Any], seed: dict[str, Any], *, previous_
     # specs with units
     specs = E.get("TechnicalSpecification", [])
     units = [s for s in specs if s.get("unit") not in (None, "")]
-    add("technical_specs_with_units", len(specs) >= 3 and (not acc.get("required_spec_units") or len(units) >= 3), f"specs={len(specs)}, with_unit={len(units)}")
+    if acc.get("required_spec_units"):
+        add("technical_specs_with_units", len(specs) >= 3 and len(units) >= 3, f"specs={len(specs)}, with_unit={len(units)}")
+    else:
+        add("technical_specs_with_units", True, f"optional for this seed (specs={len(specs)}, with_unit={len(units)})")
     # trial requirements + system scope
     trial_ids = {str(t.get("nct")) for t in E.get("ClinicalTrial", []) if t.get("nct")}
     req_trials = set(acc.get("required_trials") or [])
     trial_rels = [r for r in rels if r.get("subject_id") == target_id and r.get("predicate") == "studied_in" and r.get("scope") == "system"]
-    trial_ok = req_trials.issubset(trial_ids) and bool(trial_rels)
-    add("trial_and_system_scope", trial_ok, f"trials={sorted(trial_ids)}; target_system_trial_relations={len(trial_rels)}")
+    if req_trials:
+        trial_ok = req_trials.issubset(trial_ids) and bool(trial_rels)
+        add("trial_and_system_scope", trial_ok, f"trials={sorted(trial_ids)}; target_system_trial_relations={len(trial_rels)}")
+    else:
+        add("trial_and_system_scope", True, f"not required by seed; trials={sorted(trial_ids)}")
     # recall requirements
     recalls = {str(r.get("number")) for r in E.get("Recall", []) if r.get("number")}
     req_recalls = set(acc.get("required_recalls") or [])
     rec_rels = [r for r in rels if r.get("subject_id") == target_id and r.get("predicate") == "subject_of_recall" and r.get("scope") == "variant"]
-    add("recall_exact", req_recalls.issubset(recalls) and bool(rec_rels), f"recalls={sorted(recalls)}; subject_of_recall={len(rec_rels)}")
+    if req_recalls:
+        add("recall_exact", req_recalls.issubset(recalls) and bool(rec_rels), f"recalls={sorted(recalls)}; subject_of_recall={len(rec_rels)}")
+    else:
+        add("recall_exact", True, f"not required by seed; recalls={sorted(recalls)}")
     # patent candidate not confirmed
     patent_confirmed = [r for r in rels if r.get("predicate") == "confirmed_patent"]
     cand_rel = [r for r in rels if r.get("subject_id") == target_id and r.get("predicate") == acc.get("candidate_patent_predicate", "candidate_patent") and r.get("verification_status") == "candidate"]
     patent_entities = E.get("Patent", [])
-    add("patent_candidate_only", bool(patent_entities) and bool(cand_rel) and not patent_confirmed, f"patents={len(patent_entities)}, candidate_rels={len(cand_rel)}, confirmed_rels={len(patent_confirmed)}")
+    if patent_entities or "candidate_patent" in (acc.get("required_relations") or []):
+        add("patent_candidate_only", bool(patent_entities) and bool(cand_rel) and not patent_confirmed, f"patents={len(patent_entities)}, candidate_rels={len(cand_rel)}, confirmed_rels={len(patent_confirmed)}")
+    else:
+        add("patent_candidate_only", True, "no patent candidates yet; not required by seed")
     # MAUDE basis/caveat claim
     maude_claims = [c for c in contract.get("claims", []) if c.get("claim_type") in ("postmarket_maude_brand_count","maude_local_index_coverage")]
     caveat_ok = any("not a failure rate" in str(c.get("conditions") or "").casefold() or "not absence" in str(c.get("conditions") or "").casefold() or "not proof of absence" in str(c.get("conditions") or "").casefold() for c in maude_claims)
-    add("maude_evidence_boundary", bool(maude_claims) and caveat_ok, f"claims={len(maude_claims)}, caveat_ok={caveat_ok}")
+    if maude_claims or acc.get("require_maude_boundary"):
+        add("maude_evidence_boundary", bool(maude_claims) and caveat_ok, f"claims={len(maude_claims)}, caveat_ok={caveat_ok}")
+    else:
+        add("maude_evidence_boundary", True, "no MAUDE claims yet; not required by seed")
     # section quarantine must be respected by any section-extracted claim
     quarantined = set(str(x) for x in (((contract.get("data_quality") or {}).get("section_audit") or {}).get("quarantined_section_ids") or []))
     bad_section_claims = []

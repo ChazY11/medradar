@@ -2,7 +2,7 @@
   "status": "completed",
   "product": "FARAWAVE-01",
   "product_id": "FLAGSHIP-001-01",
-  "run_id": "run:FARAWAVE-01:20261219T065854Z",
+  "run_id": "run:FARAWAVE-01:20261219T070301Z",
   "stage_status": {
     "resolve": "ok",
     "collect": "ok",
@@ -10,7 +10,7 @@
     "verify": "ok"
   },
   "artifact": "docs/data/flagship/FARAWAVE-01.contract-v1.json",
-  "content_hash": "1bddcd70eb4d3162b10099ea638969edcd1deda5b9bfc0a09e5e5cb9fd96f044",
+  "content_hash": "19e3f517b848d04ac2ce03d8db2b8a51ca813c943f5bd3d3cd5da4a1e3d87bee",
   "input_fingerprint": "eba4ffafd7c3eab1ed54e5bd241a526011bf312a7fbece06f9a4582b96d4e713",
   "created": true,
   "cached": false,
@@ -25,7 +25,7 @@
       {
         "name": "schema_valid",
         "passed": true,
-        "detail": "0 errors; {'entities': 131, 'claims': 104, 'relationships': 52, 'coverage': 24}"
+        "detail": "0 errors; {'entities': 131, 'claims': 105, 'relationships': 52, 'coverage': 24}"
       },
       {
         "name": "target_variant_exists",
@@ -90,17 +90,17 @@
       {
         "name": "claims_present",
         "passed": true,
-        "detail": "claims=104"
+        "detail": "claims=105"
       }
     ],
-    "content_hash": "1bddcd70eb4d3162b10099ea638969edcd1deda5b9bfc0a09e5e5cb9fd96f044",
+    "content_hash": "19e3f517b848d04ac2ce03d8db2b8a51ca813c943f5bd3d3cd5da4a1e3d87bee",
     "validation": {
       "ok": true,
       "errors": [],
       "error_count": 0,
       "counts": {
         "entities": 131,
-        "claims": 104,
+        "claims": 105,
         "relationships": 52,
         "coverage": 24
       }
@@ -110,7 +110,7 @@
     {
       "name": "resolve",
       "status": "ok",
-      "finished_at": "2026-12-19T06:58:54Z",
+      "finished_at": "2026-12-19T07:03:01Z",
       "detail": {
         "status": "resolved",
         "selected": "variant:FARAWAVE-01",
@@ -120,7 +120,7 @@
     {
       "name": "collect",
       "status": "ok",
-      "finished_at": "2026-12-19T06:58:54Z",
+      "finished_at": "2026-12-19T07:03:01Z",
       "detail": {
         "coverage_rows": 14,
         "dossier": true
@@ -129,9 +129,9 @@
     {
       "name": "build",
       "status": "ok",
-      "finished_at": "2026-12-19T06:58:54Z",
+      "finished_at": "2026-12-19T07:03:01Z",
       "detail": {
-        "content_hash": "1bddcd70eb4d3162b10099ea638969edcd1deda5b9bfc0a09e5e5cb9fd96f044",
+        "content_hash": "19e3f517b848d04ac2ce03d8db2b8a51ca813c943f5bd3d3cd5da4a1e3d87bee",
         "entities": {
           "Manufacturer": 1,
           "Company": 1,
@@ -154,13 +154,13 @@
           "ResearchReport": 1,
           "ResearchRun": 1
         },
-        "claims": 104
+        "claims": 105
       }
     },
     {
       "name": "verify",
       "status": "ok",
-      "finished_at": "2026-12-19T06:58:54Z",
+      "finished_at": "2026-12-19T07:03:01Z",
       "detail": {
         "passed": true,
         "checks_passed": 14,
@@ -173,12 +173,12 @@
     "change_type": "changed",
     "entities_added": {
       "ResearchRun": [
-        "run:FARAWAVE-01:20261219T065854Z"
+        "run:FARAWAVE-01:20261219T070301Z"
       ]
     },
     "entities_removed": {
       "ResearchRun": [
-        "run:FARAWAVE-01:20261219T065839Z"
+        "run:FARAWAVE-01:20261219T070232Z"
       ]
     },
     "entities_changed": {
@@ -291,8 +291,6 @@
         "question:f4ce28b5e21bc4ba"
       ],
       "SourceDocument": [
-        "PDF-P230030B",
-        "PDF-P230030C",
         "S01",
         "S02",
         "S03",
@@ -343,18 +341,16 @@
         "test:7d045dce7d090381"
       ]
     },
-    "claims_added": 24,
-    "claims_removed": 24,
-    "claims_changed": 78,
+    "claims_added": 0,
+    "claims_removed": 0,
+    "claims_changed": 103,
     "relationships_added": 0,
     "relationships_removed": 0,
-    "relationships_changed": 0,
-    "coverage_changed": 1,
-    "coverage_changed_sources": [
-      "fda_pdf_page_audit"
-    ],
+    "relationships_changed": 2,
+    "coverage_changed": 0,
+    "coverage_changed_sources": [],
     "data_quality_findings_added": [],
     "data_quality_findings_removed": []
   },
-  "generated_at": "2026-12-19T06:58:54Z"
+  "generated_at": "2026-12-19T07:03:01Z"
 }

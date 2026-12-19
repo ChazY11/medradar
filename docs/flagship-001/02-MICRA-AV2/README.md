@@ -1,0 +1,31 @@
+# FLAGSHIP-001-02 · Medtronic Micra AV2 初始身份档案（v0.1）
+
+**状态**: 具体型号/UDI/PMA 身份锁定；20 维纵向研究尚未开始。
+
+## 1. 精确身份（已核实）
+| 字段 | 值 | 来源/等级 |
+|---|---|---|
+| 制造商 | Medtronic, Inc. | openFDA PMA/UDI，A |
+| 品牌/型号 | Micra™ AV2 / MC2AVR1 | UDI，A |
+| UDI-DI | 00763000078645（GS1 Primary） | openFDA UDI，A |
+| 描述 | TPS MC2AVR1 MICRA AV2 US | openFDA UDI，A |
+| PMA | P150033；S161 2023-04-20 批准 Micra VR2/AV2 新型号 | openFDA PMA，A |
+| Product Code / 分类 | PNJ / Leadless pacemaker；regulation 870.3610；class 3 | openFDA PMA，A |
+| UDI 属性 | Sterile、single use、Rx、MR Conditional | openFDA UDI，A |
+| 公开版本日期 | 2026-05-06 | openFDA UDI，A |
+
+注：openFDA UDI 记录 is_combination_product=true；这是原始字段值，需结合 IFU/法规文件解释，当前不据此下结论。
+
+## 2. 已发现的临床试验入口（非批准试验）
+- NCT07356505：Efficacy and Safety of Micra AV2 Transcatheter Pacing System；RECRUITING；150 例；KU Leuven 申办。
+- NCT07344961：Determinates of Atrial Tracking and Prevalence of Atrial Fibrillation in the Micra AV2 (DANCE AFIB)；RECRUITING；50 例；Northwell Health 申办。
+- 这两项是 CT.gov 检索到的研究，不等同于 PMA 批准所依据的临床证据。
+
+## 3. 尚未核验
+- 20 维纵向内容尚未建立：适应证/IFU、临床证据、bench/工程验证、MAUDE、召回、专利、竞争产品、商业战略均待补。
+- 需取得 P150033 原始 SSED 与 S161 补充文件、Micra AV2 IFU、厂商官方产品页。
+- 需确认美国以外地区型号/配置与参考编号（UDI 描述含 US，当前仅锁定 US UDI）。
+- 需核对 is_combination_product 原始字段含义。
+
+## 4. 下一轮
+优先取得 P150033/S161 FDA 原始文件与 Micra AV2 IFU，建立适应证、临床与工程验证证据链；然后补齐 MAUDE/召回/专利/竞品。

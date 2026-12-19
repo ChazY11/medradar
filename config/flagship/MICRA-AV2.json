@@ -1,0 +1,75 @@
+{
+  "seed_version": "flagship-001.seed.v1",
+  "slug": "MICRA-AV2",
+  "product_id": "FLAGSHIP-001-02",
+  "title_zh": "Medtronic Micra AV2",
+  "title_en": "Medtronic Micra AV2",
+  "aliases": {
+    "zh": [],
+    "en": [
+      "Medtronic Micra AV2",
+      "Micra™ AV2"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Medtronic, Inc.",
+    "company": "Medtronic, Inc.",
+    "brand": "Micra™ AV2",
+    "family": "Medtronic Micra AV2",
+    "product": "Medtronic Micra AV2",
+    "variant_label": "Micra™ AV2",
+    "ref": "MC2AVR1",
+    "udi_di": "00763000078645",
+    "pma": "P150033",
+    "product_code": "PNJ",
+    "recall_numbers": [],
+    "clinical_trials": [],
+    "system": null
+  },
+  "negative_terms": [],
+  "other_observed_variants": [],
+  "acceptance": {
+    "required_identifiers": {
+      "ref": "MC2AVR1",
+      "udi_di": "00763000078645",
+      "pma": "P150033",
+      "product_code": "PNJ"
+    },
+    "forbidden_target_variant_terms": [],
+    "required_trials": [],
+    "required_recalls": [],
+    "required_relations": [
+      "variant_of",
+      "belongs_to_family",
+      "manufactured_by"
+    ],
+    "system_scope_predicates": [],
+    "candidate_patent_predicate": "candidate_patent",
+    "min_claims": 1,
+    "required_spec_units": false
+  },
+  "regulatory_anchor": {
+    "type": "PMA",
+    "pma": "P150033",
+    "supplement": "S161",
+    "date": "2023-04-20",
+    "description": "Approval for two new models in the Micra Transcatheter Pacing System family, the Micra VR2 and Micra AV2; model string MC2AVR1 appears in later P150033 records",
+    "product_code": "PNJ",
+    "udi_di": "00763000078645",
+    "brand": "Micra™ AV2",
+    "company": "Medtronic, Inc.",
+    "udi_public_version_date": "2026-05-06"
+  },
+  "regulatory_anchor_status": "specific_identity_locked_initial_dossier",
+  "dossier_path": "docs/data/flagship/02-MICRA-AV2.json",
+  "dossier_readme": "docs/flagship-001/02-MICRA-AV2/README.md",
+  "confirmation": {
+    "status": "industry_confirmed",
+    "confirmed_by": "industry-agent(#1414)",
+    "confirmed_at": "2026-12-19T07:02:05Z"
+  },
+  "sources": [
+    "docs/data/flagship/candidates-02-10.scan.json"
+  ],
+  "notes": "PMA P150033 is family-level (Micra); no variant-exclusive AV2 pivotal trial verified in snapshot"
+}

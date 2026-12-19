@@ -25,11 +25,14 @@ def _display_path(value: Any) -> Any:
         return str(value)
 
 
-def default_paths(slug: str) -> dict[str, str | None]:
+def default_paths(slug: str, seed: dict[str, Any] | None = None) -> dict[str, str | None]:
     ref = os.environ.get("MEDRADAR_REFERENCE_DB") or DEFAULT_REFERENCE_DB
     rad = os.environ.get("MEDRADAR_RADAR_DB") or "/srv/medradar/data/radar/radar.db"
     snapshot = ROOT / "docs" / "data" / "flagship" / f"{slug}.db-snapshot.json"
     dossier = ROOT / "docs" / "data" / "flagship" / f"{slug}.json"
+    if isinstance(seed, dict) and seed.get("dossier_path"):
+        dp = ROOT / str(seed.get("dossier_path"))
+        if dp.is_file(): dossier = dp
     pdf_audit = ROOT / "docs" / "data" / "flagship" / f"{slug}.fda-pages.json"
     return {"reference_db": ref if Path(ref).is_file() else None,
             "radar_db": rad if Path(rad).is_file() else None,
@@ -78,7 +81,7 @@ def refresh(product: str, *, query: str | None = None, reference_db: str | None 
             state_path: str | None = None, force: bool = False, seed_path: str | None = None) -> dict[str, Any]:
     seed = load_seed(seed_path or product)
     slug = str(seed.get("slug") or product)
-    defaults = default_paths(slug)
+    defaults = default_paths(slug, seed)
     paths = {"reference_db": reference_db if reference_db is not None else defaults["reference_db"],
              "radar_db": radar_db if radar_db is not None else defaults["radar_db"],
              "reference_snapshot": reference_snapshot if reference_snapshot is not None else defaults["reference_snapshot"],
