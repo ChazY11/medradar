@@ -13,7 +13,7 @@ Evita V800 面向成人、儿童和新生儿，支持有创（Tube）、无创�
 ### 1. 监管与上市后
 - K222024（2023-05-16）：Evita V800/Evita V600；申请人 Draegerwerk AG & Co KGaA；Product Code CBK；Advisory Committee Anesthesiology。
 - UDI 04048675542148，public version 2026-07-20；MR Unsafe；非无菌、非single-use、Rx。
-- MAUDE 品牌 Evita V800：167条（Injury 15 / Malfunction 152 / Death 0）；抽样前100条中有型号8422500 34条；报告数不是发生率，Death无匹配不等于无死亡报告。
+- MAUDE 品牌 Evita V800（2026-12-19 复核）：168条（Malfunction 152 / Injury 15 / Other 1 / Death 0）；此前归档快照为167条；报告数不是发生率，Death无匹配不等于无死亡报告。
 - **召回 Z-1691-2021**（cfres 187114；res 87819；状态Terminated；发起2021-04-16）：Evita V600/V800与Babylog V600/VN800三类独立软件问题：①通气单元重启；②FiO2高/低报警错误；③SmartCare/PS暂停撤机。根因字段 Software design；2021年4月Urgent Medical Device Correction；18台；2019-01-01至2019-03-31生产批次（FDA原文拼写3/31201保留）；美国多州。Terminated不代表问题没有发生。
 
 ### 2. 报警/传感器/运维设计

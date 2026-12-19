@@ -336,10 +336,11 @@
   "postmarket": {
     "maude": {
       "query": "device.brand_name:\"Evita V800\"",
-      "total": 167,
+      "total": 168,
       "event_type": {
-        "Injury": 15,
         "Malfunction": 152,
+        "Injury": 15,
+        "Other": 1,
         "Death": 0
       },
       "sample_100": {
@@ -355,7 +356,19 @@
       "source_ids": [
         "V06"
       ],
-      "note": "brand-level report counts, not failure rate; Death query no match"
+      "note": "brand-level report counts, not failure rate; live openFDA recheck 2026-12-19: all 168 retrieved (Malfunction 152, Injury 15, Other 1); previous snapshot 167; Death no matches",
+      "live_recheck": {
+        "checked_at": "2026-12-19",
+        "query": "device.brand_name:\"Evita V800\"",
+        "all_pages_retrieved": 168,
+        "counts": {
+          "Malfunction": 152,
+          "Injury": 15,
+          "Other": 1
+        },
+        "previous_snapshot_total": 167,
+        "note": "counts from openFDA event endpoint with paginated limit=100 pages; count=event_type.exact returns 152/15/1"
+      }
     },
     "recall": {
       "number": "Z-1691-2021",
@@ -368,12 +381,21 @@
       "initiated": "2021-04-16",
       "action": "Urgent Medical Device Correction notice via letter April 2021",
       "code": "All lots/serial numbers manufactured from 2019-01-01 to 2019-03-31 (FDA text typo 3/31201)",
-      "distribution": "US nationwide PA, TX, MD, FL, WA, MS, NY",
+      "distribution": "US nationwide PA, TX, MD, FL, TX, WA, MS, NY",
       "quantity": "18 units",
       "source_ids": [
         "V07"
       ],
-      "note": "terminated does not mean event never occurred"
+      "note": "terminated does not mean event never occurred",
+      "live_recheck": {
+        "checked_at": "2026-12-19",
+        "status": "Terminated",
+        "quantity": "18 units",
+        "distribution": "US Nationwide distribution in the states of PA, TX, MD, FL, TX, WA, MS, NY",
+        "classification_note": "openFDA record exposes no classification field",
+        "action_note": "Urgent Medical Device Correction letter April 2021"
+      },
+      "live_recheck_verified": true
     }
   },
   "competitor_comparison": [
@@ -434,7 +456,7 @@
   },
   "unknowns": [
     "完整IFU适应证/预期用途/禁忌证正文（本次仅提取技术数据与部分Operation章节；越南全本镜像下载曾超时）",
-    "实际官方产品页图像/图片使用权限",
+    "实际官方产品页图像/图片使用权限（官方图片仍未通过 Cloudflare 获取，见 ROUND15 证据复核记录）",
     "全部传感器型号与配件BOM",
     "独立临床/工程验证与软件版本细节",
     "专利与竞品同口径矩阵",

@@ -40,3 +40,6 @@ FLAGSHIP-002 的阶段目标：以十款真实旗舰产品的**研究深度、�
 1. 持续补齐 6 款旗舰的官方产品原图并逐款接入；3 款已收集 URL 的图片完成视觉审核与前端接入。
 2. ROLE 02/ROLE 03 消费组合索引与真实图片登记表；不把内部 redraw 图表当作产品图。
 3. 按 Founder 2026-12-19 指令继续十款深度研究与原始证据补强，不做无证据填充。
+
+## 第15轮原始证据复核
+- Evita V800（第一梯队）：2026-12-19 openFDA 实时复核 MAUDE **168** 条（Malfunction 152 / Injury 15 / Other 1）并更新研究包、原档案与中英文出版稿；详见 [ROUND15-EVITA-V800-EVIDENCE-RECHECK.md](ROUND15-EVITA-V800-EVIDENCE-RECHECK.md)。

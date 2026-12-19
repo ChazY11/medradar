@@ -1,6 +1,6 @@
 {
   "schema_version": "flagship-001.product.v1",
-  "generated_at": "2026-12-19T07:56:25Z",
+  "generated_at": "2026-12-19T10:05:00Z",
   "product_id": "FLAGSHIP-001-07",
   "title_zh": "Dräger Evita V800 重症监护呼吸机",
   "title_en": "Dräger Evita V800 Intensive Care Ventilator",
@@ -201,10 +201,11 @@
   "postmarket": {
     "maude": {
       "query": "device.brand_name:\"Evita V800\"",
-      "total": 167,
+      "total": 168,
       "event_type": {
-        "Injury": 15,
         "Malfunction": 152,
+        "Injury": 15,
+        "Other": 1,
         "Death": 0
       },
       "sample_100": {
@@ -218,7 +219,17 @@
           "empty": 11
         }
       },
-      "caveat": "brand-level not incidence/failure rate; sample100 only; Death query no matches"
+      "caveat": "brand-level not incidence/failure rate; live openFDA recheck 2026-12-19 all 168 (Malfunction 152, Injury 15, Other 1); previous snapshot 167; Death no matches",
+      "live_recheck": {
+        "checked_at": "2026-12-19",
+        "previous_total": 167,
+        "total": 168,
+        "event_type": {
+          "Malfunction": 152,
+          "Injury": 15,
+          "Other": 1
+        }
+      }
     },
     "recalls": [
       {
@@ -233,7 +244,13 @@
         "action": "Urgent Medical Device Correction notice via letter April 2021",
         "code": "All lots/serial numbers manufactured from 2019-01-01 to 2019-03-31 (FDA text has typo 3/31201)",
         "distribution": "US nationwide in PA, TX, MD, FL, TX, WA, MS, NY",
-        "quantity": "18 units"
+        "quantity": "18 units",
+        "live_recheck": {
+          "checked_at": "2026-12-19",
+          "status": "Terminated",
+          "quantity": "18 units",
+          "distribution": "US Nationwide distribution in PA, TX, MD, FL, TX, WA, MS, NY"
+        }
       }
     ],
     "sources": [
@@ -246,7 +263,6 @@
       "screen_conflict": "official page snippet 18.3in vs IFU 3.1n 469.9mm (18.5in)"
     }
   },
-  "generated_at": "2026-12-19T10:05:00Z",
   "specifications_verified_from_ifu": {
     "source": "Evita V800/V600 SW 3.1n Instructions for Use, Technical data chapter, Vietnam MOH mirror PDF (7.4MB, 785KB text), V08",
     "weights": {
