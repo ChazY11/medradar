@@ -292,8 +292,8 @@
       "detail": "SSED P230013B extracted; primary cohort results included; published peer-reviewed primary article not yet separately verified"
     },
     {
-      "source": "MAUDE/recalls/patents/competitors",
-      "status": "not_yet_retrieved"
+      "status": "not_yet_retrieved",
+      "intended_source": "MAUDE/recalls/patents/competitors"
     }
   ],
   "open_items": [

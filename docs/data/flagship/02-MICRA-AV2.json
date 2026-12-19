@@ -17,7 +17,10 @@
     "regulation": "870.3610",
     "device_class": "3",
     "device_description_udi": "TPS MC2AVR1 MICRA AV2 US",
-    "source_ids": ["M01", "M02"]
+    "source_ids": [
+      "M01",
+      "M02"
+    ]
   },
   "udi": {
     "brand": "Micra™ AV2",
@@ -34,7 +37,9 @@
     "record_status": "Published",
     "is_combination_product_field": true,
     "note": "is_combination_product=true is the raw openFDA UDI field; context requires IFU verification",
-    "source_ids": ["M01"]
+    "source_ids": [
+      "M01"
+    ]
   },
   "regulatory": {
     "pma": "P150033",
@@ -55,8 +60,14 @@
       "approval": "2016-04-06",
       "study": "Micra TPS IDE G130245; prospective, single-arm, multicenter; 744 enrolled, 725 attempted implants, 719 successfully implanted; primary efficacy data through 6 months",
       "primary_efficacy": "adequate 6-month PCT 292/297 = 98.3% (95% CI 95.4-99.6%) vs performance goal 80%",
-      "note": "legacy Micra TPS evidence; must not be presented as Micra AV2-specific outcome"
-    }
+      "note": "legacy Micra TPS evidence; must not be presented as Micra AV2-specific outcome",
+      "source_ids": [
+        "M04"
+      ]
+    },
+    "source_ids": [
+      "M02"
+    ]
   },
   "clinical_trial_candidates": [
     {
@@ -243,30 +254,36 @@
   "coverage_matrix": [
     {
       "source": "openFDA UDI",
-      "source_ids": ["M01"],
+      "source_ids": [
+        "M01"
+      ],
       "status": "connected_with_result"
     },
     {
       "source": "openFDA PMA",
-      "source_ids": ["M02"],
+      "source_ids": [
+        "M02"
+      ],
       "status": "connected_with_result"
     },
     {
       "source": "ClinicalTrials.gov search",
-      "source_ids": ["M03"],
+      "source_ids": [
+        "M03"
+      ],
       "status": "connected_with_result"
     },
     {
-      "source": "FDA SSED/IFU",
-      "status": "not_yet_retrieved"
+      "status": "not_yet_retrieved",
+      "intended_source": "FDA SSED/IFU"
     },
     {
-      "source": "MAUDE/recalls/patents",
-      "status": "not_yet_retrieved"
+      "status": "not_yet_retrieved",
+      "intended_source": "MAUDE/recalls/patents"
     },
     {
-      "source": "official Medtronic product page",
-      "status": "not_yet_retrieved"
+      "status": "not_yet_retrieved",
+      "intended_source": "official Medtronic product page"
     }
   ],
   "clinical_evidence_status": {
@@ -342,7 +359,11 @@
     "text": "Micra AV2 Model MC2AVR1 is indicated for VDD pacing in patients when a dual chamber transvenous pacing system is considered a poor option or not deemed necessary for effective therapy, and when a right ventricular transcatheter pacing system promoting AV synchrony at rest is acceptable. Conditions w... (snippet truncated)",
     "source": "Medtronic official page/portfolio brochure search snippet",
     "grade": "C",
-    "status": "partial quote; full sentence/conditions pending IFU access"
+    "status": "partial quote; full sentence/conditions pending IFU access",
+    "source_ids": [
+      "M11",
+      "M16"
+    ]
   },
   "specifications": [
     {

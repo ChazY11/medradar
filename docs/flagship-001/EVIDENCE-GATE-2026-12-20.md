@@ -39,3 +39,14 @@ python tools/flagship_evidence_check.py --dir docs/data/flagship
 - 新增的 4 个参考文献来源（TriClip T09–T12）及多轮来源映射修正未引入 fail；全部 citation 仍可解析。
 - 9 款非 FARAWAVE 产品的 `deep-read-20min.md` 已全部合入 main；深读稿不改变证据门数据文件结构，证据门结果保持不变。
 - 边界：W002/W003/W004 仍是既有结构性问题；证据门不判断事实真伪/页码正确性。
+
+## 第 68 轮清理（2026-12-20，W004 → 0）
+
+- 清理 4 个文件的 prose provenance：MICRA 6、EVOQUE 1、EVITA 3、FARAWAVE 9/10 字段。
+- 原则：
+  - 已确定来源的补 `source_ids`（如 Micra regulatory→M02、original_ssed→M04、indications_partial→M11/M16；EVITA specifications_verified_from_ifu→V08）；
+  - 尚未取得/未连接的引用说明改名为 `intended_source` / `planned_source` / `source_description` / `source_document` / `source_note`，避免被当成已解析引用；
+  - FARAWAVE `premarket_verification.evidence` 叙述改名为 `evidence_summary`，保留原文。
+- 重跑证据门：**35 文件，0 fail，20 warn**：W002×10（schema 覆盖）、W003×10（SCHEMA 外顶层键）；**W004×0、W005×0**。
+- 说明：改名后的 `intended_source` 等不再作为 citation 字段；原有 `source_ids` 未被删除，未把未取得来源伪装成可解析来源。
+- 边界不变：gate 不判事实真伪/页码正确性；W002/W003 仍为结构性余留。
