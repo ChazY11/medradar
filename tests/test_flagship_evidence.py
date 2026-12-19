@@ -116,3 +116,15 @@ def test_portfolio_vs_dossier_conflict():
         assert any("口径冲突" in n for n in res.get("scope_notes") or [])
     rows = {r["slug"]: r for r in fe.audit_flagship(explicit_dir=ROOT / "docs" / "data" / "flagship")}
     assert "portfolio_conflicts" in rows["FARAWAVE-01"]
+
+
+def test_audit_api_links_are_canonical_and_encoded():
+    rows = fe.audit_flagship(explicit_dir=ROOT / "docs" / "data" / "flagship")
+    for r in rows:
+        api = r["api"]
+        assert api["resolve"].startswith("/api/radar/flagship?query=")
+        assert api["detail"].startswith("/api/radar/device?query=")
+        assert " " not in api["resolve"] and " " not in api["detail"]
+        assert api["page"] in ("/flagship", "/flagship/farawave-31mm")
+    masimo = next(r for r in rows if r["slug"] == "10-MASIMO-ROOT")
+    assert "%20" in masimo["api"]["resolve"] or "%2F" in masimo["api"]["resolve"]

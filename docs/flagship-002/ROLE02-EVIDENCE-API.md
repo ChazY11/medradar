@@ -46,3 +46,9 @@ Schema: `medradar.flagship.evidence.v1`（resolved payload）/ `medradar.flagshi
 - 顶层 `/api/flagship/*` 与 `/api/devices*` 在生产返回 404：生产进程 `medradar.product.web`（8787 旧 workbench / 8791 新雷达）由反向代理按路径分流；`/api/*` 落到旧 workbench，未包含新端点。代码中 `/api/flagship/*` 已存在，若前端需要顶层路径，需 ROLE03 将 `/api/flagship/*` 代理至新雷达服务（8791）。
 - 生产页面：`/flagship/farawave-31mm` 首次冷启动可能短暂 502（实测约 7.2s 后重试 200，随后 0.2s）；`/device?query=P230030` 200 且包含旗舰证据区块；`/device?query=00191506043148` 303 重定向到 FARAWAVE 档案页。
 - 只读整合探针：`tools/flagship_live_check.py`（15 项检查，当前 15/15 通过）。
+
+## 审计 API 链接契约（修复）
+
+- `audit_flagship()` 的 `api` 字段统一为生产可用路径：`resolve=/api/radar/flagship?query=<urlencoded>`、`detail=/api/radar/device?query=<urlencoded>`、`page=/flagship/farawave-31mm` 或 `/flagship`；`legacy_product_api=/api/devices/<encoded>` 仅保留为兼容标注（生产反向代理未挂载）。
+- 查询词必须 URL 编码（例如 `Root / Root™`、含空格品牌）。
+- `tools/flagship_live_check.py` 增加 `audit_api_links_canonical` 检查（部署本修复后共 16 项）。

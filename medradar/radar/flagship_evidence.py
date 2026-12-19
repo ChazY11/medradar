@@ -13,6 +13,7 @@ import os
 import re
 import threading
 from pathlib import Path
+from urllib.parse import quote
 from typing import Any, Iterable
 
 SCHEMA = "medradar.flagship.evidence.v1"
@@ -935,7 +936,10 @@ def audit_flagship(explicit_dir: str | Path | None = None, explicit_aliases: str
                               "open_items": len(raw.get("open_items") or [])},
             "frontend_readable_sections": readable,
             "research_updated_at": raw.get("generated_at"),
-            "api": {"resolve": f"/api/radar/flagship?query={primary}", "detail": f"/api/devices/{primary}"},
+            "api": {"resolve": "/api/radar/flagship?query=" + quote(str(primary), safe=""),
+                    "detail": "/api/radar/device?query=" + quote(str(primary), safe=""),
+                    "page": "/flagship/farawave-31mm" if p["slug"] == "FARAWAVE-01" else "/flagship",
+                    "legacy_product_api": "/api/devices/" + quote(str(primary), safe="")},
         })
     return out
 

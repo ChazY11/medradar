@@ -87,6 +87,8 @@ def run_check(base: str = "https://medradar.icu") -> dict[str, Any]:
     add("audit_ten_slugs", REQUIRED_SLUGS <= slugs, f"slugs={len(slugs)}")
     add("audit_all_research_packages", len(prods) == 10 and all(p.get("has_research_package") and p.get("has_media_index") for p in prods if isinstance(p, dict)), f"packages={sum(1 for p in prods if p.get('has_research_package'))}/{len(prods)}")
     add("audit_all_identity_resolved", len(prods) == 10 and all(p.get("identity_resolved") for p in prods if isinstance(p, dict)), "")
+    links_ok = all((p.get("api") or {}).get("resolve", "").startswith("/api/radar/flagship?query=") and (p.get("api") or {}).get("detail", "").startswith("/api/radar/device?query=") for p in prods if isinstance(p, dict))
+    add("audit_api_links_canonical", len(prods) == 10 and links_ok, "api links -> /api/radar/* (no 404 product API paths)")
 
     st, body, _ = _get(base, "/api/radar/flagship/products")
     try: prod = json.loads(body.decode("utf-8"))
