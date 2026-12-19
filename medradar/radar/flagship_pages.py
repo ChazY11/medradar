@@ -245,6 +245,8 @@ PAGE_CSS = """
 @media print{.fp-side,.fp-mobile-toc,.fp-hero-thumbs,.fp-share,.fp-back-top,.fp-filter,.fp-actions,.mr-product-follow{display:none!important}.fp-layout{display:block!important}.fp-section[hidden]{display:block!important}.fp-hero-grid{display:block!important}.fp{background:#fff;border:0}.fp-hero--product{background:#fff}.fp-main{max-width:100%}.fp-spec-row[hidden]{display:table-row!important}.fp-src-item[hidden]{display:block!important}a{color:inherit;text-decoration:none}}
 
 .fp-skip{position:absolute;left:-9999px;top:0;z-index:100;background:#fff;color:var(--fp-accent);padding:8px 12px;border:1px solid var(--fp-accent);border-radius:3px}.fp-skip:focus{left:12px}
+
+@media print{#fp-progress{display:none!important}}
 """
 
 def _visual_block(data=None) -> str:
@@ -343,7 +345,7 @@ def _specs_table(data):
         if isinstance(s,dict):
             c=_spec_category(str(s.get("parameter") or ""))
             if c not in cats: cats.append(c)
-    bar='<div class="fp-filter" role="group" aria-label="参数分类"><button type="button" data-speccat="all" aria-pressed="true">全部</button>'+''.join(f'<button type="button" data-speccat="{_e(c)}" aria-pressed="false">{_e(c)}</button>' for c in cats)+'<input type="search" id="fp-spec-search" placeholder="搜索参数：电极、导丝、长度…" aria-label="搜索参数"><button type="button" class="fp-orig" id="fp-spec-clear">清空参数搜索</button><button type="button" class="fp-orig" id="fp-copy-specs">复制参数表</button><span class="fp-filter-count" id="fp-spec-count"></span></div>'
+    bar='<div class="fp-filter" role="group" aria-label="参数分类"><button type="button" data-speccat="all" aria-pressed="true">全部</button>'+''.join(f'<button type="button" data-speccat="{_e(c)}" aria-pressed="false">{_e(c)}</button>' for c in cats)+'<input type="search" id="fp-spec-search" placeholder="搜索参数：电极、导丝、长度…" aria-label="搜索参数"><button type="button" class="fp-orig" id="fp-spec-clear">清空参数搜索</button><button type="button" class="fp-orig" id="fp-copy-specs">复制参数表</button><span class="fp-filter-count" id="fp-spec-count" aria-live="polite"></span></div>'
     out=[bar,'<div class="fp-table-wrap"><table class="fp-table"><thead><tr><th>参数</th><th>公开值</th><th>适用范围/条件</th><th>证据</th></tr></thead><tbody>']
     for s in specs:
         if not isinstance(s, dict): continue
@@ -619,7 +621,7 @@ def _sources(data):
         out.append(f'<details class="fp-src-item" data-cat="{cat(s)}" id="src-{_e(sid)}"><summary><span class="fp-src-id">{_e(sid)}</span><span class="fp-src-title">{title_html}</span><span class="fp-grade {gcls}">证据 {_e(grade.upper())}</span><span class="fp-src-meta">{_e(s.get("publisher") or "")} · {_e(typ_cn)}</span></summary><div class="fp-src-body"><p><b>中文摘要</b>：{_e(SOURCE_CN.get(sid,"—"))}</p><p><b>支持内容</b>：{_e(s.get("note") or s.get("supports") or "—")}</p><p><b>来源 / 读取状态</b>：{_e(s.get("origin") or "—")}</p><p>{orig_link} <button type="button" class="fp-orig" data-back-claim>↑ 返回上一结论</button> <button type="button" class="fp-orig" data-copy-src="{_e(sid)}" data-copy-url="{_e(url)}">复制引用</button></p><p class="fp-small">原始链接：<span class="fp-url">{_e(url)}</span></p></div></details>')
     _srcs=[s for s in (data.get("sources") or []) if isinstance(s,dict)]
     _cc={k:sum(1 for s in _srcs if cat(s)==k) for k in ("regulatory","clinical","literature","patent","safety","company")}
-    bar=f'<div class="fp-filter" role="group" aria-label="证据分类"><button type="button" data-ev="all" aria-pressed="true">全部（{len(_srcs)}）</button><button type="button" data-ev="regulatory" aria-pressed="false">监管（{_cc["regulatory"]}）</button><button type="button" data-ev="clinical" aria-pressed="false">临床（{_cc["clinical"]}）</button><button type="button" data-ev="literature" aria-pressed="false">论文（{_cc["literature"]}）</button><button type="button" data-ev="patent" aria-pressed="false">专利（{_cc["patent"]}）</button><button type="button" data-ev="safety" aria-pressed="false">安全（{_cc["safety"]}）</button><button type="button" data-ev="company" aria-pressed="false">企业/其他（{_cc["company"]}）</button><button type="button" class="fp-orig" id="fp-open-all-details">展开全部证据</button><button type="button" class="fp-orig" id="fp-close-all-details">收起全部证据</button><input type="search" id="fp-src-search" placeholder="搜索证据：SSED、召回、PulseSelect…" aria-label="搜索证据"><button type="button" class="fp-orig" id="fp-src-clear">清空搜索</button><button type="button" class="fp-orig" id="fp-copy-all-src">复制全部来源</button><span class="fp-filter-count" id="fp-filter-count"></span></div>'
+    bar=f'<div class="fp-filter" role="group" aria-label="证据分类"><button type="button" data-ev="all" aria-pressed="true">全部（{len(_srcs)}）</button><button type="button" data-ev="regulatory" aria-pressed="false">监管（{_cc["regulatory"]}）</button><button type="button" data-ev="clinical" aria-pressed="false">临床（{_cc["clinical"]}）</button><button type="button" data-ev="literature" aria-pressed="false">论文（{_cc["literature"]}）</button><button type="button" data-ev="patent" aria-pressed="false">专利（{_cc["patent"]}）</button><button type="button" data-ev="safety" aria-pressed="false">安全（{_cc["safety"]}）</button><button type="button" data-ev="company" aria-pressed="false">企业/其他（{_cc["company"]}）</button><button type="button" class="fp-orig" id="fp-open-all-details">展开全部证据</button><button type="button" class="fp-orig" id="fp-close-all-details">收起全部证据</button><input type="search" id="fp-src-search" placeholder="搜索证据：SSED、召回、PulseSelect…" aria-label="搜索证据"><button type="button" class="fp-orig" id="fp-src-clear">清空搜索</button><button type="button" class="fp-orig" id="fp-copy-all-src">复制全部来源</button><span class="fp-filter-count" id="fp-filter-count" aria-live="polite"></span></div>'
     def _gc(pred):
         return sum(1 for s in _srcs if pred(str(s.get("evidence_grade") or s.get("grade") or "").lower()))
     _ca=_gc(lambda x:x.startswith("a")); _cb=_gc(lambda x:x.startswith("b")); _cc=_gc(lambda x:x.startswith("c")); _co=len(_srcs)-_ca-_cb-_cc
@@ -694,11 +696,19 @@ def _china_implications(data):
             out.append(f'<div class="fp-card"><h3>{_e(it.get("area") or "启示")}</h3><p>{_e(it.get("advice") or "—")}</p><p class="fp-small">依据 {_src_links(_clean(it.get("basis") or ""), data)}</p></div>')
     return '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">尚未整理中国研发启示。</p>') + '</div><p class="fp-note">以上为基于公开资料的中国研发、注册与质量启示，不构成法规或商业建议；需结合中国临床与法规要求另行验证。</p>'
 
+def _materials(data):
+    m=data.get("components_materials") or {}
+    disc=m.get("disclosed") or []; unk=m.get("unknown") or []
+    trans={"5 splines × 4 electrodes = 20 electrodes (IFU)":"5 条 spline × 4 个电极 = 20 个电极（IFU）","basket partial and flower full deployment (IFU)":"篮状部分展开与花瓣状完全展开（IFU）","12F shaft; 31/35 mm deployed diameter (IFU)":"12F 导管轴；31/35 mm 展开直径（IFU）","contains cobalt; CAS 7440-48-4 (IFU)":"含钴（CAS 7440-48-4，IFU）","radiopaque marker and radiopaque tip (IFU)":"不透射线标记与不透射线头端（IFU）","one sterile catheter; ETO sterilization (IFU/UDI)":"单根无菌导管；环氧乙烷（ETO）灭菌（IFU/UDI）","single use (IFU/UDI)":"一次性使用（IFU/UDI）","full BOM":"完整物料清单（BOM）","electrode material alloy/composition and thickness":"电极材料合金成分与厚度","insulation materials and layer stack":"绝缘材料与层叠结构","generator waveform voltage/pulse width/duration/energy":"发生器波形电压/脉宽/持续时间/能量","software/firmware algorithms":"软件/固件算法","manufacturing tolerances and internal acceptance limits":"制造公差与内部验收限值"}
+    dl="".join(f'<li>{_e(trans.get(str(x),str(x)))}</li>' for x in disc)
+    ul="".join(f'<li>{_e(trans.get(str(x),str(x)))}</li>' for x in unk)
+    return f'<div class="fp-grid"><div class="fp-card"><h3>公开材料与结构信息</h3><ul class="fp-unknowns">{dl or "<li>尚未整理</li>"}</ul></div><div class="fp-card"><h3>未公开的材料与工艺细节</h3><ul class="fp-unknowns">{ul or "<li>暂无</li>"}</ul></div></div><p class="fp-note">公开材料信息来自 IFU/UDI；完整 BOM、合金成分、绝缘层叠与制造公差未公开，不以推测补齐。IFU 仅提示含钴，不提供完整材料成分表。</p>'
+
 def _sections(data):
     ident=_identity(data)
     groups=[
         ("A · 产品概览",[("fp-overview","产品概览"),("fp-scope","型号与对象区分"),("fp-faq","研发速答"),("fp-identity","精确身份"),("fp-origdocs","原始文件直达"),("fp-glossary","术语与证据等级")]),
-        ("B · 技术与结构",[("fp-visual","产品外观与结构"),("fp-specs","技术参数数据库"),("fp-system","系统与配套"),("fp-principle","工作原理")]),
+        ("B · 技术与结构",[("fp-visual","产品外观与结构"),("fp-specs","技术参数数据库"),("fp-materials","材料与公开 BOM 边界"),("fp-system","系统与配套"),("fp-principle","工作原理")]),
         ("C · 监管与工程验证",[("fp-timeline","技术演进与监管"),("fp-premarket","工程验证与 FDA 审评")]),
         ("D · 临床与上市后风险",[("fp-trials","临床证据"),("fp-postmarket","上市后风险与召回")]),
         ("E · 竞争与技术演进",[("fp-literature","专利与论文"),("fp-competitors","竞争产品"),("fp-insights","研发启示"),("fp-actions","团队行动清单"),("fp-china","中国研发启示"),("fp-unknowns","未知与争议")]),
@@ -719,6 +729,7 @@ def _sections(data):
     body.append(_section("fp-visual","02 · 结构探索","产品外观与结构探索", _visual_block(data)))
     body.append(_section("fp-identity","03 · 精确身份","精确身份卡", _ids_table(data,ident)))
     body.append(_section("fp-specs","04 · 参数与证据","核心参数数据库", _specs_table(data)))
+    body.append(_section("fp-materials","材料与公开 BOM 边界","材料、结构与未公开工艺边界", _materials(data)))
     body.append(_section("fp-system","05 · 系统与配套","产品结构与配套系统", _components(data)))
     body.append(_section("fp-principle","06 · 工作原理","技术原理与工作流程", _principle(data)))
     body.append(_section("fp-timeline","07 · 技术演进","产品技术演进时间轴", _timeline(data)))
@@ -738,7 +749,7 @@ PRODUCT_JS = r'''<script>
 (function(){
   var root=document.querySelector('.fp'); if(!root) return;
   var modeBtns=root.querySelectorAll('[data-depth]'); var sections=Array.from(root.querySelectorAll('.fp-section'));
-  var visible={brief:['fp-overview','fp-scope','fp-faq','fp-specs','fp-postmarket','fp-origdocs'],study:['fp-overview','fp-scope','fp-visual','fp-identity','fp-specs','fp-system','fp-principle','fp-trials','fp-postmarket','fp-competitors','fp-insights','fp-actions','fp-china','fp-evidence']};
+  var visible={brief:['fp-overview','fp-scope','fp-faq','fp-specs','fp-postmarket','fp-origdocs'],study:['fp-overview','fp-scope','fp-visual','fp-identity','fp-specs','fp-materials','fp-system','fp-principle','fp-trials','fp-postmarket','fp-competitors','fp-insights','fp-actions','fp-china','fp-evidence']};
   function setDepth(mode){
     modeBtns.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.depth===mode?'true':'false');});
     sections.forEach(function(s){ s.hidden = mode!=='all' && !(visible[mode]||[]).includes(s.id); });
@@ -790,9 +801,10 @@ PRODUCT_JS = r'''<script>
   function openHashDetails(){ if(!location.hash) return; var el=document.getElementById(location.hash.slice(1)); while(el){ if(el.tagName==='DETAILS'){ el.open=true; } el=el.parentElement; } }
   window.addEventListener('hashchange', openHashDetails); openHashDetails();
   function _initBackTop(){ var _bt=document.getElementById('fp-back-top'); if(!_bt) return; function _upd(){ _bt.classList.toggle('show', window.scrollY>500); } window.addEventListener('scroll', _upd); _bt.addEventListener('click', function(){ window.scrollTo({top:0,behavior:'smooth'}); }); _upd(); } if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', _initBackTop); } else { _initBackTop(); }
-  if('IntersectionObserver' in window){ var _secs=Array.from(root.querySelectorAll('.fp-section')); var _obs=new IntersectionObserver(function(entries){ entries.forEach(function(en){ if(en.isIntersecting){ var _id=en.target.id; root.querySelectorAll('.fp-side a').forEach(function(a){ a.classList.toggle('active', a.getAttribute('href')==='#'+_id); }); } }); },{rootMargin:'-16% 0px -72% 0px'}); _secs.forEach(function(s){ _obs.observe(s); }); }
+  if('IntersectionObserver' in window){ var _secs=Array.from(root.querySelectorAll('.fp-section')); var _obs=new IntersectionObserver(function(entries){ entries.forEach(function(en){ if(en.isIntersecting){ var _id=en.target.id; root.querySelectorAll('.fp-side a').forEach(function(a){ var _on=(a.getAttribute('href')==='#'+_id); a.classList.toggle('active', _on); if(_on){ a.setAttribute('aria-current','true'); } else { a.removeAttribute('aria-current'); } }); } }); },{rootMargin:'-16% 0px -72% 0px'}); _secs.forEach(function(s){ _obs.observe(s); }); }
   root.querySelectorAll('.fp-photo img').forEach(function(img){ img.addEventListener('click', function(){ window.open(img.currentSrc||img.src, '_blank', 'noopener'); }); });
   root.querySelectorAll('.fp-mobile-toc a').forEach(function(a){ a.addEventListener('click', function(){ var d=a.closest('details'); if(d) d.open=false; }); });
+  var _pr=document.createElement('div'); _pr.id='fp-progress'; _pr.setAttribute('aria-hidden','true'); _pr.style.cssText='position:fixed;top:0;left:0;height:3px;width:0;background:var(--fp-accent);z-index:100;pointer-events:none'; document.body.appendChild(_pr); function _uppr(){ var d=document.documentElement; var max=(d.scrollHeight-d.clientHeight); var cur=(window.scrollY||d.scrollTop||0); _pr.style.width=(max>0?Math.min(100,Math.max(0,(cur/max)*100)):0)+'%'; } window.addEventListener('scroll', _uppr, {passive:true}); window.addEventListener('resize', _uppr); _uppr();
 })();
 </script>'''
 

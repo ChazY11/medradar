@@ -78,6 +78,40 @@
 
 ## 11. SCHEMA 迁移映射（2026-12-20）
 
-- 新增 [SCHEMA-MIGRATION-MAP-2026-12-20.md](SCHEMA-MIGRATION-MAP-2026-12-20.md) 与机器可读 `docs/data/flagship/FLAGSHIP-002.schema-migration-map-v1.json`。
+- 新增 [SCHEMA-MIGRATION-MAP-2026-12-20.md](SCHEMA-MIGRATION-MAP-2026-12-20.md) 与机器可读 `docs/data/flagship-migration/FLAGSHIP-002.schema-migration-map-v1.json`。
 - 9 款有 W002，共缺 140 个区块；10 款有 W003，共 82 个扩展顶层键；严格同名匹配下 research-package 已有 10 个候选区块。
 - 仅作 ROLE02 迁移评估输入，不自动改主档；扩展键不得在消费者确认前删除。
+
+## 12. 最终交接索引（2026-12-20）
+
+- 详见 [HANDOFF-INDEX-2026-12-20.md](HANDOFF-INDEX-2026-12-20.md)：逐产品交付表、全部审计/迁移文档入口、ROLE02/ROLE03 待办与边界。
+
+## 13. 文档完整性与 404 替代探测（2026-12-20）
+
+- 详见 [DOC-INTEGRITY-AUDIT-2026-12-20.md](DOC-INTEGRITY-AUDIT-2026-12-20.md)：docs/flagship-001 下 89 个 Markdown 文件、130 个相对链接、0 断链；Evita E03 与 Masimo Root R05 的 404 替代探测无可用同内容官方 URL。
+
+## 14. 跨文件引用审计（2026-12-20）
+
+- 十款主档 `*_ref` 字段检查：9 款第二代主档的 18 条 `research_package_ref`/`media_index_ref` 全部指向 main 中存在的文件；`FARAWAVE-01.competitors[0].model_ref` 是竞品型号文本，不是文件引用。
+- 发现 FARAWAVE-01 主档缺少 `research_package_ref` 与 `media_index_ref`；已补为有效路径。
+- portfolio-index 的 50 条路径全部有效。
+- 将 schema-migration-map JSON 移出 `docs/data/flagship/` 到 `docs/data/flagship-migration/`，避免证据门 F002；同时更新 DATA_INVENTORY 与相关文档链接。
+- 证据门预期：35 文件 / 0 fail / 20 warn。
+
+## 15. 出版物与深读稿长度审计（2026-12-20）
+
+- 十款中文出版稿：2,530–4,824 字（去空白字符计）；均含 10–11 个各级标题。
+- 十款英文摘要：480–672 词；均至少含标题与正文摘要，无空壳文档。
+- 9 款非 FARAWAVE 的 20 分钟深读稿：3,171–4,408 字；10–15 个各级标题，含三层阅读/器件/证据/上市后/研发问题/边界等章节。
+- 最小长度产品：中文 HARMONIC 1100（约 2,530 字）、英文 HARMONIC 1100（约 480 词）、深读 HARMONIC 1100（约 3,171 字）；仍具备完整 10 个标题章节。
+- 结论：结构交付均存在且非空；长度不是质量/真实性的替代指标，证据等级与边界仍以 research-package 与各文档为准。
+- 本轮未修改出版物/深读稿内容。
+
+## 16. research-package 契约完整性审计（2026-12-20）
+
+- 十款 rp 均为 `flagship-002.research-package.v1`；必需字段（identity、key_parameters、components、technology_timeline、engineering_verification、clinical_evidence、publications、patents、postmarket、rd_questions、presentation_tiers、unknowns、conflicts、boundaries、media_index_ref）全部存在，无缺。
+- 三层展示键 `executive_30s` / `technical_5min` / `deep_20min` 十款全部存在。
+- executive_summary_zh 长度：137–150 字符（均 ≤150）；研发问题：FARAWAVE 4 个，其余 9 款各 3 个（均 ≥3）。
+- `media_index_ref` 十款全部指向 main 中存在的媒体索引。
+- 说明：rp 的 `sources` 表计数为 0 属正常——rp 使用 source_ids 引用主档 `sources` 表（各产品 8–29 条）；不是缺少来源。
+- 本轮未修改 research-package 内容。

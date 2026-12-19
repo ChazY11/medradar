@@ -167,7 +167,7 @@ def test_company_follow_on_detail_page():
     assert mr.company_id_for('Some Unknown Legal Entity').startswith('day:')
     html = mr.company_follow_html('Philips Medical Systems Nederland B.V.', '413819707')
     assert 'data-mr-follow="philips"' in html and '关注企业' in html and '/daily' in html and '暂不跨设备同步' in html
-    assert 'selected_company_ids' in mr.COMPANY_FOLLOW_SCRIPT and 'medaradar.myradar.v1' in mr.COMPANY_FOLLOW_SCRIPT
+    assert 'selected_company_ids' in mr.COMPANY_FOLLOW_SCRIPT and 'medradar.myradar.v1' in mr.COMPANY_FOLLOW_SCRIPT
 
 
 def test_product_follow_uses_stable_001a_product_ids():
@@ -180,7 +180,7 @@ def test_product_follow_uses_stable_001a_product_ids():
     html = mr.product_follow_html(text='Boston Scientific FARAWAVE 1.0 31 mm')
     assert 'data-mr-follow-product="farawave"' in html and '关注该产品' in html and '稳定产品 ID' in html
     assert mr.product_follow_html(text='no known product') == ''
-    assert 'selected_products' in mr.PRODUCT_FOLLOW_SCRIPT and 'medaradar.myradar.v1' in mr.PRODUCT_FOLLOW_SCRIPT
+    assert 'selected_products' in mr.PRODUCT_FOLLOW_SCRIPT and 'medradar.myradar.v1' in mr.PRODUCT_FOLLOW_SCRIPT
     payload = mr.build_payload(date='2026-12-19', shown=[{'event_id': 'p1', 'kind': 'other', 'title': 'Medtronic Micra AV2 launch', 'summary': 'Micra AV2 新版本', 'company': 'Medtronic', 'importance': 4}], day_total=1, visible_total=1, only='', dates=[])
     assert len(payload['products']) == 10
     assert payload['items'][0]['product_ids'] == ['micra_av2']
@@ -540,7 +540,7 @@ def test_reset_all_requires_second_click():
 
 def test_discovery_integrates_001a_technologies():
     js = mr.SCRIPT
-    for token in ['discovery_tech_a:10', "(prefs.selected_technologies_001a||[]).length||prefs.selected_keywords.length", "itemHas(item,'technology_ids_001a',aa)", "_effTechA", "'001A技术 '+techALabel(id)", "REL_W.discovery_tech_a"]:
+    for token in ['discovery_tech_a:10', "activeSavedTechA().length||prefs.selected_keywords.length", "itemHas(item,'technology_ids_001a',aa)", "_effTechA", "'001A技术 '+techALabel(id)", "REL_W.discovery_tech_a"]:
         assert token in js, token
 
 
@@ -600,5 +600,40 @@ def test_bookmarks_and_event_filter_clear_buttons():
 
 def test_tech_search_no_domain_hint():
     js = mr.SCRIPT
-    for token in ['mr-tech-nohit', '没有匹配的技术方向/领域。', '_visDom', "_nhd.style.display=(t.value&&!_visDom)?'':'none'"]:
+    for token in ['mr-tech-nohit', '没有匹配的技术方向/领域。', '_visDom', "_tq&&!_visDom"]:
         assert token in js, token
+
+
+def test_discovery_reduce_supports_001a_tech():
+    js = mr.SCRIPT
+    for token in ['function activeSavedTechA(){', 'aa=activeSavedTechA()', "var ta=(eff.techA||[]).filter(function(x){return muted.indexOf(x)<0;});", "(it.technology_ids_001a||[]).filter(function(id){return (prefs.selected_technologies_001a||[]).indexOf(id)>=0;})", "var _md=mutedDomains();var tl=[]", "(eff.techA||[]).forEach(function(id){if(_md.indexOf(id)<0"]:
+        assert token in js, token
+
+
+def test_discovery_reduce_keyword_no_false_mute():
+    js = mr.SCRIPT
+    assert "if(!targets.length){toast('该条来自关键词匹配，请在设置中调整关键词');return;}" in js
+    assert 'targets=(it.domain_ids||[]).slice(0,1)' not in js
+    for token in ["eff.domains.forEach(function(id){if(_md.indexOf(id)<0&&item.domain_ids.indexOf(id)>=0)", "eff.tech.forEach(function(id){if(_md.indexOf(id)<0&&item.tech_ids.indexOf(id)>=0)"]:
+        assert token in js, token
+
+
+def test_keyword_hint_limits_and_duplicate_feedback():
+    js = mr.SCRIPT
+    for token in ['最多 50 个，每个最长 60 字', "if(panel.draft.selected_keywords.indexOf(_kv)>=0){toast('该关键词已存在');return;}", "if(panel.draft.selected_keywords.length>=MR_LIMITS.selected_keywords){toast('自定义关键词最多 '+MR_LIMITS.selected_keywords+' 个');return;}"]:
+        assert token in js, token
+
+
+def test_tech_search_trims_whitespace():
+    js = mr.SCRIPT
+    for token in ["var _domShown=0;var _domQ=(panel.techSearch||'').trim().toLowerCase();", "if(_domQ&&dq.indexOf(_domQ)<0", "var _tq=(t.value||'').trim().toLowerCase();", "s.hidden=!!(_tq&&s.textContent.toLowerCase().indexOf(_tq)<0)", "_nhd.style.display=(_tq&&!_visDom)?'':'none';"]:
+        assert token in js, token
+
+
+def test_follow_scripts_use_same_store_as_main():
+    store = 'medradar.myradar.v1'
+    assert "var STORE='" + store + "'" in mr.SCRIPT
+    assert "var STORE='" + store + "'" in mr.COMPANY_FOLLOW_SCRIPT
+    assert "var STORE='" + store + "'" in mr.PRODUCT_FOLLOW_SCRIPT
+    assert "medaradar.myradar.v1" not in mr.COMPANY_FOLLOW_SCRIPT
+    assert "medaradar.myradar.v1" not in mr.PRODUCT_FOLLOW_SCRIPT

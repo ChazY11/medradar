@@ -1602,7 +1602,7 @@ entries:
     status: GREEN
     content: json
     synthetic: false
-  - path: docs/data/flagship/FLAGSHIP-002.schema-migration-map-v1.json
+  - path: docs/data/flagship-migration/FLAGSHIP-002.schema-migration-map-v1.json
     source_id: medradar_derived_artifacts
     status: GREEN
     content: json

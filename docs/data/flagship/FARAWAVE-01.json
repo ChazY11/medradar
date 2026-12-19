@@ -1345,5 +1345,7 @@
     "indication_expansion": "isolation of pulmonary veins and posterior wall in drug-refractory symptomatic Persistent Atrial Fibrillation (episode duration less than one year)",
     "document": "P230030S007A approval letter",
     "source_note": "approval letter retrieved; date/filing/amend verified"
-  }
+  },
+  "research_package_ref": "docs/data/flagship/FARAWAVE-01.research-package-v1.json",
+  "media_index_ref": "docs/data/flagship/FARAWAVE-01.media-index.json"
 }

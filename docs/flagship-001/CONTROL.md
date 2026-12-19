@@ -495,3 +495,33 @@
 ## 80. Round 128 · 移动端目录选择后自动收起
 
 - 移动端 details 目录中的章节链接点击后自动关闭目录，避免遮挡目标章节。
+
+
+## 81. Round 129 · 顶部阅读进度条
+
+- 长页面顶部新增 3px 阅读进度条，随滚动按页面进度填充主题蓝色；监听 scroll/resize，初始加载即更新。
+
+
+## 82. Round 130 · 打印隐藏进度条与筛选计数无障碍
+
+- 打印样式隐藏 #fp-progress；参数/证据筛选计数设置 aria-live=polite，屏幕阅读器可获知筛选结果数量变化。
+
+
+## 83. Round 131 · 材料与公开 BOM 边界
+
+- 新增材料与公开 BOM 边界章节，渲染 components_materials：公开 7 项材料/结构信息与 6 项未公开细节（中文），标注 IFU 含钴与未公开完整 BOM 的边界。
+
+
+## 84. Round 132 · PDF 材料与 BOM 边界
+
+- PDF 同步公开材料与未公开 BOM 边界；更新至 15 页、922,429 bytes、23,166 字符、0 空白页。
+
+
+## 85. Round 133 · 当前章节 aria-current
+
+- 侧栏当前章节高亮同时设置 aria-current=true，离开时移除；视觉高亮与辅助技术状态一致。
+
+
+## 86. Round 135 · Micra AV2 复制前边界审计
+
+- 核对 Micra 研究包：legacy P150033B 明确 not AV2-specific；AV2-specific 无已完成大型随机试验；禁止将 legacy 结局归属 AV2。Micra 质量门槛继续不通过，保持 404 研究中，不发布不成熟页面。
