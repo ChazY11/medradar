@@ -67,12 +67,12 @@ EXTRA_COMPANY_CATALOG = [
       "B Braun",
       "B. Braun Melsungen",
       "B. Braun Medical",
-      "B. Braun Medical, Inc.",
+      "Aesculap",
+      "贝朗医疗",
       "B.Braun",
       "B.Braun Medical",
       "B.Braun Medical, Inc.",
-      "Aesculap",
-      "贝朗医疗"
+      "B. Braun Medical, Inc."
     ],
     "sector": "其他领域",
     "source": "my_radar_001a_catalog"
@@ -713,6 +713,520 @@ EXTRA_COMPANY_CATALOG = [
     "source": "my_radar_001a_catalog"
   },
   {
+    "id": "yuwell",
+    "zh": "鱼跃医疗",
+    "en": "Yuwell",
+    "aliases": [
+      "鱼跃医疗",
+      "Yuwell",
+      "鱼跃医疗（002223）",
+      "鱼跃",
+      "Jiangsu Yuyue Medical"
+    ],
+    "sector": "患者监护",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "senseonics",
+    "zh": "Senseonics",
+    "en": "Senseonics",
+    "aliases": [
+      "Senseonics",
+      "Senseonics, Incorporated",
+      "Eversense"
+    ],
+    "sector": "患者监护",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "tissium",
+    "zh": "Tissium",
+    "en": "Tissium",
+    "aliases": [
+      "Tissium",
+      "Tissium SA"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "binding_site",
+    "zh": "The Binding Site Group",
+    "en": "The Binding Site Group",
+    "aliases": [
+      "The Binding Site Group",
+      "The Binding Site Group , Ltd.",
+      "The Binding Site Group, Ltd.",
+      "Binding Site"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "alltest_biotech",
+    "zh": "Hangzhou AllTest Biotech",
+    "en": "Hangzhou AllTest Biotech",
+    "aliases": [
+      "Hangzhou AllTest Biotech",
+      "Hangzhou AllTest Biotech Co., Ltd.",
+      "AllTest Biotech",
+      "AllTest"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "xbolt_orthopedics",
+    "zh": "X-Bolt Orthopedics",
+    "en": "X-Bolt Orthopedics",
+    "aliases": [
+      "X-Bolt Orthopedics"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "dgnct",
+    "zh": "DGNCT",
+    "en": "DGNCT",
+    "aliases": [
+      "DGNCT",
+      "DGNCT, LLC",
+      "Diagnocat"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "apyx_medical",
+    "zh": "Apyx Medical",
+    "en": "Apyx Medical",
+    "aliases": [
+      "Apyx Medical",
+      "Apyx Medical Corp"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "platinum_life",
+    "zh": "Platinum Life Excellence Biotech",
+    "en": "Platinum Life Excellence Biotech",
+    "aliases": [
+      "Platinum Life Excellence Biotech",
+      "Platinum Life Excellence Biotech Co., Ltd."
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "genrix_biopharma",
+    "zh": "Genrix Biopharmaceutical",
+    "en": "Genrix Biopharmaceutical",
+    "aliases": [
+      "Genrix Biopharmaceutical",
+      "Genrix (Shanghai) Biopharmaceutical Co., Ltd."
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "moleculin_biotech",
+    "zh": "Moleculin Biotech",
+    "en": "Moleculin Biotech",
+    "aliases": [
+      "Moleculin Biotech",
+      "Moleculin Biotech, Inc.",
+      "Moleculin"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "bio_rad",
+    "zh": "BIO-RAD",
+    "en": "BIO-RAD Laboratories",
+    "aliases": [
+      "BIO-RAD",
+      "BIO-RAD Laboratories",
+      "BIO-RAD LABORATORIES, INC.",
+      "Bio-Rad Laboratories",
+      "Bio-Rad"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "kaipu_biotech",
+    "zh": "凯普生物",
+    "en": "",
+    "aliases": [
+      "凯普生物",
+      "凯普生物（300639）"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "toujing_life",
+    "zh": "透景生命",
+    "en": "",
+    "aliases": [
+      "透景生命",
+      "透景生命（300642）"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "emboline",
+    "zh": "Emboline",
+    "en": "Emboline",
+    "aliases": [
+      "Emboline"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "nephros",
+    "zh": "NEPHROS",
+    "en": "Nephros",
+    "aliases": [
+      "NEPHROS",
+      "Nephros",
+      "NEPHROS INC"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "ast_products",
+    "zh": "AST Products",
+    "en": "AST Products",
+    "aliases": [
+      "AST Products",
+      "AST Products, Inc."
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "bolton_medical",
+    "zh": "Bolton Medical",
+    "en": "Bolton Medical",
+    "aliases": [
+      "Bolton Medical",
+      "Bolton Medical Inc."
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "beckman_coulter",
+    "zh": "Beckman Coulter",
+    "en": "Beckman Coulter",
+    "aliases": [
+      "Beckman Coulter",
+      "Beckman Coulter, Inc."
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "seaspine",
+    "zh": "SEASPINE",
+    "en": "SeaSpine",
+    "aliases": [
+      "SEASPINE",
+      "SeaSpine",
+      "SEASPINE ORTHOPEDICS CORPORATION",
+      "SeaSpine Orthopedics"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "vascutek",
+    "zh": "Vascutek",
+    "en": "Vascutek",
+    "aliases": [
+      "Vascutek",
+      "Vascutek, Ltd."
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "focus_medical",
+    "zh": "Focus Medical",
+    "en": "Focus Medical",
+    "aliases": [
+      "Focus Medical",
+      "Focus Medical, LLC"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "electromed",
+    "zh": "Electromed",
+    "en": "Electromed",
+    "aliases": [
+      "Electromed",
+      "Electromed, Inc."
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "ebr_systems",
+    "zh": "EBR Systems",
+    "en": "EBR Systems",
+    "aliases": [
+      "EBR Systems",
+      "EBR Systems, Inc."
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "new_phase",
+    "zh": "New Phase",
+    "en": "New Phase",
+    "aliases": [
+      "New Phase",
+      "New Phase Ltd."
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "coloplast",
+    "zh": "Coloplast",
+    "en": "Coloplast",
+    "aliases": [
+      "Coloplast",
+      "Coloplast A/S"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "endovascular_engineering",
+    "zh": "Endovascular Engineering",
+    "en": "Endovascular Engineering",
+    "aliases": [
+      "Endovascular Engineering"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "cagent_vascular",
+    "zh": "Cagent Vascular",
+    "en": "Cagent Vascular",
+    "aliases": [
+      "Cagent Vascular",
+      "Cagent Vascular LLC"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "varex_imaging",
+    "zh": "Varex Imaging",
+    "en": "Varex Imaging",
+    "aliases": [
+      "Varex Imaging",
+      "Varex Imaging Corp",
+      "Varex Imaging Corporation"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "modular_medical",
+    "zh": "Modular Medical",
+    "en": "Modular Medical",
+    "aliases": [
+      "Modular Medical",
+      "Modular Medical, Inc."
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "novokeen",
+    "zh": "ZHUHAI NOVOKEEN HEALTH TECHNOLOGY",
+    "en": "ZHUHAI NOVOKEEN HEALTH TECHNOLOGY",
+    "aliases": [
+      "ZHUHAI NOVOKEEN HEALTH TECHNOLOGY",
+      "ZHUHAI NOVOKEEN HEALTH TECHNOLOGY CO.,LTD",
+      "NOVOKEEN"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "jiuzhoutong",
+    "zh": "九州通",
+    "en": "",
+    "aliases": [
+      "九州通",
+      "九州通（600998）"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "yian_tech",
+    "zh": "宜安科技",
+    "en": "",
+    "aliases": [
+      "宜安科技",
+      "宜安科技（300328）"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "brainlab",
+    "zh": "Brainlab",
+    "en": "Brainlab",
+    "aliases": [
+      "Brainlab",
+      "Brainlab SE"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "endospan",
+    "zh": "Endospan",
+    "en": "Endospan",
+    "aliases": [
+      "Endospan",
+      "Endospan Ltd"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "outset_medical",
+    "zh": "Outset Medical",
+    "en": "Outset Medical",
+    "aliases": [
+      "Outset Medical",
+      "Outset Medical, Inc."
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "nxstage_medical",
+    "zh": "NxStage Medical",
+    "en": "NxStage Medical",
+    "aliases": [
+      "NxStage Medical",
+      "NxStage Medical, Inc."
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "ptw_freiburg",
+    "zh": "PTW FREIBURG",
+    "en": "PTW FREIBURG",
+    "aliases": [
+      "PTW FREIBURG",
+      "PTW Freiburg"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "alm_ortho",
+    "zh": "ALM ORTHO",
+    "en": "ALM ORTHO",
+    "aliases": [
+      "ALM ORTHO",
+      "ALM ORTHO INC",
+      "ALM Ortho"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "science_bio_materials",
+    "zh": "SCIENCE & BIO MATERIALS",
+    "en": "SCIENCE & BIO MATERIALS",
+    "aliases": [
+      "SCIENCE & BIO MATERIALS"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "core_rhythm",
+    "zh": "CoreRhythm Medical Technology",
+    "en": "CoreRhythm Medical Technology",
+    "aliases": [
+      "CoreRhythm Medical Technology",
+      "CoreRhythm Medical Technology (Hangzhou) Co., Ltd",
+      "CoreRhythm"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "jras_medical",
+    "zh": "JRAS Medical",
+    "en": "JRAS Medical",
+    "aliases": [
+      "JRAS Medical",
+      "JRAS Medical Inc."
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "neuroone",
+    "zh": "NEUROONE",
+    "en": "NeuroOne Medical",
+    "aliases": [
+      "NEUROONE",
+      "NeuroOne Medical",
+      "NEUROONE MEDICAL TECHNOLOGIES Corp",
+      "NeuroOne"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "biomerica",
+    "zh": "BIOMERICA",
+    "en": "Biomerica",
+    "aliases": [
+      "BIOMERICA",
+      "Biomerica",
+      "BIOMERICA INC"
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
+    "id": "aether_tech",
+    "zh": "Aether Tech",
+    "en": "Aether Tech",
+    "aliases": [
+      "Aether Tech",
+      "Aether Tech S.L."
+    ],
+    "sector": "其他领域",
+    "source": "my_radar_001a_catalog"
+  },
+  {
     "id": "insulet",
     "zh": "银休特",
     "en": "Insulet",
@@ -1081,19 +1595,4 @@ EXTRA_COMPANY_CATALOG = [
     "sector": "其他领域",
     "source": "my_radar_001a_catalog"
   }
-,
- {
-   "id": "yuwell",
-   "zh": "鱼跃医疗",
-   "en": "Yuwell",
-   "aliases": [
-     "鱼跃医疗（002223）",
-     "鱼跃医疗",
-     "鱼跃",
-     "Yuwell",
-     "Jiangsu Yuyue Medical"
-   ],
-   "sector": "患者监护",
-   "source": "my_radar_001a_catalog"
- }
 ]

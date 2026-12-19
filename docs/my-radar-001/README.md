@@ -96,9 +96,14 @@
 
 - 结构化 company_names 参与别名匹配，并补 B.Braun 变体别名；企业直接命中 33.98%（唯一）/53.22%（行级）；001A 测试 33 项、001B 测试 22 项通过。
 
+## 第 41 轮新增
+
+- 补齐 44 家生产高频商业企业（Senseonics、Brainlab、Coloplast、凯普生物、九州通等）；001A canonical 154、001B curated 154；企业直接命中 51.17%（唯一）/62.22%（行级）；001A 测试 34、001B 测试 23 通过。
+
 ## 当前企业覆盖
 
-- curated 77 家（含生产 daily 高频商业企业）+ 自动合并 `config/companies_device.json`（51 家）后共 **110 家 canonical 企业**；001B 目录已同步 yuwell，生产部署前仍为 109 curated。
+- 001A curated 121 家 + 自动合并 `config/companies_device.json`（51 家）后共 **154 家 canonical 企业**；001B 目录已同步 154 家 curated（生产部署前旧版本仍可能为 109/110）。
+
 
 ## 快速验证
 

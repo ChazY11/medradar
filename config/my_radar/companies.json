@@ -1537,6 +1537,796 @@
         "production daily company field observed 2026-12-05..19"
       ],
       "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "senseonics",
+      "name_zh": "Senseonics",
+      "name_en": "Senseonics",
+      "aliases": [
+        "Senseonics, Incorporated",
+        "Senseonics",
+        "Eversense"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "tissium",
+      "name_zh": "Tissium",
+      "name_en": "Tissium",
+      "aliases": [
+        "Tissium SA",
+        "Tissium"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "binding_site",
+      "name_zh": "The Binding Site Group",
+      "name_en": "The Binding Site Group",
+      "aliases": [
+        "The Binding Site Group , Ltd.",
+        "The Binding Site Group, Ltd.",
+        "The Binding Site Group",
+        "Binding Site"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "alltest_biotech",
+      "name_zh": "Hangzhou AllTest Biotech",
+      "name_en": "Hangzhou AllTest Biotech",
+      "aliases": [
+        "Hangzhou AllTest Biotech Co., Ltd.",
+        "AllTest Biotech",
+        "AllTest"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "xbolt_orthopedics",
+      "name_zh": "X-Bolt Orthopedics",
+      "name_en": "X-Bolt Orthopedics",
+      "aliases": [
+        "X-Bolt Orthopedics"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "dgnct",
+      "name_zh": "DGNCT",
+      "name_en": "DGNCT",
+      "aliases": [
+        "DGNCT, LLC",
+        "DGNCT",
+        "Diagnocat"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "apyx_medical",
+      "name_zh": "Apyx Medical",
+      "name_en": "Apyx Medical",
+      "aliases": [
+        "Apyx Medical Corp",
+        "Apyx Medical"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "platinum_life",
+      "name_zh": "Platinum Life Excellence Biotech",
+      "name_en": "Platinum Life Excellence Biotech",
+      "aliases": [
+        "Platinum Life Excellence Biotech Co., Ltd."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "genrix_biopharma",
+      "name_zh": "Genrix Biopharmaceutical",
+      "name_en": "Genrix Biopharmaceutical",
+      "aliases": [
+        "Genrix (Shanghai) Biopharmaceutical Co., Ltd."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "moleculin_biotech",
+      "name_zh": "Moleculin Biotech",
+      "name_en": "Moleculin Biotech",
+      "aliases": [
+        "Moleculin Biotech, Inc.",
+        "Moleculin"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "bio_rad",
+      "name_zh": "BIO-RAD",
+      "name_en": "BIO-RAD Laboratories",
+      "aliases": [
+        "BIO-RAD LABORATORIES, INC.",
+        "Bio-Rad Laboratories",
+        "Bio-Rad"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "kaipu_biotech",
+      "name_zh": "凯普生物",
+      "name_en": "",
+      "aliases": [
+        "凯普生物（300639）",
+        "凯普生物"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "toujing_life",
+      "name_zh": "透景生命",
+      "name_en": "",
+      "aliases": [
+        "透景生命（300642）",
+        "透景生命"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "emboline",
+      "name_zh": "Emboline",
+      "name_en": "Emboline",
+      "aliases": [
+        "Emboline"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "nephros",
+      "name_zh": "NEPHROS",
+      "name_en": "Nephros",
+      "aliases": [
+        "NEPHROS INC",
+        "Nephros"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "ast_products",
+      "name_zh": "AST Products",
+      "name_en": "AST Products",
+      "aliases": [
+        "AST Products, Inc."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "bolton_medical",
+      "name_zh": "Bolton Medical",
+      "name_en": "Bolton Medical",
+      "aliases": [
+        "Bolton Medical Inc.",
+        "Bolton Medical"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "beckman_coulter",
+      "name_zh": "Beckman Coulter",
+      "name_en": "Beckman Coulter",
+      "aliases": [
+        "Beckman Coulter, Inc.",
+        "Beckman Coulter"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "seaspine",
+      "name_zh": "SEASPINE",
+      "name_en": "SeaSpine",
+      "aliases": [
+        "SEASPINE ORTHOPEDICS CORPORATION",
+        "SeaSpine",
+        "SeaSpine Orthopedics"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "vascutek",
+      "name_zh": "Vascutek",
+      "name_en": "Vascutek",
+      "aliases": [
+        "Vascutek, Ltd.",
+        "Vascutek"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "focus_medical",
+      "name_zh": "Focus Medical",
+      "name_en": "Focus Medical",
+      "aliases": [
+        "Focus Medical, LLC"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "electromed",
+      "name_zh": "Electromed",
+      "name_en": "Electromed",
+      "aliases": [
+        "Electromed, Inc.",
+        "Electromed"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "ebr_systems",
+      "name_zh": "EBR Systems",
+      "name_en": "EBR Systems",
+      "aliases": [
+        "EBR Systems, Inc.",
+        "EBR Systems"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "new_phase",
+      "name_zh": "New Phase",
+      "name_en": "New Phase",
+      "aliases": [
+        "New Phase Ltd."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "coloplast",
+      "name_zh": "Coloplast",
+      "name_en": "Coloplast",
+      "aliases": [
+        "Coloplast A/S",
+        "Coloplast"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "endovascular_engineering",
+      "name_zh": "Endovascular Engineering",
+      "name_en": "Endovascular Engineering",
+      "aliases": [
+        "Endovascular Engineering"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "cagent_vascular",
+      "name_zh": "Cagent Vascular",
+      "name_en": "Cagent Vascular",
+      "aliases": [
+        "Cagent Vascular LLC",
+        "Cagent Vascular"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "varex_imaging",
+      "name_zh": "Varex Imaging",
+      "name_en": "Varex Imaging",
+      "aliases": [
+        "Varex Imaging Corp",
+        "Varex Imaging Corporation",
+        "Varex Imaging"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "modular_medical",
+      "name_zh": "Modular Medical",
+      "name_en": "Modular Medical",
+      "aliases": [
+        "Modular Medical, Inc.",
+        "Modular Medical"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "novokeen",
+      "name_zh": "ZHUHAI NOVOKEEN HEALTH TECHNOLOGY",
+      "name_en": "ZHUHAI NOVOKEEN HEALTH TECHNOLOGY",
+      "aliases": [
+        "ZHUHAI NOVOKEEN HEALTH TECHNOLOGY CO.,LTD",
+        "NOVOKEEN"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "jiuzhoutong",
+      "name_zh": "九州通",
+      "name_en": "",
+      "aliases": [
+        "九州通（600998）",
+        "九州通"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "yian_tech",
+      "name_zh": "宜安科技",
+      "name_en": "",
+      "aliases": [
+        "宜安科技（300328）",
+        "宜安科技"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "brainlab",
+      "name_zh": "Brainlab",
+      "name_en": "Brainlab",
+      "aliases": [
+        "Brainlab SE",
+        "Brainlab"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "endospan",
+      "name_zh": "Endospan",
+      "name_en": "Endospan",
+      "aliases": [
+        "Endospan Ltd",
+        "Endospan"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "outset_medical",
+      "name_zh": "Outset Medical",
+      "name_en": "Outset Medical",
+      "aliases": [
+        "Outset Medical",
+        "Outset Medical, Inc."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "nxstage_medical",
+      "name_zh": "NxStage Medical",
+      "name_en": "NxStage Medical",
+      "aliases": [
+        "NxStage Medical",
+        "NxStage Medical, Inc."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "ptw_freiburg",
+      "name_zh": "PTW FREIBURG",
+      "name_en": "PTW FREIBURG",
+      "aliases": [
+        "PTW FREIBURG",
+        "PTW Freiburg"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "alm_ortho",
+      "name_zh": "ALM ORTHO",
+      "name_en": "ALM ORTHO",
+      "aliases": [
+        "ALM ORTHO INC",
+        "ALM Ortho"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "science_bio_materials",
+      "name_zh": "SCIENCE & BIO MATERIALS",
+      "name_en": "SCIENCE & BIO MATERIALS",
+      "aliases": [
+        "SCIENCE & BIO MATERIALS"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "core_rhythm",
+      "name_zh": "CoreRhythm Medical Technology",
+      "name_en": "CoreRhythm Medical Technology",
+      "aliases": [
+        "CoreRhythm Medical Technology (Hangzhou) Co., Ltd",
+        "CoreRhythm"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "jras_medical",
+      "name_zh": "JRAS Medical",
+      "name_en": "JRAS Medical",
+      "aliases": [
+        "JRAS Medical Inc."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "neuroone",
+      "name_zh": "NEUROONE",
+      "name_en": "NeuroOne Medical",
+      "aliases": [
+        "NEUROONE MEDICAL TECHNOLOGIES Corp",
+        "NeuroOne Medical",
+        "NeuroOne"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "biomerica",
+      "name_zh": "BIOMERICA",
+      "name_en": "Biomerica",
+      "aliases": [
+        "BIOMERICA INC",
+        "Biomerica"
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
+    },
+    {
+      "canonical_company_id": "aether_tech",
+      "name_zh": "Aether Tech",
+      "name_en": "Aether Tech",
+      "aliases": [
+        "Aether Tech S.L."
+      ],
+      "brands": [],
+      "parent_company_id": null,
+      "relations": [],
+      "valid_from": null,
+      "valid_to": null,
+      "sources": [
+        "production daily company field observed 2026-12-05..19"
+      ],
+      "provenance": "observed_daily_company"
     }
   ]
 }

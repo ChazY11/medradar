@@ -428,3 +428,13 @@ def test_structured_company_names_trigger_alias_match():
     assert 'shanghai_tendfo' in c2['company_ids']
     c3 = e.classify({'title':'FDA 510(k) clearance: Infusomat','summary':'','company_names':['B.Braun Medical, Inc.'],'kind':'clearance'})
     assert 'b_braun' in c3['company_ids']
+
+
+def test_added_commercial_companies_cover_production():
+    e = engine()
+    assert len(e.catalogs.companies) >= 150
+    assert e.classify({'title':'Senseonics Eversense 365 CGM clearance','company_names':['Senseonics, Incorporated']})['company_ids'] == ['senseonics']
+    assert e.classify({'title':'Brainlab navigation software recall','company_names':['Brainlab SE']})['company_ids'] == ['brainlab']
+    assert e.classify({'title':'Coloplast product launch','company_names':['Coloplast A/S']})['company_ids'] == ['coloplast']
+    assert e.classify({'title':'凯普生物（300639）：关于全资子公司取得医疗器械注册证书的公告'})['company_ids'] == ['kaipu_biotech']
+    assert e.classify({'title':'Cairo University study','company_names':['Cairo University']})['company_ids'] == []

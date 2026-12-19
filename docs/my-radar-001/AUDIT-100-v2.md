@@ -55,3 +55,11 @@
 - 修复：结构化字段也参与别名命中（`in_struct`），直接命中（structured field）优先于正文提及；同一 canonical 企业仍保留最高置信度候选。同步 B.Braun 点号/空格变体别名（B.Braun/B.Braun Medical/B.Braun Medical, Inc.）。
 - 生产样本（256 唯一事件 / 622 行）：企业直接命中 **31.64% → 33.98%**（唯一）/ **51.45% → 53.22%**（行级）；企业任意匹配 34.38%（唯一）；001B curated（行级）48.07%。
 - 测试：001A **33 项通过**；001B **22 项通过**（新增 B.Braun 变体别名映射回归）。
+
+## 第 41 轮补丁：补齐 44 家生产高频商业企业
+
+- 从生产 15 天 daily JSON 的 company 字段重新盘点未命中商业主体（排除大学/医院/个人/纯金融机构），新增 44 家 canonical 企业：Senseonics、Tissium、The Binding Site、AllTest、X-Bolt、DGNCT、Apyx Medical、Moleculin、BIO-RAD、凯普生物、透景生命、Emboline、Nephros、Bolton Medical、Beckman Coulter、SeaSpine、Vascutek、Electromed、EBR Systems、Coloplast、Varex Imaging、Modular Medical、Brainlab、Endospan、Outset Medical、NxStage Medical、PTW Freiburg、ALM Ortho、CoreRhythm、NeuroOne、Biomerica、九州通、宜安科技等（别名来自生产 company 字段）。
+- 001A curated 企业 77→**121**；合并上游后 canonical **154** 家。001B 企业目录同步重生成：21 个原 ID + **133** 条扩展 = **154** 家 curated（原 ID 保持）。
+- 生产 15 天 sample（256 唯一 / 622 行）：企业直接命中 **33.98% → 51.17%**（唯一事件）；企业任意匹配 **34.38% → 51.56%**；行级 001A 直接 **53.22% → 62.22%**；001B curated **48.07% → 57.07%**（company-any 78.78% 不变）。
+- 测试：001A **34 项通过**；001B **23 项通过**。
+- 剩余未命中以大学、医院、个人研究者与一次性小企业为主，不把它们当 canonical 公司。
