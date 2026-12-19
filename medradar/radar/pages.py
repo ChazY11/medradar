@@ -8171,9 +8171,12 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
         banner = ('<div class="gap"><b>读不到雷达源状态。</b>'
                   f'台账打不开（{esc(str(health.get("reason") or "原因未记录"))}），'
                   f'所以无法判断图谱数据是否新鲜。</div>')
-    health_block = (f'<div class="card"><table><thead><tr><th>源</th><th>状态</th>'
+    health_block = (f'<div class="card"><p class="small muted">宽表可左右滑动/横向滚动查看全部列。</p>'
+                    f'<div class="table-scroll" role="region" aria-label="雷达源健康表，可横向滚动" tabindex="0" '
+                    f'style="max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain">'
+                    f'<table><thead><tr><th>源</th><th>状态</th>'
                     f'<th>连续失败</th><th>距上次成功(h)</th><th>最后成功</th><th>数据到</th><th>原因</th>'
-                    f'</tr></thead><tbody>{health_table}</tbody></table></div>'
+                    f'</tr></thead><tbody>{health_table}</tbody></table></div></div>'
                     if health_table else gap_note("radar_health_unavailable"))
 
     source_rows = "".join(
