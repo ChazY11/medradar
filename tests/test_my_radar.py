@@ -357,3 +357,9 @@ def test_spinal_cord_injury_trial_not_adverse_event():
     assert et in ('clinical_trial_started', 'clinical_trial_status_change')
     et2, tags2 = mr.classify_event({'kind': 'regulatory', 'title': 'FDA adverse event / injury report for device', 'summary': '', 'analysis': '', 'unknown': ''})
     assert 'adverse_event_signal' in tags2
+
+
+def test_product_family_filter_controls():
+    js = mr.SCRIPT
+    for token in ['selected_product_families:50', 'selected_product_families:[]', "data-family-id", "familyLabel(id)", "eff.families&&eff.families.length", "'你关注的产品族：':'本次筛选产品族：'", "temp.families.forEach", "product_family_matches||[]"]:
+        assert token in js, token
