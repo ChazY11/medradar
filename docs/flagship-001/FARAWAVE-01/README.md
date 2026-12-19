@@ -204,3 +204,7 @@ openFDA MAUDE 宽口径 device.brand_name:FARAWAVE 查询时点 total = **5,665*
 
 ## 2026-12-19 更新：Bench/工程验证
 - 从 SSED P230030B 提取完整 bench/animal 证据：导管 8 类测试全部 PASS（含13.1Fr鞘使用条件）、电缆4项、发生器 IEC60601-1/EMC、12项生物相容性、12项猪研究/49头全部达标、EO灭菌 SAL10^-6。详见 bench-engineering.md；SSED 页脚 PMA 编号 P240030 vs openFDA P230030 的差异已标注。
+
+
+## 2026-12-19 更新：PMA/鞘口径核实
+- 审批函 P230030A（2024-01-30）确认 PMA P230030；SSED 页脚 P240030 属源文异常；IFU 明确 12F (4mm) 导管，bench 验收写 13.1 Fr sheath，两者并列保留。详见 pma-sheath-reconciliation.md。
