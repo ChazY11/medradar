@@ -38,3 +38,10 @@
 - Hugo U04、HARMONIC H07、Masimo Root R04：注明 openFDA 404 为零匹配、非死链/非无召回证明。
 - FARAWAVE S12：注明为内部数据引用，非外部链接。
 - 其余 200/203/403/超时来源未改动 URL 或证据等级。
+
+## 第 92 轮手册获取尝试（2026-12-20）
+
+- Voluson Signature 18/20 Instructions For Use（IMDA Vietnam 镜像，带 `?version=1.0&fileId=52376208`）：curl GET 返回 **HTTP 403**（153 字节错误页），未取得完整 PDF。
+- IntelliVue MX850/750 手册公开副本（丹麦 Region Syddanmark 医院域名）：连接超时（curl 28，无法建立 443 连接）。
+- 结论：均不能作为已取得全文来源；未新增 source/source_id，Voluson 完整 IFU 与 IntelliVue 产品手册缺口仍保持开放。403/超时不等于链接永久失效，但本轮不纳入证据。
+- 未下载/未写入任何新 PDF；不改变既有证据等级与边界。
