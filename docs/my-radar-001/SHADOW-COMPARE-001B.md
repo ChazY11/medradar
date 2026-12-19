@@ -144,3 +144,13 @@ PYTHONPATH=. python tools/my_radar_shadow_compare.py <production-json-dir> --out
 - 001A curated 121 / 合并 canonical 154；001B 目录 21+133=154。
 - 生产 15 天 622 行：001A 企业直接 62.22%（行级）/ 唯一事件 51.17%；001B curated 57.07%（行级）；001A/001B 测试 34/23 项通过。
 - 数量说明：企业覆盖大幅上升来自把生产 company 字段中的高频商业公司纳入 canonical；大学/医院/个人不纳入。
+
+## 第 42 轮更新：001B NMPA 注册证分类
+
+- 001B 修复“注册证变更/延续注册”被 clearance_other 抢先的问题；生产 622 行 clearance_other 48→42、change_other 36→42（6 行归位）。
+- 001B 测试 25 项、001A 测试 34 项通过；两套体系 NMPA 获批/变更区分现已一致。
+
+## 第 45 轮更新：001B 辅助标签精度
+
+- 收紧 MNA_RE / FINANCIAL_RE：不再因“合并范围”“未披露对业绩的影响”产生错误 acquisition/financial_report 辅助标签；主事件类型不变。
+- 001B 测试 27 项通过；真实并购/财务措辞回归保留。

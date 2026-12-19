@@ -137,6 +137,10 @@
 - `/daily/2026-12-10` 历史页 payload：阳普医疗延续注册→regulatory_change_other；九强/凯普/透景/普门取得注册证→regulatory_clearance_other；#1588 已部署。
 - 历史页企业 165 = 154 curated + 11 daily；仅只读验证，未写生产数据。
 
+## 第 45 轮：001B 辅助标签收紧
+
+- MNA_RE/FINANCIAL_RE 不再因“合并范围”“未披露对业绩的影响”误加 acquisition/financial_report；真实并购/财务措辞仍命中；001B 测试 27 项通过。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。

@@ -112,6 +112,10 @@
 
 - 通过 `/daily/2026-12-10` payload 确认生产 NMPA 修复生效：延续注册→regulatory_change_other；取得注册证→regulatory_clearance_other；历史页企业 165=154 curated+11 daily。
 
+## 第 45 轮新增
+
+- 收紧 001B 并购/财务辅助标签，消除普门科技注册证条目的 acquisition/financial_report 误标签；001B 测试 27 项通过。
+
 ## 当前企业覆盖
 
 - 001A curated 121 家 + 自动合并 `config/companies_device.json`（51 家）后共 **154 家 canonical 企业**；001B 目录已同步 154 家 curated；生产已验证 154 curated + 8 daily = 162 家。

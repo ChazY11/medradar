@@ -296,3 +296,14 @@ def test_stent_removal_device_name_not_recall():
     assert et3 == 'product_recall'
     et4, tags4 = cls('FDA 早期警示：Early Alert: Outset Medical Issues Correction for Tablo Hemodialysis System Console', 'regulatory')
     assert et4 == 'safety_alert' and 'product_recall' not in tags4
+
+
+def test_registration_change_tags_not_polluted_by_analysis_and_unknown():
+    it={'kind':'approval','title':'普门科技（688389）：深圳普门科技股份有限公司关于自愿披露控股子公司取得医疗器械注册证的公告','summary':'普门科技控股子公司取得医疗器械注册证','analysis':'控股子公司新增注册证，涉及合并范围产品线','unknown':'未披露产品类别与对业绩的影响','source':'巨潮资讯（中国）'}
+    et, tags = mr.classify_event(it)
+    assert et == 'regulatory_clearance_other'
+    assert 'acquisition' not in tags and 'financial_report' not in tags
+    assert 'regulatory_clearance_other' in tags
+    assert mr.classify_event({'kind':'other','title':'Company announces acquisition of startup','summary':'','analysis':'','unknown':''})[0] == 'acquisition'
+    assert mr.classify_event({'kind':'other','title':'Company reports annual revenue and earnings guidance','summary':'','analysis':'','unknown':''})[0] == 'financial_report'
+    assert mr.classify_event({'kind':'other','title':'公司发布年度业绩预告','summary':'','analysis':'','unknown':''})[0] == 'financial_report'
