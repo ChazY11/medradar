@@ -60,3 +60,13 @@ python tools/flagship_handoff_check.py
 ```
 
 检查项：35 个旗舰 JSON 可解析；10 款主档/研究包/媒体索引/README/中英文稿齐全；9 款深读稿齐全；research-package 必需字段、三层展示键、摘要长度 ≤150、研发问题 ≥3、media_index_ref 有效；portfolio-index 路径与媒体总数/深读数量一致；docs/flagship-001 下 Markdown 相对链接有效。结构性检查，不判断事实真伪/医学质量。2026-12-20 在完整相关工作树运行结果：products=10、json_files=35、md_files=91、relative_links=193、errors=0（2026-12-20 更新：20 份出版稿追加来源页脚后复跑）。
+
+## 6. 第 99 轮最终交接状态（2026-12-20）
+
+- 最终验收 main SHA：`51af9ddf83cb166230843a2e9538ce388461b226`。
+- docs/data/flagship 下 JSON 文件：35；非 FARAWAVE 深读稿：9 份（9/9）。
+- 证据门：35 files / 0 fail / 20 warn（W002×10 + W003×10；W004=0、W005=0）。
+- 交接脚本：products=10、json_files=35、md_files=91、relative_links=193、errors=0。
+- 生产 `/flagship`：已上线链接 /flagship/farawave-31mm；其余 9 款尚未发布（路由 404）。
+- 剩余事项：ROLE03 页面接入/发布与版权/医学审阅；ROLE02 schema v0.1/v0.2 决策与迁移审查；各产品 unknowns 中完整 IFU/独立临床/专利/竞品矩阵等补证。
+- 边界：研究交付与结构验收已完成；未写生产、未直接发布。
