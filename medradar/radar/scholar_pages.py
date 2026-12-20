@@ -167,28 +167,14 @@ def _paper_links(paper: dict, identifier: str) -> list[tuple[str, str]]:
 
 def unified_paper_html(identifier: str) -> str:
     """Unified /paper detail: local Scholar -> local metadata/abstract -> allowed public fallback."""
-    from .scholar import paper_detail, external_paper, similar
+    from .scholar import resolve_paper_detail, similar
     from .scholar_terms import detect_identifier
     from .pages import layout
     ident = detect_identifier(identifier) or {}
-    local = None
-    try:
-        local = paper_detail(identifier)
-    except Exception:
-        local = None
-    origin = "local"
-    source_error = ""
-    if local:
-        paper = local
-    else:
-        try:
-            ext = external_paper(identifier)
-            paper = ext.get("paper") if ext else None
-            origin = "external"
-            if not paper:
-                source_error = str((ext or {}).get("status") or "not_found")
-        except Exception as error:
-            paper = None; origin = "external"; source_error = type(error).__name__ + ": " + str(error)[:160]
+    resolved = resolve_paper_detail(identifier)
+    paper = resolved.get("paper")
+    origin = resolved.get("origin") or "external"
+    source_error = resolved.get("source_error") or ""
     if not paper:
         links = []
         if ident.get("type") == "pmid":
