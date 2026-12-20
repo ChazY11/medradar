@@ -24,9 +24,16 @@ def scholar_search(
     limit: int = Query(20, ge=1, le=50),
     scope: str = Query("local", pattern="^(local|external|both)$"),
     sort: str = Query("relevance", pattern="^(relevance|date|citations)$"),
+    offset: int = Query(0, ge=0, le=500),
 ):
     try:
-        body = search(q, limit=limit, scope=scope, sort=sort)
+        fetch_limit = min(100, offset + limit)
+        body = search(q, limit=fetch_limit, scope=scope, sort=sort)
+        all_results = body.get("results") or []
+        body["results"] = all_results[offset:offset + limit]
+        body["offset"] = offset
+        body["limit"] = limit
+        body["next_offset"] = (offset + limit) if (offset + limit) < len(all_results) else None
     except FileNotFoundError as exc:
         return JSONResponse(status_code=503, content={"status": "error", "error": "local_index_missing", "detail": str(exc), "query": q})
     except Exception as exc:  # noqa: BLE001
