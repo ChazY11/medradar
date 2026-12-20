@@ -730,3 +730,11 @@ def test_active_chip_and_summary_opener_focus():
 def test_safety_locate_tries_all_candidates():
     js = mr.SCRIPT
     assert "var _sfs=row.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled])');for(var _si=0;_si<_sfs.length;_si++){try{_sfs[_si].focus();}catch(_e){}if(document.activeElement===_sfs[_si])break;}" in js
+
+
+def test_panel_focus_keys_cover_product_family_events_disc():
+    js = mr.SCRIPT
+    key_list = "'productId','familyId','eventFilter','discToggle','discRestore','ignoredRestore'"
+    assert key_list in js
+    for token in ["renderAll();var _dt=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');", "renderAll();var _dt2=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');"]:
+        assert token in js, token
