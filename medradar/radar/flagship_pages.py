@@ -158,6 +158,8 @@ _OFFICIAL_CARD_IMAGES = {
     "08-HUGO-RAS": ("/flagship/assets/hugo-ras-system-numbered.jpg", "Medtronic Hugo RAS 官方系统产品图"),
     "03-TRICLIP-G4": ("/flagship/assets/triclip-g4-ssed-figure1.png", "TriClip G4 SSED Figure 1 监管文件图示（带标注）"),
     "10-MASIMO-ROOT": ("/flagship/assets/masimo-root-manual-cover.png", "Masimo Root 操作手册封面实拍图"),
+    "07-EVITA-V800": ("/flagship/assets/evita-v800-official.jpg", "Dräger Evita V800 官方产品图"),
+    "09-HARMONIC-1100": ("/flagship/assets/harmonic-1100-official.jpg", "Ethicon HARMONIC 1100 Shears 官方产品图（HAR1136）"),
 }
 
 def _card_visual(fid: str) -> str:
@@ -2143,6 +2145,8 @@ def register(router: Any) -> None:
             "hugo-ras-system-numbered.jpg": "docs/flagship-001/08-HUGO-RAS/assets/hugo-ras-system-numbered.jpg",
             "triclip-g4-ssed-figure1.png": "docs/flagship-001/03-TRICLIP-G4/assets/triclip-g4-ssed-figure1.png",
             "masimo-root-manual-cover.png": "docs/flagship-001/10-MASIMO-ROOT/assets/masimo-root-manual-cover.png",
+            "evita-v800-official.jpg": "docs/flagship-001/07-EVITA-V800/assets/evita-v800-official.jpg",
+            "harmonic-1100-official.jpg": "docs/flagship-001/09-HARMONIC-1100/assets/harmonic-1100-official.jpg",
         }
         rel = allowed.get(name)
         if not rel:
