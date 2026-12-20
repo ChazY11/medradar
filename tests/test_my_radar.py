@@ -780,3 +780,8 @@ def test_search_and_quick_landmark_semantics():
     js = mr.SCRIPT
     for token in ["<div class=\"mr-searchbar\" role=\"search\" aria-label=\"搜索与排序\">", "aria-controls=\"daily-list\" aria-describedby=\"mr-stats\"", "<select id=\"mr-sort\" aria-label=\"排序方式\" aria-controls=\"daily-list\">", "<div class=\"mr-quick\" id=\"mr-quick\" role=\"group\" aria-label=\"快捷筛选\">", "<div class=\"mr-active\" id=\"mr-active\" role=\"region\" aria-label=\"当前临时筛选\">"]:
         assert token in js, token
+
+
+def test_onboard_summary_title_says_complete():
+    js = mr.SCRIPT
+    assert "if(panel.mode==='onboard')return panel.step>=5?'设置我的雷达 · 设置完成':'设置我的雷达 · 第 '+panel.step+'/4 步';" in js
