@@ -169,3 +169,10 @@
 - 证据门：35 files / 0 fail / 20 warn（W002×10 + W003×10）。
 - 交接脚本：products=10、json_files=35、md_files=91、relative_links=193、errors=0。
 - 结论：新增参数（both C-grade vendor docs）未引入结构/引用错误；研究包与聚合指标保持一致。
+
+## 25. 出版稿深读链接后最终复核（2026-12-20）
+
+- 18 份非 FARAWAVE 中英文出版稿已添加 deep-read-20min.md 相对链接；9 个目标文件均存在。
+- 证据门：35 files / 0 fail / 20 warn。
+- 交接脚本：products=10、json_files=35、md_files=92、relative_links=212、errors=0。
+- 结论：新增导航链接未引入断链或结构错误。
