@@ -1,6 +1,6 @@
 # Edwards EVOQUE 经导管三尖瓣置换系统 · 专业出版稿 v1
 
-> 技术档案 · 2026-12-19。技术档案：[结构化技术档案（JSON）](../../data/flagship/04-EVOQUE.技术档案-v1.json)；媒体索引：[图片来源索引（JSON）](../../data/flagship/04-EVOQUE.media-index.json)。
+> 技术档案 · 2026-12-19。技术档案：[结构化技术档案（JSON）](../../data/flagship/04-EVOQUE.research-package-v1.json)；媒体索引：[图片来源索引（JSON）](../../data/flagship/04-EVOQUE.media-index.json)。
 
 ## 30秒管理层摘要
 Edwards EVOQUE 是经导管三尖瓣置换（TTVR）系统（P230013，2024-02-01，NPW）。TRISCEND II Breakthrough Pathway Cohort 6个月TR≤moderate 98.8% vs21.6%、FS 5.299（p<0.001）、win ratio 4.6；30天MAE 27.4%，无既往起搏器/ICD者新发起搏22.6%。全随机队列400例（259/133）的1年可用结果为阳性趋势，但不是原始健康状态适应证批准依据。Z-2172-2026为输送系统标签更正，不是瓣膜召回。
@@ -48,7 +48,7 @@ EVOQUE 是牛心包三叶瓣、nitinol框架、织物裙边的TTVR瓣膜，戊�
 
 ## 来源与可追溯性
 
-- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/04-EVOQUE.json)（9 条，含 A–E 证据等级与链接）；技术档案见 [技术档案](../../data/flagship/04-EVOQUE.技术档案-v1.json)；媒体索引见 [图片来源索引](../../data/flagship/04-EVOQUE.media-index.json)。
+- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/04-EVOQUE.json)（9 条，含 A–E 证据等级与链接）；技术档案见 [技术档案](../../data/flagship/04-EVOQUE.research-package-v1.json)；媒体索引见 [图片来源索引](../../data/flagship/04-EVOQUE.media-index.json)。
 - 本文的数字、证据类型与适用边界以结构化技术档案与主档来源为准；本文不替代医学、法律或投资判断。
 
 - 20 分钟深读：[deep-read-20min.md](deep-read-20min.md)
