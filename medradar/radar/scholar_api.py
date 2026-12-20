@@ -79,3 +79,12 @@ def scholar_similar(id: str = Query(..., min_length=1, max_length=200), limit: i
 def scholar_stats():
     stats = index_stats()
     return {"status": "ok" if "error" not in stats else "error", "index": stats}
+
+
+@router.get("/health")
+def scholar_health():
+    from .scholar_external import source_health
+    stats = index_stats()
+    local_ok = "error" not in stats
+    ext = source_health()
+    return {"status": "ok" if local_ok else "degraded", "local_index": {"status": "ok" if local_ok else "error", "stats": stats}, "external": ext}

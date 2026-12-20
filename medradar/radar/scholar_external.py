@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import time
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -17,6 +18,8 @@ UA = "MedRadar-Scholar/1.0 (academic metadata research; contact@medradar.icu)"
 CACHE_DIR = Path(os.environ.get("MEDRADAR_SCHOLAR_CACHE") or "/srv/medradar/data/radar/cache/scholar")
 CACHE_TTL = 3600
 TIMEOUT = 12.0
+HEALTH_FILE = CACHE_DIR / "health.json"
+_HEALTH_LOCK = threading.Lock()
 
 
 def _cache_path(url: str) -> Path:
@@ -45,8 +48,50 @@ def _get_json(url: str, *, timeout: float = TIMEOUT) -> Any:
         except Exception as exc:  # noqa: BLE001
             last = exc
             if attempt == 0:
-                time.sleep(0.4)
+                time.sleep(1.2 if getattr(exc, "code", None) == 429 else 0.4)
     raise RuntimeError(f"HTTP error: {type(last).__name__}: {last}")
+
+
+def _read_health() -> dict[str, Any]:
+    try:
+        return json.loads(HEALTH_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return {"sources": {}, "updated_at": None}
+
+
+def record_source_health(name: str, status: str, *, total: int | None = None, error: str | None = None) -> None:
+    """Persist per-source health without storing user queries (best effort, atomic replace)."""
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    with _HEALTH_LOCK:
+        data = _read_health()
+        sources = data.setdefault("sources", {})
+        entry = dict(sources.get(name) or {"source": name, "consecutive_failures": 0})
+        entry["last_status"] = status
+        entry["last_checked_at"] = now
+        entry["last_total"] = total
+        if status == "ok":
+            entry["last_ok_at"] = now
+            entry["consecutive_failures"] = 0
+            entry["last_error"] = None
+        else:
+            entry["last_error_at"] = now
+            entry["consecutive_failures"] = int(entry.get("consecutive_failures") or 0) + 1
+            entry["last_error"] = (error or "unknown error")[:500]
+        sources[name] = entry
+        data["updated_at"] = now
+        try:
+            CACHE_DIR.mkdir(parents=True, exist_ok=True)
+            tmp = HEALTH_FILE.with_suffix(".tmp")
+            tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+            tmp.replace(HEALTH_FILE)
+        except Exception:
+            pass
+
+
+def source_health() -> dict[str, Any]:
+    data = _read_health()
+    data["expected_sources"] = ["pubmed", "europepmc", "openalex", "crossref", "pubmed_elink"]
+    return data
 
 
 def _doi_from_summary(item: dict[str, Any]) -> str | None:
@@ -344,7 +389,9 @@ def search_external(expanded: dict[str, Any], limit: int = 10,
             continue
         try:
             out[name] = fn(expanded, limit=limit)
+            record_source_health(name, str(out[name].get("status") or "ok"), total=out[name].get("total"), error=out[name].get("error"))
         except Exception as exc:  # noqa: BLE001 - per-source isolation; never report failure as 0 papers
             out[name] = {"status": "error", "error": f"{type(exc).__name__}: {exc}",
                          "total": None, "results": [], "query": ""}
+            record_source_health(name, "error", error=out[name]["error"])
     return out

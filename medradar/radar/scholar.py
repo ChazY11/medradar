@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
-from .scholar_external import search_external, pubmed_similar
+from .scholar_external import search_external, pubmed_similar, record_source_health
 from .scholar_terms import detect_identifier, expand_query, fts_groups
 
 DEFAULT_INDEX = os.environ.get("MEDRADAR_SCHOLAR_DB") or "/srv/medradar/data/radar/scholar.db"
@@ -528,10 +528,12 @@ def similar(identifier: str, *, limit: int = 20, include_external: bool = True,
         try:
             out["external"]["pubmed_elink"] = pubmed_similar(pmid, limit=min(limit, 20))
             out["status"]["pubmed_elink"] = out["external"]["pubmed_elink"].get("status")
+            record_source_health("pubmed_elink", str(out["status"]["pubmed_elink"] or "ok"), total=out["external"]["pubmed_elink"].get("total"), error=out["external"]["pubmed_elink"].get("error"))
             out["recommendation_types"].append("pubmed_elink_neighbor_score")
         except Exception as exc:  # noqa: BLE001
             out["external"]["pubmed_elink"] = {"status": "error", "error": f"{type(exc).__name__}: {exc}", "total": None, "results": []}
             out["status"]["pubmed_elink"] = "error"
+            record_source_health("pubmed_elink", "error", error=f"{type(exc).__name__}: {exc}")
     out["timing_ms"] = round((time.perf_counter() - t0) * 1000, 1)
     return out
 
