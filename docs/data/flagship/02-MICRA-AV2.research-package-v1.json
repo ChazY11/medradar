@@ -190,11 +190,23 @@
       "doc_id": "P150033B",
       "type": "original_ssed_legacy",
       "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/P150033B.pdf",
-      "pages": null,
+      "pages": 50,
       "key_pages": [
         {
-          "page": null,
-          "excerpt": "Original Micra TPS IDE G130245: 744 enrolled, 725 attempted, 719 implanted; 6-month adequate PCT 292/297=98.3% (95% CI 95.4–99.6) vs 80% goal; NOT AV2-specific"
+          "page": 3,
+          "excerpt": "LEGACY Micra TPS device description: miniaturized single-chamber leadless pacemaker (not Micra AV2)."
+        },
+        {
+          "page": 7,
+          "excerpt": "LEGACY Micra TPS sterilization: 100% ethylene oxide (EO) per ISO (not AV2-specific)."
+        },
+        {
+          "page": 23,
+          "excerpt": "LEGACY Micra TPS IDE G130245: 744 subjects enrolled at 56 centers; 719 successfully implanted (not AV2-specific)."
+        },
+        {
+          "page": 36,
+          "excerpt": "LEGACY Micra TPS primary efficacy: 292/297 = 98.3% adequate pacing capture threshold at 6 months (not AV2-specific)."
         }
       ]
     },

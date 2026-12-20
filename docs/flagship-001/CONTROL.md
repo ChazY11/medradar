@@ -716,3 +716,9 @@
 - 为 Micra、TriClip、EVOQUE、Voluson、IntelliVue MX850、Evita V800、Hugo RAS、HARMONIC 1100、Masimo Root 生成独立中文 PDF（10–12 页/份，0 空白页，无内部路径泄漏）；
 - 基础档案首屏增加“下载中文报告 PDF ↓”，新增路由 `/flagship/{slug}/report.pdf`；
 - PDF 由 research-package + 中文专业出版稿生成，含关键参数、结构原理、监管与工程验证、临床/安全边界、研发问题、出版稿全文与原始来源。
+
+
+## INTEGRATION-002C · Micra / Evita 页级证据补证
+
+- Micra P150033B（50 页）补齐 PDF 物理页：p3 设备描述、p7 EO 灭菌、p23 IDE 入组/植入、p36 98.3% 主要有效性；全部标注 LEGACY Micra TPS、not AV2。
+- Evita K253647 官方 PDF（20 页）核实并登记：p4 适应证、p6 增强项（自动驱动压/分钟通气量报警源/NTP/服务器触发更新）、p15 分钟通气量报警、p16 NTP/更新；K222024 无可用官方 PDF，保留 API 记录页不伪造页码。

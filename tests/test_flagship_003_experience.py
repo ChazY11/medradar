@@ -529,3 +529,13 @@ def test_integration_generic_report_pdfs():
         p = root / 'docs' / 'flagship-001' / name / (slug + '-report.pdf')
         assert p.is_file(), p
         assert p.stat().st_size > 100000, (slug, p.stat().st_size)
+
+
+def test_integration_micra_evita_page_locators():
+    micra = F.generic_product_html('02-MICRA-AV2')
+    assert 'P150033B.pdf#page=23' in micra and 'P150033B.pdf#page=36' in micra
+    assert 'LEGACY Micra TPS' in micra and 'not Micra AV2' in micra
+    evita = F.generic_product_html('07-EVITA-V800')
+    assert 'K253647.pdf#page=4' in evita and 'K253647.pdf#page=6' in evita
+    assert 'automated driving-pressure' in evita and 'NTP' in evita
+    assert micra.count('#page=') >= 4 and evita.count('#page=') >= 4
