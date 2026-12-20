@@ -68,13 +68,14 @@ def scholar_page(q: str = Query("", max_length=500), scope: str = Query("local",
         if r.get("pmcid"): ids.append(str(r["pmcid"]))
         if r.get("doi"): ids.append("DOI " + str(r["doi"]))
         reasons = "；".join(str(x) for x in (r.get("match_reasons") or [])[:4])
+        ext_link = (' · <a href="' + _e(r.get("url")) + '">外部记录</a>') if r.get("url") else ""
         cards.append(f'''<div class="card" style="margin:12px 0">
 <div><a href="{_e(link)}"><b>{_e(r.get("title") or "(无标题)")}</b></a></div>
 <p class="small muted">{_e(r.get("journal"))} · {_e(str(r.get("published_at") or "")[:10])} · 来源: {_e(r.get("origin"))} {_e(" ".join(ids))}</p>
 <p class="small">摘要可用: {"是" if r.get("abstract_available") else "否"} · 全文可用: {"是" if r.get("fulltext_available") else "否"}{(" · 开放获取: 是" if r.get("open_access") else "")}</p>
 <p class="small">{_e((r.get("snippet") or r.get("abstract") or "")[:360])}</p>
 <p class="small muted">匹配原因：{_e(reasons or "—")}</p>
-<p class="small"><a href="/scholar/similar?id={_e(pid or r.get("pmid") or r.get("doi") or "")}">查看相似论文 →</a>{" · <a href=\"" + _e(r.get("url")) + "\">外部记录</a>" if r.get("url") else ""}</p>
+<p class="small"><a href="/scholar/similar?id={_e(pid or r.get("pmid") or r.get("doi") or "")}">查看相似论文 →</a>{ext_link}</p>
 </div>''')
     body = head + (f'<p class="small muted">显示前 {len(cards)} 条（共 {int(result.get("total") or 0):,} 条）</p>' if cards else '<div class="gap">当前范围内没有可显示的结果。请查看上方各来源状态；外部来源失败时会显示为不可用，而不是“0 篇论文”。</div>') + "".join(cards)
     return HTMLResponse(layout(title=f"Scholar · {q[:40]} · MedRadar", body=body, active="device"))
@@ -134,3 +135,84 @@ def scholar_relations_page(id: str = Query(..., min_length=1, max_length=200), l
             label = x.get("title") or x.get("nct_id"); body += f'<div class="card" style="margin:8px 0"><p><a href="{_e(x.get("url"))}" target="_blank" rel="noopener">{_e(label)}</a></p><p class="small muted">{_e(x.get("patent_date") or x.get("start_date") or "")} {_e(x.get("lead_sponsor") or x.get("organization") or "")}</p></div>'
     body += '<p class="small muted"><a href="/scholar">← 返回 Scholar 检索</a> · <a href="/scholar/similar?id=' + _e(id) + '">查看相似论文 →</a></p>'
     return HTMLResponse(layout(title=f"Scholar 论文关系 · {id[:40]} · MedRadar", body=body, active="device"))
+
+def _paper_status_label(paper: dict) -> str:
+    if paper.get("fulltext_available") or (paper.get("fulltext_status") or "") in ("archived", "json_sections") or int(paper.get("fulltext_chars") or 0) > 0:
+        return "已收录全文"
+    if paper.get("abstract") and paper.get("abstract_available", True):
+        return "仅有摘要"
+    if paper.get("title") or paper.get("authors") or paper.get("journal") or paper.get("doi") or paper.get("pmid"):
+        return "仅有元数据"
+    return "仅有外部标识符"
+
+
+def _paper_links(paper: dict, identifier: str) -> list[tuple[str, str]]:
+    from .scholar_terms import detect_identifier
+    ident = detect_identifier(identifier) or {}
+    links = []
+    pmid = str(paper.get("pmid") or (ident.get("value") if ident.get("type") == "pmid" else "") or "").strip()
+    pmcid = str(paper.get("pmcid") or (ident.get("value") if ident.get("type") == "pmcid" else "") or "").strip()
+    doi = str(paper.get("doi") or (ident.get("value") if ident.get("type") == "doi" else "") or "").strip()
+    if pmid.isdigit():
+        links.append(("PubMed 原始入口", "https://pubmed.ncbi.nlm.nih.gov/" + pmid + "/"))
+    if pmcid:
+        links.append(("PMC 公开全文入口", "https://pmc.ncbi.nlm.nih.gov/articles/" + pmcid + "/"))
+    if doi:
+        links.append(("DOI 原始出版入口", "https://doi.org/" + doi))
+    url = str(paper.get("paper_url") or paper.get("url") or "")
+    if url.startswith(("http://", "https://")) and all(url != u for _, u in links):
+        links.append(("原始出版/全文页面", url))
+    return links
+
+
+def unified_paper_html(identifier: str) -> str:
+    """Unified /paper detail: local Scholar -> local metadata/abstract -> allowed public fallback."""
+    from .scholar import resolve_paper_detail, similar
+    from .scholar_terms import detect_identifier
+    from .pages import layout
+    ident = detect_identifier(identifier) or {}
+    resolved = resolve_paper_detail(identifier)
+    paper = resolved.get("paper")
+    origin = resolved.get("origin") or "external"
+    source_error = resolved.get("source_error") or ""
+    if not paper:
+        links = []
+        if ident.get("type") == "pmid":
+            links.append(("PubMed 原始入口", "https://pubmed.ncbi.nlm.nih.gov/" + ident["value"] + "/"))
+        if ident.get("type") == "doi":
+            links.append(("DOI 原始出版入口", "https://doi.org/" + ident["value"]))
+        if ident.get("type") == "pmcid":
+            links.append(("PMC 入口", "https://pmc.ncbi.nlm.nih.gov/articles/" + ident["value"] + "/"))
+        status = "尚未找到该论文" if source_error == "not_found" else "外部来源暂时不可用"
+        link_html = "".join('<p><a href="' + _e(u) + '" target="_blank" rel="noopener noreferrer">' + _e(label) + ' ↗</a></p>' for label, u in links)
+        body = ('<h1>论文详情</h1><div class="card"><p><b>' + _e(status) + '</b></p>'
+                + '<p class="small muted">查询标识：' + _e(identifier) + '；本地索引与外部公开来源均未返回可展示记录。' + ('来源状态：' + _e(source_error) if source_error else '') + '</p>'
+                + '<p class="small muted">仅缺少本地全文不代表没有论文；以下原始入口可直接核对。</p>' + link_html
+                + '<p><a href="/scholar">← 返回 Scholar</a></p></div>')
+        return layout(title="论文详情 · MedRadar", body=body, active="device")
+    status = _paper_status_label(paper)
+    title = str(paper.get("title") or paper.get("title_zh") or identifier)
+    zh = str(paper.get("title_zh") or "")
+    authors = paper.get("authors") or ""
+    if isinstance(authors, list): authors = "; ".join(str(x) for x in authors)
+    aff = paper.get("affiliations") or ""
+    if isinstance(aff, list): aff = "; ".join(str(x) for x in aff)
+    links = _paper_links(paper, identifier)
+    link_html = "".join('<p><a href="' + _e(u) + '" target="_blank" rel="noopener noreferrer">' + _e(label) + ' ↗</a></p>' for label, u in links)
+    abstract = str(paper.get("abstract") or "").strip()
+    abstract_block = ('<h2>摘要</h2><p>' + _e(abstract) + '</p>' if abstract else '<h2>摘要</h2><div class="gap">本地与公开来源当前未返回摘要；这是信息缺失，不代表没有论文。</div>')
+    rows = [("英文原始标题", title), ("中文标题", zh or "—"), ("作者", authors or "—"), ("机构", aff or "—"), ("期刊", str(paper.get("journal") or "—")), ("发表年份/日期", str(paper.get("published_at") or "—")), ("PMID", str(paper.get("pmid") or "—")), ("PMCID", str(paper.get("pmcid") or "—")), ("DOI", str(paper.get("doi") or "—")), ("论文主键", str(paper.get("paper_id") or identifier)), ("信息状态", status), ("记录来源", "本地 Scholar" if origin == "local" else "公开外部来源（PubMed / Europe PMC / Crossref）")]
+    table = '<div class="fp-table-wrap"><table class="fp-table">' + "".join('<tr><th>' + _e(k) + '</th><td>' + _e(v) + '</td></tr>' for k, v in rows) + '</table></div>'
+    sim_html = ""
+    try:
+        sim = similar(str(paper.get("paper_id") or identifier), limit=6, include_external=False)
+        items = (sim.get("local") or [])[:6]
+        if items:
+            sim_html = '<h2>相似论文</h2><ul>' + "".join('<li><a href="/paper?id=' + _e(str(x.get("paper_id") or x.get("pmid") or "")) + '">' + _e(str(x.get("title") or x.get("paper_id") or "")) + '</a></li>' for x in items) + '</ul>'
+    except Exception as error:
+        sim_html = '<h2>相似论文</h2><p class="small muted">相似论文暂不可用：' + _e(type(error).__name__) + '</p>'
+    body = ('<h1>' + _e(title) + '</h1><p class="small muted">信息状态：<b>' + _e(status) + '</b> · 来源：' + _e("本地 Scholar" if origin == "local" else "公开外部来源") + '</p>'
+            + '<div class="card">' + table + link_html + '</div>'
+            + '<div class="card">' + abstract_block + '</div>' + sim_html
+            + '<p><a href="/scholar">← 返回 Scholar</a></p>')
+    return layout(title=title + " · MedRadar", body=body, active="device")

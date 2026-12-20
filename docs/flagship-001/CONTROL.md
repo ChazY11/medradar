@@ -757,3 +757,11 @@
 - 选择不在 10 个旗舰内的 WATCHMAN FLX（M635WU50350 / 08714729860525 / P130013 / NGV），临时 seed 不发布公网。
 - 生产 DB 上跑通 resolve→collect→build→verify：14/14 checks 通过；211 实体、25 claims、91 relationships；UI JSON 与 Markdown report 预览已生成至 /tmp。
 - 缺口明确：ClinicalTrial/TechnicalSpecification/Patent/Recall 为 0，不伪装完成；详见 docs/flagship-001/INDEPENDENT-TRIAL-11-2026-12-20.md。
+
+
+## INTEGRATION-002C · PAPER-DETAIL-REPAIR / 检索相关性与生产验收
+
+- 统一 /paper 与 /api/scholar/paper 解析：旧设备索引 → Scholar 本地 → 外部 PubMed/Europe PMC/Crossref；明确区分已收录全文、仅有摘要、仅有元数据、外部来源不可用、尚未找到；保留 PubMed/DOI 原始入口。
+- Scholar 本地检索增加研发相关性重排：标题/摘要核心概念与技术信号优先，全文偶发提及不再压过设备性能/准确性研究；30 组真实研发查询评测集落库。
+- 旗舰证据门禁显式识别 medradar.flagship.paper-associations.v1 与 patent-paper-links.v1 辅助 schema，并新增兼容性与负向测试。
+- 普通器械页、每日情报、研究中心、论文详情等页面按旗舰名称/别名/查询词注入旗舰入口；布局层统一补充旗舰入口卡片。

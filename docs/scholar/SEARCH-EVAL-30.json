@@ -1,0 +1,502 @@
+{
+  "schema": "medradar.scholar.search-eval.v1",
+  "generated_at": "2026-12-20",
+  "notes": "30 real medical-device R&D queries; core terms and technical-signal terms are relevance criteria, not hardcoded paper IDs. Manual top-5 review required for ambiguous queries.",
+  "queries": [
+    {
+      "id": "Q01",
+      "query": "脉冲电场消融",
+      "core_terms": [
+        "pulsed field ablation",
+        "pfa"
+      ],
+      "technical_terms": [
+        "cardiac",
+        "atrial",
+        "catheter",
+        "ablation",
+        "safety",
+        "efficacy"
+      ]
+    },
+    {
+      "id": "Q02",
+      "query": "低灌注血氧",
+      "core_terms": [
+        "low perfusion",
+        "hypoperfusion",
+        "pulse oximetry",
+        "photoplethysmography",
+        "spo2"
+      ],
+      "technical_terms": [
+        "accuracy",
+        "measurement",
+        "sensor",
+        "performance",
+        "error",
+        "validation",
+        "device"
+      ]
+    },
+    {
+      "id": "Q03",
+      "query": "血氧运动伪影",
+      "core_terms": [
+        "motion artifact",
+        "motion artefact",
+        "pulse oximetry",
+        "photoplethysmography",
+        "spo2"
+      ],
+      "technical_terms": [
+        "accuracy",
+        "measurement",
+        "sensor",
+        "performance",
+        "error",
+        "algorithm",
+        "signal"
+      ]
+    },
+    {
+      "id": "Q04",
+      "query": "脉搏血氧准确性",
+      "core_terms": [
+        "pulse oximetry",
+        "accuracy",
+        "photoplethysmography",
+        "spo2"
+      ],
+      "technical_terms": [
+        "accuracy",
+        "measurement",
+        "error",
+        "bias",
+        "validation",
+        "performance"
+      ]
+    },
+    {
+      "id": "Q05",
+      "query": "血氧饱和度误差",
+      "core_terms": [
+        "spo2",
+        "oxygen saturation",
+        "error",
+        "accuracy"
+      ],
+      "technical_terms": [
+        "measurement",
+        "bias",
+        "pulse oximetry",
+        "validation"
+      ]
+    },
+    {
+      "id": "Q06",
+      "query": "光电体积描记运动伪影",
+      "core_terms": [
+        "photoplethysmography",
+        "ppg",
+        "motion artifact",
+        "motion artefact"
+      ],
+      "technical_terms": [
+        "algorithm",
+        "signal",
+        "filter",
+        "sensor",
+        "performance",
+        "accuracy"
+      ]
+    },
+    {
+      "id": "Q07",
+      "query": "便携式脉搏血氧仪验证",
+      "core_terms": [
+        "pulse oximeter",
+        "pulse oximetry",
+        "validation",
+        "portable"
+      ],
+      "technical_terms": [
+        "accuracy",
+        "measurement",
+        "validation",
+        "device",
+        "performance"
+      ]
+    },
+    {
+      "id": "Q08",
+      "query": "呼吸机人机不同步",
+      "core_terms": [
+        "patient-ventilator asynchrony",
+        "ventilator dyssynchrony",
+        "asynchrony"
+      ],
+      "technical_terms": [
+        "ventilator",
+        "mechanical ventilation",
+        "monitoring",
+        "detection",
+        "clinical"
+      ]
+    },
+    {
+      "id": "Q09",
+      "query": "呼吸机相关性肺损伤",
+      "core_terms": [
+        "ventilator-induced lung injury",
+        "ventilator associated lung injury",
+        "vili"
+      ],
+      "technical_terms": [
+        "mechanical ventilation",
+        "lung",
+        "protective",
+        "tidal volume"
+      ]
+    },
+    {
+      "id": "Q10",
+      "query": "机械通气潮气量",
+      "core_terms": [
+        "mechanical ventilation",
+        "tidal volume"
+      ],
+      "technical_terms": [
+        "ventilator",
+        "monitoring",
+        "lung",
+        "ventilation"
+      ]
+    },
+    {
+      "id": "Q11",
+      "query": "麻醉深度监测脑电",
+      "core_terms": [
+        "depth of anesthesia",
+        "bispectral index",
+        "eeg monitoring"
+      ],
+      "technical_terms": [
+        "monitoring",
+        "eeg",
+        "anesthesia",
+        "algorithm",
+        "index"
+      ]
+    },
+    {
+      "id": "Q12",
+      "query": "无创连续血压",
+      "core_terms": [
+        "noninvasive blood pressure",
+        "continuous blood pressure",
+        "cuffless blood pressure",
+        "nibp"
+      ],
+      "technical_terms": [
+        "accuracy",
+        "sensor",
+        "measurement",
+        "validation",
+        "device"
+      ]
+    },
+    {
+      "id": "Q13",
+      "query": "无创血压校准",
+      "core_terms": [
+        "noninvasive blood pressure",
+        "calibration",
+        "cuffless"
+      ],
+      "technical_terms": [
+        "accuracy",
+        "measurement",
+        "validation",
+        "sensor",
+        "error"
+      ]
+    },
+    {
+      "id": "Q14",
+      "query": "心电运动伪影",
+      "core_terms": [
+        "electrocardiogram",
+        "ecg",
+        "motion artifact",
+        "motion artefact"
+      ],
+      "technical_terms": [
+        "signal",
+        "filter",
+        "algorithm",
+        "monitoring",
+        "detection"
+      ]
+    },
+    {
+      "id": "Q15",
+      "query": "心电信号处理",
+      "core_terms": [
+        "electrocardiogram",
+        "ecg",
+        "signal processing"
+      ],
+      "technical_terms": [
+        "algorithm",
+        "filter",
+        "monitoring",
+        "detection",
+        "quality"
+      ]
+    },
+    {
+      "id": "Q16",
+      "query": "患者监护报警疲劳",
+      "core_terms": [
+        "patient monitoring",
+        "alarm fatigue",
+        "clinical alarm"
+      ],
+      "technical_terms": [
+        "alarm",
+        "monitoring",
+        "safety",
+        "workflow",
+        "device"
+      ]
+    },
+    {
+      "id": "Q17",
+      "query": "远程患者监护心力衰竭",
+      "core_terms": [
+        "remote patient monitoring",
+        "heart failure",
+        "telemonitoring"
+      ],
+      "technical_terms": [
+        "device",
+        "monitoring",
+        "clinical",
+        "outcome",
+        "wearable"
+      ]
+    },
+    {
+      "id": "Q18",
+      "query": "可穿戴传感器连续监测",
+      "core_terms": [
+        "wearable",
+        "sensor",
+        "continuous monitoring"
+      ],
+      "technical_terms": [
+        "device",
+        "monitoring",
+        "accuracy",
+        "validation",
+        "performance"
+      ]
+    },
+    {
+      "id": "Q19",
+      "query": "超声影像算法",
+      "core_terms": [
+        "medical imaging algorithm",
+        "imaging algorithm",
+        "ultrasound",
+        "deep learning"
+      ],
+      "technical_terms": [
+        "segmentation",
+        "classification",
+        "imaging",
+        "validation",
+        "performance"
+      ]
+    },
+    {
+      "id": "Q20",
+      "query": "超声造影剂安全性",
+      "core_terms": [
+        "ultrasound contrast",
+        "contrast agent",
+        "ultrasound contrast agent"
+      ],
+      "technical_terms": [
+        "safety",
+        "adverse",
+        "clinical",
+        "diagnostic",
+        "imaging"
+      ]
+    },
+    {
+      "id": "Q21",
+      "query": "医学超声换能器",
+      "core_terms": [
+        "ultrasound transducer",
+        "ultrasonic transducer",
+        "medical ultrasound"
+      ],
+      "technical_terms": [
+        "performance",
+        "sensor",
+        "design",
+        "imaging",
+        "array"
+      ]
+    },
+    {
+      "id": "Q22",
+      "query": "微创外科机器人",
+      "core_terms": [
+        "minimally invasive surgery",
+        "surgical robot",
+        "robotic surgery"
+      ],
+      "technical_terms": [
+        "robot",
+        "surgical",
+        "clinical",
+        "performance",
+        "system"
+      ]
+    },
+    {
+      "id": "Q23",
+      "query": "手术机器人触觉反馈",
+      "core_terms": [
+        "surgical robot",
+        "haptic feedback",
+        "tactile feedback"
+      ],
+      "technical_terms": [
+        "robot",
+        "sensor",
+        "force",
+        "feedback",
+        "surgery"
+      ]
+    },
+    {
+      "id": "Q24",
+      "query": "吻合器吻合口漏",
+      "core_terms": [
+        "surgical stapler",
+        "stapler",
+        "anastomotic leak",
+        "anastomotic leakage"
+      ],
+      "technical_terms": [
+        "stapling",
+        "surgery",
+        "leak",
+        "clinical",
+        "device"
+      ]
+    },
+    {
+      "id": "Q25",
+      "query": "超声刀热损伤",
+      "core_terms": [
+        "ultrasonic scalpel",
+        "harmonic scalpel",
+        "thermal injury",
+        "thermal damage"
+      ],
+      "technical_terms": [
+        "surgical",
+        "temperature",
+        "safety",
+        "tissue",
+        "device"
+      ]
+    },
+    {
+      "id": "Q26",
+      "query": "外科吻合器钉线",
+      "core_terms": [
+        "surgical stapler",
+        "stapler",
+        "staple line"
+      ],
+      "technical_terms": [
+        "surgery",
+        "leak",
+        "tissue",
+        "device",
+        "clinical"
+      ]
+    },
+    {
+      "id": "Q27",
+      "query": "导管电穿孔消融",
+      "core_terms": [
+        "catheter",
+        "electroporation",
+        "pulsed field ablation",
+        "irreversible electroporation"
+      ],
+      "technical_terms": [
+        "ablation",
+        "catheter",
+        "tissue",
+        "safety",
+        "cardiac"
+      ]
+    },
+    {
+      "id": "Q28",
+      "query": "脉冲电场消融房颤",
+      "core_terms": [
+        "pulsed field ablation",
+        "atrial fibrillation"
+      ],
+      "technical_terms": [
+        "catheter",
+        "ablation",
+        "safety",
+        "efficacy",
+        "clinical"
+      ]
+    },
+    {
+      "id": "Q29",
+      "query": "房颤导管消融",
+      "core_terms": [
+        "catheter ablation",
+        "atrial fibrillation"
+      ],
+      "technical_terms": [
+        "ablation",
+        "catheter",
+        "safety",
+        "efficacy",
+        "clinical"
+      ]
+    },
+    {
+      "id": "Q30",
+      "query": "左心耳封堵器",
+      "core_terms": [
+        "left atrial appendage",
+        "laac",
+        "watchman",
+        "occluder"
+      ],
+      "technical_terms": [
+        "device",
+        "closure",
+        "stroke",
+        "clinical",
+        "implant"
+      ]
+    }
+  ]
+}
