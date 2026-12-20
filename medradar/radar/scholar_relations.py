@@ -1,0 +1,119 @@
+"""Paper relations: Europe PMC citations/references + local products/patents/trials."""
+from __future__ import annotations
+
+import os
+import sqlite3
+from typing import Any
+
+from .scholar import DEFAULT_REFERENCE, paper_detail
+from .scholar_external import _get_json, record_source_health
+from .scholar_terms import detect_identifier
+
+
+def _epmc_links(base_id: str, source: str, kind: str, limit: int) -> dict[str, Any]:
+    key = "citationList" if kind == "citations" else "referenceList"
+    item_key = "citation" if kind == "citations" else "reference"
+    url = f"https://www.ebi.ac.uk/europepmc/webservices/rest/{source}/{base_id}/{kind}?" + f"format=json&pageSize={max(1, min(limit, 50))}"
+    data = _get_json(url)
+    rows = []
+    for r in (data.get(key) or {}).get(item_key) or []:
+        rid = str(r.get("id") or "")
+        src = str(r.get("source") or source)
+        rows.append({
+            "source": "europepmc", "id": rid, "external_id": rid,
+            "title": str(r.get("title") or "").strip(),
+            "authors": str(r.get("authorString") or "").strip(),
+            "journal": str(r.get("journalAbbreviation") or r.get("journalTitle") or "").strip(),
+            "published_at": str(r.get("pubYear") or "")[:10],
+            "doi": str(r.get("doi") or "") or None,
+            "url": f"https://europepmc.org/article/{src}/{rid}" if rid else "",
+            "relation": kind,
+        })
+    return {"status": "ok", "total": int(data.get("hitCount") or len(rows)), "results": rows, "query": url}
+
+
+def _split(value: Any) -> list[str]:
+    return [x.strip() for x in str(value or "").replace(";", ",").split(",") if x.strip()]
+
+
+def _local_links(products: list[str], companies: list[str], limit: int = 5) -> dict[str, Any]:
+    out: dict[str, Any] = {"patents": {"status": "not_queried", "total": 0, "results": [], "note": "本地专利覆盖仅申请人/标题匹配，不等于完整专利检索"},
+                           "trials": {"status": "not_queried", "total": 0, "results": [], "note": "本地试验覆盖仅申办方/标题/干预措施匹配；不代表全部临床试验"}}
+    terms = []
+    for v in companies[:3] + products[:3]:
+        if v and v not in terms:
+            terms.append(v)
+    if not terms:
+        out["patents"]["status"] = "no_link_term"; out["trials"]["status"] = "no_link_term"
+        return out
+    db = os.environ.get("MEDRADAR_REFERENCE_DB") or DEFAULT_REFERENCE
+    try:
+        con = sqlite3.connect("file:" + db + "?mode=ro", uri=True, timeout=10)
+        con.row_factory = sqlite3.Row
+    except Exception as exc:  # noqa: BLE001
+        out["patents"]["status"] = "error"; out["trials"]["status"] = "error"
+        out["error"] = f"{type(exc).__name__}: {exc}"
+        return out
+    try:
+        p_where = " OR ".join(["(a.organization_norm LIKE ? OR UPPER(p.title) LIKE ?)"] * len(terms))
+        p_args = []
+        for t in terms:
+            p_args += ["%" + t.upper() + "%", "%" + t.upper() + "%"]
+        try:
+            total = con.execute("SELECT COUNT(DISTINCT a.patent_id) FROM bulk_patent_assignee a JOIN bulk_patent p ON p.patent_id=a.patent_id WHERE (" + p_where + ") AND COALESCE(a.assignee_type,'applicant')<>'query_matched'", p_args).fetchone()[0]
+            rows = con.execute("SELECT DISTINCT p.patent_id, p.title, p.patent_date, a.organization_norm FROM bulk_patent_assignee a JOIN bulk_patent p ON p.patent_id=a.patent_id WHERE (" + p_where + ") AND COALESCE(a.assignee_type,'applicant')<>'query_matched' ORDER BY p.patent_date DESC LIMIT ?", (*p_args, limit)).fetchall()
+            out["patents"] = {"status": "ok", "total": int(total or 0), "results": [{"patent_id": r["patent_id"], "title": r["title"], "patent_date": r["patent_date"], "organization": r["organization_norm"], "url": f"https://patents.google.com/patent/{r['patent_id']}"} for r in rows], "note": out["patents"]["note"], "terms": terms}
+        except Exception as exc:  # noqa: BLE001
+            out["patents"] = {"status": "error", "total": None, "results": [], "error": f"{type(exc).__name__}: {exc}"}
+        t_where = " OR ".join(["(lead_sponsor LIKE ? OR UPPER(title) LIKE ? OR UPPER(COALESCE(interventions,'')) LIKE ?)"] * len(terms))
+        t_args = []
+        for t in terms:
+            t_args += ["%" + t + "%", "%" + t.upper() + "%", "%" + t.upper() + "%"]
+        try:
+            total = con.execute("SELECT COUNT(DISTINCT nct_id) FROM trial WHERE " + t_where, t_args).fetchone()[0]
+            rows = con.execute("SELECT nct_id, MAX(title) title, MAX(lead_sponsor) lead_sponsor, MAX(status) status, MAX(start_date) start_date FROM trial WHERE " + t_where + " GROUP BY nct_id ORDER BY MAX(start_date) DESC LIMIT ?", (*t_args, limit)).fetchall()
+            out["trials"] = {"status": "ok", "total": int(total or 0), "results": [{"nct_id": r["nct_id"], "title": r["title"], "lead_sponsor": r["lead_sponsor"], "status": r["status"], "start_date": r["start_date"], "url": f"https://clinicaltrials.gov/study/{r['nct_id']}"} for r in rows], "note": out["trials"]["note"], "terms": terms}
+        except Exception as exc:  # noqa: BLE001
+            out["trials"] = {"status": "error", "total": None, "results": [], "error": f"{type(exc).__name__}: {exc}"}
+    finally:
+        con.close()
+    return out
+
+
+def relations(identifier: str, *, limit: int = 20, include_external: bool = True,
+              db_path: str | None = None) -> dict[str, Any]:
+    detail = paper_detail(identifier, db_path=db_path)
+    ident = detect_identifier(identifier) or {}
+    pmid = str(detail.get("pmid") or "") if detail else ""
+    pmcid = str(detail.get("pmcid") or "") if detail else ""
+    if not pmid and ident.get("type") == "pmid": pmid = ident["value"]
+    if not pmcid and ident.get("type") == "pmcid": pmcid = ident["value"]
+    if not pmid and str(identifier).strip().isdigit(): pmid = str(identifier).strip()
+    base_id = pmid or pmcid
+    source = "MED" if pmid else ("PMC" if pmcid else "")
+    status: dict[str, Any] = {"local": "ok" if detail else "not_found"}
+    out: dict[str, Any] = {"query_id": identifier, "paper": detail, "status": status,
+                           "products": _split(detail.get("products")) if detail else [],
+                           "companies": _split(detail.get("companies")) if detail else []}
+    if include_external and base_id:
+        for kind, hname in (("citations", "europepmc_citations"), ("references", "europepmc_references")):
+            try:
+                r = _epmc_links(base_id, source, kind, limit)
+                out[kind] = r; status[hname] = "ok"
+                record_source_health(hname, "ok", total=r.get("total"))
+            except Exception as exc:  # noqa: BLE001
+                err = f"{type(exc).__name__}: {exc}"
+                out[kind] = {"status": "error", "total": None, "results": [], "error": err}
+                status[hname] = "error"; record_source_health(hname, "error", error=err)
+    else:
+        status["europepmc_citations"] = "no_identifier" if not base_id else "skipped"
+        status["europepmc_references"] = "no_identifier" if not base_id else "skipped"
+    local = _local_links(out["products"], out["companies"])
+    out["patents"] = local["patents"]; out["trials"] = local["trials"]
+    status["patents"] = local["patents"].get("status"); status["trials"] = local["trials"].get("status")
+    out["status"] = status
+    out["overall_status"] = "ok" if all(v in ("ok", "not_found", "no_link_term", "no_identifier", "skipped") for v in status.values()) else "partial"
+    return out
+
+
+__all__ = ["relations"]

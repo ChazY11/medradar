@@ -188,7 +188,7 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
             _cover = (f"Scholar 本地索引检索标题/摘要/全文；查询扩展：{_terms or '无'}；"
                       f"本地总量 {int(_sres.get('index', {}).get('total_papers') or 0):,} 篇，"
                       f"命中 {int(_sres.get('total') or 0):,} 篇。")
-            lane("papers", int(_sres.get("total") or 0), _rows, href=f"/preprints?q={_q(text)}", note=_cover)
+            lane("papers", int(_sres.get("total") or 0), _rows, href=f"/scholar?q={_q(text)}", note=_cover)
         except FileNotFoundError:
             # Scholar index not built yet: preserve the old title/abstract lane and state its coverage.
             try:

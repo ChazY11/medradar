@@ -106,3 +106,29 @@ def scholar_similar_page(id: str = Query(..., min_length=1, max_length=200), lim
             body += f'<div class="card" style="margin:10px 0"><p><a href="/paper?id={_e(r.get("paper_id"))}"><b>{_e(r.get("title"))}</b></a></p><p class="small muted">{_e(r.get("journal"))} · {_e(str(r.get("published_at") or "")[:10])} · {_e(r.get("reason"))}</p></div>'
     body += '<p class="small muted"><a href="/scholar">← 返回 Scholar 检索</a></p>'
     return HTMLResponse(layout(title=f"Scholar 相似论文 · {id[:40]} · MedRadar", body=body, active="device"))
+
+
+@router.get("/scholar/relations", response_class=HTMLResponse)
+def scholar_relations_page(id: str = Query(..., min_length=1, max_length=200), limit: int = Query(20, ge=1, le=50)):
+    try:
+        from .scholar_relations import relations
+        r = relations(id, limit=limit, include_external=True)
+    except Exception as exc:  # noqa: BLE001
+        return HTMLResponse(layout(title="Scholar 关系错误 · MedRadar", body=f'<div class="gap"><b>关系数据暂不可用：</b>{_e(type(exc).__name__)}: {_e(exc)}</div>', active="device"))
+    paper = r.get("paper") or {}
+    body = f'<h1>论文关系：{_e(id)}</h1><p class="small muted">总体状态：{_e(r.get("overall_status"))}</p>'
+    if paper:
+        body += f'<div class="card"><p><b>{_e(paper.get("title"))}</b></p><p class="small muted">关联产品：{_e(", ".join(r.get("products") or []) or "—")} · 关联公司：{_e(", ".join(r.get("companies") or []) or "—")}</p></div>'
+    for key, title, reason in (("citations", "引用该论文的工作", "citations"), ("references", "该论文引用的工作", "references")):
+        sec = r.get(key) or {}
+        body += f'<h2>{title}（{int(sec.get("total") or 0):,}）</h2><p class="small muted">来源：Europe PMC {_e(sec.get("status"))}；这是 {reason} 关系，不等于同产品证据。</p>'
+        if sec.get("error"): body += f'<p class="small muted">错误：{_e(sec.get("error"))}</p>'
+        for x in (sec.get("results") or [])[:limit]:
+            body += f'<div class="card" style="margin:8px 0"><p><a href="{_e(x.get("url"))}" target="_blank" rel="noopener">{_e(x.get("title"))}</a></p><p class="small muted">{_e(x.get("journal"))} · {_e(x.get("published_at"))} · {_e(x.get("authors"))}</p></div>'
+    for key, title in (("patents", "相关专利（本地覆盖，不等于完整专利检索）"), ("trials", "相关临床试验（本地覆盖）")):
+        sec = r.get(key) or {}
+        body += f'<h2>{title}（{int(sec.get("total") or 0):,}）</h2><p class="small muted">状态：{_e(sec.get("status"))}；{_e(sec.get("note"))}</p>'
+        for x in (sec.get("results") or [])[:5]:
+            label = x.get("title") or x.get("nct_id"); body += f'<div class="card" style="margin:8px 0"><p><a href="{_e(x.get("url"))}" target="_blank" rel="noopener">{_e(label)}</a></p><p class="small muted">{_e(x.get("patent_date") or x.get("start_date") or "")} {_e(x.get("lead_sponsor") or x.get("organization") or "")}</p></div>'
+    body += '<p class="small muted"><a href="/scholar">← 返回 Scholar 检索</a> · <a href="/scholar/similar?id=' + _e(id) + '">查看相似论文 →</a></p>'
+    return HTMLResponse(layout(title=f"Scholar 论文关系 · {id[:40]} · MedRadar", body=body, active="device"))
