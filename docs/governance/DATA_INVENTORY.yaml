@@ -1687,3 +1687,8 @@ entries:
     status: GREEN
     content: json
     synthetic: false
+  - path: docs/scholar/SEARCH-EVAL-AFTER-2026-12-20.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false

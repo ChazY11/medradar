@@ -1,0 +1,784 @@
+{
+  "schema": "medradar.scholar.search-eval-result.v1",
+  "generated_at": "2026-12-20",
+  "base": "http://127.0.0.1:8791",
+  "queries": [
+    {
+      "id": "Q01",
+      "query": "脉冲电场消融",
+      "total": 85,
+      "top5": [
+        {
+          "paper_id": "PMC13668056",
+          "pmid": "42877885",
+          "title": "Safety, Efficacy, and Effectiveness of Pulsed Field Ablation with Farapulse™ to Treat Atrial Fibrillation: A Prospective Single-center Study",
+          "score": 38.496,
+          "matched_terms": [
+            "pulsed field ablation"
+          ],
+          "match_reasons": [
+            "title matched: pulsed field ablation",
+            "fulltext matched: ABSTRACT Pulsed field ablation (PFA) using the Farapulse™ system (Boston Scientific, Marlborough, MA, USA) is a…",
+            "linked product/company metadata present"
+          ]
+        },
+        {
+          "paper_id": "PMC13454701",
+          "pmid": "42577612",
+          "title": "First use of pulsed field ablation in a patient with a deep brain stimulator: a case report.",
+          "score": 38.332,
+          "matched_terms": [
+            "pulsed field ablation"
+          ],
+          "match_reasons": [
+            "title matched: pulsed field ablation",
+            "fulltext matched: …Pulsed field ablation (PFA) for AF offers relative myocardial selectivity and a potentially improved safety profile…"
+          ]
+        },
+        {
+          "paper_id": "PMC13646009",
+          "pmid": "42762278",
+          "title": "Left ventricular ablation for ventricular tachycardia using a variable-loop circular pulsed field ablation catheter.",
+          "score": 38.321,
+          "matched_terms": [
+            "pulsed field ablation"
+          ],
+          "match_reasons": [
+            "title matched: pulsed field ablation",
+            "fulltext matched: ABSTRACT Pulsed field ablation (PFA) has been increasingly used for ventricular ablation. We present a novel…"
+          ]
+        },
+        {
+          "paper_id": "PMC13690093",
+          "pmid": "42923769",
+          "title": "Classic case report: concomitant pulsed field ablation, cavotricuspid isthmus ablation and percutaneous left atrial appendage occlusion in a patient with prior intracranial haemorrhage.",
+          "score": 38.289,
+          "matched_terms": [
+            "pulsed field ablation"
+          ],
+          "match_reasons": [
+            "title matched: pulsed field ablation",
+            "fulltext matched: …We report concomitant pulsed field ablation (PFA), cavotricuspid isthmus ablation, and pLAAO in a patient in…"
+          ]
+        },
+        {
+          "paper_id": "PMC13659130",
+          "pmid": "42871365",
+          "title": "Pulsed field ablation for persistent atrial fibrillation with atrioventricular reentrant tachycardia under tubeless general anesthesia: a case report.",
+          "score": 38.273,
+          "matched_terms": [
+            "pulsed field ablation"
+          ],
+          "match_reasons": [
+            "title matched: pulsed field ablation",
+            "fulltext matched: …Pulsed field ablation (PFA) is now increasingly adopted due to its great precision and improved safety…"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q02",
+      "query": "低灌注血氧",
+      "total": 16,
+      "top5": [
+        {
+          "paper_id": "PMC12568234",
+          "pmid": "41157505",
+          "title": "Invasive and Non-Invasive Remote Patient Monitoring Devices for Heart Failure: A Comparative Review of Technical Maturity and Clinical Readiness.",
+          "score": 10.843,
+          "matched_terms": [],
+          "match_reasons": [
+            "fulltext matched: …The pulse-oximeter (element 5, Figure 8) collects photoplethysmography signals, which are transferred to a mobile…"
+          ]
+        },
+        {
+          "paper_id": "PMC12428718",
+          "pmid": "40941681",
+          "title": "Continuous Wearable-Sensor Monitoring After Colorectal Surgery: A Systematic Review of Clinical Outcomes and Predictive Analytics.",
+          "score": 8.889,
+          "matched_terms": [],
+          "match_reasons": [
+            "fulltext matched: …Two causal paradigms likely coexist: (i) insufficient ambulation aggravates insulin resistance, splanchnic hypoperfusio"
+          ]
+        },
+        {
+          "paper_id": "PMC13608349",
+          "pmid": "42795439",
+          "title": "Feasibility of a SOFA-Derived Organ Dysfunction Score in Cats with Systemic Inflammatory Response Syndrome.",
+          "score": 8.839,
+          "matched_terms": [],
+          "match_reasons": [
+            "fulltext matched: …Pulse oximetry has inherent limitations during hypoperfusion and at low saturations [18]. Discussion > Future Direction"
+          ]
+        },
+        {
+          "paper_id": "PMC13797205",
+          "pmid": "43094928",
+          "title": "Symmetrical Peripheral Gangrene Complicating Septic Shock in an Elderly Patient Presenting With Gastrointestinal Symptoms: A Case Report",
+          "score": 8.434,
+          "matched_terms": [
+            "hypoperfusion",
+            "pulse oximetry"
+          ],
+          "match_reasons": [
+            "abstract matched: hypoperfusion",
+            "abstract matched: pulse oximetry",
+            "fulltext matched: …Because of severe peripheral hypoperfusion, peripheral pulse oximetry could not provide a reliable oxygen saturation me"
+          ]
+        },
+        {
+          "paper_id": "PMC13766531",
+          "pmid": "43029823",
+          "title": "Multi-Modal FHIR Sensor Fusion for Real-Time Clinical Decision Support: An Architecture for the Hospital Bedside and Its Extension Toward Remote Patient Monitoring.",
+          "score": 8.227,
+          "matched_terms": [],
+          "match_reasons": [
+            "fulltext matched: …Post-discharge heart failure patients monitored at home, for example, can transmit weight, SpO2 and resting…"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q03",
+      "query": "血氧运动伪影",
+      "total": 44,
+      "top5": [
+        {
+          "paper_id": "PMC13759759",
+          "pmid": "43031681",
+          "title": "Agreement of consumer wearable pulse oximeters across activity conditions and skin pigmentation",
+          "score": 23.26,
+          "matched_terms": [
+            "pulse oximetry"
+          ],
+          "match_reasons": [
+            "abstract matched: pulse oximetry",
+            "fulltext matched: …Wearable oximetry relies on photoplethysmography (PPG), which estimates arterial oxygen saturation using wavelength-dep"
+          ]
+        },
+        {
+          "paper_id": "PMC12474673",
+          "pmid": "40100556",
+          "title": "Reliability of an all-in-one wearable sensor for continuous vital signs monitoring in high-risk patients: the NIGHTINGALE clinical validation study.",
+          "score": 19.078,
+          "matched_terms": [
+            "SpO2"
+          ],
+          "match_reasons": [
+            "abstract matched: SpO2",
+            "fulltext matched: …Both an ear sensor measuring photoplethysmogram (PPG) for determination of SpO2 and BP, and a temperature…"
+          ]
+        },
+        {
+          "paper_id": "PMC11014368",
+          "pmid": "38610471",
+          "title": "Introducing the Pi-CON Methodology to Overcome Usability Deficits during Remote Patient Monitoring.",
+          "score": 17.163,
+          "matched_terms": [
+            "photoplethysmography"
+          ],
+          "match_reasons": [
+            "abstract matched: photoplethysmography",
+            "fulltext matched: …The Pi-CON Methodology > Recommended Technology to Apply the Pi-CON Methodology > Photoplethysmography Photoplethysmogr"
+          ]
+        },
+        {
+          "paper_id": "PMC11669869",
+          "pmid": "39661434",
+          "title": "Validation of a Wearable Sensor Prototype for Measuring Heart Rate to Prescribe Physical Activity: Cross-Sectional Exploratory Study.",
+          "score": 17.132,
+          "matched_terms": [
+            "photoplethysmography"
+          ],
+          "match_reasons": [
+            "abstract matched: photoplethysmography",
+            "fulltext matched: …In this context, photoplethysmography (PPG) is the most used technology for measuring and monitoring HR [16…"
+          ]
+        },
+        {
+          "paper_id": "PMC13765815",
+          "pmid": "43029509",
+          "title": "An ESP32-S3 Multimodal Wearable Sensor Platform with Embedded XGBoost for Focal-to-Bilateral Tonic-Clonic Seizure Detection and IoT Alerting.",
+          "score": 16.213,
+          "matched_terms": [
+            "photoplethysmography"
+          ],
+          "match_reasons": [
+            "abstract matched: photoplethysmography",
+            "fulltext matched: …The final seizure–decision pathway uses EMG and acceleration-derived features, while photoplethysmography (PPG), gyrosc"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q04",
+      "query": "脉搏血氧准确性",
+      "total": 0,
+      "top5": []
+    },
+    {
+      "id": "Q05",
+      "query": "血氧饱和度误差",
+      "total": 0,
+      "top5": []
+    },
+    {
+      "id": "Q06",
+      "query": "光电体积描记运动伪影",
+      "total": 0,
+      "top5": []
+    },
+    {
+      "id": "Q07",
+      "query": "便携式脉搏血氧仪验证",
+      "total": 0,
+      "top5": []
+    },
+    {
+      "id": "Q08",
+      "query": "呼吸机人机不同步",
+      "total": 58,
+      "top5": [
+        {
+          "paper_id": "PMC13720711",
+          "pmid": "42964839",
+          "title": "Patient-ventilator asynchrony during critical care transport: evidence and framework.",
+          "score": 30.093,
+          "matched_terms": [
+            "ventilator",
+            "patient-ventilator asynchrony"
+          ],
+          "match_reasons": [
+            "title matched: ventilator",
+            "title matched: patient-ventilator asynchrony",
+            "fulltext matched: …Patient–ventilator asynchrony (PVA) describes a mismatch between neural respiratory activity or ventilatory demand and "
+          ]
+        },
+        {
+          "paper_id": "PMC13778755",
+          "pmid": "43051668",
+          "title": "Artificial intelligence in monitoring noninvasive ventilation and high-flow nasal therapy: current knowledge and future expectations.",
+          "score": 24.408,
+          "matched_terms": [
+            "ventilator",
+            "asynchrony"
+          ],
+          "match_reasons": [
+            "abstract matched: ventilator",
+            "abstract matched: asynchrony",
+            "fulltext matched: …This limited approach contributes to patient–ventilator asynchrony, delayed recognition of deterioration and potentiall"
+          ]
+        },
+        {
+          "paper_id": "PMC13568798",
+          "pmid": "42740761",
+          "title": "Patient-ventilator asynchrony knowledge, attitudes, and practices among ICU health care professionals: questionnaire development",
+          "score": 24.305,
+          "matched_terms": [
+            "mechanical ventilation",
+            "patient-ventilator asynchrony"
+          ],
+          "match_reasons": [
+            "abstract matched: mechanical ventilation",
+            "title matched: patient-ventilator asynchrony",
+            "fulltext matched: …Conclusions:We developed a questionnaire to assess knowledge, attitudes, and practices related to patient-ventilator as"
+          ]
+        },
+        {
+          "paper_id": "PMC13548168",
+          "pmid": "42707864",
+          "title": "Physiology-guided mechanical ventilation: Monitoring, proportional assist, and bounded automation.",
+          "score": 22.869,
+          "matched_terms": [
+            "mechanical ventilation",
+            "asynchrony"
+          ],
+          "match_reasons": [
+            "title matched: mechanical ventilation",
+            "abstract matched: asynchrony",
+            "fulltext matched: …Search terms included combinations of “mechanical ventilation”, “patient-ventilator asynchrony”, “respiratory drive”, “"
+          ]
+        },
+        {
+          "paper_id": "PMC13559403",
+          "pmid": "42724293",
+          "title": "Artificial intelligence in mechanical ventilation: a narrative review of clinical applications and research gaps.",
+          "score": 22.623,
+          "matched_terms": [
+            "mechanical ventilation",
+            "patient-ventilator asynchrony"
+          ],
+          "match_reasons": [
+            "title matched: mechanical ventilation",
+            "abstract matched: patient-ventilator asynchrony",
+            "fulltext matched: …intubation prediction or assistance, ventilation strategy optimization, detection of patient-ventilator asynchrony (PVA"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q09",
+      "query": "呼吸机相关性肺损伤",
+      "total": 0,
+      "top5": []
+    },
+    {
+      "id": "Q10",
+      "query": "机械通气潮气量",
+      "total": 0,
+      "top5": []
+    },
+    {
+      "id": "Q11",
+      "query": "麻醉深度监测脑电",
+      "total": 0,
+      "top5": []
+    },
+    {
+      "id": "Q12",
+      "query": "无创连续血压",
+      "total": 75,
+      "top5": [
+        {
+          "paper_id": "PMC13783137",
+          "pmid": "42548231",
+          "title": "Current Approaches to Sedation and Anesthesia in Endoscopy Units: Integrating Pharmacology, Monitoring, and Patient Safety.",
+          "score": 13.183,
+          "matched_terms": [
+            "noninvasive blood pressure"
+          ],
+          "match_reasons": [
+            "abstract matched: noninvasive blood pressure",
+            "fulltext matched: …monitoring methods such as electrocardiography (ECG), noninvasive blood pressure (NIBP) measurement, and pulse oximetry"
+          ]
+        },
+        {
+          "paper_id": "PMC13818247",
+          "pmid": "43116019",
+          "title": "Comparison of Doppler and automated cuff blood pressure measurements with invasive monitoring in HeartMate 3 patients.",
+          "score": 12.445,
+          "matched_terms": [
+            "non-invasive blood pressure"
+          ],
+          "match_reasons": [
+            "abstract matched: non-invasive blood pressure",
+            "fulltext matched: …As the HM3 generates continuous flow independent of aortic valve opening, accurate non-invasive blood pressure…"
+          ]
+        },
+        {
+          "paper_id": "PMC12743425",
+          "pmid": "41346076",
+          "title": "Reducing False Alarm Rates and Workload in ICUs by Improving Arrhythmia Detection Algorithms of Patient Monitoring Systems.",
+          "score": 10.279,
+          "matched_terms": [],
+          "match_reasons": [
+            "fulltext matched: …The M50 is a monitoring device that measures ECG, heart rate, noninvasive blood pressure (NIBP), arterial…"
+          ]
+        },
+        {
+          "paper_id": "PMC12072364",
+          "pmid": "40364250",
+          "title": "Enhancing the Usability of Patient Monitoring Devices in Intensive Care Units: Usability Engineering Processes for Early Warning System (EWS) Evaluation and Design.",
+          "score": 9.884,
+          "matched_terms": [],
+          "match_reasons": [
+            "fulltext matched: …rate/pulse rate (HR/PR), non-invasive blood pressure (NIBP), oxygen saturation (SpO2), invasive blood pressure…"
+          ]
+        },
+        {
+          "paper_id": "PMC12484421",
+          "pmid": "40726275",
+          "title": "Wearable Technology in Surgery: New Developments Toward Real-Time Patient Monitoring.",
+          "score": 9.277,
+          "matched_terms": [],
+          "match_reasons": [
+            "fulltext matched: …Additionally, fibre‐optic‐based continuous blood pressure monitors and textile‐integrated systems are improving remote "
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q13",
+      "query": "无创血压校准",
+      "total": 0,
+      "top5": []
+    },
+    {
+      "id": "Q14",
+      "query": "心电运动伪影",
+      "total": 56,
+      "top5": [
+        {
+          "paper_id": "PMC13727897",
+          "pmid": "42972166",
+          "title": "Wearable Arrhythmia Detection: Moving from your Watch to your Shirt?",
+          "score": 16.341,
+          "matched_terms": [
+            "ECG",
+            "motion artefact"
+          ],
+          "match_reasons": [
+            "abstract matched: ECG",
+            "abstract matched: motion artefact",
+            "fulltext matched: …Some devices use both ECG and PPG. ECG electrocardiography, mApp mobile App, PPG photoplethysmographyThis diagram categ"
+          ]
+        },
+        {
+          "paper_id": "PMC13131388",
+          "pmid": "42023797",
+          "title": "Wearable SENsor to Diagnose and Assess SEverity of Aortic Stenosis (SENSE-AS): A Proof-of-Concept Study.",
+          "score": 15.002,
+          "matched_terms": [
+            "electrocardiogram"
+          ],
+          "match_reasons": [
+            "abstract matched: electrocardiogram",
+            "fulltext matched: …ECG = electrocardiography; PCG = phonocardiography; SCG = seismocardiography. Beat-to-beat ET was derived from AO to AC"
+          ]
+        },
+        {
+          "paper_id": "PMC10839362",
+          "pmid": "37881157",
+          "title": "Feasibility of cardiac-based seizure detection and prediction: A systematic review of non-invasive wearable sensor-based studies.",
+          "score": 13.713,
+          "matched_terms": [
+            "ECG"
+          ],
+          "match_reasons": [
+            "abstract matched: ECG",
+            "fulltext matched: …invasively measure signals such as accelerometer (ACC), electrocardiogram (ECG), electrodermal activity (EDA), and elec"
+          ]
+        },
+        {
+          "paper_id": "PMC12467467",
+          "pmid": "41018348",
+          "title": "Integrating Wearable Sensor Data With an AI-Based, Protocol-Flexible Triage Platform to Accelerate Decision-Making During the Golden Hour of Combat Casualty Care.",
+          "score": 13.043,
+          "matched_terms": [
+            "ECG"
+          ],
+          "match_reasons": [
+            "abstract matched: ECG",
+            "fulltext matched: …Although military‑issued wearable sensors, such as smartwatches capable of continuously monitoring electrocardiogram (E"
+          ]
+        },
+        {
+          "paper_id": "PMC11511516",
+          "pmid": "39459992",
+          "title": "A Novel Wearable Sensor for Measuring Respiration Continuously and in Real Time.",
+          "score": 12.911,
+          "matched_terms": [],
+          "match_reasons": [
+            "fulltext matched: …Results and Discussions > Motion Artifacts > Rubbing Impact Rubbing is another motion artefact which is most likely…"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q15",
+      "query": "心电信号处理",
+      "total": 48,
+      "top5": [
+        {
+          "paper_id": "PMC13727897",
+          "pmid": "42972166",
+          "title": "Wearable Arrhythmia Detection: Moving from your Watch to your Shirt?",
+          "score": 14.928,
+          "matched_terms": [
+            "ECG",
+            "signal processing"
+          ],
+          "match_reasons": [
+            "abstract matched: ECG",
+            "abstract matched: signal processing",
+            "fulltext matched: …Some devices use both ECG and PPG. ECG electrocardiography, mApp mobile App, PPG photoplethysmographyThis diagram categ"
+          ]
+        },
+        {
+          "paper_id": "PMC13131388",
+          "pmid": "42023797",
+          "title": "Wearable SENsor to Diagnose and Assess SEverity of Aortic Stenosis (SENSE-AS): A Proof-of-Concept Study.",
+          "score": 14.671,
+          "matched_terms": [
+            "electrocardiogram"
+          ],
+          "match_reasons": [
+            "abstract matched: electrocardiogram",
+            "fulltext matched: …ECG = electrocardiography; PCG = phonocardiography; SCG = seismocardiography. Beat-to-beat ET was derived from AO to AC"
+          ]
+        },
+        {
+          "paper_id": "PMC13727023",
+          "pmid": "42970757",
+          "title": "Exchange of High-Frequency Medical Monitoring Data Using Fast Healthcare Interoperability Resources for Interoperable Integration Into Clinical Practice and Research: Methodological Development Study.",
+          "score": 13.96,
+          "matched_terms": [
+            "electrocardiogram"
+          ],
+          "match_reasons": [
+            "abstract matched: electrocardiogram",
+            "fulltext matched: …Technologies such as electroencephalography (EEG), electrocardiography (ECG), and invasive blood pressure monitoring ge"
+          ]
+        },
+        {
+          "paper_id": "PMC13805019",
+          "pmid": "43082313",
+          "title": "Artificial Intelligence-Enabled Maternal and Fetal Monitoring Devices in Pregnancy: A Global Scoping Review and Evidence Mapping.",
+          "score": 13.665,
+          "matched_terms": [
+            "electrocardiography"
+          ],
+          "match_reasons": [
+            "abstract matched: electrocardiography",
+            "fulltext matched: …Results > Wearable Fetal Electrocardiography Karmakar et al. evaluated a non-invasive fetal ECG wearable in 70…"
+          ]
+        },
+        {
+          "paper_id": "PMC11644777",
+          "pmid": "39685969",
+          "title": "Automated Pipeline for Robust Cat Activity Detection Based on Deep Learning and Wearable Sensor Data.",
+          "score": 13.197,
+          "matched_terms": [
+            "signal processing"
+          ],
+          "match_reasons": [
+            "abstract matched: signal processing",
+            "fulltext matched: …particularly accelerometers, gyroscopes, and Photoplethysmogram (PPG) and Electrocardiogram (ECG) sensors, have been us"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q16",
+      "query": "患者监护报警疲劳",
+      "total": 0,
+      "top5": []
+    },
+    {
+      "id": "Q17",
+      "query": "远程患者监护心力衰竭",
+      "total": 0,
+      "top5": []
+    },
+    {
+      "id": "Q18",
+      "query": "可穿戴传感器连续监测",
+      "total": 0,
+      "top5": []
+    },
+    {
+      "id": "Q19",
+      "query": "超声影像算法",
+      "total": 0,
+      "top5": []
+    },
+    {
+      "id": "Q20",
+      "query": "超声造影剂安全性",
+      "total": 0,
+      "top5": []
+    },
+    {
+      "id": "Q21",
+      "query": "医学超声换能器",
+      "total": 0,
+      "top5": []
+    },
+    {
+      "id": "Q22",
+      "query": "微创外科机器人",
+      "total": 0,
+      "top5": []
+    },
+    {
+      "id": "Q23",
+      "query": "手术机器人触觉反馈",
+      "total": 0,
+      "top5": []
+    },
+    {
+      "id": "Q24",
+      "query": "吻合器吻合口漏",
+      "total": 53,
+      "top5": [
+        {
+          "paper_id": "PMC13613289",
+          "pmid": "",
+          "title": "Robotic vs. Laparoscopic Stapling in Robotic Total Mesorectal Excision: A Prospective Cohort Study.",
+          "score": 44.267,
+          "matched_terms": [
+            "stapler",
+            "anastomotic leak"
+          ],
+          "match_reasons": [
+            "abstract matched: stapler",
+            "abstract matched: anastomotic leak"
+          ]
+        },
+        {
+          "paper_id": "PMC11132375",
+          "pmid": "",
+          "title": "Comparison of pressure resistance of double-rows and triple-rows circular stapler in rectal double stapling technique: In vitro study.",
+          "score": 43.625,
+          "matched_terms": [
+            "stapler",
+            "anastomotic leak"
+          ],
+          "match_reasons": [
+            "title matched: stapler",
+            "abstract matched: anastomotic leak"
+          ]
+        },
+        {
+          "paper_id": "PMC11979101",
+          "pmid": "",
+          "title": "Circular staplers and anastomotic leakage in colorectal surgery: meta-analysis.",
+          "score": 40.054,
+          "matched_terms": [
+            "stapler",
+            "anastomotic leak"
+          ],
+          "match_reasons": [
+            "title matched: stapler",
+            "title matched: anastomotic leak"
+          ]
+        },
+        {
+          "paper_id": "PMC10627892",
+          "pmid": "",
+          "title": "Risk of anastomotic leakage with two-row versus three-row manual circular staplers in colorectal anastomosis: a U.S. cohort study.",
+          "score": 40.018,
+          "matched_terms": [
+            "stapler",
+            "anastomotic leak"
+          ],
+          "match_reasons": [
+            "title matched: stapler",
+            "title matched: anastomotic leak"
+          ]
+        },
+        {
+          "paper_id": "PMC11473663",
+          "pmid": "",
+          "title": "The impact of powered circular staplers on anastomotic leak in left-sided colorectal cancer surgeries.",
+          "score": 39.919,
+          "matched_terms": [
+            "stapler",
+            "anastomotic leak"
+          ],
+          "match_reasons": [
+            "title matched: stapler",
+            "title matched: anastomotic leak"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q25",
+      "query": "超声刀热损伤",
+      "total": 10,
+      "top5": [
+        {
+          "paper_id": "PMC11574216",
+          "pmid": "",
+          "title": "Comparing Thermal Damage Using Monopolar Hook Versus Harmonic Scalpel in Total Laparoscopic Hysterectomy; A Double-Blind Randomized Controlled Trial.",
+          "score": 41.525,
+          "matched_terms": [
+            "harmonic scalpel",
+            "thermal injury"
+          ],
+          "match_reasons": [
+            "title matched: harmonic scalpel",
+            "abstract matched: thermal injury"
+          ]
+        },
+        {
+          "paper_id": "PMC10645797",
+          "pmid": "",
+          "title": "A Comparison of Harmonic Scalpel and Conventional Techniques for Thyroidectomy.",
+          "score": 38.847,
+          "matched_terms": [
+            "ultrasonic shears",
+            "thermal injury"
+          ],
+          "match_reasons": [
+            "abstract matched: ultrasonic shears",
+            "abstract matched: thermal injury"
+          ]
+        },
+        {
+          "paper_id": "PMC13313864",
+          "pmid": "",
+          "title": "Value of using ultrasonic shears in reducing seroma formation after axillary lymph node dissection in breast cancer patients.",
+          "score": 27.684,
+          "matched_terms": [
+            "ultrasonic shears",
+            "thermal injury"
+          ],
+          "match_reasons": [
+            "title matched: ultrasonic shears",
+            "abstract matched: thermal injury"
+          ]
+        },
+        {
+          "paper_id": "PMC10034285",
+          "pmid": "",
+          "title": "Use of a Harmonic scalpel for laparoscopic adrenalectomy in two cats.",
+          "score": 26.475,
+          "matched_terms": [
+            "harmonic scalpel",
+            "thermal damage"
+          ],
+          "match_reasons": [
+            "title matched: harmonic scalpel",
+            "abstract matched: thermal damage"
+          ]
+        },
+        {
+          "paper_id": "PMC4978547",
+          "pmid": "",
+          "title": "Harmonic Scalpel versus Monopolar Electrocauterization in Cholecystectomy.",
+          "score": 26.222,
+          "matched_terms": [
+            "harmonic scalpel",
+            "thermal damage"
+          ],
+          "match_reasons": [
+            "title matched: harmonic scalpel",
+            "abstract matched: thermal damage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q26",
+      "query": "外科吻合器钉线",
+      "total": 0,
+      "top5": []
+    },
+    {
+      "id": "Q27",
+      "query": "导管电穿孔消融",
+      "total": 0,
+      "top5": []
+    },
+    {
+      "id": "Q28",
+      "query": "脉冲电场消融房颤",
+      "total": 0,
+      "top5": []
+    },
+    {
+      "id": "Q29",
+      "query": "房颤导管消融",
+      "total": 0,
+      "top5": []
+    },
+    {
+      "id": "Q30",
+      "query": "左心耳封堵器",
+      "total": 0,
+      "top5": []
+    }
+  ]
+}
