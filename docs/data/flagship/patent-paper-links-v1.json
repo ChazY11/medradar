@@ -1,0 +1,104 @@
+{
+  "schema": "medradar.flagship.patent-paper-links.v1",
+  "generated_at": "2026-12-20",
+  "association_levels": {
+    "technology_term_only": "同一技术术语/技术结构相关（不等于产品使用、共同发明人或引用关系）",
+    "inventor_overlap_candidate": "共同发明人/作者候选（姓名相同不认定同一人，需官方身份核验）",
+    "institution_overlap_candidate": "共同机构候选（需机构归属核验）",
+    "citation_link": "专利引用论文或论文引用专利（需原文/数据库记录）"
+  },
+  "disclaimers": [
+    "专利文本与权利要求不点名 FARAWAVE 产品不等于产品实施或侵权/FTO 结论。",
+    "现有专利笔记未核实 US10172673B2 的发明人，因此不建立共同发明人关系。",
+    "WO2018201037A1 公开的发明人 Raju Viswanathan 等为 Google Patents/WIPO OCR 页面摘录，需官方文本复核。",
+    "论文作者与专利发明人未发现已核实重合；本关联仅为技术术语/技术结构相关。"
+  ],
+  "patents": [
+    {
+      "patent_id": "WO2018201037A1",
+      "title": "Systems, devices, and methods for delivery of pulsed electric field ablative energy to endocardial tissue",
+      "assignee": "Farapulse Inc",
+      "priority_date": "2017-04-28",
+      "filing_date": "2018-04-27",
+      "publication_date": "2018-11-01",
+      "application_number": "PCT/US2018/029938",
+      "status": "Google Patents 显示 Ceased（待 WIPO 官方复核）",
+      "inventors": [
+        "Raju Viswanathan",
+        "Allan Zingeler",
+        "Gary Long",
+        "Jean-Luc Pageard",
+        "Brittney Hachey"
+      ],
+      "inventors_status": "公开 Google Patents / WIPO OCR 摘录，待官方文本复核",
+      "url": "https://patents.google.com/patent/WO2018201037A1",
+      "evidence_grade": "B",
+      "relation_to_product": "技术结构与 FARAWAVE basket/flower 多支条多电极设计同源候选；不构成法律 FTO 结论"
+    },
+    {
+      "patent_id": "US10172673B2",
+      "title": "Systems devices, and methods for delivery of pulsed electric field ablative energy to endocardial tissue",
+      "assignee": "Farapulse, Inc.",
+      "priority_date": "2016-01-05",
+      "filing_date": "2017-09-21",
+      "publication_date": "2019-01-08",
+      "application_number": "US15/711,266",
+      "status": "Google Patents 显示 Active；USPTO 官方文本待复核",
+      "inventors": [],
+      "inventors_status": "现有笔记未核实发明人，不建立共同发明人关系",
+      "url": "https://patents.google.com/patent/US10172673B2",
+      "evidence_grade": "B",
+      "relation_to_product": "Farapulse PFA 专利同族相关；权利要求 1 强调 loop 三凹结构；不构成产品实施结论"
+    }
+  ],
+  "links": [
+    {
+      "patent_id": "WO2018201037A1",
+      "pmid": "40412875",
+      "association_level": "technology_term_only",
+      "basis": "论文主题为 pentaspline Farawave PFA 导管；专利摘要/权利要求为 splines 多电极、花/篮形态电穿孔消融。仅有技术术语/结构相关；论文作者 Oates/Turagam 与专利发明人名单无已核实重合；未取得专利引用该论文的证据。"
+    },
+    {
+      "patent_id": "WO2018201037A1",
+      "pmid": "41985549",
+      "association_level": "technology_term_only",
+      "basis": "论文比较 pentaspline vs circular PFA 导管；专利涉及多支条电极 PFA 导管结构。仅技术术语相关，未核实产品使用/发明人/引用关系。"
+    },
+    {
+      "patent_id": "WO2018201037A1",
+      "pmid": "39694575",
+      "association_level": "technology_term_only",
+      "basis": "论文真实世界登记使用 FARAWAVE pentaspline 导管；专利为 Farapulse 多支条电极 PFA 候选同族。仅技术领域相关，不构成产品—专利权项结论。"
+    },
+    {
+      "patent_id": "WO2018201037A1",
+      "pmid": "39515496",
+      "association_level": "technology_term_only",
+      "basis": "论文比较包括 FARAPULSE pentaspline 在内的两种 PFA 系统；专利涉及多支条 PFA 消融导管。仅技术术语相关，无已核实发明人重合或引用证据。"
+    },
+    {
+      "patent_id": "US10172673B2",
+      "pmid": "40412875",
+      "association_level": "technology_term_only",
+      "basis": "专利涉及 PFA 导管 splines/电极构型；论文为 Farawave pentaspline 综述。仅技术结构/术语相关；US10172673B2 发明人未核实，不建立共同发明人关系。"
+    },
+    {
+      "patent_id": "US10172673B2",
+      "pmid": "41985549",
+      "association_level": "technology_term_only",
+      "basis": "专利涉及多支条 PFA 导管构型；论文比较 pentaspline vs circular PFA。仅技术术语相关，无引用/发明人核实证据。"
+    },
+    {
+      "patent_id": "US10172673B2",
+      "pmid": "39694575",
+      "association_level": "technology_term_only",
+      "basis": "专利涉及 PFA 导管支条/电极；论文为 FARAWAVE 真实世界登记。仅技术领域相关，不构成产品实施或专利范围结论。"
+    },
+    {
+      "patent_id": "US10172673B2",
+      "pmid": "39515496",
+      "association_level": "technology_term_only",
+      "basis": "专利涉及多支条 PFA 导管；论文比较两种 PFA 系统。仅技术术语相关，无已核实共同发明人或引用证据。"
+    }
+  ]
+}
