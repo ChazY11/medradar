@@ -695,3 +695,10 @@
 
 - 通用基础档案新增“关键页级证据定位”章节：读取 research-package fda_documents.key_pages，为 PDF 文档生成 #page=N 物理页链接，非 PDF 官方记录页单独列出；MX850、TriClip、EVOQUE、Voluson、Hugo、HARMONIC、Masimo 已获得真实页级定位。
 - Micra P150033B 与 Evita 510(k) 记录在研究包 key_pages 中无 PDF 物理页码（API/HTML 镜像），页面保留官方记录页，不伪造页码。
+
+
+## INTEGRATION-002C · 论文—产品双向关联（FARAWAVE 回归）
+
+- 新增 docs/data/flagship/paper-associations-v1.json：录入 PMID 40412875、41985549、39694575、39515496 的真实标题/期刊/日期/DOI/摘要摘录/关联等级。
+- 严格区分产品系列直接研究（40412875、39694575、39515496）与技术路线相关（41985549，摘要未明确 FARAWAVE 品牌），未将任何论文归为 31mm 精确型号直接研究。
+- FARAWAVE 页面新增“相关论文与关联等级”章节 + /paper?id=PMID 站内入口；基础档案页面显示无直接研究边界；论文页反向注入关联旗舰档案区块。

@@ -499,3 +499,17 @@ def test_flagship_publish_generic_page_locators():
         html = F.generic_product_html(name)
         assert needle in html, (name, needle)
         assert html.count('#page=') >= 5, name
+
+
+def test_integration_paper_product_association():
+    html = F.product_html(F._load('FARAWAVE-01'))
+    for pmid in ('40412875','41985549','39694575','39515496'):
+        assert pmid in html
+        assert '/paper?id=' + pmid in html
+    assert '精确型号直接研究' in html and '产品系列直接研究' in html and '技术路线 / 方法相关' in html
+    assert '关联等级' in html and 'id="fp-papers"' in html
+    generic = F.generic_product_html('06-INTELLIVUE-MX850')
+    assert 'id="fp-papers"' in generic and '当前无经核实的型号直接研究' in generic
+    rev = F.paper_product_links_html('40412875')
+    assert '/flagship/farawave-31mm' in rev and '产品系列直接研究' in rev
+    assert F.paper_product_links_html('99999999') == ''

@@ -1,0 +1,74 @@
+{
+  "schema": "medradar.flagship.paper-associations.v1",
+  "generated_at": "2026-12-20",
+  "association_levels": {
+    "exact_model_direct": "精确型号直接研究（目标型号/REF/UDI 明确）",
+    "product_series_direct": "产品系列直接研究（明确报道该产品系列，但不限定目标型号）",
+    "technology_method_related": "技术路线 / 方法相关（未确认具体品牌型号）",
+    "mentioned_only": "原文仅提及产品/公司",
+    "reference_only": "仅参考文献出现",
+    "field_candidate": "同领域候选（仅作为探索线索）"
+  },
+  "papers": [
+    {
+      "pmid": "40412875",
+      "title": "Catheters and Tools with Pulsed Field Ablation: Pentaspline Farawave.",
+      "journal": "Card Electrophysiol Clin",
+      "date": "2025 Jun",
+      "doi": "10.1016/j.ccep.2025.02.014",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40412875/",
+      "product_ids": [
+        "FARAWAVE-01"
+      ],
+      "association_level": "product_series_direct",
+      "model_scope": "FARAWAVE 五瓣式 PFA 导管（综述，未限定 31 mm）",
+      "evidence": "摘要明确使用“Farawave pentaspline PFA catheter”，为综述/技术介绍，不是 31 mm 独立临床研究。",
+      "excerpt": "This review summarizes the development of the Farawave pentaspline PFA catheter, evidence for the safety and efficacy in treating AF, and future directions for its use in cardiac electrophysiology."
+    },
+    {
+      "pmid": "41985549",
+      "title": "Comparative 1-year outcomes of pentaspline versus circular array pulsed field ablation for pulmonary vein isolation with adjunctive atrial lines.",
+      "journal": "Heart Rhythm",
+      "date": "2026 Jul",
+      "doi": "10.1016/j.hrthm.2026.03.1914",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41985549/",
+      "product_ids": [
+        "FARAWAVE-01"
+      ],
+      "association_level": "technology_method_related",
+      "model_scope": "pentaspline vs circular PFA（摘要未明确写 FARAWAVE/31 mm）",
+      "evidence": "摘要仅确认比较 pentaspline 与 circular PFA 导管；未在摘要中明确品牌 FARAWAVE 或目标型号 31 mm，因此不归为型号直接证据。",
+      "excerpt": "This study aimed to compare 1-year clinical outcomes and procedural performance of pentaspline versus circular PFA catheters for PVI with additional left atrial roof line ablation (LARA)."
+    },
+    {
+      "pmid": "39694575",
+      "title": "Pulsed-field ablation of atrial fibrillation with a pentaspline catheter across National Health Service England centres.",
+      "journal": "Open Heart",
+      "date": "2024 Dec 18",
+      "doi": "10.1136/openhrt-2024-003094",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39694575/",
+      "product_ids": [
+        "FARAWAVE-01"
+      ],
+      "association_level": "product_series_direct",
+      "model_scope": "FARAWAVE（Boston Scientific）五瓣式导管真实世界登记；未限定 31 mm",
+      "evidence": "摘要明确写“FARAWAVE, Boston Scientific”的 pentaspline PFA catheter；属产品系列真实世界研究，不能直接等同于单一 31 mm 型号结果。",
+      "excerpt": "...procedures using a single-shot, pentaspline, multielectrode PFA catheter (FARAWAVE, Boston Scientific) between June 2022 and ..."
+    },
+    {
+      "pmid": "39515496",
+      "title": "Comparative evaluation of 2 pulsed field ablation systems for atrial fibrillation: Insights from real-world clinical implementation and short-term outcomes.",
+      "journal": "Heart Rhythm",
+      "date": "2025 Sep",
+      "doi": "10.1016/j.hrthm.2024.10.068",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39515496/",
+      "product_ids": [
+        "FARAWAVE-01"
+      ],
+      "association_level": "product_series_direct",
+      "model_scope": "FARAPULSE / pentaspline PFA system（系统级；未限定 31 mm 导管）",
+      "evidence": "摘要明确提及 FARAPULSE (Boston Scientific) pentaspline PFA catheter，并与 circular PFA 平台比较；属系统/产品系列证据，不是 31 mm 独立研究。",
+      "excerpt": "...the PFA system employing a pentaspline PFA catheter (FARAPULSE, Boston Scientific, Marlborough, MA) and a platform using a circular ..."
+    }
+  ]
+}
