@@ -12512,9 +12512,9 @@ def paper_page(*, record: Mapping[str, Any] | None, terms: Sequence[Mapping[str,
                 f'<td class="muted small">{esc(str(item.get("journal") or ""))}</td>'
                 f'<td class="muted small">{esc(str(item.get("published_at") or ""))}</td></tr>'
                 for item in title_matches)
-            found = (f'<h2>标题里有这几个字的有 {len(title_matches)} 篇</h2>'
-                     '<p class="small muted">按标题文字匹配，不是唯一识别——同名论文会有多个，'
-                     '改写或截断的标题匹配不到。点开确认是哪一篇。</p>'
+            found = (f'<h2>相关论文候选有 {len(title_matches)} 篇</h2>'
+                     '<p class="small muted">按 Scholar 术语扩展 / 标题与摘要匹配给出候选，不是唯一识别；'
+                     '点开确认是哪一篇。</p>'
                      f'<div class="card"><table><thead><tr><th>标题</th><th>期刊</th>'
                      f'<th>发表日期</th></tr></thead><tbody>{rows}</tbody></table></div>')
         elif _claims_to_be_paper_id(paper_id):
