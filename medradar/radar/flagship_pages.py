@@ -247,6 +247,8 @@ PAGE_CSS = """
 .fp-skip{position:absolute;left:-9999px;top:0;z-index:100;background:#fff;color:var(--fp-accent);padding:8px 12px;border:1px solid var(--fp-accent);border-radius:3px}.fp-skip:focus{left:12px}
 
 @media print{#fp-progress{display:none!important}}
+
+.fp-crumb{font-size:12px;color:var(--fp-muted);margin:0 0 6px}.fp-crumb a{color:var(--fp-accent);text-decoration:none}.fp-crumb a:hover{text-decoration:underline}
 """
 
 def _visual_block(data=None) -> str:
@@ -839,6 +841,7 @@ def product_html(data) -> str:
     if is_fara:
         hero = f'''<style>{PAGE_CSS}</style><div class="fp">
 <div class="fp-hero fp-hero--product">
+<nav class="fp-crumb" aria-label="面包屑"><a href="/flagship">旗舰技术档案</a> <span aria-hidden="true">/</span> <span>FARAWAVE 1.0 31 mm</span></nav>
  <div class="fp-hero-grid">
   <div class="fp-hero-copy">
    <div class="fp-eyebrow">MedRadar Intelligence · 旗舰技术档案</div>

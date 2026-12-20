@@ -587,3 +587,8 @@
 
 - beforeunload 时将 scrollY 存入 sessionStorage；navigation type=reload 且无 hash 时延迟 80ms 恢复滚动位置。
 - 有 hash 时仍优先锚点/章节恢复；与 mode 参数持久化兼容。
+
+
+## 99. Round 152 · 首屏面包屑导航
+
+- FARAWAVE 首屏新增“旗舰技术档案 / FARAWAVE 1.0 31 mm”面包屑，可直接返回 /flagship 列表。
