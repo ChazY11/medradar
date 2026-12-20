@@ -386,3 +386,10 @@ def test_round152_breadcrumb_navigation():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'class="fp-crumb"' in html and 'href="/flagship"' in html
     assert 'FARAWAVE 1.0 31 mm' in html
+
+
+def test_round153_hero_official_product_page_link():
+    d=F._load('FARAWAVE-01'); html=F.product_html(d)
+    assert '官方产品页 ↗' in html
+    s01=next(s for s in d['sources'] if s.get('id')=='S01')
+    assert s01['url'] in html

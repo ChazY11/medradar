@@ -592,3 +592,8 @@
 ## 99. Round 152 · 首屏面包屑导航
 
 - FARAWAVE 首屏新增“旗舰技术档案 / FARAWAVE 1.0 31 mm”面包屑，可直接返回 /flagship 列表。
+
+
+## 100. Round 153 · 首屏官方产品页直达
+
+- 首屏证据新鲜度行新增“官方产品页 ↗”，直接打开 S01 Boston Scientific 官方产品页，新标签且 noopener。
