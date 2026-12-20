@@ -83,6 +83,34 @@
 钉住声明里的阈值与工具常量 `SAME_EVENT_DAYS` 相等、且不再承诺一个工具不做的窗口。**8/10 与 1/10 这两个数不变**：
 它们来自 R20 的生产实测，本轮改的是样本描述自己的方式。
 
+**未命中的原因、坏样本日期与不可用的词表也改了口径（2026-12-20 修，合成台账实测；生产库不在本机）：**
+
+1. **未命中现在说清缺的是哪一边。** 原来只印一句「未命中」，把「标题形态」和「语料没有」读成同一件事。
+   现在在**同一次全库扫描**里数出 `company_only_rows`（只命中公司词的记录数）与 `product_only_rows`（只命中产品词的），
+   据此给出 `miss_reason`：`split_across_titles`（两侧都命中，但没有一条标题同时含两者——标题形态，可修）、
+   `product_words_absent`（只有公司词）、`company_words_absent`（只有产品词）、`absent_from_corpus`（两侧都是 0——覆盖缺口），
+   并各附一条例子标题。测试 `tests/test_recall_baseline_miss_names_which_word_list_failed.py`（8 条）。
+
+2. **`date` 不是日期的样本行不再中断整轮。** `search()` 原来一开头就 `_moment(event["date"] + "T00:00:00Z")`，
+   手编样本文件里一条坏日期就抛 `ValueError`，十条事件一条也没跑。现在这种行 `same_event` 为 `null`
+   （既不算同一件事也不算另一件事）、**不进发现率分母**（`events_rated` 写出分母，`sample_date_invalid_ids` 列出 id），
+   **仍留在关键词覆盖**（检索本来就不读样本日期）；`other_event` 数的是 `same_event is False`，
+   所以未判定的行不会被当成发现。测试 `tests/test_recall_baseline_malformed_sample_date_does_not_end_the_run.py`（8 条）。
+
+3. **词表不可用是坏样本行，不是关于语料的发现。** `company_any` / `product_any` 是检索输入，五种形状都曾给出
+   看起来像覆盖率结论的数字：把词表写成单个字符串 `"Axonics"` 会被**逐字符**迭代，词 `a` 命中无关的 Masimo 标题
+   （`found 1`、`keyword_coverage 1.0`）；`["", "Axonics"]` 里的空字符串在**每个**标题里，命中了 Medtronic 的召回；
+   `[780]` 抛 `AttributeError: 'int' object has no attribute 'lower'` 结束整轮；`[]` 被报成
+   `miss_reason: product_words_absent`（等于告诉读者语料里产品拼法不同，而这一行根本没写产品）；缺键直接 `KeyError`，
+   十条行一条都没有结果。五者是同一件事：**这一行无法检索**。现在扫描前就检查，写出字段与问题
+   （`sample_words_problem`）与 id，**从两个分母都剔除**（`events_searchable` 是关键词覆盖的分母，
+   `events_rated` 是发现率的分母），且**不计入 `missed`**——「未发现」是这一行并不作出的覆盖结论；整轮继续。
+   测试 `tests/test_recall_baseline_unsearchable_sample_row.py`（14 条）。真实样本文件被测试钉住：10 行的两个词表
+   都是非空字符串列表，所以 `events_searchable == events == events_rated == 10`。
+
+**8/10 与 1/10 这两个数不变**：它们来自 R20 的生产实测，这三处改的是「未命中或行本身不可用时工具怎么念」，
+不是测量结果。
+
 ## 二、这说明什么
 
 我们的语料**没有** 2021–2024 年的这些具体事件，只有 2025–2026 年同公司的其它事件。
