@@ -445,3 +445,9 @@ def test_round186_faq_jsonld_matches_visible_faq():
     html=F.product_html(F._load('FARAWAVE-01'))
     for q in ('这是什么产品？','31 mm、35 mm 和 FARAWAVE NAV 有什么区别？','ADVENT 和 ADVANTAGE AF 有什么不同？','召回 Z-2278-2025 是什么问题？','证据等级如何阅读？','页面上的中文是官方译本吗？'):
         assert html.count(q) >= 2, q
+
+
+def test_round199_s003_s007_not_split_into_source_links():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'href="#src-S00"' not in html
+    assert 'S003/S007' in html

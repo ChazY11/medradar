@@ -188,8 +188,8 @@ def test_product_follow_uses_stable_001a_product_ids():
 
 def test_settings_save_persists_default_view_before_writing_prefs():
     src = mr.SCRIPT
-    i = src.index("保存设置")
-    seg = src[i:i+900]
+    i = src.index("var sv=el('button','mr-btn mr-on','保存设置');")
+    seg = src[i:i+1300]
     assert "prefs.default_view='my'" in seg
     assert seg.index("prefs.default_view='my'") < seg.index("savePrefs(prefs)")
 
@@ -534,7 +534,7 @@ def test_safety_toggle_and_summary_aria():
 
 def test_reset_all_requires_second_click():
     js = mr.SCRIPT
-    for token in ['resetAll.dataset.armed', '再点一次确认重置', '重置全部偏好', "toast('已重置全部偏好')"]:
+    for token in ['resetAll.dataset.armed', '再点一次确认重置', '重置全部偏好', "toast(_saved?'已重置全部偏好'"]:
         assert token in js, token
 
 
@@ -837,4 +837,45 @@ def test_mobile_keyboard_hints_on_search_inputs():
 def test_panel_opener_aria_expanded_state():
     js = mr.SCRIPT
     for token in ["panel.opener.setAttribute('aria-haspopup','dialog');panel.opener.setAttribute('aria-controls','mr-panel-overlay');panel.opener.setAttribute('aria-expanded','true');", "function closePanel(){var p=document.getElementById('mr-panel-overlay');if(panel.opener&&panel.opener.setAttribute){try{panel.opener.setAttribute('aria-expanded','false');}catch(_e){}}"]:
+        assert token in js, token
+
+
+def test_card_company_and_tech_follow_limits():
+    js = mr.SCRIPT
+    for token in ["if(prefs.selected_company_ids.length>=MR_LIMITS.selected_company_ids){toast('关注企业已达上限 '+MR_LIMITS.selected_company_ids+' 家');return;}", "if(prefs.selected_domains.length>=MR_LIMITS.selected_domains){toast('关注技术方向已达上限 '+MR_LIMITS.selected_domains+' 个');return;}"]:
+        assert token in js, token
+
+
+def test_reduce_muted_domains_limit():
+    js = mr.SCRIPT
+    for token in ["if(oldM.length>=MR_LIMITS.discovery_muted_domains&&_wasNew){toast('被减少的推荐已达上限 '+MR_LIMITS.discovery_muted_domains+' 个，请在设置中恢复');return;}", "prefs.discovery_muted_domains=_merged.slice(0,MR_LIMITS.discovery_muted_domains);"]:
+        assert token in js, token
+
+
+def test_panel_checkbox_limits():
+    js = mr.SCRIPT
+    for token in ["function _cap(arr,lim,id,msg){if(t.checked&&arr.length>=lim&&arr.indexOf(id)<0){t.checked=false;toast(msg+'已达上限 '+lim+' 个');return false;}return true;}", "if(_cap(panel.draft.selected_company_ids,MR_LIMITS.selected_company_ids,t.dataset.co,'关注企业'))", "if(_cap(panel.draft.selected_domains,MR_LIMITS.selected_domains,t.dataset.dom,'关注领域'))", "if(_cap(panel.draft.selected_event_types,MR_LIMITS.selected_event_types,t.dataset.eventFilter,'临时事件类型'))"]:
+        assert token in js, token
+
+
+def test_discovery_tab_does_not_overwrite_default_view():
+    js = mr.SCRIPT
+    assert "ui.mode=m;if(m!=='discovery'){prefs.default_view=m;savePrefs(prefs);}renderAll();" in js
+
+
+def test_storage_failure_warning_and_toasts():
+    js = mr.SCRIPT
+    for token in ["if(!storageOk)parts.push('浏览器存储写入失败：本次更改仅在当前页面有效，刷新或关闭后不会保留');", "toast(_saved?'设置已保存，我的情报已更新':'浏览器无法保存设置，本次设置仅在当前页面生效');", "toast(_saved?'已保存为我的关注':'浏览器无法保存设置，本次操作仅在当前页面生效');", "toast(_saved?'已重置全部偏好':'浏览器无法保存设置，本次操作仅在当前页面生效');"]:
+        assert token in js, token
+
+
+def test_cross_tab_storage_sync():
+    js = mr.SCRIPT
+    token = "window.addEventListener('storage',function(e){if(e.key!==STORE||panel.open)return;prefs=loadPrefs();ui.sort=prefs.sort_preference||ui.sort;if(ui.mode==='discovery'&&!hasDiscovery())ui.mode='all';renderAll();});"
+    assert token in js
+
+
+def test_card_actions_warn_on_storage_failure():
+    js = mr.SCRIPT
+    for token in ["savePrefs(prefs);if(!storageOk)toast('浏览器无法保存设置，本次操作仅在当前页面生效');renderAll();return;", "else toast(had?'已取消不感兴趣':'已标记不感兴趣，我的情报中不再显示',function(){", "if(!storageOk)toast('浏览器无法保存设置，本次操作仅在当前页面生效');else toast('已减少此类推荐，可在设置中恢复',function(){"]:
         assert token in js, token
