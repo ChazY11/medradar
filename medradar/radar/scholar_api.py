@@ -1,0 +1,74 @@
+"""FastAPI surface for MedRadar Scholar (/api/scholar)."""
+from __future__ import annotations
+
+from fastapi import APIRouter, Query
+from fastapi.responses import JSONResponse
+
+from .scholar import index_stats, paper_detail, search, similar
+
+router = APIRouter(prefix="/api/scholar", tags=["scholar"])
+
+
+def _overall(status: dict) -> str:
+    vals = list(status.values())
+    if vals and all(v == "ok" for v in vals):
+        return "ok"
+    if any(v == "ok" for v in vals):
+        return "partial"
+    return "error"
+
+
+@router.get("/search")
+def scholar_search(
+    q: str = Query(..., min_length=1, max_length=500),
+    limit: int = Query(20, ge=1, le=50),
+    scope: str = Query("local", pattern="^(local|external|both)$"),
+    sort: str = Query("relevance", pattern="^(relevance|date|citations)$"),
+):
+    try:
+        body = search(q, limit=limit, scope=scope, sort=sort)
+    except FileNotFoundError as exc:
+        return JSONResponse(status_code=503, content={"status": "error", "error": "local_index_missing", "detail": str(exc), "query": q})
+    except Exception as exc:  # noqa: BLE001
+        return JSONResponse(status_code=500, content={"status": "error", "error": f"{type(exc).__name__}: {exc}", "query": q})
+    body["overall_status"] = _overall(body.get("status") or {})
+    return body
+
+
+@router.get("/paper")
+def scholar_paper(id: str = Query(..., min_length=1, max_length=200), scope: str = Query("local", pattern="^(local|external|both)$")):
+    try:
+        row = paper_detail(id)
+    except FileNotFoundError as exc:
+        return JSONResponse(status_code=503, content={"status": "error", "error": "local_index_missing", "detail": str(exc)})
+    except Exception as exc:  # noqa: BLE001
+        return JSONResponse(status_code=500, content={"status": "error", "error": f"{type(exc).__name__}: {exc}"})
+    if row:
+        return {"status": "ok", "scope": "local", "paper": row}
+    if scope == "local":
+        return JSONResponse(status_code=404, content={"status": "not_found", "scope": "local", "error": "not_in_local_index", "query": id,
+                                                        "note": "本地索引未收录；可显式使用 scope=external 或 /api/scholar/search?scope=external 查询公开来源"})
+    try:
+        res = search(id, limit=5, scope="both")
+    except Exception as exc:  # noqa: BLE001
+        return JSONResponse(status_code=502, content={"status": "error", "error": f"{type(exc).__name__}: {exc}"})
+    return {"status": res.get("overall_status", "partial"), "scope": scope, "paper": None, "search": res}
+
+
+@router.get("/similar")
+def scholar_similar(id: str = Query(..., min_length=1, max_length=200), limit: int = Query(20, ge=1, le=50),
+                    include_external: bool = Query(True)):
+    try:
+        body = similar(id, limit=limit, include_external=include_external)
+    except FileNotFoundError as exc:
+        return JSONResponse(status_code=503, content={"status": "error", "error": "local_index_missing", "detail": str(exc)})
+    except Exception as exc:  # noqa: BLE001
+        return JSONResponse(status_code=500, content={"status": "error", "error": f"{type(exc).__name__}: {exc}"})
+    body["overall_status"] = _overall(body.get("status") or {})
+    return body
+
+
+@router.get("/stats")
+def scholar_stats():
+    stats = index_stats()
+    return {"status": "ok" if "error" not in stats else "error", "index": stats}
