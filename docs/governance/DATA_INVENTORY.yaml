@@ -1457,6 +1457,11 @@ entries:
     status: GREEN
     content: json
     synthetic: false
+  - path: docs/data/flagship/EVIDENCE-IMAGE-AUDIT-2026-12-20.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
   - path: docs/data/flagship/paper-associations-v1.json
     source_id: medradar_derived_artifacts
     status: GREEN
