@@ -88,7 +88,9 @@ def scholar_similar_page(id: str = Query(..., min_length=1, max_length=200), lim
     except Exception as exc:  # noqa: BLE001
         return HTMLResponse(layout(title="Scholar 相似论文错误 · MedRadar", body=f'<div class="gap"><b>相似推荐暂时不可用：</b>{_e(type(exc).__name__)}: {_e(exc)}</div>', active="device"))
     paper = result.get("paper")
-    head = f'<h1>相似论文：{_e(id)}</h1><p class="small muted">状态：{_e(result.get("overall_status"))} · 耗时约 {result.get("timing_ms", "—")} ms</p>'
+    _st = result.get("status") or {}
+    _overall = result.get("overall_status") or ("ok" if _st and all(_v == "ok" for _v in _st.values()) else "partial")
+    head = f'<h1>相似论文：{_e(id)}</h1><p class="small muted">状态：{_e(_overall)} · 耗时约 {result.get("timing_ms", "—")} ms</p>'
     if paper:
         head += f'<div class="card"><p><b>{_e(paper.get("title"))}</b></p><p class="small muted">{_e(paper.get("journal"))} · {_e(str(paper.get("published_at") or "")[:10])} · PMID {_e(paper.get("pmid"))} · DOI {_e(paper.get("doi"))}</p><p class="small"><a href="/paper?id={_e(paper.get("paper_id"))}">打开本地论文页 →</a></p></div>'
     ext = (result.get("external") or {}).get("pubmed_elink") or {}
