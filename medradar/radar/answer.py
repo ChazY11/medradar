@@ -96,18 +96,70 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
                                         "href": f"/device?q={_q(number)}"})
                 except Exception as error:  # noqa: BLE001
                     quiet.note("answer_devices_knum", error)
-        total = store.conn.execute(
-            "SELECT COUNT(*) FROM udi_company WHERE company_name LIKE ?", (pattern,)).fetchone()[0]
+        # Chinese company aliases (飞利浦 → Philips, 美敦力 → Medtronic) and query text inside
+        # a mixed phrase (「美敦力吻合器」) cannot match English UDI rows with a raw LIKE.
+        alias_names: list[tuple[str, str]] = []
+        try:
+            from .aliases import lookup as _alias_lookup
+
+            for _hit in (_alias_lookup(text) or []):
+                _cn = str(_hit.get("chinese") or "").strip()
+                _sa = str(_hit.get("search_as") or _hit.get("english") or "").strip()
+                if _cn and _cn in text and _sa and _sa.lower() != text.lower():
+                    _pair = (_cn, _sa)
+                    if _pair not in alias_names:
+                        alias_names.append(_pair)
+        except Exception as error:  # noqa: BLE001 - alias table is a bridge, not a requirement
+            quiet.note("answer_devices_alias", error)
+
+        model_rows: list[dict[str, str]] = []
+        try:
+            for di, brand, model, company in store.conn.execute(
+                    "SELECT di, brand_name, version_or_model, company_name FROM udi_device"
+                    " WHERE brand_name LIKE ? OR version_or_model LIKE ? LIMIT ?",
+                    (pattern, pattern, sample)):
+                model_rows.append({"title": str(brand or model or "（无品牌名）"),
+                                   "extra": f"{company or ''} · 型号 {model or ''} · DI {di}",
+                                   "href": f"/device?q={_q(model or brand or '')}"})
+        except Exception as error:  # noqa: BLE001
+            quiet.note("answer_devices_model", error)
+
+        total = int(store.conn.execute(
+            "SELECT COUNT(*) FROM udi_company WHERE company_name LIKE ?", (pattern,)).fetchone()[0])
         rows = [{"title": str(name), "extra": f"{int(count or 0):,} 件器械",
                  "href": f"/company?q={_q(name)}"}
                 for name, count in store.conn.execute(
                     "SELECT company_name, device_count FROM udi_company"
                     " WHERE company_name LIKE ? ORDER BY device_count DESC LIMIT ?", (pattern, sample))]
+        seen_company = {str(r["title"]) for r in rows}
+        alias_notes = []
+        for cn, search_as in alias_names:
+            apattern = _like(search_as)
+            atotal = int(store.conn.execute(
+                "SELECT COUNT(*) FROM udi_company WHERE company_name LIKE ?", (apattern,)).fetchone()[0])
+            arows = [{"title": str(name), "extra": f"{int(count or 0):,} 件器械",
+                      "href": f"/company?q={_q(name)}"}
+                     for name, count in store.conn.execute(
+                         "SELECT company_name, device_count FROM udi_company"
+                         " WHERE company_name LIKE ? ORDER BY device_count DESC LIMIT ?", (apattern, sample))
+                     if str(name) not in seen_company]
+            if atotal or arows:
+                total += atotal
+                rows.extend(r for r in arows if str(r["title"]) not in seen_company)
+                seen_company.update(str(r["title"]) for r in arows)
+                alias_notes.append(f"「{cn}」按企业别名表展开为「{search_as}」查询（来源：企业别名表）")
+        id_titles = {str(x["title"]) for x in id_rows}
+        model_unique = [r for r in model_rows if str(r["title"]) not in id_titles]
+        rows = (id_rows + model_unique + rows)[:sample]
+        note_parts = []
         if id_rows:
-            lane("devices", int(total) + len(id_rows), id_rows + rows,
-                 href=f"/device?query={_q(text)}", note="按编号命中的排在前面（型号 / DI / DUNS / 批文号），其后是公司名匹配")
-        else:
-            lane("devices", int(total), rows, href=f"/device?query={_q(text)}")
+            note_parts.append("按编号命中的排在前面（型号 / DI / DUNS / 批文号），其后是公司名匹配")
+        if model_rows:
+            note_parts.append("包含 UDI 型号/品牌名模糊匹配")
+        note_parts.extend(alias_notes)
+        lane("devices", total + len(id_rows) + len(model_unique), rows,
+             href=f"/device?query={_q(text)}" if not alias_names else f"/device?query={_q(alias_names[0][1])}",
+             note="；".join(note_parts))
     except Exception as error:  # noqa: BLE001 - one lane failing must not empty the page
         lane("devices", None, [], note=f"这条线读不出来：{type(error).__name__}")
 
