@@ -86,7 +86,7 @@ def scholar_similar_page(id: str = Query(..., min_length=1, max_length=200), lim
     try:
         result = similar(id, limit=limit, include_external=include_external)
     except Exception as exc:  # noqa: BLE001
-        return HTMLResponse(layout(title="Scholar 相似论文错误 · MedRadar", body=f'<div class="gap><b>相似推荐暂时不可用：</b>{_e(type(exc).__name__)}: {_e(exc)}</div>', active="device"))
+        return HTMLResponse(layout(title="Scholar 相似论文错误 · MedRadar", body=f'<div class="gap"><b>相似推荐暂时不可用：</b>{_e(type(exc).__name__)}: {_e(exc)}</div>', active="device"))
     paper = result.get("paper")
     head = f'<h1>相似论文：{_e(id)}</h1><p class="small muted">状态：{_e(result.get("overall_status"))} · 耗时约 {result.get("timing_ms", "—")} ms</p>'
     if paper:
