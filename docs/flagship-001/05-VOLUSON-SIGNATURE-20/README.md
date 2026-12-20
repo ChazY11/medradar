@@ -48,3 +48,8 @@
 - 精确查询 **Voluson Signature 20**：0 条；**Sonolyst**：0 条。
 - 相关查询 `fetalHS OR "fetal heart" Voluson`：13 条，包含旧 Voluson/胎儿心脏研究与 2024–2026 **Fetal HQ（胎儿心脏量化）** 论文；Fetal HQ 属不同技术，不能作为 SonoLyst/fetalHS 或 Signature 20 的独立验证。
 - 结论不变：无产品级同行评议独立 AI/临床验证；K233692 为 510(k) 安全/实质等同，不等于临床优效。
+
+## 4.3 官方 brochure 页级复核（2026-12-20）
+- G07 官方 brochure 已重新下载/核对：20 页、2,181,934 字节；显示/触控 p16；探头表实际为 p17–18（C1-6/C2-1-5/11L p17；RAB6 p18）。
+- 主档 G07 note 原“probe table p13-14”为旧误引，已修正；研究包探头参数条件已是 p17/p18。
+- 文本检索未发现尺寸/重量/电源规格页；相关物理规格仍不纳入官方 brochure 证据。
