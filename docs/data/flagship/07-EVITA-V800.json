@@ -10,7 +10,6 @@
     "brand": "Evita V800",
     "model": "8422500",
     "udi_di": "04048675542148",
-    "k_number": "K222024",
     "decision_date": "2023-05-16",
     "device_name_510k": "Evita V800, Evita V600",
     "product_code": "CBK",
@@ -21,15 +20,19 @@
     "is_sterile": false,
     "is_single_use": false,
     "k_numbers": [
-      "K222024",
-      "K253647"
+      {
+        "k": "K222024",
+        "source": "V02"
+      },
+      {
+        "k": "K253647",
+        "source": "V11"
+      }
     ],
-    "latest_k_number": "K253647",
     "latest_decision_date": "2026-05-07",
     "latest_device_name": "Evita (V800); Evita (V600)"
   },
   "regulatory": {
-    "k_number": "K222024",
     "decision_date": "2023-05-16",
     "product_code": "CBK",
     "advisory": "Anesthesiology",
@@ -55,7 +58,6 @@
         "source": "V11"
       }
     ],
-    "latest_k_number": "K253647",
     "latest_decision_date": "2026-05-07"
   },
   "specifications": {

@@ -185,7 +185,7 @@ def test_the_live_dossiers_pass_the_gate_with_the_real_counters():
     product_rows = [
         lines[i] + "\n" + lines[i + 1]
         for i, line in enumerate(lines[:-1])
-        if line.startswith("docs/data/flagship/") and "kind=product" in line
+        if line.replace("\\", "/").startswith("docs/data/flagship/") and "kind=product" in line
     ]
     assert len(product_rows) >= 10, out
     for row in product_rows:

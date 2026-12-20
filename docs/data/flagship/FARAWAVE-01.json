@@ -71,8 +71,8 @@
     },
     {
       "component": "FARAWAVE NAV Pulsed Field Ablation Catheter",
-      "role": "later/parallel system family member with mapping/NAV; do not treat as same model",
-      "source": "S06 S003/S007",
+      "role": "later/parallel system family member with mapping/NAV; do not treat as same model (PMA supplements S003/S007)",
+      "source": "S06",
       "grade": "B"
     }
   ],
@@ -1146,7 +1146,10 @@
       "source": "MedRadar radar.db intel_event/research_report",
       "status": "connected_with_results",
       "result": "FARAWAVE 2 / FARAPULSE 3 / P230030 4 events; report rows",
-      "grade": "B"
+      "grade": "B",
+      "source_ids": [
+        "S12"
+      ]
     },
     {
       "source": "MedRadar reference_slim.db",
@@ -1158,25 +1161,44 @@
       "source": "openFDA PMA/UDI/recall/MAUDE/classification",
       "status": "connected_with_results",
       "result": "P230030 27, UDI 1, recall 1, MAUDE total 5665, QZI classification",
-      "grade": "A/B"
+      "grade": "A/B",
+      "source_ids": [
+        "S03",
+        "S06",
+        "S07",
+        "S11",
+        "S14"
+      ]
     },
     {
       "source": "FDA SSED + IFU PDFs",
       "status": "connected_with_results",
       "result": "P230030B SSED (40 pages), P230030C IFU (M004PF41M401/M402)",
-      "grade": "A"
+      "grade": "A",
+      "source_ids": [
+        "S04",
+        "S05",
+        "S26",
+        "S28"
+      ]
     },
     {
       "source": "ClinicalTrials.gov NCT04612244",
       "status": "connected_with_results",
       "result": "COMPLETED, 706, results counts",
-      "grade": "A"
+      "grade": "A",
+      "source_ids": [
+        "S08"
+      ]
     },
     {
       "source": "PubMed 40412875",
       "status": "connected_with_results",
       "result": "record and abstract",
-      "grade": "B"
+      "grade": "B",
+      "source_ids": [
+        "S09"
+      ]
     },
     {
       "source": "AccessGUDID direct URL",
@@ -1225,7 +1247,11 @@
     "applicant": "Boston Scientific Corporation",
     "product_code": "QZI",
     "ssed_footer": "P230030B.pdf footer displays PMA P240030; P240030A URL 404; treated as source artifact error",
-    "resolution": "P230030 confirmed by approval letter and openFDA"
+    "resolution": "P230030 confirmed by approval letter and openFDA",
+    "source_ids": [
+      "S06",
+      "S27"
+    ]
   },
   "sheath_caliber": {
     "ifu": "P230030C: FARAWAVE Catheter is a 12F catheter; marked 12F (4mm); 31mm and 35mm; compatible with FARADRIVE Steerable Sheath",

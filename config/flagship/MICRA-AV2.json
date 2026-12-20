@@ -1,0 +1,36 @@
+{
+  "seed_version": "flagship-001.seed.v1",
+  "slug": "MICRA-AV2",
+  "product_id": "FLAGSHIP-001-02",
+  "title_zh": "Medtronic Micra AV2 无导线起搏器",
+  "title_en": "Medtronic Micra AV2 Leadless Pacemaker",
+  "device_type": "leadless_pacemaker",
+  "identity": {
+    "manufacturer": "Medtronic, Inc.",
+    "brand": "Micra AV2",
+    "family": "Micra Transcatheter Pacing System",
+    "product": "Micra AV2 Leadless Pacemaker",
+    "variant_label": "MC2AVR1",
+    "ref": "MC2AVR1",
+    "udi_di": "00763000078645",
+    "pma": "P150033",
+    "product_code": "PNJ",
+    "system": "Micra Transcatheter Pacing System"
+  },
+  "negative_terms": [
+    "Micra VR2",
+    "Micra TPS"
+  ],
+  "other_observed_variants": [],
+  "acceptance": {
+    "required_identifiers": {
+      "ref": "MC2AVR1",
+      "udi_di": "00763000078645",
+      "pma": "P150033",
+      "product_code": "PNJ"
+    }
+  },
+  "sources": [
+    "docs/data/flagship/02-MICRA-AV2.json"
+  ]
+}
