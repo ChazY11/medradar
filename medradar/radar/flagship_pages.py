@@ -159,6 +159,21 @@ def _card_visual(fid: str) -> str:
         return '<img class="fp-mini-img" src="' + _e(src) + '" alt="' + _e(alt) + '" loading="lazy" decoding="async">'
     return '<div class="fp-placeholder" aria-hidden="true">官方原图待补</div>'
 
+def _company_alias_text(*parts: object) -> str:
+    """Chinese company names for an English manufacturer label (飞利浦 ↔ Philips), from the shared alias table."""
+    blob = " ".join(str(p or "") for p in parts).lower()
+    out: list[str] = []
+    try:
+        from .aliases import ALIASES
+        for cn, search_as, en in ALIASES:
+            if (search_as and search_as.lower() in blob) or (en and en.lower() in blob):
+                if cn not in out:
+                    out.append(cn)
+    except Exception:  # noqa: BLE001 - alias table is additive
+        pass
+    return " ".join(out)
+
+
 def _index_cards(rows, focus="", cat=""):
     q = (focus or "").strip().lower()
     cat = (cat or "").strip()
@@ -176,6 +191,7 @@ def _index_cards(rows, focus="", cat=""):
         title = str(r.get("title_zh") or data.get("title_zh") or pkg.get("title_zh") or r.get("title") or fid)
         title_en = str(data.get("title_en") or pkg.get("title_en") or "")
         hay = " ".join([title, title_en, fid, slug, company, category, _g_model_text(ident), _clean(ident.get("udi_di") or ident.get("udi_dis") or ""), _clean(ident.get("k_numbers") or ident.get("k_number") or ident.get("pma") or ""), str(pkg.get("executive_summary_zh") or "")]).lower()
+        hay = (hay + " " + _company_alias_text(title, title_en, company, category)).lower()
         if q and q not in hay:
             continue
         if cat and cat not in ("全部", "all") and category != cat:
