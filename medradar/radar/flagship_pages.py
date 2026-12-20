@@ -861,10 +861,14 @@ def _paper_assoc_block(fid: str) -> str:
             + '<p class="fp-small"><b>原文摘要片段</b>：' + _e(p.get("excerpt") or "—") + '</p>'
             + '<p><a class="fp-orig" href="' + _e(p.get("url") or ("https://pubmed.ncbi.nlm.nih.gov/" + str(p.get("pmid")) + "/")) + '" target="_blank" rel="noopener noreferrer">PubMed 原文 ↗</a> <a class="fp-orig" href="/paper?id=' + _e(p.get("pmid")) + '">站内论文页 →</a></p></div>'
         )
+    note = (data.get("product_search_notes") or {}).get(fid) if isinstance(data.get("product_search_notes"), dict) else None
+    note_html = ""
+    if isinstance(note, dict):
+        note_html = ('<div class="fp-alert"><b>PubMed 检索边界</b>：查询 <code>' + _e(note.get("query") or "—") + '</code> · 命中 ' + _e(note.get("hits")) + ' 条（' + _e(note.get("date") or "—") + '）。' + _e(note.get("note") or "") + '</div>')
     if not cards:
-        return '<div class="fp-alert"><b>当前无经核实的型号直接研究</b>：research-package 的 publications.direct 为空或仅含技术相关线索；不把同领域论文、其他型号研究或企业提及当作目标型号直接证据。详见“研发分析”中的论文与边界说明。</div>'
-    return ('<p class="fp-small">关联等级严格区分：精确型号直接研究 / 产品系列直接研究 / 技术路线相关 / 原文提及 / 参考文献 / 同领域候选。以下条目按已核实的摘要与研究对象分级，不将产品系列或技术相关研究冒充 31 mm 型号直接证据。</p>'
-            + '<div class="fp-grid">' + "".join(cards) + '</div>')
+        return '<div class="fp-alert"><b>当前无经核实的型号直接研究</b>：research-package 的 publications.direct 为空或仅含技术相关线索；不把同领域论文、其他型号研究或企业提及当作目标型号直接证据。详见“研发分析”中的论文与边界说明。</div>' + note_html
+    return ('<p class="fp-small">关联等级严格区分：精确型号直接研究 / 产品系列直接研究 / 技术路线 / 方法相关 / 原文提及 / 参考文献 / 同领域候选。以下条目按已核实的摘要与研究对象分级，不将产品系列、其他型号或技术相关研究冒充目标型号直接证据。</p>'
+            + '<div class="fp-grid">' + "".join(cards) + '</div>' + note_html)
 
 def paper_product_links_html(identifier: str) -> str:
     import re as _re

@@ -702,3 +702,10 @@
 - 新增 docs/data/flagship/paper-associations-v1.json：录入 PMID 40412875、41985549、39694575、39515496 的真实标题/期刊/日期/DOI/摘要摘录/关联等级。
 - 严格区分产品系列直接研究（40412875、39694575、39515496）与技术路线相关（41985549，摘要未明确 FARAWAVE 品牌），未将任何论文归为 31mm 精确型号直接研究。
 - FARAWAVE 页面新增“相关论文与关联等级”章节 + /paper?id=PMID 站内入口；基础档案页面显示无直接研究边界；论文页反向注入关联旗舰档案区块。
+
+
+## INTEGRATION-002C · MX850 / Evita / Voluson 论文关联边界
+
+- MX850 增加 3 篇 PubMed 同领域候选（42483325、42046597、39995316；均为其他 IntelliVue 型号或 IntelliVue 监护系统，非 MX850 直接研究），并标注字段范围与 PubMed 检索边界。
+- Evita V800 / Voluson Signature 20 精确检索 0 条；页面显示无型号直接研究 + 检索边界，不虚构论文。
+- 论文页反向关联支持 MX850 候选 PMID → IntelliVue MX850（同领域候选）。
