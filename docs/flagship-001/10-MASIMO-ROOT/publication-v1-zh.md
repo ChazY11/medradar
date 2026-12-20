@@ -50,3 +50,5 @@ K151644 p11 明确 Root 是已连接模块的用户界面/显示/控制，并可
 
 - 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/10-MASIMO-ROOT.json)（8 条，含 A–E 证据等级与链接）；研究包见 [research-package](../../data/flagship/10-MASIMO-ROOT.research-package-v1.json)；媒体索引见 [media-index](../../data/flagship/10-MASIMO-ROOT.media-index.json)。
 - 本文的数字、证据类型与适用边界以 research-package 与主档来源为准；本文不替代医学、法律或投资判断。
+
+- 20 分钟深读：[deep-read-20min.md](deep-read-20min.md)

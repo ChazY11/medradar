@@ -49,3 +49,5 @@ K210906（2021-10-07）将MX750/MX850/FMX-4作为MX800/FMS-4的修改型号：�
 
 - 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/06-INTELLIVUE-MX850.json)（9 条，含 A–E 证据等级与链接）；研究包见 [research-package](../../data/flagship/06-INTELLIVUE-MX850.research-package-v1.json)；媒体索引见 [media-index](../../data/flagship/06-INTELLIVUE-MX850.media-index.json)。
 - 本文的数字、证据类型与适用边界以 research-package 与主档来源为准；本文不替代医学、法律或投资判断。
+
+- 20 分钟深读：[deep-read-20min.md](deep-read-20min.md)

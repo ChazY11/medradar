@@ -21,3 +21,5 @@
 
 - The complete source table is in [product dossier sources](../../data/flagship/02-MICRA-AV2.json) (17 entries with A-E grades and URLs); see the [research package](../../data/flagship/02-MICRA-AV2.research-package-v1.json) and [media index](../../data/flagship/02-MICRA-AV2.media-index.json).
 - Numbers, evidence types and applicability limits are governed by the research package and dossier sources; this summary is not medical, legal or investment advice.
+
+- 20-minute deep read: [deep-read-20min.md](deep-read-20min.md)
