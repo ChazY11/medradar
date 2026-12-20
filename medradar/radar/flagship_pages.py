@@ -303,6 +303,38 @@ PAGE_CSS = """
 .fp-card-summary{font-size:13px;line-height:1.65;color:var(--fp-ink);margin:0 0 10px}
 .fp-card-facts{margin:0 0 10px;padding-left:18px;font-size:12px;line-height:1.7;color:var(--fp-ink)}
 .fp-card-facts li{margin:0 0 3px}
+/* ONE FACT ONE CLICK-001: unified evidence component + mobile parameter cards */
+.fp-param-wrap{overflow-x:auto}
+.fp-param-table{min-width:0;width:100%;table-layout:fixed}
+.fp-param-table td,.fp-param-table th{overflow-wrap:anywhere;word-break:break-word}
+.fp-evidence{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;max-width:100%}
+.fp-ev-primary{display:inline-flex;align-items:center;gap:4px;min-height:44px;max-width:100%;padding:6px 10px;border:1px solid var(--fp-accent);border-radius:6px;background:#fff;color:var(--fp-accent);font-weight:700;font-size:12px;line-height:1.35;text-decoration:none;overflow-wrap:anywhere}
+.fp-ev-primary:hover,.fp-ev-primary:focus-visible{background:#eef4ff;text-decoration:none;outline:2px solid var(--fp-accent);outline-offset:2px}
+.fp-stat .fp-ev-primary{min-height:32px;margin-top:6px;padding:4px 8px;font-size:11px}
+.fp-ev-more{font-size:12px;max-width:100%}
+.fp-ev-more>summary{cursor:pointer;color:var(--fp-muted);min-height:44px;display:flex;align-items:center;padding:4px 0;line-height:1.5}
+.fp-ev-body{margin-top:6px;padding:8px 10px;border-left:3px solid var(--fp-line);background:#f8fbff;font-size:12px;line-height:1.65;overflow-wrap:anywhere;max-width:100%}
+.fp-ev-body p{margin:0 0 6px}.fp-ev-body ul{margin:4px 0 0;padding-left:18px}
+.fp-ev-meta{font-size:11px;color:var(--fp-muted)}
+.fp-ev-body blockquote{margin:4px 0 6px;padding:4px 8px;border-left:2px solid var(--fp-line);color:var(--fp-muted);font-size:11px}
+@media(max-width:760px){
+  .fp-param-wrap{overflow:visible;border:0;background:transparent}
+  .fp-param-table{display:block;width:100%;min-width:0;border-collapse:separate}
+  .fp-param-table thead{display:none}
+  .fp-param-table tbody{display:flex;flex-direction:column;gap:10px}
+  .fp-param-table tr{display:block!important;border:1px solid var(--fp-line);background:#fff;border-radius:8px;padding:10px 12px}
+  .fp-param-table tr[hidden]{display:none!important}
+  .fp-param-table td{display:block;border:0!important;padding:4px 0;width:auto;min-width:0}
+  .fp-param-table td::before{content:attr(data-label);display:block;font-size:11px;font-weight:700;color:var(--fp-muted);letter-spacing:.02em;margin-bottom:2px}
+  .fp-param-table td:nth-child(2){font-size:15px;font-weight:700}
+  .fp-ev-primary{display:flex;width:100%;min-height:44px;justify-content:flex-start}
+  .fp-ev-more>summary{min-height:44px;display:flex;align-items:center}
+  .fp-mobile-toc{display:block;position:sticky;top:0;z-index:40;margin:0 0 10px}
+  .fp-mobile-toc details{background:#fff}
+  .fp-side{display:none}
+  .fp-layout{display:block}
+  .fp-table:not(.fp-param-table){min-width:0;width:100%}
+}
 """
 
 def _visual_block(data=None) -> str:
@@ -442,6 +474,273 @@ def _page_locators(data):
     table = '<div class="fp-table-wrap"><table class="fp-table"><thead><tr><th>来源</th><th>原始文件</th><th>对应技术事实</th><th>位置</th><th>精准定位</th></tr></thead><tbody>' + "".join(rows) + "</tbody></table></div>"
     return table + '<p class="fp-note">页码为 PDF 物理页码（按研究包 fda_documents.key_pages 核实；与文件印刷页码可能不同）。FDA PDF 浏览器/微信预览可能不自动跳页，请按“第 X 页 + 章节/表格”核对；#page=N 为 PDF 标准打开参数，是否自动定位取决于阅读器。</p><p class="fp-small">查看参数表或证据中心时，来源编号旁的 pN ↗ 也可直接打开对应 PDF 物理页。</p>'
 
+_BRAND_SHORT = (("philips", "飞利浦"), ("飞利浦", "飞利浦"), ("boston scientific", "波士顿科学"),
+                ("medtronic", "美敦力"), ("abbott", "雅培"), ("edwards", "爱德华"), ("ge healthcare", "GE 医疗"),
+                ("dräger", "德尔格"), ("drager", "德尔格"), ("ethicon", "爱惜康"), ("masimo", "Masimo"))
+
+
+def _short_text(value, limit: int = 26) -> str:
+    text = " ".join(str(value or "").split())
+    return text if len(text) <= limit else text[:max(1, limit - 1)].rstrip() + "…"
+
+
+def _brand_short(data) -> str:
+    blob = ""
+    if isinstance(data, dict):
+        blob = " ".join(str(data.get(k) or "") for k in ("title_zh", "title_en"))
+        ident = data.get("identity") or {}
+        if isinstance(ident, dict):
+            blob += " " + str(ident.get("manufacturer") or "")
+    low = blob.lower()
+    for key, value in _BRAND_SHORT:
+        if key in low:
+            return value
+    return "厂商"
+
+
+def _source_map(data) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    if isinstance(data, dict):
+        for s in data.get("sources") or []:
+            if isinstance(s, dict) and s.get("id"):
+                out[str(s.get("id"))] = s
+    return out
+
+
+def _param_source_ids(item: dict) -> list[str]:
+    ids: list[str] = []
+    for key in ("primary_source_id", "source_ids", "sources", "source"):
+        val = item.get(key)
+        if isinstance(val, (list, tuple)):
+            vals = val
+        else:
+            vals = [val]
+        for v in vals:
+            if v is None:
+                continue
+            for part in re.findall(r"[A-Za-z]\d{2,3}", str(v)):
+                if part not in ids:
+                    ids.append(part)
+    return ids
+
+
+def _is_pdf_url(url: str) -> bool:
+    return str(url or "").lower().split("?")[0].split("#")[0].endswith(".pdf")
+
+
+def _grade_label(grade) -> str:
+    s = str(grade or "").strip()
+    if not s:
+        return "未标注"
+    head = s[0].upper()
+    if head == "A":
+        return "A 级（监管原件 / 官方注册）"
+    if head == "B":
+        return "B 级（同行评审 / 二次研究）"
+    if head == "C":
+        return "C 级（厂商公开资料）"
+    return "未标注"
+
+
+def _status_label(status) -> str:
+    s = str(status or "").strip()
+    low = s.lower()
+    if not s:
+        return "—"
+    if "vendor" in low:
+        return "厂商声明（待独立核实）"
+    if "unknown" in low or "未知" in s:
+        return "未公开（待核实）"
+    if "fact" in low:
+        return "已披露事实"
+    return s
+
+
+def _evidence_target(item: dict, data) -> dict[str, Any]:
+    """Resolve one human-readable primary source link. Claim fields win; else shared sources map."""
+    url = str(item.get("primary_source_url") or "").strip()
+    source_type = str(item.get("source_type") or "").strip()
+    page = item.get("page_number")
+    table = item.get("table_number")
+    figure = item.get("figure_number")
+    section = str(item.get("section") or "").strip()
+    source_title = str(item.get("source_title_zh") or item.get("document_title") or item.get("source_title") or "").strip()
+    company = _brand_short(data)
+    if not url.startswith(("http://", "https://")):
+        smap = _source_map(data)
+        primary_id = str(item.get("primary_source_id") or "").strip()
+        ids = ([primary_id] if primary_id else []) + _param_source_ids(item)
+        url = ""
+        for sid in ids:
+            s = smap.get(sid)
+            if s and str(s.get("url") or "").startswith(("http://", "https://")):
+                url = str(s.get("url"))
+                source_title = str(s.get("title") or s.get("publisher") or source_title)
+                source_type = str(s.get("type") or source_type)
+                break
+    if not url.startswith(("http://", "https://")):
+        return {}
+    if source_type == "official_product_page":
+        base = f"{company}官方规格" if company != "厂商" else "官方产品规格"
+    elif source_type in ("ifu", "premarket_technical_file", "fda_pma", "fda_510k", "fda_recall", "recall"):
+        base = "FDA 原始文件"
+    elif source_type in ("pubmed", "paper", "publication"):
+        base = "论文原文"
+    elif source_type == "patent":
+        base = "专利原文"
+    elif source_type == "clinical_trial":
+        base = "临床试验记录"
+    elif source_type in ("udi_registry", "official_udi_page"):
+        base = "FDA 注册记录"
+    else:
+        hay = (source_title + " " + url).lower()
+        matched_brand = next((cn for key, cn in _BRAND_SHORT if key in hay), "")
+        if matched_brand:
+            base = f"{matched_brand}官方资料"
+        else:
+            base = _short_text(source_title or _TYPE_CN.get(source_type) or "原始来源", 24)
+    locator = ""
+    page_num = None
+    if page not in (None, ""):
+        try:
+            page_num = int(page)
+            locator = f" · 第{page_num}页"
+        except (TypeError, ValueError):
+            page_num = None
+    if not locator and table not in (None, ""):
+        locator = f" · Table {table}"
+    if not locator and figure not in (None, ""):
+        locator = f" · 图{figure}"
+    if not locator and section and source_type not in ("official_product_page", "udi_registry", "official_udi_page"):
+        locator = " · " + _short_text(section.replace("—", "-"), 18)
+    href = url
+    if page_num is not None and _is_pdf_url(url) and "#page=" not in href:
+        href = href.split("#")[0] + f"#page={page_num}"
+    return {"url": href, "label": f"查看{base}{locator} ↗", "title": source_title, "section": section,
+            "page": page_num, "source_type": source_type}
+
+
+def _primary_evidence_link(item: dict, data, param_name: str = "") -> str:
+    target = _evidence_target(item, data)
+    if not target:
+        return ""
+    ctx = " · ".join(x for x in (param_name, target.get("title"), target.get("section")) if x)
+    return (f'<a class="fp-ev-primary" href="{_e(target["url"])}" target="_blank" rel="noopener noreferrer"'
+            f' aria-label="{_e("打开原始证据：" + (ctx or target["label"]))}" title="{_e(ctx or "打开原始证据")}">'
+            f'{_e(target["label"])}</a>')
+
+
+def _evidence_details(item: dict, data, param_name: str = "", *, extra_html: str = "") -> str:
+    maps = _source_map(data)
+    primary_id = str(item.get("primary_source_id") or "").strip()
+    links: list[str] = []
+    seen: set[str] = set()
+    for sec in item.get("secondary_sources") or []:
+        if not isinstance(sec, dict):
+            continue
+        u = str(sec.get("url") or "").strip()
+        if not u.startswith(("http://", "https://")) or u in seen:
+            continue
+        seen.add(u)
+        sid = str(sec.get("source_id") or "").strip()
+        desc = " · ".join(x for x in (_short_text(sec.get("section"), 32), _short_text(sec.get("excerpt") or sec.get("note"), 90)) if x)
+        links.append(f'<li><a href="{_e(u)}" target="_blank" rel="noopener noreferrer">查看辅助来源{("（" + _e(sid) + "）") if sid else ""} ↗</a>'
+                     + (f'<span class="fp-ev-meta"> — {_e(desc)}</span>' if desc else "") + '</li>')
+    ids = _param_source_ids(item)
+    for sid in ids:
+        if sid == primary_id:
+            continue
+        s = maps.get(sid) or {}
+        u = str(s.get("url") or "").strip()
+        if u.startswith(("http://", "https://")):
+            if u in seen:
+                continue
+            seen.add(u)
+            links.append(f'<li><a href="{_e(u)}" target="_blank" rel="noopener noreferrer">查看辅助来源（{_e(sid)}）↗</a>'
+                         f'<span class="fp-ev-meta"> — {_e(_short_text(s.get("title") or "", 46))}</span></li>')
+        else:
+            links.append(f'<li>来源编号 {_e(sid)}（内部登记，不提供外链）</li>')
+    meta = []
+    grade = item.get("evidence_grade") or item.get("grade")
+    if grade:
+        meta.append("证据等级：" + _grade_label(grade))
+    if item.get("status"):
+        meta.append("状态：" + _status_label(item.get("status")))
+    if item.get("verification_status"):
+        meta.append("核实：" + ("已核实" if str(item.get("verification_status")).lower() == "verified" else _short_text(item.get("verification_status"), 20)))
+    _date_value = item.get("verified_at") or (data.get("generated_at") if isinstance(data, dict) else "")
+    if _date_value:
+        meta.append("核实日期：" + str(_date_value)[:10])
+    body: list[str] = []
+    if meta:
+        body.append('<p class="fp-ev-meta">' + " · ".join(_e(x) for x in meta) + "</p>")
+    model = item.get("applicable_model") or item.get("applies_to")
+    cond = item.get("applicable_conditions") or item.get("condition")
+    if model:
+        body.append(f"<p><b>适用型号</b>：{_e(model)}</p>")
+    if cond:
+        body.append(f"<p><b>适用条件</b>：{_e(cond)}</p>")
+    explanation = item.get("chinese_explanation")
+    if explanation:
+        body.append(f"<p><b>中文说明</b>：{_e(explanation)}</p>")
+    excerpt = item.get("original_excerpt") or item.get("original_value")
+    if excerpt:
+        body.append(f"<blockquote><b>原文摘录</b>：{_e(_short_text(excerpt, 260))}</blockquote>")
+    if item.get("uncertainty"):
+        body.append(f"<p><b>不确定性</b>：{_e(item.get('uncertainty'))}</p>")
+    if item.get("engineering_relevance"):
+        body.append(f"<p><b>研发相关性</b>：{_e(item.get('engineering_relevance'))}</p>")
+    if links:
+        body.append("<p><b>更多依据</b></p><ul>" + "".join(links) + "</ul>")
+    if extra_html:
+        body.append(extra_html)
+    if not body:
+        return ""
+    _grade_src = str(item.get("evidence_grade") or item.get("grade") or "").strip()
+    _grade_short = _grade_src[:1].upper() if _grade_src else "—"
+    return ('<details class="fp-ev-more"><summary>更多依据与说明 · 查看证据 · 等级 '
+            + _e(_grade_short) + '</summary><div class="fp-ev-body">'
+            + "".join(body) + "</div></details>")
+
+def _evidence_cell(item: dict, data, param_name: str = "", *, extra_html: str = "") -> str:
+    primary = _primary_evidence_link(item, data, param_name)
+    details = _evidence_details(item, data, param_name, extra_html=extra_html)
+    if not primary and not details:
+        return '<span class="fp-ev-meta">暂无公开来源</span>'
+    return '<div class="fp-evidence">' + primary + details + '</div>'
+
+
+def _param_table_html(headers, rows, row_attrs=None) -> str:
+    head = "".join(f"<th>{_e(h)}</th>" for h in headers)
+    attrs = row_attrs or [""] * len(rows)
+    body = []
+    for cells, attr in zip(rows, attrs):
+        tds = "".join(f'<td data-label="{_e(h)}">{cell}</td>' for h, cell in zip(headers, cells))
+        body.append(f"<tr{attr}>{tds}</tr>")
+    return ('<div class="fp-table-wrap fp-param-wrap"><table class="fp-table fp-param-table"><thead><tr>'
+            + head + "</tr></thead><tbody>" + "".join(body) + "</tbody></table></div>")
+
+
+def _spec_matching(data, needle: str) -> dict:
+    specs = data.get("specifications") if isinstance(data, dict) else None
+    if isinstance(specs, list):
+        for s in specs:
+            if isinstance(s, dict) and needle in str(s.get("parameter") or ""):
+                return s
+    if isinstance(specs, dict):
+        for k, v in specs.items():
+            if needle in str(k) or needle in str(v):
+                return {"parameter": str(k), "value": str(v)}
+    return {}
+
+
+def _fara_ev(data, needle: str, param_name: str = "") -> str:
+    spec = _spec_matching(data, needle)
+    if not spec and needle == "型号/REF":
+        spec = {"source": "S05", "source_type": "ifu"}
+    return _primary_evidence_link(spec, data, param_name or needle) if spec else ""
+
+
 def _specs_table(data):
     specs = data.get("specifications") or []
     if not specs: return '<p class="fp-muted">公开参数尚未整理，详见证据中心。</p>'
@@ -452,23 +751,31 @@ def _specs_table(data):
             if c not in cats: cats.append(c)
     _cc={c:sum(1 for s in specs if isinstance(s,dict) and _spec_category(str(s.get("parameter") or ""))==c) for c in cats}
     bar='<div class="fp-filter" role="group" aria-label="参数分类"><button type="button" data-speccat="all" aria-pressed="true">全部（'+str(len(specs))+'）</button>'+''.join(f'<button type="button" data-speccat="{_e(c)}" aria-pressed="false">{_e(c)}（{_cc[c]}）</button>' for c in cats)+'<input type="search" id="fp-spec-search" placeholder="搜索参数：电极、导丝、长度…" aria-label="搜索参数"><button type="button" class="fp-orig" id="fp-spec-clear">清空参数搜索</button><button type="button" class="fp-orig" id="fp-copy-specs">复制参数表</button><span class="fp-filter-count" id="fp-spec-count" aria-live="polite"></span></div>'
-    out=[bar,'<div class="fp-table-wrap"><table class="fp-table"><thead><tr><th>参数</th><th>公开值</th><th>适用范围/条件</th><th>证据</th></tr></thead><tbody>']
+    headers=["参数","公开值","适用型号 / 条件","原始依据"]
+    rows=[]; attrs=[]
     for s in specs:
         if not isinstance(s, dict): continue
         pn, vv, uu, ex, en = _spec_cn(s)
         val = _e(vv); unit = (" " + _e(uu)) if uu else ""
-        raw_val = _e(s.get("value") or "未披露") + ((" " + _e(s.get("unit"))) if s.get("unit") else "")
-        ev = (f'<details class="fp-fact"><summary>查看证据 · 等级 {_e(str(s.get("grade") or "—").upper())}</summary><div class="fp-fact-body">'
-              f'<b>原始值（英文原文）</b>：{raw_val}<br><b>适用型号</b>：{_e(s.get("applies_to") or "—")}<br>'
-              f'<b>条件（原文）</b>：{_e(s.get("condition") or "—")}<br><b>来源</b>：{_src_links(s.get("source") or "未标注", data)}'
-              + (f'<br><b>PDF 页级定位</b>：{_page_jumps(s.get("source") or "", data)}' if _page_jumps(s.get("source") or "", data) else '')
-              + f'<br><b>证据等级</b>：{_e(s.get("grade") or "unknown")} · <b>状态</b>：{_e(s.get("status") or "—")} · <b>核实日期</b>：{_e(str(data.get("generated_at") or "2026-12-19")[:10])}</div></details>')
         exline = (f'<br><span class="fp-small">{_e(ex)}</span>') if ex else ''
         cat = _spec_category(pn)
         enline = (f'<br><span class="fp-small">English: {_e(en)}</span>') if en else ''
-        out.append(f'<tr class="fp-spec-row" data-speccat="{_e(cat)}"><td class="v"><span class="fp-small">{_e(cat)}</span><br>{_e(pn)}{enline}</td><td>{val}{unit}{exline}</td><td>{_e(s.get("applies_to") or "—")}<br><span class="fp-small">{_e(s.get("condition") or "")}</span></td><td>{ev}</td></tr>')
-    out.append('</tbody></table></div><div id="fp-spec-empty" class="fp-muted" style="display:none;padding:12px 0">未找到匹配的参数，请调整关键词或切换参数分类。</div><p class="fp-note">每行“查看证据”包含原始值、适用型号、条件、来源与证据等级；来源编号可跳转到下方原始证据中心。未公开项不填入推测数值。</p>')
-    return "".join(out)
+        model = s.get("applicable_model") or s.get("applies_to") or "—"
+        cond = s.get("applicable_conditions") or s.get("condition") or ""
+        jumps = _page_jumps(s.get("source") or "", data)
+        extra = (f'<p><b>PDF 页级定位</b>：{jumps}</p>' if jumps else '')
+        ev_cell = _evidence_cell(s, data, pn, extra_html=extra)
+        rows.append([
+            f'<span class="fp-small">{_e(cat)}</span><br><b>{_e(pn)}</b>{enline}',
+            val + unit + exline,
+            _e(model) + (f'<br><span class="fp-small">{_e(cond)}</span>' if cond else ""),
+            ev_cell,
+        ])
+        attrs.append(f' class="fp-spec-row" data-speccat="{_e(cat)}"')
+    return "".join([bar, _param_table_html(headers, rows, attrs),
+                    '<div id="fp-spec-empty" class="fp-muted" style="display:none;padding:12px 0">未找到匹配的参数，请调整关键词或切换参数分类。</div>',
+                    '<p class="fp-note">每行主链接一键直达原始来源（页码/表号/图号来自已核实数据）；其余来源、证据等级、原文摘录与登记编号在「更多依据与说明」。未获得原文的字段不以推测补齐。</p>'])
+
 
 def _components(data):
     rows = data.get("system_components") or []
@@ -1100,7 +1407,7 @@ PRODUCT_JS = r'''<script>
   setSpec('all');
   root.querySelectorAll('[data-share]').forEach(function(b){ b.addEventListener('click', function(){ var u=new URL(location.href); u.hash=b.dataset.share; if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(u.toString()).then(function(){ b.textContent='已复制'; setTimeout(function(){ b.textContent='复制本节链接'; },1500); }); } else { window.prompt('复制本节链接', u.toString()); } }); });
   modeBtns.forEach(function(b){ b.addEventListener('click', function(){ var u=new URL(location.href); u.searchParams.set('mode', b.dataset.depth); history.replaceState(null,'',u); }); });
-  var _m=new URLSearchParams(location.search).get('mode'); if(_m && ['brief','study','all'].indexOf(_m)>=0){ setDepth(_m); }
+  var _m=new URLSearchParams(location.search).get('mode'); setDepth((_m && ['brief','study','all'].indexOf(_m)>=0)?_m:'brief');
   var himg=document.getElementById('fp-hero-img');
   root.querySelectorAll('[data-heroimg]').forEach(function(b){ b.addEventListener('click', function(){ if(himg){ himg.src=b.dataset.heroimg; himg.alt=b.dataset.heroalt||himg.alt; } root.querySelectorAll('[data-heroimg]').forEach(function(x){ x.setAttribute('aria-pressed', x===b?'true':'false'); }); }); });
   var lastClaim='';
@@ -1368,13 +1675,16 @@ def generic_product_html(name: str) -> str:
     exec_summary = str(pkg.get("executive_summary_zh") or "")
     verified = str(pkg.get("generated_at") or data.get("generated_at") or "")[:10]
     hero_fact = _g_clip(exec_summary or (pkg.get("technical_intro_zh") or [""])[0], 190)
-    facts = []
+    fact_cards = []
     for p in kp[:4]:
-        facts.append((_g_clip(p.get("parameter") or "参数", 20), _g_clip(p.get("value") or "—", 80)))
-    if not facts:
+        pname = _g_clip(p.get("parameter") or "参数", 20)
+        pval = _g_clip(p.get("value") or "—", 90)
+        ev_link = _primary_evidence_link(p, data, str(p.get("parameter") or ""))
+        fact_cards.append(f'<div class="fp-stat"><b>{_e(pname)}</b><span>{_e(pval)}</span>{ev_link}</div>')
+    if not fact_cards:
         for k, v in list((data.get("specifications") or {}).items())[:4]:
-            facts.append((_g_clip(k, 20), _g_clip(v, 80)))
-    keygrid = "".join(f'<div class="fp-stat"><b>{_e(a)}</b><span>{_e(b)}</span></div>' for a, b in facts)
+            fact_cards.append(f'<div class="fp-stat"><b>{_e(_g_clip(k, 20))}</b><span>{_e(_g_clip(v, 90))}</span></div>')
+    keygrid = "".join(fact_cards)
     hero = f'''<style>{PAGE_CSS}</style><div class="fp">
 <div class="fp-hero fp-hero--product">
 <nav class="fp-crumb" aria-label="面包屑"><a href="/flagship">旗舰技术档案</a> <span aria-hidden="true">/</span> <span>{_e(title)}</span></nav>
@@ -1416,23 +1726,24 @@ def generic_product_html(name: str) -> str:
 
     spec_rows = []
     for p in kp:
-        src = _g_ref(p.get("source_ids") or p.get("sources"), data)
-        grade = str(p.get("evidence_grade") or p.get("grade") or "—")
-        cond = _clean(p.get("condition") or "")
+        pname = str(p.get("parameter") or "")
+        cond = _clean(p.get("condition") or p.get("applicable_conditions") or "")
+        model = _clean(p.get("applicable_model") or p.get("applies_to") or "—")
+        ev_cell = _evidence_cell(p, data, pname)
         spec_rows.append([
-            "<b>" + _e(p.get("parameter") or "—") + "</b>",
+            "<b>" + _e(pname or "—") + "</b>",
             _e(_clean(p.get("value") or "—")),
-            _e(p.get("applies_to") or "—") + (f'<br><span class="fp-small">{_e(cond)}</span>' if cond else ""),
-            src + f'<br><span class="fp-small">等级 {_e(grade)} · {_e(p.get("status") or "—")}</span>',
+            _e(model) + (f'<br><span class="fp-small">{_e(cond)}</span>' if cond else ""),
+            ev_cell,
         ])
     if spec_rows:
-        specs_html = _g_table(["参数", "公开值", "适用型号 / 条件", "来源 / 证据等级"], spec_rows)
+        specs_html = _param_table_html(["参数", "公开值", "适用型号 / 条件", "原始依据"], spec_rows)
     elif isinstance(data.get("specifications"), dict) and data.get("specifications"):
-        rows = [["<b>" + _e(k) + "</b>", _e(_clean(v))] for k, v in data.get("specifications", {}).items()]
-        specs_html = _g_table(["参数", "公开值"], rows)
+        rows = [[("参数", "<b>" + _e(k) + "</b>"), ("公开值", _e(_clean(v)))] for k, v in data.get("specifications", {}).items()]
+        specs_html = _param_table_html(["参数", "公开值"], [[c for _, c in r] for r in rows])
     else:
         specs_html = '<p class="fp-muted">当前研究包未提供可公开的关键参数表；详见下方边界与专业出版稿。</p>'
-    specs_html += '<p class="fp-note">参数均来自研究包 key_parameters（含适用条件、证据等级与 source_ids）；未公开参数不以推测补齐。</p>'
+    specs_html += '<p class="fp-note">每行主链接一键直达原始来源；页码/表号/图号来自已核实数据；其余来源、证据等级、原文摘录与登记编号在「更多依据与说明」。未公开参数不以推测补齐。</p>'
 
     intro = pkg.get("technical_intro_zh")
     if isinstance(intro, list):
@@ -1647,12 +1958,12 @@ def product_html(data) -> str:
    <p class="fp-small" style="margin:4px 0 0">证据截止 {_e(str(data.get("generated_at") or "2026-12-19")[:10])} · {len(data.get("sources") or [])} 条原始来源（A 级 {sum(1 for _s in (data.get("sources") or []) if str(_s.get("evidence_grade") or _s.get("grade") or "").lower().startswith("a"))} · B 级 {sum(1 for _s in (data.get("sources") or []) if str(_s.get("evidence_grade") or _s.get("grade") or "").lower().startswith("b"))} · C 级 {sum(1 for _s in (data.get("sources") or []) if str(_s.get("evidence_grade") or _s.get("grade") or "").lower().startswith("c"))}） · 每条来源附中文摘要与原文链接 · 中文为辅助翻译 · <a href="{_e(next((_s.get("url") for _s in (data.get("sources") or []) if _s.get("id")=="S01"), ""))}" target="_blank" rel="noopener noreferrer">官方产品页 ↗</a></p>
    <p class="fp-hero-one">用于药物难治性、复发性、症状性阵发性心房颤动肺静脉隔离的脉冲电场消融（Pulsed Field Ablation，PFA）导管；31 mm 目标型号。</p>
    <div class="fp-keygrid">
-    <div class="fp-stat"><b>31 mm</b><span>完全展开远端直径（目标型号）</span></div>
-    <div class="fp-stat"><b>12F（约 4.0 mm）</b><span>导管轴外径</span></div>
-    <div class="fp-stat"><b>5 瓣 · 20 电极</b><span>每瓣 4 个电极</span></div>
-    <div class="fp-stat"><b>115 cm</b><span>有效工作长度</span></div>
-    <div class="fp-stat"><b>篮状 / 花瓣状</b><span>两种公开展开形态</span></div>
-    <div class="fp-stat"><b>脉冲电场消融</b><span>不可逆电穿孔（IRE）技术路线</span></div>
+    <div class="fp-stat"><b>31 mm</b><span>完全展开远端直径（目标型号）</span>{_fara_ev(data,"完全展开远端直径","完全展开远端直径")}</div>
+    <div class="fp-stat"><b>12F（约 4.0 mm）</b><span>导管轴外径</span>{_fara_ev(data,"导管轴外径","导管轴外径")}</div>
+    <div class="fp-stat"><b>5 瓣 · 20 电极</b><span>每瓣 4 个电极</span>{_fara_ev(data,"电极数","电极数")}</div>
+    <div class="fp-stat"><b>115 cm</b><span>有效工作长度</span>{_fara_ev(data,"可用长度","可用长度")}</div>
+    <div class="fp-stat"><b>篮状 / 花瓣状</b><span>两种公开展开形态</span>{_fara_ev(data,"部署形态","部署形态")}</div>
+    <div class="fp-stat"><b>脉冲电场消融</b><span>不可逆电穿孔（IRE）技术路线</span>{_fara_ev(data,"型号/REF","脉冲电场消融")}</div>
    </div>
    <div class="fp-actions"><a class="fp-btn" href="#fp-specs">查看技术参数</a><a class="fp-btn fp-btn--ghost" href="#fp-visual">查看产品结构</a><a class="fp-btn fp-btn--ghost" href="#fp-premarket">工程验证</a><a class="fp-btn fp-btn--ghost" href="#fp-postmarket">重点风险</a><a class="fp-btn fp-btn--ghost" href="#fp-origdocs">原始资料</a><a class="fp-btn" href="/flagship/farawave-31mm/report.pdf">下载中文研究报告 ↓</a><button type="button" class="fp-btn fp-btn--ghost" onclick="var a=document.querySelector('[data-depth=all]'); if(a){{a.click();}} setTimeout(function(){{window.print();}},60);">打印本页</button></div>
    <div class="fp-findings"><b>最值得先看的五个发现</b>
