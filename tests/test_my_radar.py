@@ -705,7 +705,7 @@ def test_toggle_chips_have_aria_pressed():
 
 def test_toast_removal_restores_tab_focus():
     js = mr.SCRIPT
-    for token in ["undo();box.remove();var _t=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');", "if(box.parentNode){if(box.contains(document.activeElement)){var _t=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');"]:
+    for token in ["undo();box.remove();var _t=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');", "var _removeToast=function(){if(!box.parentNode)return;if(box.contains(document.activeElement)){_tt=setTimeout(_removeToast,1500);return;}box.remove();};"]:
         assert token in js, token
 
 
@@ -744,3 +744,9 @@ def test_keyword_add_refocuses_input():
     js = mr.SCRIPT
     token = "renderPanel();var _ki=document.getElementById('mr-kw-input');if(_ki){try{_ki.focus();}catch(_e){}}}"
     assert token in js
+
+
+def test_toast_timer_pauses_on_focus_or_hover():
+    js = mr.SCRIPT
+    for token in ["box.addEventListener('focusin',function(){clearTimeout(_tt);});", "box.addEventListener('focusout',function(){if(box.parentNode&&!box.contains(document.activeElement)){clearTimeout(_tt);_tt=setTimeout(_removeToast,4500);}});", "box.addEventListener('mouseenter',function(){clearTimeout(_tt);});", "_tt=setTimeout(_removeToast,1500);return;"]:
+        assert token in js, token
