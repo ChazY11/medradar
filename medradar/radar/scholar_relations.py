@@ -36,48 +36,68 @@ def _split(value: Any) -> list[str]:
     return [x.strip() for x in str(value or "").replace(";", ",").split(",") if x.strip()]
 
 
+def _pick_scope(product: dict[str, Any], company: dict[str, Any]) -> dict[str, Any]:
+    if product.get("total"):
+        return {"total": product["total"], "results": product["results"], "matched_by": "product", "terms": product["terms"]}
+    if company.get("total"):
+        return {"total": company["total"], "results": company["results"], "matched_by": "company", "terms": company["terms"]}
+    return {"total": 0, "results": [], "matched_by": "none", "terms": []}
+
+
 def _local_links(products: list[str], companies: list[str], limit: int = 5) -> dict[str, Any]:
-    out: dict[str, Any] = {"patents": {"status": "not_queried", "total": 0, "results": [], "note": "本地专利覆盖仅申请人/标题匹配，不等于完整专利检索"},
-                           "trials": {"status": "not_queried", "total": 0, "results": [], "note": "本地试验覆盖仅申办方/标题/干预措施匹配；不代表全部临床试验"}}
-    terms = []
-    for v in companies[:3] + products[:3]:
-        if v and v not in terms:
-            terms.append(v)
-    if not terms:
-        out["patents"]["status"] = "no_link_term"; out["trials"]["status"] = "no_link_term"
-        return out
+    note_p = "本地专利覆盖仅申请人/标题匹配，不等于完整专利检索；产品级优先，无产品词命中时才回退公司级并标注 matched_by"
+    note_t = "本地试验覆盖仅申办方/标题/干预措施匹配，不代表全部临床试验；产品级优先，无产品词命中时才回退公司级并标注 matched_by"
+    empty = {"patents": {"status": "not_queried", "total": 0, "results": [], "note": note_p},
+             "trials": {"status": "not_queried", "total": 0, "results": [], "note": note_t}}
+    if not products and not companies:
+        for k in ("patents", "trials"):
+            empty[k]["status"] = "no_link_term"; empty[k]["matched_by"] = "none"
+        return empty
     db = os.environ.get("MEDRADAR_REFERENCE_DB") or DEFAULT_REFERENCE
     try:
-        con = sqlite3.connect("file:" + db + "?mode=ro", uri=True, timeout=10)
-        con.row_factory = sqlite3.Row
+        con = sqlite3.connect("file:" + db + "?mode=ro", uri=True, timeout=10); con.row_factory = sqlite3.Row
     except Exception as exc:  # noqa: BLE001
-        out["patents"]["status"] = "error"; out["trials"]["status"] = "error"
-        out["error"] = f"{type(exc).__name__}: {exc}"
-        return out
+        return {"patents": {"status": "error", "total": None, "results": [], "error": f"{type(exc).__name__}: {exc}"},
+                "trials": {"status": "error", "total": None, "results": [], "error": f"{type(exc).__name__}: {exc}"}}
+    def pat(terms):
+        if not terms: return {"total": 0, "results": [], "terms": []}
+        where = " OR ".join(["(a.organization_norm LIKE ? OR UPPER(p.title) LIKE ?)"] * len(terms))
+        args = []
+        for t in terms: args += ["%" + t.upper() + "%", "%" + t.upper() + "%"]
+        try:
+            total = int(con.execute("SELECT COUNT(DISTINCT a.patent_id) FROM bulk_patent_assignee a JOIN bulk_patent p ON p.patent_id=a.patent_id WHERE (" + where + ") AND COALESCE(a.assignee_type,'applicant')<>'query_matched'", args).fetchone()[0] or 0)
+            rows = con.execute("SELECT DISTINCT p.patent_id, p.title, p.patent_date, a.organization_norm FROM bulk_patent_assignee a JOIN bulk_patent p ON p.patent_id=a.patent_id WHERE (" + where + ") AND COALESCE(a.assignee_type,'applicant')<>'query_matched' ORDER BY p.patent_date DESC LIMIT ?", (*args, limit)).fetchall()
+            return {"total": total, "terms": terms, "results": [{"patent_id": r["patent_id"], "title": r["title"], "patent_date": r["patent_date"], "organization": r["organization_norm"], "url": f"https://patents.google.com/patent/{r['patent_id']}"} for r in rows]}
+        except Exception as exc:  # noqa: BLE001
+            return {"total": None, "terms": terms, "results": [], "error": f"{type(exc).__name__}: {exc}"}
+    def tri(terms):
+        if not terms: return {"total": 0, "results": [], "terms": []}
+        where = " OR ".join(["(lead_sponsor LIKE ? OR UPPER(title) LIKE ? OR UPPER(COALESCE(interventions,'')) LIKE ?)"] * len(terms))
+        args = []
+        for t in terms: args += ["%" + t + "%", "%" + t.upper() + "%", "%" + t.upper() + "%"]
+        try:
+            total = int(con.execute("SELECT COUNT(DISTINCT nct_id) FROM trial WHERE " + where, args).fetchone()[0] or 0)
+            rows = con.execute("SELECT nct_id, MAX(title) title, MAX(lead_sponsor) lead_sponsor, MAX(status) status, MAX(start_date) start_date FROM trial WHERE " + where + " GROUP BY nct_id ORDER BY MAX(start_date) DESC LIMIT ?", (*args, limit)).fetchall()
+            return {"total": total, "terms": terms, "results": [{"nct_id": r["nct_id"], "title": r["title"], "lead_sponsor": r["lead_sponsor"], "status": r["status"], "start_date": r["start_date"], "url": f"https://clinicaltrials.gov/study/{r['nct_id']}"} for r in rows]}
+        except Exception as exc:  # noqa: BLE001
+            return {"total": None, "terms": terms, "results": [], "error": f"{type(exc).__name__}: {exc}"}
     try:
-        p_where = " OR ".join(["(a.organization_norm LIKE ? OR UPPER(p.title) LIKE ?)"] * len(terms))
-        p_args = []
-        for t in terms:
-            p_args += ["%" + t.upper() + "%", "%" + t.upper() + "%"]
-        try:
-            total = con.execute("SELECT COUNT(DISTINCT a.patent_id) FROM bulk_patent_assignee a JOIN bulk_patent p ON p.patent_id=a.patent_id WHERE (" + p_where + ") AND COALESCE(a.assignee_type,'applicant')<>'query_matched'", p_args).fetchone()[0]
-            rows = con.execute("SELECT DISTINCT p.patent_id, p.title, p.patent_date, a.organization_norm FROM bulk_patent_assignee a JOIN bulk_patent p ON p.patent_id=a.patent_id WHERE (" + p_where + ") AND COALESCE(a.assignee_type,'applicant')<>'query_matched' ORDER BY p.patent_date DESC LIMIT ?", (*p_args, limit)).fetchall()
-            out["patents"] = {"status": "ok", "total": int(total or 0), "results": [{"patent_id": r["patent_id"], "title": r["title"], "patent_date": r["patent_date"], "organization": r["organization_norm"], "url": f"https://patents.google.com/patent/{r['patent_id']}"} for r in rows], "note": out["patents"]["note"], "terms": terms}
-        except Exception as exc:  # noqa: BLE001
-            out["patents"] = {"status": "error", "total": None, "results": [], "error": f"{type(exc).__name__}: {exc}"}
-        t_where = " OR ".join(["(lead_sponsor LIKE ? OR UPPER(title) LIKE ? OR UPPER(COALESCE(interventions,'')) LIKE ?)"] * len(terms))
-        t_args = []
-        for t in terms:
-            t_args += ["%" + t + "%", "%" + t.upper() + "%", "%" + t.upper() + "%"]
-        try:
-            total = con.execute("SELECT COUNT(DISTINCT nct_id) FROM trial WHERE " + t_where, t_args).fetchone()[0]
-            rows = con.execute("SELECT nct_id, MAX(title) title, MAX(lead_sponsor) lead_sponsor, MAX(status) status, MAX(start_date) start_date FROM trial WHERE " + t_where + " GROUP BY nct_id ORDER BY MAX(start_date) DESC LIMIT ?", (*t_args, limit)).fetchall()
-            out["trials"] = {"status": "ok", "total": int(total or 0), "results": [{"nct_id": r["nct_id"], "title": r["title"], "lead_sponsor": r["lead_sponsor"], "status": r["status"], "start_date": r["start_date"], "url": f"https://clinicaltrials.gov/study/{r['nct_id']}"} for r in rows], "note": out["trials"]["note"], "terms": terms}
-        except Exception as exc:  # noqa: BLE001
-            out["trials"] = {"status": "error", "total": None, "results": [], "error": f"{type(exc).__name__}: {exc}"}
+        pp, cp = pat(products[:3]), pat(companies[:3])
+        pt, ct = tri(products[:3]), tri(companies[:3])
+        picked_p, picked_t = _pick_scope(pp, cp), _pick_scope(pt, ct)
+        out = {
+            "patents": {"status": "ok" if picked_p["matched_by"] != "none" else "no_match", **picked_p,
+                        "product_total": pp["total"], "company_total": cp["total"],
+                        "product_terms": pp["terms"], "company_terms": cp["terms"], "note": note_p},
+            "trials": {"status": "ok" if picked_t["matched_by"] != "none" else "no_match", **picked_t,
+                       "product_total": pt["total"], "company_total": ct["total"],
+                       "product_terms": pt["terms"], "company_terms": ct["terms"], "note": note_t},
+        }
+        if pp.get("error") or cp.get("error"): out["patents"]["error"] = pp.get("error") or cp.get("error")
+        if pt.get("error") or ct.get("error"): out["trials"]["error"] = pt.get("error") or ct.get("error")
+        return out
     finally:
         con.close()
-    return out
 
 
 def relations(identifier: str, *, limit: int = 20, include_external: bool = True,
@@ -112,7 +132,7 @@ def relations(identifier: str, *, limit: int = 20, include_external: bool = True
     out["patents"] = local["patents"]; out["trials"] = local["trials"]
     status["patents"] = local["patents"].get("status"); status["trials"] = local["trials"].get("status")
     out["status"] = status
-    out["overall_status"] = "ok" if all(v in ("ok", "not_found", "no_link_term", "no_identifier", "skipped") for v in status.values()) else "partial"
+    out["overall_status"] = "ok" if all(v in ("ok", "not_found", "no_link_term", "no_match", "no_identifier", "skipped") for v in status.values()) else "partial"
     return out
 
 
