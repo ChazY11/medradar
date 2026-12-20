@@ -1,6 +1,6 @@
 # GE HealthCare Voluson Signature 20 妇产超声系统 · 专业出版稿 v1
 
-> FLAGSHIP-002 第1轮 · 2026-12-19。结构化研究包：[research-package-v1.json](../../data/flagship/05-VOLUSON-SIGNATURE-20.research-package-v1.json)；媒体索引：[media-index.json](../../data/flagship/05-VOLUSON-SIGNATURE-20.media-index.json)。数据等级均标注在字段中。
+> 技术档案 · 2026-12-19。结构化技术档案：[结构化技术档案（JSON）](../../data/flagship/05-VOLUSON-SIGNATURE-20.技术档案-v1.json)；媒体索引：[图片来源索引（JSON）](../../data/flagship/05-VOLUSON-SIGNATURE-20.media-index.json)。数据等级均标注在字段中。
 
 ## 30秒管理层摘要
 Voluson Signature 20 是 GE HealthCare 的高端妇产超声系统，K233692于2024-03-07清除。官方宣传册披露 XDclear 单晶探头、Voluson Unity 架构与 SonoLyst/fetalHS 等 AI 工具；当前没有独立同行评议的产品级验证，基础版与BT27的MRI标签不同，AI效率宣称需作为厂商声明标注。
@@ -46,7 +46,7 @@ AI/影像功能包括SonoLyst、SonoLystX、SonoLystIR、SonoLystlive、fetalHS�
 
 ## 来源与可追溯性
 
-- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/05-VOLUSON-SIGNATURE-20.json)（9 条，含 A–E 证据等级与链接）；研究包见 [research-package](../../data/flagship/05-VOLUSON-SIGNATURE-20.research-package-v1.json)；媒体索引见 [media-index](../../data/flagship/05-VOLUSON-SIGNATURE-20.media-index.json)。
-- 本文的数字、证据类型与适用边界以 research-package 与主档来源为准；本文不替代医学、法律或投资判断。
+- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/05-VOLUSON-SIGNATURE-20.json)（9 条，含 A–E 证据等级与链接）；技术档案见 [技术档案](../../data/flagship/05-VOLUSON-SIGNATURE-20.技术档案-v1.json)；媒体索引见 [图片来源索引](../../data/flagship/05-VOLUSON-SIGNATURE-20.media-index.json)。
+- 本文的数字、证据类型与适用边界以结构化技术档案与主档来源为准；本文不替代医学、法律或投资判断。
 
 - 20 分钟深读：[deep-read-20min.md](deep-read-20min.md)
