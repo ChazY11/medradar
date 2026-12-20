@@ -750,3 +750,10 @@
 - 新增 flagship_search_suggestions_html / inject_flagship_search_suggestions：统一检索答案页与公司档案页按查询词或企业/技术别名展示相关旗舰技术档案入口。
 - 验证：飞利浦→MX850；脉冲电场消融→FARAWAVE；美敦力吻合器→Hugo RAS（企业匹配，不声称吻合器品类）。
 - 不替代原有公司/论文/产品检索结果，不伪造匹配；测试与 CONTROL 同步更新。
+
+
+## INTEGRATION-002C · 独立第 11 个真实医疗器械自动研究试运行
+
+- 选择不在 10 个旗舰内的 WATCHMAN FLX（M635WU50350 / 08714729860525 / P130013 / NGV），临时 seed 不发布公网。
+- 生产 DB 上跑通 resolve→collect→build→verify：14/14 checks 通过；211 实体、25 claims、91 relationships；UI JSON 与 Markdown report 预览已生成至 /tmp。
+- 缺口明确：ClinicalTrial/TechnicalSpecification/Patent/Recall 为 0，不伪装完成；详见 docs/flagship-001/INDEPENDENT-TRIAL-11-2026-12-20.md。
