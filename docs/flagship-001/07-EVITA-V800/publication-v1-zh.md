@@ -1,6 +1,6 @@
 # Dräger Evita V800 重症监护呼吸机 · 专业出版稿 v1
 
-> FLAGSHIP-002 第3轮 · 2026-12-19。研究包：[research-package-v1.json](../../data/flagship/07-EVITA-V800.research-package-v1.json)；媒体索引：[media-index.json](../../data/flagship/07-EVITA-V800.media-index.json)。
+> 技术档案 · 2026-12-19。技术档案：[结构化技术档案（JSON）](../../data/flagship/07-EVITA-V800.技术档案-v1.json)；媒体索引：[图片来源索引（JSON）](../../data/flagship/07-EVITA-V800.media-index.json)。
 
 ## 30秒管理层摘要
 Dräger Evita V800 是成人/儿童/新生儿重症呼吸机（8422500，UDI 04048675542148，K222024）；IFU 3.1n 披露多模式通气、吸痰时报警可暂停以及新生儿专用传感器；Z-1691-2021 软件设计召回涉及重启、FiO2 报警与 SmartCare/PS 撤机，提示软件状态机是最关键的工程风险。
@@ -47,7 +47,7 @@ Evita V800 面向成人、儿童和新生儿，支持有创（Tube）、无创�
 
 ## 来源与可追溯性
 
-- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/07-EVITA-V800.json)（12 条，含 A–E 证据等级与链接）；研究包见 [research-package](../../data/flagship/07-EVITA-V800.research-package-v1.json)；媒体索引见 [media-index](../../data/flagship/07-EVITA-V800.media-index.json)。
-- 本文的数字、证据类型与适用边界以 research-package 与主档来源为准；本文不替代医学、法律或投资判断。
+- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/07-EVITA-V800.json)（12 条，含 A–E 证据等级与链接）；技术档案见 [技术档案](../../data/flagship/07-EVITA-V800.技术档案-v1.json)；媒体索引见 [图片来源索引](../../data/flagship/07-EVITA-V800.media-index.json)。
+- 本文的数字、证据类型与适用边界以结构化技术档案与主档来源为准；本文不替代医学、法律或投资判断。
 
 - 20 分钟深读：[deep-read-20min.md](deep-read-20min.md)
