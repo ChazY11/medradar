@@ -2657,7 +2657,9 @@ def test_the_pages_router_mounts_at_the_site_root():
                                       "/flagship", "/flagship/farawave-31mm", "/flagship/farawave-31mm/report.pdf", "/flagship/assets/{name}", "/flagship/{slug}",
                                       # Round 731 (R12): the R&D-direction briefs, and the gate entries that
                                       # make them reachable - the same pair of decisions as /research.
-                                      "/watch", "/watch/{key}"])
+                                      "/watch", "/watch/{key}",
+                                      # PRODUCT-STABILITY-001: read-only 7/30-day history for My Radar empty state; public under /api/radar/. 
+                                      "/api/radar/my-radar/history"])
 
 
 def test_the_alpha_gate_lets_the_new_pages_through_and_nothing_else():
