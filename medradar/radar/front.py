@@ -293,7 +293,7 @@ _SCRIPT = """
     const corpTypes = ["corporate_change", "acquisition", "investment", "licensing", "financing", "partnership"];
     const productPick = businessPool.filter(it => productTypes.includes(it.event_type)).slice(0, 2);
     const corpPick = businessPool.filter(it => !productPick.includes(it) && corpTypes.includes(it.event_type)).slice(0, 2);
-    const regPick = businessPool.filter(it => !productPick.includes(it) && !corpPick.includes(it)).slice(0, Math.max(0, 5 - productPick.length - corpPick.length));
+    const regPick = businessPool.filter(it => !productTypes.includes(it.event_type) && !corpTypes.includes(it.event_type)).slice(0, Math.max(0, 5 - productPick.length - corpPick.length));
     const business = [...productPick, ...corpPick, ...regPick];
     const other = remainder.filter(it => typeRank(it) === 1.5).slice(0, 2);
     const safety = remainder.filter(it => it.event_type === "safety_event").slice(0, 4);

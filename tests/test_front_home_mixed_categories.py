@@ -37,13 +37,15 @@ const items = [
   item('regulatory_approval','REGULATORY APPROVAL THREE',0.65),
   item('product_launch','PRODUCT LAUNCH ONE',0.35,'medtech'),
   item('product_launch','PRODUCT LAUNCH TWO',0.35,'medtech'),
+  item('product_launch','PRODUCT LAUNCH THREE',0.35,'medtech'),
+  item('product_launch','PRODUCT LAUNCH FOUR',0.35,'medtech'),
   item('corporate_change','CORPORATE CHANGE ONE',0.5,'medtech'),
   item('corporate_change','CORPORATE CHANGE TWO',0.5,'medtech'),
   item('safety_event','SAFETY EVENT ONE',0.6,'openfda')
 ];
 globalThis.fetch = async url => {
   if (url.includes('/feed')) return {ok:true,json:async()=>({total:0,items:[]})};
-  return {ok:true,json:async()=>({total:items.length,by_type:{product_launch:2,corporate_change:2,regulatory_approval:3,safety_event:1},
+  return {ok:true,json:async()=>({total:items.length,by_type:{product_launch:4,corporate_change:2,regulatory_approval:3,safety_event:1},
     items})};
 };
 """
