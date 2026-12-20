@@ -2655,6 +2655,10 @@ def test_the_pages_router_mounts_at_the_site_root():
                                       "/directory", "/discover",
                                       # FLAGSHIP-001: flagship index and product dossiers.
                                       "/flagship", "/flagship/farawave-31mm", "/flagship/farawave-31mm/report.pdf", "/flagship/assets/{name}", "/flagship/{slug}", "/flagship/{slug}/report.pdf",
+                                      # FLAGSHIP-003 (#1855): the route above is the Chinese report PDF that
+                                      # every basic dossier links to from its 下载中文报告 button. Listed here
+                                      # because an unlisted route and the page that links to it are a 404 one
+                                      # click away from a dossier.
                                       # Round 731 (R12): the R&D-direction briefs, and the gate entries that
                                       # make them reachable - the same pair of decisions as /research.
                                       "/watch", "/watch/{key}",
@@ -2670,7 +2674,10 @@ def test_the_alpha_gate_lets_the_new_pages_through_and_nothing_else():
                     "/research", "/research/", "/research/P010031",
                     "/library", "/library/", "/library/D01", "/library/assets/assets/D01.svg",
                     "/directory", "/directory/", "/discover", "/discover/",
-                    "/watch", "/watch/", "/watch/cardiovascular"):
+                    "/watch", "/watch/", "/watch/cardiovascular",
+                    # FLAGSHIP-003 (#1855): the report PDF a dossier links to. The route exists; without the
+                    # `/flagship/` prefix in the gate this would answer 404 to every reader.
+                    "/flagship/voluson-signature-20/report.pdf"):
         assert path_allowed(allowed) is True, allowed
     for blocked in ("/review", "/export", "/user/login", "/api/docs", "/openapi.json",
                     # The prefix must not become a traversal or a lookalike.
@@ -5396,7 +5403,7 @@ def test_a_title_typed_into_the_paper_box_finds_candidates(tmp_path):
 
     page = paper_page(record=None, terms=[], brands=[], paper_id="Clinical Outcomes of Dental Implant Therapy",
                       title_matches=hits)
-    assert "标题里有这几个字的有 2 篇" in page
+    assert "相关论文候选有 2 篇" in page
     assert "/paper?id=PMC1" in page
     # Candidates, not an identity claim.
     assert "不是唯一识别" in page
