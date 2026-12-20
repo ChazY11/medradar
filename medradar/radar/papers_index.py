@@ -365,15 +365,20 @@ def paper_terms(reference, paper_id: str, *, limit: int = 40,
 
 
 def search_paper_titles(reference, query: str, *, limit: int = 5) -> list[dict[str, Any]]:
-    """Papers whose title contains the query, for the reader who arrives with a title and no ID.
-
-    Measured 2026-11-28: 6 ms over 5,485 titles, so this is a fallback, not a feature to ration. A title
-    match is not an identity: the same title can exist twice, and a truncated or paraphrased title will
-    not match at all, so the caller must present these as candidates to open rather than as the answer.
-    """
+    """Find candidate papers for a title/query, including short queries like PFA (Scholar first)."""
     text = " ".join(str(query or "").split())
-    if len(text) < 4:
+    if not text:
         return []
+    try:
+        from .scholar import search_local
+        res = search_local(text, limit=int(limit))
+        rows = [{"paper_id": str(r.get("paper_id") or ""), "title": str(r.get("title") or ""),
+                 "journal": str(r.get("journal") or ""), "published_at": str(r.get("published_at") or "")}
+                for r in (res.get("results") or []) if r.get("paper_id")][:int(limit)]
+        if rows:
+            return rows
+    except Exception:  # noqa: BLE001 - Scholar index may be absent in a minimal deployment; fall back to titles
+        pass
     try:
         rows = reference.conn.execute(
             "SELECT paper_id, title, journal, published_at FROM paper_meta"
