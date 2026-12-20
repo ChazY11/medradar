@@ -885,3 +885,9 @@ def test_pending_cross_tab_sync_applies_after_panel_close():
     js = mr.SCRIPT
     for token in ["var _pendingStorage=false;", "window.addEventListener('storage',function(e){if(e.key!==STORE)return;if(panel.open){_pendingStorage=true;return;}syncPrefsFromStorage();});", "if(_pendingStorage){_pendingStorage=false;syncPrefsFromStorage();}"]:
         assert token in js, token
+
+
+def test_company_list_limit_raised_to_200_with_hint():
+    js = mr.SCRIPT
+    for token in ["shown.slice(0,200).forEach(function(c){var on=sel.indexOf(c.id)>=0;", "if(shown.length>200)h+='<p class=\"mr-hint\" id=\"mr-co-limit\">匹配较多，仅显示前 200 家；请继续输入缩小范围。</p>';"]:
+        assert token in js, token
