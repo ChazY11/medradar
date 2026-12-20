@@ -159,6 +159,18 @@
       "copyright_status": "facts from FDA SSED; original graphic",
       "usage_status": "redraw_required",
       "notes": "Do not compare across trials with EVOQUE."
+    },
+    {
+      "asset_id": "T_IMG_SSED_FIG1",
+      "material_type": "regulatory_ssed_figure",
+      "title": "FDA P230007B SSED p2 Figure 1 — TriClip G4 System and Stabilizer Accessory (annotated figure)",
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007B.pdf",
+      "page": 2,
+      "local_path": "/flagship/assets/triclip-g4-ssed-figure1.png",
+      "model": "TriClip G4 System / TCDS0301-* / TSGC0201",
+      "license_note": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研发研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权",
+      "usage_boundary": "公开监管文件图示，带标注，不是无标注实物照片；仅作有出处的事实引用",
+      "status": "downloaded_reviewed_not_wired"
     }
   ]
 }
