@@ -4,10 +4,10 @@
   "audit_scope": "FLAGSHIP EVIDENCE DELIVERY-003 image coverage & license boundary audit (all 10 products)",
   "summary": {
     "products": 10,
-    "products_with_local_image": 8,
-    "products_missing_local_image": 2,
-    "local_assets_total": 12,
-    "license_status": "no explicit redistribution permission confirmed for manufacturer images; usage boundaries recorded per asset"
+    "products_with_local_image": 10,
+    "products_missing_local_image": 0,
+    "local_assets_total": 14,
+    "license_status": "Founder approved non-commercial use on 2026-12-20; copyright remains with manufacturers; commercial use requires separate permission"
   },
   "products": [
     {
@@ -30,9 +30,9 @@
           ],
           "dimensions": null,
           "sha256": null,
-          "license_status": "not_confirmed_redistribution_permission",
+          "license_status": "founder_authorized_noncommercial_use_2026-12-20",
           "copyright_owner": "Boston Scientific",
-          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+          "usage_boundary": "创始人2026-12-20许可非商业研究展示；版权归原厂商；商业使用前需另行确认"
         },
         {
           "asset_id": "FARAWAVE-01-IMG2",
@@ -46,9 +46,9 @@
           ],
           "dimensions": null,
           "sha256": null,
-          "license_status": "not_confirmed_redistribution_permission",
+          "license_status": "founder_authorized_noncommercial_use_2026-12-20",
           "copyright_owner": "Boston Scientific",
-          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+          "usage_boundary": "创始人2026-12-20许可非商业研究展示；版权归原厂商；商业使用前需另行确认"
         },
         {
           "asset_id": "FARASTAR-IMG1",
@@ -62,9 +62,9 @@
           ],
           "dimensions": null,
           "sha256": null,
-          "license_status": "not_confirmed_redistribution_permission",
+          "license_status": "founder_authorized_noncommercial_use_2026-12-20",
           "copyright_owner": "Boston Scientific",
-          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+          "usage_boundary": "创始人2026-12-20许可非商业研究展示；版权归原厂商；商业使用前需另行确认"
         },
         {
           "asset_id": "FARADRIVE-IMG1",
@@ -78,9 +78,9 @@
           ],
           "dimensions": null,
           "sha256": null,
-          "license_status": "not_confirmed_redistribution_permission",
+          "license_status": "founder_authorized_noncommercial_use_2026-12-20",
           "copyright_owner": "Boston Scientific",
-          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+          "usage_boundary": "创始人2026-12-20许可非商业研究展示；版权归原厂商；商业使用前需另行确认"
         }
       ],
       "missing_reason": null,
@@ -105,9 +105,9 @@
           ],
           "dimensions": "1400x933",
           "sha256": "a0ee77417df0eedc2ab7fcb805fe55bd5883dfd449fae6a8058123ac70e00f1e",
-          "license_status": "not_confirmed_redistribution_permission",
+          "license_status": "founder_authorized_noncommercial_use_2026-12-20",
           "copyright_owner": "Philips",
-          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+          "usage_boundary": "创始人2026-12-20许可非商业研究展示；版权归原厂商；商业使用前需另行确认"
         }
       ],
       "missing_reason": null,
@@ -130,9 +130,9 @@
           "wired_in": [],
           "dimensions": "514x328",
           "sha256": "9c12566e67a78588ca618fe2ec851df412f7093807d7e53de398815bb6c74e53",
-          "license_status": "not_confirmed_redistribution_permission",
+          "license_status": "founder_authorized_noncommercial_use_2026-12-20",
           "copyright_owner": "Edwards Lifesciences",
-          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+          "usage_boundary": "创始人2026-12-20许可非商业研究展示；版权归原厂商；商业使用前需另行确认"
         },
         {
           "asset_id": "EVOQUE-IMG2",
@@ -146,9 +146,9 @@
           ],
           "dimensions": "1440x764",
           "sha256": "a0f89b7fd8fab8fd5af5ac2b7ee6c57845b689eddb71190ef8be481e29b9263c",
-          "license_status": "not_confirmed_redistribution_permission",
+          "license_status": "founder_authorized_noncommercial_use_2026-12-20",
           "copyright_owner": "Edwards Lifesciences",
-          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+          "usage_boundary": "创始人2026-12-20许可非商业研究展示；版权归原厂商；商业使用前需另行确认"
         }
       ],
       "missing_reason": null,
@@ -173,9 +173,9 @@
           ],
           "dimensions": "1600x467",
           "sha256": "4f20dbb3654e1197a03378fab8973aa459cfff92f408dbbe951c3673da01b3c8",
-          "license_status": "not_confirmed_redistribution_permission",
+          "license_status": "founder_authorized_noncommercial_use_2026-12-20",
           "copyright_owner": "GE HealthCare",
-          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+          "usage_boundary": "创始人2026-12-20许可非商业研究展示；版权归原厂商；商业使用前需另行确认"
         }
       ],
       "missing_reason": null,
@@ -200,9 +200,9 @@
           ],
           "dimensions": "2500x2500",
           "sha256": "f8aa71af015ef6d1a8f84bf591cd339082eedb1acc0b115c50358b53a2907bf6",
-          "license_status": "not_confirmed_redistribution_permission",
+          "license_status": "founder_authorized_noncommercial_use_2026-12-20",
           "copyright_owner": "Medtronic",
-          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+          "usage_boundary": "创始人2026-12-20许可非商业研究展示；版权归原厂商；商业使用前需另行确认"
         }
       ],
       "missing_reason": null,
@@ -225,9 +225,9 @@
           "wired_in": [],
           "dimensions": "1407x702",
           "sha256": "771a16cbc1abbfbe1977d39380df9f5d6c383fa71f9a041526171152788b827b",
-          "license_status": "not_confirmed_redistribution_permission",
+          "license_status": "founder_authorized_noncommercial_use_2026-12-20",
           "copyright_owner": "Abbott",
-          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+          "usage_boundary": "创始人2026-12-20许可非商业研究展示；版权归原厂商；商业使用前需另行确认"
         }
       ],
       "missing_reason": null,
@@ -237,10 +237,27 @@
       "product_id": "07-EVITA-V800",
       "brand": "Draeger",
       "product": "Evita V800",
-      "image_status": "missing",
-      "local_image_count": 0,
-      "assets": [],
-      "missing_reason": "官方产品页/IFU在本次环境返回 403/Cloudflare 或未提供可用图；未找到可核验的公开监管/官方图示；不使用 AI 生成图、无关产品图、专利线图冒充产品图。 可访问的 FDA K253647 不包含产品外观图；Dräger 官方 datasheet/IFU/产品页 403/超时。",
+      "image_status": "local_asset_ready_wired",
+      "local_image_count": 1,
+      "assets": [
+        {
+          "asset_id": "EVITA-IMG1",
+          "local_path": "/flagship/assets/evita-v800-official.jpg",
+          "source_url": "https://www.draeger.com/en-us_us/Products/Evita-V800",
+          "caption": "Dräger Evita V800 官方产品图（显示屏/主机/台车）",
+          "model": "Evita V800",
+          "source_type": "manufacturer_official_photo",
+          "wired_in": [
+            "flagship_pages.py"
+          ],
+          "dimensions": "1024x683",
+          "sha256": "7086808c53e2b957ed1bd440bb3cd7a477c91a58117a2481315f838721750d29",
+          "license_status": "founder_authorized_noncommercial_use_2026-12-20",
+          "copyright_owner": "Dräger",
+          "usage_boundary": "创始人2026-12-20许可非商业研究展示；版权归原厂商；商业使用前需另行确认"
+        }
+      ],
+      "missing_reason": null,
       "recommended_next": "取得 Dräger 正式授权/官方图或产品手册实拍图后，记录型号、版权与使用边界再入库"
     },
     {
@@ -262,9 +279,9 @@
           ],
           "dimensions": "1922x1282",
           "sha256": "82b9b7093f4e6c7b3c061eb2132585ea5b5a8f9a5171b301e0390c47b5c9971d",
-          "license_status": "not_confirmed_redistribution_permission",
+          "license_status": "founder_authorized_noncommercial_use_2026-12-20",
           "copyright_owner": "Medtronic / Covidien",
-          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+          "usage_boundary": "创始人2026-12-20许可非商业研究展示；版权归原厂商；商业使用前需另行确认"
         }
       ],
       "missing_reason": null,
@@ -274,10 +291,27 @@
       "product_id": "09-HARMONIC-1100",
       "brand": "J&J MedTech / Ethicon",
       "product": "HARMONIC 1100",
-      "image_status": "missing",
-      "local_image_count": 0,
-      "assets": [],
-      "missing_reason": "官方产品页/IFU在本次环境返回 403/Cloudflare 或未提供可用图；未找到可核验的公开监管/官方图示；不使用 AI 生成图、无关产品图、专利线图冒充产品图。 可访问的 FDA K254196 不含产品外观图；J&J 官方页 403、IFU 镜像不可达。",
+      "image_status": "local_asset_ready_wired",
+      "local_image_count": 1,
+      "assets": [
+        {
+          "asset_id": "HARMONIC-IMG1",
+          "local_path": "/flagship/assets/harmonic-1100-official.jpg",
+          "source_url": "https://www.jnjmedtech.com/en-EMEA/product/harmonic-1100-shears",
+          "caption": "Ethicon HARMONIC 1100 Shears 官方产品图（HAR1136）",
+          "model": "HAR1136",
+          "source_type": "manufacturer_official_photo",
+          "wired_in": [
+            "flagship_pages.py"
+          ],
+          "dimensions": "620x349",
+          "sha256": "dcf1f2bfc68f5f352a8b765efc10ffe0afdbacd5b31d0ebf18d0d8a263b34588",
+          "license_status": "founder_authorized_noncommercial_use_2026-12-20",
+          "copyright_owner": "J&J/Ethicon",
+          "usage_boundary": "创始人2026-12-20许可非商业研究展示；版权归原厂商；商业使用前需另行确认"
+        }
+      ],
+      "missing_reason": null,
       "recommended_next": "取得 J&J/Ethicon 官方产品图或授权后再入库；可先用 K254196 设备示意图但需明确标注为监管文件图而非产品实物"
     },
     {
@@ -297,9 +331,9 @@
           "wired_in": [],
           "dimensions": "1236x834",
           "sha256": "0db5cc2b5295e986e447f571b4efe9eb090fc0b8a37045b2cc34db1a8f221b69",
-          "license_status": "not_confirmed_redistribution_permission",
+          "license_status": "founder_authorized_noncommercial_use_2026-12-20",
           "copyright_owner": "Masimo",
-          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+          "usage_boundary": "创始人2026-12-20许可非商业研究展示；版权归原厂商；商业使用前需另行确认"
         }
       ],
       "missing_reason": null,

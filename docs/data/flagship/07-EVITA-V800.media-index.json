@@ -145,6 +145,17 @@
       "copyright_status": "FDA summary mirrored by Innolitics; link only",
       "usage_status": "link_only",
       "notes": "Accessed 2026-12-20; grade B mirror; official FDA PDF not downloaded."
+    },
+    {
+      "asset_id": "E_IMG1",
+      "material_type": "official_product_photo",
+      "title": "Dräger Evita V800 official product image D-3636-2019",
+      "source_url": "https://www.draeger.com/en-us_us/Products/Evita-V800",
+      "original_file_link": "https://www.draeger.com/Media/Content/Products/Slideshow/D-3636-2019.jpg?imwidth=1200",
+      "local_path": "/flagship/assets/evita-v800-official.jpg",
+      "model": "Evita V800",
+      "license_note": "创始人2026-12-20许可非商业使用；版权归 Dräger",
+      "status": "downloaded_reviewed_wired"
     }
   ]
 }

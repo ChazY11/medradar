@@ -59,7 +59,7 @@
   "key_parameters": [
     {
       "parameter": "轴径",
-      "value": "5 mm",
+      "value": "5",
       "applies_to": "HAR1120/HAR1136",
       "condition": "J&J official page snippet",
       "source_ids": [
@@ -70,33 +70,29 @@
       "claim_id": "HARMONIC-C001",
       "parameter_name_en": "Shaft diameter",
       "applicable_model": "HAR1120/HAR1136",
-      "applicable_conditions": "J&J 官方页/K254196",
-      "primary_source_id": null,
-      "primary_source_url": null,
-      "source_type": "unverified",
-      "document_title": "",
+      "applicable_conditions": "J&J MedTech 官方产品页 Device Specifications（2026-12-20 通过可见 Chrome 读取）",
+      "primary_source_id": "H03",
+      "primary_source_url": "https://www.jnjmedtech.com/en-EMEA/product/harmonic-1100-shears",
+      "source_type": "official_product_page",
+      "document_title": "HARMONIC 1100 Shears official product page",
       "document_version": null,
       "page_number": null,
-      "section": "",
-      "original_excerpt": "",
-      "chinese_explanation": "旧记录 5 mm 轴径来自 J&J 官方页片段；本次官方页 403，K254196 检索未出现，标 unverified。",
-      "verification_status": "unverified",
+      "section": "Device Specifications — Shaft Diameter",
+      "original_excerpt": "Codes HAR1120, HAR1136; Shaft Diameter 5mm; Shaft Length 20cm 36cm",
+      "chinese_explanation": "官方产品页Device Specifications明确Shaft Diameter 5mm，HAR1120/HAR1136两种型号；旧记录得到证实。",
+      "verification_status": "verified",
       "verified_at": "2026-12-20",
-      "secondary_sources": [
-        {
-          "source_id": "H03",
-          "url": "https://www.jnjmedtech.com/en-EMEA/product/harmonic-1100-shears",
-          "status": "unverified",
-          "note": "J&J 官方产品页 403"
-        },
-        {
-          "source_id": "H10",
-          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K254196.pdf",
-          "note": "K254196 已检索页未出现 5 mm 轴径"
-        }
-      ],
-      "uncertainty": "未取得可核验的官方原始文件页码/原文前不得作为已验证规格；需重新获取原始 PDF/页面。",
-      "engineering_relevance": "用于器械轴管外径、腔镜通道兼容性与结构设计；未核实前不作设计输入。"
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于器械轴管外径、腔镜通道兼容性与结构设计。",
+      "product_id": "09-HARMONIC-1100",
+      "parameter_name_zh": "轴径",
+      "unit": "mm",
+      "source_title_zh": "J&J MedTech / Ethicon HARMONIC 1100 Shears 官方产品页",
+      "source_title_original": "HARMONIC 1100 Shears | Ethicon | J&J MedTech EMEA",
+      "publication_date": null,
+      "table_number": null,
+      "figure_number": null
     },
     {
       "parameter": "轴长",
@@ -136,7 +132,7 @@
     },
     {
       "parameter": "钳头形状/尺寸",
-      "value": "Curved；jaw length18.87mm；jaw width2.78mm；jaw aperture15.32mm",
+      "value": "Curved；jaw length 18.87 mm；jaw width 2.78 mm；jaw aperture 15.32 mm；cut length 18.87 mm",
       "applies_to": "HARMONIC 1100",
       "condition": "J&J official page snippets",
       "source_ids": [
@@ -146,35 +142,30 @@
       "status": "vendor fact",
       "claim_id": "HARMONIC-C003",
       "parameter_name_en": "Jaw shape/dimensions",
-      "applicable_model": "HARMONIC 1100",
-      "applicable_conditions": "J&J 官方产品页",
-      "primary_source_id": null,
-      "primary_source_url": null,
-      "source_type": "unverified",
-      "document_title": "",
+      "applicable_model": "HARMONIC 1100 Shears",
+      "applicable_conditions": "J&J MedTech 官方产品页 Device Specifications",
+      "primary_source_id": "H03",
+      "primary_source_url": "https://www.jnjmedtech.com/en-EMEA/product/harmonic-1100-shears",
+      "source_type": "official_product_page",
+      "document_title": "HARMONIC 1100 Shears official product page",
       "document_version": null,
       "page_number": null,
-      "section": "",
-      "original_excerpt": "",
-      "chinese_explanation": "旧记录钳头形状与尺寸来自 J&J 官方页；本次 403，IFU 镜像不可达，标 unverified。",
-      "verification_status": "unverified",
+      "section": "Device Specifications — Jaw/Tip Configuration / Jaw Aperture / Jaw Length / Jaw Width",
+      "original_excerpt": "Description Ultrasonic shears, curved tip; Jaw/Tip Configuration Curved; Jaw Aperture 15.32mm; Jaw Length 18.87mm; Cut Length 18.87mm; Jaw Width 2.78mm",
+      "chinese_explanation": "官方产品页Device Specifications逐项给出弯曲钳头、开口15.32mm、长度18.87mm、宽度2.78mm与切割长度18.87mm；旧记录得到证实。",
+      "verification_status": "verified",
       "verified_at": "2026-12-20",
-      "secondary_sources": [
-        {
-          "source_id": "H03",
-          "url": "https://www.jnjmedtech.com/en-EMEA/product/harmonic-1100-shears",
-          "status": "unverified",
-          "note": "J&J 官方页 403"
-        },
-        {
-          "source_id": "H04",
-          "url": "https://imda.moh.gov.vn/documents/10182/66337193/upload_00012757_1743504195803.pdf",
-          "status": "unverified",
-          "note": "越南卫生部 IFU PDF HTTP 000"
-        }
-      ],
-      "uncertainty": "未取得可核验的官方原始文件页码/原文前不得作为已验证规格；需重新获取原始 PDF/页面。",
-      "engineering_relevance": "用于钳口几何、组织抓持与热损伤控制设计；未核实前仅作线索。"
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于钳口几何、组织抓持与热损伤控制设计。",
+      "product_id": "09-HARMONIC-1100",
+      "parameter_name_zh": "钳头形状/尺寸",
+      "unit": "mm",
+      "source_title_zh": "J&J MedTech / Ethicon HARMONIC 1100 Shears 官方产品页",
+      "source_title_original": "HARMONIC 1100 Shears | Ethicon | J&J MedTech EMEA",
+      "publication_date": null,
+      "table_number": null,
+      "figure_number": null
     },
     {
       "parameter": "手柄",
@@ -331,7 +322,7 @@
     },
     {
       "parameter": "旋转/关节",
-      "value": "Degrees of Articulation = 360º；多语言官方 J&J MedTech 产品页一致（EMEA/希腊/荷兰/法国-比利时）；此前 36 为截断误读",
+      "value": "360°",
       "applies_to": "HARMONIC 1100",
       "condition": "official J&J MedTech product pages (multiple locales), Device Specifications; fetched 2026-12-20",
       "source_ids": [
@@ -341,29 +332,30 @@
       "status": "vendor fact (multi-locale)",
       "claim_id": "HARMONIC-C009",
       "parameter_name_en": "Degrees of articulation",
-      "applicable_model": "HARMONIC 1100",
-      "applicable_conditions": "J&J 官方产品页（多语言）",
-      "primary_source_id": null,
-      "primary_source_url": null,
-      "source_type": "unverified",
-      "document_title": "",
+      "applicable_model": "HARMONIC 1100 Shears",
+      "applicable_conditions": "J&J MedTech 官方产品页 Device Specifications",
+      "primary_source_id": "H03",
+      "primary_source_url": "https://www.jnjmedtech.com/en-EMEA/product/harmonic-1100-shears",
+      "source_type": "official_product_page",
+      "document_title": "HARMONIC 1100 Shears official product page",
       "document_version": null,
       "page_number": null,
-      "section": "",
-      "original_excerpt": "",
-      "chinese_explanation": "旧记录多语言官方页称 360° 关节活动；本次官方页 403，未核实原文。",
-      "verification_status": "unverified",
+      "section": "Device Specifications — Degrees of Articulation",
+      "original_excerpt": "Degrees of Articulation 360º",
+      "chinese_explanation": "官方产品页Device Specifications明确Degrees of Articulation 360º；此前36为页面截断误读；现已证实360°。",
+      "verification_status": "verified",
       "verified_at": "2026-12-20",
-      "secondary_sources": [
-        {
-          "source_id": "H03",
-          "url": "https://www.jnjmedtech.com/en-EMEA/product/harmonic-1100-shears",
-          "status": "unverified",
-          "note": "J&J 官方页 403"
-        }
-      ],
-      "uncertainty": "未取得可核验的官方原始文件页码/原文前不得作为已验证规格；需重新获取原始 PDF/页面。",
-      "engineering_relevance": "用于钳头关节活动度、腔镜操作灵活性设计；未核实前仅作线索。"
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于钳头关节活动度、腔镜操作灵活性设计。",
+      "product_id": "09-HARMONIC-1100",
+      "parameter_name_zh": "旋转/关节",
+      "unit": "degrees",
+      "source_title_zh": "J&J MedTech / Ethicon HARMONIC 1100 Shears 官方产品页",
+      "source_title_original": "HARMONIC 1100 Shears | Ethicon | J&J MedTech EMEA",
+      "publication_date": null,
+      "table_number": null,
+      "figure_number": null
     },
     {
       "parameter": "轴旋转",

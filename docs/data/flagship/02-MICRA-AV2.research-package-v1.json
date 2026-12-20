@@ -37,7 +37,7 @@
   "key_parameters": [
     {
       "parameter": "体积",
-      "value": "0.8 mL",
+      "value": "存在冲突：官方产品页 Ordering information 列 Volume 0.8 mL；官方性能页 Device Characteristics 列 Volume 1 cc；两官方来源不一致，需核实口径",
       "applies_to": "MC2AVR1",
       "condition": "Medtronic official ordering spec snippet",
       "source_ids": [
@@ -48,28 +48,34 @@
       "claim_id": "MICRA-AV2-C001",
       "parameter_name_en": "Volume",
       "applicable_model": "Micra AV2 MC2AVR1",
-      "applicable_conditions": "官方性能页 Device Characteristics；待确认具体版本/测量条件",
-      "primary_source_id": "M06",
-      "primary_source_url": "https://productperformance.production.argo-prd.eks.mdtcloud.io/productperformance/model/MC2AVR1-micra-av2.html",
-      "source_type": "official_product_performance_page",
-      "document_title": "Medtronic CRM Product Performance eSource — MC2AVR1",
+      "applicable_conditions": "官方产品页 Ordering information；官方性能页 Device Characteristics",
+      "primary_source_id": "M16",
+      "primary_source_url": "https://www.medtronic.com/en-ae/healthcare-professionals/products/cardiac-rhythm/pacing-systems/pacemakers/micra-av2-leadless-pacemaker.html",
+      "source_type": "official_product_page",
+      "document_title": "Micra AV2 leadless pacemaker official product page",
       "document_version": null,
       "page_number": null,
-      "section": "Device Characteristics — Volume",
-      "original_excerpt": "Mass 1.75 g Volume 1 cc Waveform N/A X-Ray ID Medtronic Logo",
-      "chinese_explanation": "2026-12-20 读取的美敦力官方性能页在 MC2AVR1 设备特征中写 Volume 1 cc；旧记录 0.8 mL 的来源页面在本次抓取中仅为 1105 字节空壳，无法核实。两者不能同时视为已证实，需向厂商/完整 IFU 核实（可能涉及版本或口径差异）。",
+      "section": "Ordering information",
+      "original_excerpt": "Ordering information: MC2AVR1 Leadless pacemaker with SureScan™ technology; Volume (mL) 0.8; Mass (g) 1.75; Length (mm) 25.9; Outer diameter (mm / Fr) 6.7 / 20.1; Battery Lithium-hybrid CFx silver vanadium oxide",
+      "chinese_explanation": "Medtronic 官方产品页的订购表明确写0.8mL；此前读取的官方性能页写Volume 1cc。两者均为官方来源但数值不一致，保留冲突，不单方面判错。",
       "verification_status": "conflict",
       "verified_at": "2026-12-20",
       "secondary_sources": [
         {
-          "source_id": "M16",
-          "url": "https://www.medtronic.com/en-ae/healthcare-professionals/products/cardiac-rhythm/pacing-systems/pacemakers/micra-av2-leadless-pacemaker.html",
-          "note": "旧记录称 0.8 mL；本次抓取 HTTP 200 但仅 1105 字节空壳，未见规格内容",
-          "status": "unverified"
+          "source_id": "M06",
+          "url": "https://productperformance.production.argo-prd.eks.mdtcloud.io/productperformance/model/MC2AVR1-micra-av2.html",
+          "section": "Device Characteristics",
+          "excerpt": "Mass 1.75 g Volume 1 cc",
+          "status": "conflict"
         }
       ],
-      "uncertainty": "1 cc 与 0.8 mL 的差异原因（体积定义、型号世代、页面版本）尚未确认；用于尺寸/兼容性设计前需核实。",
-      "engineering_relevance": "植入物体积直接影响导管装载、递送系统与心腔内空间占用评估；冲突未解决前不应作为设计定稿依据。"
+      "uncertainty": "0.8 mL 与 1 cc 的差异可能源于四舍五入/口径/版本；需Medtronic官方确认。",
+      "engineering_relevance": "植入物体积影响导管装载、递送系统与心腔内空间占用评估；冲突未解决前不能作为设计定稿。",
+      "product_id": "02-MICRA-AV2",
+      "source_title_zh": "Medtronic Micra AV2 官方产品页（Ordering information）",
+      "source_title_original": "Micra™ AV2 Leadless Pacemaker | Medtronic",
+      "parameter_name_zh": "体积",
+      "unit": "mL/cc"
     },
     {
       "parameter": "质量",
@@ -102,7 +108,7 @@
     },
     {
       "parameter": "长度",
-      "value": "25.9 mm",
+      "value": "25.9",
       "applies_to": "MC2AVR1",
       "condition": "Medtronic official ordering spec snippet",
       "source_ids": [
@@ -112,18 +118,18 @@
       "status": "vendor fact",
       "claim_id": "MICRA-AV2-C003",
       "parameter_name_en": "Length",
-      "applicable_model": "Micra AV2 MC2AVR1",
-      "applicable_conditions": "需 Medtronic 完整 IFU/规格表",
-      "primary_source_id": null,
-      "primary_source_url": null,
-      "source_type": "unverified",
-      "document_title": "",
+      "applicable_model": "MC2AVR1",
+      "applicable_conditions": "官方产品页 Ordering information",
+      "primary_source_id": "M16",
+      "primary_source_url": "https://www.medtronic.com/en-ae/healthcare-professionals/products/cardiac-rhythm/pacing-systems/pacemakers/micra-av2-leadless-pacemaker.html",
+      "source_type": "official_product_page",
+      "document_title": "Micra AV2 leadless pacemaker official product page",
       "document_version": null,
       "page_number": null,
-      "section": "",
-      "original_excerpt": "",
-      "chinese_explanation": "旧技术档案称长度 25.9 mm，来源 M16；本次抓取该 Medtronic 页面仅返回 1105 字节空壳，未取得可核验原文；Medtronic 性能页也未列长度。因此标为未核实。",
-      "verification_status": "unverified",
+      "section": "Ordering information",
+      "original_excerpt": "Length (mm) 25.9",
+      "chinese_explanation": "Medtronic官方产品页Ordering information表列MC2AVR1长度25.9mm；旧记录得到证实。",
+      "verification_status": "verified",
       "verified_at": "2026-12-20",
       "secondary_sources": [
         {
@@ -134,7 +140,12 @@
         }
       ],
       "uncertainty": "需完整厂商 IFU/规格表 PDF 或图纸核实",
-      "engineering_relevance": "影响递送鞘尺寸、装载与心腔内定位；未核实前仅作为线索。"
+      "engineering_relevance": "影响递送鞘尺寸、装载与心腔内定位。",
+      "product_id": "02-MICRA-AV2",
+      "source_title_zh": "Medtronic Micra AV2 官方产品页（Ordering information）",
+      "source_title_original": "Micra™ AV2 Leadless Pacemaker | Medtronic",
+      "parameter_name_zh": "长度",
+      "unit": "mm"
     },
     {
       "parameter": "外径",
@@ -148,18 +159,18 @@
       "status": "vendor fact",
       "claim_id": "MICRA-AV2-C004",
       "parameter_name_en": "Outer diameter",
-      "applicable_model": "Micra AV2 MC2AVR1",
-      "applicable_conditions": "需 Medtronic 完整 IFU/规格表",
-      "primary_source_id": null,
-      "primary_source_url": null,
-      "source_type": "unverified",
-      "document_title": "",
+      "applicable_model": "MC2AVR1",
+      "applicable_conditions": "官方产品页 Ordering information",
+      "primary_source_id": "M16",
+      "primary_source_url": "https://www.medtronic.com/en-ae/healthcare-professionals/products/cardiac-rhythm/pacing-systems/pacemakers/micra-av2-leadless-pacemaker.html",
+      "source_type": "official_product_page",
+      "document_title": "Micra AV2 leadless pacemaker official product page",
       "document_version": null,
       "page_number": null,
-      "section": "",
-      "original_excerpt": "",
-      "chinese_explanation": "旧记录称外径 6.7 mm/20.1 Fr，来源页面本次仅返回 1105 字节空壳；性能页未列外径，无法核实。",
-      "verification_status": "unverified",
+      "section": "Ordering information",
+      "original_excerpt": "Outer diameter (mm / Fr) 6.7 / 20.1",
+      "chinese_explanation": "Medtronic官方产品页Ordering information表列MC2AVR1外径6.7mm/20.1Fr；旧记录得到证实。",
+      "verification_status": "verified",
       "verified_at": "2026-12-20",
       "secondary_sources": [
         {
@@ -170,7 +181,12 @@
         }
       ],
       "uncertainty": "需完整厂商文件核实",
-      "engineering_relevance": "决定导管外径、静脉入路与递送系统兼容性；未核实前不可作为设计输入。"
+      "engineering_relevance": "决定导管外径、静脉入路与递送系统兼容性。",
+      "product_id": "02-MICRA-AV2",
+      "source_title_zh": "Medtronic Micra AV2 官方产品页（Ordering information）",
+      "source_title_original": "Micra™ AV2 Leadless Pacemaker | Medtronic",
+      "parameter_name_zh": "外径",
+      "unit": "mm / Fr"
     },
     {
       "parameter": "电池",
@@ -184,18 +200,18 @@
       "status": "vendor fact",
       "claim_id": "MICRA-AV2-C005",
       "parameter_name_en": "Battery chemistry",
-      "applicable_model": "Micra AV2 MC2AVR1",
-      "applicable_conditions": "需 Medtronic 完整规格表/IFU",
-      "primary_source_id": null,
-      "primary_source_url": null,
-      "source_type": "unverified",
-      "document_title": "",
+      "applicable_model": "MC2AVR1",
+      "applicable_conditions": "官方产品页 Ordering information",
+      "primary_source_id": "M16",
+      "primary_source_url": "https://www.medtronic.com/en-ae/healthcare-professionals/products/cardiac-rhythm/pacing-systems/pacemakers/micra-av2-leadless-pacemaker.html",
+      "source_type": "official_product_page",
+      "document_title": "Micra AV2 leadless pacemaker official product page",
       "document_version": null,
       "page_number": null,
-      "section": "",
-      "original_excerpt": "",
-      "chinese_explanation": "旧记录称电池为 Lithium-hybrid CFx silver vanadium oxide；本次可访问的 Medtronic 性能页未列电池化学，原规格 PDF 未成功获取，故标未核实。",
-      "verification_status": "unverified",
+      "section": "Ordering information",
+      "original_excerpt": "Battery Lithium-hybrid CFx silver vanadium oxide",
+      "chinese_explanation": "Medtronic官方产品页Ordering information表列MC2AVR1电池为Lithium-hybrid CFx silver vanadium oxide；旧记录得到证实。",
+      "verification_status": "verified",
       "verified_at": "2026-12-20",
       "secondary_sources": [
         {
@@ -210,8 +226,12 @@
           "note": "规格 PDF 本次返回 1105 字节空壳"
         }
       ],
-      "uncertainty": "电池化学/容量/寿命模型需原始文件核实",
-      "engineering_relevance": "电池化学与封装影响寿命、MRI 兼容性和可靠性测试设计；未核实前仅作为线索。"
+      "uncertainty": "电池容量、封装与具体供应商未在页面披露。",
+      "engineering_relevance": "电池化学与封装影响寿命、MRI兼容性和可靠性测试设计。",
+      "product_id": "02-MICRA-AV2",
+      "source_title_zh": "Medtronic Micra AV2 官方产品页（Ordering information）",
+      "source_title_original": "Micra™ AV2 Leadless Pacemaker | Medtronic",
+      "parameter_name_zh": "电池"
     },
     {
       "parameter": "MRI",

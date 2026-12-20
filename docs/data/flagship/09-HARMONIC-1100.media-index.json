@@ -114,6 +114,17 @@
       "copyright_status": "facts from public K254196; original graphic",
       "usage_status": "redraw_required",
       "notes": "Do not label as new hardware launch."
+    },
+    {
+      "asset_id": "H_IMG1",
+      "material_type": "official_product_photo",
+      "title": "J&J MedTech HARMONIC 1100 Shears HAR1136 official product image",
+      "source_url": "https://www.jnjmedtech.com/en-EMEA/product/harmonic-1100-shears",
+      "original_file_link": "https://www.jnjmedtech.com/sites/default/files/styles/picture_tag_scale_620/public/2023-08/HAR1136%20Quarter%20Profile%20left-compressed-compressed%20%281%29.jpg?h=55e55eb7&itok=HO3qCXEf",
+      "local_path": "/flagship/assets/harmonic-1100-official.jpg",
+      "model": "HAR1136",
+      "license_note": "创始人2026-12-20许可非商业使用；版权归 J&J/Ethicon",
+      "status": "downloaded_reviewed_wired"
     }
   ]
 }
