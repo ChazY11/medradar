@@ -15,7 +15,7 @@ def _epmc_links(base_id: str, source: str, kind: str, limit: int, offset: int = 
     item_key = "citation" if kind == "citations" else "reference"
     page_size = max(1, min(offset + limit, 100))
     url = f"https://www.ebi.ac.uk/europepmc/webservices/rest/{source}/{base_id}/{kind}?" + f"format=json&pageSize={page_size}"
-    data = _get_json(url)
+    data = _get_json(url, timeout=8.0, attempts=1)
     rows = []
     for r in (data.get(key) or {}).get(item_key) or []:
         rid = str(r.get("id") or "")
