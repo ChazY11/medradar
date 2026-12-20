@@ -191,16 +191,23 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
             lane("papers", int(_sres.get("total") or 0), _rows, href=f"/preprints?q={_q(text)}", note=_cover)
         except FileNotFoundError:
             # Scholar index not built yet: preserve the old title/abstract lane and state its coverage.
-            total = int(store.conn.execute(
-                "SELECT COUNT(*) FROM paper_meta m LEFT JOIN paper_abstract a ON a.paper_id = m.paper_id"
-                " WHERE m.title LIKE ? OR a.abstract LIKE ?", (pattern, pattern)).fetchone()[0])
-            rows = [{"title": str(title)[:160], "extra": f"{journal or ''} · {str(published or '')[:10]}",
-                     "href": f"/paper?id={_q(paper_id)}"}
-                    for paper_id, title, journal, published in store.conn.execute(
-                        "SELECT m.paper_id, m.title, m.journal, m.published_at FROM paper_meta m"
-                        " LEFT JOIN paper_abstract a ON a.paper_id = m.paper_id"
-                        " WHERE m.title LIKE ? OR a.abstract LIKE ?"
-                        " ORDER BY m.published_at DESC LIMIT ?", (pattern, pattern, sample))]
+            try:
+                total = int(store.conn.execute(
+                    "SELECT COUNT(*) FROM paper_meta m LEFT JOIN paper_abstract a ON a.paper_id = m.paper_id"
+                    " WHERE m.title LIKE ? OR a.abstract LIKE ?", (pattern, pattern)).fetchone()[0])
+                rows = [{"title": str(title)[:160], "extra": f"{journal or ''} · {str(published or '')[:10]}",
+                         "href": f"/paper?id={_q(paper_id)}"}
+                        for paper_id, title, journal, published in store.conn.execute(
+                            "SELECT m.paper_id, m.title, m.journal, m.published_at FROM paper_meta m"
+                            " LEFT JOIN paper_abstract a ON a.paper_id = m.paper_id"
+                            " WHERE m.title LIKE ? OR a.abstract LIKE ?"
+                            " ORDER BY m.published_at DESC LIMIT ?", (pattern, pattern, sample))]
+            except Exception:
+                total = int(store.conn.execute("SELECT COUNT(*) FROM paper_meta WHERE title LIKE ?", (pattern,)).fetchone()[0])
+                rows = [{"title": str(title)[:160], "extra": f"{journal or ''} · {str(published or '')[:10]}",
+                         "href": f"/paper?id={_q(paper_id)}"}
+                        for paper_id, title, journal, published in store.conn.execute(
+                            "SELECT paper_id, title, journal, published_at FROM paper_meta WHERE title LIKE ? ORDER BY published_at DESC LIMIT ?", (pattern, sample))]
             try:
                 _papers = int(store.conn.execute("SELECT COUNT(*) FROM paper_meta").fetchone()[0])
                 _abstracts = int(store.conn.execute("SELECT COUNT(*) FROM paper_abstract").fetchone()[0])
