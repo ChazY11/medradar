@@ -399,3 +399,9 @@ def test_round161_maude_year_and_problem_distribution():
     html=F.product_html(F._load('FARAWAVE-01'))
     for needle in ('年度分布','2024：662','主要问题（Top 6）','未识别设备或使用问题的不良事件（473）','装置嵌顿（469）','不应直接归因于器械故障'):
         assert needle in html, needle
+
+
+def test_round163_maude_narrative_keyword_counts():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    for needle in ('叙述关键词初筛（31 mm 品牌词）','心包填塞相关词（30）','穿孔相关词（22）','单条叙述可命中多个关键词','可与召回 Z-2278-2025 电极环问题交叉参考'):
+        assert needle in html, needle
