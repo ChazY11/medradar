@@ -815,3 +815,9 @@ def test_card_actions_have_context_aria_labels():
     js = mr.SCRIPT
     for token in ["function actionContext(it){var c=(it.company_names&&it.company_names[0])||'';", "acts.setAttribute('role','group');acts.setAttribute('aria-label','情报操作');", "src.setAttribute('aria-label','原始文件'+(_ctx0?'：'+_ctx0:''));", "fav.setAttribute('aria-label',fav.textContent+(_ctx?'：'+_ctx:''));", "det.setAttribute('aria-label','查看详情'+(_ctx?'：'+_ctx:''));"]:
         assert token in js, token
+
+
+def test_safety_locate_and_source_context_labels():
+    js = mr.SCRIPT
+    for token in ["aria-label=\"'+esc('原始文件：'+label)+'\">原始文件</a>", "aria-label=\"'+esc('在日报中定位：'+label)+'\">在日报中定位</button>"]:
+        assert token in js, token
