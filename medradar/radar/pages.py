@@ -15988,9 +15988,22 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     "SELECT DISTINCT paper_id FROM paper_term ORDER BY paper_id LIMIT 4")]
             finally:
                 store.close()
-            return paper_page(record=record, terms=terms, brands=brands, paper_id=id,
+            html = paper_page(record=record, terms=terms, brands=brands, paper_id=id,
                               suggestions=suggestions, title_matches=title_matches,
                               terms_error=terms_error, terms_unfiltered=terms_unfiltered)
+            try:
+                from .flagship_pages import paper_product_links_html
+                block = paper_product_links_html(id)
+                if block:
+                    if "</main>" in html:
+                        html = html.replace("</main>", block + "</main>", 1)
+                    elif "<footer" in html:
+                        html = html.replace("<footer", block + "<footer", 1)
+                    else:
+                        html += block
+            except Exception:
+                pass
+            return html
 
         return HTMLResponse(cached(f"paper:{id}", PAGE_TTL, render))
 
