@@ -472,3 +472,19 @@ def test_flagship_publish_generic_basic_archives():
     assert '/flagship/intellivue-mx850' in F.index_html('00884838070790')
     assert '/flagship/evita-v800' in F.index_html('', '呼吸麻醉')
     assert '/flagship/evita-v800' not in F.index_html('', '患者监护')
+
+
+def test_flagship_publish_page_level_evidence():
+    html = F.product_html(F._load('FARAWAVE-01'))
+    assert html.count('#page=') >= 20
+    assert 'id="fp-page-loc"' in html
+    assert 'P230030B.pdf#page=5' in html
+    assert 'P230030B.pdf#page=2' in html
+    assert 'P230030C.pdf#page=2' in html
+    assert 'P230030C.pdf#page=3' in html
+    assert 'P230030C.pdf#page=7' in html
+    assert 'P230030S007B.pdf#page=6' in html
+    assert 'P230030S007B.pdf#page=15' in html
+    assert 'P230030S007D.pdf#page=2' in html
+    assert 'PDF 物理第 <b>5</b> 页' in html
+    assert 'S05 p2 ↗' in html and 'S04 p5 ↗' in html

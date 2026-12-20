@@ -377,6 +377,55 @@ def _spec_category(parameter):
     if any(k in p for k in ("直径","形态","外形","结构")): return "外形与结构"
     return "基础物理规格"
 
+_FARAWAVE_PAGE_MAP = {
+    "S04": [(2,"SSED 第2页：适应证（PAF 肺静脉隔离）"),(5,"SSED 第5页：FARAWAVE 导管台架测试 Table 1"),(6,"SSED 第6页：连接电缆/发生器与 12 项猪研究（49 只）"),(9,"SSED 第9页：环氧乙烷灭菌 SAL 10^-6"),(37,"SSED 第37页：ADVENT 结论")],
+    "S26": [(2,"SSED 第2页：适应证"),(5,"SSED 第5页：台架测试 Table 1"),(6,"SSED 第6页：连接电缆/发生器与猪研究"),(9,"SSED 第9页：EO 灭菌"),(37,"SSED 第37页：ADVENT 结论")],
+    "S05": [(2,"IFU 第2页：12F 导管、31/35 mm、预期用途/PAF"),(3,"IFU 第3页：禁忌症与警告"),(7,"IFU 第7页：>75 岁患者数据有限注意事项"),(9,"IFU 第9页：ADVENT 临床研究"),(38,"IFU 第38页：FARASTAR PFA 发生器")],
+    "S28": [(2,"IFU 第2页：12F 导管、31/35 mm、预期用途/PAF"),(3,"IFU 第3页：禁忌症与警告"),(7,"IFU 第7页：>75 岁患者数据有限注意事项"),(9,"IFU 第9页：ADVENT 临床研究"),(38,"IFU 第38页：FARASTAR PFA 发生器")],
+    "S15": [(1,"S007 批准函第1页：2025-07-03 持续性 AF 标签扩展")],
+    "S16": [(6,"S007 SSED 第6页：ADVANTAGE AF Phase 1（355 入组/260 治疗）"),(15,"S007 SSED 第15页：年龄均值 66.2±9.3、中位 67.5、范围 35.0–87.0")],
+    "S17": [(2,"S007 IFU 第2页：持续性 AF（<1 年）肺静脉+后壁适应证"),(37,"S007 IFU 第37页：LAPW 隔离部署章节")],
+    "S27": [(1,"P230030 批准函第1页：2024-01-30，PMA P230030")],
+}
+def _source_url_by_id(data, sid):
+    for s in (data or {}).get("sources") or []:
+        if isinstance(s, dict) and str(s.get("id")) == str(sid):
+            u = str(s.get("url") or "")
+            return u if u.startswith(("http://", "https://")) else ""
+    return ""
+def _page_url(data, sid, page):
+    u = _source_url_by_id(data, sid)
+    if not u: return ""
+    return u + "#page=" + str(page)
+def _page_jumps(source_text, data):
+    ids = re.findall(r"S\d{2}", str(source_text or ""))
+    out = []
+    seen = set()
+    for sid in ids:
+        for pg, topic in _FARAWAVE_PAGE_MAP.get(sid, []):
+            key = (sid, pg)
+            if key in seen: continue
+            seen.add(key)
+            u = _page_url(data, sid, pg)
+            if u:
+                out.append('<a class="fp-src-ref" href="' + _e(u) + '" target="_blank" rel="noopener noreferrer" title="' + _e(topic) + '">' + _e(sid) + ' p' + str(pg) + ' ↗</a>')
+    return " · ".join(out)
+def _page_locators(data):
+    rows = []
+    for sid, pages in _FARAWAVE_PAGE_MAP.items():
+        title = ""
+        for s in data.get("sources") or []:
+            if isinstance(s, dict) and str(s.get("id")) == sid:
+                title = str(s.get("title") or sid); break
+        for pg, topic in pages:
+            u = _page_url(data, sid, pg)
+            if not u: continue
+            rows.append("<tr><td><a class='fp-src-ref' href='#src-" + _e(sid) + "'>" + _e(sid) + "</a></td><td>" + _e(title) + "</td><td>" + _e(topic) + "</td><td>PDF 物理第 <b>" + str(pg) + "</b> 页</td><td><a class='fp-orig' href='" + _e(u) + "' target='_blank' rel='noopener noreferrer'>打开第 " + str(pg) + " 页 ↗</a></td></tr>")
+    if not rows:
+        return '<p class="fp-muted">尚未登记页级证据定位。</p>'
+    table = '<div class="fp-table-wrap"><table class="fp-table"><thead><tr><th>来源</th><th>原始文件</th><th>对应技术事实</th><th>位置</th><th>精准定位</th></tr></thead><tbody>' + "".join(rows) + "</tbody></table></div>"
+    return table + '<p class="fp-note">页码为 PDF 物理页码（按研究包 fda_documents.key_pages 核实；与文件印刷页码可能不同）。FDA PDF 浏览器/微信预览可能不自动跳页，请按“第 X 页 + 章节/表格”核对；#page=N 为 PDF 标准打开参数，是否自动定位取决于阅读器。</p><p class="fp-small">查看参数表或证据中心时，来源编号旁的 pN ↗ 也可直接打开对应 PDF 物理页。</p>'
+
 def _specs_table(data):
     specs = data.get("specifications") or []
     if not specs: return '<p class="fp-muted">公开参数尚未整理，详见证据中心。</p>'
@@ -396,7 +445,8 @@ def _specs_table(data):
         ev = (f'<details class="fp-fact"><summary>查看证据 · 等级 {_e(str(s.get("grade") or "—").upper())}</summary><div class="fp-fact-body">'
               f'<b>原始值（英文原文）</b>：{raw_val}<br><b>适用型号</b>：{_e(s.get("applies_to") or "—")}<br>'
               f'<b>条件（原文）</b>：{_e(s.get("condition") or "—")}<br><b>来源</b>：{_src_links(s.get("source") or "未标注", data)}'
-              f'<br><b>证据等级</b>：{_e(s.get("grade") or "unknown")} · <b>状态</b>：{_e(s.get("status") or "—")} · <b>核实日期</b>：{_e(str(data.get("generated_at") or "2026-12-19")[:10])}</div></details>')
+              + (f'<br><b>PDF 页级定位</b>：{_page_jumps(s.get("source") or "", data)}' if _page_jumps(s.get("source") or "", data) else '')
+              + f'<br><b>证据等级</b>：{_e(s.get("grade") or "unknown")} · <b>状态</b>：{_e(s.get("status") or "—")} · <b>核实日期</b>：{_e(str(data.get("generated_at") or "2026-12-19")[:10])}</div></details>')
         exline = (f'<br><span class="fp-small">{_e(ex)}</span>') if ex else ''
         cat = _spec_category(pn)
         enline = (f'<br><span class="fp-small">English: {_e(en)}</span>') if en else ''
@@ -672,7 +722,7 @@ def _sources(data):
         _copy_url = url if _pub else "https://medradar.icu/flagship/farawave-31mm#src-" + sid
         _url_disp = url if _pub else "内部数据库（非公开，不提供外链）"
         _origin_cn = {"founder_seed+automated":"种子核验 + 自动化复核","founder_seed_manual_pending":"种子核验（人工复核待完成）","new_automated":"自动化检索","founder_seed_partial":"种子核验（部分）","existing_medradar":"MedRadar 内部数据库（非公开）","manual_web":"人工网页核验"}.get(str(s.get("origin") or ""), str(s.get("origin") or "—"))
-        out.append(f'<details class="fp-src-item" data-cat="{cat(s)}" id="src-{_e(sid)}"><summary><span class="fp-src-id">{_e(sid)}</span><span class="fp-src-title">{title_html}</span><span class="fp-grade {gcls}">证据 {_e(grade.upper())}</span><span class="fp-src-meta">{_e(s.get("publisher") or "")} · {_e(typ_cn)}</span></summary><div class="fp-src-body"><p><b>中文摘要</b>：{_e(SOURCE_CN.get(sid,"—"))}</p><p><b>支持内容</b>：{_e(s.get("note") or s.get("supports") or "—")}</p><p><b>来源 / 读取状态</b>：{_e(_origin_cn)}</p><p>{orig_link} <button type="button" class="fp-orig" data-back-claim>↑ 返回上一结论</button> <button type="button" class="fp-orig" data-copy-src="{_e(sid)}" data-copy-url="{_e(_copy_url)}">复制引用</button></p><p class="fp-small">原始链接：<span class="fp-url">{_e(_url_disp)}</span></p></div></details>')
+        out.append(f'<details class="fp-src-item" data-cat="{cat(s)}" id="src-{_e(sid)}"><summary><span class="fp-src-id">{_e(sid)}</span><span class="fp-src-title">{title_html}</span><span class="fp-grade {gcls}">证据 {_e(grade.upper())}</span><span class="fp-src-meta">{_e(s.get("publisher") or "")} · {_e(typ_cn)}</span></summary><div class="fp-src-body"><p><b>中文摘要</b>：{_e(SOURCE_CN.get(sid,"—"))}</p><p><b>支持内容</b>：{_e(s.get("note") or s.get("supports") or "—")}</p><p><b>来源 / 读取状态</b>：{_e(_origin_cn)}</p><p>{orig_link} <button type="button" class="fp-orig" data-back-claim>↑ 返回上一结论</button> <button type="button" class="fp-orig" data-copy-src="{_e(sid)}" data-copy-url="{_e(_copy_url)}">复制引用</button></p>{('<p><b>PDF 页级定位</b>：' + _page_jumps(sid, data) + '</p>') if _page_jumps(sid, data) else ''}<p class="fp-small">原始链接：<span class="fp-url">{_e(_url_disp)}</span></p></div></details>')
     _srcs=[s for s in (data.get("sources") or []) if isinstance(s,dict)]
     _cc={k:sum(1 for s in _srcs if cat(s)==k) for k in ("regulatory","clinical","literature","patent","safety","company")}
     bar=f'<div class="fp-filter" role="group" aria-label="证据分类"><button type="button" data-ev="all" aria-pressed="true">全部（{len(_srcs)}）</button><button type="button" data-ev="regulatory" aria-pressed="false">监管（{_cc["regulatory"]}）</button><button type="button" data-ev="clinical" aria-pressed="false">临床（{_cc["clinical"]}）</button><button type="button" data-ev="literature" aria-pressed="false">论文（{_cc["literature"]}）</button><button type="button" data-ev="patent" aria-pressed="false">专利（{_cc["patent"]}）</button><button type="button" data-ev="safety" aria-pressed="false">安全（{_cc["safety"]}）</button><button type="button" data-ev="company" aria-pressed="false">企业/其他（{_cc["company"]}）</button><button type="button" class="fp-orig" id="fp-open-all-details">展开全部证据</button><button type="button" class="fp-orig" id="fp-close-all-details">收起全部证据</button><input type="search" id="fp-src-search" placeholder="搜索证据：SSED、召回、PulseSelect…" aria-label="搜索证据"><button type="button" class="fp-orig" id="fp-src-clear">清空搜索</button><button type="button" class="fp-orig" id="fp-copy-all-src">复制全部来源</button><span class="fp-filter-count" id="fp-filter-count" aria-live="polite"></span></div>'
@@ -797,7 +847,7 @@ def _sections(data):
         ("C · 监管与工程验证",[("fp-timeline","技术演进与监管"),("fp-premarket","工程验证与 FDA 审评")]),
         ("D · 临床与上市后风险",[("fp-trials","临床证据"),("fp-label","IFU 禁忌/警告与高龄边界"),("fp-postmarket","上市后风险与召回")]),
         ("E · 竞争与技术演进",[("fp-literature","专利与论文"),("fp-competitors","竞争产品"),("fp-commercial","商业化与市场边界"),("fp-insights","研发启示"),("fp-actions","团队行动清单"),("fp-china","中国研发启示"),("fp-unknowns","未知与争议")]),
-        ("F · 原始证据库",[("fp-evidence","原始证据中心")]),
+        ("F · 原始证据库",[("fp-page-loc","证据页码精准定位"),("fp-evidence","原始证据中心")]),
     ]
     toc="".join('<div class="fp-navgroup"><b>'+_e(group)+'</b>'+''.join(f'<a href="#{sid}">{label}</a>' for sid,label in items)+'</div>' for group,items in groups)
     body=[]
@@ -830,14 +880,15 @@ def _sections(data):
     body.append(_section("fp-actions","团队行动清单","面向研发 / 注册 / 质量 / 产品的行动清单", _team_actions()))
     body.append(_section("fp-china","中国研发启示","中国研发、注册与质量启示", _china_implications(data)))
     body.append(_section("fp-unknowns","13 · 未知与争议","未知与争议", _unknowns(data)))
-    body.append(_section("fp-evidence","14 · 证据中心","原始证据中心", _sources(data)))
+    body.append(_section("fp-page-loc","14 · 证据页码定位","原始 PDF 页码精准定位（#page=N）", _page_locators(data)))
+    body.append(_section("fp-evidence","15 · 证据中心","原始证据中心", _sources(data)))
     return f'<a class="fp-skip" href="#fp-main">跳到正文</a><div class="fp-layout"><aside class="fp-side" aria-label="本页目录"><b>本页目录</b>{toc}</aside><div class="fp-main" id="fp-main"><details class="fp-mobile-toc"><summary>本页目录 / 章节</summary>{toc}</details>{"".join(body)}</div></div>'
 
 PRODUCT_JS = r'''<script>
 (function(){
   var root=document.querySelector('.fp'); if(!root) return;
   var modeBtns=root.querySelectorAll('[data-depth]'); var sections=Array.from(root.querySelectorAll('.fp-section'));
-  var visible={brief:['fp-overview','fp-scope','fp-indications','fp-faq','fp-specs','fp-postmarket','fp-origdocs'],study:['fp-overview','fp-scope','fp-visual','fp-identity','fp-specs','fp-materials','fp-system','fp-principle','fp-trials','fp-label','fp-postmarket','fp-competitors','fp-insights','fp-actions','fp-china','fp-evidence']};
+  var visible={brief:['fp-overview','fp-scope','fp-indications','fp-faq','fp-specs','fp-postmarket','fp-origdocs'],study:['fp-overview','fp-scope','fp-visual','fp-identity','fp-specs','fp-materials','fp-system','fp-principle','fp-trials','fp-label','fp-postmarket','fp-competitors','fp-insights','fp-actions','fp-china','fp-page-loc','fp-evidence']};
   function setDepth(mode){
     modeBtns.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.depth===mode?'true':'false');});
     sections.forEach(function(s){ s.hidden = mode!=='all' && !(visible[mode]||[]).includes(s.id); });
