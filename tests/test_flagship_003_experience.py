@@ -374,3 +374,9 @@ def test_round147_print_opens_and_restores_details():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert "addEventListener('beforeprint'" in html and "addEventListener('afterprint'" in html
     assert 'd.open=true' in html and '_closedBeforePrint' in html
+
+
+def test_round149_restore_scroll_on_reload_without_hash():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'fp-scroll-y' in html and "addEventListener('beforeunload'" in html
+    assert "_nav.type==='reload'" in html and 'sessionStorage' in html

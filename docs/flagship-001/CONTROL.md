@@ -581,3 +581,9 @@
 ## 97. Round 148 · PDF 召回中文要点
 
 - PDF 在原始英文召回字段之外新增 Z-2278-2025 中文要点：电极环裂纹、根因类别、紧急移除/立即行动通知、隔离退回、无发生率；15 页、933,400 bytes、24,183 字符、0 空白页。
+
+
+## 98. Round 149 · 刷新恢复滚动位置
+
+- beforeunload 时将 scrollY 存入 sessionStorage；navigation type=reload 且无 hash 时延迟 80ms 恢复滚动位置。
+- 有 hash 时仍优先锚点/章节恢复；与 mode 参数持久化兼容。
