@@ -171,15 +171,29 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
     except Exception as error:  # noqa: BLE001
         lane("trials", None, [], note=f"这条线读不出来：{type(error).__name__}")
 
-    # --- papers: title ----------------------------------------------------------------------------------------
+    # --- papers: Scholar local FTS5 (with bilingual query expansion) --------------------------------
     try:
-        # 第 332 轮：`paper_abstract` 由 tools/ops/backfill_paper_abstracts.py 从 Europe PMC 补入
-        # （paper_meta.paper_id 就是 PMC 号）。有摘要的按摘要查，没有的只能按标题查——
-        # 所以页面必须给出覆盖率，否则读者会以为整库都按摘要查过。
+        from .scholar import search_local as _scholar_search
         try:
-            total = store.conn.execute(
+            _sres = _scholar_search(text, limit=max(sample, 5))
+            _rows = []
+            for _r in (_sres.get("results") or [])[:sample]:
+                _rows.append({
+                    "title": str(_r.get("title") or _r.get("paper_id") or "")[:160],
+                    "extra": f"{_r.get('journal') or ''} · {str(_r.get('published_at') or '')[:10]}",
+                    "href": f"/paper?id={_q(_r.get('paper_id') or '')}",
+                })
+            _exp = _sres.get("expanded") or {}
+            _terms = "、".join((_exp.get("expanded_terms") or [])[:6])
+            _cover = (f"Scholar 本地索引检索标题/摘要/全文；查询扩展：{_terms or '无'}；"
+                      f"本地总量 {int(_sres.get('index', {}).get('total_papers') or 0):,} 篇，"
+                      f"命中 {int(_sres.get('total') or 0):,} 篇。")
+            lane("papers", int(_sres.get("total") or 0), _rows, href=f"/preprints?q={_q(text)}", note=_cover)
+        except FileNotFoundError:
+            # Scholar index not built yet: preserve the old title/abstract lane and state its coverage.
+            total = int(store.conn.execute(
                 "SELECT COUNT(*) FROM paper_meta m LEFT JOIN paper_abstract a ON a.paper_id = m.paper_id"
-                " WHERE m.title LIKE ? OR a.abstract LIKE ?", (pattern, pattern)).fetchone()[0]
+                " WHERE m.title LIKE ? OR a.abstract LIKE ?", (pattern, pattern)).fetchone()[0])
             rows = [{"title": str(title)[:160], "extra": f"{journal or ''} · {str(published or '')[:10]}",
                      "href": f"/paper?id={_q(paper_id)}"}
                     for paper_id, title, journal, published in store.conn.execute(
@@ -187,28 +201,13 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
                         " LEFT JOIN paper_abstract a ON a.paper_id = m.paper_id"
                         " WHERE m.title LIKE ? OR a.abstract LIKE ?"
                         " ORDER BY m.published_at DESC LIMIT ?", (pattern, pattern, sample))]
-        except Exception as error:  # noqa: BLE001 - `paper_abstract` 还没建时退回只查标题
-            quiet.note("answer@papers_abstract", error)
-            total = store.conn.execute(
-                "SELECT COUNT(*) FROM paper_meta WHERE title LIKE ?", (pattern,)).fetchone()[0]
-            rows = [{"title": str(title)[:160], "extra": f"{journal or ''} · {str(published or '')[:10]}",
-                     "href": f"/paper?id={_q(paper_id)}"}
-                    for paper_id, title, journal, published in store.conn.execute(
-                        "SELECT paper_id, title, journal, published_at FROM paper_meta"
-                        " WHERE title LIKE ? ORDER BY published_at DESC LIMIT ?", (pattern, sample))]
-        try:
-            _papers = int(store.conn.execute("SELECT COUNT(*) FROM paper_meta").fetchone()[0])
-            _abstracts = int(store.conn.execute("SELECT COUNT(*) FROM paper_abstract").fetchone()[0])
-        except Exception as error:  # noqa: BLE001 - no table yet is a coverage of zero, not a crash
-            quiet.note("answer@papers_coverage", error)
-            _papers = _abstracts = 0
-        if _abstracts and _papers:
-            _cover = f"论文线查标题与摘要；摘要覆盖 {_abstracts:,}/{_papers:,} 篇" \
-                     f"（{_abstracts / _papers * 100:.1f}%），没有摘要的那部分只能按标题命中。"
-        else:
-            _cover = ("论文线只查标题：**还没有摘要**（paper_meta 只有 title/journal/published_at），"
-                      "所以 0 表示「标题里没有」，不代表这项研究不存在。")
-        lane("papers", int(total), rows, href=f"/preprints?q={_q(text)}", note=_cover)
+            try:
+                _papers = int(store.conn.execute("SELECT COUNT(*) FROM paper_meta").fetchone()[0])
+                _abstracts = int(store.conn.execute("SELECT COUNT(*) FROM paper_abstract").fetchone()[0])
+            except Exception:
+                _papers = _abstracts = 0
+            _cover = (f"Scholar 索引尚未构建；回退标题/摘要 LIKE，摘要覆盖 {_abstracts:,}/{_papers:,} 篇。")
+            lane("papers", total, rows, href=f"/preprints?q={_q(text)}", note=_cover)
     except Exception as error:  # noqa: BLE001
         lane("papers", None, [], note=f"这条线读不出来：{type(error).__name__}")
 
