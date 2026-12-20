@@ -896,3 +896,9 @@ def test_company_list_limit_raised_to_200_with_hint():
 def test_follow_scripts_sync_on_storage_event():
     for script in (mr.COMPANY_FOLLOW_SCRIPT, mr.PRODUCT_FOLLOW_SCRIPT):
         assert "window.addEventListener('storage',function(e){if(e.key===STORE||e.key===LEGACY_STORE){paint();if(note)note.textContent='';}});" in script
+
+
+def test_onboard_later_label_is_accurate():
+    js = mr.SCRIPT
+    assert "var close=el('button','mr-btn','稍后查看');" in js
+    assert '稍后再设置' not in js
