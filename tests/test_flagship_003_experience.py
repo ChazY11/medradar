@@ -439,3 +439,9 @@ def test_round176_s12_chinese_internal_title():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'radar.db' not in html
     assert 'MedRadar 内部数据库记录（FARAWAVE / FARAPULSE / P230030 事件与报告）' in html
+
+
+def test_round186_faq_jsonld_matches_visible_faq():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    for q in ('这是什么产品？','31 mm、35 mm 和 FARAWAVE NAV 有什么区别？','ADVENT 和 ADVANTAGE AF 有什么不同？','召回 Z-2278-2025 是什么问题？','证据等级如何阅读？','页面上的中文是官方译本吗？'):
+        assert html.count(q) >= 2, q

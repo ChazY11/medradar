@@ -657,3 +657,17 @@
 ## 112. Round 176 · S12 内部数据库标题中文化
 
 - 页面与 PDF 的 S12 显示标题改为“MedRadar 内部数据库记录（FARAWAVE / FARAPULSE / P230030 事件与报告）”，不再出现 radar.db 文件名；原始 JSON 标题保留。PDF 15 页、966,262 bytes、25,184 字符。
+
+
+## 113. Round 186 · FAQ JSON-LD 与可见 FAQ 同步
+
+- 将 FAQPage JSON-LD 的 6 个问答改为与页面可见 FAQ 完全一致的措辞（问题与答案）；新增测试确保每个问题在 HTML 至少出现 2 次（JSON-LD + 可见卡片）。
+
+
+## 114. Round 188 · 里程碑 QA 汇总（150–187）
+
+- 生产版本：d5d6561596117e0b6cf976aaa0da84f6a2ba4b40（部署后校验）；页面 200、PDF 200 / 966,262 bytes。
+- 页面结构：25 个章节、70 个 id、44 个唯一内部锚点全部解析；29 张证据卡片与 29 个复制引用按钮一一对应；canonical/OG/FAQPage/MedicalDevice 有效。
+- 浏览器回归：阅读模式?mode=brief、证据搜索“召回”1/29→清空29/29、展开/收起全部 29/29、官方图片 flower↔basket 与 aria-pressed、浮动回顶、刷新滚动恢复、打印媒体 details 自动展开与恢复、390/1440 无横向溢出。
+- 脱敏：页面与 PDF 均无 internal://、/srv/、radar.db、C:\、D:\、flagship_work 等内部路径/文件名；页面无 PR/轮次/SHA/agent 标记。
+- 质量门槛：其余九款 404；Micra AV2 research-package 明确 legacy P150033B 非 AV2-specific、无已完成大型 AV2 随机试验，继续不发布。
