@@ -15282,6 +15282,11 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             finally:
                 store.close()
             page = company_page(data=data, suggestions=suggestions, alias_from=alias_from)
+            try:
+                from .flagship_pages import inject_flagship_search_suggestions
+                page = inject_flagship_search_suggestions(page, alias_from or str(q or ""))
+            except Exception:
+                pass
             if alias:
                 # Round 192: the reader typed a Chinese name and the search box translated it; say so, because a page that silently
                 # answers a different word than the one typed is how people conclude the site is broken.
@@ -16519,7 +16524,13 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                         store.close()
             except Exception as error:  # noqa: BLE001 - the page says so instead of failing
                 quiet.note("answer_view", error)
-            return answer_page(result, alias_from=alias)
+            page = answer_page(result, alias_from=alias)
+            try:
+                from .flagship_pages import inject_flagship_search_suggestions
+                page = inject_flagship_search_suggestions(page, text)
+            except Exception:
+                pass
+            return page
 
         return HTMLResponse(render())
 

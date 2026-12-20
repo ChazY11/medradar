@@ -743,3 +743,10 @@
 - 新增 docs/data/flagship/patent-paper-links-v1.json：WO2018201037A1 与 US10172673B2 × 4 篇 FARAWAVE 回归论文共 8 条关联；全部为技术术语/技术结构相关。
 - 严格边界：WO2018201037A1 发明人来自公开 Google Patents/WIPO OCR 摘录；US10172673B2 发明人未核实，不建立共同发明人关系；未取得引用证据，不认定产品实施或 FTO。
 - FARAWAVE 页面新增“专利—论文关联”章节；论文页反向注入关联专利与边界；测试/DATA_INVENTORY/CONTROL 同步更新。
+
+
+## INTEGRATION-002C · 统一检索/公司页旗舰入口联动
+
+- 新增 flagship_search_suggestions_html / inject_flagship_search_suggestions：统一检索答案页与公司档案页按查询词或企业/技术别名展示相关旗舰技术档案入口。
+- 验证：飞利浦→MX850；脉冲电场消融→FARAWAVE；美敦力吻合器→Hugo RAS（企业匹配，不声称吻合器品类）。
+- 不替代原有公司/论文/产品检索结果，不伪造匹配；测试与 CONTROL 同步更新。

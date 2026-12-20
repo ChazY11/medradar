@@ -945,6 +945,52 @@ def paper_patent_links_html(identifier: str) -> str:
             + '<p><b>关联依据</b>：' + _e(l.get("basis") or "") + '</p></div>')
     return '<section class="card" style="margin:18px 0" id="paper-patent-links"><h2>关联专利与边界</h2><p class="small muted">仅技术术语/技术结构相关，不是产品实施、侵权/FTO、共同发明人或引用关系结论。</p><div class="fp-grid">' + "".join(cards) + '</div></section>'
 
+_SEARCH_FLAGSHIP_HINTS = (
+    ("FARAWAVE-01", ("farawave", "farapulse", "脉冲电场消融", "脉冲场消融", "pfa", "pentaspline", "五瓣", "房颤消融", "电穿孔")),
+    ("06-INTELLIVUE-MX850", ("mx850", "intellivue", "飞利浦", "philips", "监护仪", "患者监护", "病人监护")),
+    ("07-EVITA-V800", ("evita", "德尔格", "draeger", "dräger", "呼吸机")),
+    ("05-VOLUSON-SIGNATURE-20", ("voluson", "ge healthcare", "通用电气", "妇产超声", "彩超", "超声")),
+    ("08-HUGO-RAS", ("hugo", "美敦力", "medtronic", "手术机器人")),
+    ("09-HARMONIC-1100", ("harmonic", "强生", "ethicon", "超声刀")),
+    ("10-MASIMO-ROOT", ("masimo", "root", "脉搏血氧", "血氧")),
+    ("02-MICRA-AV2", ("micra", "无导线起搏", "无导线心脏起搏")),
+    ("03-TRICLIP-G4", ("triclip", "雅培", "abbott", "二尖瓣夹")),
+    ("04-EVOQUE", ("evoque", "edwards", "爱德华", "肺动脉瓣")),
+)
+
+def flagship_search_suggestions_html(query: str) -> str:
+    q = str(query or "").casefold()
+    if not q:
+        return ""
+    hits = []
+    for fid, hints in _SEARCH_FLAGSHIP_HINTS:
+        if any(h.casefold() in q for h in hints):
+            hits.append(fid)
+    if not hits:
+        return ""
+    cards = []
+    for fid in hits[:4]:
+        slug = SLUGS.get(fid, "")
+        d = _load(fid) or {}
+        title = str(d.get("title_zh") or fid)
+        cards.append(
+            '<div class="fp-card"><h3><a href="/flagship/' + _e(slug) + '">' + _e(title) + ' →</a></h3>'
+            + '<p class="fp-small">旗舰技术档案（基础档案，不宣称 18/18 完整）</p>'
+            + '<p><a class="fp-orig" href="/flagship/' + _e(slug) + '">进入旗舰档案 →</a></p></div>')
+    return ('<section class="card" style="margin:18px 0" id="search-flagship-suggestions">'
+            + '<h2>相关旗舰技术档案</h2><p class="small muted">按查询词与企业/技术别名匹配；这是进入旗舰档案的入口，不替代公司/论文/产品检索结果。</p>'
+            + '<div class="fp-grid">' + "".join(cards) + '</div></section>')
+
+def inject_flagship_search_suggestions(html: str, query: str) -> str:
+    block = flagship_search_suggestions_html(query)
+    if not block or 'id="search-flagship-suggestions"' in html:
+        return html
+    if "</main>" in html:
+        return html.replace("</main>", block + "</main>", 1)
+    if "<footer" in html:
+        return html.replace("<footer", block + "<footer", 1)
+    return html + block
+
 def _sections(data):
     ident=_identity(data)
     groups=[
