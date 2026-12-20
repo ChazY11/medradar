@@ -15065,7 +15065,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         return HTMLResponse(cached(f"intel:event:{event_id}", PAGE_TTL, render))
 
     @router.get("/preprints", response_class=HTMLResponse)
-    def preprints_page(limit: int = Query(50, ge=1, le=200)) -> Any:
+    def preprints_page(limit: int = Query(50, ge=1, le=200), q: str = Query("", max_length=120)) -> Any:
         """The bodyless records, listed. One page, one question: what do we know and cannot read?"""
 
         from .preprint_meta import payload as bodyless_payload, slice_rows
@@ -15081,10 +15081,15 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             # 5.98 s (measured 2026-11-29), and the export used to pay it on every request while the page paid
             # it once. See preprint_meta.payload - the cache stores the unlimited scan and the page slices it.
             full = bodyless_payload()
+            needle = q.strip().lower()
+            if needle:
+                rows = full.get("rows") or []
+                rows = [r for r in rows if needle in " ".join(str(r.get(k) or "") for k in ("title", "doi", "pmid", "pmcid", "url", "source", "id")).lower()]
+                full = dict(full); full["rows"] = rows
             payload = slice_rows(full, limit)
             return _bodyless_page(payload, all_rows=full.get("rows") or [])
 
-        return HTMLResponse(cached(f"preprints:{limit}:{generation}", PAGE_TTL, render))
+        return HTMLResponse(cached(f"preprints:{limit}:{q.strip()}:{generation}", PAGE_TTL, render))
 
     def _snapshot() -> Mapping[str, Any]:
         path = Path(str(getattr(service.paths, "root", ""))) / "map_page.json"
