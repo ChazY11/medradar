@@ -750,3 +750,9 @@ def test_toast_timer_pauses_on_focus_or_hover():
     js = mr.SCRIPT
     for token in ["box.addEventListener('focusin',function(){clearTimeout(_tt);});", "box.addEventListener('focusout',function(){if(box.parentNode&&!box.contains(document.activeElement)){clearTimeout(_tt);_tt=setTimeout(_removeToast,4500);}});", "box.addEventListener('mouseenter',function(){clearTimeout(_tt);});", "_tt=setTimeout(_removeToast,1500);return;"]:
         assert token in js, token
+
+
+def test_empty_state_buttons_restore_focus():
+    js = mr.SCRIPT
+    for token in ["var _ef=dd.querySelector('a');if(_ef){try{_ef.focus();}catch(_e){}}", "renderAll();var _et=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');if(_et){try{_et.focus();}catch(_e){}}", "renderAll();var _et2=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');if(_et2){try{_et2.focus();}catch(_e){}}", "renderAll();var _et3=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');if(_et3){try{_et3.focus();}catch(_e){}}"]:
+        assert token in js, token
