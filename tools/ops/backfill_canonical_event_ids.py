@@ -11,6 +11,10 @@ def main():
     args = ap.parse_args()
     con = sqlite3.connect(args.store, timeout=30)
     con.row_factory = sqlite3.Row
+    cols = {r[1] for r in con.execute('pragma table_info(intel_event)')}
+    if 'canonical_event_id' not in cols:
+        con.execute('ALTER TABLE intel_event ADD COLUMN canonical_event_id TEXT')
+        con.commit()
     updated = 0; groups = {}
     for row in con.execute("SELECT event_id, extra_json, canonical_event_id FROM intel_event"):
         try: extra = json.loads(row["extra_json"] or "{}")
