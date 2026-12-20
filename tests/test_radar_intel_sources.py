@@ -2654,7 +2654,7 @@ def test_the_pages_router_mounts_at_the_site_root():
                                       # SHOWCASE-001: product/company directory and mixed-query discovery routing.
                                       "/directory", "/discover",
                                       # FLAGSHIP-001: flagship index and product dossiers.
-                                      "/flagship", "/flagship/farawave-31mm", "/flagship/farawave-31mm/report.pdf", "/flagship/assets/{name}", "/flagship/{slug}",
+                                      "/flagship", "/flagship/farawave-31mm", "/flagship/farawave-31mm/report.pdf", "/flagship/assets/{name}", "/flagship/{slug}", "/flagship/{slug}/report.pdf",
                                       # Round 731 (R12): the R&D-direction briefs, and the gate entries that
                                       # make them reachable - the same pair of decisions as /research.
                                       "/watch", "/watch/{key}",

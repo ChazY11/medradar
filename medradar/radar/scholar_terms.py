@@ -35,6 +35,7 @@ CONCEPTS = [
     {"id": "medical_imaging_algorithm", "triggers": ["医学影像算法", "影像算法", "medical imaging algorithm", "imaging algorithm"], "terms": ["medical imaging", "imaging algorithm", "deep learning", "segmentation"]},
     {"id": "medical_sensor", "triggers": ["医疗传感器", "传感器", "medical sensor", "sensors", "sensor"], "terms": ["medical sensor", "sensor", "sensors"]},
     {"id": "philips", "triggers": ["飞利浦", "philips"], "terms": ["Philips"]},
+    {"id": "medtronic", "triggers": ["美敦力", "medtronic"], "terms": ["Medtronic", "美敦力"]},
 ]
 
 _TRIGGERS = sorted(
