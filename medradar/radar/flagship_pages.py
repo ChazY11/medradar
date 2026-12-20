@@ -156,6 +156,8 @@ _OFFICIAL_CARD_IMAGES = {
     "05-VOLUSON-SIGNATURE-20": ("/flagship/assets/voluson-signature-20-hero.png", "GE HealthCare Voluson Signature 20 官方产品图"),
     "02-MICRA-AV2": ("/flagship/assets/micra-av2-official.png", "Medtronic Micra AV2 官方产品图"),
     "08-HUGO-RAS": ("/flagship/assets/hugo-ras-system-numbered.jpg", "Medtronic Hugo RAS 官方系统产品图"),
+    "03-TRICLIP-G4": ("/flagship/assets/triclip-g4-ssed-figure1.png", "TriClip G4 SSED Figure 1 监管文件图示（带标注）"),
+    "10-MASIMO-ROOT": ("/flagship/assets/masimo-root-manual-cover.png", "Masimo Root 操作手册封面实拍图"),
 }
 
 def _card_visual(fid: str) -> str:
@@ -1650,7 +1652,13 @@ def _g_visual(data, name) -> str:
     item = _OFFICIAL_CARD_IMAGES.get(name)
     if item:
         src, alt = item
-        return (f'<figure class="fp-photo"><img src="{_e(src)}" alt="{_e(alt)}" loading="eager" fetchpriority="high" decoding="async"><figcaption>{_e(alt)}。来源：制造商官方公开资料，原图未修改。</figcaption></figure>')
+        if name == "03-TRICLIP-G4":
+            caption = "FDA P230007B SSED 第2页 Figure 1（带标注的监管文件图示，不是无标注产品照片）；版权归原厂商/文件汇编者，仅作有出处的事实引用。"
+        elif name == "10-MASIMO-ROOT":
+            caption = "Masimo Root 操作手册 lab-9274g 封面实拍图（Root 主机、NIBP 袖带与连接线）；版权归 Masimo，仅作有出处的事实引用。"
+        else:
+            caption = alt + "。来源：制造商官方公开资料，原图未修改。"
+        return (f'<figure class="fp-photo"><img src="{_e(src)}" alt="{_e(alt)}" loading="eager" fetchpriority="high" decoding="async"><figcaption>{_e(caption)}</figcaption></figure>')
     return ('<div class="fp-placeholder" style="min-height:220px;display:flex;align-items:center;justify-content:center;border:1px solid var(--fp-line);background:#f7faff">官方产品图片待补充<br>外观与技术描述依据 UDI 与官方公开资料</div>')
 
 def _g_page_locators(pkg):
@@ -2133,6 +2141,8 @@ def register(router: Any) -> None:
             "voluson-signature-20-hero.png": "docs/flagship-001/05-VOLUSON-SIGNATURE-20/assets/voluson-signature-20-hero.png",
             "micra-av2-official.png": "docs/flagship-001/02-MICRA-AV2/assets/micra-av2-official.png",
             "hugo-ras-system-numbered.jpg": "docs/flagship-001/08-HUGO-RAS/assets/hugo-ras-system-numbered.jpg",
+            "triclip-g4-ssed-figure1.png": "docs/flagship-001/03-TRICLIP-G4/assets/triclip-g4-ssed-figure1.png",
+            "masimo-root-manual-cover.png": "docs/flagship-001/10-MASIMO-ROOT/assets/masimo-root-manual-cover.png",
         }
         rel = allowed.get(name)
         if not rel:
