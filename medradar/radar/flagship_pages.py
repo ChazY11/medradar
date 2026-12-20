@@ -132,9 +132,12 @@ def _has_full(row) -> bool:
     return row.get("file") == "FARAWAVE-01"
 
 def _status(row):
+    fid=str(row.get("file") or "")
     if _has_full(row):
-        return ("已发布 · 部分核验", "published")
-    return ("研究中 · 初步档案", "research")
+        return ("完整技术档案 · 部分核验", "published")
+    if _is_published_fid(fid):
+        return ("已核实基础档案", "basic")
+    return ("研究更新中", "research")
 
 def _mini_visual() -> str:
     return '<img class="fp-mini-img" src="/flagship/assets/farawave-31mm-flower.jpg" alt="Boston Scientific FARAWAVE 31 mm 官方产品图（flower 形态）" loading="lazy">'
@@ -156,41 +159,70 @@ def _card_visual(fid: str) -> str:
         return '<img class="fp-mini-img" src="' + _e(src) + '" alt="' + _e(alt) + '" loading="lazy" decoding="async">'
     return '<div class="fp-placeholder" aria-hidden="true">官方原图待补</div>'
 
-def _index_cards(rows, focus=""):
-    q = (focus or "").lower()
+def _index_cards(rows, focus="", cat=""):
+    q = (focus or "").strip().lower()
+    cat = (cat or "").strip()
     cards = []
     for r in rows:
         fid = str(r.get("file") or "")
         slug = SLUGS.get(fid, "")
-        title = str(r.get("title_zh") or r.get("title") or fid)
-        comp = ""
         data = _load(fid) or {}
+        pkg = _pkg(fid) or {}
         ident = _identity(data) if isinstance(data, dict) else {}
-        comp = _company_label(_company(data)) if isinstance(data, dict) else ""
+        if not ident and isinstance(pkg.get("identity"), dict):
+            ident = pkg.get("identity") or {}
+        company = _company_label(_company(data) if isinstance(data, dict) and _company(data) != "—" else ident.get("manufacturer"))
+        category = _PRODUCT_CATEGORY.get(fid, "医疗器械")
+        title = str(r.get("title_zh") or data.get("title_zh") or pkg.get("title_zh") or r.get("title") or fid)
+        title_en = str(data.get("title_en") or pkg.get("title_en") or "")
+        hay = " ".join([title, title_en, fid, slug, company, category, _g_model_text(ident), _clean(ident.get("udi_di") or ident.get("udi_dis") or ""), _clean(ident.get("k_numbers") or ident.get("k_number") or ident.get("pma") or ""), str(pkg.get("executive_summary_zh") or "")]).lower()
+        if q and q not in hay:
+            continue
+        if cat and cat not in ("全部", "all") and category != cat:
+            continue
         status, st = _status(r)
-        n_present = int(r.get("schema_dimensions_present") or 0)
-        total = int(r.get("schema_dimensions_total") or 18)
-        pct = int(round(100 * n_present / total)) if total else 0
-        tag = '<span class="fp-tag fp-tag--live">旗舰完整档案</span>' if _has_full(r) else '<span class="fp-tag">资料准备中</span>'
-        visual = _card_visual(fid)
-        if _has_full(r):
+        published = st in ("published", "basic")
+        if st == "published":
+            tag = '<span class="fp-tag fp-tag--live">完整技术档案</span>'
             link = '<a class="fp-card-link" href="/flagship/' + _e(slug) + '">进入完整技术档案 →</a>'
             cls = "fp-card fp-card--featured"
+        elif st == "basic":
+            tag = '<span class="fp-tag fp-tag--basic">已核实基础档案</span>'
+            link = '<a class="fp-card-link" href="/flagship/' + _e(slug) + '">进入技术档案 →</a>'
+            cls = "fp-card fp-card--featured"
         else:
+            tag = '<span class="fp-tag">研究更新中</span>'
             link = '<span class="fp-card-link fp-card-link--muted">尚未发布公开产品页</span>'
             cls = "fp-card fp-card--pending"
-        focus_cls = " fp-card--focus" if q and ("farawave" in q or fid.lower() == q) and _has_full(r) else ""
+        visual = _card_visual(fid)
+        model_txt = _g_model_text(ident)
+        reg_txt = _clean(ident.get("k_numbers") or ident.get("k_number") or ident.get("pma") or "—")
+        if isinstance(ident.get("k_numbers"), list) and ident.get("k_numbers") and isinstance(ident.get("k_numbers")[0], dict):
+            reg_txt = " / ".join(str(x.get("k") or "") for x in ident.get("k_numbers") if isinstance(x, dict) and x.get("k"))
+        summary = _g_clip(pkg.get("executive_summary_zh") or title_en or "—", 108)
+        facts = []
+        for kp in (pkg.get("key_parameters") or [])[:3]:
+            if isinstance(kp, dict):
+                facts.append('<li><b>' + _e(_g_clip(kp.get("parameter") or "参数", 22)) + '</b>：' + _e(_g_clip(kp.get("value") or "—", 62)) + '</li>')
+        facts_html = ('<ul class="fp-card-facts">' + "".join(facts) + '</ul>') if facts else ""
+        n_src = len(data.get("sources") or []) if isinstance(data, dict) else int(r.get("sources") or 0)
+        date_txt = str(pkg.get("generated_at") or data.get("generated_at") or "")[:10]
+        focus_cls = " fp-card--focus" if q and (q in title.lower() or q in fid.lower() or q in slug.lower()) else ""
         cards.append(f"""<article class="{cls}{focus_cls}">
   <div class="fp-card-visual">{visual}</div>
   <div class="fp-card-body">
-    <div class="fp-card-top"><span class="fp-company">{_e(comp or "—")}</span>{tag}</div>
+    <div class="fp-card-top"><span class="fp-company">{_e(company or "—")} · {_e(category)}</span>{tag}</div>
     <h2>{_e(title)}</h2>
-    <p class="fp-card-meta">{_e(r.get('primary_id') or '—')} · {_e(r.get('regulatory') or '—')}</p>
-    <p class="fp-card-source">来源 {int(r.get('sources') or 0)} 条 · 研究维度 {n_present}/{total}</p>
-    <div class="fp-meter" aria-label="研究维度覆盖"><span style="width:{pct}%"></span></div>
+    <p class="fp-card-sub">{_e(title_en)}</p>
+    <p class="fp-card-summary">{_e(summary)}</p>
+    {facts_html}
+    <p class="fp-card-meta">{_e(model_txt)} · {_e(_g_clip(reg_txt, 60))}</p>
+    <p class="fp-card-source">来源 {n_src} 条 · 核验 {_e(date_txt or "—")}</p>
     <div class="fp-card-foot">{link}</div>
   </div>
 </article>""")
+    if not cards:
+        return '<div class="fp-focusbox" style="margin:0">未找到匹配的旗舰产品。请尝试中文/英文产品名、制造商、型号、UDI 或监管编号；或清除领域筛选。</div>'
     return "".join(cards)
 
 PAGE_CSS = """
@@ -249,6 +281,12 @@ PAGE_CSS = """
 @media print{#fp-progress{display:none!important}}
 
 .fp-crumb{font-size:12px;color:var(--fp-muted);margin:0 0 6px}.fp-crumb a{color:var(--fp-accent);text-decoration:none}.fp-crumb a:hover{text-decoration:underline}
+
+.fp-tag--basic{border-color:#8fbde6;color:var(--fp-accent);background:#f3f9ff}
+.fp-card-sub{font-size:12px;color:var(--fp-muted);margin:0 0 8px;line-height:1.5}
+.fp-card-summary{font-size:13px;line-height:1.65;color:var(--fp-ink);margin:0 0 10px}
+.fp-card-facts{margin:0 0 10px;padding-left:18px;font-size:12px;line-height:1.7;color:var(--fp-ink)}
+.fp-card-facts li{margin:0 0 3px}
 """
 
 def _visual_block(data=None) -> str:
@@ -860,6 +898,489 @@ PRODUCT_JS = r'''<script>
 })();
 </script>'''
 
+
+# ---------------------------------------------------------------------------
+# Generic flagship product surface (FLAGSHIP-PUBLISH-001)
+# Uses existing base JSON + research-package-v1 + publication-v1-zh.
+# ---------------------------------------------------------------------------
+_PRODUCT_CATEGORY = {
+    "FARAWAVE-01": "心血管介入", "02-MICRA-AV2": "心血管介入",
+    "03-TRICLIP-G4": "心血管介入", "04-EVOQUE": "心血管介入",
+    "05-VOLUSON-SIGNATURE-20": "医学影像", "06-INTELLIVUE-MX850": "患者监护",
+    "07-EVITA-V800": "呼吸麻醉", "08-HUGO-RAS": "外科手术",
+    "09-HARMONIC-1100": "外科手术", "10-MASIMO-ROOT": "患者监护",
+}
+_CATEGORY_ORDER = ["心血管介入", "患者监护", "呼吸麻醉", "医学影像", "外科手术"]
+
+def _repo_root() -> Path:
+    return Path(__file__).resolve().parents[2]
+
+def _load_rel_json(rel: str):
+    try:
+        return json.loads((_repo_root() / rel).read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+def _load_rel_text(rel: str) -> str:
+    try:
+        return (_repo_root() / rel).read_text(encoding="utf-8")
+    except Exception:
+        return ""
+
+def _pkg(name: str):
+    key = "pkg:" + name
+    if key in _CACHE:
+        return _CACHE[key]
+    val = _load_rel_json("docs/data/flagship/" + name + ".research-package-v1.json")
+    _CACHE[key] = val
+    return val
+
+def _pub_md(name: str) -> str:
+    return _load_rel_text("docs/flagship-001/" + name + "/publication-v1-zh.md")
+
+def _basic_gate(name: str, data, pkg, pub=None):
+    if not isinstance(data, dict) or not isinstance(pkg, dict):
+        return False, ["data/package"]
+    missing = []
+    if not (data.get("title_zh") or pkg.get("title_zh")):
+        missing.append("title")
+    if not (_identity(data) or pkg.get("identity")):
+        missing.append("identity")
+    if len(data.get("sources") or []) < 8:
+        missing.append("sources<8")
+    if len(pkg.get("key_parameters") or []) < 6:
+        missing.append("key_parameters<6")
+    if not (pkg.get("technical_intro_zh") or data.get("device_description") or pkg.get("executive_summary_zh")):
+        missing.append("technical_intro")
+    if len(pkg.get("rd_questions") or []) < 1:
+        missing.append("rd_questions")
+    if len(pkg.get("unknowns") or []) < 1:
+        missing.append("unknowns")
+    if not (pub if pub is not None else _pub_md(name)):
+        missing.append("publication")
+    return len(missing) == 0, missing
+
+def _basic_gate_fid(fid: str):
+    return _basic_gate(fid, _load(fid), _pkg(fid))
+
+def _is_published_fid(fid: str) -> bool:
+    if fid == "FARAWAVE-01":
+        return True
+    ok, _ = _basic_gate_fid(fid)
+    return ok
+
+def _g_clip(value, n=90) -> str:
+    s = _clean(value).strip()
+    return s if len(s) <= n else s[: max(1, n - 1)] + "…"
+
+def _g_ref(ids, data) -> str:
+    if ids is None:
+        return "—"
+    if isinstance(ids, str):
+        ids = [ids]
+    out = []
+    for sid in ids:
+        sid = str(sid or "").strip()
+        if not sid:
+            continue
+        out.append('<a class="fp-src-ref" href="#src-' + _e(sid) + '">' + _e(sid) + '</a>')
+    return " ".join(out) or "—"
+
+def _g_model_text(ident: dict) -> str:
+    if ident.get("models") and isinstance(ident.get("models"), list):
+        vals = []
+        for m in ident.get("models"):
+            if isinstance(m, dict):
+                vals.append(str(m.get("model") or m.get("name") or ""))
+            else:
+                vals.append(str(m))
+        vals = [v for v in vals if v]
+        if vals:
+            return " / ".join(dict.fromkeys(vals))
+    for k in ("model", "model_510k", "specific_model", "udi_model_string", "brand"):
+        if ident.get(k):
+            return str(ident.get(k))
+    return "—"
+
+def _md_inline(s: str) -> str:
+    s = html.escape(s, quote=True)
+    s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
+    s = re.sub(r"\x60([^\x60]+)\x60", r"<code>\1</code>", s)
+    return s
+
+def _md_to_html(md: str) -> str:
+    out = []
+    in_ul = False
+    in_ol = False
+    para = []
+    def close_lists():
+        nonlocal in_ul, in_ol
+        if in_ul:
+            out.append("</ul>")
+            in_ul = False
+        if in_ol:
+            out.append("</ol>")
+            in_ol = False
+    def flush_para():
+        nonlocal para
+        if para:
+            out.append("<p>" + "<br>".join(_md_inline(x) for x in para) + "</p>")
+            para = []
+    for line in (md or "").splitlines():
+        raw = line.rstrip()
+        raw = re.sub(r"!\[([^\]]*)\]\([^)]+\)", r"\1", raw)
+        raw = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", raw)
+        if raw.startswith("### "):
+            flush_para(); close_lists(); out.append("<h3>" + _md_inline(raw[4:]) + "</h3>")
+        elif raw.startswith("## "):
+            flush_para(); close_lists(); out.append("<h2>" + _md_inline(raw[3:]) + "</h2>")
+        elif raw.startswith("# "):
+            flush_para(); close_lists(); out.append("<h2>" + _md_inline(raw[2:]) + "</h2>")
+        elif raw.startswith("> "):
+            flush_para(); close_lists(); out.append('<blockquote class="fp-note">' + _md_inline(raw[2:]) + "</blockquote>")
+        elif re.match(r"^\s*[-*]\s+", raw):
+            flush_para()
+            if in_ol:
+                out.append("</ol>"); in_ol = False
+            if not in_ul:
+                out.append('<ul class="fp-unknowns">'); in_ul = True
+            out.append("<li>" + _md_inline(re.sub(r"^\s*[-*]\s+", "", raw)) + "</li>")
+        elif re.match(r"^\s*\d+\.\s+", raw):
+            flush_para()
+            if in_ul:
+                out.append("</ul>"); in_ul = False
+            if not in_ol:
+                out.append('<ol class="fp-unknowns">'); in_ol = True
+            out.append("<li>" + _md_inline(re.sub(r"^\s*\d+\.\s+", "", raw)) + "</li>")
+        elif raw.strip() in ("", "---", "***"):
+            flush_para(); close_lists()
+        else:
+            close_lists(); para.append(raw.strip())
+    flush_para(); close_lists()
+    return "".join(out)
+
+def _render_nested(value, depth: int = 0) -> str:
+    if value is None or value == "":
+        return '<span class="fp-muted">—</span>'
+    if isinstance(value, str):
+        return _e(value)
+    if isinstance(value, (int, float, bool)):
+        return _e(value)
+    if isinstance(value, list):
+        if not value:
+            return '<span class="fp-muted">—（无公开记录）</span>'
+        items = []
+        for x in value:
+            if isinstance(x, (dict, list)):
+                items.append("<li>" + _render_nested(x, depth + 1) + "</li>")
+            else:
+                items.append("<li>" + _e(x) + "</li>")
+        return '<ul class="fp-unknowns">' + "".join(items) + "</ul>"
+    if isinstance(value, dict):
+        label_map = {"status": "状态", "note": "说明", "boundary": "证据边界", "finding": "主要发现", "product_specific_studies": "产品级研究", "query": "检索式", "hits": "命中数", "direct": "直接研究", "background": "背景研究", "items": "条目", "results": "结果", "test": "测试", "acceptance": "验收标准", "result": "结果", "doc": "文件", "page": "页码"}
+        rows = []
+        for k, v in value.items():
+            key = label_map.get(str(k), str(k))
+            rows.append("<li><b>" + _e(key) + "</b>：" + (_render_nested(v, depth + 1) if isinstance(v, (dict, list)) else _e(v)) + "</li>")
+        return '<ul class="fp-unknowns">' + "".join(rows) + "</ul>"
+    return _e(value)
+
+def _g_table(headers, rows) -> str:
+    th = "".join("<th>" + _e(h) + "</th>" for h in headers)
+    tr = "".join("<tr>" + "".join("<td>" + c + "</td>" for c in r) + "</tr>" for r in rows)
+    return '<div class="fp-table-wrap"><table class="fp-table"><thead><tr>' + th + '</tr></thead><tbody>' + tr + '</tbody></table></div>'
+
+def _g_section(sid, kicker, title, inner) -> str:
+    return (f'<section class="fp-section" id="{_e(sid)}">'
+            f'<div class="fp-kicker">{_e(kicker)}</div><h2>{_e(title)}</h2>{inner}</section>')
+
+def _g_visual(data, name) -> str:
+    item = _OFFICIAL_CARD_IMAGES.get(name)
+    if item:
+        src, alt = item
+        return (f'<figure class="fp-photo"><img src="{_e(src)}" alt="{_e(alt)}" loading="eager" fetchpriority="high" decoding="async"><figcaption>{_e(alt)}。来源：制造商官方公开资料，原图未修改。</figcaption></figure>')
+    return ('<div class="fp-placeholder" style="min-height:220px;display:flex;align-items:center;justify-content:center;border:1px solid var(--fp-line);background:#f7faff">官方产品图片待补充<br>外观与技术描述依据 UDI 与官方公开资料</div>')
+
+def generic_product_html(name: str) -> str:
+    from .pages import layout
+    data = _load(name)
+    pkg = _pkg(name)
+    ok, missing = _basic_gate(name, data, pkg)
+    if not ok:
+        raise ValueError("generic gate failed: " + ",".join(missing))
+    slug = SLUGS.get(name, "")
+    ident = dict(_identity(data) or {})
+    for k, v in (pkg.get("identity") or {}).items():
+        ident.setdefault(k, v)
+    title = str(data.get("title_zh") or pkg.get("title_zh") or name)
+    title_en = str(data.get("title_en") or pkg.get("title_en") or "")
+    company_raw = ident.get("manufacturer") or _company(data)
+    company = _company_label(company_raw)
+    category = _PRODUCT_CATEGORY.get(name, "医疗器械")
+    sources = [s for s in (data.get("sources") or []) if isinstance(s, dict)]
+    kp = [p for p in (pkg.get("key_parameters") or []) if isinstance(p, dict)]
+    exec_summary = str(pkg.get("executive_summary_zh") or "")
+    verified = str(pkg.get("generated_at") or data.get("generated_at") or "")[:10]
+    hero_fact = _g_clip(exec_summary or (pkg.get("technical_intro_zh") or [""])[0], 190)
+    facts = []
+    for p in kp[:4]:
+        facts.append((_g_clip(p.get("parameter") or "参数", 20), _g_clip(p.get("value") or "—", 80)))
+    if not facts:
+        for k, v in list((data.get("specifications") or {}).items())[:4]:
+            facts.append((_g_clip(k, 20), _g_clip(v, 80)))
+    keygrid = "".join(f'<div class="fp-stat"><b>{_e(a)}</b><span>{_e(b)}</span></div>' for a, b in facts)
+    hero = f'''<style>{PAGE_CSS}</style><div class="fp">
+<div class="fp-hero fp-hero--product">
+<nav class="fp-crumb" aria-label="面包屑"><a href="/flagship">旗舰技术档案</a> <span aria-hidden="true">/</span> <span>{_e(title)}</span></nav>
+ <div class="fp-hero-grid">
+  <div class="fp-hero-copy">
+   <div class="fp-eyebrow">MedRadar Intelligence · 旗舰技术档案 · {_e(category)}</div>
+   <p class="fp-hero-company">{_e(company)}</p>
+   <h1>{_e(title)}</h1>
+   <p class="fp-sub">{_e(title_en)}</p>
+   <p class="fp-small" style="margin:4px 0 0">状态：<b>已核实基础档案</b> · 数据核验 {_e(verified)} · {len(sources)} 条原始来源 · 关键参数 {len(kp)} 项 · 研究包字段完整保留边界</p>
+   <p class="fp-hero-one">{_e(hero_fact)}</p>
+   <div class="fp-keygrid">{keygrid}</div>
+   <div class="fp-actions"><a class="fp-btn" href="#fp-specs">查看技术参数</a><a class="fp-btn fp-btn--ghost" href="#fp-principle">工作原理与结构</a><a class="fp-btn fp-btn--ghost" href="#fp-evidence">原始证据中心</a><a class="fp-btn fp-btn--ghost" href="/flagship">返回旗舰中心</a><button type="button" class="fp-btn fp-btn--ghost" onclick="window.print()">打印本页</button></div>
+   <div class="fp-findings"><b>如何阅读这份基础档案</b>
+     <a href="#fp-overview">→ 先看 30 秒摘要与监管身份</a>
+     <a href="#fp-research">→ 再看关键研发问题与未公开边界</a>
+     <a href="#fp-specs">→ 逐项核对参数、证据等级与来源</a>
+     <a href="#fp-publication">→ 阅读专业出版稿与深入分析</a>
+     <a href="#fp-evidence">→ 直达原始证据与官方文件</a>
+   </div>
+  </div>
+  <aside class="fp-hero-media">{_g_visual(data, name)}
+  </aside>
+ </div>
+</div>
+'''
+    ident_rows = [
+        ("中文产品名", title), ("英文名称", title_en or "—"), ("制造商", company_raw or "—"),
+        ("产品类别", category), ("型号 / 系列", _g_model_text(ident)), ("品牌", ident.get("brand") or "—"),
+        ("UDI-DI", ident.get("udi_di") or _clean(ident.get("udi_dis") or "") or "—"),
+        ("产品代码", ident.get("product_code") or "—"),
+        ("监管编号", _clean(ident.get("k_numbers") or ident.get("k_number") or ident.get("pma") or "—")),
+        ("数据核验日期", verified or "—"),
+    ]
+    idgrid = "".join(f'<div><dt>{_e(k)}</dt><dd>{_e(v)}</dd></div>' for k, v in ident_rows)
+    overview = f'<p>{_e(exec_summary or "—")}</p><dl class="fp-id" style="margin-top:14px">{idgrid}</dl>'
+    if data.get("device_description"):
+        overview += f'<p class="fp-note">{_e(_clean(data.get("device_description")))}</p>'
+
+    spec_rows = []
+    for p in kp:
+        src = _g_ref(p.get("source_ids") or p.get("sources"), data)
+        grade = str(p.get("evidence_grade") or p.get("grade") or "—")
+        cond = _clean(p.get("condition") or "")
+        spec_rows.append([
+            "<b>" + _e(p.get("parameter") or "—") + "</b>",
+            _e(_clean(p.get("value") or "—")),
+            _e(p.get("applies_to") or "—") + (f'<br><span class="fp-small">{_e(cond)}</span>' if cond else ""),
+            src + f'<br><span class="fp-small">等级 {_e(grade)} · {_e(p.get("status") or "—")}</span>',
+        ])
+    if spec_rows:
+        specs_html = _g_table(["参数", "公开值", "适用型号 / 条件", "来源 / 证据等级"], spec_rows)
+    elif isinstance(data.get("specifications"), dict) and data.get("specifications"):
+        rows = [["<b>" + _e(k) + "</b>", _e(_clean(v))] for k, v in data.get("specifications", {}).items()]
+        specs_html = _g_table(["参数", "公开值"], rows)
+    else:
+        specs_html = '<p class="fp-muted">当前研究包未提供可公开的关键参数表；详见下方边界与专业出版稿。</p>'
+    specs_html += '<p class="fp-note">参数均来自研究包 key_parameters（含适用条件、证据等级与 source_ids）；未公开参数不以推测补齐。</p>'
+
+    intro = pkg.get("technical_intro_zh")
+    if isinstance(intro, list):
+        intro_html = "".join(f"<p>{_e(x)}</p>" for x in intro if str(x).strip())
+    elif isinstance(intro, str):
+        intro_html = f"<p>{_e(intro)}</p>"
+    else:
+        intro_html = ""
+    if not intro_html and data.get("device_description"):
+        intro_html = f"<p>{_e(_clean(data.get('device_description')))}</p>"
+    if not intro_html:
+        intro_html = '<p class="fp-muted">工作原理未在公开资料中完整披露；见下方证据边界。</p>'
+
+    comps = [c for c in (pkg.get("components") or []) if isinstance(c, dict)]
+    if comps:
+        comp_rows = [[_e(c.get("component") or "—"), _e(_clean(c.get("role") or c.get("description") or "—")),
+                      _g_ref(c.get("source_ids") or c.get("sources"), data),
+                      _e(c.get("grade") or c.get("evidence_grade") or "—")] for c in comps]
+        comp_html = _g_table(["部件 / 模块", "作用与说明", "来源", "等级"], comp_rows)
+    else:
+        sc = data.get("system_components") or []
+        if isinstance(sc, list) and sc:
+            comp_html = '<ul class="fp-unknowns">' + "".join("<li>" + _e(_clean(x)) + "</li>" for x in sc) + "</ul>"
+        else:
+            comp_html = '<p class="fp-muted">核心部件清单未公开或未完成核验。</p>'
+
+    reg_rows = []
+    k_numbers = ident.get("k_numbers") or (data.get("regulatory") or {}).get("k_numbers") or []
+    if k_numbers:
+        reg_rows.append(["FDA 510(k) 记录", _e(_clean(k_numbers))])
+    if ident.get("pma") or (data.get("regulatory") or {}).get("pma"):
+        reg_rows.append(["FDA PMA", _e(ident.get("pma") or (data.get("regulatory") or {}).get("pma"))])
+    if ident.get("product_code"):
+        reg_rows.append(["产品代码", _e(ident.get("product_code"))])
+    if ident.get("k210906_regulation"):
+        reg_rows.append(["监管分类", _e(ident.get("k210906_regulation"))])
+    if (data.get("regulatory") or {}).get("regulation"):
+        reg_rows.append(["监管路径", _e((data.get("regulatory") or {}).get("regulation"))])
+    reg_html = _g_table(["监管身份 / 路径", "内容"], reg_rows) if reg_rows else '<p class="fp-muted">监管身份字段待补。</p>'
+    eng = [e for e in (pkg.get("engineering_verification") or []) if isinstance(e, dict)]
+    if eng:
+        eng_rows = []
+        for e in eng:
+            doc = e.get("doc") or e.get("document") or e.get("reference") or "—"
+            pg = e.get("page") or e.get("pages") or ""
+            eng_rows.append([
+                _e(e.get("test") or e.get("name") or "—"),
+                _e(_clean(e.get("acceptance") or e.get("criteria") or "—")),
+                _e(_clean(e.get("result") or "—")) + f'<br><span class="fp-small">文件 {_e(doc)}' + (f' · 页码 {_e(pg)}' if pg else '') + '</span>',
+                _e(e.get("grade") or e.get("evidence_grade") or "—"),
+            ])
+        eng_html = _g_table(["验证 / 测试", "验收标准 / 方法", "结果 / 文件", "等级"], eng_rows)
+    else:
+        eng_html = '<p class="fp-muted">未取得公开工程验证表单；不编造 bench 数据。</p>'
+    fda_docs = pkg.get("fda_and_safety_documents") or pkg.get("fda_documents") or []
+    docs_html = ""
+    if isinstance(fda_docs, list) and fda_docs:
+        li = []
+        for d in fda_docs:
+            if isinstance(d, dict):
+                t = d.get("title") or d.get("name") or d.get("doc") or d.get("document") or "文件"
+                u = d.get("url") or d.get("link") or ""
+                extra = _clean({k: v for k, v in d.items() if k not in ("title", "name", "doc", "document", "url", "link")})[:240]
+                if u.startswith("http"):
+                    li.append('<li><a href="' + _e(u) + '" target="_blank" rel="noopener noreferrer">' + _e(t) + ' ↗</a>' + (f'：{_e(extra)}' if extra else '') + '</li>')
+                else:
+                    li.append('<li>' + _e(t) + (f'：{_e(extra)}' if extra else '') + '</li>')
+        if li:
+            docs_html = '<h3>FDA / 安全文件</h3><ul class="fp-unknowns">' + "".join(li) + "</ul>"
+
+    ce = pkg.get("clinical_evidence")
+    clin_html = _render_nested(ce) if ce else '<p class="fp-muted">研究包未包含临床证据字段；不以其他型号研究外推。</p>'
+
+    pm = data.get("postmarket") or {}
+    recalls = [r for r in (data.get("recalls") or []) if isinstance(r, dict)]
+    recall_html = ""
+    if recalls:
+        rl = []
+        for r in recalls:
+            rl.append("<li><b>" + _e(r.get("number") or "召回") + "</b>：" + _e(_clean(r.get("reason") or r.get("description") or "—")) +
+                      f'<br><span class="fp-small">根因：{_e(_clean(r.get("root_cause") or "—"))} · 状态：{_e(r.get("status") or "—")} · 发起：{_e(r.get("initiated") or "—")} · 公示：{_e(r.get("posted") or r.get("date") or "—")}</span>' + "</li>")
+        recall_html = '<h3>召回记录</h3><ul class="fp-unknowns">' + "".join(rl) + "</ul>"
+    else:
+        recall_html = '<p class="fp-muted">未在本次资料中检索到该产品的召回记录；零记录不等于不存在风险。</p>'
+    maude = pm.get("maude") if isinstance(pm, dict) else None
+    if not maude and isinstance(data.get("postmarket_maude"), dict):
+        maude = data.get("postmarket_maude")
+    maude_html = ""
+    if isinstance(maude, dict):
+        total = maude.get("total") or maude.get("total_at_query") or "—"
+        et = maude.get("event_type") or {}
+        evtxt = " · ".join(f"{_e(k)}：{_e(v)}" for k, v in et.items()) if isinstance(et, dict) else "—"
+        caveat = maude.get("caveat") or "报告数为品牌级检索，不是发生率；未做因果裁定。"
+        maude_html = f'<h3>MAUDE / 上市后数据边界</h3><p>报告总数：<b>{_e(total)}</b>；事件类型：{evtxt}</p><p class="fp-small">{_e(caveat)}</p>'
+    post_html = recall_html + maude_html
+
+    pubs = pkg.get("publications"); pats = pkg.get("patents")
+    pubs_html = _render_nested(pubs) if pubs else '<p class="fp-muted">未提供论文/专利汇总。</p>'
+    pats_html = _render_nested(pats) if pats else ""
+    research_refs = ('<h3>专利与公开文献</h3>' + pats_html) if pats_html else ""
+    comp_cmp = pkg.get("competitor_comparison")
+    cmp_html = _render_nested(comp_cmp) if comp_cmp else ""
+
+    rd_cards = []
+    for q in (pkg.get("rd_questions") or []):
+        if not isinstance(q, dict):
+            continue
+        qa = "".join([
+            f'<h3>{_e(q.get("question") or "研发问题")}</h3>',
+            f'<p><b>核心发现</b>：{_e(q.get("core_finding") or q.get("finding") or "—")}</p>',
+            (f'<p><b>推理与依据</b>：{_e(q.get("reasoning") or "—")}</p>' if q.get("reasoning") else ""),
+            (f'<p><b>研发启示</b>：{_e(q.get("rd_implication") or "—")}</p>' if q.get("rd_implication") else ""),
+            (f'<p class="fp-small"><b>局限</b>：{_e(q.get("limitations") or "—")}</p>' if q.get("limitations") else ""),
+            (f'<p class="fp-small">证据：{_e(_clean(q.get("evidence") or ""))} · 来源：{_g_ref(q.get("source_ids"), data)}</p>' if (q.get("evidence") or q.get("source_ids")) else ""),
+        ])
+        rd_cards.append('<div class="fp-card">' + qa + '</div>')
+    rd_html = ('<div class="fp-grid">' + "".join(rd_cards) + '</div>') if rd_cards else '<p class="fp-muted">暂无结构化研发问题。</p>'
+    unk = pkg.get("unknowns") or []
+    bnd = pkg.get("boundaries") or []
+    cnf = pkg.get("conflicts") or []
+    def _g_list(v):
+        if isinstance(v, list):
+            return '<ul class="fp-unknowns">' + "".join("<li>" + _e(_clean(x)) + "</li>" for x in v) + "</ul>"
+        if isinstance(v, dict):
+            return _render_nested(v)
+        return f"<p>{_e(_clean(v))}</p>" if v else ""
+    unk_html = '<div class="fp-grid"><div class="fp-card"><h3>未公开 / 待核实</h3>' + (_g_list(unk) or '<p class="fp-muted">—</p>') + '</div><div class="fp-card"><h3>证据边界</h3>' + (_g_list(bnd) or '<p class="fp-muted">—</p>') + (('<h3>争议 / 冲突</h3>' + _g_list(cnf)) if cnf else '') + '</div></div>'
+
+    md = _pub_md(name)
+    pub_html = _md_to_html(md)
+
+    ev_items = []
+    for s in sources:
+        sid = str(s.get("id") or "")
+        url = str(s.get("url") or "")
+        title_s = s.get("title") or s.get("name") or sid
+        grade = str(s.get("evidence_grade") or s.get("grade") or "—")
+        gcls = "fp-grade--" + ("a" if grade.lower().startswith("a") else "b" if grade.lower().startswith("b") else "c" if grade.lower().startswith("c") else "unknown")
+        pubname = s.get("publisher") or ""
+        note = s.get("note") or s.get("supports") or ""
+        if url.startswith(("http://", "https://")):
+            link = f'<a class="fp-orig" href="{_e(url)}" target="_blank" rel="noopener noreferrer">打开原文 ↗</a>'
+            url_show = f'<a href="{_e(url)}" target="_blank" rel="noopener noreferrer">{_e(url)}</a>'
+        else:
+            link = ''
+            url_show = '<span class="fp-muted">内部数据库（非公开，不提供外链）</span>'
+        ev_items.append(
+            f'<details class="fp-src-item" id="src-{_e(sid)}"><summary><span class="fp-src-id">{_e(sid)}</span>'
+            f'<span class="fp-src-title">{_e(title_s)}</span><span class="fp-grade {gcls}">证据 {_e(grade.upper())}</span>'
+            f'<span class="fp-src-meta">{_e(pubname)}</span></summary><div class="fp-src-body">'
+            f'<p><b>说明 / 中文摘要</b>：{_e(note or "—")}</p><p>{link}</p>'
+            f'<p class="fp-small">原始链接：<span class="fp-url">{url_show}</span></p></div></details>'
+        )
+    ev_html = '<p class="fp-small">共 ' + str(len(sources)) + ' 条来源；点击展开查看说明与原始链接。内部数据库来源不对外跳转。</p><div class="fp-src-list">' + "".join(ev_items) + '</div>'
+
+    sections = [
+        ("fp-overview", "01 · 产品概览", "产品定位、型号与核心结论", "产品概览", overview),
+        ("fp-specs", "02 · 关键参数", "关键参数与证据等级", "关键参数", specs_html),
+        ("fp-principle", "03 · 技术原理", "工作原理与核心技术", "工作原理", intro_html),
+        ("fp-components", "04 · 结构", "核心部件与技术结构", "核心部件", comp_html),
+        ("fp-regulatory", "05 · 监管与验证", "监管身份、路径与工程验证", "监管与验证", reg_html + '<h3>工程验证</h3>' + eng_html + docs_html),
+        ("fp-clinical", "06 · 临床证据", "临床证据与研究边界", "临床证据", clin_html),
+        ("fp-safety", "07 · 上市后安全", "上市后安全、召回与 MAUDE 数据", "上市后安全", post_html),
+        ("fp-research", "08 · 研发分析", "研发问题、未公开边界与下一步", "研发问题与边界", '<h3>工程师应该先问的研发问题</h3>' + rd_html + '<h3>未公开 / 待核实与边界</h3>' + unk_html + '<h3>论文、专利与竞品线索</h3>' + pubs_html + research_refs + cmp_html),
+        ("fp-publication", "09 · 专业出版稿", "完整中文专业出版稿", "专业出版稿", pub_html),
+        ("fp-evidence", "10 · 原始证据", "原始证据中心与官方来源", "原始证据中心", ev_html),
+    ]
+    sidebar = "".join(f'<a href="#{sid}">{_e(label)}</a>' for sid, _, _, label, _ in sections)
+    toc = f'<aside class="fp-side" aria-label="本页目录"><b>本页目录</b>{sidebar}</aside>'
+    body_parts = [_g_section(sid, kicker, heading, inner) for sid, kicker, heading, _, inner in sections]
+    body_sections = '<div class="fp-main" id="fp-main">' + "".join(body_parts) + '</div>'
+    content = (hero + f'<div class="fp-mobile-toc"><details><summary>本页目录 / 章节</summary>{sidebar}</details></div>'
+               + '<div class="fp-layout">' + toc + body_sections + '</div>'
+               + '<button type="button" id="fp-back-top" class="fp-back-top" aria-label="返回页面顶部">↑ 顶部</button>')
+    content += '<script>document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("fp-back-top");if(!b)return;function t(){b.classList.toggle("show",window.scrollY>500)}window.addEventListener("scroll",t,{passive:true});t();b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"})});});</script>'
+    desc = _g_clip(exec_summary or (title + "：" + title_en), 150)
+    share_meta = (f'<meta name="description" content="{_e(desc)}">'
+                  f'<meta property="og:title" content="{_e(title)} · 旗舰技术档案 · MedRadar">'
+                  f'<meta property="og:description" content="{_e(desc)}"><meta property="og:type" content="article">'
+                  f'<meta name="twitter:card" content="summary"><link rel="canonical" href="https://medradar.icu/flagship/{_e(slug)}">')
+    _mr_follow = ""
+    _mr_script = ""
+    try:
+        from . import my_radar as _my_radar
+        _mr_follow = _my_radar.product_follow_html(text=" ".join(str(data.get(k) or "") for k in ("title_zh", "title_en", "product_id", "slug", "title")))
+        _mr_script = _my_radar.PRODUCT_FOLLOW_SCRIPT if _mr_follow else ""
+    except Exception:
+        pass
+    content = _mr_follow + content
+    return layout(title=title + " · 已核实基础档案 · MedRadar", body=content, active="flagship",
+                  meta='<meta name="medradar-page" content="flagship-product">' + share_meta,
+                  scripts=_mr_script)
+
+
 def product_html(data) -> str:
     from .pages import layout
     ident=_identity(data)
@@ -941,24 +1462,35 @@ def product_html(data) -> str:
     body += '<button type="button" id="fp-back-top" class="fp-back-top" aria-label="返回页面顶部">↑ 顶部</button>'
     return layout(title=str(title) + " · 旗舰技术档案 · MedRadar", body=body, active="flagship", meta='<meta name="medradar-page" content="flagship-product">' + share_meta + preload, scripts=(_my_radar.PRODUCT_FOLLOW_SCRIPT if _mr_follow else ""))
 
-def index_html(q: str = "") -> str:
+def index_html(q: str = "", cat: str = "") -> str:
     from .pages import layout
     rows=_portfolio()
     focus=(q or "").strip()
+    cat=(cat or "").strip()
     focusbox=""
     if focus and ("farawave" in focus.lower() or focus.lower() in ("m004pf41m401","00191506043148")):
         focusbox = '<div class="fp-focusbox"><b>FARAWAVE 型号辨识</b>：旗舰档案目标为 <b>FARAWAVE 1.0 31 mm</b>（REF <b>M004PF41M401</b>，UDI-DI <b>00191506043148</b>）。同家族的 35 mm（REF M004PF41M402）为另一型号，需单独核对；FARAWAVE NAV 是系统家族成员，不等同于本型号。 <a href="/flagship/farawave-31mm">进入 31 mm 完整技术档案 →</a></div>'
-    cards=_index_cards(rows, focus)
+    cards=_index_cards(rows, focus, cat)
+    pub_n = sum(1 for r in rows if _is_published_fid(str(r.get("file") or "")))
+    chips = []
+    for c in ["全部"] + _CATEGORY_ORDER:
+        active = (c == "全部" and not cat) or c == cat
+        href = "/flagship" if c == "全部" else "/flagship?cat=" + quote(c)
+        if focus:
+            href += ("&" if "?" in href else "?") + "q=" + quote(focus)
+        chips.append('<a class="fp-chip' + (' fp-chip--accent' if active else '') + '" href="' + _e(href) + '">' + _e(c) + '</a>')
+    catbar = '<div class="fp-chips" role="group" aria-label="按医疗器械领域筛选" style="margin:14px 0 0">' + "".join(chips) + '</div>'
     body=f'''<style>{PAGE_CSS}</style><div class="fp">
 <div class="fp-index-head">
   <div class="fp-eyebrow">MedRadar Intelligence · 旗舰技术档案</div>
   <h1>旗舰技术档案</h1>
-  <p class="fp-sub">围绕具体高端医疗器械，把监管身份、参数、工作原理、临床证据、专利、上市后安全与研发判断连成一条可追溯的证据链。优先发布完成核验的旗舰档案；其余产品在资料准备中明确标注，不用占位内容冒充满分档案。</p>
-  <form class="fp-index-search" method="get" action="/flagship" role="search"><input type="search" name="q" value="{_e(focus)}" placeholder="搜索旗舰产品，例如 FARAWAVE / M004PF41M401 / 00191506043148" aria-label="搜索旗舰产品"><button type="submit">搜索旗舰档案</button></form>
+  <p class="fp-sub">围绕具体高端医疗器械，把监管身份、参数、工作原理、临床与上市后证据、专利、未公开边界和研发判断连成一条可追溯的证据链。已公开 <b>{pub_n}</b> 份技术档案：完整技术档案与已核实基础档案分别标注，未完成核验的内容明确写为待核实。</p>
+  <form class="fp-index-search" method="get" action="/flagship" role="search">{('<input type="hidden" name="cat" value="'+_e(cat)+'">' if cat else '')}<input type="search" name="q" value="{_e(focus)}" placeholder="搜索中文/英文产品名、品牌、型号、UDI 或监管编号" aria-label="搜索旗舰产品"><button type="submit">搜索旗舰档案</button></form>
+  {catbar}
 </div>
 {focusbox}
 <div class="fp-index-grid">{cards}</div>
-<div class="fp-focusbox" style="margin-bottom:28px"><b>阅读边界</b>：列表中“研究中/资料准备中”的产品只展示公开的初步身份与研究覆盖，不提供未完成产品页；完整档案以实际已发布页面为准。数据来源、证据等级和缺口在各档案与证据中心逐条标注。</div>
+<div class="fp-focusbox" style="margin-bottom:28px"><b>阅读边界</b>：完整技术档案与已核实基础档案均只呈现公开来源支持的内容；未公开、未核实、临床证据不足与召回数据边界逐项标注。研究更新中的产品不开放产品页，不用占位内容冒充满分档案。</div>
 </div>'''
     return layout(title="旗舰技术档案 · MedRadar Intelligence", body=body, active="flagship", meta='<meta name="medradar-page" content="flagship-index">')
 
@@ -986,8 +1518,8 @@ def register(router: Any) -> None:
     from fastapi import Query
     from fastapi.responses import HTMLResponse, RedirectResponse
     @router.get("/flagship", response_class=HTMLResponse)
-    def flagship_index(q: str = Query("", max_length=120)) -> Any:
-        return HTMLResponse(index_html(q=q))
+    def flagship_index(q: str = Query("", max_length=120), cat: str = Query("", max_length=40)) -> Any:
+        return HTMLResponse(index_html(q=q, cat=cat))
 
     @router.get("/flagship/farawave-31mm", response_class=HTMLResponse)
     def farawave_page() -> Any:
@@ -1039,8 +1571,11 @@ def register(router: Any) -> None:
         name = _SLUGS.get(slug)
         if name:
             data = _load(name)
-            ok, _ = _quality_gate(data)
-            if ok and isinstance(data, dict):
-                return HTMLResponse(product_html(data))
+            ok, _ = _basic_gate(name, data, _pkg(name))
+            if ok:
+                try:
+                    return HTMLResponse(generic_product_html(name))
+                except Exception:
+                    pass
         from .pages import layout
-        return HTMLResponse(layout(title="旗舰档案研究中 · MedRadar", body='<div class="fp" style="padding:34px;max-width:780px;margin:24px auto"><div class="fp-eyebrow">MedRadar Intelligence</div><h1>该旗舰档案仍在研究中</h1><p class="fp-sub">当前只公开完成质量门槛的 FARAWAVE 1.0 31 mm 旗舰档案；其余产品仍在资料核验与产品化阶段，不用未完成页面冒充满分档案。</p><p><a href="/flagship">查看旗舰案例中心 →</a> · <a href="/flagship/farawave-31mm">查看 FARAWAVE 31 mm 完整档案 →</a></p></div>', active="flagship"), status_code=404)
+        return HTMLResponse(layout(title="旗舰档案研究中 · MedRadar", body='<div class="fp" style="padding:34px;max-width:780px;margin:24px auto"><div class="fp-eyebrow">MedRadar Intelligence</div><h1>该旗舰档案仍在研究中</h1><p class="fp-sub">当前公开完成核验的完整技术档案与已核实基础档案；未满足基础资料要求的样本仍在研究更新中，不用占位内容冒充完整档案。</p><p><a href="/flagship">查看旗舰案例中心 →</a> · <a href="/flagship/farawave-31mm">查看 FARAWAVE 31 mm 完整档案 →</a></p></div>', active="flagship"), status_code=404)
