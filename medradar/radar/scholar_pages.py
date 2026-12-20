@@ -127,7 +127,9 @@ def scholar_relations_page(id: str = Query(..., min_length=1, max_length=200), l
             body += f'<div class="card" style="margin:8px 0"><p><a href="{_e(x.get("url"))}" target="_blank" rel="noopener">{_e(x.get("title"))}</a></p><p class="small muted">{_e(x.get("journal"))} · {_e(x.get("published_at"))} · {_e(x.get("authors"))}</p></div>'
     for key, title in (("patents", "相关专利（本地覆盖，不等于完整专利检索）"), ("trials", "相关临床试验（本地覆盖）")):
         sec = r.get(key) or {}
-        body += f'<h2>{title}（{int(sec.get("total") or 0):,}）</h2><p class="small muted">状态：{_e(sec.get("status"))}；{_e(sec.get("note"))}</p>'
+        _scope = sec.get("matched_by", "none")
+        _scope_zh = "产品级" if _scope == "product" else ("公司级回退" if _scope == "company" else "无匹配")
+        body += f'<h2>{title}（{int(sec.get("total") or 0):,}）</h2><p class="small muted">状态：{_e(sec.get("status"))} · 匹配层级：{_e(_scope_zh)}（产品级 {sec.get("product_total", "—")} / 公司级 {sec.get("company_total", "—")}）；{_e(sec.get("note"))}</p>'
         for x in (sec.get("results") or [])[:5]:
             label = x.get("title") or x.get("nct_id"); body += f'<div class="card" style="margin:8px 0"><p><a href="{_e(x.get("url"))}" target="_blank" rel="noopener">{_e(label)}</a></p><p class="small muted">{_e(x.get("patent_date") or x.get("start_date") or "")} {_e(x.get("lead_sponsor") or x.get("organization") or "")}</p></div>'
     body += '<p class="small muted"><a href="/scholar">← 返回 Scholar 检索</a> · <a href="/scholar/similar?id=' + _e(id) + '">查看相似论文 →</a></p>'
