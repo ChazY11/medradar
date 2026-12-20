@@ -507,6 +507,11 @@ def _postmarket(data):
     ets_zh=" · ".join(f"{_etmap.get(k,k)}（{k}）{v}" for k,v in (ets or {}).items()) if isinstance(ets,dict) else "—"
     out=[f'<div class="fp-alert"><b>读法警示</b>：报告数不等于发生率；没有分母，不能计算故障率。宽口径包含所有 FARAWAVE 品牌变体与报告类型，不是单一型号计数（查询日期 2026-12-19）。</div>']
     out.append(f'<div class="fp-grid" style="margin-top:12px"><div class="fp-card"><h3>宽口径品牌检索</h3><p>总数 <b>{_e(pm.get("total_at_query") or "—")}</b>；包含所有 FARAWAVE 品牌变体与报告类型，不是单一型号计数。</p></div><div class="fp-card"><h3>31 mm 品牌词分析</h3><p>总数 <b>{_e(a.get("total") or "—")}</b> · 事件类型：{_e(ets_zh)}</p><p class="fp-small">精确 UDI 命中 {_e(a.get("udi_exact_target") or "—")}；这是报告记录，不是发生率。</p></div></div>')
+    _yc=a.get("year_counts") or {}; _tp=a.get("top_product_problems") or {}
+    _tpm={"Adverse Event Without Identified Device or Use Problem":"未识别设备或使用问题的不良事件","Entrapment of Device":"装置嵌顿","Off-Label Use":"超说明书使用","Detachment of Device or Device Component":"装置或组件脱落","Improper Flow or Infusion":"流量/灌注异常","Material Twisted/Bent":"材料扭曲/弯曲","Fluid/Blood Leak":"液体/血液泄漏","Positioning Failure":"定位失败","Material Integrity Problem":"材料完整性问题","Device Contamination with Chemical or Other Material":"器械被化学或其他物质污染"}
+    _ycs=" · ".join(f"{_e(k)}：{_e(v)}" for k,v in sorted(_yc.items())) if isinstance(_yc,dict) else "—"
+    _tpl="".join(f'<li>{_e(_tpm.get(k,k))}（{_e(v)}）</li>' for k,v in list((_tp or {}).items())[:6]) if isinstance(_tp,dict) else ""
+    out.append(f'<div class="fp-grid" style="margin-top:12px"><div class="fp-card"><h3>年度分布</h3><p>{_ycs}</p><p class="fp-small">按 FDA MAUDE 31 mm 品牌词检索的年度报告数；不是发生率。</p></div><div class="fp-card"><h3>主要问题（Top 6）</h3><ul class="fp-unknowns">{_tpl}</ul><p class="fp-small">一条报告可有多个问题；未识别设备/使用问题类占比较高，不应直接归因于器械故障。</p></div></div>')
     for r in data.get("recalls") or []:
         if isinstance(r, dict):
             batches="、".join(str(b) for b in (r.get("batch_numbers") or [])[:6])
