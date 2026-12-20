@@ -657,3 +657,8 @@
 ## 112. Round 176 · S12 内部数据库标题中文化
 
 - 页面与 PDF 的 S12 显示标题改为“MedRadar 内部数据库记录（FARAWAVE / FARAPULSE / P230030 事件与报告）”，不再出现 radar.db 文件名；原始 JSON 标题保留。PDF 15 页、966,262 bytes、25,184 字符。
+
+
+## 113. Round 186 · FAQ JSON-LD 与可见 FAQ 同步
+
+- 将 FAQPage JSON-LD 的 6 个问答改为与页面可见 FAQ 完全一致的措辞（问题与答案）；新增测试确保每个问题在 HTML 至少出现 2 次（JSON-LD + 可见卡片）。

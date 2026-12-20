@@ -926,12 +926,12 @@ def product_html(data) -> str:
         share_meta += '<meta property="og:image" content="https://medradar.icu/flagship/assets/farawave-31mm-flower.jpg"><meta property="og:image:alt" content="Boston Scientific FARAWAVE 31 mm 官方产品图（flower 形态）"><meta property="og:url" content="https://medradar.icu/flagship/farawave-31mm"><link rel="canonical" href="https://medradar.icu/flagship/farawave-31mm">'
     if is_fara:
         _faq_pairs=[
-            ("这是什么产品？","FARAWAVE 1.0 31 mm 脉冲电场消融导管，5 条 spline、20 个电极，配套 FARASTAR 发生器/连接电缆与 FARADRIVE 可调弯鞘；依据 PMA P230030 与 ADVENT 系统级研究。"),
-            ("31 mm、35 mm 与 FARAWAVE NAV 如何区分？","本页目标为 31 mm（REF M004PF41M401、UDI-DI 00191506043148）；35 mm 为另一型号（REF M004PF41M402）；NAV 为后续/平行系统家族成员，不等同于本型号。"),
-            ("ADVENT 与 ADVANTAGE AF 有什么区别？","ADVENT 为 PAF 随机对照非劣效系统级研究；ADVANTAGE AF Phase 1 为持续性 AF 标签扩展（P230030/S007）支持性单臂研究，不能替代随机对照。"),
-            ("召回 Z-2278-2025 是什么问题？","部分受影响批次导管远端电极环可能因特定制造设备产生裂纹；公开根因类别为不合格材料/组件；措施为紧急医疗器械移除；未提供发生率。"),
-            ("证据等级如何阅读？","A 级为监管/官方原始文件；B 级为同行评审论文、结构化研究或候选专利线索；C 级为厂商公开资料；待核验为尚未取得原始文件或完成交叉核对。"),
-            ("中文是官方译本吗？","不是。中文为 MedRadar 辅助翻译；原始英文标题、数值、链接与文件全部保留，以原始文件为准。")
+            ("这是什么产品？","波士顿科学 FARAWAVE 1.0 31 mm 脉冲电场消融（PFA）导管，5 条 spline / 20 个电极，需配合 FARASTAR 发生器、连接电缆与 FARADRIVE 可调弯鞘；原始适应证为阵发性 AF 的肺静脉隔离，依据 PMA P230030 与 ADVENT 系统级研究。证据：S04、S05、S06、S08。"),
+            ("31 mm、35 mm 和 FARAWAVE NAV 有什么区别？","本页目标为 31 mm，REF M004PF41M401、UDI-DI 00191506043148；35 mm 是另一型号（REF M004PF41M402）；FARAWAVE NAV 是后续/平行系统家族成员，不等同于本型号。三者不能混用参数、临床或召回数据。"),
+            ("ADVENT 和 ADVANTAGE AF 有什么不同？","ADVENT 是 PAF 随机对照非劣效研究（FARAPULSE 系统 vs 热消融），是系统级证据；ADVANTAGE AF Phase 1 是持续性 AF 标签扩展（P230030/S007）支持性单臂研究，不能替代随机对照。"),
+            ("召回 Z-2278-2025 是什么问题？","部分受影响批次的导管远端电极环可能因特定制造设备产生裂纹；公开根因类别为不合格材料/组件，措施为紧急医疗器械移除与退回。召回记录未给出发生率或现场失效率。"),
+            ("证据等级如何阅读？","A 级 = 监管原件/官方注册数据/原始说明书或审评文件；B 级 = 同行评审论文、结构化二次研究或候选专利线索；C 级 = 厂商公开资料；待核验 = 尚未取得原始文件或完成交叉核对。全部 29 条来源可直接跳转原文。"),
+            ("页面上的中文是官方译本吗？","不是。中文为 MedRadar 辅助翻译与中文知识整理，不是 FDA 或制造商官方中文译本；原始英文标题、数值、链接与原始文件全部保留，决策时以原始文件为准。")
         ]
         _faq_ld={"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in _faq_pairs]}
         _dev_ld={"@context":"https://schema.org","@type":"MedicalDevice","name":"Boston Scientific FARAWAVE 1.0 Pulsed Field Ablation Catheter, 31 mm","alternateName":"FARAWAVE 1.0 31 mm 脉冲电场消融导管","manufacturer":{"@type":"Organization","name":"Boston Scientific"},"model":"M004PF41M401","identifier":"00191506043148","url":"https://medradar.icu/flagship/farawave-31mm","image":"https://medradar.icu/flagship/assets/farawave-31mm-flower.jpg","description":"31 mm、12F、5瓣20电极、115cm；ADVENT/ADVANTAGE AF 证据与 29 条原始来源中文研发情报档案。"}
