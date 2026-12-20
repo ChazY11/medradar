@@ -419,8 +419,26 @@ def _search_local_uncached(query: str, limit: int = 20, sort: str = "relevance",
             if r["products"] or r["companies"]:
                 reasons.append("linked product/company metadata present")
             base = -float(r["rank"] or 0)
-            if r["title"] and all(str(t).lower() in (r["title"] or "").lower() for g in groups for t in g[:1]):
-                base += 3.0
+            title_l = str(r["title"] or "").lower()
+            abstract_l = str(r["abstract"] or "").lower()
+            group_terms = [list(g) for g in groups if g]
+            title_hits = sum(1 for g in group_terms if any(str(t).lower() in title_l for t in g))
+            abstract_hits = sum(1 for g in group_terms if any(str(t).lower() in abstract_l for t in g))
+            # Relevance for medical-device R&D: title/abstract core-concept matches outrank a
+            # passing mention buried in full text. A full-text mention stays in the result set
+            # (never excluded) but does not lead the list when a device/sensor/measurement study exists.
+            base += 4.0 * title_hits + 1.2 * abstract_hits
+            if group_terms and title_hits == len(group_terms):
+                base += 2.0
+            concepts = set(exp.get("concepts") or [])
+            tech_concepts = {"oximetry", "low_perfusion", "motion_artifact", "medical_sensor", "signal_processing", "clinical_validation", "reliability", "nibp", "patient_monitoring", "ecg", "anesthesia_depth", "ventilation", "asynchrony"}
+            original_l = str(exp.get("original") or "").lower()
+            tech_intent = bool(concepts & tech_concepts) or any(k in original_l for k in ("准确性", "测量", "传感器", "算法", "误差", "验证", "性能", "技术路线", "原理", "accuracy", "validation", "measurement", "sensor", "algorithm", "performance", "error"))
+            if tech_intent:
+                tech_terms = ("pulse oximetry", "pulse oximeter", "photoplethysmography", "spo2", "ppg", "sensor", "wearable", "device", "monitor", "monitoring", "algorithm", "accuracy", "validation", "measurement", "error", "performance", "reliability", "calibration", "signal", "optical", "clinical evaluation", "bias", "agreement", "technology", "system", "diagnostic")
+                base += min(3.5, sum(0.8 for term in tech_terms if term in title_l) + sum(0.25 for term in tech_terms if term in abstract_l) + 0.25 * sum(1 for g in group_terms for term in g[:3] if str(term).lower() in title_l))
+            if group_terms and title_hits == 0 and abstract_hits == 0:
+                base -= 1.5
             rec = _record_from_row(r, score=base, reasons=reasons, snippet=(r["abs_snip"] or r["body_snip"] or ""), origin="local")
             rec["matched_terms"] = matched_groups
             results.append(rec)

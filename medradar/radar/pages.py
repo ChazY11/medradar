@@ -190,7 +190,7 @@ def layout(*, title: str, body: str, active: str = "", meta: str = "", scripts: 
         cls = ' class="on"' if key == active else ""
         return f'<a href="{esc(path)}"{cls}>{esc(label)}</a>'
 
-    return (
+    _html = (
         "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">"
         "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
         '<link rel="icon" href="/favicon.svg" type="image/svg+xml">'
@@ -220,6 +220,12 @@ def layout(*, title: str, body: str, active: str = "", meta: str = "", scripts: 
         + (f"<script>{scripts}</script>" if scripts.strip() else "")
         + "</body></html>"
     )
+    try:
+        from .flagship_pages import inject_flagship_content_links
+        _html = inject_flagship_content_links(_html)
+    except Exception:
+        pass
+    return _html
 
 
 _BUILD_FOOTER: dict[str, Any] = {"text": "", "at": 0.0}
@@ -14677,6 +14683,11 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     body = body.replace("</body>", block + "</body>", 1)
         except Exception:  # noqa: BLE001 - a missing link must never break the device page
             pass
+        try:
+            from .flagship_pages import inject_flagship_search_suggestions
+            body = inject_flagship_search_suggestions(body, str(query))
+        except Exception:
+            pass
         response = HTMLResponse(body)
         detail = _phases.header()
         if detail:
@@ -16013,7 +16024,14 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     "SELECT DISTINCT paper_id FROM paper_term ORDER BY paper_id LIMIT 4")]
             finally:
                 store.close()
-            html = paper_page(record=record, terms=terms, brands=brands, paper_id=id,
+            scholar_html = None
+            if record is None:
+                try:
+                    from .scholar_pages import unified_paper_html
+                    scholar_html = unified_paper_html(id)
+                except Exception:
+                    scholar_html = None
+            html = scholar_html if scholar_html else paper_page(record=record, terms=terms, brands=brands, paper_id=id,
                               suggestions=suggestions, title_matches=title_matches,
                               terms_error=terms_error, terms_unfiltered=terms_unfiltered)
             try:

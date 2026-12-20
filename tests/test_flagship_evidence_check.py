@@ -793,3 +793,25 @@ def test_json_mode_and_text_mode_agree_on_the_live_counts():
     warns = sum(len(f["warns"]) for f in payload["files"])
     assert payload["warns"] == warns, payload["warns"]
     assert f"{len(live)} file(s), 0 fail, {warns} warn" in out, out.splitlines()[-1]
+
+
+def test_auxiliary_paper_association_schema_is_recognised(tmp_path):
+    _write(tmp_path, "paper-associations-v1.json", {"schema": "medradar.flagship.paper-associations.v1", "generated_at": "2026-12-20", "papers": []})
+    code, payload = _run_json(tmp_path)
+    assert code == 0, payload
+    assert payload["fails"] == 0, payload
+    file = payload["files"][0]
+    assert file["kind"] == "paper-associations"
+    assert not any(f["code"] == "F002" for f in file["fails"])
+
+
+def test_auxiliary_patent_paper_schema_is_recognised_and_bad_schema_fails(tmp_path):
+    good = tmp_path / "good"; good.mkdir()
+    _write(good, "patent-paper-links-v1.json", {"schema": "medradar.flagship.patent-paper-links.v1", "generated_at": "2026-12-20", "links": []})
+    code, payload = _run_json(good)
+    assert code == 0 and payload["fails"] == 0, payload
+    bad = tmp_path / "bad"; bad.mkdir()
+    _write(bad, "paper-associations-v1.json", {"schema": "medradar.flagship.paper-associations-bad.v1", "generated_at": "2026-12-20"})
+    code, payload = _run_json(bad)
+    assert code == 1, payload
+    assert any(f["code"] == "F002" for f in payload["files"][0]["fails"]), payload
