@@ -774,3 +774,20 @@ def test_toast_replacement_preserves_focus():
     js = mr.SCRIPT
     for token in ["var old=document.querySelector('.mr-toast');var _oldFocus=!!(old&&old.contains(document.activeElement));if(old)old.remove();", "if(_oldFocus){var _nf=box.querySelector('button');if(_nf){try{_nf.focus();}catch(_e){}}else{var _nt=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');if(_nt){try{_nt.focus();}catch(_e){}}}}"]:
         assert token in js, token
+
+
+def test_search_and_quick_landmark_semantics():
+    js = mr.SCRIPT
+    for token in ["<div class=\"mr-searchbar\" role=\"search\" aria-label=\"搜索与排序\">", "aria-controls=\"daily-list\" aria-describedby=\"mr-stats\"", "<select id=\"mr-sort\" aria-label=\"排序方式\" aria-controls=\"daily-list\">", "<div class=\"mr-quick\" id=\"mr-quick\" role=\"group\" aria-label=\"快捷筛选\">", "<div class=\"mr-active\" id=\"mr-active\" role=\"region\" aria-label=\"当前临时筛选\">"]:
+        assert token in js, token
+
+
+def test_onboard_summary_title_says_complete():
+    js = mr.SCRIPT
+    assert "if(panel.mode==='onboard')return panel.step>=5?'设置我的雷达 · 设置完成':'设置我的雷达 · 第 '+panel.step+'/4 步';" in js
+
+
+def test_focus_visible_outline_styles():
+    css = mr.STYLE
+    for token in [".mr-root :focus-visible,.mr-overlay :focus-visible,.mr-toast :focus-visible{outline:2px solid var(--accent,#0b5fd1);outline-offset:2px}", "@media (forced-colors:active){.mr-root :focus-visible,.mr-overlay :focus-visible,.mr-toast :focus-visible{outline:2px solid Highlight}}"]:
+        assert token in css, token
