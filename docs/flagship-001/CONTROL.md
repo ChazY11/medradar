@@ -671,3 +671,8 @@
 - 浏览器回归：阅读模式?mode=brief、证据搜索“召回”1/29→清空29/29、展开/收起全部 29/29、官方图片 flower↔basket 与 aria-pressed、浮动回顶、刷新滚动恢复、打印媒体 details 自动展开与恢复、390/1440 无横向溢出。
 - 脱敏：页面与 PDF 均无 internal://、/srv/、radar.db、C:\、D:\、flagship_work 等内部路径/文件名；页面无 PR/轮次/SHA/agent 标记。
 - 质量门槛：其余九款 404；Micra AV2 research-package 明确 legacy P150033B 非 AV2-specific、无已完成大型 AV2 随机试验，继续不发布。
+
+
+## 115. Round 199 · 修复 S003/S007 被误拆为 S00 内部锚点
+
+- 来源链接正则限定为有效来源 ID S01–S29 且数字边界，不再把 PMA 补充编号 S003/S007 拆成 S00+3/7；消除唯一缺失锚点 src-S00。

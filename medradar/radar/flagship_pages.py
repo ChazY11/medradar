@@ -80,10 +80,10 @@ def _src_links(text, data=None) -> str:
         for s in data.get("sources") or []:
             if isinstance(s, dict) and s.get("id") and str(s.get("url") or "").startswith(("http://", "https://")):
                 urls[str(s.get("id"))] = str(s.get("url"))
-    parts = re.split(r"(S\d{2})", raw)
+    parts = re.split(r"(?<![A-Za-z0-9])(S(?:0[1-9]|1[0-9]|2[0-9]))(?![0-9])", raw)
     out = []
     for part in parts:
-        if re.fullmatch(r"S\d{2}", part or ""):
+        if re.fullmatch(r"S(?:0[1-9]|1[0-9]|2[0-9])", part or ""):
             out.append('<a class="fp-src-ref" href="#src-' + _e(part) + '">' + _e(part) + '</a>')
             if part in urls:
                 out.append('<a class="fp-src-ref fp-orig-mini" href="' + _e(urls[part]) + '" target="_blank" rel="noopener noreferrer" title="打开原文">↗</a>')
