@@ -809,3 +809,9 @@ def test_region_landmarks_for_banner_safety_discovery():
     js = mr.SCRIPT
     for token in ["if(!root.getAttribute('role'))root.setAttribute('role','region');if(!root.getAttribute('aria-label'))root.setAttribute('aria-label','我的雷达');", '<div class=\"mr-banner\" id=\"mr-banner\" role=\"region\" aria-label=\"我的雷达设置引导\"></div>', '<div class=\"mr-safety\" id=\"mr-safety\" role=\"region\" aria-label=\"平台安全提醒\" hidden></div>', '<div class=\"mr-discovery-bar\" id=\"mr-discovery-bar\" role=\"region\" aria-label=\"雷达发现提示\" hidden></div>']:
         assert token in js, token
+
+
+def test_card_actions_have_context_aria_labels():
+    js = mr.SCRIPT
+    for token in ["function actionContext(it){var c=(it.company_names&&it.company_names[0])||'';", "acts.setAttribute('role','group');acts.setAttribute('aria-label','情报操作');", "src.setAttribute('aria-label','原始文件'+(_ctx0?'：'+_ctx0:''));", "fav.setAttribute('aria-label',fav.textContent+(_ctx?'：'+_ctx:''));", "det.setAttribute('aria-label','查看详情'+(_ctx?'：'+_ctx:''));"]:
+        assert token in js, token
