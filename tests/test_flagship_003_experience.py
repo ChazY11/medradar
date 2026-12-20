@@ -411,3 +411,9 @@ def test_round166_ifu_safety_and_age_boundary():
     html=F.product_html(F._load('FARAWAVE-01'))
     for needle in ('IFU 禁忌/警告与高龄边界','活动性全身感染','导管必须穿过的机械人工心脏瓣膜','仅由受过培训的医生在设备齐全的电生理实验室实施','原始 PAF IFU 提示 &gt;75 岁患者安全/有效性数据有限','SSED 未报告 &gt;75 岁亚组有效性/安全性结果','ADVANTAGE AF Phase 1：入组 355 例、治疗 260 例','不得与原始 PAF IFU 混用'):
         assert needle in html, needle
+
+
+def test_round168_s007_label_changes_and_conflict_resolution():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    for needle in ('S007 标签变化（相对 P230030C）','标签口径冲突处理','适应证新增 LAPW','SSED 页脚一度显示 P240030','IFU 标称 12F','13.1 Fr','P230030S007D'):
+        assert needle in html, needle
