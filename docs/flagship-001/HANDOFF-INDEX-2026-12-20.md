@@ -91,3 +91,13 @@ python tools/flagship_handoff_check.py
 - 生产 `/flagship` 仍仅 `/flagship/farawave-31mm` 链接；其余 9 款未发布。
 - 证据门 35/0/20、handoff 10/35/92/212/0（最近本地复核）；结构交付与元数据保持闭环。
 - 未改产品数据/UI/生产；最终发布由 ROLE03 决定。
+
+## 10. 第 99 轮最终归档（2026-12-20）
+
+- 最新验收 main：`d633d3fc41b4e2f11fe5e861a5b20e6a2ae46a0e`。
+- 文件核对：docs/data/flagship JSON = 35；非 FARAWAVE 深读稿 = 9；十款主档/rp/media-index/README/中英文稿 API 核对缺项 0。
+- 证据门（最近本地复核）：35 files / 0 fail / 20 warn（W002×10 + W003×10；W004=0、W005=0）。
+- 交接脚本（最近本地复核）：products=10、json_files=35、md_files=92、relative_links=212、errors=0。
+- 生产 `/flagship` 仅链接：/flagship/farawave-31mm；其余 9 款资料准备中、路由 404。
+- 第 100 轮仅做最终 goal 状态确认与完成标记；本归档已记录可复核证据。
+- 未改产品数据/UI/生产。
