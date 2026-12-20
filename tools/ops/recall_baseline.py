@@ -117,6 +117,44 @@ def _matched(title: str, company_any: list[str], product_any: list[str]) -> bool
     return company and product
 
 
+def _word_lists(event: dict) -> tuple[list[str], list[str], dict | None]:
+    """The sample row's two word lists, or **why they cannot be used to search**.
+
+    These two lists are the search input, so an unusable one is not a finding about the corpus — it is the
+    sample row being broken, the same shape as a `date` that is not a date. Measured on a synthetic ledger
+    2026-12-21 (one Masimo Rad-97 recall as the corpus, a 2024 sample row):
+
+    * `"product_any": "Axonics"` (a bare string, not a list) was iterated **character by character**, so the
+      word `a` matched the unrelated Masimo title: `found 1 / discovery_rate 1.0`;
+    * `"product_any": ["", "Axonics"]` — the empty string is in **every** title — matched a Medtronic HawkOne
+      recall: `found 1`;
+    * `"product_any": [780]` raised `AttributeError: 'int' object has no attribute 'lower'` and ended the run;
+    * `"product_any": []` came back as `miss_reason: product_words_absent` — the reader was told the corpus
+      spells the product differently, when the row had simply never named a product;
+    * a missing `product_any` key raised `KeyError` and ended **all ten** events.
+
+    So all five are one condition: the row cannot be **searched**, which is neither found nor missed. It leaves
+    both denominators and is counted with its id, and the field and the problem are named so the row can be
+    fixed — the same treatment an unusable sample `date` already gets.
+    """
+    lists: list[list[str]] = []
+    for field in ("company_any", "product_any"):
+        if field not in event:
+            return [], [], {"field": field, "problem": "missing"}
+        value = event[field]
+        if isinstance(value, str) or not isinstance(value, (list, tuple)):
+            return [], [], {"field": field, "problem": "not_a_list"}
+        if not value:
+            return [], [], {"field": field, "problem": "empty"}
+        for word in value:
+            if not isinstance(word, str):
+                return [], [], {"field": field, "problem": "word_not_a_string"}
+            if not word.strip():
+                return [], [], {"field": field, "problem": "blank_word"}
+        lists.append(list(value))
+    return lists[0], lists[1], None
+
+
 def _miss_reason(company_only: int, product_only: int) -> str:
     """Why nothing matched - three different situations 「未发现」 used to print as one word.
 
@@ -168,6 +206,18 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
     # (`same_event: None`) rather than silently counted as **another** event, and it leaves the discovery-rate
     # denominator instead of being hidden inside it.
     date = _parse_or_none(event.get("date"))
+    # The sample row's two word lists are the search input. An unusable one is the **sample row** being broken,
+    # not a finding about the corpus (see `_word_lists`), so it is checked **before** the scan: a bare string is
+    # not iterated character by character, `["", ...]` is not a word that is in every title, an int never
+    # reaches `.lower()`, an empty list is not reported as "the corpus spells the product differently", and a
+    # missing key does not end the run with `KeyError`. The row is neither found nor missed: it leaves both
+    # denominators and names the field and the problem so it can be fixed.
+    company_any, product_any, words_problem = _word_lists(event)
+    if words_problem is not None:
+        return {"id": event.get("id"), "found": False, "sample_date_invalid": date is None,
+                "sample_words_invalid": True, "sample_words_problem": words_problem,
+                "reason": (f"sample row's word lists cannot be used to search: "
+                           f"{words_problem['field']} is {words_problem['problem']}")}
     # Corpus-wide means **every** row. Both scans used to read `ORDER BY <observed> LIMIT 400000` into
     # `.fetchall()`: past 400,000 rows the ascending limit keeps the **oldest** rows and silently drops the
     # newest ones - and a dropped hit is printed as 「未发现」, which is a coverage claim, not a query note.
@@ -184,7 +234,7 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
         """True when `title` matches both word lists. Otherwise count the side that did match, and keep one
         example title, so a miss can say **which** word list failed instead of printing 「未发现」 for all three."""
         nonlocal company_only, product_only, company_example, product_example
-        company, product = _sides(title, event["company_any"], event["product_any"])
+        company, product = _sides(title, company_any, product_any)
         if company and product:
             return True
         if company:
@@ -241,6 +291,7 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
 
     if not candidates:
         return {"id": event["id"], "found": False, "sample_date_invalid": date is None,
+                "sample_words_invalid": False, "sample_words_problem": None,
                 # Why it is missing, not just that it is. `company_only_rows` / `product_only_rows` count whole
                 # rows in the corpus that satisfy **one** word list; both nonzero means the words are in
                 # different titles (a shape problem, fixable); both zero means the pair is not in the corpus
@@ -312,6 +363,7 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
     # not be passed to the report as a raw string that then prints as 「另一件事」.
     return {"id": event["id"], "found": True, "best": best,
             "sample_date_invalid": date is None,
+            "sample_words_invalid": False, "sample_words_problem": None,
             "world_date": world.strftime("%Y-%m-%d") if world is not None else None,
             "latency_days": latency,
             "latency_missing": missing,
@@ -338,20 +390,30 @@ def run(db: str, baseline_path: str) -> dict:
     # the discovery-rate denominator** and counted separately with its id - never left in as a silent `False`,
     # which would report a data problem as a missed detection. Keyword coverage still counts it: the search
     # never used the sample date, so dropping it there would throw away a real statement about coverage.
-    unrated = [item for item in results if item.get("sample_date_invalid")]
+    # A sample row whose word lists cannot be searched is **also** unrated: it is neither a hit nor a miss, and
+    # it is not a coverage statement either - the question was never asked of the corpus. It leaves both
+    # denominators (`events_rated` for discovery rate, `events_searchable` for keyword coverage) and is counted
+    # with its id and the field/problem, the same treatment a broken sample `date` gets.
+    unsearchable = [item for item in results if item.get("sample_words_invalid")]
+    searchable = total - len(unsearchable)
+    unrated = [item for item in results
+               if item.get("sample_date_invalid") or item.get("sample_words_invalid")]
     rated = total - len(unrated)
     return {"baseline": baseline_path,
             # The match is corpus-wide by design (see `search`). Stated instead of a window the code never applied.
             "match_scope": "corpus-wide",
             "same_event_days": SAME_EVENT_DAYS,
-            "events": total, "events_rated": rated,
-            "sample_date_invalid": len(unrated),
-            "sample_date_invalid_ids": [item["id"] for item in unrated],
-            "found": len(found), "missed": total - len(found),
+            "events": total, "events_rated": rated, "events_searchable": searchable,
+            "sample_date_invalid": sum(1 for item in results if item.get("sample_date_invalid")),
+            "sample_date_invalid_ids": [item["id"] for item in results
+                                        if item.get("sample_date_invalid")],
+            "sample_words_invalid": len(unsearchable),
+            "sample_words_invalid_ids": [item["id"] for item in unsearchable],
+            "found": len(found), "missed": searchable - len(found),
             "same_event": len(same_event),
             # Two different questions with two different answers (R20: 8/10 vs 1/10). Both are printed, and the
             # one the founder measures is `discovery_rate` - never `keyword_coverage`.
-            "keyword_coverage": round(len(found) / total, 3) if total else None,
+            "keyword_coverage": round(len(found) / searchable, 3) if searchable else None,
             "discovery_rate": round(len(same_event) / rated, 3) if rated else None,
             "latency_median_days": round(statistics.median(latencies), 1) if latencies else None,
             "latency_n": len(latencies),
@@ -418,14 +480,36 @@ def main(argv: list[str] | None = None) -> int:
     print(f"漏报基准 v0 · {report['events']} 条外部已知事件 · "
           f"全库匹配（不按时间窗口过滤）· 同一件事判定 ±{report['same_event_days']} 天")
     denominator_note = ""
+    exclude_parts = []
     if report["sample_date_invalid"]:
-        denominator_note = (f"（分母 {report['events_rated']} = {report['events']} 条中剔除 "
-                           f"{report['sample_date_invalid']} 条样本日期不可用）")
+        exclude_parts.append(f"{report['sample_date_invalid']} 条样本日期不可用")
+    if report["sample_words_invalid"]:
+        exclude_parts.append(f"{report['sample_words_invalid']} 条词表不可用")
+    if exclude_parts:
+        excluded = report["events"] - report["events_rated"]
+        if len(exclude_parts) == 1:
+            # One reason: `剔除 1 条样本日期不可用`, the wording the existing report already used. The count
+            # is stated once, not twice (`剔除 1 条1 条样本日期不可用` was the regression this branch shipped).
+            why = exclude_parts[0]
+        else:
+            # Two reasons, and a row can carry both - the sum of the two counts can be **larger** than the
+            # number of excluded rows. State the row count once and say so when the lists overlap.
+            overlap = report["sample_date_invalid"] + report["sample_words_invalid"] - excluded
+            why = f"{excluded} 条（" + "、".join(exclude_parts)
+            if overlap:
+                why += f"，其中 {overlap} 条两者皆是"
+            why += "）"
+        denominator_note = (f"（分母 {report['events_rated']} = {report['events']} 条中剔除 {why}）")
     print(f"同事件发现 {report['same_event']}/{report['events_rated']}"
           f" ({(report['discovery_rate'] or 0) * 100:.1f}%)"
           f"   ← 发现率：世界日期与样本日期相差 ≤{SAME_EVENT_DAYS} 天{denominator_note}")
-    print(f"关键词覆盖 {report['found']}/{report['events']} ({(report['keyword_coverage'] or 0) * 100:.1f}%)"
-          f"   ← 只是「同公司 ∩ 同产品」出现在标题里，**不是**发现了同一件事")
+    coverage_note = ""
+    if report["sample_words_invalid"]:
+        coverage_note = (f"（分母 {report['events_searchable']} = {report['events']} 条中剔除 "
+                         f"{report['sample_words_invalid']} 条词表不可用——无法检索）")
+    print(f"关键词覆盖 {report['found']}/{report['events_searchable']}"
+          f" ({(report['keyword_coverage'] or 0) * 100:.1f}%)"
+          f"   ← 只是「同公司 ∩ 同产品」出现在标题里，**不是**发现了同一件事{coverage_note}")
     # Printed only when the kind occurs. Two existing tests read a one-row ledger and assert the report does
     # **not** say 「另一件事」/「世界日期未核」 for a row that is neither - a zero count printed on every run would
     # put those words on the screen for a row the tool does rate, which is the same mistake in reverse.
@@ -439,9 +523,23 @@ def main(argv: list[str] | None = None) -> int:
     if kinds:
         print("其中：" + " · ".join(kinds))
     if report["sample_date_invalid"]:
+        # 「仍计入关键词覆盖」 is true of a broken **date** alone, because the search never reads the date. A row
+        # whose word lists are also unusable leaves that denominator too, so the sentence must not claim it stays.
+        both_unusable = (report["sample_date_invalid"] + report["sample_words_invalid"]
+                         - (report["events"] - report["events_rated"]))
+        if both_unusable:
+            coverage_clause = (f"其中 {report['sample_date_invalid'] - both_unusable} 条仍计入关键词覆盖"
+                               f"（另有 {both_unusable} 条词表也不可检索，两项都不计）")
+        else:
+            coverage_clause = "仍计入关键词覆盖"
         print(f"样本日期不可用 {report['sample_date_invalid']} 条"
               f"（{', '.join(report['sample_date_invalid_ids'])}）——这些行的 date 不是日期，"
-              f"既不能算「同一件事」也不能算「另一件事」，**不计入发现率分母**，仍计入关键词覆盖")
+              f"既不能算「同一件事」也不能算「另一件事」，**不计入发现率分母**，{coverage_clause}")
+    if report["sample_words_invalid"]:
+        print(f"样本词表不可用 {report['sample_words_invalid']} 条"
+              f"（{', '.join(str(i) for i in report['sample_words_invalid_ids'])}）——这些行的 "
+              f"company_any / product_any 不是可检索的词表，既不算发现也不算漏报，"
+              f"**不计入任何分母**")
     median = report["latency_median_days"]
     print(f"同事件时延中位数 {'—' if median is None else f'{median} 天'}（{report['latency_n']} 条可计）"
           f"   ← 披露日 → 首次观测日；无公开日期的行不报时延")
@@ -450,7 +548,11 @@ def main(argv: list[str] | None = None) -> int:
               f"两个日期相矛盾，负时延不是发现速度，也不计入中位数")
     print(f"未发现 {report['missed']}")
     for item in report["results"]:
-        if item["found"]:
+        if item.get("sample_words_invalid"):
+            problem = item.get("sample_words_problem") or {}
+            print(f"  ✗ {str(item.get('id')):<26} 无法检索 · {problem.get('field')} 为 "
+                  f"{problem.get('problem')}（样本行的问题，既不算发现也不算漏报，不计入分母）")
+        elif item["found"]:
             best = item["best"]
             if item.get("sample_date_invalid"):
                 agrees = "样本日期不可用"
