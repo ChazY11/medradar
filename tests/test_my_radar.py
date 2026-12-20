@@ -711,7 +711,7 @@ def test_toast_removal_restores_tab_focus():
 
 def test_renderall_keeps_card_action_focus():
     js = mr.SCRIPT
-    for token in ["var _ae=document.activeElement,_rfocus=null,_afocus=false;", "var _arow=_ae.closest('#daily-list>li');", "_rfocus={idx:_arow.dataset.mrIndex,act:_ae.dataset.mrAction};", "var _rb=rows[_ri].querySelector('[data-mr-action=\"'+_rfocus.act+'\"]');", "if(_rback){try{_rback.focus();}catch(_e){}}else{var _rt=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');"]:
+    for token in ["var _ae=document.activeElement,_rfocus=null,_afocus=false;", "var _arow=_ae.closest('#daily-list>li');", "_rfocus={idx:_arow.dataset.mrIndex,act:_ae.dataset.mrAction};", "var _rb=rows[_ri].querySelector('[data-mr-action=\"'+_rfocus.act+'\"]');", "if(_rback){var _md=_rback.closest?_rback.closest('details.mr-more'):null;if(_md)_md.open=true;try{_rback.focus();}catch(_e){}}else{var _rt=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');"]:
         assert token in js, token
 
 
@@ -896,3 +896,75 @@ def test_company_list_limit_raised_to_200_with_hint():
 def test_follow_scripts_sync_on_storage_event():
     for script in (mr.COMPANY_FOLLOW_SCRIPT, mr.PRODUCT_FOLLOW_SCRIPT):
         assert "window.addEventListener('storage',function(e){if(e.key===STORE||e.key===LEGACY_STORE){paint();if(note)note.textContent='';}});" in script
+
+
+def test_onboard_later_label_is_accurate():
+    js = mr.SCRIPT
+    assert "var close=el('button','mr-btn','稍后查看');" in js
+    assert '稍后再设置' not in js
+
+
+def test_my_radar_stats_are_view_independent():
+    js = mr.SCRIPT
+    for token in [
+        "function matchStatsEff(item,eff,customImportance){",
+        "function personalMatch(item){if(!hasSavedPrefs())return false;",
+        "尚未设置关注方向",
+        "个人相关 <b>'",
+        "个人优先 <b>'",
+        "平台重要 <b>'",
+        "今日新增 <b>'",
+        "个人收藏 <b>'",
+        "临时筛选结果 <b>'",
+        "当前展示 <b>'",
+    ]:
+        assert token in js, token
+    # 个人相关统计不得再取自随视图变化的 c.base.length
+    assert "var related=c.base.length" not in js
+    assert "与你关注方向相关 <b>" not in js
+
+
+def test_my_radar_payload_uses_001a_shared_classification():
+    from medradar.myradar import load_catalogs, classify_event as classify_001a
+    from medradar.myradar.daily_adapter import daily_item_to_event
+    from medradar.myradar import compat_001b
+
+    item = {
+        "title": "FDA 510(k) clearance for Mindray patient monitor",
+        "summary": "Mindray received FDA 510(k) clearance for its patient monitoring system with ECG and SpO2.",
+        "company": "迈瑞医疗", "kind": "regulatory", "source": "FDA",
+        "event_id": "consistency-demo-1", "importance": 4,
+    }
+    payload = mr.build_payload(date="2026-12-20", shown=[item], day_total=1, visible_total=1,
+                               only="", dates=["2026-12-20"])
+    row = payload["items"][0]
+    cats = load_catalogs()
+    classified = classify_001a(daily_item_to_event(item), cats)
+    a_events = set(classified.get("event_type_ids") or [])
+    a_domains = {compat_001b.A_DOMAIN_TO_B.get(str(x), str(x)) for x in (classified.get("domain_ids") or [])}
+    a_tech = set(classified.get("technology_ids") or [])
+    a_companies = {compat_001b.A_COMPANY_TO_B_LEGACY.get(str(x), str(x)) for x in (classified.get("company_ids") or [])}
+    b_companies = {x for x in row["company_ids"] if not (str(x).startswith("day:") or str(x).startswith("duns:"))}
+    assert set(row["event_tags"]) == a_events
+    assert set(row["domain_ids"]) == a_domains
+    assert set(row["technology_ids_001a"]) == a_tech
+    assert b_companies == a_companies
+    assert row["event_type"] in a_events
+
+
+def test_card_actions_grouped_and_zh_title_deduplicated():
+    js = mr.SCRIPT
+    for token in [
+        "var more=el('details','mr-more');var msum=el('summary','mr-btn mr-btn-sm','更多操作');",
+        "[detail,src,mark].forEach(function(x){acts.appendChild(x);});",
+        "[fav,tech,no,reduce].forEach(function(x){mpanel.appendChild(x);});",
+        "if(_p&&_p.tagName==='P'&&(_p.textContent||'').trim()===_st){_p.className='mr-zh-title';",
+        "if(_md)_md.open=true;",
+    ]:
+        assert token in js, token
+
+
+def test_showcase_nav_compacts_at_768():
+    from medradar.radar import showcase_theme
+    assert '@media(min-width:761px) and (max-width:820px)' in showcase_theme.CSS
+    assert 'header nav > a,.nav-more>summary{padding-left:6px;padding-right:6px;font-size:12.8px}' in showcase_theme.CSS

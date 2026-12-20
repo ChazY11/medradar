@@ -150,3 +150,23 @@ def test_the_banner_states_the_fact_and_not_a_cause():
     assert "可能是采集失败，也可能是定时任务没有跑" in banner
     for guess in ("定时器故障", "磁盘已满", "源已失效"):
         assert guess not in banner
+
+
+def test_historical_brief_does_not_claim_to_be_the_newest_brief():
+    """PRODUCT-STABILITY-001 #002: viewing /daily/2026-12-19 while 2026-12-20 exists must not compare 12-19 to today.
+
+    Measured production 2026-12-20: /daily/2026-12-20 is correct, /daily/2026-12-19 claimed 「最新一份不是今天的…
+    12-20 这一天简报还没有生成」 although the 12-20 brief existed and 「最新」 opened it.
+    """
+    from medradar.radar import daily
+
+    payload = {"date": "2026-12-19", "generated_at": "x", "method": "m", "sources": [],
+               "backfilled": False, "run_date": "2026-12-19",
+               "counts": {"items": 0, "linked_to_register": 0, "with_archive_reading": 0, "repeats": 0},
+               "items": []}
+    page = daily.page("2026-12-19", payload, dates=["2026-12-20", "2026-12-19"], today="2026-12-20")
+    assert "最新一份不是今天的" not in page
+    # The newest brief itself still carries the staleness warning when it is older than today.
+    latest = dict(payload, date="2026-12-19", run_date="2026-12-19")
+    newest_page = daily.page("2026-12-19", latest, dates=["2026-12-19"], today="2026-12-20")
+    assert "最新一份不是今天的" in newest_page

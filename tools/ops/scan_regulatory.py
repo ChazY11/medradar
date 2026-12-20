@@ -21,11 +21,15 @@ from medradar.intelligence.events import regulatory  # noqa: E402
 from medradar.intelligence.events.schema import dedupe, link_deal_states  # noqa: E402
 
 
+def _observed_update(counts: dict[str, int]) -> bool:
+    """True only when a run produced new/updated events, not merely re-verified the same rows."""
+    return bool(int(counts.get("inserted") or 0) + int(counts.get("updated") or 0))
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="scan_regulatory")
     parser.add_argument("--store", default="", help="写入 radar.db（幂等）")
     parser.add_argument("--days", type=int, default=7, help="首选窗口；无数据自动放宽")
-    parser.add_argument("--limit", type=int, default=50, help="每张表最多取多少条")
+    parser.add_argument("--limit", type=int, default=999, help="每页条数上限（窗口内自动翻页；默认999）")
     parser.add_argument("--dry", action="store_true", help="只打印")
     args = parser.parse_args(argv)
 
@@ -71,7 +75,7 @@ def main(argv: list[str] | None = None) -> int:
                         adapter_version="tools/ops/scan_regulatory.py@179",
                         cadence_hours=2, access_state="ENABLED",
                         access_reason="openFDA API, no key required")
-                    ledger.note_source_success(source_id, run_id=run_id, observed_update=True)
+                    ledger.note_source_success(source_id, run_id=run_id, observed_update=_observed_update(counts))
                 print(f"  台账: 已记 {len(buckets)} 个子源成功（{', '.join(sorted(buckets))}）")
 
             live = store.latency_hours(phase="live")

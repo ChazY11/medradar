@@ -240,4 +240,8 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:24px 0 36px;colo
 @media print{
   header,.showcase-search,.showcase-routes{display:none!important}
 }
+@media(min-width:761px) and (max-width:820px){
+  header nav > a,.nav-more>summary{padding-left:6px;padding-right:6px;font-size:12.8px}
+}
+
 """

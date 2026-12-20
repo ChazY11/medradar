@@ -7,7 +7,7 @@ def test_farawave_first_screen_chinese_specs_and_anchor_unhide():
     html = F.product_html(data)
     for needle in ('最值得先看的五个发现', 'fp-hero-grid', '31 mm', '12F（约 4.0 mm）', '20 个电极（每瓣 4 个，共 5 瓣）', '兼容导丝直径 0.035 英寸；最小长度 180 厘米', '原始文件直达', 'farawave-31mm-flower.jpg', 'A · 产品概览', 'B · 技术与结构', 'D · 临床与上市后风险', 'F · 原始证据库', '电极系统', 'A · 产品概览', 'B · 技术与结构', 'D · 临床与上市后风险', 'F · 原始证据库', '电极系统'):
         assert needle in html, needle
-    assert "if(sec && sec.hidden){ setDepth('all'); }" in html
+    assert "if(t.classList && t.classList.contains('fp-section') && t.hidden){ setDepth('all'); break; }" in html
     assert 'data.get("title_zh")' not in html
 
 
@@ -143,8 +143,8 @@ def test_round78_inactive_hero_thumb_button_contrast():
 
 def test_round80_reading_presets_include_core_specs():
     html=F.product_html(F._load('FARAWAVE-01'))
-    assert "brief:['fp-overview','fp-scope','fp-specs','fp-postmarket','fp-origdocs']" in html
-    assert "'fp-system','fp-principle'" in html and "'fp-competitors','fp-insights','fp-evidence'" in html
+    assert "brief:['fp-overview','fp-scope','fp-indications','fp-faq','fp-specs','fp-postmarket','fp-origdocs']" in html
+    assert "'fp-system','fp-principle'" in html and "'fp-competitors','fp-insights'" in html and "'fp-page-loc','fp-evidence'" in html
 
 
 def test_round82_raw_english_trials_collapsed():
@@ -282,7 +282,7 @@ def test_round117_print_friendly_page():
 def test_round118_copy_visible_parameter_table():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'fp-copy-specs' in html and '复制参数表' in html
-    assert '分类/参数\\t公开值与解释\\t适用范围/条件' in html
+    assert '分类/参数\t公开值与解释\t适用范围/条件' in html
 
 
 def test_round119_faq_and_medicaldevice_jsonld():
@@ -451,3 +451,40 @@ def test_round199_s003_s007_not_split_into_source_links():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'href="#src-S00"' not in html
     assert 'S003/S007' in html
+
+
+def test_flagship_publish_generic_basic_archives():
+    for slug, name in F._SLUGS.items():
+        data = F._load(name)
+        pkg = F._pkg(name)
+        ok, missing = F._basic_gate(name, data, pkg)
+        assert ok, (name, missing)
+        html = F.generic_product_html(name)
+        assert len(html) > 30000, name
+        assert '已核实基础档案' in html and '原始证据中心' in html
+        assert 'id="fp-specs"' in html and 'id="fp-publication"' in html
+        assert '数据核验' in html and ('None' not in html[-4000:])
+    idx = F.index_html()
+    for slug in list(F._SLUGS) + ['farawave-31mm']:
+        assert '/flagship/' + slug in idx, slug
+    assert '已核实基础档案' in idx
+    assert '研究维度' not in idx
+    assert '/flagship/intellivue-mx850' in F.index_html('00884838070790')
+    assert '/flagship/evita-v800' in F.index_html('', '呼吸麻醉')
+    assert '/flagship/evita-v800' not in F.index_html('', '患者监护')
+
+
+def test_flagship_publish_page_level_evidence():
+    html = F.product_html(F._load('FARAWAVE-01'))
+    assert html.count('#page=') >= 20
+    assert 'id="fp-page-loc"' in html
+    assert 'P230030B.pdf#page=5' in html
+    assert 'P230030B.pdf#page=2' in html
+    assert 'P230030C.pdf#page=2' in html
+    assert 'P230030C.pdf#page=3' in html
+    assert 'P230030C.pdf#page=7' in html
+    assert 'P230030S007B.pdf#page=6' in html
+    assert 'P230030S007B.pdf#page=15' in html
+    assert 'P230030S007D.pdf#page=2' in html
+    assert 'PDF 物理第 <b>5</b> 页' in html
+    assert 'S05 p2 ↗' in html and 'S04 p5 ↗' in html

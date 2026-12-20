@@ -62,6 +62,35 @@ _STATUS_ALIASES = {
 }
 
 
+def canonical_event_id(extra: Any) -> str:
+    """Stable event identity keyed by an official source identifier when one exists."""
+    if not isinstance(extra, dict):
+        return ""
+    def text(key: str) -> str:
+        return str(extra.get(key) or "").strip().upper()
+    k = text("k_number")
+    pma = text("pma_number")
+    recall = text("recall_number")
+    res = text("res_event_number")
+    nct = text("nct_id")
+    accession = text("accession")
+    if k:
+        basis = "510k:" + k
+    elif pma:
+        supp = text("supplement_number")
+        basis = "pma:" + pma + ("|S:" + supp if supp else "")
+    elif recall:
+        basis = "recall:" + recall
+    elif res:
+        basis = "recall_event:" + res
+    elif nct:
+        basis = "nct:" + nct
+    elif accession:
+        basis = "accession:" + accession
+    else:
+        return ""
+    return "cev_" + hashlib.sha256(basis.encode("utf-8")).hexdigest()[:24]
+
 def _now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 

@@ -1,0 +1,342 @@
+{
+  "schema": "flagship-001.spec-schemas.v1",
+  "generated_at": "2026-12-20",
+  "device_types": {
+    "pulsed_field_ablation_catheter": {
+      "label_zh": "脉冲电场消融导管",
+      "groups": {
+        "identity_dimensions": [
+          "型号",
+          "REF",
+          "UDI",
+          "可用长度",
+          "有效工作长度",
+          "完全展开",
+          "远端直径",
+          "电极数",
+          "导丝",
+          "鞘管",
+          "灭菌",
+          "一次性使用",
+          "规格"
+        ],
+        "shaft_mechanics": [
+          "轴",
+          "外径",
+          "弯曲",
+          "推送",
+          "扭转",
+          "鞘管兼容",
+          "导丝兼容",
+          "长度"
+        ],
+        "electrical": [
+          "电极",
+          "脉冲",
+          "电压",
+          "阻抗",
+          "能量",
+          "放电"
+        ],
+        "materials": [
+          "材料",
+          "钴",
+          "绝缘",
+          "生物相容"
+        ],
+        "packaging": [
+          "包装",
+          "储运",
+          "储存",
+          "运输",
+          "温度"
+        ]
+      }
+    },
+    "leadless_pacemaker": {
+      "label_zh": "无导线起搏器",
+      "groups": {
+        "identity_dimensions": [
+          "型号",
+          "REF",
+          "UDI",
+          "尺寸",
+          "长度",
+          "直径",
+          "重量",
+          "容积"
+        ],
+        "electrical": [
+          "电极",
+          "起搏",
+          "感知",
+          "电池",
+          "寿命",
+          "MRI",
+          "electrode",
+          "pacing",
+          "battery"
+        ],
+        "shaft_mechanics": [
+          "输送",
+          "导管",
+          "鞘",
+          "delivery",
+          "catheter"
+        ],
+        "materials": [
+          "材料",
+          "涂层",
+          "生物相容"
+        ],
+        "packaging": [
+          "灭菌",
+          "包装"
+        ]
+      }
+    },
+    "patient_monitor": {
+      "label_zh": "患者监护仪",
+      "groups": {
+        "identity_dimensions": [
+          "型号",
+          "REF",
+          "UDI",
+          "显示屏",
+          "尺寸",
+          "重量"
+        ],
+        "interface": [
+          "接口",
+          "LAN",
+          "USB",
+          "MSL",
+          "模块槽",
+          "网络",
+          "接口",
+          "wave",
+          "波形"
+        ],
+        "electrical": [
+          "电源",
+          "电池",
+          "功耗",
+          "电气"
+        ],
+        "alarm": [
+          "报警",
+          "alarm",
+          "报警管理"
+        ],
+        "materials": [
+          "材料",
+          "外壳"
+        ]
+      }
+    },
+    "ventilator": {
+      "label_zh": "呼吸机",
+      "groups": {
+        "identity_dimensions": [
+          "型号",
+          "REF",
+          "UDI",
+          "尺寸",
+          "重量",
+          "显示屏"
+        ],
+        "ventilation": [
+          "通气",
+          "模式",
+          "潮气量",
+          "频率",
+          "压力",
+          "氧浓度",
+          "流量",
+          "PEEP",
+          "HFNC"
+        ],
+        "sensors": [
+          "传感器",
+          "监测",
+          "流量传感器",
+          "氧传感器"
+        ],
+        "electrical": [
+          "电源",
+          "电池",
+          "供电",
+          "功耗"
+        ],
+        "alarm": [
+          "报警",
+          "安全",
+          "告警"
+        ]
+      }
+    },
+    "ultrasound": {
+      "label_zh": "超声系统",
+      "groups": {
+        "identity_dimensions": [
+          "型号",
+          "REF",
+          "UDI",
+          "显示屏",
+          "尺寸",
+          "重量"
+        ],
+        "transducer": [
+          "探头",
+          "transducer",
+          "频率",
+          "阵元",
+          "容积探头"
+        ],
+        "imaging": [
+          "成像",
+          "模式",
+          "分辨率",
+          "三维",
+          "四维",
+          "多普勒",
+          "帧频",
+          "深度"
+        ],
+        "software": [
+          "软件",
+          "算法",
+          "AI",
+          "工作流",
+          "测量"
+        ],
+        "interface": [
+          "接口",
+          "DICOM",
+          "USB",
+          "网络",
+          "存储"
+        ]
+      }
+    },
+    "surgical_robot": {
+      "label_zh": "手术机器人",
+      "groups": {
+        "identity_dimensions": [
+          "型号",
+          "REF",
+          "UDI",
+          "尺寸",
+          "重量",
+          "臂"
+        ],
+        "mechanics": [
+          "自由度",
+          "机械臂",
+          "器械",
+          "控制台",
+          "console",
+          "arm"
+        ],
+        "imaging": [
+          "视野",
+          "3D",
+          "影像",
+          "内镜"
+        ],
+        "software": [
+          "软件",
+          "算法",
+          "控制",
+          "网络"
+        ],
+        "electrical": [
+          "电源",
+          "供电",
+          "电气"
+        ]
+      }
+    },
+    "surgical_energy": {
+      "label_zh": "外科能量器械",
+      "groups": {
+        "identity_dimensions": [
+          "型号",
+          "REF",
+          "UDI",
+          "长度",
+          "直径",
+          "钳口",
+          "手柄"
+        ],
+        "mechanical": [
+          "钳口",
+          "旋转",
+          "角度",
+          "轴",
+          "手柄",
+          "弯曲"
+        ],
+        "energy": [
+          "频率",
+          "能量",
+          "功率",
+          "超声",
+          "电凝",
+          "凝血",
+          "切割"
+        ],
+        "materials": [
+          "材料",
+          "涂层",
+          "生物相容"
+        ],
+        "packaging": [
+          "灭菌",
+          "一次性使用",
+          "包装"
+        ]
+      }
+    },
+    "monitoring_platform": {
+      "label_zh": "监护平台",
+      "groups": {
+        "identity_dimensions": [
+          "型号",
+          "REF",
+          "UDI",
+          "尺寸",
+          "重量",
+          "显示屏"
+        ],
+        "interface": [
+          "接口",
+          "模块",
+          "连接",
+          "无线",
+          "网络",
+          "USB"
+        ],
+        "parameters": [
+          "参数",
+          "监测",
+          "血氧",
+          "血压",
+          "呼气末二氧化碳",
+          "体温"
+        ],
+        "software": [
+          "软件",
+          "算法",
+          "平台",
+          "数据"
+        ],
+        "electrical": [
+          "电源",
+          "电池",
+          "供电"
+        ]
+      }
+    }
+  }
+}

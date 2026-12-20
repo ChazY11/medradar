@@ -53,7 +53,7 @@ def _compact(day: date) -> str:
 
 
 def _query(endpoint: str, date_field: str, start: date, end: date, *, limit: int = 50,
-           timeout: float = 45.0) -> list[dict]:
+           skip: int = 0, timeout: float = 45.0) -> list[dict]:
     """一次 openFDA 查询。返回空列表代表"这个窗口没有记录"，不是错误。"""
     # openFDA 的日期范围语法里，`+TO+` 必须是**字面加号**。用 urlencode 会把它变成 `%2B`，服务端解析失败并答 **500**——
     # 这个 500 与非空数据无关：实测同一窗口手写 `+` 返回 200，urlencode 返回 500。所以查询串手写，只对值做最小转义。
@@ -66,7 +66,7 @@ def _query(endpoint: str, date_field: str, start: date, end: date, *, limit: int
     # calling its last row the frontier. With `sort=date_received:desc` the same window starts at the newest
     # record, so the frontier is real and the window can be widened without losing the present.
     sort = f"&sort={date_field}:desc"
-    url = BASE.format(endpoint=endpoint) + f"?search={query}&limit={int(limit)}{sort}"
+    url = BASE.format(endpoint=endpoint) + f"?search={query}&limit={int(limit)}&skip={int(skip)}{sort}"
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
@@ -84,7 +84,18 @@ def collect_endpoint(endpoint: str, date_field: str, *, days: int = 7, limit: in
     end = today or datetime.now(timezone.utc).date()
     for window in (days, *[w for w in WINDOWS if w > days]):
         start = end - timedelta(days=window)
-        rows = _query(endpoint, date_field, start, end, limit=limit)
+        page_limit = min(max(1, int(limit)), 999)
+        rows = []
+        skip = 0
+        # Page the whole window; a single 50-row page used to skip everything older than the newest 50.
+        while len(rows) < 5000 and skip <= 25000:
+            page = _query(endpoint, date_field, start, end, limit=page_limit, skip=skip)
+            if not page:
+                break
+            rows.extend(page)
+            if len(page) < page_limit:
+                break
+            skip += len(page)
         if rows:
             stamp = date_field
             dates = sorted(str(row.get(stamp) or "") for row in rows)

@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Iterable, Sequence
 
 from .integrity import EventTitleSubjectMismatch, require_title_names_subject
-from .schema import Event
+from .schema import Event, canonical_event_id
 
 #: 超过这个窗口才发现，就不是"实时发现"，而是回头补课。
 from .window import LIVE_WINDOW_HOURS, phase_of_hours  # noqa: F401 - 判据唯一来源在 window.py
@@ -57,6 +57,7 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS intel_event (
     event_id             TEXT PRIMARY KEY,
     content_signature    TEXT,
+    canonical_event_id   TEXT,
     event_type           TEXT NOT NULL,
     status               TEXT NOT NULL,
     title                TEXT NOT NULL,
@@ -103,6 +104,11 @@ class EventStore:
         if "content_signature" not in columns:
             self.connection.execute("ALTER TABLE intel_event ADD COLUMN content_signature TEXT")
             self.connection.commit()
+        if "canonical_event_id" not in columns:
+            self.connection.execute("ALTER TABLE intel_event ADD COLUMN canonical_event_id TEXT")
+            self.connection.commit()
+        self.connection.execute("CREATE INDEX IF NOT EXISTS intel_event_by_canonical ON intel_event(canonical_event_id)")
+        self.connection.commit()
         self.connection.commit()
 
     # ------------------------------------------------------------------ writing
@@ -117,17 +123,24 @@ class EventStore:
         if not allow_title_mismatch:
             require_title_names_subject(event.event_id, event.title, event.entities)
         payload = event.to_dict()
+        canonical = canonical_event_id(payload.get("extra") or {})
+        select_existing = "SELECT event_id, first_detected_at, evidence_json, confidence, importance, content_signature FROM intel_event WHERE "
         existing = self.connection.execute(
-            "SELECT event_id, first_detected_at, evidence_json, confidence, importance, content_signature FROM intel_event WHERE event_id = ?",
-            (payload["event_id"],),
+            select_existing + "event_id = ?", (payload["event_id"],)
         ).fetchone()
+        if existing is None and canonical:
+            existing = self.connection.execute(
+                select_existing + "canonical_event_id = ?", (canonical,)
+            ).fetchone()
+        if existing is not None:
+            payload["event_id"] = existing["event_id"]
         now = _now()
         if existing is None:
             self.connection.execute(
                 "INSERT INTO intel_event (event_id, event_type, status, title, summary, event_date, event_date_precision,"
                 " source_published_at, first_detected_at, last_verified_at, discovery_phase, confidence, importance, source_id,"
-                " entities_json, evidence_json, technology_tags_json, regions_json, related_events_json, extra_json, updated_at, content_signature)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                " entities_json, evidence_json, technology_tags_json, regions_json, related_events_json, extra_json, updated_at, content_signature, canonical_event_id)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (
                     payload["event_id"], payload["event_type"], payload["status"], payload["title"], payload["summary"],
                     payload["event_date"], payload["event_date_precision"], payload["source_published_at"],
@@ -156,6 +169,7 @@ class EventStore:
                         extra=json.dumps(payload["extra"], ensure_ascii=False),
                         confidence=float(payload["confidence"] or 0),
                         importance=float(payload["importance"] or 0)),
+                    canonical,
                 ),
             )
             self.connection.commit()
@@ -197,7 +211,7 @@ class EventStore:
             "UPDATE intel_event SET status=?, title=?, summary=?, event_date=?,"
             " source_published_at=CASE WHEN ? IS NULL THEN NULL ELSE ? END,"
             " discovery_phase=?, last_verified_at=?, confidence=?, importance=?, evidence_json=?, related_events_json=?,"
-            " extra_json=?, updated_at=?, content_signature=? WHERE event_id=?",
+            " extra_json=?, updated_at=?, content_signature=?, canonical_event_id=? WHERE event_id=?",
             (
                 payload["status"], payload["title"], payload["summary"], payload["event_date"],
                 payload["source_published_at"], payload["source_published_at"],
@@ -206,7 +220,7 @@ class EventStore:
                 max(float(existing["importance"] or 0), float(payload["importance"] or 0)),
                 merged_evidence,
                 json.dumps(payload["related_events"], ensure_ascii=False),
-                json.dumps(payload["extra"], ensure_ascii=False), now, signature_now, payload["event_id"],
+                json.dumps(payload["extra"], ensure_ascii=False), now, signature_now, canonical, payload["event_id"],
             ),
         )
         self.connection.commit()
