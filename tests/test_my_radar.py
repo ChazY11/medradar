@@ -895,4 +895,4 @@ def test_company_list_limit_raised_to_200_with_hint():
 
 def test_follow_scripts_sync_on_storage_event():
     for script in (mr.COMPANY_FOLLOW_SCRIPT, mr.PRODUCT_FOLLOW_SCRIPT):
-        assert "window.addEventListener('storage',function(e){if(e.key===STORE||e.key===LEGACY_STORE)paint();});" in script
+        assert "window.addEventListener('storage',function(e){if(e.key===STORE||e.key===LEGACY_STORE){paint();if(note)note.textContent='';}});" in script
