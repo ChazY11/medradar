@@ -1274,7 +1274,7 @@ def generic_product_html(name: str) -> str:
    <p class="fp-small" style="margin:4px 0 0">状态：<b>已核实基础档案</b> · 数据核验 {_e(verified)} · {len(sources)} 条原始来源 · 关键参数 {len(kp)} 项 · 研究包字段完整保留边界</p>
    <p class="fp-hero-one">{_e(hero_fact)}</p>
    <div class="fp-keygrid">{keygrid}</div>
-   <div class="fp-actions"><a class="fp-btn" href="#fp-specs">查看技术参数</a><a class="fp-btn fp-btn--ghost" href="#fp-principle">工作原理与结构</a><a class="fp-btn fp-btn--ghost" href="#fp-evidence">原始证据中心</a><a class="fp-btn fp-btn--ghost" href="/flagship">返回旗舰中心</a><button type="button" class="fp-btn fp-btn--ghost" onclick="window.print()">打印本页</button></div>
+   <div class="fp-actions"><a class="fp-btn" href="#fp-specs">查看技术参数</a><a class="fp-btn fp-btn--ghost" href="#fp-principle">工作原理与结构</a><a class="fp-btn fp-btn--ghost" href="#fp-evidence">原始证据中心</a><a class="fp-btn fp-btn--ghost" href="/flagship">返回旗舰中心</a><a class="fp-btn" href="/flagship/{_e(slug)}/report.pdf">下载中文报告 PDF ↓</a><button type="button" class="fp-btn fp-btn--ghost" onclick="window.print()">打印本页</button></div>
    <div class="fp-findings"><b>如何阅读这份基础档案</b>
      <a href="#fp-overview">→ 先看 30 秒摘要与监管身份</a>
      <a href="#fp-research">→ 再看关键研发问题与未公开边界</a>
@@ -1698,6 +1698,18 @@ def register(router: Any) -> None:
         if not pdf.is_file():
             raise HTTPException(status_code=404, detail="report not found")
         return FileResponse(str(pdf), media_type="application/pdf", filename="FARAWAVE-31mm-report.pdf")
+
+    @router.get("/flagship/{slug}/report.pdf")
+    def flagship_generic_report_pdf(slug: str) -> Any:
+        from fastapi.responses import FileResponse
+        from fastapi import HTTPException
+        name = _SLUGS.get(slug)
+        if not name:
+            raise HTTPException(status_code=404, detail="report not found")
+        pdf = Path(__file__).resolve().parents[2] / "docs/flagship-001" / name / (slug + "-report.pdf")
+        if not pdf.is_file():
+            raise HTTPException(status_code=404, detail="report not found")
+        return FileResponse(str(pdf), media_type="application/pdf", filename=slug + "-report.pdf")
 
     @router.get("/flagship/{slug}", response_class=HTMLResponse)
     def flagship_other(slug: str) -> Any:

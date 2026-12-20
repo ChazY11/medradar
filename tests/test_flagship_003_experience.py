@@ -520,3 +520,12 @@ def test_integration_paper_product_association():
     rev_mx = F.paper_product_links_html('39995316')
     assert '/flagship/intellivue-mx850' in rev_mx and '同领域候选' in rev_mx
     assert F.paper_product_links_html('99999999') == ''
+
+
+def test_integration_generic_report_pdfs():
+    root = F._repo_root()
+    for slug, name in F._SLUGS.items():
+        assert '/flagship/' + slug + '/report.pdf' in F.generic_product_html(name)
+        p = root / 'docs' / 'flagship-001' / name / (slug + '-report.pdf')
+        assert p.is_file(), p
+        assert p.stat().st_size > 100000, (slug, p.stat().st_size)
