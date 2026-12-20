@@ -33,7 +33,7 @@ def scholar_search(
         body["results"] = all_results[offset:offset + limit]
         body["offset"] = offset
         body["limit"] = limit
-        body["next_offset"] = (offset + limit) if (offset + limit) < len(all_results) else None
+        body["next_offset"] = (offset + limit) if (offset + limit) < int(body.get("total") or len(all_results)) else None
     except FileNotFoundError as exc:
         return JSONResponse(status_code=503, content={"status": "error", "error": "local_index_missing", "detail": str(exc), "query": q})
     except Exception as exc:  # noqa: BLE001
