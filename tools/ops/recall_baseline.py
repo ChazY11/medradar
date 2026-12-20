@@ -41,6 +41,15 @@
 CLI 在发现率下一行印出来；核验产物（同名 `_VERIFICATION.json`）缺失、读不出、或者它的 `sample.sha256`
 与本样本不符（**过期**）时写明是哪一种，并且**不套用**别人的判定——每一行照旧「未核」。
 
+**同一个发现率在一个经一手来源确认过的分母上再算一次，两个数各带各的分母。** 既然只有 5/10 的日期被一手
+来源确认，`1/10` 里那 3 行 drifted 用的日期在一手记录里并不存在。所以 CLI 在日期核验的下一行再印
+`同事件发现·只算一手来源 confirmed 的日期 X/5`：分母只含 `sample_date_verdict == "confirmed"` 的行（手填
+date 与一手记录相差 ≤ ±`SAME_EVENT_DAYS` 天），drifted / unverifiable / not_found / absent / error 一律不在
+里面；核验产物不可用或过期时这个分母是空的（`discovery_rate_confirmed_dates` 为 `null`），不套用别人的判定。
+两个分数**不能互换**——出厂 10 条样本在一条 Masimo 命中台账上实测 `1/10` 与 `1/5`（唯一那条同事件
+`masimo-rad97-2024`，drift −19 天，正好是 5 条 confirmed 之一）。样本日期被一手来源否掉的行，连 id 与带符号
+的天数一起印出来（JSON 里是 `sample_date_drifted`），让读者看见哪些行的 date 只是「样本这么写」。
+
 **同一件事有多行时，时延取最早被观测到的那一行。** 时延是**披露 → 发现**，发现时刻是语料第一次见到它的
 时间。同一件事在库里常有多行（原公告 + 转载/再版/不同来源），按世界日期离样本 date 最近来选会报到哪一行的
 观测时间取决于重复行的世界日期：合成台账（样本 date 2024-02-05）实测，一条 2024-02-04 披露、2024-02-07
@@ -518,8 +527,9 @@ def run(db: str, baseline_path: str) -> dict:
     # Verdicts about a **different** sample file say nothing about this run's denominator: a stale artifact
     # leaves every row unverified rather than applying verdicts that were not about these rows.
     verdicts_apply = verification["available"] and not verification["stale"]
-    rated_ids = [item.get("id") for item in results
-                 if not (item.get("sample_date_invalid") or item.get("sample_words_invalid"))]
+    rated_items = [item for item in results
+                   if not (item.get("sample_date_invalid") or item.get("sample_words_invalid"))]
+    rated_ids = [item.get("id") for item in rated_items]
     for item in results:
         verdict = verification["verdicts"].get(item.get("id")) if verdicts_apply else None
         item["sample_date_verdict"] = verdict["verdict"] if verdict else None
@@ -533,6 +543,21 @@ def run(db: str, baseline_path: str) -> dict:
             verdict = verification["verdicts"].get(event_id) or {}
             name = verdict.get("verdict")
             verdict_counts[name if name in _DATE_VERDICTS else "absent"] += 1
+    # 「同事件发现 1/10」 的分母是十个人手填的日期，而一手来源只确认了其中 5 个（见 `_date_verification`）。
+    # 所以同一个发现率**在一个经一手记录确认过的分母上再算一次**：只保留 `sample_date_verdict == "confirmed"`
+    # 的行 —— 手填 date 与一手记录相差 ≤ `SAME_EVENT_DAYS` 天。drifted / unverifiable / not_found / absent /
+    # error 的行**不在**这个分母里：它们的 date 是「样本这么写」，不是「一手来源这么说」。两个数各自写出自己的
+    # 分母，因为 1/10 和 1/5 说的是两件不同的事，谁把 1/5 当 10% 引用就又多了一个对错题上的数。
+    # 核验产物不可用或过期时这个分母是空的（rate 为 None），不套用别人的判定。
+    confirmed_items = [item for item in rated_items
+                       if verdicts_apply and item.get("sample_date_verdict") == "confirmed"]
+    confirmed_same = [item for item in confirmed_items if item.get("same_event")]
+    confirmed_rate = round(len(confirmed_same) / len(confirmed_items), 3) if confirmed_items else None
+    # The rows whose hand-typed date a primary source **contradicts** by more than the tolerance, named with
+    # their signed drift - so the reader can see which rows the headline denominator rests on a date that a
+    # primary record does not carry. Counted, not hidden: 3 of the shipped 10 are drifted.
+    drifted_dates = [{"id": item.get("id"), "drift_days": item.get("sample_date_drift_days")}
+                     for item in rated_items if item.get("sample_date_verdict") == "drifted"]
     date_verification = {"path": verification["path"], "available": verification["available"],
                          "stale": verification["stale"], "reason": verification["reason"],
                          "checked_at": verification["checked_at"],
@@ -556,6 +581,14 @@ def run(db: str, baseline_path: str) -> dict:
             "discovery_rate": round(len(same_event) / rated, 3) if rated else None,
             # How many of the dates that **decide** `discovery_rate` were checked against a primary source.
             "date_verification": date_verification,
+            # The same rate, over only the rows whose date a primary source confirmed. A different denominator,
+            # printed with its own size: on the shipped sample `discovery_rate` is 1/10 and this one is 1/5,
+            # because the one same-event row (`masimo-rad97-2024`, -19 天) is one of the five confirmed ones.
+            "discovery_rate_confirmed_dates": confirmed_rate,
+            "confirmed_dates_rated": len(confirmed_items),
+            "confirmed_dates_same_event": len(confirmed_same),
+            # Sample rows a primary source contradicts (|drift| > SAME_EVENT_DAYS), with the signed drift.
+            "sample_date_drifted": drifted_dates,
             "latency_median_days": round(statistics.median(latencies), 1) if latencies else None,
             "latency_n": len(latencies),
             # Rows carrying no latency number because their two dates contradict each other. Counted rather
@@ -575,6 +608,17 @@ def run(db: str, baseline_path: str) -> dict:
             "world_date_unverified": sum(1 for item in results
                                          if item["found"] and not item.get("world_date")),
             "results": results}
+
+
+def _drift_text(days) -> str:
+    """A signed day count for the 「样本日期与一手来源不符」 line: `"+104 天"` / `"-956 天"`, `"0 天"` bare.
+
+    Zero carries no direction, so it prints without a sign (the same rule the result document's §五 table
+    uses); a missing drift is named rather than printed as `0 天`, which would read as "it matched".
+    """
+    if not isinstance(days, int) or isinstance(days, bool):
+        return "天数未记"
+    return "0 天" if days == 0 else f"{days:+d} 天"
 
 
 def _miss_note(item: dict) -> str:
@@ -678,6 +722,24 @@ def main(argv: list[str] | None = None) -> int:
               f"（{counts}；核于 {date_check['checked_at'] or '时间未记'}）"
               f"   ← 上一行的分母取自样本手填的 date，只有 confirmed 的行经一手公告核过；"
               f"absent 表示核验产物里没有这一行（未核）")
+        # The same rate on the denominator a primary source confirmed. Printed **with its own denominator** and
+        # only when there is one: the two fractions are not interchangeable, and 1/5 read as 10% is the same
+        # mistake as quoting the coverage number as the discovery rate.
+        if report["confirmed_dates_rated"]:
+            rate = (report["discovery_rate_confirmed_dates"] or 0) * 100
+            print(f"同事件发现·只算一手来源 confirmed 的日期 "
+                  f"{report['confirmed_dates_same_event']}/{report['confirmed_dates_rated']} ({rate:.1f}%)"
+                  f"   ← 分母 {report['confirmed_dates_rated']} = {report['events_rated']} 条 rated 里 "
+                  f"date 与一手记录相差 ≤{SAME_EVENT_DAYS} 天的行；drifted / unverifiable / absent 不计入")
+        else:
+            print(f"同事件发现·只算一手来源 confirmed 的日期 —"
+                  f"（没有一行 confirmed，这个分母是空的：一手来源没有确认过任何一个样本日期）")
+        if report["sample_date_drifted"]:
+            parts = " · ".join(f"{row['id']} {_drift_text(row.get('drift_days'))}"
+                               for row in report["sample_date_drifted"])
+            print(f"样本日期与一手来源不符 {len(report['sample_date_drifted'])} 条（{parts}）"
+                  f"   ← 这些行的 date 一手记录里没有；它们仍留在上面全样本的分母里，"
+                  f"只在「confirmed 的日期」那一行剔除")
     else:
         state = "已过期" if date_check["stale"] else "不可用"
         print(f"日期核验（一手来源）{state}：{date_check['reason']}"

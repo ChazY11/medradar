@@ -94,6 +94,20 @@
 **仍未做**：拿核验过的日期重算发现率。`recall_baseline.py` 仍读样本里手填的 `date`；要改，先得决定三条 drift
 以哪个日期为准（HawkOne 最近的一手记录是 2022 年的那条召回，不是样本描述的那次），这是判断，不是工具能代劳的。
 
+**同一个发现率在一个经一手来源确认过的分母上再算一次（2026-12-21）**：`1/10` 里那 3 行 drifted 用的日期在一手
+记录里并不存在，所以 CLI 在日期核验的下一行再印一行 `同事件发现·只算一手来源 confirmed 的日期 X/5`，分母只含
+`sample_date_verdict == "confirmed"` 的行（手填 date 与一手记录相差 ≤ ±90 天）；drifted / unverifiable /
+not_found / absent / error 一律不计入；核验产物缺失或过期时这个分母是空的（JSON 里
+`discovery_rate_confirmed_dates` 为 `null`），不套用别人的判定。两个分数**不能互换**：出厂 10 条样本在一条
+Masimo Rad-97 命中台账上实测 `1/10 (10.0%)` 与 `1/5 (20.0%)`（唯一那条同事件 `masimo-rad97-2024` 正是 5 条
+confirmed 之一），空台账上是 `0/10` 与 `0/5`。样本日期被一手来源否掉的行连 id 与带符号的天数一起印出来
+（`medtronic-hawkone-2024 -956 天 · getinge-hamilton-2024 +104 天 · ge-carescape-2023 -261 天`，JSON 里是
+`sample_date_drifted`），让读者看见哪些行的 date 只是「样本这么写」。
+
+**仍未做**（读了上面这一行仍成立）：**用一手日期替换** drifted 那一行的 `date` 再算一次。工具现在做的是
+「把 confirmed 的行单独算一个分母」，不是「给 drifted 的行换一个日期」——以哪个一手日期为准（HawkOne 最近的
+一手记录是 2022 年的那条召回，不是样本描述的那次）仍是判断，不是工具能代劳的。
+
 **发现率现在自己印出分母的等级（2026-12-21）**：`recall_baseline.py` 在「同事件发现 X/10」的下一行印出
 `日期核验（一手来源）5/10 confirmed（confirmed 5 · drifted 3 · not_found 0 · unverifiable 2 · error 0 · absent 0；
 核于 2026-12-20T…）`，同一份数据也在 JSON 的 `date_verification` 里，每行的判定挂在 `sample_date_verdict`。
