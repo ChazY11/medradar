@@ -83,3 +83,11 @@ python tools/flagship_handoff_check.py
 
 ## 8. 开放证据缺口登记
 - [OPEN-GAPS-REGISTER-2026-12-20.md](OPEN-GAPS-REGISTER-2026-12-20.md)：十款 research-package unknowns 原始条目汇总（共 63 项）。
+
+## 9. 第 97 轮最新 main 核对（2026-12-20）
+
+- main SHA：`d3e0c45a61121261577c5883f0ea3fda46fbc1e1`。
+- API 路径核对：十款主档/rp/media-index/README/中英文稿缺项 **0**；35 个 `docs/data/flagship/*.json`；非 FARAWAVE 深读 **9** 份。
+- 生产 `/flagship` 仍仅 `/flagship/farawave-31mm` 链接；其余 9 款未发布。
+- 证据门 35/0/20、handoff 10/35/92/212/0（最近本地复核）；结构交付与元数据保持闭环。
+- 未改产品数据/UI/生产；最终发布由 ROLE03 决定。
