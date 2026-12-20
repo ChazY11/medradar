@@ -473,7 +473,7 @@ def _page_locators(data):
     if not rows:
         return '<p class="fp-muted">尚未登记页级证据定位。</p>'
     table = '<div class="fp-table-wrap"><table class="fp-table"><thead><tr><th>来源</th><th>原始文件</th><th>对应技术事实</th><th>位置</th><th>精准定位</th></tr></thead><tbody>' + "".join(rows) + "</tbody></table></div>"
-    return table + '<p class="fp-note">页码为 PDF 物理页码（按研究包 fda_documents.key_pages 核实；与文件印刷页码可能不同）。FDA PDF 浏览器/微信预览可能不自动跳页，请按“第 X 页 + 章节/表格”核对；#page=N 为 PDF 标准打开参数，是否自动定位取决于阅读器。</p><p class="fp-small">查看参数表或证据中心时，来源编号旁的 pN ↗ 也可直接打开对应 PDF 物理页。</p>'
+    return table + '<p class="fp-note">页码为 PDF 物理页码（按技术档案登记的关键页核实；与文件印刷页码可能不同）。FDA PDF 浏览器/微信预览可能不自动跳页，请按“第 X 页 + 章节/表格”核对；#page=N 为 PDF 标准打开参数，是否自动定位取决于阅读器。</p><p class="fp-small">查看参数表或证据中心时，来源编号旁的 pN ↗ 也可直接打开对应 PDF 物理页。</p>'
 
 _BRAND_SHORT = (("philips", "飞利浦"), ("飞利浦", "飞利浦"), ("boston scientific", "波士顿科学"),
                 ("medtronic", "美敦力"), ("abbott", "雅培"), ("edwards", "爱德华"), ("ge healthcare", "GE 医疗"),
@@ -1190,7 +1190,7 @@ def _paper_assoc_block(fid: str) -> str:
     if isinstance(note, dict):
         note_html = ('<div class="fp-alert"><b>PubMed 检索边界</b>：查询 <code>' + _e(note.get("query") or "—") + '</code> · 命中 ' + _e(note.get("hits")) + ' 条（' + _e(note.get("date") or "—") + '）。' + _e(note.get("note") or "") + '</div>')
     if not cards:
-        return '<div class="fp-alert"><b>当前无经核实的型号直接研究</b>：research-package 的 publications.direct 为空或仅含技术相关线索；不把同领域论文、其他型号研究或企业提及当作目标型号直接证据。详见“研发分析”中的论文与边界说明。</div>' + note_html
+        return '<div class="fp-alert"><b>当前无经核实的型号直接研究</b>：当前技术档案中的直接研究论文为空或仅含技术相关线索；不把同领域论文、其他型号研究或企业提及当作目标型号直接证据。详见“研发分析”中的论文与边界说明。</div>' + note_html
     return ('<p class="fp-small">关联等级严格区分：精确型号直接研究 / 产品系列直接研究 / 技术路线 / 方法相关 / 原文提及 / 参考文献 / 同领域候选。以下条目按已核实的摘要与研究对象分级，不将产品系列、其他型号或技术相关研究冒充目标型号直接证据。</p>'
             + '<div class="fp-grid">' + "".join(cards) + '</div>' + note_html)
 
@@ -1508,11 +1508,18 @@ def _g_ref(ids, data) -> str:
     if isinstance(ids, str):
         ids = [ids]
     out = []
+    by_id = {}
+    if isinstance(data, dict):
+        for item in (data.get("sources") or []):
+            if isinstance(item, dict) and item.get("id"):
+                by_id[str(item.get("id"))] = str(item.get("title") or item.get("label") or "")
     for sid in ids:
         sid = str(sid or "").strip()
         if not sid:
             continue
-        out.append('<a class="fp-src-ref" href="#src-' + _e(sid) + '">' + _e(sid) + '</a>')
+        title = _clean(by_id.get(sid) or "")
+        label = (title[:44] + ("…" if len(title) > 44 else "")) if title else "原始来源"
+        out.append('<a class="fp-src-ref" href="#src-' + _e(sid) + '" title="查看原始来源：' + _e(title or "来源索引") + '">' + _e(label) + '</a>')
     return " ".join(out) or "—"
 
 def _g_model_text(ident: dict) -> str:
@@ -1650,10 +1657,10 @@ def _g_page_locators(pkg):
             records.append('<li><a href="' + _e(url) + '" target="_blank" rel="noopener noreferrer">' + _e(doc_id) + ' ↗</a>（' + _e(dtype) + '；官方记录页，非 PDF 物理页）</li>')
     out = ""
     if rows:
-        out += '<div class="fp-table-wrap"><table class="fp-table"><thead><tr><th>监管文件</th><th>对应技术事实</th><th>位置</th><th>精准定位</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table></div><p class="fp-note">页码来自 research-package fda_documents.key_pages 已登记的 PDF 物理页；与印刷页码可能不同。浏览器/微信可能不自动跳页，请按“第 X 页 + 章节/摘要”核对；#page=N 为 PDF 标准参数。</p>'
+        out += '<div class="fp-table-wrap"><table class="fp-table"><thead><tr><th>监管文件</th><th>对应技术事实</th><th>位置</th><th>精准定位</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table></div><p class="fp-note">页码来自技术档案登记的关键页 PDF 物理页；与印刷页码可能不同。浏览器/微信可能不自动跳页，请按“第 X 页 + 章节/摘要”核对；#page=N 为 PDF 标准参数。</p>'
     if records:
         out += '<h3>官方记录页</h3><ul class="fp-unknowns">' + "".join(records) + "</ul>"
-    return out or '<p class="fp-muted">当前研究包尚未登记可用的 PDF 物理页定位；请以原始文件与官方记录页为准。</p>'
+    return out or '<p class="fp-muted">当前技术档案尚未登记可用的 PDF 物理页定位；请以原始文件与官方记录页为准。</p>'
 
 def generic_product_html(name: str) -> str:
     from .pages import layout
@@ -1695,7 +1702,7 @@ def generic_product_html(name: str) -> str:
    <p class="fp-hero-company">{_e(company)}</p>
    <h1>{_e(title)}</h1>
    <p class="fp-sub">{_e(title_en)}</p>
-   <p class="fp-small" style="margin:4px 0 0">状态：<b>已核实基础档案</b> · 数据核验 {_e(verified)} · {len(sources)} 条原始来源 · 关键参数 {len(kp)} 项 · 研究包字段完整保留边界</p>
+   <p class="fp-small" style="margin:4px 0 0">状态：<b>已核实基础档案</b> · 数据核验 {_e(verified)} · {len(sources)} 条原始来源 · 关键参数 {len(kp)} 项 · 技术档案完整保留证据边界</p>
    <p class="fp-hero-one">{_e(hero_fact)}</p>
    <div class="fp-keygrid">{keygrid}</div>
    <div class="fp-actions"><a class="fp-btn" href="#fp-specs">查看技术参数</a><a class="fp-btn fp-btn--ghost" href="#fp-principle">工作原理与结构</a><a class="fp-btn fp-btn--ghost" href="#fp-evidence">原始证据中心</a><a class="fp-btn fp-btn--ghost" href="/flagship">返回旗舰中心</a><a class="fp-btn" href="/flagship/{_e(slug)}/report.pdf">下载中文报告 PDF ↓</a><button type="button" class="fp-btn fp-btn--ghost" onclick="window.print()">打印本页</button></div>
@@ -1744,7 +1751,7 @@ def generic_product_html(name: str) -> str:
         rows = [[("参数", "<b>" + _e(k) + "</b>"), ("公开值", _e(_clean(v)))] for k, v in data.get("specifications", {}).items()]
         specs_html = _param_table_html(["参数", "公开值"], [[c for _, c in r] for r in rows])
     else:
-        specs_html = '<p class="fp-muted">当前研究包未提供可公开的关键参数表；详见下方边界与专业出版稿。</p>'
+        specs_html = '<p class="fp-muted">当前技术档案未提供可公开的关键参数表；详见下方边界与专业出版稿。</p>'
     specs_html += '<p class="fp-note">每行主链接一键直达原始来源；页码/表号/图号来自已核实数据；其余来源、证据等级、原文摘录与登记编号在「更多依据与说明」。未公开参数不以推测补齐。</p>'
 
     intro = pkg.get("technical_intro_zh")
@@ -1817,7 +1824,7 @@ def generic_product_html(name: str) -> str:
             docs_html = '<h3>FDA / 安全文件</h3><ul class="fp-unknowns">' + "".join(li) + "</ul>"
 
     ce = pkg.get("clinical_evidence")
-    clin_html = _render_nested(ce) if ce else '<p class="fp-muted">研究包未包含临床证据字段；不以其他型号研究外推。</p>'
+    clin_html = _render_nested(ce) if ce else '<p class="fp-muted">技术档案未包含临床证据字段；不以其他型号研究外推。</p>'
 
     pm = data.get("postmarket") or {}
     recalls = [r for r in (data.get("recalls") or []) if isinstance(r, dict)]
