@@ -791,3 +791,33 @@ def test_focus_visible_outline_styles():
     css = mr.STYLE
     for token in [".mr-root :focus-visible,.mr-overlay :focus-visible,.mr-toast :focus-visible{outline:2px solid var(--accent,#0b5fd1);outline-offset:2px}", "@media (forced-colors:active){.mr-root :focus-visible,.mr-overlay :focus-visible,.mr-toast :focus-visible{outline:2px solid Highlight}}"]:
         assert token in css, token
+
+
+def test_card_company_and_tech_aria_pressed():
+    js = mr.SCRIPT
+    for token in ["fav.setAttribute('aria-pressed',has?'true':'false');", "tech.setAttribute('aria-pressed',t?'true':'false');"]:
+        assert token in js, token
+
+
+def test_card_company_toggle_off():
+    js = mr.SCRIPT
+    for token in ["toast('已取消关注企业：'+companyLabel(cid));", "if(prefs.selected_company_ids.indexOf(cid)>=0){prefs.selected_company_ids=prefs.selected_company_ids.filter(function(x){return x!==cid;});"]:
+        assert token in js, token
+
+
+def test_region_landmarks_for_banner_safety_discovery():
+    js = mr.SCRIPT
+    for token in ["if(!root.getAttribute('role'))root.setAttribute('role','region');if(!root.getAttribute('aria-label'))root.setAttribute('aria-label','我的雷达');", '<div class=\"mr-banner\" id=\"mr-banner\" role=\"region\" aria-label=\"我的雷达设置引导\"></div>', '<div class=\"mr-safety\" id=\"mr-safety\" role=\"region\" aria-label=\"平台安全提醒\" hidden></div>', '<div class=\"mr-discovery-bar\" id=\"mr-discovery-bar\" role=\"region\" aria-label=\"雷达发现提示\" hidden></div>']:
+        assert token in js, token
+
+
+def test_card_actions_have_context_aria_labels():
+    js = mr.SCRIPT
+    for token in ["function actionContext(it){var c=(it.company_names&&it.company_names[0])||'';", "acts.setAttribute('role','group');acts.setAttribute('aria-label','情报操作');", "src.setAttribute('aria-label','原始文件'+(_ctx0?'：'+_ctx0:''));", "fav.setAttribute('aria-label',fav.textContent+(_ctx?'：'+_ctx:''));", "det.setAttribute('aria-label','查看详情'+(_ctx?'：'+_ctx:''));"]:
+        assert token in js, token
+
+
+def test_safety_locate_and_source_context_labels():
+    js = mr.SCRIPT
+    for token in ["aria-label=\"'+esc('原始文件：'+label)+'\">原始文件</a>", "aria-label=\"'+esc('在日报中定位：'+label)+'\">在日报中定位</button>"]:
+        assert token in js, token
