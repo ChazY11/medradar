@@ -1152,6 +1152,31 @@ def _g_visual(data, name) -> str:
         return (f'<figure class="fp-photo"><img src="{_e(src)}" alt="{_e(alt)}" loading="eager" fetchpriority="high" decoding="async"><figcaption>{_e(alt)}。来源：制造商官方公开资料，原图未修改。</figcaption></figure>')
     return ('<div class="fp-placeholder" style="min-height:220px;display:flex;align-items:center;justify-content:center;border:1px solid var(--fp-line);background:#f7faff">官方产品图片待补充<br>外观与技术描述依据 UDI 与官方公开资料</div>')
 
+def _g_page_locators(pkg):
+    docs = pkg.get("fda_documents") or pkg.get("fda_and_safety_documents") or []
+    rows = []; records = []
+    for d in docs if isinstance(docs, list) else []:
+        if not isinstance(d, dict): continue
+        doc_id = str(d.get("doc_id") or d.get("document_id") or d.get("title") or "文件")
+        dtype = str(d.get("type") or d.get("kind") or "—")
+        url = str(d.get("url") or "")
+        if url.lower().split("?")[0].endswith(".pdf"):
+            for kp in d.get("key_pages") or []:
+                if not isinstance(kp, dict): continue
+                pg = kp.get("page")
+                if not isinstance(pg, int): continue
+                href = url + "#page=" + str(pg)
+                excerpt = str(kp.get("excerpt") or kp.get("section") or "—")
+                rows.append("<tr><td><b>" + _e(doc_id) + "</b><br><span class='fp-small'>" + _e(dtype) + "</span></td><td>" + _e(excerpt) + "</td><td>PDF 物理第 <b>" + str(pg) + "</b> 页</td><td><a class='fp-orig' href='" + _e(href) + "' target='_blank' rel='noopener noreferrer'>打开第 " + str(pg) + " 页 ↗</a></td></tr>")
+        elif url.startswith(("http://", "https://")):
+            records.append('<li><a href="' + _e(url) + '" target="_blank" rel="noopener noreferrer">' + _e(doc_id) + ' ↗</a>（' + _e(dtype) + '；官方记录页，非 PDF 物理页）</li>')
+    out = ""
+    if rows:
+        out += '<div class="fp-table-wrap"><table class="fp-table"><thead><tr><th>监管文件</th><th>对应技术事实</th><th>位置</th><th>精准定位</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table></div><p class="fp-note">页码来自 research-package fda_documents.key_pages 已登记的 PDF 物理页；与印刷页码可能不同。浏览器/微信可能不自动跳页，请按“第 X 页 + 章节/摘要”核对；#page=N 为 PDF 标准参数。</p>'
+    if records:
+        out += '<h3>官方记录页</h3><ul class="fp-unknowns">' + "".join(records) + "</ul>"
+    return out or '<p class="fp-muted">当前研究包尚未登记可用的 PDF 物理页定位；请以原始文件与官方记录页为准。</p>'
+
 def generic_product_html(name: str) -> str:
     from .pages import layout
     data = _load(name)
@@ -1396,6 +1421,7 @@ def generic_product_html(name: str) -> str:
     sections = [
         ("fp-overview", "01 · 产品概览", "产品定位、型号与核心结论", "产品概览", overview),
         ("fp-specs", "02 · 关键参数", "关键参数与证据等级", "关键参数", specs_html),
+        ("fp-page-loc", "02b · 页级证据", "关键页级证据定位（PDF 物理页）", "页级证据定位", _g_page_locators(pkg)),
         ("fp-principle", "03 · 技术原理", "工作原理与核心技术", "工作原理", intro_html),
         ("fp-components", "04 · 结构", "核心部件与技术结构", "核心部件", comp_html),
         ("fp-regulatory", "05 · 监管与验证", "监管身份、路径与工程验证", "监管与验证", reg_html + '<h3>工程验证</h3>' + eng_html + docs_html),
