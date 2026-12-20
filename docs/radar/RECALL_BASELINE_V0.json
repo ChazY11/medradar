@@ -3,7 +3,8 @@
   "compiled_at": "2026-12-11",
   "provenance": {
     "grade": "C",
-    "statement": "每条是公开已知的行业事件，由本轮会话凭公开知识整理；**没有逐条回到一手公告核对原文**。所以本文件不是事实来源，而是一份待核的样本清单：它只用于问一个可回答的问题——我们库里有没有它。任何一条在下结论前都必须先核一手来源。"
+    "statement": "每条是公开已知的行业事件，由本轮会话凭公开知识整理；**没有逐条回到一手公告核对原文**。所以本文件不是事实来源，而是一份待核的样本清单：它只用于问一个可回答的问题——我们库里有没有它。任何一条在下结论前都必须先核一手来源。",
+    "verification": "每条样本行的 date 由 `tools/ops/recall_baseline_verify.py` 拿着该行 verify 里声明的 openFDA 查询，去和一手记录对日期，结果在 `docs/radar/RECALL_BASELINE_V0_VERIFICATION.json`（带见证记录号与器械描述）。**判定只讲日期**：confirmed / drifted / not_found / unverifiable 各是一句话，不等于「产品一致」——见证记录的器械描述与 product_words_matched 印在产物里，让人一眼看见日期对上而产品不是同一个的情况。并购类事件不在 openFDA 里（verify 空 → unverifiable），所以 grade 仍是 C：核验只覆盖能在一手来源里查到的那部分日期，谁答不了写在产物里。查询串不含日期范围：带日期的查询是拿答案去问答案，会把日期漂移抹掉。"
   },
   "match_rule": {
     "scope": "corpus-wide",
@@ -40,7 +41,12 @@
       "kind": "safety_event",
       "company_any": ["Medtronic"],
       "product_any": ["HawkOne", "atherectomy"],
-      "what": "Medtronic HawkOne 定向旋切导管召回/安全通告"
+      "what": "Medtronic HawkOne 定向旋切导管召回/安全通告",
+      "verify": {
+        "source": "openfda_device_recall",
+        "query": "product_description:\"HawkOne\"",
+        "note": "按产品名查，不按召回方名查——openFDA 里这条的 recalling_firm 是 ev3 Inc.，按 Medtronic 查是 0 条。"
+      }
     },
     {
       "id": "philips-respironics-2021",
@@ -48,7 +54,12 @@
       "kind": "safety_event",
       "company_any": ["Philips", "Respironics"],
       "product_any": ["ventilator", "CPAP", "BiPAP", "DreamStation"],
-      "what": "Philips Respironics 睡眠呼吸设备降噪泡沫大规模召回"
+      "what": "Philips Respironics 睡眠呼吸设备降噪泡沫大规模召回",
+      "verify": {
+        "source": "openfda_device_recall",
+        "query": "recalling_firm:\"Philips\" AND product_description:\"DreamStation\"",
+        "note": "公司与产品都写进查询：DreamStation 这一族还有 2023 年的另一次召回，靠日期才能分辨。"
+      }
     },
     {
       "id": "abbott-heartmate3-2024",
@@ -56,7 +67,12 @@
       "kind": "safety_event",
       "company_any": ["Abbott"],
       "product_any": ["HeartMate"],
-      "what": "Abbott HeartMate 3 左心室辅助装置的召回/安全通告"
+      "what": "Abbott HeartMate 3 左心室辅助装置的召回/安全通告",
+      "verify": {
+        "source": "openfda_device_recall",
+        "query": "product_description:\"HeartMate\"",
+        "note": "按产品名查，不按 Abbott 收窄：2024-03-01 那条的 recalling_firm 是 Thoratec Corp.，按 Abbott 查只剩 2018 年一条。"
+      }
     },
     {
       "id": "masimo-rad97-2024",
@@ -64,7 +80,12 @@
       "kind": "safety_event",
       "company_any": ["Masimo"],
       "product_any": ["Rad-97", "Radical", "pulse oximeter"],
-      "what": "Masimo 脉搏血氧设备召回/安全通告"
+      "what": "Masimo 脉搏血氧设备召回/安全通告",
+      "verify": {
+        "source": "openfda_device_recall",
+        "query": "recalling_firm:\"Masimo\"",
+        "note": "按召回方查：样本的产品词 Rad-97/Radical 与 2024 年那条的 Rad-G 不是同一个型号，见证里看得出来。"
+      }
     },
     {
       "id": "getinge-hamilton-2024",
@@ -72,7 +93,12 @@
       "kind": "safety_event",
       "company_any": ["Getinge", "Hamilton"],
       "product_any": ["ventilator", "HAMILTON-C", "HAMILTON-T"],
-      "what": "Getinge/Hamilton 呼吸机安全通告"
+      "what": "Getinge/Hamilton 呼吸机安全通告",
+      "verify": {
+        "source": "openfda_device_recall",
+        "query": "product_description:\"HAMILTON\"",
+        "note": "按产品名查（HAMILTON-C / HAMILTON-T 是样本的产品词）：按 recalling_firm:Getinge 查到的是 Flow 麻醉机，不是呼吸机。"
+      }
     },
     {
       "id": "medtronic-minimed780g-2023",
@@ -80,7 +106,12 @@
       "kind": "regulatory_approval",
       "company_any": ["Medtronic", "MiniMed"],
       "product_any": ["780G", "MiniMed"],
-      "what": "Medtronic MiniMed 780G 胰岛素闭环系统获得 FDA 批准"
+      "what": "Medtronic MiniMed 780G 胰岛素闭环系统获得 FDA 批准",
+      "verify": {
+        "source": "openfda_device_pma",
+        "query": "trade_name:\"780G\"",
+        "note": "PMA 表：获批日走 decision_date（同一个 pma_number 因补充申请会有多行）。"
+      }
     },
     {
       "id": "edwards-pascal-2022",
@@ -88,7 +119,12 @@
       "kind": "regulatory_approval",
       "company_any": ["Edwards"],
       "product_any": ["PASCAL", "mitral"],
-      "what": "Edwards PASCAL 经导管二尖瓣修复系统获批/上市"
+      "what": "Edwards PASCAL 经导管二尖瓣修复系统获批/上市",
+      "verify": {
+        "source": "openfda_device_pma",
+        "query": "trade_name:\"PASCAL\"",
+        "note": "PMA 表：P220003 的多行里最近的一条与样本日期比对。"
+      }
     },
     {
       "id": "ge-carescape-2023",
@@ -96,7 +132,12 @@
       "kind": "safety_event",
       "company_any": ["GE HealthCare", "GE Healthcare", "General Electric"],
       "product_any": ["CARESCAPE", "monitor"],
-      "what": "GE HealthCare CARESCAPE 监护平台的安全通告"
+      "what": "GE HealthCare CARESCAPE 监护平台的安全通告",
+      "verify": {
+        "source": "openfda_device_recall",
+        "query": "product_description:\"CARESCAPE\"",
+        "note": "按产品名查：再加 recalling_firm 收窄到 GE HealthCare 后最近的一条仍是同一条，查询更简单。"
+      }
     }
   ]
 }
