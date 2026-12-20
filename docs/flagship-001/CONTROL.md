@@ -689,3 +689,23 @@
 
 - FARAWAVE 页面新增“证据页码精准定位”章节：按 research-package fda_documents.key_pages 核实 PDF 物理页，生成 #page=N 直达链接（P230030B/C、S007A/B/D）。
 - 参数表证据展开与来源卡片追加“PDF 页级定位”快捷链接；明确 PDF 物理页 vs 印刷页码、浏览器/微信可能不自动跳页的提示。
+
+
+## INTEGRATION-002C · 通用产品页级证据定位
+
+- 通用基础档案新增“关键页级证据定位”章节：读取 research-package fda_documents.key_pages，为 PDF 文档生成 #page=N 物理页链接，非 PDF 官方记录页单独列出；MX850、TriClip、EVOQUE、Voluson、Hugo、HARMONIC、Masimo 已获得真实页级定位。
+- Micra P150033B 与 Evita 510(k) 记录在研究包 key_pages 中无 PDF 物理页码（API/HTML 镜像），页面保留官方记录页，不伪造页码。
+
+
+## INTEGRATION-002C · 论文—产品双向关联（FARAWAVE 回归）
+
+- 新增 docs/data/flagship/paper-associations-v1.json：录入 PMID 40412875、41985549、39694575、39515496 的真实标题/期刊/日期/DOI/摘要摘录/关联等级。
+- 严格区分产品系列直接研究（40412875、39694575、39515496）与技术路线相关（41985549，摘要未明确 FARAWAVE 品牌），未将任何论文归为 31mm 精确型号直接研究。
+- FARAWAVE 页面新增“相关论文与关联等级”章节 + /paper?id=PMID 站内入口；基础档案页面显示无直接研究边界；论文页反向注入关联旗舰档案区块。
+
+
+## INTEGRATION-002C · MX850 / Evita / Voluson 论文关联边界
+
+- MX850 增加 3 篇 PubMed 同领域候选（42483325、42046597、39995316；均为其他 IntelliVue 型号或 IntelliVue 监护系统，非 MX850 直接研究），并标注字段范围与 PubMed 检索边界。
+- Evita V800 / Voluson Signature 20 精确检索 0 条；页面显示无型号直接研究 + 检索边界，不虚构论文。
+- 论文页反向关联支持 MX850 候选 PMID → IntelliVue MX850（同领域候选）。

@@ -583,6 +583,134 @@ def company_follow_html(name: str, duns: str = "") -> str:
             '</div>')
 
 
+_HISTORY_CACHE: dict[tuple[str, str, str, int, str], dict[str, Any]] = {}
+
+
+def build_history_payload(*, days: int = 7, end: str | None = None, root: Path | None = None) -> dict[str, Any]:
+    """Compact, de-duplicated history for the My Radar empty state / range links.
+
+    Preferences stay in the browser: this returns public brief items only; the client filters
+    them with the same local preference predicates used for today's brief.  Classification is
+    delegated to the shared MY-RADAR-001A engine, mapped to the 001B UI ids exactly as build_payload.
+    """
+    from . import daily as _daily
+    requested = 30 if int(days or 7) >= 30 else 7
+    all_dates = _daily.available_dates(root)
+    if end:
+        all_dates = [d for d in all_dates if str(d) <= str(end)]
+    dates = all_dates[:requested]
+    key = (str(root), dates[0] if dates else "", dates[-1] if dates else "", requested, str(end or ""))
+    cached = _HISTORY_CACHE.get(key)
+    if cached is not None:
+        return cached
+    base: dict[str, Any] = {
+        "schema": "medaradar.myradar.history.v1", "requested_days": requested,
+        "coverage_days": len(dates), "start": dates[-1] if dates else "",
+        "end": dates[0] if dates else "", "truncated": len(dates) < requested,
+        "dates": list(dates), "items": [],
+    }
+    if not dates:
+        _HISTORY_CACHE[key] = base
+        return base
+    _domain_label = {str(d.get("id")): str(d.get("label") or "") for d in TECH_DOMAINS}
+    _valid_domains = {str(d.get("id")) for d in TECH_DOMAINS}
+    _parent_of_child = {str(ch.get("id")): str(dom.get("id")) for dom in TECH_DOMAINS for ch in (dom.get("children") or []) if isinstance(ch, Mapping)}
+    _tech_catalog = {str(t.get("id")): str(t.get("label") or "") for t in technology_catalog_001a()}
+    _company_catalog = list(COMPANY_CATALOG)
+    _company_valid = {str(c.get("id")) for c in _company_catalog}
+    events: dict[str, dict[str, Any]] = {}
+    for date in reversed(dates):
+        payload = _daily.load(date, root) or {}
+        for raw in (payload.get("items") or []):
+            if not isinstance(raw, Mapping):
+                continue
+            eid = str(raw.get("event_id") or "").strip()
+            if not eid:
+                eid = _norm("|".join(str(raw.get(k) or "") for k in ("title", "published_raw", "company", "entity_name")))
+            if not eid:
+                continue
+            rec = events.get(eid)
+            if rec is None:
+                rec = {"id": eid, "first_date": date, "last_date": date, "occurrences": 0, "raw": raw}
+                events[eid] = rec
+            rec["dates"].append(date) if isinstance(rec.get("dates"), list) else rec.__setitem__("dates", [date])
+            rec["last_date"] = date
+            rec["occurrences"] = int(rec.get("occurrences") or 0) + 1
+            rec["raw"] = raw
+    out: list[dict[str, Any]] = []
+    for rec in events.values():
+        raw = rec["raw"]
+        event_type, event_tags = classify_event(raw)
+        domain_ids, tech_ids, tech_labels = match_domains(raw)
+        tech_a_ids, tech_a_labels = match_technologies_001a(raw)
+        c001a = _classify_with_001a(raw)
+        cids = map_company_ids(raw, _company_catalog)
+        if c001a is not None:
+            cl, compat = c001a
+            a_events = [str(x) for x in (cl.get("event_type_ids") or []) if str(x) in EVENT_LABEL]
+            if a_events:
+                event_type, event_tags = a_events[0], a_events
+            mapped_domains = [str(compat.A_DOMAIN_TO_B.get(str(x), str(x))) for x in (cl.get("domain_ids") or [])]
+            domain_ids = list(dict.fromkeys(x for x in mapped_domains if x in _valid_domains))
+            kept = [(tid, lab) for tid, lab in zip(tech_ids, tech_labels) if _parent_of_child.get(str(tid)) in domain_ids]
+            tech_ids = [t for t, _ in kept]
+            tech_labels = [l for _, l in kept]
+            tech_a_ids = list(dict.fromkeys(str(x) for x in (cl.get("technology_ids") or []) if str(x) in _tech_catalog))
+            tech_a_labels = [_tech_catalog.get(tid, "") or tid for tid in tech_a_ids]
+            mapped_companies = [str(compat.A_COMPANY_TO_B_LEGACY.get(str(x), str(x))) for x in (cl.get("company_ids") or [])]
+            cids = list(dict.fromkeys([x for x in mapped_companies if x in _company_valid] + [str(x) for x in cids if str(x).startswith("duns:") or str(x).startswith("day:")]))
+        duns = str(raw.get("entity_duns") or "").strip()
+        if duns and ("duns:" + duns) not in cids:
+            cids.append("duns:" + duns)
+        company_names = []
+        for k in ("company", "entity_name"):
+            v = str(raw.get(k) or "").strip()
+            if v and v not in company_names:
+                company_names.append(v)
+        title = str(raw.get("title") or "")
+        summary = str(raw.get("summary") or raw.get("summary_zh") or "")
+        text = " ".join(str(raw.get(k) or "") for k in ("title", "summary", "analysis", "unknown", "company", "entity_name", "source"))
+        pfm = product_family_matches_for_item(raw)
+        product_codes = [str(m.get("product_code")) for m in pfm if m.get("product_code")]
+        fam_names = [str(m.get(k)) for m in pfm for k in ("family_name_zh", "family_name_en", "catalog_name_zh") if m.get(k)]
+        meta = [title, summary, str(raw.get("analysis") or ""), str(raw.get("unknown") or "")] + company_names + product_codes + fam_names + tech_labels + tech_a_labels
+        meta += [_domain_label.get(str(x), "") for x in domain_ids] + [EVENT_LABEL.get(event_type, "")]
+        sources = raw.get("sources") if isinstance(raw.get("sources"), list) else []
+        url = str(raw.get("url") or "")
+        if not url:
+            for s in sources:
+                if isinstance(s, Mapping) and s.get("url"):
+                    url = str(s.get("url")); break
+        importance_raw = raw.get("importance")
+        try:
+            importance = int(importance_raw) if str(importance_raw or "").strip().isdigit() else 0
+        except Exception:
+            importance = 0
+        is_repeat = bool(raw.get("repeat_of"))
+        occurrences = int(rec.get("occurrences") or 1)
+        status = "first" if occurrences <= 1 else ("repeat" if is_repeat else "update")
+        out.append({
+            "id": rec["id"], "date": rec["last_date"], "first_date": rec["first_date"], "last_date": rec["last_date"],
+            "occurrences": occurrences, "status": status, "repeat_of": str(raw.get("repeat_of") or ""),
+            "title": title, "summary": summary, "company_names": company_names,
+            "company_ids": list(dict.fromkeys(cids)), "product_ids": product_ids_for_text(text),
+            "product_family_ids": list(dict.fromkeys(str(m.get("family_id")) for m in pfm if m.get("family_id"))),
+            "product_codes": product_codes,
+            "domain_ids": domain_ids, "tech_ids": tech_ids, "technology_ids_001a": tech_a_ids,
+            "technology_labels_001a": tech_a_labels,
+            "event_tags": event_tags, "event_type": event_type,
+            "event_type_label": EVENT_LABEL.get(event_type, "其他行业新闻"),
+            "importance": importance, "fresh": not is_repeat, "url": url, "published_raw": str(raw.get("published_raw") or ""),
+            "search_text": _norm(" ".join(str(x) for x in meta if str(x).strip())),
+        })
+    out.sort(key=lambda x: (str(x.get("date") or ""), int(x.get("importance") or 0)), reverse=True)
+    base["items"] = out
+    if len(_HISTORY_CACHE) > 8:
+        _HISTORY_CACHE.clear()
+    _HISTORY_CACHE[key] = base
+    return base
+
+
 def render_root(date: str, payload: Mapping[str, Any]) -> str:
     return ("<style>" + STYLE + "</style>"
             "<div id=\"my-radar-root\" class=\"mr-root\" hidden></div>"

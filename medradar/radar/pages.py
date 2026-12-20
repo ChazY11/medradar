@@ -12512,9 +12512,9 @@ def paper_page(*, record: Mapping[str, Any] | None, terms: Sequence[Mapping[str,
                 f'<td class="muted small">{esc(str(item.get("journal") or ""))}</td>'
                 f'<td class="muted small">{esc(str(item.get("published_at") or ""))}</td></tr>'
                 for item in title_matches)
-            found = (f'<h2>标题里有这几个字的有 {len(title_matches)} 篇</h2>'
-                     '<p class="small muted">按标题文字匹配，不是唯一识别——同名论文会有多个，'
-                     '改写或截断的标题匹配不到。点开确认是哪一篇。</p>'
+            found = (f'<h2>相关论文候选有 {len(title_matches)} 篇</h2>'
+                     '<p class="small muted">按 Scholar 术语扩展 / 标题与摘要匹配给出候选，不是唯一识别；'
+                     '点开确认是哪一篇。</p>'
                      f'<div class="card"><table><thead><tr><th>标题</th><th>期刊</th>'
                      f'<th>发表日期</th></tr></thead><tbody>{rows}</tbody></table></div>')
         elif _claims_to_be_paper_id(paper_id):
@@ -14987,6 +14987,16 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
         return HTMLResponse(cached(f"voices:{date}", PAGE_TTL, render))
 
+    @router.get("/api/radar/my-radar/history")
+    def my_radar_history_view(days: int = Query(7, ge=1, le=30), end: str = Query("", max_length=10)) -> Any:
+        """Read-only compact history for the browser-local My Radar filters (no preferences accepted)."""
+        from fastapi.responses import JSONResponse
+        from . import my_radar as _my_radar
+
+        n = 30 if int(days) >= 30 else 7
+        return JSONResponse(_my_radar.build_history_payload(days=n, end=end.strip() or None),
+                            headers={"Cache-Control": "public, max-age=300"})
+
     @router.get("/daily", response_class=HTMLResponse)
     def daily_index_view() -> Any:
         """The newest day of the brief, plus every date on disk."""
@@ -15055,7 +15065,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         return HTMLResponse(cached(f"intel:event:{event_id}", PAGE_TTL, render))
 
     @router.get("/preprints", response_class=HTMLResponse)
-    def preprints_page(limit: int = Query(50, ge=1, le=200)) -> Any:
+    def preprints_page(limit: int = Query(50, ge=1, le=200), q: str = Query("", max_length=120)) -> Any:
         """The bodyless records, listed. One page, one question: what do we know and cannot read?"""
 
         from .preprint_meta import payload as bodyless_payload, slice_rows
@@ -15071,9 +15081,16 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             # 5.98 s (measured 2026-11-29), and the export used to pay it on every request while the page paid
             # it once. See preprint_meta.payload - the cache stores the unlimited scan and the page slices it.
             full = bodyless_payload()
+            needle = q.strip().lower()
+            if needle:
+                rows = full.get("rows") or []
+                rows = [r for r in rows if needle in " ".join(str(r.get(k) or "") for k in ("title", "doi", "pmid", "pmcid", "url", "source", "id")).lower()]
+                full = dict(full); full["rows"] = rows
             payload = slice_rows(full, limit)
             return _bodyless_page(payload, all_rows=full.get("rows") or [])
 
+        if q.strip():
+            return HTMLResponse(cached(f"preprints:{limit}:{q.strip()}:{generation}", PAGE_TTL, render))
         return HTMLResponse(cached(f"preprints:{limit}:{generation}", PAGE_TTL, render))
 
     def _snapshot() -> Mapping[str, Any]:
@@ -15971,9 +15988,22 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     "SELECT DISTINCT paper_id FROM paper_term ORDER BY paper_id LIMIT 4")]
             finally:
                 store.close()
-            return paper_page(record=record, terms=terms, brands=brands, paper_id=id,
+            html = paper_page(record=record, terms=terms, brands=brands, paper_id=id,
                               suggestions=suggestions, title_matches=title_matches,
                               terms_error=terms_error, terms_unfiltered=terms_unfiltered)
+            try:
+                from .flagship_pages import paper_product_links_html
+                block = paper_product_links_html(id)
+                if block:
+                    if "</main>" in html:
+                        html = html.replace("</main>", block + "</main>", 1)
+                    elif "<footer" in html:
+                        html = html.replace("<footer", block + "<footer", 1)
+                    else:
+                        html += block
+            except Exception:
+                pass
+            return html
 
         return HTMLResponse(cached(f"paper:{id}", PAGE_TTL, render))
 

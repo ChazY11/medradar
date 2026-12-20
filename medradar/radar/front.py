@@ -218,10 +218,10 @@ _SCRIPT = """
 
   const typeRank = (it) => {
     const type = String(it.event_type || "");
-    if (["product_launch", "product_clearance", "regulatory_clearance", "regulatory_approval", "pma", "510k"].includes(type)) return 0;
-    if (["corporate_change", "investment", "clinical_result"].includes(type)) return 1;
-    if (type === "procurement_award") return 1.5;
-    if (type === "safety_event") return 2;
+    if (["product_launch", "product_clearance", "new_product", "product_upgrade"].includes(type)) return 0;
+    if (["regulatory_clearance", "regulatory_approval", "pma", "510k", "fda_510k_clearance", "fda_pma_approval", "fda_de_novo"].includes(type)) return 0.5;
+    if (["corporate_change", "acquisition", "investment", "licensing", "financing", "partnership", "clinical_result", "clinical_trial_started", "clinical_trial_results", "clinical_trial_status_change"].includes(type)) return 1;
+    if (["safety_event", "product_recall", "safety_alert", "adverse_event_signal", "recall"].includes(type)) return 2;
     if (type === "patent") return 3;
     return 1.5;
   };
@@ -288,7 +288,13 @@ _SCRIPT = """
     const lead = node("[data-front-lead]");
     if (lead) lead.innerHTML = story(leadItem, true);
 
-    const business = remainder.filter(it => typeRank(it) < 1.5).slice(0, 5);
+    const businessPool = remainder.filter(it => typeRank(it) < 1.5);
+    const productTypes = ["product_launch", "product_clearance", "new_product", "product_upgrade"];
+    const corpTypes = ["corporate_change", "acquisition", "investment", "licensing", "financing", "partnership"];
+    const productPick = businessPool.filter(it => productTypes.includes(it.event_type)).slice(0, 2);
+    const corpPick = businessPool.filter(it => !productPick.includes(it) && corpTypes.includes(it.event_type)).slice(0, 2);
+    const regPick = businessPool.filter(it => !productTypes.includes(it.event_type) && !corpTypes.includes(it.event_type)).slice(0, Math.max(0, 5 - productPick.length - corpPick.length));
+    const business = [...productPick, ...corpPick, ...regPick];
     const other = remainder.filter(it => typeRank(it) === 1.5).slice(0, 2);
     const safety = remainder.filter(it => it.event_type === "safety_event").slice(0, 4);
     const patents = remainder.filter(it => it.event_type === "patent").slice(0, 3);
@@ -352,8 +358,8 @@ def _front_recent_events(limit: int = 5) -> tuple[list[dict[str, str]], str]:
             summary_sql = "summary" if "summary" in columns else "''"
             rows = connection.execute(
                 "SELECT title, event_type, event_date, first_detected_at, source_id, evidence_json,"
-                " " + summary_sql + " FROM intel_event ORDER BY datetime(first_detected_at) DESC LIMIT ?",
-                (max(int(limit) * 8, int(limit)),)).fetchall()
+                " " + summary_sql + " FROM intel_event WHERE datetime(first_detected_at) BETWEEN datetime('now', '-1 day') AND datetime('now') ORDER BY datetime(first_detected_at) DESC LIMIT 5000",
+                ()).fetchall()
         finally:
             connection.close()
     except Exception as error:  # noqa: BLE001 - a missing ledger is not a reason to fail the page
@@ -362,10 +368,9 @@ def _front_recent_events(limit: int = 5) -> tuple[list[dict[str, str]], str]:
               "procurement_award": "采购", "investment": "融资", "corporate_change": "公司变动",
               "acquisition": "并购", "product_launch": "上市", "licensing": "授权"}
     from .event_focus import classify_event
-    out: list[dict[str, str]] = []
+    from .event_selection import select_balanced
+    candidates: list[dict[str, str]] = []
     for title, kind, date, detected, source, evidence, summary in rows:
-        if len(out) >= int(limit):
-            break
         focus = classify_event({"source_id": source, "title": title, "summary": summary})
         if focus["focus"] == "off_topic":
             continue
@@ -377,15 +382,17 @@ def _front_recent_events(limit: int = 5) -> tuple[list[dict[str, str]], str]:
                     break
         except ValueError:
             url = ""
-        out.append({
-            "title": str(title or ""),
-            "url": url,
+        candidates.append({
+            "title": str(title or ""), "event_type": str(kind or ""),
+            "url": url, "importance": 0, "confidence": 0,
+            "detected_at": str(detected or ""),
             "label": labels.get(str(kind or ""), str(kind or "事件")),
             "date": str(date or "")[:10],
             "detected": str(detected or "")[:10],
             "source": str(source or ""),
         })
-    return out, ""
+    chosen = select_balanced(candidates, int(limit) + 4)[:int(limit)]
+    return chosen, ""
 
 
 def _front_recent_papers(limit: int = 5) -> tuple[list[dict[str, str]], int, str]:

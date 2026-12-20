@@ -734,6 +734,7 @@ def build_router(service: RadarService | None = None) -> APIRouter:
         import json as _json
 
         types = [value for value in (event_type or "").split(",") if value]
+        has_filters = bool(types) or bool(identity)
         since = f"-{int(days)} days"
         # SQLite's datetime() separates date and time with a space. ISO 'T' sorts
         # after it even for an earlier hour on the cutoff day. Compare instants.
@@ -774,9 +775,12 @@ def build_router(service: RadarService | None = None) -> APIRouter:
             "regulatory_approval": "批文", "safety_event": "安全", "patent": "专利",
             "procurement_award": "采购", "investment": "融资", "corporate_change": "公司变动",
             "acquisition": "并购", "product_launch": "上市", "licensing": "授权",
+            "clinical_result": "临床结果", "clinical_trial_started": "临床试验", "clinical_trial_results": "临床结果",
+            "financing": "融资", "partnership": "合作", "product_upgrade": "产品升级", "product_clearance": "产品获批",
         }
         from .event_focus import classify_event
         from .event_dedupe import dedupe_key
+        from .event_selection import select_balanced
         items = []
         seen_dedupe: dict[str, dict[str, Any]] = {}
         for row in rows:
@@ -828,13 +832,19 @@ def build_router(service: RadarService | None = None) -> APIRouter:
             collisions[key] = collisions.get(key, 0) + 1
         for item in items:
             item["title_collisions"] = collisions.get((item["title"] or "").strip().lower(), 1)
-        items = items[:int(limit)]
+        if has_filters:
+            selected = items[:int(limit)]
+            selection = "filtered"
+        else:
+            selected = select_balanced(items, int(limit))
+            selection = "balanced"
+        items = selected
 
         kinds: dict[str, int] = {}
         for item in items:
             kinds[item["identity"]["kind"]] = kinds.get(item["identity"]["kind"], 0) + 1
         return {"schema": SCHEMA, "window_days": int(days), "basis": basis, "count": len(items),
-                "by_type": by_type, "identity_kinds": kinds, "total": total, "items": items}
+                "selection": selection, "by_type": by_type, "identity_kinds": kinds, "total": total, "items": items}
 
     @router.get("/feed/admission-summary")
     def admission_summary(days: int = Query(30, ge=1, le=3650)) -> dict[str, Any]:

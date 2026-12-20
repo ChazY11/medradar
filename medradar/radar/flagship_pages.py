@@ -839,6 +839,62 @@ def _label_safety(data):
         age_html=f'<div class="fp-card"><h3>高龄（≥75 岁）证据边界</h3><p>ADVANTAGE AF Phase 1：入组 {_e(age.get("n_enrolled","—"))} 例、治疗 {_e(age.get("n_treatment","—"))} 例；年龄均值 {_e(age.get("age_mean_sd","—"))}（SD {_e(age.get("age_sd","—"))}），中位 {_e(age.get("age_median","—"))}，范围 {_e(age.get("age_range","—"))}。</p><p>SSED 未报告 &gt;75 岁亚组有效性/安全性结果（age75_subgroup_reported_in_ssed={_e(age.get("age75_subgroup_reported_in_ssed","—"))}）；S007 移除了“>75 岁数据有限”注意事项，但不能据此推断 >75 岁安全性。</p></div>'
     return f'<div class="fp-grid"><div class="fp-card"><h3>禁忌症（原始 PAF IFU，{_e(f.get("source","P230030C"))}）</h3><ul class="fp-unknowns">{_ul(f.get("contraindications"),contra)}</ul></div><div class="fp-card"><h3>警告</h3><ul class="fp-unknowns">{_ul(f.get("warnings"),warn)}</ul></div><div class="fp-card"><h3>注意事项</h3><ul class="fp-unknowns">{_ul(f.get("precautions"),prec)}</ul></div></div><div class="fp-grid" style="margin-top:12px">{age_html}<div class="fp-card"><h3>标签区分</h3><p>S007 持续性 AF 标签为单独文件（P230030S007D），不得与原始 PAF IFU 混用。</p><p class="fp-small">以上为中文辅助解读，以 FDA 原始 IFU/SSED 为准。</p></div></div><div class="fp-grid" style="margin-top:12px"><div class="fp-card"><h3>S007 标签变化（相对 P230030C）</h3><ul class="fp-unknowns"><li>适应证新增 LAPW（左心房后壁）隔离与 ADVANTAGE Phase 1；持续性 AF 限于发作 &lt; 1 年，不包括所有长程持续性 AF。</li><li>禁忌症仍为原始 6 组；警告基本未变（新增 EMI 条目引用 FARASTAR IFU、措辞统一）。</li><li>注意事项与原文一致，但“&gt;75 岁数据有限”条目在 S007 全文中缺失；不能据此推断 &gt;75 岁安全已确立。</li></ul></div><div class="fp-card"><h3>标签口径冲突处理</h3><ul class="fp-unknowns"><li>PMA：批准函与 openFDA 确认为 P230030；SSED 页脚一度显示 P240030，属来源伪影（P240030A URL 404）。</li><li>鞘管口径：IFU 标称 12F（约 4 mm）；SSED 台架验收写 13.1 Fr 鞘；两者并存，不互相替代（13.1 Fr 可能为测试夹具/公差验收口径）。</li><li>标签版本：原始 PAF 为 P230030C；S007 持续 AF 标签为 P230030S007D，不混用。</li></ul></div></div>'
 
+def _paper_assoc_data():
+    key = "paper-associations-v1"
+    if key not in _CACHE:
+        _CACHE[key] = _load_rel_json("docs/data/flagship/paper-associations-v1.json") or {}
+    return _CACHE[key]
+
+def _paper_assoc_block(fid: str) -> str:
+    data = _paper_assoc_data()
+    levels = data.get("association_levels") or {}
+    rows = [p for p in (data.get("papers") or []) if fid in (p.get("product_ids") or [])]
+    cards = []
+    for p in rows:
+        lv = str(p.get("association_level") or "")
+        cards.append(
+            '<div class="fp-card"><h3>' + _e(p.get("title") or p.get("pmid")) + '</h3>'
+            + '<p class="fp-small">PMID ' + _e(p.get("pmid")) + ' · ' + _e(p.get("journal") or "—") + ' · ' + _e(p.get("date") or "—") + ' · DOI ' + _e(p.get("doi") or "—") + '</p>'
+            + '<p><b>关联等级</b>：' + _e(levels.get(lv, lv or "—")) + '（' + _e(lv) + '）</p>'
+            + '<p><b>适用对象</b>：' + _e(p.get("model_scope") or "—") + '</p>'
+            + '<p><b>关联依据</b>：' + _e(p.get("evidence") or "—") + '</p>'
+            + '<p class="fp-small"><b>原文摘要片段</b>：' + _e(p.get("excerpt") or "—") + '</p>'
+            + '<p><a class="fp-orig" href="' + _e(p.get("url") or ("https://pubmed.ncbi.nlm.nih.gov/" + str(p.get("pmid")) + "/")) + '" target="_blank" rel="noopener noreferrer">PubMed 原文 ↗</a> <a class="fp-orig" href="/paper?id=' + _e(p.get("pmid")) + '">站内论文页 →</a></p></div>'
+        )
+    note = (data.get("product_search_notes") or {}).get(fid) if isinstance(data.get("product_search_notes"), dict) else None
+    note_html = ""
+    if isinstance(note, dict):
+        note_html = ('<div class="fp-alert"><b>PubMed 检索边界</b>：查询 <code>' + _e(note.get("query") or "—") + '</code> · 命中 ' + _e(note.get("hits")) + ' 条（' + _e(note.get("date") or "—") + '）。' + _e(note.get("note") or "") + '</div>')
+    if not cards:
+        return '<div class="fp-alert"><b>当前无经核实的型号直接研究</b>：research-package 的 publications.direct 为空或仅含技术相关线索；不把同领域论文、其他型号研究或企业提及当作目标型号直接证据。详见“研发分析”中的论文与边界说明。</div>' + note_html
+    return ('<p class="fp-small">关联等级严格区分：精确型号直接研究 / 产品系列直接研究 / 技术路线 / 方法相关 / 原文提及 / 参考文献 / 同领域候选。以下条目按已核实的摘要与研究对象分级，不将产品系列、其他型号或技术相关研究冒充目标型号直接证据。</p>'
+            + '<div class="fp-grid">' + "".join(cards) + '</div>' + note_html)
+
+def paper_product_links_html(identifier: str) -> str:
+    import re as _re
+    digits = _re.sub(r"\D", "", str(identifier or ""))
+    if not digits:
+        return ""
+    data = _paper_assoc_data(); levels = data.get("association_levels") or {}
+    rows = [p for p in (data.get("papers") or []) if str(p.get("pmid")) == digits]
+    if not rows:
+        return ""
+    cards = []
+    for p in rows:
+        for fid in p.get("product_ids") or []:
+            slug = SLUGS.get(fid, "")
+            title = ""
+            d = _load(fid) or {}
+            title = str(d.get("title_zh") or fid)
+            lv = str(p.get("association_level") or "")
+            cards.append(
+                '<div class="fp-card"><h3><a href="/flagship/' + _e(slug) + '">' + _e(title) + ' →</a></h3>'
+                + '<p><b>关联等级</b>：' + _e(levels.get(lv, lv)) + '（' + _e(lv) + '）</p>'
+                + '<p><b>适用对象</b>：' + _e(p.get("model_scope") or "—") + '</p>'
+                + '<p><b>关联依据</b>：' + _e(p.get("evidence") or "—") + '</p></div>'
+            )
+    return '<section class="card" style="margin:18px 0" id="paper-product-links"><h2>关联医疗器械与旗舰档案</h2><p class="small muted">以下关联按研究对象与摘要证据分级；产品系列/技术相关不等同于精确型号直接研究。</p><div class="fp-grid">' + "".join(cards) + '</div></section>'
+
 def _sections(data):
     ident=_identity(data)
     groups=[
@@ -846,7 +902,7 @@ def _sections(data):
         ("B · 技术与结构",[("fp-visual","产品外观与结构"),("fp-specs","技术参数数据库"),("fp-materials","材料与公开 BOM 边界"),("fp-system","系统与配套"),("fp-principle","工作原理")]),
         ("C · 监管与工程验证",[("fp-timeline","技术演进与监管"),("fp-premarket","工程验证与 FDA 审评")]),
         ("D · 临床与上市后风险",[("fp-trials","临床证据"),("fp-label","IFU 禁忌/警告与高龄边界"),("fp-postmarket","上市后风险与召回")]),
-        ("E · 竞争与技术演进",[("fp-literature","专利与论文"),("fp-competitors","竞争产品"),("fp-commercial","商业化与市场边界"),("fp-insights","研发启示"),("fp-actions","团队行动清单"),("fp-china","中国研发启示"),("fp-unknowns","未知与争议")]),
+        ("E · 竞争与技术演进",[("fp-papers","相关论文与关联等级"),("fp-literature","专利与论文"),("fp-competitors","竞争产品"),("fp-commercial","商业化与市场边界"),("fp-insights","研发启示"),("fp-actions","团队行动清单"),("fp-china","中国研发启示"),("fp-unknowns","未知与争议")]),
         ("F · 原始证据库",[("fp-page-loc","证据页码精准定位"),("fp-evidence","原始证据中心")]),
     ]
     toc="".join('<div class="fp-navgroup"><b>'+_e(group)+'</b>'+''.join(f'<a href="#{sid}">{label}</a>' for sid,label in items)+'</div>' for group,items in groups)
@@ -872,6 +928,7 @@ def _sections(data):
     body.append(_section("fp-premarket","08 · 工程验证","工程验证与 FDA 审评", _premarket(data)))
     body.append(_section("fp-trials","09 · 临床证据","临床证据：ADVENT / ADVANTAGE AF", _trials(data)))
     body.append(_section("fp-label","10 · IFU 标签安全信息","IFU 禁忌症、警告、注意事项与高龄证据边界", _label_safety(data)))
+    body.append(_section("fp-papers","相关论文与关联等级","目标型号 / 产品系列 / 技术路线论文关联", _paper_assoc_block("FARAWAVE-01")))
     body.append(_section("fp-literature","10 · 专利与论文","专利与学术研究", _literature(data)))
     body.append(_section("fp-postmarket","11 · 上市后安全","上市后风险与重点召回 Z-2278-2025", _postmarket(data)))
     body.append(_section("fp-competitors","12 · 竞争格局","竞争产品与技术路线", _competitors(data)))
@@ -888,7 +945,7 @@ PRODUCT_JS = r'''<script>
 (function(){
   var root=document.querySelector('.fp'); if(!root) return;
   var modeBtns=root.querySelectorAll('[data-depth]'); var sections=Array.from(root.querySelectorAll('.fp-section'));
-  var visible={brief:['fp-overview','fp-scope','fp-indications','fp-faq','fp-specs','fp-postmarket','fp-origdocs'],study:['fp-overview','fp-scope','fp-visual','fp-identity','fp-specs','fp-materials','fp-system','fp-principle','fp-trials','fp-label','fp-postmarket','fp-competitors','fp-insights','fp-actions','fp-china','fp-page-loc','fp-evidence']};
+  var visible={brief:['fp-overview','fp-scope','fp-indications','fp-faq','fp-specs','fp-postmarket','fp-origdocs'],study:['fp-overview','fp-scope','fp-visual','fp-identity','fp-specs','fp-materials','fp-system','fp-principle','fp-trials','fp-label','fp-postmarket','fp-competitors','fp-insights','fp-actions','fp-china','fp-papers','fp-page-loc','fp-evidence']};
   function setDepth(mode){
     modeBtns.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.depth===mode?'true':'false');});
     sections.forEach(function(s){ s.hidden = mode!=='all' && !(visible[mode]||[]).includes(s.id); });
@@ -1152,6 +1209,31 @@ def _g_visual(data, name) -> str:
         return (f'<figure class="fp-photo"><img src="{_e(src)}" alt="{_e(alt)}" loading="eager" fetchpriority="high" decoding="async"><figcaption>{_e(alt)}。来源：制造商官方公开资料，原图未修改。</figcaption></figure>')
     return ('<div class="fp-placeholder" style="min-height:220px;display:flex;align-items:center;justify-content:center;border:1px solid var(--fp-line);background:#f7faff">官方产品图片待补充<br>外观与技术描述依据 UDI 与官方公开资料</div>')
 
+def _g_page_locators(pkg):
+    docs = pkg.get("fda_documents") or pkg.get("fda_and_safety_documents") or []
+    rows = []; records = []
+    for d in docs if isinstance(docs, list) else []:
+        if not isinstance(d, dict): continue
+        doc_id = str(d.get("doc_id") or d.get("document_id") or d.get("title") or "文件")
+        dtype = str(d.get("type") or d.get("kind") or "—")
+        url = str(d.get("url") or "")
+        if url.lower().split("?")[0].endswith(".pdf"):
+            for kp in d.get("key_pages") or []:
+                if not isinstance(kp, dict): continue
+                pg = kp.get("page")
+                if not isinstance(pg, int): continue
+                href = url + "#page=" + str(pg)
+                excerpt = str(kp.get("excerpt") or kp.get("section") or "—")
+                rows.append("<tr><td><b>" + _e(doc_id) + "</b><br><span class='fp-small'>" + _e(dtype) + "</span></td><td>" + _e(excerpt) + "</td><td>PDF 物理第 <b>" + str(pg) + "</b> 页</td><td><a class='fp-orig' href='" + _e(href) + "' target='_blank' rel='noopener noreferrer'>打开第 " + str(pg) + " 页 ↗</a></td></tr>")
+        elif url.startswith(("http://", "https://")):
+            records.append('<li><a href="' + _e(url) + '" target="_blank" rel="noopener noreferrer">' + _e(doc_id) + ' ↗</a>（' + _e(dtype) + '；官方记录页，非 PDF 物理页）</li>')
+    out = ""
+    if rows:
+        out += '<div class="fp-table-wrap"><table class="fp-table"><thead><tr><th>监管文件</th><th>对应技术事实</th><th>位置</th><th>精准定位</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table></div><p class="fp-note">页码来自 research-package fda_documents.key_pages 已登记的 PDF 物理页；与印刷页码可能不同。浏览器/微信可能不自动跳页，请按“第 X 页 + 章节/摘要”核对；#page=N 为 PDF 标准参数。</p>'
+    if records:
+        out += '<h3>官方记录页</h3><ul class="fp-unknowns">' + "".join(records) + "</ul>"
+    return out or '<p class="fp-muted">当前研究包尚未登记可用的 PDF 物理页定位；请以原始文件与官方记录页为准。</p>'
+
 def generic_product_html(name: str) -> str:
     from .pages import layout
     data = _load(name)
@@ -1396,12 +1478,14 @@ def generic_product_html(name: str) -> str:
     sections = [
         ("fp-overview", "01 · 产品概览", "产品定位、型号与核心结论", "产品概览", overview),
         ("fp-specs", "02 · 关键参数", "关键参数与证据等级", "关键参数", specs_html),
+        ("fp-page-loc", "02b · 页级证据", "关键页级证据定位（PDF 物理页）", "页级证据定位", _g_page_locators(pkg)),
         ("fp-principle", "03 · 技术原理", "工作原理与核心技术", "工作原理", intro_html),
         ("fp-components", "04 · 结构", "核心部件与技术结构", "核心部件", comp_html),
         ("fp-regulatory", "05 · 监管与验证", "监管身份、路径与工程验证", "监管与验证", reg_html + '<h3>工程验证</h3>' + eng_html + docs_html),
         ("fp-clinical", "06 · 临床证据", "临床证据与研究边界", "临床证据", clin_html),
         ("fp-safety", "07 · 上市后安全", "上市后安全、召回与 MAUDE 数据", "上市后安全", post_html),
         ("fp-research", "08 · 研发分析", "研发问题、未公开边界与下一步", "研发问题与边界", '<h3>工程师应该先问的研发问题</h3>' + rd_html + '<h3>未公开 / 待核实与边界</h3>' + unk_html + '<h3>论文、专利与竞品线索</h3>' + pubs_html + research_refs + cmp_html),
+        ("fp-papers", "08b · 相关论文", "相关论文与关联等级", "相关论文", _paper_assoc_block(name)),
         ("fp-publication", "09 · 专业出版稿", "完整中文专业出版稿", "专业出版稿", pub_html),
         ("fp-evidence", "10 · 原始证据", "原始证据中心与官方来源", "原始证据中心", ev_html),
     ]

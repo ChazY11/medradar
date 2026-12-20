@@ -488,3 +488,35 @@ def test_flagship_publish_page_level_evidence():
     assert 'P230030S007D.pdf#page=2' in html
     assert 'PDF 物理第 <b>5</b> 页' in html
     assert 'S05 p2 ↗' in html and 'S04 p5 ↗' in html
+
+
+def test_flagship_publish_generic_page_locators():
+    for slug, name in F._SLUGS.items():
+        html = F.generic_product_html(name)
+        assert 'id="fp-page-loc"' in html, name
+        assert 'PDF 物理第' in html, name
+    for name, needle in [('06-INTELLIVUE-MX850','K210906.pdf#page=2'),('03-TRICLIP-G4','P230007B.pdf#page='),('04-EVOQUE','P230013B.pdf#page='),('05-VOLUSON-SIGNATURE-20','K233692.pdf#page='),('08-HUGO-RAS','K250725.pdf#page='),('09-HARMONIC-1100','K254196.pdf#page='),('10-MASIMO-ROOT','K151644.pdf#page=')]:
+        html = F.generic_product_html(name)
+        assert needle in html, (name, needle)
+        assert html.count('#page=') >= 5, name
+
+
+def test_integration_paper_product_association():
+    html = F.product_html(F._load('FARAWAVE-01'))
+    for pmid in ('40412875','41985549','39694575','39515496'):
+        assert pmid in html
+        assert '/paper?id=' + pmid in html
+    assert '精确型号直接研究' in html and '产品系列直接研究' in html and '技术路线 / 方法相关' in html
+    assert '关联等级' in html and 'id="fp-papers"' in html
+    generic = F.generic_product_html('06-INTELLIVUE-MX850')
+    assert 'id="fp-papers"' in generic and '39995316' in generic
+    assert '同领域候选' in generic and 'PubMed 检索边界' in generic
+    evita = F.generic_product_html('07-EVITA-V800')
+    assert '当前无经核实的型号直接研究' in evita and '命中 0 条' in evita
+    vol = F.generic_product_html('05-VOLUSON-SIGNATURE-20')
+    assert 'Voluson Signature 20' in vol and '命中 0 条' in vol
+    rev = F.paper_product_links_html('40412875')
+    assert '/flagship/farawave-31mm' in rev and '产品系列直接研究' in rev
+    rev_mx = F.paper_product_links_html('39995316')
+    assert '/flagship/intellivue-mx850' in rev_mx and '同领域候选' in rev_mx
+    assert F.paper_product_links_html('99999999') == ''
