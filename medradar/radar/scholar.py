@@ -468,7 +468,22 @@ def search(query: str, *, limit: int = 20, scope: str = "local", sort: str = "re
            db_path: str | None = None) -> dict[str, Any]:
     exp = expand_query(query)
     if scope == "local":
-        return search_local(query, limit=limit, sort=sort, db_path=db_path, expanded=exp)
+        local = search_local(query, limit=limit, sort=sort, db_path=db_path, expanded=exp)
+        if exp.get("identifier") and not local.get("results"):
+            # Explicit PMID/PMCID/DOI queries are public identifiers; if not yet in the local corpus,
+            # resolve via PubMed/Europe PMC and label every returned row with its real origin.
+            try:
+                ext = search_external(exp, limit=min(max(1, int(limit)), 20), sources=("pubmed", "europepmc"))
+                rows = _merge_external([], ext)
+                local["results"] = rows
+                local["total"] = len(rows)
+                local["status"].update({k: v.get("status") for k, v in ext.items()})
+                local["external_fallback"] = True
+                local["sources"] = {k: {"status": v.get("status"), "total": v.get("total"), "error": v.get("error")} for k, v in ext.items()}
+                local["note"] = "本地索引未收录该标识符；已用公开 PubMed/Europe PMC 解析，结果 origin 标注外部来源。"
+            except Exception as exc:
+                local["identifier_fallback_error"] = f"{type(exc).__name__}: {exc}"
+        return local
     local = search_local(query, limit=limit, sort=sort, db_path=db_path, expanded=exp)
     if scope == "external" and exp.get("identifier"):
         # local lookup still cheap and gives a source marker

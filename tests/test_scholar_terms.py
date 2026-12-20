@@ -25,3 +25,8 @@ def test_identifiers_and_fts():
     e = expand_query("脉冲电场消融 电极")
     expr = fts_groups(e)
     assert "pulsed field ablation" in expr and "electrode" in expr and " AND " in expr
+
+def test_dimension_variants():
+    e = expand_query("FARAWAVE 31mm")
+    assert any("31 mm" == t for t in e["expanded_terms"])
+    assert any("31-mm" == t for t in e["expanded_terms"])
