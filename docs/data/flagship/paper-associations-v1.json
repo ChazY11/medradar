@@ -69,6 +69,71 @@
       "model_scope": "FARAPULSE / pentaspline PFA system（系统级；未限定 31 mm 导管）",
       "evidence": "摘要明确提及 FARAPULSE (Boston Scientific) pentaspline PFA catheter，并与 circular PFA 平台比较；属系统/产品系列证据，不是 31 mm 独立研究。",
       "excerpt": "...the PFA system employing a pentaspline PFA catheter (FARAPULSE, Boston Scientific, Marlborough, MA) and a platform using a circular ..."
+    },
+    {
+      "pmid": "42483325",
+      "title": "Continuous BP monitoring of ICU Taiwanese patients: training-phase evaluation of oCare™ BP100 according to ISO 81060-3: 2022.",
+      "journal": "Front Med Technol",
+      "date": "2026",
+      "doi": "",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42483325/",
+      "product_ids": [
+        "06-INTELLIVUE-MX850"
+      ],
+      "association_level": "field_candidate",
+      "model_scope": "其他 IntelliVue 型号（MX800/X2）作为参考监护设备；不是 MX850",
+      "evidence": "摘要提及使用 IntelliVue MX800 与 X2 获取有创血压测量；摘要未提及 MX850，仅作为监护研究同领域候选。",
+      "excerpt": "...IntelliVue MX800 and X2) to obtain invasive blood pressure measurements for ..."
+    },
+    {
+      "pmid": "42046597",
+      "title": "Continuous Patient Monitoring in the Catheterization Laboratory: Usability and Operational Impact Assessment.",
+      "journal": "Cureus",
+      "date": "2026 Mar",
+      "doi": "",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42046597/",
+      "product_ids": [
+        "06-INTELLIVUE-MX850"
+      ],
+      "association_level": "field_candidate",
+      "model_scope": "IntelliVue X3 / MX700 等其他型号；不是 MX850",
+      "evidence": "摘要提及 Philips Hemodynamic Monitoring System with IntelliVue X3 与 MX700；未提及 MX850，应归为同系列相邻型号的临床工作流候选研究。",
+      "excerpt": "...The Philips Hemodynamic Monitoring System with IntelliVue X3, which can ... work with the monitoring devices (MX700 with IntelliVue X3) ..."
+    },
+    {
+      "pmid": "39995316",
+      "title": "A descriptive investigation of alarm activation in a critical care setting.",
+      "journal": "Nurs Crit Care",
+      "date": "2025 Mar",
+      "doi": "",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39995316/",
+      "product_ids": [
+        "06-INTELLIVUE-MX850"
+      ],
+      "association_level": "field_candidate",
+      "model_scope": "Philips IntelliVue 监护系统（未限定 MX850）",
+      "evidence": "摘要提及从 Philips Healthcare IntelliVue Patient Monitoring system 提取报警数据；未明确 MX850，作为报警管理工作流同领域候选研究。",
+      "excerpt": "...the Philips Healthcare IntelliVue® Patient Monitoring system were extracted."
     }
-  ]
+  ],
+  "product_search_notes": {
+    "06-INTELLIVUE-MX850": {
+      "query": "IntelliVue MX850",
+      "hits": 47,
+      "date": "2026-12-20",
+      "note": "PubMed 47 条主要将 MX850 作为监护/数据采集设备；未识别 MX850 产品级独立诊断/算法验证；上面的 3 篇是其他 IntelliVue 型号或 IntelliVue 监护系统同领域候选，不是 MX850 直接研究。"
+    },
+    "07-EVITA-V800": {
+      "query": "\"Evita V800\"",
+      "hits": 0,
+      "date": "2026-12-20",
+      "note": "精确检索 0 条；研究包未找到产品级独立临床/算法验证。通气模式、人机同步、报警等仅有厂商技术资料与工程/监管文件，不虚构论文。"
+    },
+    "05-VOLUSON-SIGNATURE-20": {
+      "query": "\"Voluson Signature 20\"",
+      "hits": 0,
+      "date": "2026-12-20",
+      "note": "精确检索 0 条；相关 Fetal HQ/legacy Voluson 研究不是 Signature 20 产品级验证；不把同领域研究当作目标型号直接证据。"
+    }
+  }
 }

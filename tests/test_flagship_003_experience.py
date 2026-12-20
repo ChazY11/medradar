@@ -509,7 +509,14 @@ def test_integration_paper_product_association():
     assert '精确型号直接研究' in html and '产品系列直接研究' in html and '技术路线 / 方法相关' in html
     assert '关联等级' in html and 'id="fp-papers"' in html
     generic = F.generic_product_html('06-INTELLIVUE-MX850')
-    assert 'id="fp-papers"' in generic and '当前无经核实的型号直接研究' in generic
+    assert 'id="fp-papers"' in generic and '39995316' in generic
+    assert '同领域候选' in generic and 'PubMed 检索边界' in generic
+    evita = F.generic_product_html('07-EVITA-V800')
+    assert '当前无经核实的型号直接研究' in evita and '命中 0 条' in evita
+    vol = F.generic_product_html('05-VOLUSON-SIGNATURE-20')
+    assert 'Voluson Signature 20' in vol and '命中 0 条' in vol
     rev = F.paper_product_links_html('40412875')
     assert '/flagship/farawave-31mm' in rev and '产品系列直接研究' in rev
+    rev_mx = F.paper_product_links_html('39995316')
+    assert '/flagship/intellivue-mx850' in rev_mx and '同领域候选' in rev_mx
     assert F.paper_product_links_html('99999999') == ''
