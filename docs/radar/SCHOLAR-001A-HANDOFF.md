@@ -126,3 +126,11 @@ reference_slim.db paper_meta/paper_abstract/paper_field/paper_device_link + /srv
 - Public verified: `/scholar` 200, `/scholar?q=PFA` 200, `/scholar?q=FARAWAVE%2031mm` 200, `/scholar/similar?id=40412875` 200 (ELink 100 candidates, shows 20).
 - `/scholar` defaults to local index; external only on explicit scope selection; source failures shown as unavailable/partial.
 - `/paper?id=PFA` now returns 5 Scholar candidates; its heading wording remains to be polished by engineering frontend agent.
+
+
+## 9. Round 5 enrichment & pagination (2026-12-20)
+
+- Added tools/ops/enrich_scholar_missing_metadata.py (Europe PMC batched core query) and ran production backfill: requested 352 PMCID records with missing title/abstract; added 152 titles, 42 abstracts; marked 8 retracted_notice and 64 correction_notice; 0 request errors.
+- Updated live index stats: total 8007, with_title 7876, with_abstract 7229, with_fulltext 5983, with_pmid 5972, with_pmcid 6135, with_doi 6350.
+- /api/scholar/search now accepts offset (0..500) alongside limit, returns offset/limit/next_offset; local/both scope pages via wrapper slice.
+- Note: 131 no-title PMC records remain without title from Europe PMC; 820->778 no-abstract records remain (some corrections/editorials genuinely lack abstract). Fulltext/abstract availability is explicitly returned per record.
