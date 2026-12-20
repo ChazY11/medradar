@@ -176,3 +176,10 @@
 - 证据门：35 files / 0 fail / 20 warn。
 - 交接脚本：products=10、json_files=35、md_files=92、relative_links=212、errors=0。
 - 结论：新增导航链接未引入断链或结构错误。
+
+## 26. 第 98 轮最终门复核（2026-12-20）
+
+- 证据门：**35 files / 0 fail / 20 warn**（W002×10 + W003×10；W004=0、W005=0）。
+- 交接脚本：**products=10、json_files=35、md_files=92、relative_links=212、errors=0**。
+- 覆盖：Evita datasheet 新增参数（kps 20）、IntelliVue 官方页面补充（kps 11）、Voluson G07 备注修正、出版稿深读链接与开放缺口登记表均已纳入。
+- 结论：结构/引用一致性通过；未改产品事实/UI/生产。
