@@ -79,3 +79,7 @@ python tools/flagship_handoff_check.py
 - 交接脚本：products=10、json_files=35、md_files=91、relative_links=193、errors=0。
 - 生产：仍仅 `/flagship/farawave-31mm` 上线；其余 9 款资料准备中/路由 404。
 - 研究交付层与聚合元数据已闭环；剩余为 ROLE03 页面发布/医学审阅与 ROLE02 schema v0.1/v0.2 决策。
+
+
+## 8. 开放证据缺口登记
+- [OPEN-GAPS-REGISTER-2026-12-20.md](OPEN-GAPS-REGISTER-2026-12-20.md)：十款 research-package unknowns 原始条目汇总（共 63 项）。
