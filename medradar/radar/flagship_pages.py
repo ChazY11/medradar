@@ -512,6 +512,10 @@ def _postmarket(data):
     _ycs=" · ".join(f"{_e(k)}：{_e(v)}" for k,v in sorted(_yc.items())) if isinstance(_yc,dict) else "—"
     _tpl="".join(f'<li>{_e(_tpm.get(k,k))}（{_e(v)}）</li>' for k,v in list((_tp or {}).items())[:6]) if isinstance(_tp,dict) else ""
     out.append(f'<div class="fp-grid" style="margin-top:12px"><div class="fp-card"><h3>年度分布</h3><p>{_ycs}</p><p class="fp-small">按 FDA MAUDE 31 mm 品牌词检索的年度报告数；不是发生率。</p></div><div class="fp-card"><h3>主要问题（Top 6）</h3><ul class="fp-unknowns">{_tpl}</ul><p class="fp-small">一条报告可有多个问题；未识别设备/使用问题类占比较高，不应直接归因于器械故障。</p></div></div>')
+    _kw=a.get("keyword_narrative_counts") or {}
+    _kwm={"perforat":"穿孔相关词","tamponad":"心包填塞相关词","stroke":"卒中","death":"死亡","crack":"裂纹","fracture":"断裂","electrode":"电极","disconnect":"连接断开","phrenic":"膈神经","thromb":"血栓","steam pop":"蒸汽爆裂","coronary spasm":"冠状动脉痉挛"}
+    _kwl="".join(f'<li>{_e(_kwm.get(k,k))}（{_e(v)}）</li>' for k,v in (_kw or {}).items()) if isinstance(_kw,dict) else ""
+    out.append(f'<div class="fp-card" style="margin-top:12px"><h3>叙述关键词初筛（31 mm 品牌词）</h3><ul class="fp-unknowns">{_kwl}</ul><p class="fp-small">关键词初筛不是发生率或因果结论；未去重，单条叙述可命中多个关键词。裂纹/断裂等词可与召回 Z-2278-2025 电极环问题交叉参考，但不能单独证明批次或故障率。</p></div>')
     for r in data.get("recalls") or []:
         if isinstance(r, dict):
             batches="、".join(str(b) for b in (r.get("batch_numbers") or [])[:6])
