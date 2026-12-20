@@ -844,3 +844,9 @@ def test_card_company_and_tech_follow_limits():
     js = mr.SCRIPT
     for token in ["if(prefs.selected_company_ids.length>=MR_LIMITS.selected_company_ids){toast('关注企业已达上限 '+MR_LIMITS.selected_company_ids+' 家');return;}", "if(prefs.selected_domains.length>=MR_LIMITS.selected_domains){toast('关注技术方向已达上限 '+MR_LIMITS.selected_domains+' 个');return;}"]:
         assert token in js, token
+
+
+def test_reduce_muted_domains_limit():
+    js = mr.SCRIPT
+    for token in ["if(oldM.length>=MR_LIMITS.discovery_muted_domains&&_wasNew){toast('被减少的推荐已达上限 '+MR_LIMITS.discovery_muted_domains+' 个，请在设置中恢复');return;}", "prefs.discovery_muted_domains=_merged.slice(0,MR_LIMITS.discovery_muted_domains);"]:
+        assert token in js, token
