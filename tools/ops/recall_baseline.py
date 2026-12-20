@@ -17,6 +17,11 @@
 （同一轮量到：`published_at="2024-02-20"` 在 TZ=Asia/Shanghai 的机器上变成 2024-02-19T16:00Z，世界日期印成
 2024-02-19，时延 1.0 天印成 1.3 天）。
 
+**样本自己的一行写坏了不会中断整轮。** `date` 不是日期的那一行判不了「同一件事」：`same_event` 是 `None`
+（既不是同一件事，也不是另一件事），**不计入发现率的分母**（`events_rated` 写出分母是多少），行内标明
+「样本日期不可用」并印出它的 id——位置在 `keyword_coverage` 里照旧，因为关键词检索从来不读样本日期。
+以前 `_moment(event["date"] + "T00:00:00Z")` 直接抛 `ValueError`，10 条样本里 1 条写错，9 条一起没有结果。
+
 **样本本身是 C 级证据。** `RECALL_BASELINE_V0.json` 里的日期与表述由本会话凭公开知识整理，
 **没有逐条核一手公告**。所以：
   · 「我们发现了吗」——A 级（可直接查库复现）；
@@ -126,7 +131,13 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
     date all give `latency_days: null` and name the reason; a negative number is a contradiction in the row, not
     a fast discovery, and it no longer enters the median.
     """
-    date = _moment(event["date"] + "T00:00:00Z")
+    # A malformed sample date must not end the run: the sample file is hand-compiled prose (grade C) and it is
+    # the one input a human edits, so it is the likelier place for a bad string. `_moment(event["date"] + "T00:00:00Z")`
+    # raised `ValueError: Invalid isoformat string` and aborted all 10 events - the same shape already fixed for a
+    # ledger row's `event_at`. A row whose own date cannot be parsed is not judged "same event" at all
+    # (`same_event: None`) rather than silently counted as **another** event, and it leaves the discovery-rate
+    # denominator instead of being hidden inside it.
+    date = _parse_or_none(event.get("date"))
     # Corpus-wide means **every** row. Both scans used to read `ORDER BY <observed> LIMIT 400000` into
     # `.fetchall()`: past 400,000 rows the ascending limit keeps the **oldest** rows and silently drops the
     # newest ones - and a dropped hit is printed as 「未发现」, which is a coverage claim, not a query note.
@@ -175,7 +186,7 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
                            "seen_basis": "first_detected_at"})
 
     if not candidates:
-        return {"id": event["id"], "found": False,
+        return {"id": event["id"], "found": False, "sample_date_invalid": date is None,
                 "reason": "no observation or event title matched company ∩ product anywhere in the corpus"}
 
     def _world(item: dict) -> datetime | None:
@@ -192,11 +203,17 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
         world = _world(item)
         if world is None:
             return (1, 0.0)
+        if date is None:
+            # Nothing to measure distance against: take the earliest dated row, i.e. the first time the corpus
+            # met this company ∩ product. Deterministic, and only reachable from a sample row with no usable date.
+            return (0, world.timestamp())
         return (0, abs((world - date).total_seconds()))
 
     best = min(candidates, key=_rank)
     world = _world(best)
-    same_event = world is not None and abs((world - date).total_seconds()) <= SAME_EVENT_DAYS * 86400
+    # `None` when the sample's own date is unusable: not judged, which is neither "this event" nor "another".
+    same_event = None if date is None else (
+        world is not None and abs((world - date).total_seconds()) <= SAME_EVENT_DAYS * 86400)
 
     # Disclosure → discovery, from this row's own public date. No public date, no latency: printing one against
     # the sample's date is how a row labelled 「世界日期未核」 carried a confident number.
@@ -227,6 +244,7 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
     # `world_date` is the *parsed* date (or None): a malformed `event_at` must read as "not verified",
     # not be passed to the report as a raw string that then prints as 「另一件事」.
     return {"id": event["id"], "found": True, "best": best,
+            "sample_date_invalid": date is None,
             "world_date": world.strftime("%Y-%m-%d") if world is not None else None,
             "latency_days": latency,
             "latency_missing": missing,
@@ -249,16 +267,25 @@ def run(db: str, baseline_path: str) -> dict:
     same_event = [item for item in results if item.get("same_event")]
     latencies = [item["latency_days"] for item in same_event if item.get("latency_days") is not None]
     total = len(results)
+    # A sample row whose own `date` is not a date cannot be judged "this event or another", so it is **out of
+    # the discovery-rate denominator** and counted separately with its id - never left in as a silent `False`,
+    # which would report a data problem as a missed detection. Keyword coverage still counts it: the search
+    # never used the sample date, so dropping it there would throw away a real statement about coverage.
+    unrated = [item for item in results if item.get("sample_date_invalid")]
+    rated = total - len(unrated)
     return {"baseline": baseline_path,
             # The match is corpus-wide by design (see `search`). Stated instead of a window the code never applied.
             "match_scope": "corpus-wide",
             "same_event_days": SAME_EVENT_DAYS,
-            "events": total, "found": len(found), "missed": total - len(found),
+            "events": total, "events_rated": rated,
+            "sample_date_invalid": len(unrated),
+            "sample_date_invalid_ids": [item["id"] for item in unrated],
+            "found": len(found), "missed": total - len(found),
             "same_event": len(same_event),
             # Two different questions with two different answers (R20: 8/10 vs 1/10). Both are printed, and the
             # one the founder measures is `discovery_rate` - never `keyword_coverage`.
             "keyword_coverage": round(len(found) / total, 3) if total else None,
-            "discovery_rate": round(len(same_event) / total, 3) if total else None,
+            "discovery_rate": round(len(same_event) / rated, 3) if rated else None,
             "latency_median_days": round(statistics.median(latencies), 1) if latencies else None,
             "latency_n": len(latencies),
             # Rows carrying no latency number because their two dates contradict each other. Counted rather
@@ -270,9 +297,11 @@ def run(db: str, baseline_path: str) -> dict:
             # conclusion depends on which of the two the seven are (they were **another, later event**), and an
             # undated row is not a counter-example - it is an unrated row. Counted separately so neither can be
             # mistaken for the other.
+            # `is False`, not `not ...`: a row with no usable sample date carries `same_event: None` and is
+            # un-rated, not "another event" - counting it here would put a judging failure in the bin of findings.
             "other_event": sum(1 for item in results
                                if item["found"] and item.get("world_date")
-                               and not item.get("same_event")),
+                               and item.get("same_event") is False),
             "world_date_unverified": sum(1 for item in results
                                          if item["found"] and not item.get("world_date")),
             "results": results}
@@ -291,8 +320,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     print(f"漏报基准 v0 · {report['events']} 条外部已知事件 · "
           f"全库匹配（不按时间窗口过滤）· 同一件事判定 ±{report['same_event_days']} 天")
-    print(f"同事件发现 {report['same_event']}/{report['events']} ({(report['discovery_rate'] or 0) * 100:.1f}%)"
-          f"   ← 发现率：世界日期与样本日期相差 ≤{SAME_EVENT_DAYS} 天")
+    denominator_note = ""
+    if report["sample_date_invalid"]:
+        denominator_note = (f"（分母 {report['events_rated']} = {report['events']} 条中剔除 "
+                           f"{report['sample_date_invalid']} 条样本日期不可用）")
+    print(f"同事件发现 {report['same_event']}/{report['events_rated']}"
+          f" ({(report['discovery_rate'] or 0) * 100:.1f}%)"
+          f"   ← 发现率：世界日期与样本日期相差 ≤{SAME_EVENT_DAYS} 天{denominator_note}")
     print(f"关键词覆盖 {report['found']}/{report['events']} ({(report['keyword_coverage'] or 0) * 100:.1f}%)"
           f"   ← 只是「同公司 ∩ 同产品」出现在标题里，**不是**发现了同一件事")
     # Printed only when the kind occurs. Two existing tests read a one-row ledger and assert the report does
@@ -307,6 +341,10 @@ def main(argv: list[str] | None = None) -> int:
                      f"（行里没有可用日期，判不了是不是同一件事——不是没发现）")
     if kinds:
         print("其中：" + " · ".join(kinds))
+    if report["sample_date_invalid"]:
+        print(f"样本日期不可用 {report['sample_date_invalid']} 条"
+              f"（{', '.join(report['sample_date_invalid_ids'])}）——这些行的 date 不是日期，"
+              f"既不能算「同一件事」也不能算「另一件事」，**不计入发现率分母**，仍计入关键词覆盖")
     median = report["latency_median_days"]
     print(f"同事件时延中位数 {'—' if median is None else f'{median} 天'}（{report['latency_n']} 条可计）"
           f"   ← 披露日 → 首次观测日；无公开日期的行不报时延")
@@ -317,7 +355,9 @@ def main(argv: list[str] | None = None) -> int:
     for item in report["results"]:
         if item["found"]:
             best = item["best"]
-            if item.get("same_event"):
+            if item.get("sample_date_invalid"):
+                agrees = "样本日期不可用"
+            elif item.get("same_event"):
                 agrees = "同一件事"
             elif item.get("world_date"):
                 agrees = "另一件事"
@@ -338,6 +378,8 @@ def main(argv: list[str] | None = None) -> int:
                 late = f"时延 {item['latency_days']:>8.1f} 天（{item['latency_basis']}）"
             print(f"  ✓ {item['id']:<26} {best['kind']:<11} {best['source']:<20} "
                   f"世界日期 {world:<10} {late} · {agrees} · {best['title'][:36]}")
+        elif item.get("sample_date_invalid"):
+            print(f"  ✗ {item['id']:<26} 未发现 · 样本日期不可用（这条未计入发现率分母）")
         else:
             print(f"  ✗ {item['id']:<26} 未发现")
     print("\n「未发现」是覆盖面的陈述，不是错误；要把它变成漏报率，需要逐条核一手来源并配人工标注。")

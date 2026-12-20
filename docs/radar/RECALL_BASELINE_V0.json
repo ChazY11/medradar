@@ -13,6 +13,7 @@
     "world_date": "observation 取 event_at，缺失或格式不对时退回 published_at；intel_event 取 event_date。日期不带时间或时区时按 UTC 解析，不按跑这个工具的机器的时区。",
     "latency": "披露 → 发现，用**记录自己的公开日期**而不是样本里手写的日期：observation 取 published_at（缺失或格式不对时退回 event_at）→ first_observed_at；intel_event 取 source_published_at（来源的发布时刻；缺失或格式不对时退回 event_date）→ first_detected_at。缺任一日期、或首次观测早于公开日期，都**不报时延**（latency_days: null），行内写明缺的是哪一个。",
     "median": "时延中位数只算「同一件事」且带时延数字的行，并写出计了几条（latency_n）；观测早于公开日期的行被数出来（latency_inconsistent），不悄悄剔除。",
+    "sample_date": "样本行的 date 不是日期时，这一行判不了「同一件事」（same_event 为 null，既不算同一件事也不算另一件事），**不计入发现率的分母**（events_rated 写出分母），行内标「样本日期不可用」并列出 id；它仍计入关键词覆盖，因为关键词检索不读样本日期。整轮不会因此中断。",
     "declared_by_the_tool": "本段由 tools/ops/recall_baseline.py 实现，tests/test_recall_baseline_declared_rule_matches_the_tool.py 钉住两者一致（工具本身不读 match_rule，所以声明与实现漂移过一轮）。"
   },
   "events": [
