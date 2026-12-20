@@ -652,3 +652,8 @@
 ## 111. Round 175 · PDF 隐藏内部数据库路径
 
 - PDF S12 不再输出 internal:/// 与 /srv/medradar 路径，改为“内部数据库（非公开，不提供外链）”；15 页、966,226 bytes、25,206 字符、0 空白页、0 内部路径。
+
+
+## 112. Round 176 · S12 内部数据库标题中文化
+
+- 页面与 PDF 的 S12 显示标题改为“MedRadar 内部数据库记录（FARAWAVE / FARAPULSE / P230030 事件与报告）”，不再出现 radar.db 文件名；原始 JSON 标题保留。PDF 15 页、966,262 bytes、25,184 字符。
