@@ -768,3 +768,9 @@ def test_main_search_escape_clears_query():
     js = mr.SCRIPT
     token = "document.getElementById('mr-q').addEventListener('keydown',function(e){if(e.key==='Escape'&&(this.value||ui.query)){if(e.preventDefault)e.preventDefault();this.value='';ui.query='';renderAll();}});"
     assert token in js
+
+
+def test_toast_replacement_preserves_focus():
+    js = mr.SCRIPT
+    for token in ["var old=document.querySelector('.mr-toast');var _oldFocus=!!(old&&old.contains(document.activeElement));if(old)old.remove();", "if(_oldFocus){var _nf=box.querySelector('button');if(_nf){try{_nf.focus();}catch(_e){}}else{var _nt=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');if(_nt){try{_nt.focus();}catch(_e){}}}}"]:
+        assert token in js, token
