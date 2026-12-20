@@ -131,6 +131,9 @@ def expand_query(query: str) -> dict[str, Any]:
             if len(token) == 1 and token.isascii():
                 continue
             g = [token]
+            _dim = re.fullmatch(r"(\d+)(mm|cm|fr|MHz|GHz|Hz|ml|kg|g)", token, re.IGNORECASE)
+            if _dim:
+                g = list(dict.fromkeys([token, _dim.group(1) + " " + _dim.group(2).lower(), _dim.group(1) + "-" + _dim.group(2).lower()]))
             if g not in groups:
                 groups.append(g)
     out["groups"] = groups
