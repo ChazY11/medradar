@@ -1,6 +1,6 @@
 {
   "schema": "flagship-002.real-product-images.v1",
-  "generated_at": "2026-12-20T15:10:00+08:00",
+  "generated_at": "2026-12-20T16:40:00+08:00",
   "policy": {
     "source": "Official manufacturer product pages, official brochures/IFU, or regulator documents only",
     "generated_images": "not allowed in public frontend",
@@ -16,9 +16,9 @@
   "counts": {
     "products": 10,
     "in_use_official": 1,
-    "official_image_ready": 7,
-    "pending_official_image": 2,
-    "official_assets_total": 12
+    "official_image_ready": 9,
+    "pending_official_image": 0,
+    "official_assets_total": 14
   },
   "products": [
     {
@@ -200,9 +200,25 @@
       "product_id": "07-EVITA-V800",
       "brand": "Draeger",
       "product": "Evita V800",
-      "status": "pending_official_image",
+      "status": "official_image_ready",
       "official_source_page": "https://www.draeger.com/en_US/Products/Ventilation/Evita-V800",
-      "assets": [],
+      "assets": [
+        {
+          "asset_id": "EVITA-IMG1",
+          "local_path": "/flagship/assets/evita-v800-official.jpg",
+          "url": "https://www.draeger.com/Media/Content/Products/Slideshow/D-3636-2019.jpg?imwidth=1200",
+          "source": "Dräger official Evita V800 product page image D-3636-2019",
+          "source_type": "official_product_photo",
+          "dimensions": "1024x683",
+          "sha256": "7086808c53e2b957ed1bd440bb3cd7a477c91a58117a2481315f838721750d29",
+          "alt": "Dräger Evita V800 官方产品图（显示屏/主机/台车）",
+          "status": "downloaded_official_reviewed",
+          "wired_in": [
+            "flagship_pages.py"
+          ],
+          "note": "Official Dräger image downloaded 2026-12-20 via no-proxy browser/curl; visually reviewed; founder granted non-commercial use permission 2026-12-20; copyright Dräger"
+        }
+      ],
       "note": "Draeger product page returned HTTP 403; official product photo URL not verified yet."
     },
     {
@@ -232,9 +248,25 @@
       "product_id": "09-HARMONIC-1100",
       "brand": "J&J MedTech / Ethicon",
       "product": "HARMONIC 1100",
-      "status": "pending_official_image",
+      "status": "official_image_ready",
       "official_source_page": "https://www.jnjmedtech.com/en-US/products/surgery/surgical-energy/harmonic-1100-shears/",
-      "assets": [],
+      "assets": [
+        {
+          "asset_id": "HARMONIC-IMG1",
+          "local_path": "/flagship/assets/harmonic-1100-official.jpg",
+          "url": "https://www.jnjmedtech.com/sites/default/files/styles/picture_tag_scale_620/public/2023-08/HAR1136%20Quarter%20Profile%20left-compressed-compressed%20%281%29.jpg?h=55e55eb7&itok=HO3qCXEf",
+          "source": "J&J MedTech official HARMONIC 1100 Shears product page (HAR1136 Quarter Profile image)",
+          "source_type": "official_product_photo",
+          "dimensions": "620x349",
+          "sha256": "dcf1f2bfc68f5f352a8b765efc10ffe0afdbacd5b31d0ebf18d0d8a263b34588",
+          "alt": "Ethicon HARMONIC 1100 Shears 官方产品图（HAR1136）",
+          "status": "downloaded_official_reviewed",
+          "wired_in": [
+            "flagship_pages.py"
+          ],
+          "note": "Official J&J MedTech image downloaded 2026-12-20 via no-proxy browser/curl; visually reviewed; founder granted non-commercial use permission 2026-12-20; copyright J&J/Ethicon"
+        }
+      ],
       "note": "Official page returned HTTP 403; no official product image URL verified yet."
     },
     {
