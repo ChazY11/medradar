@@ -534,7 +534,7 @@ def test_safety_toggle_and_summary_aria():
 
 def test_reset_all_requires_second_click():
     js = mr.SCRIPT
-    for token in ['resetAll.dataset.armed', '再点一次确认重置', '重置全部偏好', "toast('已重置全部偏好')"]:
+    for token in ['resetAll.dataset.armed', '再点一次确认重置', '重置全部偏好', "toast(_saved?'已重置全部偏好'"]:
         assert token in js, token
 
 
@@ -861,3 +861,9 @@ def test_panel_checkbox_limits():
 def test_discovery_tab_does_not_overwrite_default_view():
     js = mr.SCRIPT
     assert "ui.mode=m;if(m!=='discovery'){prefs.default_view=m;savePrefs(prefs);}renderAll();" in js
+
+
+def test_storage_failure_warning_and_toasts():
+    js = mr.SCRIPT
+    for token in ["if(!storageOk)parts.push('浏览器存储写入失败：本次更改仅在当前页面有效，刷新或关闭后不会保留');", "toast(_saved?'设置已保存，我的情报已更新':'浏览器无法保存设置，本次设置仅在当前页面生效');", "toast(_saved?'已保存为我的关注':'浏览器无法保存设置，本次操作仅在当前页面生效');", "toast(_saved?'已重置全部偏好':'浏览器无法保存设置，本次操作仅在当前页面生效');"]:
+        assert token in js, token
