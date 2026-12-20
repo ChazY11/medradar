@@ -84,7 +84,15 @@ def _src_links(text, data=None) -> str:
     out = []
     for part in parts:
         if re.fullmatch(r"S(?:0[1-9]|1[0-9]|2[0-9])", part or ""):
-            out.append('<a class="fp-src-ref" href="#src-' + _e(part) + '">' + _e(part) + '</a>')
+            _t = ""
+            if isinstance(data, dict):
+                for _s in (data.get("sources") or []):
+                    if isinstance(_s, dict) and str(_s.get("id")) == str(part):
+                        _t = str(_s.get("title") or "")
+                        break
+            _t = _clean(_t)
+            _lbl = (_t[:34] + ("…" if len(_t) > 34 else "")) if _t else "原始来源"
+            out.append('<a class="fp-src-ref" href="#src-' + _e(part) + '" title="查看原始来源：' + _e(_t or "来源索引") + '">' + _e(_lbl) + '</a>')
             if part in urls:
                 out.append('<a class="fp-src-ref fp-orig-mini" href="' + _e(urls[part]) + '" target="_blank" rel="noopener noreferrer" title="打开原文">↗</a>')
         else:
@@ -457,7 +465,14 @@ def _page_jumps(source_text, data):
             seen.add(key)
             u = _page_url(data, sid, pg)
             if u:
-                out.append('<a class="fp-src-ref" href="' + _e(u) + '" target="_blank" rel="noopener noreferrer" title="' + _e(topic) + '">' + _e(sid) + ' p' + str(pg) + ' ↗</a>')
+                _t = ""
+                for _s in (data or {}).get("sources") or []:
+                    if isinstance(_s, dict) and str(_s.get("id")) == str(sid):
+                        _t = str(_s.get("title") or "")
+                        break
+                _t = _clean(_t)
+                _label = (_t[:28] + ("…" if len(_t) > 28 else "")) if _t else "原始来源"
+                out.append('<a class="fp-src-ref" href="' + _e(u) + '" target="_blank" rel="noopener noreferrer" title="' + _e(topic) + '">' + _e(_label) + ' 第' + str(pg) + '页 ↗</a>')
     return " · ".join(out)
 def _page_locators(data):
     rows = []
@@ -469,7 +484,8 @@ def _page_locators(data):
         for pg, topic in pages:
             u = _page_url(data, sid, pg)
             if not u: continue
-            rows.append("<tr><td><a class='fp-src-ref' href='#src-" + _e(sid) + "'>" + _e(sid) + "</a></td><td>" + _e(title) + "</td><td>" + _e(topic) + "</td><td>PDF 物理第 <b>" + str(pg) + "</b> 页</td><td><a class='fp-orig' href='" + _e(u) + "' target='_blank' rel='noopener noreferrer'>打开第 " + str(pg) + " 页 ↗</a></td></tr>")
+            _lab = (_clean(title)[:30] + ("…" if len(_clean(title)) > 30 else "")) if _clean(title) else "原始来源"
+            rows.append("<tr><td><a class='fp-src-ref' href='#src-" + _e(sid) + "' title='查看原始来源：" + _e(title) + "'>" + _e(_lab) + "</a></td><td>" + _e(title) + "</td><td>" + _e(topic) + "</td><td>PDF 物理第 <b>" + str(pg) + "</b> 页</td><td><a class='fp-orig' href='" + _e(u) + "' target='_blank' rel='noopener noreferrer'>打开第 " + str(pg) + " 页 ↗</a></td></tr>")
     if not rows:
         return '<p class="fp-muted">尚未登记页级证据定位。</p>'
     table = '<div class="fp-table-wrap"><table class="fp-table"><thead><tr><th>来源</th><th>原始文件</th><th>对应技术事实</th><th>位置</th><th>精准定位</th></tr></thead><tbody>' + "".join(rows) + "</tbody></table></div>"
