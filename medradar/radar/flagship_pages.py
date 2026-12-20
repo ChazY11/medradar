@@ -247,6 +247,8 @@ PAGE_CSS = """
 .fp-skip{position:absolute;left:-9999px;top:0;z-index:100;background:#fff;color:var(--fp-accent);padding:8px 12px;border:1px solid var(--fp-accent);border-radius:3px}.fp-skip:focus{left:12px}
 
 @media print{#fp-progress{display:none!important}}
+
+.fp-crumb{font-size:12px;color:var(--fp-muted);margin:0 0 6px}.fp-crumb a{color:var(--fp-accent);text-decoration:none}.fp-crumb a:hover{text-decoration:underline}
 """
 
 def _visual_block(data=None) -> str:
@@ -505,6 +507,11 @@ def _postmarket(data):
     ets_zh=" · ".join(f"{_etmap.get(k,k)}（{k}）{v}" for k,v in (ets or {}).items()) if isinstance(ets,dict) else "—"
     out=[f'<div class="fp-alert"><b>读法警示</b>：报告数不等于发生率；没有分母，不能计算故障率。宽口径包含所有 FARAWAVE 品牌变体与报告类型，不是单一型号计数（查询日期 2026-12-19）。</div>']
     out.append(f'<div class="fp-grid" style="margin-top:12px"><div class="fp-card"><h3>宽口径品牌检索</h3><p>总数 <b>{_e(pm.get("total_at_query") or "—")}</b>；包含所有 FARAWAVE 品牌变体与报告类型，不是单一型号计数。</p></div><div class="fp-card"><h3>31 mm 品牌词分析</h3><p>总数 <b>{_e(a.get("total") or "—")}</b> · 事件类型：{_e(ets_zh)}</p><p class="fp-small">精确 UDI 命中 {_e(a.get("udi_exact_target") or "—")}；这是报告记录，不是发生率。</p></div></div>')
+    _yc=a.get("year_counts") or {}; _tp=a.get("top_product_problems") or {}
+    _tpm={"Adverse Event Without Identified Device or Use Problem":"未识别设备或使用问题的不良事件","Entrapment of Device":"装置嵌顿","Off-Label Use":"超说明书使用","Detachment of Device or Device Component":"装置或组件脱落","Improper Flow or Infusion":"流量/灌注异常","Material Twisted/Bent":"材料扭曲/弯曲","Fluid/Blood Leak":"液体/血液泄漏","Positioning Failure":"定位失败","Material Integrity Problem":"材料完整性问题","Device Contamination with Chemical or Other Material":"器械被化学或其他物质污染"}
+    _ycs=" · ".join(f"{_e(k)}：{_e(v)}" for k,v in sorted(_yc.items())) if isinstance(_yc,dict) else "—"
+    _tpl="".join(f'<li>{_e(_tpm.get(k,k))}（{_e(v)}）</li>' for k,v in list((_tp or {}).items())[:6]) if isinstance(_tp,dict) else ""
+    out.append(f'<div class="fp-grid" style="margin-top:12px"><div class="fp-card"><h3>年度分布</h3><p>{_ycs}</p><p class="fp-small">按 FDA MAUDE 31 mm 品牌词检索的年度报告数；不是发生率。</p></div><div class="fp-card"><h3>主要问题（Top 6）</h3><ul class="fp-unknowns">{_tpl}</ul><p class="fp-small">一条报告可有多个问题；未识别设备/使用问题类占比较高，不应直接归因于器械故障。</p></div></div>')
     for r in data.get("recalls") or []:
         if isinstance(r, dict):
             batches="、".join(str(b) for b in (r.get("batch_numbers") or [])[:6])
@@ -826,6 +833,8 @@ PRODUCT_JS = r'''<script>
   root.querySelectorAll('.fp-photo img').forEach(function(img){ img.addEventListener('click', function(){ window.open(img.currentSrc||img.src, '_blank', 'noopener'); }); });
   root.querySelectorAll('.fp-mobile-toc a').forEach(function(a){ a.addEventListener('click', function(){ var d=a.closest('details'); if(d) d.open=false; }); });
   var _pr=document.createElement('div'); _pr.id='fp-progress'; _pr.setAttribute('aria-hidden','true'); _pr.style.cssText='position:fixed;top:0;left:0;height:3px;width:0;background:var(--fp-accent);z-index:100;pointer-events:none'; document.body.appendChild(_pr); function _uppr(){ var d=document.documentElement; var max=(d.scrollHeight-d.clientHeight); var cur=(window.scrollY||d.scrollTop||0); _pr.style.width=(max>0?Math.min(100,Math.max(0,(cur/max)*100)):0)+'%'; } window.addEventListener('scroll', _uppr, {passive:true}); window.addEventListener('resize', _uppr); _uppr();
+  var _closedBeforePrint=[]; window.addEventListener('beforeprint', function(){ _closedBeforePrint=[]; root.querySelectorAll('details').forEach(function(d){ if(!d.open){ _closedBeforePrint.push(d); d.open=true; } }); }); window.addEventListener('afterprint', function(){ _closedBeforePrint.forEach(function(d){ d.open=false; }); _closedBeforePrint=[]; });
+  try{ window.addEventListener('beforeunload', function(){ try{ sessionStorage.setItem('fp-scroll-y', String(window.scrollY)); }catch(e){} }); var _nav=performance.getEntriesByType('navigation')[0]; if(_nav && _nav.type==='reload' && !location.hash){ var _sy=sessionStorage.getItem('fp-scroll-y'); if(_sy){ setTimeout(function(){ window.scrollTo(0, parseInt(_sy,10)||0); }, 80); } } }catch(e){}
 })();
 </script>'''
 
@@ -837,13 +846,14 @@ def product_html(data) -> str:
     if is_fara:
         hero = f'''<style>{PAGE_CSS}</style><div class="fp">
 <div class="fp-hero fp-hero--product">
+<nav class="fp-crumb" aria-label="面包屑"><a href="/flagship">旗舰技术档案</a> <span aria-hidden="true">/</span> <span>FARAWAVE 1.0 31 mm</span></nav>
  <div class="fp-hero-grid">
   <div class="fp-hero-copy">
    <div class="fp-eyebrow">MedRadar Intelligence · 旗舰技术档案</div>
    <p class="fp-hero-company">波士顿科学 · Boston Scientific</p>
    <h1>{_e(title)}</h1>
    <p class="fp-sub">{_e(data.get("title_en") or "")}</p>
-   <p class="fp-small" style="margin:4px 0 0">证据截止 {_e(str(data.get("generated_at") or "2026-12-19")[:10])} · {len(data.get("sources") or [])} 条原始来源（A 级 {sum(1 for _s in (data.get("sources") or []) if str(_s.get("evidence_grade") or _s.get("grade") or "").lower().startswith("a"))} · B 级 {sum(1 for _s in (data.get("sources") or []) if str(_s.get("evidence_grade") or _s.get("grade") or "").lower().startswith("b"))} · C 级 {sum(1 for _s in (data.get("sources") or []) if str(_s.get("evidence_grade") or _s.get("grade") or "").lower().startswith("c"))}） · 每条来源附中文摘要与原文链接 · 中文为辅助翻译</p>
+   <p class="fp-small" style="margin:4px 0 0">证据截止 {_e(str(data.get("generated_at") or "2026-12-19")[:10])} · {len(data.get("sources") or [])} 条原始来源（A 级 {sum(1 for _s in (data.get("sources") or []) if str(_s.get("evidence_grade") or _s.get("grade") or "").lower().startswith("a"))} · B 级 {sum(1 for _s in (data.get("sources") or []) if str(_s.get("evidence_grade") or _s.get("grade") or "").lower().startswith("b"))} · C 级 {sum(1 for _s in (data.get("sources") or []) if str(_s.get("evidence_grade") or _s.get("grade") or "").lower().startswith("c"))}） · 每条来源附中文摘要与原文链接 · 中文为辅助翻译 · <a href="{_e(next((_s.get("url") for _s in (data.get("sources") or []) if _s.get("id")=="S01"), ""))}" target="_blank" rel="noopener noreferrer">官方产品页 ↗</a></p>
    <p class="fp-hero-one">用于药物难治性、复发性、症状性阵发性心房颤动肺静脉隔离的脉冲电场消融（Pulsed Field Ablation，PFA）导管；31 mm 目标型号。</p>
    <div class="fp-keygrid">
     <div class="fp-stat"><b>31 mm</b><span>完全展开远端直径（目标型号）</span></div>

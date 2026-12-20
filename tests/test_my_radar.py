@@ -705,17 +705,48 @@ def test_toggle_chips_have_aria_pressed():
 
 def test_toast_removal_restores_tab_focus():
     js = mr.SCRIPT
-    for token in ["undo();box.remove();var _t=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');", "if(box.parentNode){if(box.contains(document.activeElement)){var _t=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');"]:
+    for token in ["undo();box.remove();var _t=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');", "var _removeToast=function(){if(!box.parentNode)return;if(box.contains(document.activeElement)){_tt=setTimeout(_removeToast,1500);return;}box.remove();};"]:
         assert token in js, token
 
 
 def test_renderall_keeps_card_action_focus():
     js = mr.SCRIPT
-    for token in ["var _ae=document.activeElement,_rfocus=null;", "var _arow=_ae.closest('#daily-list>li');", "_rfocus={idx:_arow.dataset.mrIndex,act:_ae.dataset.mrAction};", "var _rb=rows[_ri].querySelector('[data-mr-action=\"'+_rfocus.act+'\"]');", "if(_rback){try{_rback.focus();}catch(_e){}}else{var _rt=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');"]:
+    for token in ["var _ae=document.activeElement,_rfocus=null,_afocus=false;", "var _arow=_ae.closest('#daily-list>li');", "_rfocus={idx:_arow.dataset.mrIndex,act:_ae.dataset.mrAction};", "var _rb=rows[_ri].querySelector('[data-mr-action=\"'+_rfocus.act+'\"]');", "if(_rback){try{_rback.focus();}catch(_e){}}else{var _rt=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');"]:
         assert token in js, token
 
 
 def test_safety_toggle_and_locate_focus():
     js = mr.SCRIPT
-    for token in ["renderAll();var _st=safetyEl.querySelector('[data-mr-safety-toggle]');if(_st){try{_st.focus();}catch(_e){}}}", "var _sf=row.querySelector('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled])');if(_sf){try{_sf.focus();}catch(_e){}}"]:
+    for token in ["renderAll();var _st=safetyEl.querySelector('[data-mr-safety-toggle]');if(_st){try{_st.focus();}catch(_e){}}}", "var _sfs=row.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled])');for(var _si=0;_si<_sfs.length;_si++)"]:
+        assert token in js, token
+
+
+def test_active_chip_and_summary_opener_focus():
+    js = mr.SCRIPT
+    for token in ["var _ae=document.activeElement,_rfocus=null,_afocus=false;", "if(_ae.closest('#mr-active'))_afocus=true;", "else if(_afocus){var _rt=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');", "if(document.activeElement===document.body){var _mt=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');"]:
+        assert token in js, token
+
+
+def test_safety_locate_tries_all_candidates():
+    js = mr.SCRIPT
+    assert "var _sfs=row.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled])');for(var _si=0;_si<_sfs.length;_si++){try{_sfs[_si].focus();}catch(_e){}if(document.activeElement===_sfs[_si])break;}" in js
+
+
+def test_panel_focus_keys_cover_product_family_events_disc():
+    js = mr.SCRIPT
+    key_list = "'productId','familyId','eventFilter','discToggle','discRestore','ignoredRestore'"
+    assert key_list in js
+    for token in ["renderAll();var _dt=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');", "renderAll();var _dt2=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');"]:
+        assert token in js, token
+
+
+def test_keyword_add_refocuses_input():
+    js = mr.SCRIPT
+    token = "renderPanel();var _ki=document.getElementById('mr-kw-input');if(_ki){try{_ki.focus();}catch(_e){}}}"
+    assert token in js
+
+
+def test_toast_timer_pauses_on_focus_or_hover():
+    js = mr.SCRIPT
+    for token in ["box.addEventListener('focusin',function(){clearTimeout(_tt);});", "box.addEventListener('focusout',function(){if(box.parentNode&&!box.contains(document.activeElement)){clearTimeout(_tt);_tt=setTimeout(_removeToast,4500);}});", "box.addEventListener('mouseenter',function(){clearTimeout(_tt);});", "_tt=setTimeout(_removeToast,1500);return;"]:
         assert token in js, token

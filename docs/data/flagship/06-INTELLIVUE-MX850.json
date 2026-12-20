@@ -90,7 +90,7 @@
       "url": "https://acc.philips.no/healthcare/product/HC866470",
       "publisher": "Philips (vendor)",
       "grade": "C",
-      "note": "Fetched 2026-12-20 HTTP 200; previous acc.philips.co.uk URL returned not-found template; Specifications section lists 22in 1920x1080 pCAP, 16 waves max, up to 8 module slots with 2 FMX-4 racks, 2 independent displays, cybersecurity measures.",
+      "note": "Fetched 2026-12-20 HTTP 200; previous acc.philips.co.uk URL returned not-found template; Specifications section lists 22in 1920x1080 pCAP, 16 waves max, up to 8 module slots with 2 FMX-4 racks, 2 independent displays, cybersecurity measures. 2026-12-20 official page fetch HTTP 200; specs include independent display count 2 (Active Display/XDS mix, LAN encrypted), native web app with/without iPC, encrypted video/alarms, RFID user auth, certificate node auth, network data/print reports/file system encryption, native Citrix client.",
       "evidence_grade": "C"
     },
     {

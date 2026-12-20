@@ -368,3 +368,34 @@ def test_round144_chinese_fda_indications_boundary():
     html=F.product_html(F._load('FARAWAVE-01'))
     for needle in ('适应症与标签边界','2024-01-30 获 PMA P230030 批准','后续标签扩展（持续性 AF）','发作持续时间','≥ 1 年','不把原始 PAF 适应证扩大到所有持续性 AF'):
         assert needle in html, needle
+
+
+def test_round147_print_opens_and_restores_details():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert "addEventListener('beforeprint'" in html and "addEventListener('afterprint'" in html
+    assert 'd.open=true' in html and '_closedBeforePrint' in html
+
+
+def test_round149_restore_scroll_on_reload_without_hash():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'fp-scroll-y' in html and "addEventListener('beforeunload'" in html
+    assert "_nav.type==='reload'" in html and 'sessionStorage' in html
+
+
+def test_round152_breadcrumb_navigation():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'class="fp-crumb"' in html and 'href="/flagship"' in html
+    assert 'FARAWAVE 1.0 31 mm' in html
+
+
+def test_round153_hero_official_product_page_link():
+    d=F._load('FARAWAVE-01'); html=F.product_html(d)
+    assert '官方产品页 ↗' in html
+    s01=next(s for s in d['sources'] if s.get('id')=='S01')
+    assert s01['url'] in html
+
+
+def test_round161_maude_year_and_problem_distribution():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    for needle in ('年度分布','2024：662','主要问题（Top 6）','未识别设备或使用问题的不良事件（473）','装置嵌顿（469）','不应直接归因于器械故障'):
+        assert needle in html, needle

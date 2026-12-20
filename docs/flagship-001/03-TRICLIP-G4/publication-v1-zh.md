@@ -49,3 +49,5 @@ TriClip G4 implant REF/UDI；完整IFU/技术参数及G4/旧代/G5操作差异�
 
 - 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/03-TRICLIP-G4.json)（12 条，含 A–E 证据等级与链接）；研究包见 [research-package](../../data/flagship/03-TRICLIP-G4.research-package-v1.json)；媒体索引见 [media-index](../../data/flagship/03-TRICLIP-G4.media-index.json)。
 - 本文的数字、证据类型与适用边界以 research-package 与主档来源为准；本文不替代医学、法律或投资判断。
+
+- 20 分钟深读：[deep-read-20min.md](deep-read-20min.md)

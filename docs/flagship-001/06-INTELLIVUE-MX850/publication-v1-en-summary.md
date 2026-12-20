@@ -22,3 +22,5 @@
 
 - The complete source table is in [product dossier sources](../../data/flagship/06-INTELLIVUE-MX850.json) (9 entries with A-E grades and URLs); see the [research package](../../data/flagship/06-INTELLIVUE-MX850.research-package-v1.json) and [media index](../../data/flagship/06-INTELLIVUE-MX850.media-index.json).
 - Numbers, evidence types and applicability limits are governed by the research package and dossier sources; this summary is not medical, legal or investment advice.
+
+- 20-minute deep read: [deep-read-20min.md](deep-read-20min.md)
