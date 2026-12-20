@@ -850,3 +850,9 @@ def test_reduce_muted_domains_limit():
     js = mr.SCRIPT
     for token in ["if(oldM.length>=MR_LIMITS.discovery_muted_domains&&_wasNew){toast('被减少的推荐已达上限 '+MR_LIMITS.discovery_muted_domains+' 个，请在设置中恢复');return;}", "prefs.discovery_muted_domains=_merged.slice(0,MR_LIMITS.discovery_muted_domains);"]:
         assert token in js, token
+
+
+def test_panel_checkbox_limits():
+    js = mr.SCRIPT
+    for token in ["function _cap(arr,lim,id,msg){if(t.checked&&arr.length>=lim&&arr.indexOf(id)<0){t.checked=false;toast(msg+'已达上限 '+lim+' 个');return false;}return true;}", "if(_cap(panel.draft.selected_company_ids,MR_LIMITS.selected_company_ids,t.dataset.co,'关注企业'))", "if(_cap(panel.draft.selected_domains,MR_LIMITS.selected_domains,t.dataset.dom,'关注领域'))", "if(_cap(panel.draft.selected_event_types,MR_LIMITS.selected_event_types,t.dataset.eventFilter,'临时事件类型'))"]:
+        assert token in js, token
