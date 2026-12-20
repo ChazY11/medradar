@@ -66,7 +66,37 @@
         "H03"
       ],
       "evidence_grade": "C",
-      "status": "vendor fact"
+      "status": "vendor fact",
+      "claim_id": "HARMONIC-C001",
+      "parameter_name_en": "Shaft diameter",
+      "applicable_model": "HAR1120/HAR1136",
+      "applicable_conditions": "J&J 官方页/K254196",
+      "primary_source_id": null,
+      "primary_source_url": null,
+      "source_type": "unverified",
+      "document_title": "",
+      "document_version": null,
+      "page_number": null,
+      "section": "",
+      "original_excerpt": "",
+      "chinese_explanation": "旧记录 5 mm 轴径来自 J&J 官方页片段；本次官方页 403，K254196 检索未出现，标 unverified。",
+      "verification_status": "unverified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "H03",
+          "url": "https://www.jnjmedtech.com/en-EMEA/product/harmonic-1100-shears",
+          "status": "unverified",
+          "note": "J&J 官方产品页 403"
+        },
+        {
+          "source_id": "H10",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K254196.pdf",
+          "note": "K254196 已检索页未出现 5 mm 轴径"
+        }
+      ],
+      "uncertainty": "未取得可核验的官方原始文件页码/原文前不得作为已验证规格；需重新获取原始 PDF/页面。",
+      "engineering_relevance": "用于器械轴管外径、腔镜通道兼容性与结构设计；未核实前不作设计输入。"
     },
     {
       "parameter": "轴长",
@@ -77,8 +107,32 @@
         "H01",
         "H02"
       ],
-      "evidence_grade": "A/C",
-      "status": "fact"
+      "evidence_grade": "A",
+      "status": "fact",
+      "claim_id": "HARMONIC-C002",
+      "parameter_name_en": "Shaft length",
+      "applicable_model": "HARMONIC 1100 Shears HAR1120/HAR1136",
+      "applicable_conditions": "FDA K254196 p5 device names",
+      "primary_source_id": "H10",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K254196.pdf",
+      "source_type": "510k_summary",
+      "document_title": "HARMONIC 1100 Shears 510(k) summary",
+      "document_version": "K254196",
+      "page_number": 5,
+      "section": "Device names / models",
+      "original_excerpt": "HARMONIC™ 1100 Shears, 20cm HAR1120; HARMONIC™ 1100 Shears, 36cm HAR1136",
+      "chinese_explanation": "FDA K254196 第 5 页明确两种轴长：20 cm HAR1120 与 36 cm HAR1136；UDI 记录也列 HAR1120/HAR1136。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "H02",
+          "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:HAR1120+OR+version_or_model_number:HAR1136&limit=5",
+          "note": "UDI 记录含 HAR1120/HAR1136"
+        }
+      ],
+      "uncertainty": "",
+      "engineering_relevance": "用于开放/腹腔镜/机器人手术可达深度与器械长度配置设计。"
     },
     {
       "parameter": "钳头形状/尺寸",
@@ -89,7 +143,38 @@
         "H03"
       ],
       "evidence_grade": "C",
-      "status": "vendor fact"
+      "status": "vendor fact",
+      "claim_id": "HARMONIC-C003",
+      "parameter_name_en": "Jaw shape/dimensions",
+      "applicable_model": "HARMONIC 1100",
+      "applicable_conditions": "J&J 官方产品页",
+      "primary_source_id": null,
+      "primary_source_url": null,
+      "source_type": "unverified",
+      "document_title": "",
+      "document_version": null,
+      "page_number": null,
+      "section": "",
+      "original_excerpt": "",
+      "chinese_explanation": "旧记录钳头形状与尺寸来自 J&J 官方页；本次 403，IFU 镜像不可达，标 unverified。",
+      "verification_status": "unverified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "H03",
+          "url": "https://www.jnjmedtech.com/en-EMEA/product/harmonic-1100-shears",
+          "status": "unverified",
+          "note": "J&J 官方页 403"
+        },
+        {
+          "source_id": "H04",
+          "url": "https://imda.moh.gov.vn/documents/10182/66337193/upload_00012757_1743504195803.pdf",
+          "status": "unverified",
+          "note": "越南卫生部 IFU PDF HTTP 000"
+        }
+      ],
+      "uncertainty": "未取得可核验的官方原始文件页码/原文前不得作为已验证规格；需重新获取原始 PDF/页面。",
+      "engineering_relevance": "用于钳口几何、组织抓持与热损伤控制设计；未核实前仅作线索。"
     },
     {
       "parameter": "手柄",
@@ -100,8 +185,26 @@
         "H10",
         "H03"
       ],
-      "evidence_grade": "A/C",
-      "status": "fact"
+      "evidence_grade": "A",
+      "status": "fact",
+      "claim_id": "HARMONIC-C004",
+      "parameter_name_en": "Handle",
+      "applicable_model": "HARMONIC 1100 Shears",
+      "applicable_conditions": "FDA K254196 p7 Device Description",
+      "primary_source_id": "H10",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K254196.pdf",
+      "source_type": "510k_summary",
+      "document_title": "HARMONIC 1100 Shears 510(k) summary",
+      "document_version": "K254196",
+      "page_number": 7,
+      "section": "Device Description — Handle",
+      "original_excerpt": "It consists of an ergonomic handle with an integrated hand piece and two energy delivery buttons.",
+      "chinese_explanation": "K254196 第 7 页明确一体化人体工程学手柄和两个能量按钮；旧记录 'Gun design' 未在 FDA 页出现，已不写入主值。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "握柄外形（枪式/剪刀式）未由 K254196 证实，需 J&J 官方页/IFU 核实。",
+      "engineering_relevance": "用于人机工程、握持稳定性与双按钮操作流程设计。"
     },
     {
       "parameter": "能量按钮",
@@ -112,7 +215,25 @@
         "H10"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "HARMONIC-C005",
+      "parameter_name_en": "Energy buttons",
+      "applicable_model": "HAR1120/HAR1136",
+      "applicable_conditions": "FDA K254196 p7 Device Description",
+      "primary_source_id": "H10",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K254196.pdf",
+      "source_type": "510k_summary",
+      "document_title": "HARMONIC 1100 Shears 510(k) summary",
+      "document_version": "K254196",
+      "page_number": 7,
+      "section": "Device Description — Energy Button",
+      "original_excerpt": "Energy Button – The user can adjust power levels from 1 through 5. Energy Button with Advanced Hemostasis – Is meant for large vessel sealing; user cannot adjust.",
+      "chinese_explanation": "K254196 第 7 页确认两个能量按钮及可调/不可调功率策略；用于超声刀控制算法与界面设计。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于功率分级、血管闭合算法与操作安全防错设计。"
     },
     {
       "parameter": "血管封闭上限",
@@ -123,8 +244,26 @@
         "H10",
         "H04"
       ],
-      "evidence_grade": "A/C",
-      "status": "fact; button-specific"
+      "evidence_grade": "A",
+      "status": "fact; button-specific",
+      "claim_id": "HARMONIC-C006",
+      "parameter_name_en": "Vessel sealing limit",
+      "applicable_model": "HARMONIC 1100 Shears HAR1120/HAR1136",
+      "applicable_conditions": "FDA K254196 p8 Indications",
+      "primary_source_id": "H10",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K254196.pdf",
+      "source_type": "510k_summary",
+      "document_title": "HARMONIC 1100 Shears 510(k) summary",
+      "document_version": "K254196",
+      "page_number": 8,
+      "section": "Indications for Use — vessel sealing",
+      "original_excerpt": "The instruments allow for the coagulation of vessels, up to and including 7 mm in diameter, using the Energy Button with Advanced Hemostasis.",
+      "chinese_explanation": "K254196 第 8 页明确 7 mm 上限仅适用于 Advanced Hemostasis 按钮，不能推广到普通 Energy Button。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于血管闭合适应证边界、密封强度测试与能量控制参数设计。"
     },
     {
       "parameter": "ENT距离",
@@ -135,7 +274,25 @@
         "H10"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "HARMONIC-C007",
+      "parameter_name_en": "ENT thermal safety distance",
+      "applicable_model": "HARMONIC 1100 Shears",
+      "applicable_conditions": "FDA K254196 p8 ENT indication",
+      "primary_source_id": "H10",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K254196.pdf",
+      "source_type": "510k_summary",
+      "document_title": "HARMONIC 1100 Shears 510(k) summary",
+      "document_version": "K254196",
+      "page_number": 8,
+      "section": "Indications for Use — ENT",
+      "original_excerpt": "The HARMONIC 1100 Shears device is indicated for otorhinolaryngology (ENT) procedures in pediatric and adult patients for the ligation and division of vessels, lymphatics and tissue bundles, 2.3-3 mm away from unintended thermally sensitive structures.",
+      "chinese_explanation": "K254196 第 8 页明确 ENT 手术需与未预期热敏感结构保持 2.3–3 mm 距离；用于热扩散控制与手术安全设计。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于热损伤控制、激活时间与安全边界设计。"
     },
     {
       "parameter": "灭菌/使用",
@@ -146,7 +303,31 @@
         "H02"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "HARMONIC-C008",
+      "parameter_name_en": "Sterile/use/Rx",
+      "applicable_model": "HAR1120/HAR1136",
+      "applicable_conditions": "FDA K254196 p7 + openFDA UDI",
+      "primary_source_id": "H10",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K254196.pdf",
+      "source_type": "510k_summary",
+      "document_title": "HARMONIC 1100 Shears 510(k) summary",
+      "document_version": "K254196",
+      "page_number": 7,
+      "section": "Device Description — Sterility",
+      "original_excerpt": "The HARMONIC™ 1100 Shears instrument is a sterile, single-patient-use instrument ... for dissection, grasping, coagulation, and cutting of soft tissue",
+      "chinese_explanation": "K254196 第 7 页明确 sterile、single-patient-use；UDI 记录进一步确认 is_sterile true、is_single_use true、is_rx true。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "H02",
+          "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:HAR1120+OR+version_or_model_number:HAR1136&limit=5",
+          "note": "UDI HAR1120/HAR1136: is_sterile true, is_single_use true, is_rx true"
+        }
+      ],
+      "uncertainty": "",
+      "engineering_relevance": "用于一次性耗材、灭菌包装与医院合规管理。"
     },
     {
       "parameter": "旋转/关节",
@@ -157,7 +338,32 @@
         "H03"
       ],
       "evidence_grade": "C",
-      "status": "vendor fact (multi-locale)"
+      "status": "vendor fact (multi-locale)",
+      "claim_id": "HARMONIC-C009",
+      "parameter_name_en": "Degrees of articulation",
+      "applicable_model": "HARMONIC 1100",
+      "applicable_conditions": "J&J 官方产品页（多语言）",
+      "primary_source_id": null,
+      "primary_source_url": null,
+      "source_type": "unverified",
+      "document_title": "",
+      "document_version": null,
+      "page_number": null,
+      "section": "",
+      "original_excerpt": "",
+      "chinese_explanation": "旧记录多语言官方页称 360° 关节活动；本次官方页 403，未核实原文。",
+      "verification_status": "unverified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "H03",
+          "url": "https://www.jnjmedtech.com/en-EMEA/product/harmonic-1100-shears",
+          "status": "unverified",
+          "note": "J&J 官方页 403"
+        }
+      ],
+      "uncertainty": "未取得可核验的官方原始文件页码/原文前不得作为已验证规格；需重新获取原始 PDF/页面。",
+      "engineering_relevance": "用于钳头关节活动度、腔镜操作灵活性设计；未核实前仅作线索。"
     },
     {
       "parameter": "轴旋转",
@@ -168,7 +374,32 @@
         "H04"
       ],
       "evidence_grade": "C",
-      "status": "IFU snippet"
+      "status": "IFU snippet",
+      "claim_id": "HARMONIC-C010",
+      "parameter_name_en": "Shaft rotation",
+      "applicable_model": "HARMONIC 1100 Shears HAR1120/HAR1136",
+      "applicable_conditions": "Ethicon IFU（Vietnam MOH 镜像）",
+      "primary_source_id": null,
+      "primary_source_url": null,
+      "source_type": "unverified",
+      "document_title": "",
+      "document_version": null,
+      "page_number": null,
+      "section": "",
+      "original_excerpt": "",
+      "chinese_explanation": "旧记录称轴可连续旋转；本次 IFU 镜像不可访问，标 unverified。",
+      "verification_status": "unverified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "H04",
+          "url": "https://imda.moh.gov.vn/documents/10182/66337193/upload_00012757_1743504195803.pdf",
+          "status": "unverified",
+          "note": "IFU 镜像 HTTP 000"
+        }
+      ],
+      "uncertainty": "未取得可核验的官方原始文件页码/原文前不得作为已验证规格；需重新获取原始 PDF/页面。",
+      "engineering_relevance": "用于轴旋转机构、线缆扭转寿命与人机操作设计。"
     }
   ],
   "components": [
@@ -416,5 +647,6 @@
     "2026-12-20：多语言官方产品页确认 Degrees of Articulation=360º；Ethicon IFU 索引摘要（ETHICON 501477414 Rev A）确认 Advanced Hemostasis ≤7 mm 与轴连续旋转；仍为 C 级厂商/IFU 片段证据，完整 IFU 原文未下载，Stryker 再处理版不混用。",
     "PubMed 2026-12-20：HARMONIC 1100 查询 110 条多为物理谐波文献；HAR1120/HAR1136 0 条；无 HARMONIC 1100 产品级独立临床验证；K254196 为家族级回顾/临床前/SLR证据，不是新 RCT。"
   ],
-  "media_index_ref": "docs/data/flagship/09-HARMONIC-1100.media-index.json"
+  "media_index_ref": "docs/data/flagship/09-HARMONIC-1100.media-index.json",
+  "evidence_claims_ref": "evidence-claims-v1.json"
 }
