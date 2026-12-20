@@ -45,7 +45,7 @@ def _source() -> str:
 
 def test_the_page_says_it_has_no_confirmed_rows():
     source = _source()
-    assert "这一页现在一条 CONFIRMED 都没有" in source
+    assert "这一页现在还没有一条「已确认（公司自报）」证据" in source
 
 
 def test_the_rule_that_explains_why_is_on_the_page():
@@ -81,3 +81,25 @@ def test_the_measurement_is_recorded_with_both_sides():
     source = Path(__file__).resolve().read_text(encoding="utf-8")
     assert "57,490 CONFIRMED" in source
     assert "all TOPIC_RELATED, not one CONFIRMED" in source
+
+
+def test_rendered_map_uses_chinese_labels_not_raw_codes():
+    from medradar.radar.pages import map_page, topic_page
+
+    payload = {"topics": [{
+        "topic_id": "monitoring", "label_zh": "患者监测", "label_en": "Patient Monitoring",
+        "description": "demo", "product_codes": ["MHX"],
+        "companies": [{"display_name": "Acme", "label_zh": "Acme", "evidence_total": 1,
+                       "evidence": [{"source_url": "https://example.org/e", "title": "Malfunction record",
+                                     "source": "openfda_maude", "confirmation": "TOPIC_RELATED",
+                                     "record_type": "regulatory_record"}]}]}],
+        "counts": {"topics": 1}}
+    html = map_page(payload=payload)
+    assert "主题相关（文本规则关联）" in html
+    assert "FDA MAUDE 失效报告" in html
+    for raw in ("TOPIC_RELATED", "CONFIRMED", "openfda_maude", "regulatory_record"):
+        assert raw not in html, raw
+    detail = topic_page(payload=payload, topic_id="monitoring", data={})
+    assert "监管记录" in detail and "主题相关（文本规则关联）" in detail
+    for raw in ("TOPIC_RELATED", "openfda_maude", "regulatory_record"):
+        assert raw not in detail, raw

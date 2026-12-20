@@ -2708,7 +2708,8 @@ def test_the_map_page_lists_topics_then_companies_then_citations():
     assert "飞利浦" in page and "/device?query=Philips" in page
     assert "https://pubmed.ncbi.nlm.nih.gov/1/" in page
     # The weaker relation is named where it appears, not buried in documentation.
-    assert "TOPIC_RELATED" in page and "CONFIRMED" in page
+    assert "主题相关（文本规则关联）" in page and "已确认（公司自报）" in page
+    assert "TOPIC_RELATED" not in page and "CONFIRMED" not in page
 
 
 def test_an_empty_map_says_so_instead_of_rendering_a_blank_page():
