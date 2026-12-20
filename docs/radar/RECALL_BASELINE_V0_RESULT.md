@@ -3,6 +3,7 @@
 **轮次**：EVOLUTION-002 R20（2026-12-11 07:4x CST）
 **样本**：`docs/radar/RECALL_BASELINE_V0.json`（10 条，**C 级证据**：公开知识整理，未逐条核一手公告）
 **工具**：`tools/ops/recall_baseline.py`（只读，输出世界日期，让读者自己判断是不是同一件事）
+**一手来源核验**：2026-12-20，见 §五（`docs/radar/RECALL_BASELINE_V0_VERIFICATION.json`）
 
 ## 一、结果（生产实测）
 
@@ -52,3 +53,43 @@
 2. **R22 live 发现速度**：对**未来 7 天**新发生的事件量真实时延（不是回填）。这是唯一能回答
    「公开披露到我们看见是几小时」的量法。
 3. **R23 默认流取舍**（R19 遗留）：文献流 / 事件流 / 两栏并列，由 Founder 定。
+
+## 五、一手来源核验：日期的分母只有 5/10 被一手来源确认（2026-12-20）
+
+§一 的表是 **C 级样本**：`docs/radar/RECALL_BASELINE_V0.json` 的每一行都写着日期由公开知识整理、没有逐条回一手
+公告核对。这个日期不是装饰——`recall_baseline.py` 拿它比 ±90 天判「是不是同一件事」，它就是发现率的分母；
+日期错 10 个月，判出来的不是「我们漏了」，是「我们判错了」。
+
+`tools/ops/recall_baseline_verify.py` 把每行**自己声明**的 openFDA 查询拿去和一手记录对日期（查询串不带日期），
+产物是 `docs/radar/RECALL_BASELINE_V0_VERIFICATION.json`，带被核样本的 sha256、见证记录号与器械描述。
+
+核验总计 10 条：confirmed 5 · drifted 3 · not_found 0 · unverifiable 2 · error 0
+
+| 事件 | 判定 | 样本日期 | 最近一手记录 | 相差 | 见证记录 |
+| --- | --- | --- | --- | ---: | --- |
+| bsx-axonics-2024 | unverifiable | 2024-01-08 | — | — | — |
+| bsx-silkroad-2024 | unverifiable | 2024-06-18 | — | — | — |
+| medtronic-hawkone-2024 | drifted | 2024-09-01 | 2022-01-19 | -956 天 | 89229 · Medtronic HawkOne Directional Atherectomy System, Catalog  |
+| philips-respironics-2021 | confirmed | 2021-06-14 | 2021-06-14 | 0 天 | 88058 · DreamStation ASV, DreamStation ST, AVAPS, SystemOne ASV4,  |
+| abbott-heartmate3-2024 | confirmed | 2024-03-01 | 2024-03-01 | 0 天 | 94232 · Thoratec HeartMate 3, LVAS Implant Kit, REF:106524US, Ster |
+| masimo-rad97-2024 | confirmed | 2024-05-01 | 2024-04-12 | -19 天 | 94170 · Masimo Rad-G, Pulse Oximeter with temperature (W/Sensor),  |
+| getinge-hamilton-2024 | drifted | 2024-02-01 | 2024-05-15 | +104 天 | 94671 · Ventilator HAMILTON-C6, PN: 160021 |
+| medtronic-minimed780g-2023 | confirmed | 2023-04-21 | 2023-04-21 | 0 天 | P160017 · MiniMed 780G System · Automated insulin dosing device syst |
+| edwards-pascal-2022 | confirmed | 2022-09-01 | 2022-09-14 | +13 天 | P220003 · PASCAL Precision Transcatheter Valve Repair System · Mitra |
+| ge-carescape-2023 | drifted | 2023-03-01 | 2022-06-13 | -261 天 | 90242 · CARESCAPE Central Station (CSCS) V2, Model numbers 2082278 |
+
+**三件必须跟着数字一起读的事：**
+
+1. **日期是手填的，只有 5/10 被一手来源确认。** 8 条声明了一手来源（两条并购不在 openFDA 里，判 `unverifiable`
+   ——是「这个来源答不了」，不是失败）；其中 5 条落在 ±90 天、**3 条漂了**：HawkOne -956 天、HAMILTON +104 天、
+   CARESCAPE -261 天。所以 §一 的「同一件事 1/10」是用**未经核验的日期**算出来的分母，应读作「按手填日期算的」，
+   不是「按已核日期算的」。
+2. **日期对上不等于器械对上。** `masimo-rad97-2024` 判 `confirmed`（-19 天），但见证记录的器械是 **Rad-G**
+   （记录 94170），样本写的是 Rad-97 / Radical；`product_words_matched` 只命中通用词 `pulse oximeter`。§一 里
+   那一行「同一件事（窗口内）」是**日期**在窗口内，不是型号对上了。
+3. **语料那条与见证不是同一条记录，且没核。** §一 记录 masimo 在库里命中的世界日期是 2024-02-15（-76 天），
+   核验见证是 2024-04-12，相差 57 天。本轮没有生产台账可复查语料那一行的 `res_event_number`，所以「语料那条
+   是不是同一个型号」没核——没核就不写。
+
+**仍未做**：拿核验过的日期重算发现率。`recall_baseline.py` 仍读样本里手填的 `date`；要改，先得决定三条 drift
+以哪个日期为准（HawkOne 最近的一手记录是 2022 年的那条召回，不是样本描述的那次），这是判断，不是工具能代劳的。
