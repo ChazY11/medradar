@@ -15089,7 +15089,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             payload = slice_rows(full, limit)
             return _bodyless_page(payload, all_rows=full.get("rows") or [])
 
-        return HTMLResponse(cached(f"preprints:{limit}:{q.strip()}:{generation}", PAGE_TTL, render))
+        return HTMLResponse(cached(f"preprints:{limit}:{generation}" + (f":q:{q.strip()}" if q.strip() else ""), PAGE_TTL, render))
 
     def _snapshot() -> Mapping[str, Any]:
         path = Path(str(getattr(service.paths, "root", ""))) / "map_page.json"
