@@ -738,3 +738,9 @@ def test_panel_focus_keys_cover_product_family_events_disc():
     assert key_list in js
     for token in ["renderAll();var _dt=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');", "renderAll();var _dt2=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');"]:
         assert token in js, token
+
+
+def test_keyword_add_refocuses_input():
+    js = mr.SCRIPT
+    token = "renderPanel();var _ki=document.getElementById('mr-kw-input');if(_ki){try{_ki.focus();}catch(_e){}}}"
+    assert token in js
