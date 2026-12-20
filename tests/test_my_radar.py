@@ -188,8 +188,8 @@ def test_product_follow_uses_stable_001a_product_ids():
 
 def test_settings_save_persists_default_view_before_writing_prefs():
     src = mr.SCRIPT
-    i = src.index("保存设置")
-    seg = src[i:i+900]
+    i = src.index("var sv=el('button','mr-btn mr-on','保存设置');")
+    seg = src[i:i+1300]
     assert "prefs.default_view='my'" in seg
     assert seg.index("prefs.default_view='my'") < seg.index("savePrefs(prefs)")
 
@@ -873,3 +873,9 @@ def test_cross_tab_storage_sync():
     js = mr.SCRIPT
     token = "window.addEventListener('storage',function(e){if(e.key!==STORE||panel.open)return;prefs=loadPrefs();ui.sort=prefs.sort_preference||ui.sort;if(ui.mode==='discovery'&&!hasDiscovery())ui.mode='all';renderAll();});"
     assert token in js
+
+
+def test_card_actions_warn_on_storage_failure():
+    js = mr.SCRIPT
+    for token in ["savePrefs(prefs);if(!storageOk)toast('浏览器无法保存设置，本次操作仅在当前页面生效');renderAll();return;", "else toast(had?'已取消不感兴趣':'已标记不感兴趣，我的情报中不再显示',function(){", "if(!storageOk)toast('浏览器无法保存设置，本次操作仅在当前页面生效');else toast('已减少此类推荐，可在设置中恢复',function(){"]:
+        assert token in js, token
