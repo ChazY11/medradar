@@ -44,6 +44,7 @@ def main() -> int:
     ap.add_argument("--papers-dir", default=DEFAULT_PAPERS)
     ap.add_argument("--out", default=DEFAULT_INDEX)
     ap.add_argument("--backup-dir", default="/srv/medradar/data/radar/backups/scholar")
+    ap.add_argument("--keep-backups", type=int, default=2, help="keep newest N scholar-*.db backups (0=unlimited)")
     args = ap.parse_args()
     out = Path(args.out)
     work = out.with_name(out.name + ".build")
@@ -62,6 +63,13 @@ def main() -> int:
         bdir = Path(args.backup_dir); bdir.mkdir(parents=True, exist_ok=True)
         stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
         shutil.copy2(out, bdir / f"scholar-{stamp}.db")
+        if args.keep_backups > 0:
+            olds = sorted(bdir.glob("scholar-*.db"), key=lambda p: p.stat().st_mtime, reverse=True)
+            for old in olds[args.keep_backups:]:
+                try:
+                    old.unlink()
+                except OSError:
+                    pass
     os.replace(work, out)
     print(json.dumps({"status": "replaced", "out": str(out), "counts": before}, ensure_ascii=False))
     return 0
