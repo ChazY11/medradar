@@ -10,10 +10,11 @@ from .scholar_external import _get_json, record_source_health
 from .scholar_terms import detect_identifier
 
 
-def _epmc_links(base_id: str, source: str, kind: str, limit: int) -> dict[str, Any]:
+def _epmc_links(base_id: str, source: str, kind: str, limit: int, offset: int = 0) -> dict[str, Any]:
     key = "citationList" if kind == "citations" else "referenceList"
     item_key = "citation" if kind == "citations" else "reference"
-    url = f"https://www.ebi.ac.uk/europepmc/webservices/rest/{source}/{base_id}/{kind}?" + f"format=json&pageSize={max(1, min(limit, 50))}"
+    page_size = max(1, min(offset + limit, 100))
+    url = f"https://www.ebi.ac.uk/europepmc/webservices/rest/{source}/{base_id}/{kind}?" + f"format=json&pageSize={page_size}"
     data = _get_json(url)
     rows = []
     for r in (data.get(key) or {}).get(item_key) or []:
@@ -29,7 +30,11 @@ def _epmc_links(base_id: str, source: str, kind: str, limit: int) -> dict[str, A
             "url": f"https://europepmc.org/article/{src}/{rid}" if rid else "",
             "relation": kind,
         })
-    return {"status": "ok", "total": int(data.get("hitCount") or len(rows)), "results": rows, "query": url}
+    total = int(data.get("hitCount") or len(rows))
+    window = rows[offset:offset + limit]
+    return {"status": "ok", "total": total, "offset": offset, "limit": limit,
+            "next_offset": (offset + limit) if (offset + len(window)) < total else None,
+            "results": window, "query": url}
 
 
 def _split(value: Any) -> list[str]:
@@ -100,7 +105,7 @@ def _local_links(products: list[str], companies: list[str], limit: int = 5) -> d
         con.close()
 
 
-def relations(identifier: str, *, limit: int = 20, include_external: bool = True,
+def relations(identifier: str, *, limit: int = 20, offset: int = 0, include_external: bool = True,
               db_path: str | None = None) -> dict[str, Any]:
     detail = paper_detail(identifier, db_path=db_path)
     ident = detect_identifier(identifier) or {}
@@ -118,7 +123,7 @@ def relations(identifier: str, *, limit: int = 20, include_external: bool = True
     if include_external and base_id:
         for kind, hname in (("citations", "europepmc_citations"), ("references", "europepmc_references")):
             try:
-                r = _epmc_links(base_id, source, kind, limit)
+                r = _epmc_links(base_id, source, kind, limit, offset)
                 out[kind] = r; status[hname] = "ok"
                 record_source_health(hname, "ok", total=r.get("total"))
             except Exception as exc:  # noqa: BLE001
