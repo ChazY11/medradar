@@ -43,7 +43,7 @@ def scholar_search(
 
 
 @router.get("/paper")
-def scholar_paper(id: str = Query(..., min_length=1, max_length=200), scope: str = Query("local", pattern="^(local|external|both)$")):
+def scholar_paper(id: str = Query(..., min_length=1, max_length=200), scope: str = Query("auto", pattern="^(local|external|both|auto)$")):
     try:
         row = paper_detail(id)
     except FileNotFoundError as exc:

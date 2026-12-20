@@ -116,6 +116,11 @@ COMPANION_KINDS = ("media-index", "research-package", "portfolio-index", "real-p
 COMPANION_SCHEMA_RE = re.compile(
     r"\Aflagship-002\.(%s)\.v[0-9]+\Z" % "|".join(COMPANION_KINDS)
 )
+#: Flagship auxiliary cross-product data (paper associations, patent-paper links) use the
+#: MedRadar family prefix and are not product dossiers; recognise them explicitly rather
+#: than treating them as unknown schemas. They must still carry generated_at.
+AUX_KINDS = ("paper-associations", "patent-paper-links")
+AUX_SCHEMA_RE = re.compile(r"\Amedradar\.flagship\.(%s)\.v[0-9]+\Z" % "|".join(AUX_KINDS))
 
 #: Provenance-bearing keys. A citation written under one of these must resolve (when it is shaped
 #: like an id); anything else is prose and is counted rather than judged.
@@ -264,6 +269,11 @@ def check_file(
             if companion:
                 kind = companion.group(1)
                 version = schema
+            else:
+                auxiliary = AUX_SCHEMA_RE.match(schema)
+                if auxiliary:
+                    kind = auxiliary.group(1)
+                    version = schema
     product_id = doc.get("product_id") if isinstance(doc.get("product_id"), str) else ""
     report = Report(path, rel, kind, product_id)
 

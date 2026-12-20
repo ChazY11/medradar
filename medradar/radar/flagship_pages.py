@@ -2150,3 +2150,41 @@ def register(router: Any) -> None:
                     pass
         from .pages import layout
         return HTMLResponse(layout(title="旗舰档案研究中 · MedRadar", body='<div class="fp" style="padding:34px;max-width:780px;margin:24px auto"><div class="fp-eyebrow">MedRadar Intelligence</div><h1>该旗舰档案仍在研究中</h1><p class="fp-sub">当前公开完成核验的完整技术档案与已核实基础档案；未满足基础资料要求的样本仍在研究更新中，不用占位内容冒充完整档案。</p><p><a href="/flagship">查看旗舰案例中心 →</a> · <a href="/flagship/farawave-31mm">查看 FARAWAVE 31 mm 完整档案 →</a></p></div>', active="flagship"), status_code=404)
+
+_CONTENT_HINTS = (
+    ("FARAWAVE-01", ("FARAWAVE", "Farapulse™", "FARAPULSE")),
+    ("06-INTELLIVUE-MX850", ("IntelliVue MX850", "MX850")),
+    ("07-EVITA-V800", ("Evita V800", "Evita V600")),
+    ("05-VOLUSON-SIGNATURE-20", ("Voluson Signature 20", "Sonolyst")),
+    ("08-HUGO-RAS", ("Hugo RAS", "HUGO RAS")),
+    ("09-HARMONIC-1100", ("HARMONIC 1100", "HARMONIC™ 1100")),
+    ("10-MASIMO-ROOT", ("Masimo Root", "Root®")),
+    ("02-MICRA-AV2", ("Micra AV2", "MC2AVR1")),
+    ("03-TRICLIP-G4", ("TriClip G4", "TriClip™ G4")),
+    ("04-EVOQUE", ("EVOQUE", "eVOQUE")),
+)
+
+def flagship_content_links_html(html: str) -> str:
+    if any(marker in html for marker in ('search-flagship-suggestions', 'paper-product-links', 'id="fp-overview"')):
+        return ""
+    hits = []
+    for fid, needles in _CONTENT_HINTS:
+        if any(n in html for n in needles):
+            hits.append(fid)
+    if not hits:
+        return ""
+    cards = []
+    for fid in hits[:3]:
+        slug = SLUGS.get(fid, "")
+        d = _load(fid) or {}
+        title = str(d.get("title_zh") or fid)
+        cards.append('<div class="fp-card"><h3><a href="/flagship/' + _e(slug) + '">' + _e(title) + ' →</a></h3><p class="fp-small">发现相关旗舰技术档案</p></div>')
+    return '<section class="card" style="margin:18px 0" id="search-flagship-suggestions"><h2>相关旗舰技术档案</h2>' + '<div class="fp-grid">' + "".join(cards) + '</div></section>'
+
+def inject_flagship_content_links(html: str) -> str:
+    block = flagship_content_links_html(html)
+    if not block:
+        return html
+    if "</main>" in html:
+        return html.replace("</main>", block + "</main>", 1)
+    return html + block

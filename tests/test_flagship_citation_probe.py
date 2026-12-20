@@ -235,6 +235,8 @@ _KIND_RE = re.compile(r"\Aflagship-001\.(product|candidates|portfolio|schema-aud
 #: drift itself a failure with a message that says which side is wrong.
 _COMPANION_KINDS = ("media-index", "research-package", "portfolio-index", "real-product-images")
 _COMPANION_KIND_RE = re.compile(r"\Aflagship-002\.(%s)\.v[0-9]+\Z" % "|".join(_COMPANION_KINDS))
+_AUX_KINDS = ("paper-associations", "patent-paper-links")
+_AUX_SCHEMA_RE = re.compile(r"\Amedradar\.flagship\.(%s)\.v[0-9]+\Z" % "|".join(_AUX_KINDS))
 
 
 def test_the_companion_kind_list_here_matches_the_gate():
@@ -285,6 +287,8 @@ def test_every_identifier_in_the_live_product_dossiers_is_attributed_to_a_source
         kind_match = _KIND_RE.match(str(doc.get("schema_version", "")))
         if not kind_match:
             kind_match = _COMPANION_KIND_RE.match(str(doc.get("schema", "")))
+        if not kind_match:
+            kind_match = _AUX_SCHEMA_RE.match(str(doc.get("schema", "")))
         assert kind_match, (
             f"{path.name}: unrecognised schema_version {doc.get('schema_version')!r} "
             f"and schema {doc.get('schema')!r}"
@@ -357,3 +361,11 @@ def test_a_directory_with_no_json_exits_2(tmp_path):
 
 def test_a_missing_directory_exits_2(tmp_path):
     assert main(["--dir", str(tmp_path / "nope")]) == 2
+
+
+def test_aux_kind_list_here_matches_the_gate():
+    from tools.flagship_evidence_check import AUX_KINDS
+    assert tuple(_AUX_KINDS) == tuple(AUX_KINDS)
+    for kind in ("paper-associations", "patent-paper-links"):
+        assert _AUX_SCHEMA_RE.match("medradar.flagship." + kind + ".v1")
+    assert not _AUX_SCHEMA_RE.match("medradar.flagship.paper-associations-bad.v1")
