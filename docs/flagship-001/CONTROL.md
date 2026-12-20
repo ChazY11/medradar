@@ -689,3 +689,9 @@
 
 - FARAWAVE 页面新增“证据页码精准定位”章节：按 research-package fda_documents.key_pages 核实 PDF 物理页，生成 #page=N 直达链接（P230030B/C、S007A/B/D）。
 - 参数表证据展开与来源卡片追加“PDF 页级定位”快捷链接；明确 PDF 物理页 vs 印刷页码、浏览器/微信可能不自动跳页的提示。
+
+
+## INTEGRATION-002C · 通用产品页级证据定位
+
+- 通用基础档案新增“关键页级证据定位”章节：读取 research-package fda_documents.key_pages，为 PDF 文档生成 #page=N 物理页链接，非 PDF 官方记录页单独列出；MX850、TriClip、EVOQUE、Voluson、Hugo、HARMONIC、Masimo 已获得真实页级定位。
+- Micra P150033B 与 Evita 510(k) 记录在研究包 key_pages 中无 PDF 物理页码（API/HTML 镜像），页面保留官方记录页，不伪造页码。

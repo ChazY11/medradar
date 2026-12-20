@@ -488,3 +488,14 @@ def test_flagship_publish_page_level_evidence():
     assert 'P230030S007D.pdf#page=2' in html
     assert 'PDF 物理第 <b>5</b> 页' in html
     assert 'S05 p2 ↗' in html and 'S04 p5 ↗' in html
+
+
+def test_flagship_publish_generic_page_locators():
+    for slug, name in F._SLUGS.items():
+        html = F.generic_product_html(name)
+        assert 'id="fp-page-loc"' in html, name
+        assert 'PDF 物理第' in html, name
+    for name, needle in [('06-INTELLIVUE-MX850','K210906.pdf#page=2'),('03-TRICLIP-G4','P230007B.pdf#page='),('04-EVOQUE','P230013B.pdf#page='),('05-VOLUSON-SIGNATURE-20','K233692.pdf#page='),('08-HUGO-RAS','K250725.pdf#page='),('09-HARMONIC-1100','K254196.pdf#page='),('10-MASIMO-ROOT','K151644.pdf#page=')]:
+        html = F.generic_product_html(name)
+        assert needle in html, (name, needle)
+        assert html.count('#page=') >= 5, name
