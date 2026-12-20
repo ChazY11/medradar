@@ -329,6 +329,7 @@ PAGE_CSS = """
   .fp-param-table td:nth-child(2){font-size:15px;font-weight:700}
   .fp-ev-primary{display:flex;width:100%;min-height:44px;justify-content:flex-start}
   .fp-ev-more>summary{min-height:44px;display:flex;align-items:center}
+  .fp-mode button{min-height:44px;padding:8px 12px}
   .fp-mobile-toc{display:block;position:sticky;top:0;z-index:40;margin:0 0 10px}
   .fp-mobile-toc details{background:#fff}
   .fp-side{display:none}
@@ -1698,6 +1699,7 @@ def generic_product_html(name: str) -> str:
    <p class="fp-hero-one">{_e(hero_fact)}</p>
    <div class="fp-keygrid">{keygrid}</div>
    <div class="fp-actions"><a class="fp-btn" href="#fp-specs">查看技术参数</a><a class="fp-btn fp-btn--ghost" href="#fp-principle">工作原理与结构</a><a class="fp-btn fp-btn--ghost" href="#fp-evidence">原始证据中心</a><a class="fp-btn fp-btn--ghost" href="/flagship">返回旗舰中心</a><a class="fp-btn" href="/flagship/{_e(slug)}/report.pdf">下载中文报告 PDF ↓</a><button type="button" class="fp-btn fp-btn--ghost" onclick="window.print()">打印本页</button></div>
+   <div class="fp-mode" role="group" aria-label="阅读深度"><span>阅读深度</span><button type="button" data-gdepth="brief" aria-pressed="true">核心内容</button><button type="button" data-gdepth="all" aria-pressed="false">全部展开</button></div>
    <div class="fp-findings"><b>如何阅读这份基础档案</b>
      <a href="#fp-overview">→ 先看 30 秒摘要与监管身份</a>
      <a href="#fp-research">→ 再看关键研发问题与未公开边界</a>
@@ -1901,17 +1903,20 @@ def generic_product_html(name: str) -> str:
 
     sections = [
         ("fp-overview", "01 · 产品概览", "产品定位、型号与核心结论", "产品概览", overview),
-        ("fp-specs", "02 · 关键参数", "关键参数与证据等级", "关键参数", specs_html),
-        ("fp-page-loc", "02b · 页级证据", "关键页级证据定位（PDF 物理页）", "页级证据定位", _g_page_locators(pkg)),
-        ("fp-principle", "03 · 技术原理", "工作原理与核心技术", "工作原理", intro_html),
-        ("fp-components", "04 · 结构", "核心部件与技术结构", "核心部件", comp_html),
-        ("fp-regulatory", "05 · 监管与验证", "监管身份、路径与工程验证", "监管与验证", reg_html + '<h3>工程验证</h3>' + eng_html + docs_html),
-        ("fp-clinical", "06 · 临床证据", "临床证据与研究边界", "临床证据", clin_html),
+        ("fp-specs", "02 · 核心参数", "核心参数与原始依据", "核心参数", specs_html),
+        ("fp-components", "03 · 产品结构", "核心部件与技术结构", "产品结构", comp_html),
+        ("fp-principle", "04 · 技术原理", "工作原理与核心技术", "技术原理", intro_html),
+        ("fp-clinical", "05 · 临床证据", "临床证据与研究边界", "临床证据", clin_html),
+        ("fp-regulatory", "06 · 监管与安全", "监管身份、路径与工程验证", "监管与安全", reg_html + '<h3>工程验证</h3>' + eng_html + docs_html),
         ("fp-safety", "07 · 上市后安全", "上市后安全、召回与 MAUDE 数据", "上市后安全", post_html),
-        ("fp-research", "08 · 研发分析", "研发问题、未公开边界与下一步", "研发问题与边界", '<h3>工程师应该先问的研发问题</h3>' + rd_html + '<h3>未公开 / 待核实与边界</h3>' + unk_html + '<h3>论文、专利与竞品线索</h3>' + pubs_html + research_refs + cmp_html),
-        ("fp-papers", "08b · 相关论文", "相关论文与关联等级", "相关论文", _paper_assoc_block(name)),
-        ("fp-publication", "09 · 专业出版稿", "完整中文专业出版稿", "专业出版稿", pub_html),
-        ("fp-evidence", "10 · 原始证据", "原始证据中心与官方来源", "原始证据中心", ev_html),
+        ("fp-papers", "08 · 相关论文", "相关论文与关联等级", "相关论文", _paper_assoc_block(name) + pubs_html),
+        ("fp-patents", "09 · 专利技术", "专利与公开文献线索", "专利技术", research_refs or '<p class="fp-muted">暂无专利线索。</p>'),
+        ("fp-competitors", "10 · 竞品对比", "竞争产品与技术路线", "竞品对比", cmp_html or '<p class="fp-muted">暂无竞品对比。</p>'),
+        ("fp-research", "11 · 研发分析", "研发问题、未公开边界与下一步", "研发分析", '<h3>工程师应该先问的研发问题</h3>' + rd_html),
+        ("fp-unknowns", "12 · 未公开信息", "未公开 / 待核实与证据边界", "未公开信息", unk_html),
+        ("fp-page-loc", "13 · 页级证据", "关键页级证据定位（PDF 物理页）", "页级证据定位", _g_page_locators(pkg)),
+        ("fp-publication", "14 · 专业出版稿", "完整中文专业出版稿", "专业出版稿", pub_html),
+        ("fp-evidence", "15 · 原始文件", "原始证据中心与官方来源", "原始文件", ev_html),
     ]
     sidebar = "".join(f'<a href="#{sid}">{_e(label)}</a>' for sid, _, _, label, _ in sections)
     toc = f'<aside class="fp-side" aria-label="本页目录"><b>本页目录</b>{sidebar}</aside>'
@@ -1921,6 +1926,7 @@ def generic_product_html(name: str) -> str:
                + '<div class="fp-layout">' + toc + body_sections + '</div>'
                + '<button type="button" id="fp-back-top" class="fp-back-top" aria-label="返回页面顶部">↑ 顶部</button>')
     content += '<script>document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("fp-back-top");if(!b)return;function t(){b.classList.toggle("show",window.scrollY>500)}window.addEventListener("scroll",t,{passive:true});t();b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"})});});</script>'
+    content += '<script>(function(){var root=document.querySelector(".fp");if(!root)return;var btns=Array.prototype.slice.call(root.querySelectorAll("[data-gdepth]"));var secs=Array.prototype.slice.call(root.querySelectorAll(".fp-section"));var core=["fp-overview","fp-specs","fp-components","fp-principle","fp-clinical","fp-regulatory","fp-safety","fp-evidence"];function set(mode){btns.forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-gdepth")===mode?"true":"false");});secs.forEach(function(s){s.hidden=(mode!=="all"&&core.indexOf(s.id)<0);});root.querySelectorAll(".fp-side a,.fp-mobile-toc a").forEach(function(a){var t=document.getElementById((a.getAttribute("href")||"").slice(1));a.hidden=t?!!t.hidden:false;});}btns.forEach(function(b){b.addEventListener("click",function(){set(b.getAttribute("data-gdepth"));var u=new URL(location.href);u.searchParams.set("mode",b.getAttribute("data-gdepth"));history.replaceState(null,"",u);});});var m=new URLSearchParams(location.search).get("mode");set(m==="all"?"all":"brief");root.querySelectorAll("a[href^=\\"#\\"]").forEach(function(a){a.addEventListener("click",function(){var h=a.getAttribute("href")||"";var t=document.getElementById(h.slice(1));if(t&&t.classList&&t.classList.contains("fp-section")&&t.hidden){set("all");}});});})();</script>'
     desc = _g_clip(exec_summary or (title + "：" + title_en), 150)
     share_meta = (f'<meta name="description" content="{_e(desc)}">'
                   f'<meta property="og:title" content="{_e(title)} · 旗舰技术档案 · MedRadar">'

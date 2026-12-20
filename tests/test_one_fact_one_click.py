@@ -63,3 +63,17 @@ def test_farawave_and_mx850_pages_render_primary_links_and_mobile_cards():
     fara = fp._specs_table(fp._load("FARAWAVE-01"))
     assert "fp-param-table" in fara and "fp-spec-row" in fara and "fp-ev-primary" in fara
     assert "X01" not in fara or "更多依据" in fara
+
+
+def test_generic_flagship_has_unified_sections_and_default_brief_depth():
+    mx = fp.generic_product_html("06-INTELLIVUE-MX850")
+    for label in ("产品概览", "核心参数", "产品结构", "技术原理", "临床证据", "监管与安全",
+                  "相关论文", "专利技术", "竞品对比", "原始文件", "未公开信息"):
+        assert label in mx, label
+    for sid in ("fp-overview", "fp-specs", "fp-components", "fp-principle", "fp-clinical",
+                "fp-regulatory", "fp-safety", "fp-papers", "fp-patents", "fp-competitors",
+                "fp-research", "fp-unknowns", "fp-evidence"):
+        assert 'id="' + sid + '"' in mx, sid
+    assert 'data-gdepth="brief"' in mx and 'data-gdepth="all"' in mx
+    assert "secs.forEach(function(s){s.hidden=(mode!==\"all\"&&core.indexOf(s.id)<0);});" in mx
+    assert 'set(m==="all"?"all":"brief");' in mx
