@@ -105,7 +105,7 @@ class Listings(unittest.TestCase):
             item = {"source_id": "example", "status": "BLOCKED_BY_ACCESS_POLICY",
                     "consecutive_failures": number, "last_failure_at": "2026-12-12T01:00"}
             html = sources_page(meta={}, coverage={"health": {"sources": [item]}})
-            self.assertIn("source_state.consecutive_failures", html)
+            self.assertIn("连续失败次数（来自来源运行记录）", html)
             self.assertIn(f"连续失败 {number} 次", html)
             self.assertIn("最近一次 2026-12-12T01:00", html)
             self.assertNotIn(str(number), [i["value"] for i in audit([("sources", html)])["findings"]])
