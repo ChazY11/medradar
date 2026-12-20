@@ -2,7 +2,7 @@
   "schema": "medradar.flagship.evidence-quality-matrix.v1",
   "generated_at": "2026-12-20",
   "parameter_total_all": 109,
-  "note": "10/10 109行审计完成；verified 98（含已纠正/更正冲突行），unverified 7，not_public 1；剩余 unverified：MX850重量尺寸、Micra长度/外径/电池、Hugo尺寸、Voluson工作深度、HARMONIC轴旋转；图片10/10已有本地图。",
+  "note": "10/10 109行审计完成；verified 102（含已纠正冲突行），unverified 4（MX850重量尺寸、Hugo尺寸、Voluson工作深度、HARMONIC轴旋转），not_public 1；conflicts 5；local images 10/10。",
   "products": [
     {
       "product_id": "FARAWAVE-01",
@@ -38,16 +38,16 @@
       "product_id": "02-MICRA-AV2",
       "parameter_total": 8,
       "audited_count": 8,
-      "verified_count": 3,
-      "direct_primary_source_count": 5,
-      "precise_locator_count": 5,
+      "verified_count": 7,
+      "direct_primary_source_count": 8,
+      "precise_locator_count": 8,
       "multi_source_conflicts": 2,
-      "unverified_count": 3,
+      "unverified_count": 0,
       "public_missing_count": 0,
       "image_coverage": "生产页当前1张官方产品图",
       "paper_associations": 3,
       "patent_associations": 2,
-      "status": "audited_with_gaps"
+      "status": "audited_verified_with_volume_conflict"
     },
     {
       "product_id": "03-TRICLIP-G4",
@@ -156,9 +156,9 @@
     }
   ],
   "audited_parameter_total": 109,
-  "direct_primary_source_total": 101,
-  "verified_total": 98,
+  "direct_primary_source_total": 104,
+  "verified_total": 102,
   "conflicts_total": 5,
-  "unverified_total": 7,
+  "unverified_total": 4,
   "public_missing_total": 1
 }
