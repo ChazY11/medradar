@@ -803,3 +803,9 @@ def test_card_company_toggle_off():
     js = mr.SCRIPT
     for token in ["toast('已取消关注企业：'+companyLabel(cid));", "if(prefs.selected_company_ids.indexOf(cid)>=0){prefs.selected_company_ids=prefs.selected_company_ids.filter(function(x){return x!==cid;});"]:
         assert token in js, token
+
+
+def test_region_landmarks_for_banner_safety_discovery():
+    js = mr.SCRIPT
+    for token in ["if(!root.getAttribute('role'))root.setAttribute('role','region');if(!root.getAttribute('aria-label'))root.setAttribute('aria-label','我的雷达');", '<div class=\"mr-banner\" id=\"mr-banner\" role=\"region\" aria-label=\"我的雷达设置引导\"></div>', '<div class=\"mr-safety\" id=\"mr-safety\" role=\"region\" aria-label=\"平台安全提醒\" hidden></div>', '<div class=\"mr-discovery-bar\" id=\"mr-discovery-bar\" role=\"region\" aria-label=\"雷达发现提示\" hidden></div>']:
+        assert token in js, token
