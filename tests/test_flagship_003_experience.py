@@ -451,3 +451,24 @@ def test_round199_s003_s007_not_split_into_source_links():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'href="#src-S00"' not in html
     assert 'S003/S007' in html
+
+
+def test_flagship_publish_generic_basic_archives():
+    for slug, name in F._SLUGS.items():
+        data = F._load(name)
+        pkg = F._pkg(name)
+        ok, missing = F._basic_gate(name, data, pkg)
+        assert ok, (name, missing)
+        html = F.generic_product_html(name)
+        assert len(html) > 30000, name
+        assert '已核实基础档案' in html and '原始证据中心' in html
+        assert 'id="fp-specs"' in html and 'id="fp-publication"' in html
+        assert '数据核验' in html and ('None' not in html[-4000:])
+    idx = F.index_html()
+    for slug in list(F._SLUGS) + ['farawave-31mm']:
+        assert '/flagship/' + slug in idx, slug
+    assert '已核实基础档案' in idx
+    assert '研究维度' not in idx
+    assert '/flagship/intellivue-mx850' in F.index_html('00884838070790')
+    assert '/flagship/evita-v800' in F.index_html('', '呼吸麻醉')
+    assert '/flagship/evita-v800' not in F.index_html('', '患者监护')
