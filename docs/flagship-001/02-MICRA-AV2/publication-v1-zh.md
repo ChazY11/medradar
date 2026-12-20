@@ -1,6 +1,6 @@
 # Medtronic Micra AV2 无导线起搏器 · 专业出版稿 v1
 
-> FLAGSHIP-002 第4轮 · 2026-12-19。研究包：[research-package-v1.json](../../data/flagship/02-MICRA-AV2.research-package-v1.json)；媒体索引：[media-index.json](../../data/flagship/02-MICRA-AV2.media-index.json)。
+> 技术档案 · 2026-12-19。技术档案：[结构化技术档案（JSON）](../../data/flagship/02-MICRA-AV2.技术档案-v1.json)；媒体索引：[图片来源索引（JSON）](../../data/flagship/02-MICRA-AV2.media-index.json)。
 
 ## 30秒管理层摘要
 Medtronic Micra AV2 是无导线右心室起搏器（MC2AVR1，UDI 00763000078645，P150033/S161，2023-04-20）；体积0.8mL、质量1.75g、长度25.9mm、外径6.7mm/20.1Fr。目前无 AV2 专属已发表临床；MAUDE 3,438 条为品牌级；SmartSync 软件召回不等于植入物召回；竞品 AVEIR 有 VR/AR/DR 组合。
@@ -43,7 +43,7 @@ Abbott AVEIR 提供 VR/AR/DR：VR UDI 示例 LSP112V 05415067034472、AR LSP203A
 
 ## 来源与可追溯性
 
-- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/02-MICRA-AV2.json)（17 条，含 A–E 证据等级与链接）；研究包见 [research-package](../../data/flagship/02-MICRA-AV2.research-package-v1.json)；媒体索引见 [media-index](../../data/flagship/02-MICRA-AV2.media-index.json)。
-- 本文的数字、证据类型与适用边界以 research-package 与主档来源为准；本文不替代医学、法律或投资判断。
+- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/02-MICRA-AV2.json)（17 条，含 A–E 证据等级与链接）；技术档案见 [技术档案](../../data/flagship/02-MICRA-AV2.技术档案-v1.json)；媒体索引见 [图片来源索引](../../data/flagship/02-MICRA-AV2.media-index.json)。
+- 本文的数字、证据类型与适用边界以结构化技术档案与主档来源为准；本文不替代医学、法律或投资判断。
 
 - 20 分钟深读：[deep-read-20min.md](deep-read-20min.md)
