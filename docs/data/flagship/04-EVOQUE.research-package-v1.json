@@ -73,7 +73,25 @@
         "E01"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "EVOQUE-C001",
+      "parameter_name_en": "Technology type",
+      "applicable_model": "Edwards EVOQUE Tricuspid Valve Replacement System",
+      "applicable_conditions": "eIFU Device Description",
+      "primary_source_id": "E08",
+      "primary_source_url": "https://eifu.edwards.com/eifu/tmtt-production-eifus/DOC-0255961C.pdf",
+      "source_type": "eifu",
+      "document_title": "EVOQUE System Instructions for Use",
+      "document_version": "DOC-0255961C",
+      "page_number": 2,
+      "section": "2.0 Device Description — EVOQUE Valve",
+      "original_excerpt": "The EVOQUE valve is intended to be implanted in the tricuspid position as an alternative to surgery.",
+      "chinese_explanation": "eIFU 第 2 页明确 EVOQUE 瓣膜用于三尖瓣位置，作为外科手术替代方案；技术类别为经导管三尖瓣置换（TTVR）。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "明确技术路线为 TTVR，是竞品分类、瓣膜设计与临床路径对比基线。"
     },
     {
       "parameter": "瓣膜构造",
@@ -85,7 +103,25 @@
         "E08"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "EVOQUE-C002",
+      "parameter_name_en": "Valve construction",
+      "applicable_model": "EVOQUE valve",
+      "applicable_conditions": "eIFU Device Description",
+      "primary_source_id": "E08",
+      "primary_source_url": "https://eifu.edwards.com/eifu/tmtt-production-eifus/DOC-0255961C.pdf",
+      "source_type": "eifu",
+      "document_title": "EVOQUE System Instructions for Use",
+      "document_version": "DOC-0255961C",
+      "page_number": 2,
+      "section": "2.0 Device Description — EVOQUE Valve",
+      "original_excerpt": "The EVOQUE valve consists of a trileaflet bovine pericardial tissue valve, nitinol frame, and fabric skirt, and is packaged and terminally sterilized in glutaraldehyde.",
+      "chinese_explanation": "eIFU 第 2 页明确三叶牛心包组织瓣、nitinol 自膨胀框架、织物裙边，以及戊二醛包装灭菌；具体合金牌号、织物材料与瓣叶处理细节未披露。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "材料牌号、织物聚合物、抗钙化处理与框架几何未在公开 eIFU 中披露。",
+      "engineering_relevance": "用于瓣膜材料/结构平台对标与生物相容性、耐久性验证设计。"
     },
     {
       "parameter": "瓣膜尺寸",
@@ -97,7 +133,31 @@
         "E02"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "EVOQUE-C003",
+      "parameter_name_en": "Valve sizes",
+      "applicable_model": "US models 9850EV44US/48US/52US/56US（56 mm 记录见 eIFU；S004 补充时间未在本页核实）",
+      "applicable_conditions": "eIFU 尺寸表",
+      "primary_source_id": "E08",
+      "primary_source_url": "https://eifu.edwards.com/eifu/tmtt-production-eifus/DOC-0255961C.pdf",
+      "source_type": "eifu",
+      "document_title": "EVOQUE System Instructions for Use",
+      "document_version": "DOC-0255961C",
+      "page_number": 2,
+      "section": "2.0 Device Description — Valve size table",
+      "original_excerpt": "Device Diameter (Recommended Valve Size): 44, 48, 52, 56; Recommended Treatable Perimeter / Maximum Treatable Annulus / Length (mm) tables",
+      "chinese_explanation": "eIFU 第 2 页尺寸表列出 44/48/52/56 mm 四个推荐瓣膜尺寸；UDI/公开 PMA 记录另有 S004 补充，56 mm 的具体补充批准日期需另行核实。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "E01",
+          "url": "https://api.fda.gov/device/pma.json?search=pma_number:P230013&limit=50",
+          "note": "openFDA PMA P230013 共34条；S004 decision_date 2024-10-03，但未在本页核对 56mm 具体批准文档"
+        }
+      ],
+      "uncertainty": "56mm 对应的 S004 批准文档与尺寸/型号对应关系仍应进一步页级核对；尺寸选择需按 CT 解剖条件。",
+      "engineering_relevance": "用于瓣膜规格规划、三尖瓣解剖匹配与产品组合策略。"
     },
     {
       "parameter": "输送系统",
@@ -108,7 +168,25 @@
         "E08"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "EVOQUE-C004",
+      "parameter_name_en": "Delivery system",
+      "applicable_model": "Edwards EVOQUE Tricuspid Delivery System",
+      "applicable_conditions": "eIFU Device Description",
+      "primary_source_id": "E08",
+      "primary_source_url": "https://eifu.edwards.com/eifu/tmtt-production-eifus/DOC-0255961C.pdf",
+      "source_type": "eifu",
+      "document_title": "EVOQUE System Instructions for Use",
+      "document_version": "DOC-0255961C",
+      "page_number": 2,
+      "section": "2.0 Device Description — EVOQUE Tricuspid Delivery System",
+      "original_excerpt": "The delivery system has an outer diameter of 28 F and is intended to deliver the EVOQUE valve in the crimped position via the transfemoral venous approach.",
+      "chinese_explanation": "eIFU 第 2 页明确输送系统外径 28 F，经股静脉入路递送压握瓣膜；同页还列出 24F/28F/33F 扩张器与 0.035 英寸导丝兼容。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "决定股静脉入路口径、血管闭合策略与输送系统外径设计边界。"
     },
     {
       "parameter": "MR条件",
@@ -119,7 +197,25 @@
         "E08"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "EVOQUE-C005",
+      "parameter_name_en": "MR conditions",
+      "applicable_model": "EVOQUE valve",
+      "applicable_conditions": "eIFU Magnetic Resonance Imaging (MRI) Safety Information",
+      "primary_source_id": "E08",
+      "primary_source_url": "https://eifu.edwards.com/eifu/tmtt-production-eifus/DOC-0255961C.pdf",
+      "source_type": "eifu",
+      "document_title": "EVOQUE System Instructions for Use",
+      "document_version": "DOC-0255961C",
+      "page_number": 6,
+      "section": "12.0 Magnetic Resonance Imaging (MRI) Safety Information",
+      "original_excerpt": "Static magnetic field of 1.5 and 3 T only; Maximum spatial gradient magnetic field of 3000 gauss/cm (30.0 T/m) or less; Maximum MR system-reported, whole body averaged specific absorption rate (SAR) of 2.0 W/kg; Normal operating mode... expected to produce a maximum temperature rise of 4 °C after 15 minutes of continuous scanning. In non-clinical testing, the image artifact caused by the EVOQUE valve extends approximately 0.8 cm from the device when imaged with a gradient echo or spin echo pulse sequence and a 3 T MRI system.",
+      "chinese_explanation": "eIFU 第 6 页给出完整 MR Conditional 条件、温升与图像伪影范围；用于 MRI 扫描预约、序列设计与患者手册说明。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于 MRI 兼容性测试/标签与临床影像流程设计；不能把 1.5T/3T 条件外推至 56mm 或其他组件。"
     },
     {
       "parameter": "MRI",
@@ -130,7 +226,25 @@
         "E01"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "EVOQUE-C006",
+      "parameter_name_en": "MRI safety",
+      "applicable_model": "EVOQUE valve models（已查 UDI 44/48/52；56 见 eIFU）",
+      "applicable_conditions": "openFDA UDI mri_safety",
+      "primary_source_id": "E01",
+      "primary_source_url": "https://api.fda.gov/device/udi.json?search=brand_name:EVOQUE&limit=50",
+      "source_type": "udi_registry",
+      "document_title": "openFDA Device UDI",
+      "document_version": null,
+      "page_number": null,
+      "section": "mri_safety / version_or_model_number",
+      "original_excerpt": "EVOQUE 9850EV44US / 9850EV48US / 9850EV52US: mri_safety MR Conditional; 9850TDSUS / loading/stabilizer/accessories: Labeling does not contain MRI Safety Information",
+      "chinese_explanation": "UDI 记录显示已查 EVOQUE 瓣膜型号 9850EV44US/48US/52US 为 MR Conditional；输送系统/装载系统/稳定器/配件 UDI 未列 MRI Safety，不能把瓣膜 MRI 条件套用于整个系统所有组件；具体条件以 eIFU p6 为准。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "56mm 型号 UDI 未在本次返回列表逐条确认 MR 字段；输送/配件组件不适用瓣膜的 MR 条件。",
+      "engineering_relevance": "用于系统组件 MRI 安全分区与标签设计；区分植入瓣膜与递送/配件。"
     },
     {
       "parameter": "货架期",
@@ -141,7 +255,25 @@
         "E05"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "EVOQUE-C007",
+      "parameter_name_en": "Shelf life",
+      "applicable_model": "EVOQUE system sterile components",
+      "applicable_conditions": "FDA SSED 包装/老化验证",
+      "primary_source_id": "E05",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230013B.pdf",
+      "source_type": "pma_ssed",
+      "document_title": "EVOQUE SSED",
+      "document_version": "P230013B",
+      "page_number": 13,
+      "section": "Packaging / Shelf life",
+      "original_excerpt": "The shelf life for all sterile components of the EVOQUE system (valve, delivery system, dilator kit, loading system, and stabilizer) is 1 year, as demonstrated by packaging integrity and product functional testing on aged samples.",
+      "chinese_explanation": "SSED 第 13 页明确 EVOQUE 系统所有无菌组件货架期为 1 年，基于包装完整性与老化样品功能测试。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于包装验证、库存周转、医院有效期与成本管理。"
     }
   ],
   "components": [
@@ -604,5 +736,6 @@
     "TTVR vs TEER不得跨试验比较",
     "2026-12-20 PubMed 核对：NEJM 2025 是 TRISCEND II 1年主论文（400例2:1）；与 SSED 的 Breakthrough Pathway 队列（150例）不是同一分析集，禁止混合；18个月分层为 post-hoc；JAMA 2026 为回顾性登记 30天结果；AV block 25% 来自无既往起搏器55例的小样本，不是精确总体发生率。"
   ],
-  "media_index_ref": "docs/data/flagship/04-EVOQUE.media-index.json"
+  "media_index_ref": "docs/data/flagship/04-EVOQUE.media-index.json",
+  "evidence_claims_ref": "evidence-claims-v1.json"
 }
