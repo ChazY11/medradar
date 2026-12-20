@@ -118,3 +118,11 @@ reference_slim.db paper_meta/paper_abstract/paper_field/paper_device_link + /srv
 4. 本地仅有 5,983 TXT 全文（其余 1,519 PMC 元数据无全文），全文检索范围需在页面标出。
 5. 引用关系、共同参考文献、Semantic Scholar Recommendations（P1）尚未接入；当前相似主路径 PubMed ELink + 本地标题/摘要相似。
 6. 本地索引重建需同步重启/热加载脚本；下一步把 build_scholar_index 纳入定时任务并做 1,000 次请求压测。
+
+
+## 8. Reader pages live (2026-12-20)
+
+- Added server-rendered `/scholar` (q, scope=local|external|both, sort=relevance|date|citations) and `/scholar/similar?id=...` pages via PR #1842; mounted in product app and added to alpha allowlist.
+- Public verified: `/scholar` 200, `/scholar?q=PFA` 200, `/scholar?q=FARAWAVE%2031mm` 200, `/scholar/similar?id=40412875` 200 (ELink 100 candidates, shows 20).
+- `/scholar` defaults to local index; external only on explicit scope selection; source failures shown as unavailable/partial.
+- `/paper?id=PFA` now returns 5 Scholar candidates; its heading wording remains to be polished by engineering frontend agent.
