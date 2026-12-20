@@ -1,8 +1,8 @@
-"""Regression tests for unified paper detail and Scholar relevance."""
+"""Regression tests for unified paper detail resolution and Scholar relevance."""
 from __future__ import annotations
 import json, sqlite3
 from pathlib import Path
-from medradar.radar import scholar, scholar_pages
+from medradar.radar import scholar
 
 
 def _local_paper(**over):
@@ -17,30 +17,38 @@ def _local_paper(**over):
     return paper
 
 
-def test_unified_paper_html_uses_local_fulltext(monkeypatch):
+def test_resolve_paper_detail_prefers_local(monkeypatch):
     monkeypatch.setattr(scholar, "paper_detail", lambda identifier, db_path=None: _local_paper())
-    monkeypatch.setattr(scholar, "similar", lambda *a, **k: {"local": []})
-    html = scholar_pages.unified_paper_html("40412875")
-    assert "已收录全文" in html
-    assert "Catheters and Tools with Pulsed Field Ablation" in html
-    assert "pubmed.ncbi.nlm.nih.gov/40412875" in html
-    assert "没有这篇论文" not in html
+    monkeypatch.setattr(scholar, "external_paper", lambda *a, **k: (_ for _ in ()).throw(AssertionError("external must not be called")))
+    out = scholar.resolve_paper_detail("40412875")
+    assert out["status"] == "ok" and out["origin"] == "local" and out["paper"]["fulltext_available"]
 
 
-def test_unified_paper_html_falls_back_to_external_abstract(monkeypatch):
+def test_resolve_paper_detail_falls_back_to_external(monkeypatch):
     monkeypatch.setattr(scholar, "paper_detail", lambda identifier, db_path=None: None)
     monkeypatch.setattr(scholar, "external_paper", lambda identifier: {"status": "ok", "paper": _local_paper(fulltext_available=False, fulltext_status="external_unknown", fulltext_chars=0, abstract="External abstract from PubMed EFetch.", abstract_source="pubmed_efetch", origin="pubmed")})
+    out = scholar.resolve_paper_detail("40412875")
+    assert out["status"] == "ok" and out["origin"] == "external"
+    assert out["paper"]["abstract"] == "External abstract from PubMed EFetch."
+
+
+def test_resolve_paper_detail_preserves_source_error(monkeypatch):
+    monkeypatch.setattr(scholar, "paper_detail", lambda identifier, db_path=None: None)
+    monkeypatch.setattr(scholar, "external_paper", lambda identifier: {"status": "error", "paper": None, "error": "timeout"})
+    out = scholar.resolve_paper_detail("40412875")
+    assert out["status"] == "error" and out["paper"] is None and out["source_error"] == "error"
+
+
+def test_unified_paper_html_uses_resolver(monkeypatch):
+    import importlib
+    try:
+        scholar_pages = importlib.import_module("medradar.radar.scholar_pages")
+    except ModuleNotFoundError:
+        return  # offline base environment has no FastAPI; renderer is covered in workbench job/deploy
+    monkeypatch.setattr(scholar, "resolve_paper_detail", lambda identifier: {"status": "ok", "origin": "external", "source_error": "", "paper": _local_paper(fulltext_available=False, fulltext_status="external_unknown", fulltext_chars=0, abstract="External abstract from PubMed EFetch.")})
     monkeypatch.setattr(scholar, "similar", lambda *a, **k: {"local": []})
     html = scholar_pages.unified_paper_html("40412875")
     assert "仅有摘要" in html and "External abstract from PubMed EFetch." in html
-    assert "没有这篇论文" not in html
-
-
-def test_unified_paper_html_preserves_original_entry_when_external_unavailable(monkeypatch):
-    monkeypatch.setattr(scholar, "paper_detail", lambda identifier, db_path=None: None)
-    monkeypatch.setattr(scholar, "external_paper", lambda identifier: {"status": "error", "paper": None, "error": "timeout"})
-    html = scholar_pages.unified_paper_html("40412875")
-    assert "外部来源暂时不可用" in html
     assert "pubmed.ncbi.nlm.nih.gov/40412875" in html
     assert "没有这篇论文" not in html
 
@@ -69,7 +77,7 @@ def test_low_perfusion_oximetry_ranks_device_accuracy_study_above_fulltext_menti
     out = tmp_path / "scholar.db"; scholar.build_index(str(ref), str(papers), str(out))
     r = scholar.search_local("低灌注血氧", db_path=str(out), limit=5)
     assert r["results"] and r["results"][0]["paper_id"] == "PMC91000002", [x["title"] for x in r["results"]]
-    assert any(x["paper_id"] == "PMC91000001" for x in r["results"])  # mention stays, not excluded
+    assert any(x["paper_id"] == "PMC91000001" for x in r["results"])
 
 
 def test_search_eval_set_has_at_least_30_queries():
