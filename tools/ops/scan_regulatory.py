@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="scan_regulatory")
     parser.add_argument("--store", default="", help="写入 radar.db（幂等）")
     parser.add_argument("--days", type=int, default=7, help="首选窗口；无数据自动放宽")
-    parser.add_argument("--limit", type=int, default=50, help="每张表最多取多少条")
+    parser.add_argument("--limit", type=int, default=999, help="每页条数上限（窗口内自动翻页；默认999）")
     parser.add_argument("--dry", action="store_true", help="只打印")
     args = parser.parse_args(argv)
 
