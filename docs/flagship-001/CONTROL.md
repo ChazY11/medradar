@@ -709,3 +709,10 @@
 - MX850 增加 3 篇 PubMed 同领域候选（42483325、42046597、39995316；均为其他 IntelliVue 型号或 IntelliVue 监护系统，非 MX850 直接研究），并标注字段范围与 PubMed 检索边界。
 - Evita V800 / Voluson Signature 20 精确检索 0 条；页面显示无型号直接研究 + 检索边界，不虚构论文。
 - 论文页反向关联支持 MX850 候选 PMID → IntelliVue MX850（同领域候选）。
+
+
+## INTEGRATION-002C · 9 个基础档案中文 PDF 报告上线
+
+- 为 Micra、TriClip、EVOQUE、Voluson、IntelliVue MX850、Evita V800、Hugo RAS、HARMONIC 1100、Masimo Root 生成独立中文 PDF（10–12 页/份，0 空白页，无内部路径泄漏）；
+- 基础档案首屏增加“下载中文报告 PDF ↓”，新增路由 `/flagship/{slug}/report.pdf`；
+- PDF 由 research-package + 中文专业出版稿生成，含关键参数、结构原理、监管与工程验证、临床/安全边界、研发问题、出版稿全文与原始来源。
