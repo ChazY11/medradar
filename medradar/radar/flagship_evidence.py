@@ -616,7 +616,7 @@ def _payload_for_product(p: dict[str, Any], query: str, matched_by: str, confide
     if patents:
         scope_notes.append("专利：候选专利不代表已确认用于本型号内部实现；需权利要求/原文核实。")
     if rp_out:
-        scope_notes.append("ROLE01 研究包（research-package-v1）与媒体索引已合并；页码级证据仅在研究包提供页码时展示。")
+        scope_notes.append("结构化技术档案与媒体索引已合并；页码级证据仅在技术档案提供页码时展示。")
     if data_conflicts:
         scope_notes.append("组合索引与专项档案存在口径冲突（" + ", ".join(str(c.get("topic")) for c in data_conflicts) + "）；本 payload 以专项 JSON 为准并保留冲突记录。")
     sources_public = [dict(s) for s in sources]
@@ -728,7 +728,7 @@ def render_flagship_html(res: dict[str, Any] | None, *, compact: bool = False) -
     rp = s.get("research_package") if isinstance(s.get("research_package"), dict) else None
     mi = s.get("media_index") if isinstance(s.get("media_index"), dict) else None
     if rp:
-        parts.append('<h3>ROLE01 研究包（前端可读）</h3>')
+        parts.append('<h3>结构化技术档案（前端可读）</h3>')
         if rp.get("executive_summary_zh"):
             parts.append(f'<p class="small">{_esc(rp.get("executive_summary_zh"))}</p>')
         if rp.get("rd_questions"):
@@ -742,17 +742,17 @@ def render_flagship_html(res: dict[str, Any] | None, *, compact: bool = False) -
         if rp.get("boundaries"):
             parts.append('<details><summary class="small">证据边界（' + str(len(rp.get("boundaries"))) + '）</summary><ul class="small">' + "".join(f'<li>{_esc(x)}</li>' for x in rp.get("boundaries") or []) + '</ul></details>')
         if rp.get("fda_documents"):
-            parts.append('<details><summary class="small">研究包 · FDA 原始文件（' + str(len(rp.get("fda_documents"))) + '，含页级定位）</summary><table class="small"><thead><tr><th>文件</th><th>类型</th><th>页</th><th>证据</th></tr></thead><tbody>')
+            parts.append('<details><summary class="small">技术档案 · FDA 原始文件（' + str(len(rp.get("fda_documents"))) + '，含页级定位）</summary><table class="small"><thead><tr><th>文件</th><th>类型</th><th>页</th><th>证据</th></tr></thead><tbody>')
             for d in rp.get("fda_documents") or []:
                 parts.append(f'<tr><td>{_link(d.get("source_url") or d.get("url"), d.get("source_id"), label=(d.get("doc_id") or d.get("source_id") or "文件"))}</td><td>{_esc(d.get("type"))}</td><td>{_esc(d.get("page_or_section") or (str(d.get("pages")) + " 页" if d.get("pages") is not None else ""))}</td><td>{_esc(_prov_html(d))}</td></tr>')
             parts.append('</tbody></table></details>')
         if rp.get("engineering_verification"):
-            parts.append('<details><summary class="small">研究包 · 工程验证（' + str(len(rp.get("engineering_verification"))) + '，含页码）</summary><ul class="small">')
+            parts.append('<details><summary class="small">技术档案 · 工程验证（' + str(len(rp.get("engineering_verification"))) + '，含页码）</summary><ul class="small">')
             for b in rp.get("engineering_verification") or []:
                 parts.append(f'<li><b>{_esc(b.get("test"))}</b> — {_esc(b.get("result"))} <span class="muted">· {_esc(b.get("doc"))} {_esc(b.get("page_or_section") or "")} · {_esc(b.get("acceptance") or "")} · {_esc(_prov_html(b))}</span></li>')
             parts.append('</ul></details>')
         if rp.get("clinical_evidence"):
-            parts.append('<details><summary class="small">研究包 · 临床证据（' + str(len(rp.get("clinical_evidence"))) + '）</summary><ul class="small">')
+            parts.append('<details><summary class="small">技术档案 · 临床证据（' + str(len(rp.get("clinical_evidence"))) + '）</summary><ul class="small">')
             for c in rp.get("clinical_evidence") or []:
                 parts.append(f'<li><b>{_esc(c.get("name"))}</b> {_esc(c.get("nct") or "")} — {_esc(c.get("design") or "")} <span class="muted">· 范围：{_esc(c.get("scope") or "")} · {_esc(_prov_html(c))}</span></li>')
             parts.append('</ul></details>')

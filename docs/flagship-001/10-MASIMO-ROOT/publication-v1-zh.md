@@ -1,6 +1,6 @@
 # Masimo Root 多参数患者监护平台 · 专业出版稿 v1
 
-> FLAGSHIP-002 第9轮 · 2026-12-19。研究包：[research-package-v1.json](../../data/flagship/10-MASIMO-ROOT.research-package-v1.json)；媒体索引：[media-index.json](../../data/flagship/10-MASIMO-ROOT.media-index.json)。
+> 技术档案 · 2026-12-19。技术档案：[结构化技术档案（JSON）](../../data/flagship/10-MASIMO-ROOT.research-package-v1.json)；媒体索引：[图片来源索引（JSON）](../../data/flagship/10-MASIMO-ROOT.media-index.json)。
 
 ## 30秒管理层摘要
 Masimo Root 是模块化患者监护与连接平台（Product Code MWI；K151644/K142394）。K151644（2016-02-12）相对主 predicate K142394（2014-11-25）新增内部 NIBP 与温度模块；Root 本体是用户界面、模块控制和网络 pass-through。K151644 p13 明确 Root 本体没有临床性能测试。MAUDE 245 条为品牌/制造者层；openFDA 召回查询无匹配。
@@ -48,7 +48,7 @@ K151644 p11 明确 Root 是已连接模块的用户界面/显示/控制，并可
 
 ## 来源与可追溯性
 
-- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/10-MASIMO-ROOT.json)（8 条，含 A–E 证据等级与链接）；研究包见 [research-package](../../data/flagship/10-MASIMO-ROOT.research-package-v1.json)；媒体索引见 [media-index](../../data/flagship/10-MASIMO-ROOT.media-index.json)。
-- 本文的数字、证据类型与适用边界以 research-package 与主档来源为准；本文不替代医学、法律或投资判断。
+- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/10-MASIMO-ROOT.json)（8 条，含 A–E 证据等级与链接）；技术档案见 [技术档案](../../data/flagship/10-MASIMO-ROOT.research-package-v1.json)；媒体索引见 [图片来源索引](../../data/flagship/10-MASIMO-ROOT.media-index.json)。
+- 本文的数字、证据类型与适用边界以结构化技术档案与主档来源为准；本文不替代医学、法律或投资判断。
 
 - 20 分钟深读：[deep-read-20min.md](deep-read-20min.md)

@@ -1457,6 +1457,11 @@ entries:
     status: GREEN
     content: json
     synthetic: false
+  - path: docs/data/flagship/engineering-dossiers-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
   - path: docs/data/flagship/EVIDENCE-IMAGE-AUDIT-2026-12-20.json
     source_id: medradar_derived_artifacts
     status: GREEN
@@ -1683,6 +1688,11 @@ entries:
     content: json
     synthetic: false
   - path: docs/scholar/SEARCH-EVAL-BEFORE-2026-12-20.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/scholar/SEARCH-EVAL-AFTER-2026-12-20.json
     source_id: medradar_derived_artifacts
     status: GREEN
     content: json
