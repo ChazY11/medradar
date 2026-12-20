@@ -637,3 +637,8 @@
 ## 108. Round 169 · PDF S007 标签变化与口径冲突
 
 - PDF 同步 S007 vs P230030C 变化与 PMA/鞘管口径冲突说明；15 页、966,226 bytes、25,234 字符、0 空白页。
+
+
+## 109. Round 172 · 修复 S29 证据等级缺失
+
+- S29（US10172673B2）补齐 evidence_grade=B、type=patent_candidate；29 条来源全部具备标题/URL/中文摘要/证据等级；PDF 重生成 15 页、966,218 bytes、25,234 字符。

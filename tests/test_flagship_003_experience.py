@@ -417,3 +417,10 @@ def test_round168_s007_label_changes_and_conflict_resolution():
     html=F.product_html(F._load('FARAWAVE-01'))
     for needle in ('S007 标签变化（相对 P230030C）','标签口径冲突处理','适应证新增 LAPW','SSED 页脚一度显示 P240030','IFU 标称 12F','13.1 Fr','P230030S007D'):
         assert needle in html, needle
+
+
+def test_round172_all_sources_have_evidence_grade():
+    d=F._load('FARAWAVE-01')
+    assert all(s.get('evidence_grade') for s in d['sources'])
+    s29=next(s for s in d['sources'] if s.get('id')=='S29')
+    assert s29['evidence_grade']=='B' and s29['type']=='patent_candidate'
