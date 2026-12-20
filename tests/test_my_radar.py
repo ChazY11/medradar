@@ -867,3 +867,9 @@ def test_storage_failure_warning_and_toasts():
     js = mr.SCRIPT
     for token in ["if(!storageOk)parts.push('浏览器存储写入失败：本次更改仅在当前页面有效，刷新或关闭后不会保留');", "toast(_saved?'设置已保存，我的情报已更新':'浏览器无法保存设置，本次设置仅在当前页面生效');", "toast(_saved?'已保存为我的关注':'浏览器无法保存设置，本次操作仅在当前页面生效');", "toast(_saved?'已重置全部偏好':'浏览器无法保存设置，本次操作仅在当前页面生效');"]:
         assert token in js, token
+
+
+def test_cross_tab_storage_sync():
+    js = mr.SCRIPT
+    token = "window.addEventListener('storage',function(e){if(e.key!==STORE||panel.open)return;prefs=loadPrefs();ui.sort=prefs.sort_preference||ui.sort;if(ui.mode==='discovery'&&!hasDiscovery())ui.mode='all';renderAll();});"
+    assert token in js
