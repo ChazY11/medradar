@@ -24,3 +24,5 @@
 
 - The complete source table is in [product dossier sources](../../data/flagship/10-MASIMO-ROOT.json) (8 entries with A-E grades and URLs); see the [research package](../../data/flagship/10-MASIMO-ROOT.research-package-v1.json) and [media index](../../data/flagship/10-MASIMO-ROOT.media-index.json).
 - Numbers, evidence types and applicability limits are governed by the research package and dossier sources; this summary is not medical, legal or investment advice.
+
+- 20-minute deep read: [deep-read-20min.md](deep-read-20min.md)
