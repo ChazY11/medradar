@@ -832,3 +832,9 @@ def test_mobile_keyboard_hints_on_search_inputs():
     js = mr.SCRIPT
     for token in ['<input type="search" id="mr-q" autocomplete="off" enterkeyhint="search" autocapitalize="off" spellcheck="false"', '<input type="search" id="mr-co-q" enterkeyhint="search" autocapitalize="off" spellcheck="false"', '<input type="search" id="mr-tech-q" enterkeyhint="search" autocapitalize="off" spellcheck="false"', '<input type="text" id="mr-kw-input" maxlength="60" autocapitalize="off" spellcheck="false"']:
         assert token in js, token
+
+
+def test_panel_opener_aria_expanded_state():
+    js = mr.SCRIPT
+    for token in ["panel.opener.setAttribute('aria-haspopup','dialog');panel.opener.setAttribute('aria-controls','mr-panel-overlay');panel.opener.setAttribute('aria-expanded','true');", "function closePanel(){var p=document.getElementById('mr-panel-overlay');if(panel.opener&&panel.opener.setAttribute){try{panel.opener.setAttribute('aria-expanded','false');}catch(_e){}}"]:
+        assert token in js, token
