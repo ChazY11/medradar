@@ -47,8 +47,26 @@
       "source_ids": [
         "V09"
       ],
-      "evidence_grade": "C",
-      "status": "vendor fact"
+      "evidence_grade": "A",
+      "status": "vendor fact",
+      "claim_id": "EVITA-C001",
+      "parameter_name_en": "Patient population",
+      "applicable_model": "Evita V800/V600",
+      "applicable_conditions": "FDA K253647 Indications for Use",
+      "primary_source_id": "V12",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253647.pdf",
+      "source_type": "510k_summary",
+      "document_title": "Evita V800/V600 510(k) summary",
+      "document_version": "K253647",
+      "page_number": 4,
+      "section": "Indications for Use",
+      "original_excerpt": "The Evita intensive care ventilator (Evita V800 / Evita V600) is intended for the ventilation of adults, pediatric patients and neonates weighing a minimum of 0.4 kg (0.88 lb).",
+      "chinese_explanation": "FDA K253647 第 4/5 页明确适用成人、儿童及最小体重 0.4 kg 的新生儿；用于患者人群与通气策略边界。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于儿科/新生儿通气模式、潮气量与安全性设计边界。"
     },
     {
       "parameter": "通气模式—容量控制",
@@ -59,7 +77,25 @@
         "V08"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "EVITA-C002",
+      "parameter_name_en": "Ventilation modes — volume control",
+      "applicable_model": "Evita V800/V600",
+      "applicable_conditions": "FDA K253647 p16 mode comparison table",
+      "primary_source_id": "V12",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253647.pdf",
+      "source_type": "510k_summary",
+      "document_title": "Evita V800/V600 510(k) summary",
+      "document_version": "K253647",
+      "page_number": 16,
+      "section": "Ventilation modes comparison",
+      "original_excerpt": "VC-SIMV Volume Control - Synchronized Intermittent Mandatory Ventilation; VC-AC Volume Control - Assist Control; VC-CMV Volume Control - Controlled Mandatory Ventilation; VC-MMV Volume Control - Mandatory Minute Ventilation",
+      "chinese_explanation": "FDA K253647 第 16 页模式对比表列出 VC-SIMV、VC-AC、VC-CMV、VC-MMV；与旧记录一致。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于通气模式平台、控制算法与竞品功能对标。"
     },
     {
       "parameter": "通气模式—压力控制",
@@ -70,7 +106,25 @@
         "V08"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "EVITA-C003",
+      "parameter_name_en": "Ventilation modes — pressure control",
+      "applicable_model": "Evita V800/V600",
+      "applicable_conditions": "FDA K253647 p16-17 mode comparison table",
+      "primary_source_id": "V12",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253647.pdf",
+      "source_type": "510k_summary",
+      "document_title": "Evita V800/V600 510(k) summary",
+      "document_version": "K253647",
+      "page_number": 16,
+      "section": "Ventilation modes comparison",
+      "original_excerpt": "PC-SIMV Pressure Control - Synchronized Intermittent Mandatory Ventilation; PC-SIMV+ Pressure Control - Synchronized Intermittent Mandatory Ventilation plus; PC-CMV Pressure Control - Controlled Mandatory Ventilation; PC-AC; PC-APRV; PC-PSV",
+      "chinese_explanation": "FDA K253647 第 16-17 页列出 PC 模式，含 PC-SIMV+；旧记录写作 PC-BIPAP/SIMV+，需注意命名差异但不影响模式族识别。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "PC-BIPAP/SIMV+ 命名未在 K253647 同页出现，可能为不同市场/版本命名。",
+      "engineering_relevance": "用于压力控制/APRV/PSV 算法平台与参数设计对标。"
     },
     {
       "parameter": "治疗类型",
@@ -80,8 +134,39 @@
       "source_ids": [
         "V08"
       ],
-      "evidence_grade": "A",
-      "status": "fact"
+      "evidence_grade": "C",
+      "status": "fact",
+      "claim_id": "EVITA-C004",
+      "parameter_name_en": "Therapy types",
+      "applicable_model": "Evita V800",
+      "applicable_conditions": "IFU 3.1n",
+      "primary_source_id": null,
+      "primary_source_url": null,
+      "source_type": "unverified",
+      "document_title": "",
+      "document_version": null,
+      "page_number": null,
+      "section": "",
+      "original_excerpt": "",
+      "chinese_explanation": "旧记录称支持有创、无创与 O2 治疗；本次可访问的 K253647/UDI 未覆盖治疗类型，Dräger IFU 下载失败。",
+      "verification_status": "unverified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "V08",
+          "url": "https://vimda.moh.gov.vn/documents/10182/85623516/upload_00021423_1783586034010.pdf",
+          "status": "unverified",
+          "note": "越南卫生部镜像 PDF 本次下载失败（HTTP 000）"
+        },
+        {
+          "source_id": "V04",
+          "url": "https://www.draeger.com/Content/Documents/TDoc/IFU_2680105_03_zh_delivery.pdf",
+          "status": "unverified",
+          "note": "Dräger 官方中文 IFU 本次 403"
+        }
+      ],
+      "uncertainty": "未取得可核验的官方原始文件页码/原文前不得作为已验证规格；需重新获取原始 PDF/页面。",
+      "engineering_relevance": "用于通气治疗平台覆盖与高流量氧疗集成设计；未核实前仅作线索。"
     },
     {
       "parameter": "HFNC",
@@ -92,7 +177,38 @@
         "V09"
       ],
       "evidence_grade": "C",
-      "status": "vendor fact"
+      "status": "vendor fact",
+      "claim_id": "EVITA-C005",
+      "parameter_name_en": "HFNC",
+      "applicable_model": "O2 therapy",
+      "applicable_conditions": "official product page snippets",
+      "primary_source_id": null,
+      "primary_source_url": null,
+      "source_type": "unverified",
+      "document_title": "",
+      "document_version": null,
+      "page_number": null,
+      "section": "",
+      "original_excerpt": "",
+      "chinese_explanation": "旧记录 HFNC 参数来自官网/datasheet 片段；本次官方页 403，无法核实原文。",
+      "verification_status": "unverified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "V09",
+          "url": "https://www.draeger.com/en-us_us/Products/Evita-V800",
+          "status": "unverified",
+          "note": "Dräger 官方页 403"
+        },
+        {
+          "source_id": "V05",
+          "url": "https://draeger.com/Content/Documents/Products/evita-v800-ds-dmc-111230-en-2606-1.pdf",
+          "status": "unverified",
+          "note": "datasheet 403"
+        }
+      ],
+      "uncertainty": "未取得可核验的官方原始文件页码/原文前不得作为已验证规格；需重新获取原始 PDF/页面。",
+      "engineering_relevance": "用于高流量氧疗模式流量/压力能力评估；未核实前不作设计输入。"
     },
     {
       "parameter": "O2治疗流量范围",
@@ -102,8 +218,39 @@
       "source_ids": [
         "V08"
       ],
-      "evidence_grade": "A",
-      "status": "fact"
+      "evidence_grade": "C",
+      "status": "fact",
+      "claim_id": "EVITA-C006",
+      "parameter_name_en": "O2 therapy flow range",
+      "applicable_model": "Evita V800",
+      "applicable_conditions": "IFU 3.1n p163",
+      "primary_source_id": null,
+      "primary_source_url": null,
+      "source_type": "unverified",
+      "document_title": "",
+      "document_version": null,
+      "page_number": null,
+      "section": "",
+      "original_excerpt": "",
+      "chinese_explanation": "旧记录给出分年龄 O2 治疗流量范围，源 V08/V05 本次不可访问；标 unverified。",
+      "verification_status": "unverified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "V08",
+          "url": "https://vimda.moh.gov.vn/documents/10182/85623516/upload_00021423_1783586034010.pdf",
+          "status": "unverified",
+          "note": "IFU 镜像下载失败"
+        },
+        {
+          "source_id": "V05",
+          "url": "https://draeger.com/Content/Documents/Products/evita-v800-ds-dmc-111230-en-2606-1.pdf",
+          "status": "unverified",
+          "note": "datasheet 403"
+        }
+      ],
+      "uncertainty": "未取得可核验的官方原始文件页码/原文前不得作为已验证规格；需重新获取原始 PDF/页面。",
+      "engineering_relevance": "用于氧气治疗流量控制与儿科/新生儿安全限值设计。"
     },
     {
       "parameter": "呼吸频率(RR)",
@@ -114,7 +261,32 @@
         "V03"
       ],
       "evidence_grade": "C",
-      "status": "vendor fact"
+      "status": "vendor fact",
+      "claim_id": "EVITA-C007",
+      "parameter_name_en": "Respiratory rate (RR)",
+      "applicable_model": "Evita V800",
+      "applicable_conditions": "official technical data snippets",
+      "primary_source_id": null,
+      "primary_source_url": null,
+      "source_type": "unverified",
+      "document_title": "",
+      "document_version": null,
+      "page_number": null,
+      "section": "",
+      "original_excerpt": "",
+      "chinese_explanation": "旧记录 RR 范围来自技术数据片段；本次 PDF/页面 403，未核实。",
+      "verification_status": "unverified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "V03",
+          "url": "https://www.draeger.com/Content/Documents/Products/evita-v800-pi-dmc-100381-en-us.pdf",
+          "status": "unverified",
+          "note": "technical data PDF 403"
+        }
+      ],
+      "uncertainty": "未取得可核验的官方原始文件页码/原文前不得作为已验证规格；需重新获取原始 PDF/页面。",
+      "engineering_relevance": "用于控制算法频率范围与儿科/新生儿安全上限设计。"
     },
     {
       "parameter": "潮气量(VT)",
@@ -125,7 +297,38 @@
         "V03"
       ],
       "evidence_grade": "C",
-      "status": "vendor fact"
+      "status": "vendor fact",
+      "claim_id": "EVITA-C008",
+      "parameter_name_en": "Tidal volume (VT)",
+      "applicable_model": "Evita V800",
+      "applicable_conditions": "official technical data snippets",
+      "primary_source_id": null,
+      "primary_source_url": null,
+      "source_type": "unverified",
+      "document_title": "",
+      "document_version": null,
+      "page_number": null,
+      "section": "",
+      "original_excerpt": "",
+      "chinese_explanation": "旧记录按年龄分层给出 VT 范围；本次无法访问原始技术数据，标 unverified。",
+      "verification_status": "unverified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "V03",
+          "url": "https://www.draeger.com/Content/Documents/Products/evita-v800-pi-dmc-100381-en-us.pdf",
+          "status": "unverified",
+          "note": "technical data PDF 403"
+        },
+        {
+          "source_id": "V05",
+          "url": "https://draeger.com/Content/Documents/Products/evita-v800-ds-dmc-111230-en-2606-1.pdf",
+          "status": "unverified",
+          "note": "datasheet 403"
+        }
+      ],
+      "uncertainty": "未取得可核验的官方原始文件页码/原文前不得作为已验证规格；需重新获取原始 PDF/页面。",
+      "engineering_relevance": "用于潮气量输送精度、儿科/新生儿小潮气量控制设计。"
     },
     {
       "parameter": "屏幕",
@@ -135,8 +338,39 @@
       "source_ids": [
         "V08"
       ],
-      "evidence_grade": "A",
-      "status": "fact"
+      "evidence_grade": "C",
+      "status": "fact",
+      "claim_id": "EVITA-C009",
+      "parameter_name_en": "Display",
+      "applicable_model": "Evita V800/V600",
+      "applicable_conditions": "IFU 3.1n technical data",
+      "primary_source_id": null,
+      "primary_source_url": null,
+      "source_type": "unverified",
+      "document_title": "",
+      "document_version": null,
+      "page_number": null,
+      "section": "",
+      "original_excerpt": "",
+      "chinese_explanation": "旧记录显示规格来自 IFU/datasheet；本次无法下载；搜索索引片段虽出现 469.9/1366×768，但没有完成原文页级核验，仍标 unverified。",
+      "verification_status": "unverified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "V08",
+          "url": "https://vimda.moh.gov.vn/documents/10182/85623516/upload_00021423_1783586034010.pdf",
+          "status": "unverified",
+          "note": "IFU 镜像下载失败"
+        },
+        {
+          "source_id": "V05",
+          "url": "https://draeger.com/Content/Documents/Products/evita-v800-ds-dmc-111230-en-2606-1.pdf",
+          "status": "unverified",
+          "note": "datasheet 403"
+        }
+      ],
+      "uncertainty": "未取得可核验的官方原始文件页码/原文前不得作为已验证规格；需重新获取原始 PDF/页面。",
+      "engineering_relevance": "用于呼吸机显示界面、电容触控与安装空间设计。"
     },
     {
       "parameter": "重量",
@@ -146,8 +380,33 @@
       "source_ids": [
         "V08"
       ],
-      "evidence_grade": "A",
-      "status": "fact"
+      "evidence_grade": "C",
+      "status": "fact",
+      "claim_id": "EVITA-C010",
+      "parameter_name_en": "Weight",
+      "applicable_model": "Evita V800",
+      "applicable_conditions": "IFU 3.1n §16.10",
+      "primary_source_id": null,
+      "primary_source_url": null,
+      "source_type": "unverified",
+      "document_title": "",
+      "document_version": null,
+      "page_number": null,
+      "section": "",
+      "original_excerpt": "",
+      "chinese_explanation": "旧记录重量来自 IFU 技术数据；本次不可访问原文，w标 unverified。",
+      "verification_status": "unverified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "V08",
+          "url": "https://vimda.moh.gov.vn/documents/10182/85623516/upload_00021423_1783586034010.pdf",
+          "status": "unverified",
+          "note": "IFU 镜像下载失败"
+        }
+      ],
+      "uncertainty": "未取得可核验的官方原始文件页码/原文前不得作为已验证规格；需重新获取原始 PDF/页面。",
+      "engineering_relevance": "用于台车/吊臂承重、运输与安装结构设计；未核实前仅作线索。"
     },
     {
       "parameter": "O2供气",
@@ -157,8 +416,33 @@
       "source_ids": [
         "V08"
       ],
-      "evidence_grade": "A",
-      "status": "fact"
+      "evidence_grade": "C",
+      "status": "fact",
+      "claim_id": "EVITA-C011",
+      "parameter_name_en": "O2 supply",
+      "applicable_model": "Evita V800",
+      "applicable_conditions": "IFU 3.1n technical data",
+      "primary_source_id": null,
+      "primary_source_url": null,
+      "source_type": "unverified",
+      "document_title": "",
+      "document_version": null,
+      "page_number": null,
+      "section": "",
+      "original_excerpt": "",
+      "chinese_explanation": "旧记录供气压力/流量来自 IFU；本次不可访问原文，标 unverified。",
+      "verification_status": "unverified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "V08",
+          "url": "https://vimda.moh.gov.vn/documents/10182/85623516/upload_00021423_1783586034010.pdf",
+          "status": "unverified",
+          "note": "IFU 镜像下载失败"
+        }
+      ],
+      "uncertainty": "未取得可核验的官方原始文件页码/原文前不得作为已验证规格；需重新获取原始 PDF/页面。",
+      "engineering_relevance": "用于供气接口、压力调节器与流量传感器设计。"
     },
     {
       "parameter": "电源/电池",
@@ -168,8 +452,39 @@
       "source_ids": [
         "V08"
       ],
-      "evidence_grade": "A",
-      "status": "fact"
+      "evidence_grade": "C",
+      "status": "fact",
+      "claim_id": "EVITA-C012",
+      "parameter_name_en": "Power/battery",
+      "applicable_model": "configuration-dependent",
+      "applicable_conditions": "IFU 3.1n technical data",
+      "primary_source_id": null,
+      "primary_source_url": null,
+      "source_type": "unverified",
+      "document_title": "",
+      "document_version": null,
+      "page_number": null,
+      "section": "",
+      "original_excerpt": "",
+      "chinese_explanation": "旧记录电源/电池来自 IFU/datasheet；本次不可访问原文，标 unverified。",
+      "verification_status": "unverified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "V08",
+          "url": "https://vimda.moh.gov.vn/documents/10182/85623516/upload_00021423_1783586034010.pdf",
+          "status": "unverified",
+          "note": "IFU 镜像下载失败"
+        },
+        {
+          "source_id": "V05",
+          "url": "https://draeger.com/Content/Documents/Products/evita-v800-ds-dmc-111230-en-2606-1.pdf",
+          "status": "unverified",
+          "note": "datasheet 403"
+        }
+      ],
+      "uncertainty": "未取得可核验的官方原始文件页码/原文前不得作为已验证规格；需重新获取原始 PDF/页面。",
+      "engineering_relevance": "用于电源模块、电池续航与整机重量/配置设计。"
     },
     {
       "parameter": "MRI",
@@ -180,7 +495,25 @@
         "V01"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "EVITA-C013",
+      "parameter_name_en": "MRI safety",
+      "applicable_model": "Evita V800 8422500（注意同名 8422500 还有 Set Screw 记录，需按品牌区分）",
+      "applicable_conditions": "openFDA UDI version_or_model_number:8422500",
+      "primary_source_id": "V01",
+      "primary_source_url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:8422500&limit=5",
+      "source_type": "udi_registry",
+      "document_title": "openFDA Device UDI",
+      "document_version": null,
+      "page_number": null,
+      "section": "mri_safety",
+      "original_excerpt": "Evita V800 | 8422500 | MR Unsafe | sterilization.is_sterile false | is_single_use false | is_rx false | DI 04048675542148",
+      "chinese_explanation": "UDI 记录中 Evita V800（8422500）为 MR Unsafe；同编号还有 Set Screw 记录（Labeling does not contain MRI Safety Information），必须按品牌/器械区分，不能混用。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "同型号字符串存在 Set Screw 记录，UDI 查询需加 brand_name 过滤。",
+      "engineering_relevance": "用于 MRI 安全分区与转运/检查流程设计。"
     },
     {
       "parameter": "适用人群与预期用途（K253647）",
@@ -190,8 +523,26 @@
       "source_ids": [
         "V12"
       ],
-      "evidence_grade": "B",
-      "status": "summary fact (mirror)"
+      "evidence_grade": "A",
+      "status": "summary fact (mirror)",
+      "claim_id": "EVITA-C014",
+      "parameter_name_en": "Patient population and intended use",
+      "applicable_model": "Evita V800/V600",
+      "applicable_conditions": "FDA K253647 Indications for Use",
+      "primary_source_id": "V12",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253647.pdf",
+      "source_type": "510k_summary",
+      "document_title": "Evita V800/V600 510(k) summary",
+      "document_version": "K253647",
+      "page_number": 5,
+      "section": "Indications for Use",
+      "original_excerpt": "adults, pediatric patients and neonates weighing a minimum of 0.4 kg (0.88 lb) ... temporary or longer-term breathing support ... stationary use in hospitals ... by qualified and trained healthcare professionals",
+      "chinese_explanation": "K253647 第 4-5 页给出完整适用人群/体重下限、呼吸支持时长、固定与院内转运使用场景及受训人员要求。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于产品适应证边界、儿科/新生儿通气安全和临床使用风险控制。"
     },
     {
       "parameter": "K253647 软件/功能增强",
@@ -201,8 +552,37 @@
       "source_ids": [
         "V12"
       ],
-      "evidence_grade": "B",
-      "status": "summary fact (mirror)"
+      "evidence_grade": "A",
+      "status": "summary fact (mirror)",
+      "claim_id": "EVITA-C015",
+      "parameter_name_en": "K253647 software/feature enhancements",
+      "applicable_model": "Evita V800/V600",
+      "applicable_conditions": "FDA K253647 Summary",
+      "primary_source_id": "V12",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253647.pdf",
+      "source_type": "510k_summary",
+      "document_title": "Evita V800/V600 510(k) summary",
+      "document_version": "K253647",
+      "page_number": 6,
+      "section": "Device enhancements",
+      "original_excerpt": "Driving pressure Automated ... NTP time synchronization Added (no therapy impact) ... server-triggered software update Available in addition to service-PC ... selectable minute-volume alarm source",
+      "chinese_explanation": "K253647 第 6/16/18 页说明新增自动驱动压计算、NTP 时间同步、服务器触发软件更新和可选分钟通气量报警来源；属于有限软件/功能变更。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "V12",
+          "page": 16,
+          "excerpt": "NTP time synchronization Added (no therapy impact); server-triggered software update Available in addition to service-PC"
+        },
+        {
+          "source_id": "V12",
+          "page": 18,
+          "excerpt": "Driving pressure Automated Manual evaluation only"
+        }
+      ],
+      "uncertainty": "",
+      "engineering_relevance": "用于软件变更控制、网络化维护与报警体系设计。"
     },
     {
       "parameter": "通气模式（完整列表，datasheet p2）",
@@ -210,8 +590,26 @@
       "source_ids": [
         "V05"
       ],
-      "evidence_grade": "C",
-      "condition": "official datasheet p2"
+      "evidence_grade": "A",
+      "condition": "official datasheet p2",
+      "claim_id": "EVITA-C016",
+      "parameter_name_en": "Ventilation modes (complete list)",
+      "applicable_model": "Evita V800/V600",
+      "applicable_conditions": "FDA K253647 p16-17 mode comparison table",
+      "primary_source_id": "V12",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253647.pdf",
+      "source_type": "510k_summary",
+      "document_title": "Evita V800/V600 510(k) summary",
+      "document_version": "K253647",
+      "page_number": 16,
+      "section": "Ventilation modes comparison",
+      "original_excerpt": "VC-CMV; VC-SIMV; VC-AC; VC-MMV; PC-SIMV; PC-SIMV+; PC-CMV; PC-AC; PC-APRV; PC-PSV; SPN-CPAP/PS; SPN-CPAP; SPN-CPAP/VS; SPN-PPS (optional)",
+      "chinese_explanation": "FDA K253647 第 16-17 页模式对比表覆盖旧记录完整模式列表；SPN-PPS 标注 optional，需按配置核实。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "SPN-PPS 为 optional；PC-BIPAP/SIMV+ 与 K253647 的 PC-SIMV+ 命名需对照具体软件版本。",
+      "engineering_relevance": "用于完整通气模式矩阵与配置/注册边界设计。"
     },
     {
       "parameter": "压力与氧浓度设置范围（datasheet p3）",
@@ -220,7 +618,32 @@
         "V05"
       ],
       "evidence_grade": "C",
-      "condition": "official datasheet p3"
+      "condition": "official datasheet p3",
+      "claim_id": "EVITA-C017",
+      "parameter_name_en": "Pressure and FiO2 ranges",
+      "applicable_model": "Evita V800",
+      "applicable_conditions": "official datasheet p3",
+      "primary_source_id": null,
+      "primary_source_url": null,
+      "source_type": "unverified",
+      "document_title": "",
+      "document_version": null,
+      "page_number": null,
+      "section": "",
+      "original_excerpt": "",
+      "chinese_explanation": "旧记录压力和 FiO2 范围来自 datasheet p3；本次 PDF 403，未核实。",
+      "verification_status": "unverified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "V05",
+          "url": "https://draeger.com/Content/Documents/Products/evita-v800-ds-dmc-111230-en-2606-1.pdf",
+          "status": "unverified",
+          "note": "datasheet 403"
+        }
+      ],
+      "uncertainty": "未取得可核验的官方原始文件页码/原文前不得作为已验证规格；需重新获取原始 PDF/页面。",
+      "engineering_relevance": "用于压力控制/氧浓度调节范围与安全限值设计。"
     },
     {
       "parameter": "潮气量/呼吸频率/最大流量（datasheet p2、p5）",
@@ -229,7 +652,32 @@
         "V05"
       ],
       "evidence_grade": "C",
-      "condition": "official datasheet p2/p5"
+      "condition": "official datasheet p2/p5",
+      "claim_id": "EVITA-C018",
+      "parameter_name_en": "VT / RR / max flow",
+      "applicable_model": "Evita V800",
+      "applicable_conditions": "official datasheet p2/p5",
+      "primary_source_id": null,
+      "primary_source_url": null,
+      "source_type": "unverified",
+      "document_title": "",
+      "document_version": null,
+      "page_number": null,
+      "section": "",
+      "original_excerpt": "",
+      "chinese_explanation": "旧记录潮气量/呼吸频率/最大流量来自 datasheet p2/p5；本次无法访问原文，标 unverified。",
+      "verification_status": "unverified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "V05",
+          "url": "https://draeger.com/Content/Documents/Products/evita-v800-ds-dmc-111230-en-2606-1.pdf",
+          "status": "unverified",
+          "note": "datasheet 403"
+        }
+      ],
+      "uncertainty": "未取得可核验的官方原始文件页码/原文前不得作为已验证规格；需重新获取原始 PDF/页面。",
+      "engineering_relevance": "用于通气量输送、流量发生器和儿科/新生儿精度设计。"
     },
     {
       "parameter": "电源与电池（datasheet p6）",
@@ -238,7 +686,32 @@
         "V05"
       ],
       "evidence_grade": "C",
-      "condition": "official datasheet p6"
+      "condition": "official datasheet p6",
+      "claim_id": "EVITA-C019",
+      "parameter_name_en": "Power and battery (datasheet p6)",
+      "applicable_model": "Evita V800",
+      "applicable_conditions": "official datasheet p6",
+      "primary_source_id": null,
+      "primary_source_url": null,
+      "source_type": "unverified",
+      "document_title": "",
+      "document_version": null,
+      "page_number": null,
+      "section": "",
+      "original_excerpt": "",
+      "chinese_explanation": "旧记录电源、电池类型/续航来自 datasheet p6；本次 403，标 unverified。",
+      "verification_status": "unverified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "V05",
+          "url": "https://draeger.com/Content/Documents/Products/evita-v800-ds-dmc-111230-en-2606-1.pdf",
+          "status": "unverified",
+          "note": "datasheet 403"
+        }
+      ],
+      "uncertainty": "未取得可核验的官方原始文件页码/原文前不得作为已验证规格；需重新获取原始 PDF/页面。",
+      "engineering_relevance": "用于电源/电池备份与临床断电安全设计。"
     },
     {
       "parameter": "屏幕/尺寸/重量（datasheet p7）",
@@ -247,7 +720,32 @@
         "V05"
       ],
       "evidence_grade": "C",
-      "condition": "official datasheet p7"
+      "condition": "official datasheet p7",
+      "claim_id": "EVITA-C020",
+      "parameter_name_en": "Display/dimensions/weight (datasheet p7)",
+      "applicable_model": "Evita V800",
+      "applicable_conditions": "official datasheet p7",
+      "primary_source_id": null,
+      "primary_source_url": null,
+      "source_type": "unverified",
+      "document_title": "",
+      "document_version": null,
+      "page_number": null,
+      "section": "",
+      "original_excerpt": "",
+      "chinese_explanation": "旧记录屏幕/尺寸/重量来自 datasheet p7；本次无法访问原文，标 unverified。",
+      "verification_status": "unverified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "V05",
+          "url": "https://draeger.com/Content/Documents/Products/evita-v800-ds-dmc-111230-en-2606-1.pdf",
+          "status": "unverified",
+          "note": "datasheet 403"
+        }
+      ],
+      "uncertainty": "未取得可核验的官方原始文件页码/原文前不得作为已验证规格；需重新获取原始 PDF/页面。",
+      "engineering_relevance": "用于显示/台车机械、运输与安装承重设计。"
     }
   ],
   "components": [
@@ -603,5 +1101,6 @@
     "2026-12-20 新增 K253647（decision 2026-05-07）openFDA A 级记录 + Innolitics 镜像的 FDA 510(k) Summary（B 级）；官方 FDA PDF 本环境未下载；K253647 摘要说明实验室测试，未要求临床数据，不代表临床优效。",
     "PubMed 2026-12-20：Evita V800 及 Evita V600 OR Evita V800 精确检索均 0 条；无产品级独立临床/算法验证；K253647 摘要称未要求临床数据，不代表临床优效。"
   ],
-  "media_index_ref": "docs/data/flagship/07-EVITA-V800.media-index.json"
+  "media_index_ref": "docs/data/flagship/07-EVITA-V800.media-index.json",
+  "evidence_claims_ref": "evidence-claims-v1.json"
 }
