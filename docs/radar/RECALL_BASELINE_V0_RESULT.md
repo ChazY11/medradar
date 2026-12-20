@@ -93,3 +93,10 @@
 
 **仍未做**：拿核验过的日期重算发现率。`recall_baseline.py` 仍读样本里手填的 `date`；要改，先得决定三条 drift
 以哪个日期为准（HawkOne 最近的一手记录是 2022 年的那条召回，不是样本描述的那次），这是判断，不是工具能代劳的。
+
+**发现率现在自己印出分母的等级（2026-12-21）**：`recall_baseline.py` 在「同事件发现 X/10」的下一行印出
+`日期核验（一手来源）5/10 confirmed（confirmed 5 · drifted 3 · not_found 0 · unverifiable 2 · error 0 · absent 0；
+核于 2026-12-20T…）`，同一份数据也在 JSON 的 `date_verification` 里，每行的判定挂在 `sample_date_verdict`。
+发现率的分母就是这 10 个手填日期，所以这个数不能再单独引用。核验产物缺失、读不出，或它的 `sample.sha256`
+与本次样本不符（**过期**）时，写明是哪一种并且**不套用**别人的判定——每一行照旧未核；`absent` 表示产物里
+没有这一行（例如核验之后才加进样本的行），不算 confirmed。

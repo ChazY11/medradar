@@ -34,6 +34,13 @@
   · 「这件事确实发生在那个日期」——C 级（待核）。
 两者不能混着引用。任何一条要写进对外材料前，先核一手来源。
 
+**发现率的分母有多可信，和发现率一起印。** 发现的判定拿命中记录的世界日期比样本行**手填的** `date`，
+所以那 10 个日期就是 `discovery_rate` 的分母，而一手来源只确认了其中 **5/10**（3 条漂了几百天，见
+`docs/radar/RECALL_BASELINE_V0_RESULT.md` §五）。以前「同事件发现 1/10」在 10 条全确认和 1 条没确认时
+印得一模一样。现在报告带 `date_verification`（`confirmed_of_rated` 与各判定的计数，JSON 里也有），
+CLI 在发现率下一行印出来；核验产物（同名 `_VERIFICATION.json`）缺失、读不出、或者它的 `sample.sha256`
+与本样本不符（**过期**）时写明是哪一种，并且**不套用**别人的判定——每一行照旧「未核」。
+
 **同一件事有多行时，时延取最早被观测到的那一行。** 时延是**披露 → 发现**，发现时刻是语料第一次见到它的
 时间。同一件事在库里常有多行（原公告 + 转载/再版/不同来源），按世界日期离样本 date 最近来选会报到哪一行的
 观测时间取决于重复行的世界日期：合成台账（样本 date 2024-02-05）实测，一条 2024-02-04 披露、2024-02-07
@@ -52,6 +59,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sqlite3
@@ -73,6 +81,65 @@ DEFAULT_BASELINE = str(_REPO_ROOT / "docs" / "radar" / "RECALL_BASELINE_V0.json"
 #: How close the world's own date has to be before a hit counts as **this** event.
 #: EVOLUTION-002 R20 measured the difference this threshold makes: keyword coverage 8/10, same event 1/10.
 SAME_EVENT_DAYS = 90
+
+#: The primary-source date verification product sits next to the sample it verifies:
+#: `RECALL_BASELINE_V0.json` → `RECALL_BASELINE_V0_VERIFICATION.json` (`tools/ops/recall_baseline_verify.py`).
+_VERIFICATION_SUFFIX = "_VERIFICATION.json"
+#: The verdicts `recall_baseline_verify.py` can give a sample date. `absent` is this tool's own word for a row
+#: the artifact does not list at all - a row added after the verification ran is unverified, not confirmed.
+_DATE_VERDICTS = ("confirmed", "drifted", "not_found", "unverifiable", "error", "absent")
+
+
+def _verification_path(baseline_path: str) -> Path:
+    """Where the date verification for **this** sample lives: a sibling file, derived from the sample's name."""
+    sample = Path(baseline_path)
+    return sample.with_name(sample.stem + _VERIFICATION_SUFFIX)
+
+
+def _date_verification(baseline_path: str) -> dict:
+    """Per-event **date** verdicts from the primary-source verification, or the stated reason there are none.
+
+    `discovery_rate` is decided by comparing each hit's world date with the **sample row's own `date`**. That
+    date is C-grade: hand-compiled from public knowledge, and only **5/10** of the shipped sample had been
+    checked against a primary source when the verification product was generated
+    (`docs/radar/RECALL_BASELINE_V0_RESULT.md` §五), three of them drifting by hundreds of days. Nothing in the
+    run said so - 「同事件发现 1/10」 printed identically whether every date was confirmed or none was, so the
+    founder's metric could be quoted without the one fact that decides how far to trust its denominator.
+
+    The artifact names the sha256 of the sample it verified. Verdicts about a **different** sample say nothing
+    about this run's denominator, so a mismatch is reported as `stale` and the verdicts are **not** applied -
+    the run then has no date verdicts rather than the wrong ones.
+    """
+    path = _verification_path(baseline_path)
+    state = {"path": str(path), "available": False, "stale": False, "reason": None,
+             "checked_at": None, "verdicts": {}}
+    if not path.is_file():
+        state["reason"] = ("no date verification next to this sample "
+                           f"({path.name} is absent): every sample date is unverified")
+        return state
+    try:
+        artifact = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:  # a corrupt artifact is a stated reason, not a traceback
+        state["reason"] = f"date verification could not be read: {exc}"
+        return state
+    state["available"] = True
+    state["checked_at"] = artifact.get("checked_at")
+    sample_sha = hashlib.sha256(Path(baseline_path).read_bytes()).hexdigest()
+    recorded_sha = ((artifact.get("sample") or {}).get("sha256"))
+    if recorded_sha != sample_sha:
+        state["stale"] = True
+        state["reason"] = (f"the verification verified a different sample file (recorded "
+                           f"{(recorded_sha or 'nothing')[:12]}, this sample {sample_sha[:12]}) - "
+                           f"re-run tools/ops/recall_baseline_verify.py")
+        return state
+    for event in artifact.get("events") or []:
+        event_id = event.get("id")
+        if not event_id:
+            continue
+        state["verdicts"][event_id] = {"verdict": event.get("verdict"),
+                                       "drift_days": event.get("drift_days"),
+                                       "sample_date": event.get("sample_date")}
+    return state
 
 
 def _ro(db: str) -> sqlite3.Connection:
@@ -443,6 +510,34 @@ def run(db: str, baseline_path: str) -> dict:
     unrated = [item for item in results
                if item.get("sample_date_invalid") or item.get("sample_words_invalid")]
     rated = total - len(unrated)
+
+    # The denominator of the founder's metric is the sample's own `date`, which is C-grade evidence until a
+    # primary source confirms it. Carry that grade into the report so 「同事件发现 1/10」 cannot be quoted
+    # without the sentence that says how many of the ten dates were checked (and how many drifted).
+    verification = _date_verification(baseline_path)
+    # Verdicts about a **different** sample file say nothing about this run's denominator: a stale artifact
+    # leaves every row unverified rather than applying verdicts that were not about these rows.
+    verdicts_apply = verification["available"] and not verification["stale"]
+    rated_ids = [item.get("id") for item in results
+                 if not (item.get("sample_date_invalid") or item.get("sample_words_invalid"))]
+    for item in results:
+        verdict = verification["verdicts"].get(item.get("id")) if verdicts_apply else None
+        item["sample_date_verdict"] = verdict["verdict"] if verdict else None
+        item["sample_date_drift_days"] = verdict["drift_days"] if verdict else None
+    verdict_counts = {name: 0 for name in _DATE_VERDICTS}
+    if verdicts_apply:
+        for event_id in rated_ids:
+            # A rated row the artifact never listed is **unverified**, not confirmed: `absent` keeps it out of
+            # the confirmed column instead of silently shrinking the denominator. An unrecognised verdict
+            # string is counted the same way, never invented as a new column.
+            verdict = verification["verdicts"].get(event_id) or {}
+            name = verdict.get("verdict")
+            verdict_counts[name if name in _DATE_VERDICTS else "absent"] += 1
+    date_verification = {"path": verification["path"], "available": verification["available"],
+                         "stale": verification["stale"], "reason": verification["reason"],
+                         "checked_at": verification["checked_at"],
+                         "rated": len(rated_ids), "counts": verdict_counts,
+                         "confirmed_of_rated": verdict_counts["confirmed"]}
     return {"baseline": baseline_path,
             # The match is corpus-wide by design (see `search`). Stated instead of a window the code never applied.
             "match_scope": "corpus-wide",
@@ -459,6 +554,8 @@ def run(db: str, baseline_path: str) -> dict:
             # one the founder measures is `discovery_rate` - never `keyword_coverage`.
             "keyword_coverage": round(len(found) / searchable, 3) if searchable else None,
             "discovery_rate": round(len(same_event) / rated, 3) if rated else None,
+            # How many of the dates that **decide** `discovery_rate` were checked against a primary source.
+            "date_verification": date_verification,
             "latency_median_days": round(statistics.median(latencies), 1) if latencies else None,
             "latency_n": len(latencies),
             # Rows carrying no latency number because their two dates contradict each other. Counted rather
@@ -571,6 +668,20 @@ def main(argv: list[str] | None = None) -> int:
     print(f"同事件发现 {report['same_event']}/{report['events_rated']}"
           f" ({(report['discovery_rate'] or 0) * 100:.1f}%)"
           f"   ← 发现率：世界日期与样本日期相差 ≤{SAME_EVENT_DAYS} 天{denominator_note}")
+    # The denominator of the line above is the sample's hand-typed `date`. Saying how many of those dates a
+    # primary source confirmed has to sit **with** the number, in the same run: 「同事件发现 1/10」 printed
+    # identically whether every date was confirmed or none was, and three of the shipped sample's dates drift.
+    date_check = report["date_verification"]
+    if date_check["available"] and not date_check["stale"]:
+        counts = " · ".join(f"{name} {date_check['counts'].get(name, 0)}" for name in _DATE_VERDICTS)
+        print(f"日期核验（一手来源）{date_check['confirmed_of_rated']}/{date_check['rated']} confirmed"
+              f"（{counts}；核于 {date_check['checked_at'] or '时间未记'}）"
+              f"   ← 上一行的分母取自样本手填的 date，只有 confirmed 的行经一手公告核过；"
+              f"absent 表示核验产物里没有这一行（未核）")
+    else:
+        state = "已过期" if date_check["stale"] else "不可用"
+        print(f"日期核验（一手来源）{state}：{date_check['reason']}"
+              f"   ← 上一行的分母取自样本手填的 date，**没有**经一手来源核过")
     coverage_note = ""
     if report["sample_words_invalid"]:
         coverage_note = (f"（分母 {report['events_searchable']} = {report['events']} 条中剔除 "
