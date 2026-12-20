@@ -1,6 +1,6 @@
 # Medtronic Hugo RAS 机器人辅助手术系统 · 专业出版稿 v1
 
-> FLAGSHIP-002 第7轮 · 2026-12-19。研究包：[research-package-v1.json](../../data/flagship/08-HUGO-RAS.research-package-v1.json)；媒体索引：[media-index.json](../../data/flagship/08-HUGO-RAS.media-index.json)。
+> 技术档案 · 2026-12-19。技术档案：[结构化技术档案（JSON）](../../data/flagship/08-HUGO-RAS.技术档案-v1.json)；媒体索引：[图片来源索引（JSON）](../../data/flagship/08-HUGO-RAS.media-index.json)。
 
 ## 30秒管理层摘要
 Medtronic Hugo RAS 是模块化机器人手术系统（K250725，2025-12-03，SCV；K261444，2026-11-13）。K250725以 Versius Surgical System（DEN230078）为predicate；510(k) summary 对比表列7自由度、510°机械臂运动范围和open console架构。Expand URO 144例/6中心单臂，摘要片段报告手术成功率98.5%。MAUDE 2,164为整机品牌级报告数；已执行召回查询无匹配。
@@ -45,7 +45,7 @@ K250725完整临床表/论文；K261444具体变更；单一市场配置/完整B
 
 ## 来源与可追溯性
 
-- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/08-HUGO-RAS.json)（12 条，含 A–E 证据等级与链接）；研究包见 [research-package](../../data/flagship/08-HUGO-RAS.research-package-v1.json)；媒体索引见 [media-index](../../data/flagship/08-HUGO-RAS.media-index.json)。
-- 本文的数字、证据类型与适用边界以 research-package 与主档来源为准；本文不替代医学、法律或投资判断。
+- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/08-HUGO-RAS.json)（12 条，含 A–E 证据等级与链接）；技术档案见 [技术档案](../../data/flagship/08-HUGO-RAS.技术档案-v1.json)；媒体索引见 [图片来源索引](../../data/flagship/08-HUGO-RAS.media-index.json)。
+- 本文的数字、证据类型与适用边界以结构化技术档案与主档来源为准；本文不替代医学、法律或投资判断。
 
 - 20 分钟深读：[deep-read-20min.md](deep-read-20min.md)
