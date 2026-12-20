@@ -28,7 +28,7 @@ def _cache_path(url: str) -> Path:
     return CACHE_DIR / (hashlib.sha256(url.encode("utf-8")).hexdigest() + ".json")
 
 
-def _get_json(url: str, *, timeout: float = TIMEOUT) -> Any:
+def _get_json(url: str, *, timeout: float = TIMEOUT, attempts: int = 2) -> Any:
     path = _cache_path(url)
     try:
         if path.exists() and time.time() - path.stat().st_mtime < CACHE_TTL:
@@ -36,7 +36,7 @@ def _get_json(url: str, *, timeout: float = TIMEOUT) -> Any:
     except Exception:
         pass
     last: Exception | None = None
-    for attempt in range(2):
+    for attempt in range(max(1, int(attempts))):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
             with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -49,7 +49,7 @@ def _get_json(url: str, *, timeout: float = TIMEOUT) -> Any:
             return payload
         except Exception as exc:  # noqa: BLE001
             last = exc
-            if attempt == 0:
+            if attempt + 1 < max(1, int(attempts)):
                 time.sleep(1.2 if getattr(exc, "code", None) == 429 else 0.4)
     raise RuntimeError(f"HTTP error: {type(last).__name__}: {last}")
 
