@@ -856,3 +856,8 @@ def test_panel_checkbox_limits():
     js = mr.SCRIPT
     for token in ["function _cap(arr,lim,id,msg){if(t.checked&&arr.length>=lim&&arr.indexOf(id)<0){t.checked=false;toast(msg+'已达上限 '+lim+' 个');return false;}return true;}", "if(_cap(panel.draft.selected_company_ids,MR_LIMITS.selected_company_ids,t.dataset.co,'关注企业'))", "if(_cap(panel.draft.selected_domains,MR_LIMITS.selected_domains,t.dataset.dom,'关注领域'))", "if(_cap(panel.draft.selected_event_types,MR_LIMITS.selected_event_types,t.dataset.eventFilter,'临时事件类型'))"]:
         assert token in js, token
+
+
+def test_discovery_tab_does_not_overwrite_default_view():
+    js = mr.SCRIPT
+    assert "ui.mode=m;if(m!=='discovery'){prefs.default_view=m;savePrefs(prefs);}renderAll();" in js
