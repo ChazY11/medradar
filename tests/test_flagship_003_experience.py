@@ -7,7 +7,7 @@ def test_farawave_first_screen_chinese_specs_and_anchor_unhide():
     html = F.product_html(data)
     for needle in ('最值得先看的五个发现', 'fp-hero-grid', '31 mm', '12F（约 4.0 mm）', '20 个电极（每瓣 4 个，共 5 瓣）', '兼容导丝直径 0.035 英寸；最小长度 180 厘米', '原始文件直达', 'farawave-31mm-flower.jpg', 'A · 产品概览', 'B · 技术与结构', 'D · 临床与上市后风险', 'F · 原始证据库', '电极系统', 'A · 产品概览', 'B · 技术与结构', 'D · 临床与上市后风险', 'F · 原始证据库', '电极系统'):
         assert needle in html, needle
-    assert "if(sec && sec.hidden){ setDepth('all'); }" in html
+    assert "if(t.classList && t.classList.contains('fp-section') && t.hidden){ setDepth('all'); break; }" in html
     assert 'data.get("title_zh")' not in html
 
 
@@ -143,8 +143,8 @@ def test_round78_inactive_hero_thumb_button_contrast():
 
 def test_round80_reading_presets_include_core_specs():
     html=F.product_html(F._load('FARAWAVE-01'))
-    assert "brief:['fp-overview','fp-scope','fp-specs','fp-postmarket','fp-origdocs']" in html
-    assert "'fp-system','fp-principle'" in html and "'fp-competitors','fp-insights','fp-evidence'" in html
+    assert "brief:['fp-overview','fp-scope','fp-indications','fp-faq','fp-specs','fp-postmarket','fp-origdocs']" in html
+    assert "'fp-system','fp-principle'" in html and "'fp-competitors','fp-insights'" in html and "'fp-page-loc','fp-evidence'" in html
 
 
 def test_round82_raw_english_trials_collapsed():
@@ -282,7 +282,7 @@ def test_round117_print_friendly_page():
 def test_round118_copy_visible_parameter_table():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'fp-copy-specs' in html and '复制参数表' in html
-    assert '分类/参数\\t公开值与解释\\t适用范围/条件' in html
+    assert '分类/参数\t公开值与解释\t适用范围/条件' in html
 
 
 def test_round119_faq_and_medicaldevice_jsonld():

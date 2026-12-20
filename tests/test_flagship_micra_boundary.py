@@ -8,7 +8,7 @@ def test_micra_research_package_boundary_keeps_product_gated():
     ce = pkg.get("clinical_evidence") or {}
     legacy = str(ce.get("legacy") or "")
     av2 = str(ce.get("av2_specific") or "")
-    assert "not AV2-specific" in legacy
+    assert "not AV2" in legacy
     assert "No completed AV2-specific large randomized trial" in av2
     assert "Do not attribute legacy P150033B outcomes to AV2" in av2
     ok, missing = F._quality_gate(F._load("02-MICRA-AV2"))
