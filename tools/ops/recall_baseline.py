@@ -36,21 +36,30 @@
 
 只读。用法：
 
-    python tools/ops/recall_baseline.py --baseline docs/radar/RECALL_BASELINE_V0.json
-    python tools/ops/recall_baseline.py --baseline … --json
+    python tools/ops/recall_baseline.py                      # 样本默认取仓库里的 docs/radar/RECALL_BASELINE_V0.json
+    python tools/ops/recall_baseline.py --db /path/radar.db   # 台账默认 MEDRADAR_RADAR_DIR 或 /srv/medradar/data/radar
+    python tools/ops/recall_baseline.py --json
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sqlite3
 import statistics
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-DEFAULT_DB = "/srv/medradar/data/radar/radar.db"
-DEFAULT_BASELINE = "/srv/medradar/radar/app/docs/radar/RECALL_BASELINE_V0.json"
+#: The ledger, by the convention the rest of `tools/` uses (`MEDRADAR_RADAR_DIR` or the box path).
+DEFAULT_DB = str(Path(os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar") / "radar.db")
+#: **In the repository, next to the code.** Was `/srv/medradar/radar/app/docs/radar/RECALL_BASELINE_V0.json`
+#: - the sample file is tracked (`docs/radar/RECALL_BASELINE_V0.json`), so a default pointing at one machine's
+#: deploy layout meant `python tools/ops/recall_baseline.py` died on `FileNotFoundError` in **every** checkout
+#: that is not that box (measured 2026-12-20: `--db` given, baseline omitted - the run ended in a traceback
+#: before printing a single number, and the only way to learn the path was to read this file).
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_BASELINE = str(_REPO_ROOT / "docs" / "radar" / "RECALL_BASELINE_V0.json")
 
 #: How close the world's own date has to be before a hit counts as **this** event.
 #: EVOLUTION-002 R20 measured the difference this threshold makes: keyword coverage 8/10, same event 1/10.
@@ -466,12 +475,36 @@ def _miss_note(item: dict) -> str:
     return note
 
 
+def _preflight(db: str, baseline_path: str) -> str | None:
+    """Say which input file is missing, instead of a traceback that hides the run behind a stack.
+
+    Both inputs are files on disk and both were opened without a check: a missing ledger raised
+    `sqlite3.OperationalError: unable to open database file` and a missing sample file raised
+    `FileNotFoundError` from inside `run()`. Neither message said what the tool had been asked to read a
+    ledger *for*, and the baseline one printed a path from a machine the reader was not on. The message
+    must name the path **and** the knob that changes it, or the reader cannot act on it.
+    """
+    if not Path(baseline_path).is_file():
+        return (f"样本文件不存在：{baseline_path}\n"
+                f"  用 --baseline 指定，或确认仓库里的 docs/radar/RECALL_BASELINE_V0.json 在位")
+    if not Path(db).is_file():
+        return (f"台账不存在：{db}\n"
+                f"  用 --db 指定，或设 MEDRADAR_RADAR_DIR 指向雷达数据目录"
+                f"（其下应有 radar.db）。**不会**新建一个空库：空库会让 10 条全读成「未发现」。")
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--db", default=DEFAULT_DB)
     parser.add_argument("--baseline", default=DEFAULT_BASELINE)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
+
+    problem = _preflight(args.db, args.baseline)
+    if problem:
+        print(problem, file=sys.stderr)
+        return 2
 
     report = run(args.db, args.baseline)
     if args.json:
