@@ -1659,6 +1659,8 @@ def create_app(
             # SCHOLAR-001A: local academic search + external scholarly sources.
             from ..radar.scholar_api import router as scholar_router
             app.include_router(scholar_router)
+            from ..radar.scholar_pages import router as scholar_pages_router
+            app.include_router(scholar_pages_router)
             # Reader-facing pages are mounted at the site root, before the SPA catch-all below.
             # A device dossier under /api/... is a page nobody finds; this is the entry a person
             # types, links and shares. The page layer reads the technology map through the same
