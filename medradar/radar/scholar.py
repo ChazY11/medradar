@@ -436,7 +436,11 @@ def _search_local_uncached(query: str, limit: int = 20, sort: str = "relevance",
             tech_intent = bool(concepts & tech_concepts) or any(k in original_l for k in ("准确性", "测量", "传感器", "算法", "误差", "验证", "性能", "技术路线", "原理", "accuracy", "validation", "measurement", "sensor", "algorithm", "performance", "error"))
             if tech_intent:
                 tech_terms = ("pulse oximetry", "pulse oximeter", "photoplethysmography", "spo2", "ppg", "sensor", "wearable", "device", "monitor", "monitoring", "algorithm", "accuracy", "validation", "measurement", "error", "performance", "reliability", "calibration", "signal", "optical", "clinical evaluation", "bias", "agreement", "technology", "system", "diagnostic")
-                base += min(3.5, sum(0.8 for term in tech_terms if term in title_l) + sum(0.25 for term in tech_terms if term in abstract_l) + 0.25 * sum(1 for g in group_terms for term in g[:3] if str(term).lower() in title_l))
+                title_tech = sum(1 for term in tech_terms if term in title_l)
+                abstract_tech = sum(1 for term in tech_terms if term in abstract_l)
+                base += min(6.0, 1.8 * title_tech + 0.35 * abstract_tech + 0.25 * sum(1 for g in group_terms for term in g[:3] if str(term).lower() in title_l))
+                if title_tech == 0:
+                    base -= 1.5
             if group_terms and title_hits == 0 and abstract_hits == 0:
                 base -= 1.5
             rec = _record_from_row(r, score=base, reasons=reasons, snippet=(r["abs_snip"] or r["body_snip"] or ""), origin="local")
