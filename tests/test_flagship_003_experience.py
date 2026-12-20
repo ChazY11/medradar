@@ -520,3 +520,43 @@ def test_integration_paper_product_association():
     rev_mx = F.paper_product_links_html('39995316')
     assert '/flagship/intellivue-mx850' in rev_mx and '同领域候选' in rev_mx
     assert F.paper_product_links_html('99999999') == ''
+
+
+def test_integration_generic_report_pdfs():
+    root = F._repo_root()
+    for slug, name in F._SLUGS.items():
+        assert '/flagship/' + slug + '/report.pdf' in F.generic_product_html(name)
+        p = root / 'docs' / 'flagship-001' / name / (slug + '-report.pdf')
+        assert p.is_file(), p
+        assert p.stat().st_size > 100000, (slug, p.stat().st_size)
+
+
+def test_integration_micra_evita_page_locators():
+    micra = F.generic_product_html('02-MICRA-AV2')
+    assert 'P150033B.pdf#page=23' in micra and 'P150033B.pdf#page=36' in micra
+    assert 'LEGACY Micra TPS' in micra and 'not Micra AV2' in micra
+    evita = F.generic_product_html('07-EVITA-V800')
+    assert 'K253647.pdf#page=4' in evita and 'K253647.pdf#page=6' in evita
+    assert 'automated driving-pressure' in evita and 'NTP' in evita
+    assert micra.count('#page=') >= 4 and evita.count('#page=') >= 4
+
+
+def test_integration_patent_paper_links():
+    html = F.product_html(F._load("FARAWAVE-01"))
+    assert 'id="fp-patent-links"' in html
+    assert "WO2018201037A1" in html and "US10172673B2" in html
+    assert "技术术语/技术结构相关" in html
+    assert "不建立共同发明人关系" in html
+    assert "共同发明人/作者候选" in html
+    rev = F.paper_patent_links_html("40412875")
+    assert "WO2018201037A1" in rev and "技术术语/技术结构相关" in rev
+    assert F.paper_patent_links_html("99999999") == ""
+
+
+def test_integration_search_flagship_suggestions():
+    assert "/flagship/intellivue-mx850" in F.flagship_search_suggestions_html("飞利浦")
+    assert "/flagship/farawave-31mm" in F.flagship_search_suggestions_html("脉冲电场消融")
+    assert "/flagship/hugo-ras" in F.flagship_search_suggestions_html("美敦力吻合器")
+    page = F.inject_flagship_search_suggestions("<main><p>x</p></main>", "FARAWAVE")
+    assert "search-flagship-suggestions" in page and "/flagship/farawave-31mm" in page
+    assert F.flagship_search_suggestions_html("无关查询xyz") == ""

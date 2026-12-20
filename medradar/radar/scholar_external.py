@@ -19,6 +19,8 @@ CACHE_DIR = Path(os.environ.get("MEDRADAR_SCHOLAR_CACHE") or "/srv/medradar/data
 CACHE_TTL = 3600
 TIMEOUT = 12.0
 HEALTH_FILE = CACHE_DIR / "health.json"
+FAILURE_COOLDOWN_SECONDS = 600
+FAILURE_THRESHOLD = 2
 _HEALTH_LOCK = threading.Lock()
 
 
@@ -73,10 +75,13 @@ def record_source_health(name: str, status: str, *, total: int | None = None, er
             entry["last_ok_at"] = now
             entry["consecutive_failures"] = 0
             entry["last_error"] = None
+            entry["cooldown_until"] = None
         else:
             entry["last_error_at"] = now
             entry["consecutive_failures"] = int(entry.get("consecutive_failures") or 0) + 1
             entry["last_error"] = (error or "unknown error")[:500]
+            if entry["consecutive_failures"] >= FAILURE_THRESHOLD:
+                entry["cooldown_until"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + FAILURE_COOLDOWN_SECONDS))
         sources[name] = entry
         data["updated_at"] = now
         try:
@@ -92,6 +97,20 @@ def source_health() -> dict[str, Any]:
     data = _read_health()
     data["expected_sources"] = ["pubmed", "europepmc", "openalex", "crossref", "pubmed_elink"]
     return data
+
+
+def cooldown_remaining(name: str) -> float:
+    """Seconds left in a source circuit-breaker cooldown (0 when callable)."""
+    entry = (_read_health().get("sources") or {}).get(name) or {}
+    until = entry.get("cooldown_until")
+    if not until:
+        return 0.0
+    try:
+        from datetime import datetime, timezone
+        moment = datetime.strptime(str(until), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        return max(0.0, (moment - datetime.now(timezone.utc)).total_seconds())
+    except Exception:
+        return 0.0
 
 
 def _doi_from_summary(item: dict[str, Any]) -> str | None:
@@ -386,6 +405,11 @@ def search_external(expanded: dict[str, Any], limit: int = 10,
     for name in sources:
         fn = calls.get(name)
         if fn is None:
+            continue
+        remain = cooldown_remaining(name)
+        if remain > 0:
+            out[name] = {"status": "cooldown", "total": None, "results": [], "query": "",
+                         "error": f"circuit_open: {remain:.0f}s cooldown after repeated failures"}
             continue
         try:
             out[name] = fn(expanded, limit=limit)

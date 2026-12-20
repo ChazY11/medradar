@@ -709,3 +709,44 @@
 - MX850 增加 3 篇 PubMed 同领域候选（42483325、42046597、39995316；均为其他 IntelliVue 型号或 IntelliVue 监护系统，非 MX850 直接研究），并标注字段范围与 PubMed 检索边界。
 - Evita V800 / Voluson Signature 20 精确检索 0 条；页面显示无型号直接研究 + 检索边界，不虚构论文。
 - 论文页反向关联支持 MX850 候选 PMID → IntelliVue MX850（同领域候选）。
+
+
+## INTEGRATION-002C · 9 个基础档案中文 PDF 报告上线
+
+- 为 Micra、TriClip、EVOQUE、Voluson、IntelliVue MX850、Evita V800、Hugo RAS、HARMONIC 1100、Masimo Root 生成独立中文 PDF（10–12 页/份，0 空白页，无内部路径泄漏）；
+- 基础档案首屏增加“下载中文报告 PDF ↓”，新增路由 `/flagship/{slug}/report.pdf`；
+- PDF 由 research-package + 中文专业出版稿生成，含关键参数、结构原理、监管与工程验证、临床/安全边界、研发问题、出版稿全文与原始来源。
+
+
+## INTEGRATION-002C · Micra / Evita 页级证据补证
+
+- Micra P150033B（50 页）补齐 PDF 物理页：p3 设备描述、p7 EO 灭菌、p23 IDE 入组/植入、p36 98.3% 主要有效性；全部标注 LEGACY Micra TPS、not AV2。
+- Evita K253647 官方 PDF（20 页）核实并登记：p4 适应证、p6 增强项（自动驱动压/分钟通气量报警源/NTP/服务器触发更新）、p15 分钟通气量报警、p16 NTP/更新；K222024 无可用官方 PDF，保留 API 记录页不伪造页码。
+
+
+## INTEGRATION-002C · 556 份设备研究覆盖率审计
+
+- 查清 production radar.db research_report 最新设备记录 722 条，七节 present 比例：身份 100%、监管 79.4%、参数 37.5%、前代/后来者 28.7%、失效/召回 54.4%、专利 8.4%、论文 10.1%。
+- 根因：论文人工关联表仅 105 行/9 品牌/4 公司；专利为公司级受让人且语料偏脊柱骨科；参数/监管/lineage 语料覆盖与标识归一化不足；研究按提交号建档、企业别名未统一。
+- 新增 docs/flagship-001/COVERAGE-AUDIT-2026-12-20.md。
+
+
+## INTEGRATION-002C · 潜在闲置模块调查
+
+- 逐一调查 nmpa、mcp_server、cn_media、fda_rss、premarket_bridge、gudid、page_cache、tkg、product.review。
+- 确认 mcp_server 为可运行的只读 stdio MCP（5 个 radar_* 工具，非废弃）；gudid/tkg/product.review/fda_rss 有生产/库引用；page_cache/premarket_bridge 为未接入/研究原型；不删除任何模块。
+- 新增 docs/flagship-001/IDLE-MODULES-AUDIT-2026-12-20.md。
+
+
+## INTEGRATION-002C · 专利—论文关联（FARAWAVE 回归）
+
+- 新增 docs/data/flagship/patent-paper-links-v1.json：WO2018201037A1 与 US10172673B2 × 4 篇 FARAWAVE 回归论文共 8 条关联；全部为技术术语/技术结构相关。
+- 严格边界：WO2018201037A1 发明人来自公开 Google Patents/WIPO OCR 摘录；US10172673B2 发明人未核实，不建立共同发明人关系；未取得引用证据，不认定产品实施或 FTO。
+- FARAWAVE 页面新增“专利—论文关联”章节；论文页反向注入关联专利与边界；测试/DATA_INVENTORY/CONTROL 同步更新。
+
+
+## INTEGRATION-002C · 统一检索/公司页旗舰入口联动
+
+- 新增 flagship_search_suggestions_html / inject_flagship_search_suggestions：统一检索答案页与公司档案页按查询词或企业/技术别名展示相关旗舰技术档案入口。
+- 验证：飞利浦→MX850；脉冲电场消融→FARAWAVE；美敦力吻合器→Hugo RAS（企业匹配，不声称吻合器品类）。
+- 不替代原有公司/论文/产品检索结果，不伪造匹配；测试与 CONTROL 同步更新。

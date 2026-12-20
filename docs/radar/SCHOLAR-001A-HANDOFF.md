@@ -134,3 +134,11 @@ reference_slim.db paper_meta/paper_abstract/paper_field/paper_device_link + /srv
 - Updated live index stats: total 8007, with_title 7876, with_abstract 7229, with_fulltext 5983, with_pmid 5972, with_pmcid 6135, with_doi 6350.
 - /api/scholar/search now accepts offset (0..500) alongside limit, returns offset/limit/next_offset; local/both scope pages via wrapper slice.
 - Note: 131 no-title PMC records remain without title from Europe PMC; 820->778 no-abstract records remain (some corrections/editorials genuinely lack abstract). Fulltext/abstract availability is explicitly returned per record.
+
+
+## 10. Round 7 paper relations (2026-12-20)
+
+- Added /api/scholar/relations?id=... and /scholar/relations page: Europe PMC citations/references, local linked products/companies, local patent/trial matching by linked company/brand with explicit coverage notes.
+- Production check PMID 40412875: citations=1 (real Europe PMC record), references=0, patents/trials no_link_term; PMC13668056 after link refresh: products FARAPULSE, companies Boston Scientific, patents 50, trials 550 (company/brand-level local coverage, not complete patent/trial search).
+- Added tools/ops/refresh_scholar_links.py to refresh scholar_paper/FTS products/companies from paper_device_link by paper_id/pmid/doi; production refreshed 3 rows (links_source_keys=104).
+- /answer paper lane full-results link now targets /scholar?q=...; /scholar/relations added to alpha allowlist.

@@ -12513,7 +12513,7 @@ def paper_page(*, record: Mapping[str, Any] | None, terms: Sequence[Mapping[str,
                 f'<td class="muted small">{esc(str(item.get("published_at") or ""))}</td></tr>'
                 for item in title_matches)
             found = (f'<h2>相关论文候选有 {len(title_matches)} 篇</h2>'
-                     '<p class="small muted">按 Scholar 术语扩展 / 标题与摘要匹配给出候选，不是唯一识别；'
+                     f'<p class="small muted">标题里有这几个字的有 {len(title_matches)} 篇；按 Scholar 术语扩展 / 标题与摘要匹配给出候选，不是唯一识别；'
                      '点开确认是哪一篇。</p>'
                      f'<div class="card"><table><thead><tr><th>标题</th><th>期刊</th>'
                      f'<th>发表日期</th></tr></thead><tbody>{rows}</tbody></table></div>')
@@ -15282,6 +15282,11 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             finally:
                 store.close()
             page = company_page(data=data, suggestions=suggestions, alias_from=alias_from)
+            try:
+                from .flagship_pages import inject_flagship_search_suggestions
+                page = inject_flagship_search_suggestions(page, alias_from or str(q or ""))
+            except Exception:
+                pass
             if alias:
                 # Round 192: the reader typed a Chinese name and the search box translated it; say so, because a page that silently
                 # answers a different word than the one typed is how people conclude the site is broken.
@@ -15992,8 +15997,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                               suggestions=suggestions, title_matches=title_matches,
                               terms_error=terms_error, terms_unfiltered=terms_unfiltered)
             try:
-                from .flagship_pages import paper_product_links_html
-                block = paper_product_links_html(id)
+                from .flagship_pages import paper_product_links_html, paper_patent_links_html
+                block = paper_product_links_html(id) + paper_patent_links_html(id)
                 if block:
                     if "</main>" in html:
                         html = html.replace("</main>", block + "</main>", 1)
@@ -16280,6 +16285,29 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         text = " ".join(str(q or "").split())
         if not text:
             return RedirectResponse("/", status_code=303)
+
+        # Unified query understanding: a research / technical question (脉冲电场消融, PFA, 血氧运动伪影,
+        # 超声刀热损伤, 飞利浦 监护仪) must not be forced into device-identity search. When the Scholar
+        # expander recognises technical concepts and no product-code category owns the whole phrase, send
+        # it to the multi-lane answer page; company-only queries and category words (吻合器 → GAG/GDW,
+        # 超声刀 → LFL) keep their existing routes.
+        try:
+            from .scholar_terms import expand_query as _scholar_expand
+            from .aliases import lookup as _alias_lookup_search
+            from .aliases import lookup_product_codes as _alias_codes
+
+            _exp = _scholar_expand(text)
+            _concepts = list(_exp.get("concepts") or [])
+            if _concepts:
+                _alias_hits_s = _alias_lookup_search(text) or []
+                _alias_in = any(str(h.get("chinese") or "") in text for h in _alias_hits_s)
+                _codes = _alias_codes(text) or []
+                _strong = len(_concepts) >= 2 or "pfa" in _concepts
+                if ((not _alias_in and (not _codes or _strong)) or
+                        (_alias_in and not _codes and _strong)):
+                    return RedirectResponse(f"/answer?q={quote(text)}", status_code=303)
+        except Exception as error:  # noqa: BLE001 - routing a technical term is additive
+            quiet.note("search_view@scholar_terms", error)
         try:
             from .flagship_pages import redirect_for_device_query as _flagship_search_redirect
             _flagship_target = _flagship_search_redirect(text)
@@ -16496,7 +16524,13 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                         store.close()
             except Exception as error:  # noqa: BLE001 - the page says so instead of failing
                 quiet.note("answer_view", error)
-            return answer_page(result, alias_from=alias)
+            page = answer_page(result, alias_from=alias)
+            try:
+                from .flagship_pages import inject_flagship_search_suggestions
+                page = inject_flagship_search_suggestions(page, text)
+            except Exception:
+                pass
+            return page
 
         return HTMLResponse(render())
 

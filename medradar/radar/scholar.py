@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
-from .scholar_external import search_external, pubmed_similar, record_source_health
+from .scholar_external import search_external, pubmed_similar, record_source_health, pubmed_fetch_abstracts
 from .scholar_terms import detect_identifier, expand_query, fts_groups
 
 DEFAULT_INDEX = os.environ.get("MEDRADAR_SCHOLAR_DB") or "/srv/medradar/data/radar/scholar.db"
@@ -296,6 +296,23 @@ def _open(db_path: str | None = None) -> sqlite3.Connection:
     return con
 
 
+def warmup(db_path: str | None = None) -> bool:
+    """Load the local FTS index pages into cache; local-only, never network."""
+    try:
+        if not Path(db_path or DEFAULT_INDEX).exists():
+            return False
+        search_local("pulsed field ablation", limit=1, db_path=db_path, fetch_total=False)
+        search_local("pulse oximetry motion artifact", limit=1, db_path=db_path, fetch_total=False)
+        con = _open(db_path)
+        try:
+            con.execute("SELECT COUNT(*) FROM scholar_paper").fetchone()
+        finally:
+            con.close()
+        return True
+    except Exception:
+        return False
+
+
 def index_stats(db_path: str | None = None) -> dict[str, Any]:
     try:
         con = _open(db_path)
@@ -440,6 +457,48 @@ def paper_detail(identifier: str, db_path: str | None = None) -> dict[str, Any] 
         con.close()
 
 
+def external_paper(identifier: str, *, db_path: str | None = None) -> dict[str, Any]:
+    """Resolve an identifier outside the local corpus, using PubMed EFetch for abstracts."""
+    local = paper_detail(identifier, db_path=db_path)
+    if local:
+        local = dict(local); local["origin"] = "local"; local["lookup"] = "local"; return {"status": "ok", "paper": local, "sources": {"local": "ok"}}
+    exp = expand_query(identifier)
+    try:
+        ext = search_external(exp, limit=3, sources=("pubmed", "europepmc", "crossref"))
+    except Exception as exc:  # noqa: BLE001
+        return {"status": "error", "paper": None, "error": f"{type(exc).__name__}: {exc}"}
+    rows = _merge_external([], ext)
+    status = {k: v.get("status") for k, v in ext.items()}
+    if not rows:
+        ok_any = any(v == "ok" for v in status.values())
+        return {"status": "not_found" if ok_any else "error", "paper": None, "sources": status}
+    row = dict(rows[0])
+    pmid = str(row.get("pmid") or "").strip()
+    if not pmid and exp.get("identifier", {}).get("type") == "pmid":
+        pmid = exp["identifier"]["value"]
+    abstract = str(row.get("abstract") or "").strip()
+    abstract_source = "search_result" if abstract else ""
+    if not abstract and pmid:
+        try:
+            fetched = pubmed_fetch_abstracts([pmid])
+            if fetched.get(pmid):
+                abstract = fetched[pmid]; abstract_source = "pubmed_efetch"
+        except Exception as exc:  # noqa: BLE001
+            row["abstract_fetch_error"] = f"{type(exc).__name__}: {exc}"
+    paper = {
+        "paper_id": row.get("pmcid") or pmid or row.get("doi") or identifier,
+        "title": row.get("title") or "", "journal": row.get("journal") or "",
+        "published_at": row.get("published_at") or "", "authors": "; ".join(row.get("authors") or []) if isinstance(row.get("authors"), list) else str(row.get("authors") or ""),
+        "doi": row.get("doi") or "", "pmid": pmid or None, "pmcid": row.get("pmcid") or None,
+        "abstract": abstract[:4000], "abstract_available": bool(abstract), "abstract_source": abstract_source,
+        "fulltext_status": "external_unknown", "fulltext_available": False,
+        "open_access": bool(row.get("open_access") or False), "origin": row.get("origin") or "external",
+        "url": row.get("url") or "", "sources": [k for k, v in status.items() if v == "ok"],
+        "match_reasons": row.get("match_reasons") or ["external_identifier_lookup"],
+    }
+    return {"status": "ok", "paper": paper, "sources": status}
+
+
 def _merge_external(local_results: list[dict[str, Any]], ext: dict[str, Any]) -> list[dict[str, Any]]:
     merged = list(local_results)
     seen: dict[str, int] = {}
@@ -538,4 +597,4 @@ def similar(identifier: str, *, limit: int = 20, include_external: bool = True,
     return out
 
 
-__all__ = ["build_index", "index_stats", "search", "search_local", "paper_detail", "similar"]
+__all__ = ["build_index", "index_stats", "warmup", "search", "search_local", "paper_detail", "similar"]

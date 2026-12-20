@@ -159,6 +159,21 @@ def _card_visual(fid: str) -> str:
         return '<img class="fp-mini-img" src="' + _e(src) + '" alt="' + _e(alt) + '" loading="lazy" decoding="async">'
     return '<div class="fp-placeholder" aria-hidden="true">官方原图待补</div>'
 
+def _company_alias_text(*parts: object) -> str:
+    """Chinese company names for an English manufacturer label (飞利浦 ↔ Philips), from the shared alias table."""
+    blob = " ".join(str(p or "") for p in parts).lower()
+    out: list[str] = []
+    try:
+        from .aliases import ALIASES
+        for cn, search_as, en in ALIASES:
+            if (search_as and search_as.lower() in blob) or (en and en.lower() in blob):
+                if cn not in out:
+                    out.append(cn)
+    except Exception:  # noqa: BLE001 - alias table is additive
+        pass
+    return " ".join(out)
+
+
 def _index_cards(rows, focus="", cat=""):
     q = (focus or "").strip().lower()
     cat = (cat or "").strip()
@@ -176,6 +191,7 @@ def _index_cards(rows, focus="", cat=""):
         title = str(r.get("title_zh") or data.get("title_zh") or pkg.get("title_zh") or r.get("title") or fid)
         title_en = str(data.get("title_en") or pkg.get("title_en") or "")
         hay = " ".join([title, title_en, fid, slug, company, category, _g_model_text(ident), _clean(ident.get("udi_di") or ident.get("udi_dis") or ""), _clean(ident.get("k_numbers") or ident.get("k_number") or ident.get("pma") or ""), str(pkg.get("executive_summary_zh") or "")]).lower()
+        hay = (hay + " " + _company_alias_text(title, title_en, company, category)).lower()
         if q and q not in hay:
             continue
         if cat and cat not in ("全部", "all") and category != cat:
@@ -895,6 +911,102 @@ def paper_product_links_html(identifier: str) -> str:
             )
     return '<section class="card" style="margin:18px 0" id="paper-product-links"><h2>关联医疗器械与旗舰档案</h2><p class="small muted">以下关联按研究对象与摘要证据分级；产品系列/技术相关不等同于精确型号直接研究。</p><div class="fp-grid">' + "".join(cards) + '</div></section>'
 
+def _patent_paper_data():
+    key = "patent-paper-links-v1"
+    if key not in _CACHE:
+        _CACHE[key] = _load_rel_json("docs/data/flagship/patent-paper-links-v1.json") or {}
+    return _CACHE[key]
+
+def _patent_paper_block() -> str:
+    data = _patent_paper_data(); levels = data.get("association_levels") or {}
+    patents = {p.get("patent_id"): p for p in (data.get("patents") or [])}
+    cards = []
+    for pat in data.get("patents") or []:
+        pid = pat.get("patent_id") or ""
+        invs = "；".join(pat.get("inventors") or []) or "未核实（不建立共同发明人关系）"
+        links = [l for l in (data.get("links") or []) if l.get("patent_id") == pid]
+        link_html = "".join(
+            '<li>PMID ' + _e(l.get("pmid")) + ' · ' + _e(levels.get(l.get("association_level"), l.get("association_level") or "—")) + '：' + _e(l.get("basis") or "") + ' <a href="/paper?id=' + _e(l.get("pmid")) + '">论文页 →</a></li>'
+            for l in links)
+        cards.append(
+            '<div class="fp-card"><h3>' + _e(pid) + '</h3><p><b>标题</b>：' + _e(pat.get("title") or "") + '</p>'
+            + '<p><b>受让人</b>：' + _e(pat.get("assignee") or "—") + ' · <b>优先权</b> ' + _e(pat.get("priority_date") or "—") + ' · <b>公开</b> ' + _e(pat.get("publication_date") or "—") + '</p>'
+            + '<p><b>发明人（已知）</b>：' + _e(invs) + '</p>'
+            + '<p class="fp-small">' + _e(pat.get("inventors_status") or "") + ' · 状态：' + _e(pat.get("status") or "—") + ' · 证据等级：' + _e(pat.get("evidence_grade") or "—") + '</p>'
+            + '<p><b>与产品关系边界</b>：' + _e(pat.get("relation_to_product") or "") + '</p>'
+            + '<p><a class="fp-orig" href="' + _e(pat.get("url") or "#") + '" target="_blank" rel="noopener noreferrer">Google Patents ↗</a></p>'
+            + ('<ul class="fp-unknowns">' + link_html + '</ul>' if link_html else "")
+            + '</div>')
+    disc = "".join('<li>' + _e(x) + '</li>' for x in (data.get("disclaimers") or []))
+    return ('<div class="fp-alert"><b>专利—论文关联边界</b>：仅按技术术语/技术结构相关性建立线索；共同发明人、共同机构、专利引用论文必须有官方身份/原文证据，不能因姓名相同或同领域而认定。'
+            + '<ul class="fp-unknowns">' + disc + '</ul></div>'
+            + '<p class="fp-small">关联等级：' + " · ".join(_e(v) for v in levels.values()) + '</p>'
+            + '<div class="fp-grid">' + "".join(cards) + '</div>')
+
+def paper_patent_links_html(identifier: str) -> str:
+    import re as _re
+    digits = _re.sub(r"\D", "", str(identifier or ""))
+    if not digits: return ""
+    data = _patent_paper_data(); levels = data.get("association_levels") or {}
+    patents = {p.get("patent_id"): p for p in (data.get("patents") or [])}
+    rows = [l for l in (data.get("links") or []) if str(l.get("pmid")) == digits]
+    if not rows: return ""
+    cards = []
+    for l in rows:
+        pat = patents.get(l.get("patent_id")) or {}
+        cards.append(
+            '<div class="fp-card"><h3><a href="' + _e(pat.get("url") or "#") + '" target="_blank" rel="noopener noreferrer">' + _e(pat.get("patent_id")) + ' ↗</a></h3>'
+            + '<p>' + _e(pat.get("title") or "") + '</p>'
+            + '<p><b>关联等级</b>：' + _e(levels.get(l.get("association_level"), l.get("association_level"))) + '</p>'
+            + '<p><b>关联依据</b>：' + _e(l.get("basis") or "") + '</p></div>')
+    return '<section class="card" style="margin:18px 0" id="paper-patent-links"><h2>关联专利与边界</h2><p class="small muted">仅技术术语/技术结构相关，不是产品实施、侵权/FTO、共同发明人或引用关系结论。</p><div class="fp-grid">' + "".join(cards) + '</div></section>'
+
+_SEARCH_FLAGSHIP_HINTS = (
+    ("FARAWAVE-01", ("farawave", "farapulse", "脉冲电场消融", "脉冲场消融", "pfa", "pentaspline", "五瓣", "房颤消融", "电穿孔")),
+    ("06-INTELLIVUE-MX850", ("mx850", "intellivue", "飞利浦", "philips", "监护仪", "患者监护", "病人监护")),
+    ("07-EVITA-V800", ("evita", "德尔格", "draeger", "dräger", "呼吸机")),
+    ("05-VOLUSON-SIGNATURE-20", ("voluson", "ge healthcare", "通用电气", "妇产超声", "彩超", "超声")),
+    ("08-HUGO-RAS", ("hugo", "美敦力", "medtronic", "手术机器人")),
+    ("09-HARMONIC-1100", ("harmonic", "强生", "ethicon", "超声刀")),
+    ("10-MASIMO-ROOT", ("masimo", "root", "脉搏血氧", "血氧")),
+    ("02-MICRA-AV2", ("micra", "无导线起搏", "无导线心脏起搏")),
+    ("03-TRICLIP-G4", ("triclip", "雅培", "abbott", "二尖瓣夹")),
+    ("04-EVOQUE", ("evoque", "edwards", "爱德华", "肺动脉瓣")),
+)
+
+def flagship_search_suggestions_html(query: str) -> str:
+    q = str(query or "").casefold()
+    if not q:
+        return ""
+    hits = []
+    for fid, hints in _SEARCH_FLAGSHIP_HINTS:
+        if any(h.casefold() in q for h in hints):
+            hits.append(fid)
+    if not hits:
+        return ""
+    cards = []
+    for fid in hits[:4]:
+        slug = SLUGS.get(fid, "")
+        d = _load(fid) or {}
+        title = str(d.get("title_zh") or fid)
+        cards.append(
+            '<div class="fp-card"><h3><a href="/flagship/' + _e(slug) + '">' + _e(title) + ' →</a></h3>'
+            + '<p class="fp-small">旗舰技术档案（基础档案，不宣称 18/18 完整）</p>'
+            + '<p><a class="fp-orig" href="/flagship/' + _e(slug) + '">进入旗舰档案 →</a></p></div>')
+    return ('<section class="card" style="margin:18px 0" id="search-flagship-suggestions">'
+            + '<h2>相关旗舰技术档案</h2><p class="small muted">按查询词与企业/技术别名匹配；这是进入旗舰档案的入口，不替代公司/论文/产品检索结果。</p>'
+            + '<div class="fp-grid">' + "".join(cards) + '</div></section>')
+
+def inject_flagship_search_suggestions(html: str, query: str) -> str:
+    block = flagship_search_suggestions_html(query)
+    if not block or 'id="search-flagship-suggestions"' in html:
+        return html
+    if "</main>" in html:
+        return html.replace("</main>", block + "</main>", 1)
+    if "<footer" in html:
+        return html.replace("<footer", block + "<footer", 1)
+    return html + block
+
 def _sections(data):
     ident=_identity(data)
     groups=[
@@ -902,7 +1014,7 @@ def _sections(data):
         ("B · 技术与结构",[("fp-visual","产品外观与结构"),("fp-specs","技术参数数据库"),("fp-materials","材料与公开 BOM 边界"),("fp-system","系统与配套"),("fp-principle","工作原理")]),
         ("C · 监管与工程验证",[("fp-timeline","技术演进与监管"),("fp-premarket","工程验证与 FDA 审评")]),
         ("D · 临床与上市后风险",[("fp-trials","临床证据"),("fp-label","IFU 禁忌/警告与高龄边界"),("fp-postmarket","上市后风险与召回")]),
-        ("E · 竞争与技术演进",[("fp-papers","相关论文与关联等级"),("fp-literature","专利与论文"),("fp-competitors","竞争产品"),("fp-commercial","商业化与市场边界"),("fp-insights","研发启示"),("fp-actions","团队行动清单"),("fp-china","中国研发启示"),("fp-unknowns","未知与争议")]),
+        ("E · 竞争与技术演进",[("fp-papers","相关论文与关联等级"),("fp-patent-links","专利—论文关联"),("fp-literature","专利与论文"),("fp-competitors","竞争产品"),("fp-commercial","商业化与市场边界"),("fp-insights","研发启示"),("fp-actions","团队行动清单"),("fp-china","中国研发启示"),("fp-unknowns","未知与争议")]),
         ("F · 原始证据库",[("fp-page-loc","证据页码精准定位"),("fp-evidence","原始证据中心")]),
     ]
     toc="".join('<div class="fp-navgroup"><b>'+_e(group)+'</b>'+''.join(f'<a href="#{sid}">{label}</a>' for sid,label in items)+'</div>' for group,items in groups)
@@ -929,6 +1041,7 @@ def _sections(data):
     body.append(_section("fp-trials","09 · 临床证据","临床证据：ADVENT / ADVANTAGE AF", _trials(data)))
     body.append(_section("fp-label","10 · IFU 标签安全信息","IFU 禁忌症、警告、注意事项与高龄证据边界", _label_safety(data)))
     body.append(_section("fp-papers","相关论文与关联等级","目标型号 / 产品系列 / 技术路线论文关联", _paper_assoc_block("FARAWAVE-01")))
+    body.append(_section("fp-patent-links","专利—论文关联","专利—论文关联等级与边界", _patent_paper_block()))
     body.append(_section("fp-literature","10 · 专利与论文","专利与学术研究", _literature(data)))
     body.append(_section("fp-postmarket","11 · 上市后安全","上市后风险与重点召回 Z-2278-2025", _postmarket(data)))
     body.append(_section("fp-competitors","12 · 竞争格局","竞争产品与技术路线", _competitors(data)))
@@ -945,7 +1058,7 @@ PRODUCT_JS = r'''<script>
 (function(){
   var root=document.querySelector('.fp'); if(!root) return;
   var modeBtns=root.querySelectorAll('[data-depth]'); var sections=Array.from(root.querySelectorAll('.fp-section'));
-  var visible={brief:['fp-overview','fp-scope','fp-indications','fp-faq','fp-specs','fp-postmarket','fp-origdocs'],study:['fp-overview','fp-scope','fp-visual','fp-identity','fp-specs','fp-materials','fp-system','fp-principle','fp-trials','fp-label','fp-postmarket','fp-competitors','fp-insights','fp-actions','fp-china','fp-papers','fp-page-loc','fp-evidence']};
+  var visible={brief:['fp-overview','fp-scope','fp-indications','fp-faq','fp-specs','fp-postmarket','fp-origdocs'],study:['fp-overview','fp-scope','fp-visual','fp-identity','fp-specs','fp-materials','fp-system','fp-principle','fp-trials','fp-label','fp-postmarket','fp-competitors','fp-insights','fp-actions','fp-china','fp-papers','fp-patent-links','fp-page-loc','fp-evidence']};
   function setDepth(mode){
     modeBtns.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.depth===mode?'true':'false');});
     sections.forEach(function(s){ s.hidden = mode!=='all' && !(visible[mode]||[]).includes(s.id); });
@@ -1274,7 +1387,7 @@ def generic_product_html(name: str) -> str:
    <p class="fp-small" style="margin:4px 0 0">状态：<b>已核实基础档案</b> · 数据核验 {_e(verified)} · {len(sources)} 条原始来源 · 关键参数 {len(kp)} 项 · 研究包字段完整保留边界</p>
    <p class="fp-hero-one">{_e(hero_fact)}</p>
    <div class="fp-keygrid">{keygrid}</div>
-   <div class="fp-actions"><a class="fp-btn" href="#fp-specs">查看技术参数</a><a class="fp-btn fp-btn--ghost" href="#fp-principle">工作原理与结构</a><a class="fp-btn fp-btn--ghost" href="#fp-evidence">原始证据中心</a><a class="fp-btn fp-btn--ghost" href="/flagship">返回旗舰中心</a><button type="button" class="fp-btn fp-btn--ghost" onclick="window.print()">打印本页</button></div>
+   <div class="fp-actions"><a class="fp-btn" href="#fp-specs">查看技术参数</a><a class="fp-btn fp-btn--ghost" href="#fp-principle">工作原理与结构</a><a class="fp-btn fp-btn--ghost" href="#fp-evidence">原始证据中心</a><a class="fp-btn fp-btn--ghost" href="/flagship">返回旗舰中心</a><a class="fp-btn" href="/flagship/{_e(slug)}/report.pdf">下载中文报告 PDF ↓</a><button type="button" class="fp-btn fp-btn--ghost" onclick="window.print()">打印本页</button></div>
    <div class="fp-findings"><b>如何阅读这份基础档案</b>
      <a href="#fp-overview">→ 先看 30 秒摘要与监管身份</a>
      <a href="#fp-research">→ 再看关键研发问题与未公开边界</a>
@@ -1698,6 +1811,18 @@ def register(router: Any) -> None:
         if not pdf.is_file():
             raise HTTPException(status_code=404, detail="report not found")
         return FileResponse(str(pdf), media_type="application/pdf", filename="FARAWAVE-31mm-report.pdf")
+
+    @router.get("/flagship/{slug}/report.pdf")
+    def flagship_generic_report_pdf(slug: str) -> Any:
+        from fastapi.responses import FileResponse
+        from fastapi import HTTPException
+        name = _SLUGS.get(slug)
+        if not name:
+            raise HTTPException(status_code=404, detail="report not found")
+        pdf = Path(__file__).resolve().parents[2] / "docs/flagship-001" / name / (slug + "-report.pdf")
+        if not pdf.is_file():
+            raise HTTPException(status_code=404, detail="report not found")
+        return FileResponse(str(pdf), media_type="application/pdf", filename=slug + "-report.pdf")
 
     @router.get("/flagship/{slug}", response_class=HTMLResponse)
     def flagship_other(slug: str) -> Any:

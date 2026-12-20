@@ -21,6 +21,7 @@ NAV_MORE = (
     ("/research", "研究记录", "research"),
     ("/intel", "深度报道", "intel"),
     ("/paper", "论文反查", "paper"),
+    ("/scholar", "Scholar 学术检索", "scholar"),
     ("/map", "科技地图", "map"),
     ("/areas", "技术领域", "areas"),
     ("/compare", "公司对比", "compare"),
@@ -58,6 +59,7 @@ def _manifest_count() -> str:
 def home_hero(examples=None) -> str:
     examples = list(examples or [])
     quick_links = [
+        ("/scholar", "Scholar 学术检索"),
         ("/library", "研究中心"),
         ("/daily", "每日情报"),
         ("/directory", "产品与企业"),

@@ -83,6 +83,8 @@ TRIAGE: dict[tuple[str, str], tuple[str, str]] = {
         ("ok", "len(rows) 只决定图高；Round 93 起图内注明「图中前 12 个（共 N 个）」"),
     ("medradar/report.py", "_svg_family_bars"):
         ("ok", "同上"),
+    ("medradar/radar/answer.py", "search"):
+        ("ok", "devices 线的 total 是完整累加计数（编号/型号/公司别名），rows 仅按 sample 取前 N 条示例；页面显示总数并注明示例"),
 }
 
 

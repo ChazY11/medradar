@@ -376,17 +376,25 @@
     },
     {
       "doc_id": "K253647",
-      "type": "510k_summary_mirror",
-      "url": "https://fda.innolitics.com/device/K253647",
-      "pages": null,
+      "type": "510k_clearance_summary",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253647.pdf",
+      "pages": 20,
       "key_pages": [
         {
-          "page": null,
-          "excerpt": "K253647 decision 2026-05-07; Evita (V800)/Evita (V600); CBK; Traditional; Indications: adults, pediatric patients and neonates >=0.4 kg; temporary or longer-term breathing support; stationary use in hospitals/medical rooms or intrahospital transport; qualified trained personnel."
+          "page": 4,
+          "excerpt": "510(k) Indications for Use: Evita V800/V600 — adults, pediatric and neonatal patients >=0.4 kg; temporary or longer-term respiratory support."
         },
         {
-          "page": null,
-          "excerpt": "Enhancements: automated driving-pressure calculation; selectable minute-volume alarm sources; NTP synchronization; server-triggered software update delivery. Bench testing only; no clinical data required (mirror of FDA summary)."
+          "page": 6,
+          "excerpt": "Enhancements: automated driving-pressure calculation; selectable minute-volume alarm source; NTP time synchronization; server-triggered software update delivery."
+        },
+        {
+          "page": 15,
+          "excerpt": "Minute-volume alarm section: inspiratory/expiratory/leakage-corrected alarm source."
+        },
+        {
+          "page": 16,
+          "excerpt": "NTP time synchronization and server-triggered software update delivery details."
         }
       ],
       "source_id": "V12"

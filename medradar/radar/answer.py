@@ -96,18 +96,70 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
                                         "href": f"/device?q={_q(number)}"})
                 except Exception as error:  # noqa: BLE001
                     quiet.note("answer_devices_knum", error)
-        total = store.conn.execute(
-            "SELECT COUNT(*) FROM udi_company WHERE company_name LIKE ?", (pattern,)).fetchone()[0]
+        # Chinese company aliases (飞利浦 → Philips, 美敦力 → Medtronic) and query text inside
+        # a mixed phrase (「美敦力吻合器」) cannot match English UDI rows with a raw LIKE.
+        alias_names: list[tuple[str, str]] = []
+        try:
+            from .aliases import lookup as _alias_lookup
+
+            for _hit in (_alias_lookup(text) or []):
+                _cn = str(_hit.get("chinese") or "").strip()
+                _sa = str(_hit.get("search_as") or _hit.get("english") or "").strip()
+                if _cn and _cn in text and _sa and _sa.lower() != text.lower():
+                    _pair = (_cn, _sa)
+                    if _pair not in alias_names:
+                        alias_names.append(_pair)
+        except Exception as error:  # noqa: BLE001 - alias table is a bridge, not a requirement
+            quiet.note("answer_devices_alias", error)
+
+        model_rows: list[dict[str, str]] = []
+        try:
+            for di, brand, model, company in store.conn.execute(
+                    "SELECT di, brand_name, version_or_model, company_name FROM udi_device"
+                    " WHERE brand_name LIKE ? OR version_or_model LIKE ? LIMIT ?",
+                    (pattern, pattern, sample)):
+                model_rows.append({"title": str(brand or model or "（无品牌名）"),
+                                   "extra": f"{company or ''} · 型号 {model or ''} · DI {di}",
+                                   "href": f"/device?q={_q(model or brand or '')}"})
+        except Exception as error:  # noqa: BLE001
+            quiet.note("answer_devices_model", error)
+
+        total = int(store.conn.execute(
+            "SELECT COUNT(*) FROM udi_company WHERE company_name LIKE ?", (pattern,)).fetchone()[0])
         rows = [{"title": str(name), "extra": f"{int(count or 0):,} 件器械",
                  "href": f"/company?q={_q(name)}"}
                 for name, count in store.conn.execute(
                     "SELECT company_name, device_count FROM udi_company"
                     " WHERE company_name LIKE ? ORDER BY device_count DESC LIMIT ?", (pattern, sample))]
+        seen_company = {str(r["title"]) for r in rows}
+        alias_notes = []
+        for cn, search_as in alias_names:
+            apattern = _like(search_as)
+            atotal = int(store.conn.execute(
+                "SELECT COUNT(*) FROM udi_company WHERE company_name LIKE ?", (apattern,)).fetchone()[0])
+            arows = [{"title": str(name), "extra": f"{int(count or 0):,} 件器械",
+                      "href": f"/company?q={_q(name)}"}
+                     for name, count in store.conn.execute(
+                         "SELECT company_name, device_count FROM udi_company"
+                         " WHERE company_name LIKE ? ORDER BY device_count DESC LIMIT ?", (apattern, sample))
+                     if str(name) not in seen_company]
+            if atotal or arows:
+                total += atotal
+                rows.extend(r for r in arows if str(r["title"]) not in seen_company)
+                seen_company.update(str(r["title"]) for r in arows)
+                alias_notes.append(f"「{cn}」按企业别名表展开为「{search_as}」查询（来源：企业别名表）")
+        id_titles = {str(x["title"]) for x in id_rows}
+        model_unique = [r for r in model_rows if str(r["title"]) not in id_titles]
+        rows = (id_rows + model_unique + rows)[:sample]
+        note_parts = []
         if id_rows:
-            lane("devices", int(total) + len(id_rows), id_rows + rows,
-                 href=f"/device?query={_q(text)}", note="按编号命中的排在前面（型号 / DI / DUNS / 批文号），其后是公司名匹配")
-        else:
-            lane("devices", int(total), rows, href=f"/device?query={_q(text)}")
+            note_parts.append("按编号命中的排在前面（型号 / DI / DUNS / 批文号），其后是公司名匹配")
+        if model_rows:
+            note_parts.append("包含 UDI 型号/品牌名模糊匹配")
+        note_parts.extend(alias_notes)
+        lane("devices", total + len(id_rows) + len(model_unique), rows,
+             href=f"/device?query={_q(text)}" if not alias_names else f"/device?query={_q(alias_names[0][1])}",
+             note="；".join(note_parts))
     except Exception as error:  # noqa: BLE001 - one lane failing must not empty the page
         lane("devices", None, [], note=f"这条线读不出来：{type(error).__name__}")
 
@@ -144,30 +196,69 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
             lane("trials", total, rows, href=f"/trials?direction={_q(text)}",
                  note="按方向归类命中（和试验页同一个判据，含干预措施，不只是标题）。")
         else:
-            # Round 59: `trial` holds one row per (query_key, trial) - measured 2,967 rows for 2,656 distinct `nct_id` - so counting rows and
-            # listing rows showed a reader the same study twice ("Tapestry Rotator Cuff Repair PMCF" appeared back to back for Zimmer). The
-            # trials page was de-duplicated in round 189; this card was not, and the two then disagreed about how many trials exist. Count and
-            # list **distinct studies**, and say how many rows collapsed, because "行数≠记录数" is a rule about what the reader is told.
-            total = store.conn.execute(
-                "SELECT COUNT(DISTINCT nct_id) FROM trial WHERE title LIKE ? OR lead_sponsor LIKE ?",
-                (pattern, pattern)).fetchone()[0]
-            raw = store.conn.execute(
-                "SELECT COUNT(*) FROM trial WHERE title LIKE ? OR lead_sponsor LIKE ?",
-                (pattern, pattern)).fetchone()[0]
-            rows = [{"title": str(title), "extra": f"{sponsor} · {_trial_status_label(status)}",
-                     "href": f"/trials?q={_q(nct_id)}"}
-                    for title, sponsor, status, nct_id in store.conn.execute(
-                        "SELECT MAX(title), MAX(lead_sponsor), MAX(status), nct_id FROM trial"
-                        " WHERE title LIKE ? OR lead_sponsor LIKE ? GROUP BY nct_id"
-                        " ORDER BY MAX(start_date) DESC LIMIT ?",
-                        (pattern, pattern, sample))]
-            collapsed = int(raw) - int(total)
-            note = (f"按 NCT 去重：{int(total):,} 个试验。表里是 {int(raw):,} 行——同一试验在多个查询名下各存一行，"
-                    f"合并掉的 {collapsed:,} 行不是新试验。" if collapsed > 0 else "")
-            _scope = ("试验线查标题与申办方；表里没有简要说明列，所以 0 表示「这两列里没有」，"
-                      "不代表没有相关试验。")
-            lane("trials", int(total), rows, href=f"/trials?q={_q(text)}",
-                 note="；".join(part for part in (note, _scope) if part))
+            # Scholar concepts expand Chinese/English technical queries into AND groups. Measure: 脉冲电场消融
+            # (raw text) returned 0 trials while pulsed field ablation matches 67 studies across title/sponsor/
+            # interventions/query_key; 美敦力吻合器 returns 11 with Medtronic AND stapler.
+            _expanded = None
+            try:
+                from .scholar_terms import expand_query as _expand_query
+
+                _e = _expand_query(text)
+                if _e.get("concepts") and _e.get("groups"):
+                    _expanded = _e
+            except Exception:  # noqa: BLE001
+                _expanded = None
+            if _expanded is not None:
+                _clauses = []
+                _params: list[Any] = []
+                for _g in _expanded["groups"]:
+                    _ors = []
+                    for _term in _g:
+                        for _col in ("title", "lead_sponsor", "interventions", "query_key"):
+                            _ors.append(f"{_col} LIKE ?")
+                            _params.append(f"%{_term}%")
+                    _clauses.append("(" + " OR ".join(_ors) + ")")
+                _where = " AND ".join(_clauses)
+                total = store.conn.execute(
+                    f"SELECT COUNT(DISTINCT nct_id) FROM trial WHERE {_where}", tuple(_params)).fetchone()[0]
+                raw_count = store.conn.execute(
+                    f"SELECT COUNT(*) FROM trial WHERE {_where}", tuple(_params)).fetchone()[0]
+                rows = [{"title": str(title)[:160], "extra": f"{sponsor} · {_trial_status_label(status)}",
+                         "href": f"/trials?q={_q(nct_id)}"}
+                        for title, sponsor, status, nct_id in store.conn.execute(
+                            f"SELECT MAX(title), MAX(lead_sponsor), MAX(status), nct_id FROM trial"
+                            f" WHERE {_where} GROUP BY nct_id ORDER BY MAX(start_date) DESC LIMIT ?",
+                            tuple(_params) + (sample,))]
+                _collapsed = int(raw_count) - int(total)
+                _desc = " / ".join("|".join(str(x) for x in g[:3]) for g in _expanded["groups"][:3])
+                _dedupe = (f"按 NCT 去重：{int(total):,} 个试验；表里是 {int(raw_count):,} 行，合并掉的 {_collapsed:,} 行不是新试验。"
+                           if _collapsed > 0 else "")
+                lane("trials", int(total), rows, href=f"/trials?q={_q(text)}",
+                     note="；".join(part for part in (
+                         f"按 Scholar 查询扩展（{_desc}）组合匹配标题、申办方、干预措施与查询键",
+                         _dedupe,
+                         "0 表示这些扩展字段里没有组合命中，不代表没有相关试验。") if part))
+            else:
+                total = store.conn.execute(
+                    "SELECT COUNT(DISTINCT nct_id) FROM trial WHERE title LIKE ? OR lead_sponsor LIKE ?",
+                    (pattern, pattern)).fetchone()[0]
+                raw_count = store.conn.execute(
+                    "SELECT COUNT(*) FROM trial WHERE title LIKE ? OR lead_sponsor LIKE ?",
+                    (pattern, pattern)).fetchone()[0]
+                rows = [{"title": str(title), "extra": f"{sponsor} · {_trial_status_label(status)}",
+                         "href": f"/trials?q={_q(nct_id)}"}
+                        for title, sponsor, status, nct_id in store.conn.execute(
+                            "SELECT MAX(title), MAX(lead_sponsor), MAX(status), nct_id FROM trial"
+                            " WHERE title LIKE ? OR lead_sponsor LIKE ? GROUP BY nct_id"
+                            " ORDER BY MAX(start_date) DESC LIMIT ?",
+                            (pattern, pattern, sample))]
+                collapsed = int(raw_count) - int(total)
+                note = (f"按 NCT 去重：{int(total):,} 个试验。表里是 {int(raw_count):,} 行——同一试验在多个查询名下各存一行，"
+                        f"合并掉的 {collapsed:,} 行不是新试验。" if collapsed > 0 else "")
+                _scope = ("试验线查标题与申办方；表里没有简要说明列，所以 0 表示「这两列里没有」，"
+                          "不代表没有相关试验。")
+                lane("trials", int(total), rows, href=f"/trials?q={_q(text)}",
+                     note="；".join(part for part in (note, _scope) if part))
     except Exception as error:  # noqa: BLE001
         lane("trials", None, [], note=f"这条线读不出来：{type(error).__name__}")
 
@@ -221,26 +312,60 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
     # --- patents: applicant only, and the reason a zero is usually coverage -------------------------------------
     try:
         # LIKE on the organisation name, applicant rows only: an exact-name lookup answered 0 for 「Biomet」 while the
-        # table held "ZIMMER BIOMET SPINE" (measured 2026-11-30).
-        # 第 331 轮：原来只匹配申请人（受让人），于是「burst pressure」「transducer」这类工程术语必然是 0——
-        # 术语不会出现在受让人名里。`bulk_patent.title` 就在同一张 JOIN 上，没有理由不查。
-        _pattern = f"%{text.upper()}%"
-        total = int(store.conn.execute(
-            "SELECT COUNT(DISTINCT a.patent_id) FROM bulk_patent_assignee a"
-            " JOIN bulk_patent p ON p.patent_id = a.patent_id"
-            " WHERE (a.organization_norm LIKE ? OR UPPER(p.title) LIKE ?)"
-            "   AND COALESCE(a.assignee_type,'applicant') <> 'query_matched'",
-            (_pattern, _pattern)).fetchone()[0])
-        rows = [{"title": str(title or "")[:160], "extra": f"{org} · {str(date or '')[:10]}"}
-                for title, org, date in store.conn.execute(
-                    "SELECT p.title, a.organization_norm, p.patent_date"
-                    " FROM bulk_patent_assignee a JOIN bulk_patent p ON p.patent_id = a.patent_id"
-                    " WHERE (a.organization_norm LIKE ? OR UPPER(p.title) LIKE ?)"
-                    "   AND COALESCE(a.assignee_type,'applicant') <> 'query_matched'"
-                    " ORDER BY p.patent_date DESC LIMIT ?", (_pattern, _pattern, sample))]
-        lane("patents", total, rows, href=f"/sources",
-             note="专利线查的是申请人（受让人）与标题；只收了申请人字段明确的记录，"
-                  "检索命中的那批不计入；所以这里的 0 通常表示「还没覆盖到」，不是「没有专利」。")
+        # table held "ZIMMER BIOMET SPINE" (measured 2026-11-30). Titles are searched too so engineering terms can hit.
+        _expanded_p = None
+        try:
+            from .scholar_terms import expand_query as _expand_query_p
+
+            _ep = _expand_query_p(text)
+            if _ep.get("concepts") and _ep.get("groups"):
+                _expanded_p = _ep
+        except Exception:  # noqa: BLE001
+            _expanded_p = None
+        if _expanded_p is not None:
+            _pclauses = []
+            _pparams: list[Any] = []
+            for _g in _expanded_p["groups"]:
+                _pors = []
+                for _term in _g:
+                    _pct = f"%{str(_term).upper()}%"
+                    _pors.append("(a.organization_norm LIKE ? OR p.title LIKE ? COLLATE NOCASE)")
+                    _pparams.extend([_pct, _pct])
+                _pclauses.append("(" + " OR ".join(_pors) + ")")
+            _pwhere = (" AND ".join(_pclauses) +
+                       " AND COALESCE(a.assignee_type,'applicant') <> 'query_matched'")
+            total = int(store.conn.execute(
+                "SELECT COUNT(DISTINCT a.patent_id) FROM bulk_patent_assignee a"
+                " JOIN bulk_patent p ON p.patent_id = a.patent_id"
+                f" WHERE {_pwhere}", tuple(_pparams)).fetchone()[0])
+            rows = [{"title": str(title or "")[:160], "extra": f"{org} · {str(date or '')[:10]}"}
+                    for title, org, date in store.conn.execute(
+                        "SELECT p.title, a.organization_norm, p.patent_date"
+                        " FROM bulk_patent_assignee a JOIN bulk_patent p ON p.patent_id = a.patent_id"
+                        f" WHERE {_pwhere} ORDER BY p.patent_date DESC LIMIT ?",
+                        tuple(_pparams) + (sample,))]
+            _pdesc = " / ".join("|".join(str(x) for x in g[:3]) for g in _expanded_p["groups"][:3])
+            lane("patents", total, rows, href=f"/sources",
+                 note=f"专利线按 Scholar 查询扩展（{_pdesc}）组合匹配申请人（受让人）与标题；只收了申请人字段明确的记录，"
+                      "检索命中的那批不计入；所以这里的 0 通常表示「还没覆盖到」，不是「没有专利」。")
+        else:
+            _pattern = f"%{text.upper()}%"
+            total = int(store.conn.execute(
+                "SELECT COUNT(DISTINCT a.patent_id) FROM bulk_patent_assignee a"
+                " JOIN bulk_patent p ON p.patent_id = a.patent_id"
+                " WHERE (a.organization_norm LIKE ? OR UPPER(p.title) LIKE ?)"
+                "   AND COALESCE(a.assignee_type,'applicant') <> 'query_matched'",
+                (_pattern, _pattern)).fetchone()[0])
+            rows = [{"title": str(title or "")[:160], "extra": f"{org} · {str(date or '')[:10]}"}
+                    for title, org, date in store.conn.execute(
+                        "SELECT p.title, a.organization_norm, p.patent_date"
+                        " FROM bulk_patent_assignee a JOIN bulk_patent p ON p.patent_id = a.patent_id"
+                        " WHERE (a.organization_norm LIKE ? OR UPPER(p.title) LIKE ?)"
+                        "   AND COALESCE(a.assignee_type,'applicant') <> 'query_matched'"
+                        " ORDER BY p.patent_date DESC LIMIT ?", (_pattern, _pattern, sample))]
+            lane("patents", total, rows, href=f"/sources",
+                 note="专利线查的是申请人（受让人）与标题；只收了申请人字段明确的记录，"
+                      "检索命中的那批不计入；所以这里的 0 通常表示「还没覆盖到」，不是「没有专利」。")
     except Exception as error:  # noqa: BLE001
         lane("patents", None, [], note=f"这条线读不出来：{type(error).__name__}")
 

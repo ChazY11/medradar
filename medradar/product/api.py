@@ -1674,6 +1674,11 @@ def create_app(
             # had never been read; every request after that took 0.3 s.
             def _warm() -> None:
                 try:
+                    from ..radar.scholar import warmup as scholar_warmup
+                    scholar_warmup()
+                except Exception:  # noqa: BLE001
+                    pass
+                try:
                     from ..radar.pages import warmup
 
                     warmup(radar_service)
