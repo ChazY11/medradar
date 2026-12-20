@@ -72,8 +72,32 @@
         "T07",
         "T03"
       ],
-      "evidence_grade": "A/C",
-      "status": "fact"
+      "evidence_grade": "A",
+      "status": "fact",
+      "claim_id": "TRICLIP-G4-C001",
+      "parameter_name_en": "System / technology",
+      "applicable_model": "TriClip G4 System",
+      "applicable_conditions": "FDA SSED 设备描述",
+      "primary_source_id": "T03",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007B.pdf",
+      "source_type": "pma_ssed",
+      "document_title": "TriClip G4 System SSED",
+      "document_version": "P230007B",
+      "page_number": 2,
+      "section": "V. Device Description",
+      "original_excerpt": "The TriClip G4 System is designed to repair the native tricuspid valve without open heart surgery by grasping and bringing together (coapting) the tricuspid valve leaflets to reduce tricuspid regurgitation (TR).",
+      "chinese_explanation": "FDA SSED 第 2 页说明 TriClip G4 System 通过经导管夹合三尖瓣瓣叶减少反流，无需开胸手术；属于经导管三尖瓣缘对缘修复（TEER）。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "T07",
+          "url": "https://www.cardiovascular.abbott/us/en/hcp/products/structural-heart/transcatheter-valve-solutions/triclip.html",
+          "note": "Abbott 官方产品页用于技术类别命名"
+        }
+      ],
+      "uncertainty": "",
+      "engineering_relevance": "明确技术路线为 TEER，是竞品分类、器械设计与临床证据对比的基线。"
     },
     {
       "parameter": "G4 Delivery System型号",
@@ -85,7 +109,25 @@
         "T06"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "TRICLIP-G4-C002",
+      "parameter_name_en": "G4 Delivery System models",
+      "applicable_model": "TriClip G4 Delivery System (US)",
+      "applicable_conditions": "openFDA UDI version_or_model_number 查询",
+      "primary_source_id": "T02",
+      "primary_source_url": "https://api.fda.gov/device/udi.json?search=brand_name:TriClip&limit=50",
+      "source_type": "udi_registry",
+      "document_title": "openFDA Device UDI",
+      "document_version": null,
+      "page_number": null,
+      "section": "version_or_model_number",
+      "original_excerpt": "TCDS0301-NT; TCDS0301-NTW; TCDS0301-XT; TCDS0301-XTW (all brand_name TriClip, identifiers Primary GS1)",
+      "chinese_explanation": "openFDA UDI 记录中 TCDS0301 系列共有 NT/NTW/XT/XTW 四个 G4 Delivery System 型号；另有 TCDS0801 系列，不作为本行 G4 US 型号。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于注册型号区分、UDI 追溯和配套系统选择。"
     },
     {
       "parameter": "G4 Delivery System UDI",
@@ -97,7 +139,25 @@
         "T06"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "TRICLIP-G4-C003",
+      "parameter_name_en": "G4 Delivery System UDI-DI",
+      "applicable_model": "TCDS0301-NT / NTW / XT / XTW",
+      "applicable_conditions": "openFDA UDI Primary DI",
+      "primary_source_id": "T02",
+      "primary_source_url": "https://api.fda.gov/device/udi.json?search=brand_name:TriClip&limit=50",
+      "source_type": "udi_registry",
+      "document_title": "openFDA Device UDI",
+      "document_version": null,
+      "page_number": null,
+      "section": "identifiers / version_or_model_number",
+      "original_excerpt": "TCDS0301-NT: 05415067047700; TCDS0301-NTW: 05415067047724; TCDS0301-XT: 05415067047731; TCDS0301-XTW: 05415067047755",
+      "chinese_explanation": "四个 G4 Delivery System 型号各自的 GS1 Primary DI；可与 REF/型号一一对应。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于 UDI 追溯、召回匹配与医院耗材主数据管理。"
     },
     {
       "parameter": "植入物构型",
@@ -108,8 +168,38 @@
         "T03",
         "T08"
       ],
-      "evidence_grade": "A/C",
-      "status": "fact (implant UDI pending)"
+      "evidence_grade": "A",
+      "status": "fact (implant UDI pending)",
+      "claim_id": "TRICLIP-G4-C004",
+      "parameter_name_en": "Implant configurations",
+      "applicable_model": "TriClip G4 implant",
+      "applicable_conditions": "FDA SSED 描述 + ANMAT 文件（宽度）",
+      "primary_source_id": "T03",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007B.pdf",
+      "source_type": "pma_ssed",
+      "document_title": "TriClip G4 System SSED",
+      "document_version": "P230007B",
+      "page_number": 3,
+      "section": "V. Device Description / Implant",
+      "original_excerpt": "The Implant grasps and coapts the tricuspid valve leaflets ... It is available in four sizes (NT, XT, NTW, XTW)",
+      "chinese_explanation": "SSED 第 3 页确认四种尺寸（NT/XT/NTW/XTW），第 11 页确认 G4 增加两种尺寸共四种长度/宽度；NT/XT 最大 4mm、NTW/XTW 最大 6mm 仅来自 ANMAT 二手文件，尚未完成原页核实。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "T08",
+          "url": "http://boletin.anmat.gob.ar/Mayo_2022/Dispo_4233-22.pdf",
+          "note": "臂宽 4mm/6mm 数值来源；本次未完成原页 PDF 核实",
+          "status": "unverified"
+        },
+        {
+          "source_id": "T03",
+          "page": 11,
+          "excerpt": "TriClip G4 System added two additional clip sizes ... total of four clip length and width options"
+        }
+      ],
+      "uncertainty": "4mm/6mm 臂宽数值需 ANMAT 原文或 FDA IFU 核实；不要把四种尺寸与具体毫米值混为同一已核实层。",
+      "engineering_relevance": "用于三尖瓣叶对合间隙匹配、夹臂尺寸选择与植入物设计对标。"
     },
     {
       "parameter": "植入物与MitraClip关系",
@@ -120,7 +210,31 @@
         "T03"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "TRICLIP-G4-C005",
+      "parameter_name_en": "TriClip implant vs MitraClip",
+      "applicable_model": "TriClip implant",
+      "applicable_conditions": "FDA SSED",
+      "primary_source_id": "T03",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007B.pdf",
+      "source_type": "pma_ssed",
+      "document_title": "TriClip G4 System SSED",
+      "document_version": "P230007B",
+      "page_number": 10,
+      "section": "B. Animal Studies / Device comparison",
+      "original_excerpt": "The TriClip implant is identical to the MitraClip implant in formulation, geometry, sterilization, and manufacturing processes.",
+      "chinese_explanation": "SSED 第 10 页（及第 5 页）明确 TriClip 植入物与 MitraClip 植入物在配方、几何、灭菌和制造工艺相同；可复用 MitraClip 平台的部分工程/材料经验，但不等于 TriClip 全部系统相同。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "T03",
+          "page": 5,
+          "excerpt": "The TriClip G4 implant is identical to the MitraClip G4 implant in formulation, geometry, sterilization, and manufacturing processes."
+        }
+      ],
+      "uncertainty": "",
+      "engineering_relevance": "用于平台化研发、供应商与工艺复用评估；递送系统/适应证仍需单独评估。"
     },
     {
       "parameter": "鞘管",
@@ -132,7 +246,31 @@
         "T06"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "TRICLIP-G4-C006",
+      "parameter_name_en": "Steerable Guide Catheter",
+      "applicable_model": "TriClip G4 System",
+      "applicable_conditions": "FDA SSED + openFDA UDI",
+      "primary_source_id": "T03",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007B.pdf",
+      "source_type": "pma_ssed",
+      "document_title": "TriClip G4 System SSED",
+      "document_version": "P230007B",
+      "page_number": 11,
+      "section": "X. Summary of Primary Clinical Study",
+      "original_excerpt": "Minor design changes were made to the TriClip G4 Delivery System compared to the TriClip Delivery System, but the same TriClip Steerable Guide Catheter was used with both generations.",
+      "chinese_explanation": "SSED 第 11 页确认 G4 与旧代 TriClip 使用相同 TriClip Steerable Guide Catheter；UDI 中 TSGC0201 型号存在且无菌/一次性。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "T02",
+          "url": "https://api.fda.gov/device/udi.json?search=brand_name:TriClip&limit=50",
+          "note": "UDI: TriClip TSGC0201, Primary DI 05415067047748"
+        }
+      ],
+      "uncertainty": "",
+      "engineering_relevance": "用于 G4/旧代共用鞘管、配件兼容性与介入通路设计。"
     },
     {
       "parameter": "货架期",
@@ -143,7 +281,25 @@
         "T03"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "TRICLIP-G4-C007",
+      "parameter_name_en": "Shelf life",
+      "applicable_model": "TriClip G4 Delivery System / TriClip SGC",
+      "applicable_conditions": "FDA SSED 包装完整性/功能老化测试",
+      "primary_source_id": "T03",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007B.pdf",
+      "source_type": "pma_ssed",
+      "document_title": "TriClip G4 System SSED",
+      "document_version": "P230007B",
+      "page_number": 10,
+      "section": "Packaging / Shelf life",
+      "original_excerpt": "The shelf life is 12 months for the TriClip G4 Delivery System and 18 months for the TriClip SGC as demonstrated by packaging integrity and product functional testing on aged samples.",
+      "chinese_explanation": "SSED 第 10 页明确 G4 递送系统货架期 12 个月、TriClip SGC 18 个月（基于包装完整性与老化样品功能测试）。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于包装验证、库存周转与医院有效期管理。"
     },
     {
       "parameter": "MRI",
@@ -154,7 +310,25 @@
         "T02"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "TRICLIP-G4-C008",
+      "parameter_name_en": "MRI safety",
+      "applicable_model": "TriClip G4 Delivery System TCDS0301-*；TSGC0201 不在此结论内",
+      "applicable_conditions": "openFDA UDI mri_safety；具体条件需 IFU",
+      "primary_source_id": "T02",
+      "primary_source_url": "https://api.fda.gov/device/udi.json?search=brand_name:TriClip&limit=50",
+      "source_type": "udi_registry",
+      "document_title": "openFDA Device UDI",
+      "document_version": null,
+      "page_number": null,
+      "section": "mri_safety / version_or_model_number",
+      "original_excerpt": "TCDS0301-NT / NTW / XT / XTW: mri_safety MR Conditional; TSGC0201: Labeling does not contain MRI Safety Information",
+      "chinese_explanation": "UDI 记录显示 TCDS0301 四个递送系统型号为 MR Conditional；鞘管 TSGC0201 则显示 Labeling does not contain MRI Safety Information，不能把递送系统的 MRI 条件套到鞘管或其他组件，具体扫描条件需完整 IFU。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "MRI 场强/线圈/等待时间等条件及植入物本身是否适用需完整 IFU 核实。",
+      "engineering_relevance": "用于 MRI 检查兼容性设计与临床流程；必须按组件分别核实。"
     }
   ],
   "components": [
@@ -586,5 +760,6 @@
     "专利未检索/不构成FTO结论",
     "2026-12-20 PubMed 核对：NEJM 2023 主论文已加入；TRI-FR 是独立随机试验（NCT04646811）的延长随访，不是 TRILUMINATE 5 年结果；T-TEER vs TTVR 为加权登记比较，非头对头 RCT；MAUDE 2026 为报告描述，不是发生率。"
   ],
-  "media_index_ref": "docs/data/flagship/03-TRICLIP-G4.media-index.json"
+  "media_index_ref": "docs/data/flagship/03-TRICLIP-G4.media-index.json",
+  "evidence_claims_ref": "evidence-claims-v1.json"
 }

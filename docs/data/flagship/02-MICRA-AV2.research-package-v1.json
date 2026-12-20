@@ -44,7 +44,32 @@
         "M16"
       ],
       "evidence_grade": "C",
-      "status": "vendor fact"
+      "status": "vendor fact",
+      "claim_id": "MICRA-AV2-C001",
+      "parameter_name_en": "Volume",
+      "applicable_model": "Micra AV2 MC2AVR1",
+      "applicable_conditions": "官方性能页 Device Characteristics；待确认具体版本/测量条件",
+      "primary_source_id": "M06",
+      "primary_source_url": "https://productperformance.production.argo-prd.eks.mdtcloud.io/productperformance/model/MC2AVR1-micra-av2.html",
+      "source_type": "official_product_performance_page",
+      "document_title": "Medtronic CRM Product Performance eSource — MC2AVR1",
+      "document_version": null,
+      "page_number": null,
+      "section": "Device Characteristics — Volume",
+      "original_excerpt": "Mass 1.75 g Volume 1 cc Waveform N/A X-Ray ID Medtronic Logo",
+      "chinese_explanation": "2026-12-20 读取的美敦力官方性能页在 MC2AVR1 设备特征中写 Volume 1 cc；旧记录 0.8 mL 的来源页面在本次抓取中仅为 1105 字节空壳，无法核实。两者不能同时视为已证实，需向厂商/完整 IFU 核实（可能涉及版本或口径差异）。",
+      "verification_status": "conflict",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "M16",
+          "url": "https://www.medtronic.com/en-ae/healthcare-professionals/products/cardiac-rhythm/pacing-systems/pacemakers/micra-av2-leadless-pacemaker.html",
+          "note": "旧记录称 0.8 mL；本次抓取 HTTP 200 但仅 1105 字节空壳，未见规格内容",
+          "status": "unverified"
+        }
+      ],
+      "uncertainty": "1 cc 与 0.8 mL 的差异原因（体积定义、型号世代、页面版本）尚未确认；用于尺寸/兼容性设计前需核实。",
+      "engineering_relevance": "植入物体积直接影响导管装载、递送系统与心腔内空间占用评估；冲突未解决前不应作为设计定稿依据。"
     },
     {
       "parameter": "质量",
@@ -55,7 +80,25 @@
         "M16"
       ],
       "evidence_grade": "C",
-      "status": "vendor fact"
+      "status": "vendor fact",
+      "claim_id": "MICRA-AV2-C002",
+      "parameter_name_en": "Mass",
+      "applicable_model": "Micra AV2 MC2AVR1",
+      "applicable_conditions": "官方性能页 Device Characteristics",
+      "primary_source_id": "M06",
+      "primary_source_url": "https://productperformance.production.argo-prd.eks.mdtcloud.io/productperformance/model/MC2AVR1-micra-av2.html",
+      "source_type": "official_product_performance_page",
+      "document_title": "Medtronic CRM Product Performance eSource — MC2AVR1",
+      "document_version": null,
+      "page_number": null,
+      "section": "Device Characteristics — Mass",
+      "original_excerpt": "Mass 1.75 g Volume 1 cc",
+      "chinese_explanation": "美敦力官方性能页 MC2AVR1 的设备特征列出质量 1.75 g。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于递送系统负载、固定锚定与血流动力学影响评估。"
     },
     {
       "parameter": "长度",
@@ -66,7 +109,32 @@
         "M16"
       ],
       "evidence_grade": "C",
-      "status": "vendor fact"
+      "status": "vendor fact",
+      "claim_id": "MICRA-AV2-C003",
+      "parameter_name_en": "Length",
+      "applicable_model": "Micra AV2 MC2AVR1",
+      "applicable_conditions": "需 Medtronic 完整 IFU/规格表",
+      "primary_source_id": null,
+      "primary_source_url": null,
+      "source_type": "unverified",
+      "document_title": "",
+      "document_version": null,
+      "page_number": null,
+      "section": "",
+      "original_excerpt": "",
+      "chinese_explanation": "旧研究包称长度 25.9 mm，来源 M16；本次抓取该 Medtronic 页面仅返回 1105 字节空壳，未取得可核验原文；Medtronic 性能页也未列长度。因此标为未核实。",
+      "verification_status": "unverified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "M16",
+          "url": "https://www.medtronic.com/en-ae/healthcare-professionals/products/cardiac-rhythm/pacing-systems/pacemakers/micra-av2-leadless-pacemaker.html",
+          "note": "旧记录来源；本次未返回规格内容",
+          "status": "unverified"
+        }
+      ],
+      "uncertainty": "需完整厂商 IFU/规格表 PDF 或图纸核实",
+      "engineering_relevance": "影响递送鞘尺寸、装载与心腔内定位；未核实前仅作为线索。"
     },
     {
       "parameter": "外径",
@@ -77,7 +145,32 @@
         "M16"
       ],
       "evidence_grade": "C",
-      "status": "vendor fact"
+      "status": "vendor fact",
+      "claim_id": "MICRA-AV2-C004",
+      "parameter_name_en": "Outer diameter",
+      "applicable_model": "Micra AV2 MC2AVR1",
+      "applicable_conditions": "需 Medtronic 完整 IFU/规格表",
+      "primary_source_id": null,
+      "primary_source_url": null,
+      "source_type": "unverified",
+      "document_title": "",
+      "document_version": null,
+      "page_number": null,
+      "section": "",
+      "original_excerpt": "",
+      "chinese_explanation": "旧记录称外径 6.7 mm/20.1 Fr，来源页面本次仅返回 1105 字节空壳；性能页未列外径，无法核实。",
+      "verification_status": "unverified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "M16",
+          "url": "https://www.medtronic.com/en-ae/healthcare-professionals/products/cardiac-rhythm/pacing-systems/pacemakers/micra-av2-leadless-pacemaker.html",
+          "status": "unverified",
+          "note": "旧记录来源；本次未返回规格内容"
+        }
+      ],
+      "uncertainty": "需完整厂商文件核实",
+      "engineering_relevance": "决定导管外径、静脉入路与递送系统兼容性；未核实前不可作为设计输入。"
     },
     {
       "parameter": "电池",
@@ -88,7 +181,37 @@
         "M16"
       ],
       "evidence_grade": "C",
-      "status": "vendor fact"
+      "status": "vendor fact",
+      "claim_id": "MICRA-AV2-C005",
+      "parameter_name_en": "Battery chemistry",
+      "applicable_model": "Micra AV2 MC2AVR1",
+      "applicable_conditions": "需 Medtronic 完整规格表/IFU",
+      "primary_source_id": null,
+      "primary_source_url": null,
+      "source_type": "unverified",
+      "document_title": "",
+      "document_version": null,
+      "page_number": null,
+      "section": "",
+      "original_excerpt": "",
+      "chinese_explanation": "旧记录称电池为 Lithium-hybrid CFx silver vanadium oxide；本次可访问的 Medtronic 性能页未列电池化学，原规格 PDF 未成功获取，故标未核实。",
+      "verification_status": "unverified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "M16",
+          "url": "https://www.medtronic.com/en-ae/healthcare-professionals/products/cardiac-rhythm/pacing-systems/pacemakers/micra-av2-leadless-pacemaker.html",
+          "status": "unverified"
+        },
+        {
+          "source_id": "M17",
+          "url": "https://www.medtronic.com/content/dam/medtronic-wide/public/asia-pacific/india/products/cardiac-vascular/cardiac-rhythm/pacing-systems/micra-av2-spec-sheet.pdf",
+          "status": "unverified",
+          "note": "规格 PDF 本次返回 1105 字节空壳"
+        }
+      ],
+      "uncertainty": "电池化学/容量/寿命模型需原始文件核实",
+      "engineering_relevance": "电池化学与封装影响寿命、MRI 兼容性和可靠性测试设计；未核实前仅作为线索。"
     },
     {
       "parameter": "MRI",
@@ -99,8 +222,33 @@
         "M01",
         "M16"
       ],
-      "evidence_grade": "A/C",
-      "status": "fact; full conditions pending"
+      "evidence_grade": "A",
+      "status": "fact; full conditions pending",
+      "claim_id": "MICRA-AV2-C006",
+      "parameter_name_en": "MRI safety",
+      "applicable_model": "Micra AV2 MC2AVR1 with SureScan",
+      "applicable_conditions": "openFDA UDI；具体扫描条件需 IFU",
+      "primary_source_id": "M01",
+      "primary_source_url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:MC2AVR1&limit=5",
+      "source_type": "udi_registry",
+      "document_title": "openFDA Device UDI",
+      "document_version": null,
+      "page_number": null,
+      "section": "mri_safety",
+      "original_excerpt": "mri_safety: MR Conditional; version_or_model_number: MC2AVR1; brand_name: Micra™ AV2",
+      "chinese_explanation": "UDI 记录明确 Micra AV2 MC2AVR1 为 MR Conditional；≤3T/低场等具体条件未在 UDI 记录中给出，需 IFU/厂商文件核实。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "M16",
+          "url": "https://www.medtronic.com/en-ae/healthcare-professionals/products/cardiac-rhythm/pacing-systems/pacemakers/micra-av2-leadless-pacemaker.html",
+          "note": "旧记录称 SureScan ≤3T incl low-field，但本次页面未返回规格内容",
+          "status": "unverified"
+        }
+      ],
+      "uncertainty": "扫描条件（场强、体位、线圈、等待时间）需完整 IFU 核实。",
+      "engineering_relevance": "用于 MRI 兼容性声明与临床扫描流程设计；仅凭 UDI 的 MR Conditional 不能确定具体条件。"
     },
     {
       "parameter": "寿命（厂商声明）",
@@ -111,7 +259,32 @@
         "M17"
       ],
       "evidence_grade": "C",
-      "status": "vendor claim; not clinical follow-up"
+      "status": "vendor claim; not clinical follow-up",
+      "claim_id": "MICRA-AV2-C007",
+      "parameter_name_en": "Projected longevity (manufacturer estimates)",
+      "applicable_model": "Micra AV2/VR2（MC2AVR1 性能页）",
+      "applicable_conditions": "Estimated Longevity，Pace/Sense VVI，脉宽 0.24ms，下限起搏率 60bpm，500/700Ω 负载",
+      "primary_source_id": "M06",
+      "primary_source_url": "https://productperformance.production.argo-prd.eks.mdtcloud.io/productperformance/model/MC2AVR1-micra-av2.html",
+      "source_type": "official_product_performance_page",
+      "document_title": "Medtronic CRM Product Performance eSource — MC2AVR1",
+      "document_version": null,
+      "page_number": null,
+      "section": "Estimated Longevity — Amplitude Setting",
+      "original_excerpt": "Estimated Longevity Amplitude Setting 500 Lead Ω 700 Lead Ω Low 1.0 V 15.3 16.3 Nominal 2.0 V 9.8 11.3 High 2.5 V 7.6 9.0; Pace/Sense Mode VVI Right Ventricle Pulse Width 0.24 ms; Lower Pace Rate 60 bpm",
+      "chinese_explanation": "官方性能页按起搏幅度/阻抗给出估算寿命（低 1.0V 为 15.3–16.3 年，标称 2.0V 为 9.8–11.3 年，高 2.5V 为 7.6–9.0 年）；旧记录“nearly 16–17 years; >80% one device for life”是断章取义的厂商宣传，缺少设置条件且来源页面本次未取到，故更正为分档条件值。",
+      "verification_status": "corrected",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "M17",
+          "url": "https://www.medtronic.com/content/dam/medtronic-wide/public/asia-pacific/india/products/cardiac-vascular/cardiac-rhythm/pacing-systems/micra-av2-spec-sheet.pdf",
+          "note": "旧记录宣传语来源；本次 HTTP 200 仅 1105 字节空壳，未取得原文",
+          "status": "unverified"
+        }
+      ],
+      "uncertainty": "这是厂商基于特定使用条件的估算，不是临床随访寿命；实际寿命受起搏比例、阻抗、阈值、程序与患者因素影响。",
+      "engineering_relevance": "用于电池容量/功耗模型、MRI 条件与随访策略评估；必须同时引用设置条件，不能把最佳设置值当所有患者中位寿命。"
     },
     {
       "parameter": "无菌/使用",
@@ -122,7 +295,25 @@
         "M01"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "MICRA-AV2-C008",
+      "parameter_name_en": "Sterile / use / Rx",
+      "applicable_model": "Micra AV2 MC2AVR1",
+      "applicable_conditions": "openFDA UDI sterilization / is_single_use / is_rx",
+      "primary_source_id": "M01",
+      "primary_source_url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:MC2AVR1&limit=5",
+      "source_type": "udi_registry",
+      "document_title": "openFDA Device UDI",
+      "document_version": null,
+      "page_number": null,
+      "section": "sterilization / is_single_use / is_rx",
+      "original_excerpt": "sterilization: {is_sterile: true, is_sterilization_prior_use: false}; is_single_use: true; is_rx: true",
+      "chinese_explanation": "FDA UDI 记录明确 MC2AVR1 为无菌、一次性使用、处方器械。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于包装、灭菌、一次性使用与医院合规管理。"
     }
   ],
   "components": [
@@ -484,5 +675,6 @@
     "不将软件召回与本体植入物失效混合",
     "2026-12-20 PubMed 检索核对：AV2 专属文献包括 2024 综述、2025 AVS 算法建模、2025 寿命建模与 2025-2026 病例报告；无已完成 AV2 专属大规模 RCT/长期对照结果，病例报告不能用于发生率或疗效比较；legacy Micra TPS 结果不外推。"
   ],
-  "media_index_ref": "docs/data/flagship/02-MICRA-AV2.media-index.json"
+  "media_index_ref": "docs/data/flagship/02-MICRA-AV2.media-index.json",
+  "evidence_claims_ref": "evidence-claims-v1.json"
 }

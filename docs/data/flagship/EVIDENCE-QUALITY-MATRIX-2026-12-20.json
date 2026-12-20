@@ -2,7 +2,7 @@
   "schema": "medradar.flagship.evidence-quality-matrix.v1",
   "generated_at": "2026-12-20",
   "parameter_total_all": 109,
-  "note": "FARAWAVE 与 MX850 已完成逐条证据 claim 审计（共 26 行）；其余 8 个旗舰为基线待审计，不填造数字。",
+  "note": "FARAWAVE/MX850/Micra AV2/TriClip G4 已完成逐条 claim 审计（42/109）；其余 6 个旗舰 67 行为基线待审计。",
   "products": [
     {
       "product_id": "FARAWAVE-01",
@@ -37,32 +37,32 @@
     {
       "product_id": "02-MICRA-AV2",
       "parameter_total": 8,
-      "audited_count": 0,
-      "verified_count": null,
-      "direct_primary_source_count": 0,
-      "precise_locator_count": null,
-      "multi_source_conflicts": null,
-      "unverified_count": null,
-      "public_missing_count": null,
+      "audited_count": 8,
+      "verified_count": 3,
+      "direct_primary_source_count": 5,
+      "precise_locator_count": 5,
+      "multi_source_conflicts": 2,
+      "unverified_count": 3,
+      "public_missing_count": 0,
       "image_coverage": "生产页当前1张官方产品图",
       "paper_associations": 3,
       "patent_associations": 2,
-      "status": "baseline_pending"
+      "status": "audited_with_gaps"
     },
     {
       "product_id": "03-TRICLIP-G4",
       "parameter_total": 8,
-      "audited_count": 0,
-      "verified_count": null,
-      "direct_primary_source_count": 0,
-      "precise_locator_count": null,
-      "multi_source_conflicts": null,
-      "unverified_count": null,
-      "public_missing_count": null,
+      "audited_count": 8,
+      "verified_count": 8,
+      "direct_primary_source_count": 8,
+      "precise_locator_count": 8,
+      "multi_source_conflicts": 0,
+      "unverified_count": 0,
+      "public_missing_count": 0,
       "image_coverage": "生产页当前0张图",
       "paper_associations": 3,
       "patent_associations": 2,
-      "status": "baseline_pending"
+      "status": "audited_verified"
     },
     {
       "product_id": "04-EVOQUE",
@@ -154,5 +154,11 @@
       "patent_associations": 2,
       "status": "baseline_pending"
     }
-  ]
+  ],
+  "audited_parameter_total": 42,
+  "direct_primary_source_total": 37,
+  "verified_total": 35,
+  "conflicts_total": 3,
+  "unverified_total": 4,
+  "public_missing_total": 1
 }
