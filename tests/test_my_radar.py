@@ -762,3 +762,9 @@ def test_slash_shortcut_focuses_search():
     js = mr.SCRIPT
     for token in ["aria-keyshortcuts=\"/\"", "placeholder=\"在当前结果中搜索（按 / 聚焦）\"", "aria-live=\"polite\" aria-atomic=\"true\"", "if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||panel.open)return;", "t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable"]:
         assert token in js, token
+
+
+def test_main_search_escape_clears_query():
+    js = mr.SCRIPT
+    token = "document.getElementById('mr-q').addEventListener('keydown',function(e){if(e.key==='Escape'&&(this.value||ui.query)){if(e.preventDefault)e.preventDefault();this.value='';ui.query='';renderAll();}});"
+    assert token in js
