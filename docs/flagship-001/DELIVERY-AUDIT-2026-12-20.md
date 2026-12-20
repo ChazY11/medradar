@@ -162,3 +162,10 @@
 - Philips HC866470 官方页面抓取 HTTP 200；新增 2 条 key_parameters（X03，C 级）：独立显示/远程查看（最多2路 Active Display/XDS，LAN 加密；加密视频/报警）与原生 web app/网络安全（有无 iPC 均可；RFID/证书认证、数据/报告/文件系统加密、Citrix 客户端）。
 - research-package key_parameters 9→11；portfolio-index IntelliVue metrics.key_parameters 同步为 11。
 - 不改既有 A 级监管/召回证据；C 级官方页面仅作规格补充。
+
+## 24. 第 97 轮更新后最终复核（2026-12-20）
+
+- Evita V800 datasheet 页级新增参数：key_parameters 15→20，portfolio-index 已同步；IntelliVue MX850 官方页面补充参数：9→11，portfolio-index 已同步。
+- 证据门：35 files / 0 fail / 20 warn（W002×10 + W003×10）。
+- 交接脚本：products=10、json_files=35、md_files=91、relative_links=193、errors=0。
+- 结论：新增参数（both C-grade vendor docs）未引入结构/引用错误；研究包与聚合指标保持一致。
