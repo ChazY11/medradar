@@ -543,6 +543,21 @@ def external_paper(identifier: str, *, db_path: str | None = None) -> dict[str, 
     return {"status": "ok", "paper": paper, "sources": status}
 
 
+def resolve_paper_detail(identifier: str, db_path: str | None = None) -> dict[str, Any]:
+    """Unified paper resolution: trusted local record first, then allowed public metadata."""
+    local = paper_detail(identifier, db_path=db_path)
+    if local:
+        return {"status": "ok", "paper": local, "origin": "local", "source_error": ""}
+    try:
+        external = external_paper(identifier, db_path=db_path)
+    except Exception as error:  # noqa: BLE001 - carry the failure, preserve the identifier
+        return {"status": "error", "paper": None, "origin": "external", "source_error": type(error).__name__ + ": " + str(error)[:160]}
+    paper = (external or {}).get("paper")
+    if paper:
+        return {"status": "ok", "paper": paper, "origin": "external", "source_error": ""}
+    return {"status": str((external or {}).get("status") or "not_found"), "paper": None, "origin": "external", "source_error": str((external or {}).get("status") or "not_found")}
+
+
 def _merge_external(local_results: list[dict[str, Any]], ext: dict[str, Any]) -> list[dict[str, Any]]:
     merged = list(local_results)
     seen: dict[str, int] = {}
