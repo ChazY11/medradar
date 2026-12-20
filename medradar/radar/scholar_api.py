@@ -79,10 +79,10 @@ def scholar_similar(id: str = Query(..., min_length=1, max_length=200), limit: i
 
 
 @router.get("/relations")
-def scholar_relations(id: str = Query(..., min_length=1, max_length=200), limit: int = Query(20, ge=1, le=50), include_external: bool = Query(True)):
+def scholar_relations(id: str = Query(..., min_length=1, max_length=200), limit: int = Query(20, ge=1, le=50), offset: int = Query(0, ge=0, le=500), include_external: bool = Query(True)):
     from .scholar_relations import relations
     try:
-        body = relations(id, limit=limit, include_external=include_external)
+        body = relations(id, limit=limit, offset=offset, include_external=include_external)
     except FileNotFoundError as exc:
         return JSONResponse(status_code=503, content={"status": "error", "error": "local_index_missing", "detail": str(exc)})
     except Exception as exc:  # noqa: BLE001
