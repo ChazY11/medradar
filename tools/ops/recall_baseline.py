@@ -34,6 +34,15 @@
   · 「这件事确实发生在那个日期」——C 级（待核）。
 两者不能混着引用。任何一条要写进对外材料前，先核一手来源。
 
+**同一件事有多行时，时延取最早被观测到的那一行。** 时延是**披露 → 发现**，发现时刻是语料第一次见到它的
+时间。同一件事在库里常有多行（原公告 + 转载/再版/不同来源），按世界日期离样本 date 最近来选会报到哪一行的
+观测时间取决于重复行的世界日期：合成台账（样本 date 2024-02-05）实测，一条 2024-02-04 披露、2024-02-07
+首次观测（3.0 天）的召回，旁边一条世界日期更近（2024-02-05）的再版首次观测于 2026-01-01，HEAD 的旧排序
+把时延印成 **696.0 天**（`git show HEAD:tools/ops/recall_baseline.py` 跑同一台账复现）。现在
+只在**同一件事**（世界日期在样本 date ± `SAME_EVENT_DAYS` 内）的行之间比较，取 `first_observed_at` /
+`first_detected_at` 最早的一行；没有观测时间的同一件事行不能排在带观测时间的行前面；观测时间并列时按
+世界日期距离、再按 id 定序。另一件事的行（世界日期在 ±90 天之外）即使观测得更早也不参与比较。
+
 只读。用法：
 
     python tools/ops/recall_baseline.py                      # 样本默认取仓库里的 docs/radar/RECALL_BASELINE_V0.json
@@ -336,11 +345,37 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
             return (0, world.timestamp())
         return (0, abs((world - date).total_seconds()))
 
-    best = min(candidates, key=_rank)
+    def _seen(item: dict) -> datetime | None:
+        """When the corpus first observed this row (`first_observed_at` / `first_detected_at`), or None."""
+        return _parse_or_none(item.get("seen_at"))
+
+    def _is_same_event(item: dict) -> bool:
+        """The row's own world date is within ±SAME_EVENT_DAYS of the sample date: the same thing happened."""
+        row_world = _world(item)
+        return row_world is not None and abs((row_world - date).total_seconds()) <= SAME_EVENT_DAYS * 86400
+
+    if date is not None and any(_is_same_event(item) for item in candidates):
+        # **Earliest observation wins**, not the row nearest the sample date. `时延` is disclosure → discovery,
+        # so when several rows are the same event the number is the first time the corpus met it. Ranking by
+        # world-date proximity reported the latency of whichever duplicate sat nearest the sample date:
+        # measured on a synthetic ledger (sample date 2024-02-05) holding a 2024-02-04 disclosure first
+        # observed 2024-02-07 (3.0 天) beside a later duplicate of the same recall, world date 2024-02-05,
+        # first observed 2026-01-01: the HEAD ranking printed **696.0 天**. A row with no observation time
+        # cannot be the discovery while another same-event row
+        # carries one; ties break on world-date distance, then id, so the choice is deterministic.
+        same_event = True
+        with_clock = [item for item in candidates if _is_same_event(item) and _seen(item) is not None]
+        if with_clock:
+            best = min(with_clock, key=lambda item: (_seen(item).timestamp(),
+                                                     abs((_world(item) - date).total_seconds()),
+                                                     str(item.get("id"))))
+        else:
+            best = min((item for item in candidates if _is_same_event(item)), key=_rank)
+    else:
+        # `None` when the sample's own date is unusable: not judged, which is neither "this event" nor "another".
+        same_event = None if date is None else False
+        best = min(candidates, key=_rank)
     world = _world(best)
-    # `None` when the sample's own date is unusable: not judged, which is neither "this event" nor "another".
-    same_event = None if date is None else (
-        world is not None and abs((world - date).total_seconds()) <= SAME_EVENT_DAYS * 86400)
 
     # Disclosure → discovery, from this row's own public date. No public date, no latency: printing one against
     # the sample's date is how a row labelled 「世界日期未核」 carried a confident number.

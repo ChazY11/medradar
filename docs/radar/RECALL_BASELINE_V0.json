@@ -14,7 +14,8 @@
     "how": "**不按时间窗口过滤**（全库扫描）：company_any 与 product_any 各命中一个词、且**落在同一条 title 里**才算命中。世界日期与样本 date 相差 ≤ same_event_days 才算「同一件事」（discovery_rate）；只要公司词与产品词出现在标题里就算 keyword_coverage。两个数必须分开读：R20 实测 8/10 与 1/10。",
     "sample_date": "样本 date 不是可解析日期时，这一行**不计入发现率的分母**（events_rated 写出实际分母是多少），但仍留在**关键词覆盖**的分母里（它仍可检索）——它只是没法判「是不是同一件事」，不是没命中。分行报告时同时写出 sample_date_invalid 的计数与 id。",
     "sample_words": "company_any / product_any 缺失或不可用时，这一行**两项都不计，不计入任何分母**（发现率 events_rated 与关键词覆盖 events_searchable 都剔除它），并在报告里写出 sample_words_invalid 的计数与 id。工具按 schema 检测五类问题并在 sample_words_problem 里报出：missing（缺键）、not_a_list（不是列表）、empty（空列表）、word_not_a_string（词不是字符串）、blank_word（空串或纯空白词）。",
-    "miss": "未命中时写出 miss_reason，取值只有四种：split_across_titles（公司词与产品词各自命中了不同的标题）、product_words_absent（库里没有产品词）、company_words_absent（库里没有公司词）、absent_from_corpus（公司词与产品词在全库都是 0 条）。同时写出 company_only_rows 与 product_only_rows 两个计数，以及一条命中的例子标题作为证据。"
+    "miss": "未命中时写出 miss_reason，取值只有四种：split_across_titles（公司词与产品词各自命中了不同的标题）、product_words_absent（库里没有产品词）、company_words_absent（库里没有公司词）、absent_from_corpus（公司词与产品词在全库都是 0 条）。同时写出 company_only_rows 与 product_only_rows 两个计数，以及一条命中的例子标题作为证据。",
+    "duplicates": "同一件事在库里有**多行**（公司词∩产品词命中，且各行世界日期都在样本 date ± same_event_days 内）时，报**最早被观测到**的那一行（first_observed_at / first_detected_at 最小）——时延是披露→发现，发现时刻是语料第一次见到它的时间，不是世界日期离样本最近的那一行的观测时间。没有观测时间的同一件事行不能排在带观测时间的同一件事行前面；观测时间并列时按世界日期与样本日期的距离、再按 id 排序，保证结果确定。世界日期在 ± same_event_days 之外的行是**另一件事**，不参与这个比较，即使它的观测时间更早。"
   },
   "events": [
     {

@@ -71,6 +71,22 @@ def test_the_declared_scope_is_what_the_report_prints(tmp_path: Path):
     assert report["same_event_days"] == _declared()["same_event_days"]
 
 
+def test_the_declared_duplicate_rule_names_the_earliest_observation():
+    """Several rows can be the same event; the file has to say which one carries the latency.
+
+    `search` now takes the earliest observed same-event row (`tests/test_recall_baseline_earliest_observation_wins.py`
+    follows the behaviour). The declaration has to name both clocks and the tie-break, or a reader trusting the
+    file would still think the row nearest the sample date wins - the rule that printed 696.0 天 for a 3.0-day discovery
+    discovery.
+    """
+    rule = _declared()
+    duplicates = rule.get("duplicates")
+    assert duplicates, "the file no longer declares how duplicate rows of the same event are chosen"
+    assert "first_observed_at" in duplicates and "first_detected_at" in duplicates
+    assert "最早" in duplicates, "the rule has to say earliest observation, not nearest world date"
+    assert "same_event_days" in duplicates, "the other-event exclusion is part of the rule"
+
+
 def test_all_ten_sample_rows_are_searchable_and_dated():
     """A broken row is skipped with its id, but the shipped sample must not need that path."""
     baseline = json.loads(_BASELINE.read_text(encoding="utf-8"))
