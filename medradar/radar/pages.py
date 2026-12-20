@@ -4526,7 +4526,7 @@ def _patent_routes_note(lane: Mapping[str, Any]) -> str:
          f"补齐缺口约需 {n(int(need / deep) + 1) if deep else 0} 家，即约 {n(nights)} 晚".replace("0 晚", "—"),
          "可跑，但有突发上限（26 次请求后 503）"),
         ("3", "EPO OPS",
-         "<code>OPS_CONSUMER_KEY</code> / <code>OPS_CONSUMER_SECRET</code>",
+         "EPO OPS 开发者应用的客户端凭据（由站点管理员配置）",
          "配额内的正式接口",
          "未实测（本机没有凭据，从未跑过）",
          "等凭据"),
@@ -4551,7 +4551,7 @@ def _patent_lane_block(lane: Mapping[str, Any]) -> str:
     394 patents / 365 applicant records / 681 search hits is not one number, it is three - and only the middle one is
     evidence about who filed. Round 2 of the second 200: the lane has been stuck for months and the page said "还在补",
     which reads like work in progress rather than a source that refuses this host. The reason is measured by
-    `tools/patent_sources.py`, so it can be stated as fact instead of explained away.
+    candidate patent-source records, so it can be stated as fact instead of explained away.
     """
     if not lane or lane.get("rows") is None:
         return ""
@@ -4704,12 +4704,12 @@ def _patent_lane_block(lane: Mapping[str, Any]) -> str:
     # It is not - it is blocked, and the unblocking is one operator action. Saying so is the honest presentation, and it
     # comes before the explanation, because a reader deciding what to do needs the ask first.
     ask = ('<div class="card"><p><b>这条卡住了，需要你做一件事。</b>'
-           '代码这边已经做完：八个候选源逐条实测（<code>tools/patent_sources.py</code>），'
+           '代码这边已经做完：八个候选专利源逐条实测，'
            '全部被拒或在解析层面不通，专利申请人记录因此停在 '
            f'{n(applicant_rows or 0)} 条。任选一条路走通，覆盖就会开始增长：</p>'
            '<ol class="small">'
-           '<li><b>EPO OPS 的 OAuth key</b>（最接近可用）：在其开发者门户注册应用，拿到 consumer key / secret，'
-           '填进部署环境的 <code>OPS_CONSUMER_KEY</code> 与 <code>OPS_CONSUMER_SECRET</code>。'
+           '<li><b>EPO OPS 的 OAuth key</b>（最接近可用）：在其开发者门户注册应用，取得客户端凭据（consumer key / secret），'
+           '并由站点管理员配置到部署环境。'
            '该域名从这里可解析、有免费档，目前只缺凭据。</li>'
            '<li><b>换一台能访问 patents.google.com 的机器</b>跑一次抓取，把结果库带回：'
            '被拒的是这个机房的出口，不是代码。</li>'
@@ -4730,8 +4730,7 @@ def _patent_lane_block(lane: Mapping[str, Any]) -> str:
                 "2026-11-30 复测：patents.google.com 这次正常响应，单家翻到 18 页拿到 174 条、35 秒；"
                 "而夜间任务过去只翻 2 页（约 20 条/家），所以库里的数字小。"
                 "PatentsView 的域名仍在这里解析不出来；EPO OPS 可解析、有免费档，仍缺 OAuth key——"
-                "它才是长期可持续的源。八个候选源逐个实测的结果记在 docs/radar/PATENT_SOURCES.md，"
-                "工具是 <code>tools/patent_sources.py</code>——换一台机器跑一遍就知道结论变没变。")
+                 "它才是长期可持续的源。八个候选专利源逐个实测的结论已归档，便于后续复核——换一台机器跑一遍就知道结论变没变。")
     return ''.join(marks) + (ask + '<p class="small muted">' + " ".join(bits) + "</p>"
             + _patent_routes_note(lane))
 
@@ -8034,9 +8033,9 @@ def _ai_enrichment_note() -> str:
     if ready:
         return ""
     return ('<div class="gap"><b>AI 富化未启用：本机没有本地模型。</b> '
-            '不会自动下载，也不会调用付费服务。发现与事件发布不受影响——'
-            '观测保持在 <code>PUBLISHED</code>，不会排进一个没人消费的队列。'
-            '要启用富化，把模型目录指给环境变量 <code>MEDRADAR_AI_MODEL</code>。</div>')
+            '不会自动下载，也不会调用付费服务。情报发现与事件发布不受影响——'
+            '观测记录会保留为已发布状态，不会进入无人处理的队列。'
+            '如需启用，请联系站点管理员配置可用的本地模型目录。</div>')
 
 
 def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None = None,
@@ -8156,10 +8155,13 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
     health = data.get("health") or {}
     health_rows = health.get("sources") or []
 
+    _STATUS_ZH = {"OK": "正常", "WARN": "注意", "STALE": "数据滞后", "FAILED": "失败",
+                  "BLOCKED_BY_ACCESS_POLICY": "已暂停（来源拒绝自动访问）", "DISABLED": "已停用"}
+
     def _status_chip(status: str) -> str:
-        colour = {"OK": "var(--accent)", "WARN": "var(--warn)", "STALE": "var(--warn)"}.get(
-            status, "var(--bad)") if status in {"OK", "WARN", "STALE"} else "var(--bad)"
-        return f'<span style="color:{colour};font-weight:600">{esc(status)}</span>'
+        label = _STATUS_ZH.get(status, status)
+        colour = {"OK": "var(--accent)", "WARN": "var(--warn)", "STALE": "var(--warn)"}.get(status, "var(--bad)")
+        return f'<span style="color:{colour};font-weight:600">{esc(label)}</span>'
 
     def _reason_text(value: Any) -> str:
         """The failure reason, keeping the part that explains it.
@@ -8191,7 +8193,7 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
 
     health_table = "".join(
         f'<tr><td>{esc(item.get("source_id"))}</td><td>{_status_chip(str(item.get("status")))}</td>'
-        + ('<td class="num" title="source_state.consecutive_failures">'
+        + ('<td class="num" title="连续失败次数（来自来源运行记录）">'
            + failure_counter_label(item))
         + (f'<span class="muted small"> 最近一次 {esc(str(item.get("last_failure_at"))[:16])}</span>'
            if item.get("last_failure_at") and int(item.get("consecutive_failures") or 0) else "")
@@ -8285,7 +8287,7 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
 <div class="card"><ul class="small">{gap_items}</ul></div>
 {tunnel_block}
 <h2>雷达源</h2>
-<p class="muted small">每个源的最近一次成功、连续失败次数、<b>数据抓到哪一天</b>与失败原因。状态读自台账 source_state。
+<p class="muted small">每个源的最近一次成功、连续失败次数、<b>数据抓到哪一天</b>与失败原因。状态读自来源运行记录。
 连续失败次数只增不减，直到有一次成功才归零——它说明"这个源最近不好用"，不等于"现在坏了"；
 判断新鲜度看「数据到」那一列。</p>
 {health_block}
@@ -8325,6 +8327,24 @@ def _snapshot_age_line(snapshot_at: str) -> str:
             f'（{esc(phrase)}）。{mark}页面数字来自这一次生成，不是每次请求重算。</p>')
 
 
+_MAP_CONFIRM_ZH = {"CONFIRMED": "已确认（公司自报）", "TOPIC_RELATED": "主题相关（文本规则关联）", "CANDIDATE": "候选关联（待核实）"}
+_MAP_SOURCE_ZH = {"openfda_maude": "FDA MAUDE 失效报告", "openfda_recall": "FDA 召回记录",
+                  "openfda_device": "FDA 设备注册", "openalex": "OpenAlex 文献", "pubmed": "PubMed 文献",
+                  "crossref": "Crossref 文献"}
+_MAP_RECORD_ZH = {"regulatory_record": "监管记录", "publication": "研究论文", "document": "文档资料"}
+
+
+def _map_label(mapping: Mapping[str, str], value: Any, fallback: str = "公开来源") -> str:
+    code = str(value or "").strip()
+    if not code:
+        return ""
+    if code in mapping:
+        return mapping[code]
+    if code.endswith("_official"):
+        return "厂商官方资料"
+    return fallback
+
+
 def map_page(*, payload: Mapping[str, Any], snapshot_at: str = "") -> str:
     """The technology map, browsable: which company is working on which topic, and what says so.
 
@@ -8344,8 +8364,8 @@ def map_page(*, payload: Mapping[str, Any], snapshot_at: str = "") -> str:
             cites = "".join(
                 f'<li><a href="{esc(item.get("source_url") or "#")}" rel="noopener" target="_blank">'
                 f'{esc((item.get("title") or "（无标题）")[:96])}</a>'
-                f'<span class="muted small"> · {esc(item.get("source") or "")}'
-                f' · {esc(item.get("confirmation") or "")}</span></li>'
+                f'<span class="muted small"> · {esc(_map_label(_MAP_SOURCE_ZH, item.get("source")))}'
+                f' · {esc(_map_label(_MAP_CONFIRM_ZH, item.get("confirmation"), "其他关联"))}</span></li>'
                 for item in evidence[:2])
             rows.append(
                 f'<tr><td class="nw"><a href="/device?query={esc(company.get("display_name") or "")}">'
@@ -8400,11 +8420,11 @@ def map_page(*, payload: Mapping[str, Any], snapshot_at: str = "") -> str:
     # 2026-12-14：两个确认级别在这页只印英文（CONFIRMED / TOPIC_RELATED）。中文标签补上，原文保留
     # —— 导出里用的是同一个代码。
     _confirmation_note = (
-        f'<p class="small muted"><b>这一页现在一条 CONFIRMED（已确认）都没有。</b>'
+        f'<p class="small muted"><b>这一页现在还没有一条「已确认（公司自报）」证据。</b>'
         f'{n(_entries)} 个条目里，只有 {n(_with_caps)} 家报了 {n(_caps)} 项<b>公司自报能力</b>——'
-        f'只有那一种能走到 CONFIRMED（已确认）。其余是 <code>TOPIC_RELATED</code>（主题相关）：'
+        f'只有那一种能走到「已确认（公司自报）」。其余是「主题相关（文本规则关联）」：'
         f'批文里出现这个主题的词，不等于这台设备有这个能力。'
-        f'要让这里出现 CONFIRMED（已确认），需要公司自己声称，不是多抓批文。</p>'
+        f'要让这里出现「已确认（公司自报）」，需要公司自己声称，不是多抓批文。</p>'
         if _entries else "")
 
 
@@ -8429,7 +8449,7 @@ def map_page(*, payload: Mapping[str, Any], snapshot_at: str = "") -> str:
         '<p class="verdict">这份地图有 '
         f'<b>{n(len(topics))} 个技术主题</b>、<b>{n(counts.get("nodes"))} 个图谱节点</b>、'
         f'<b>{n(counts.get("edges"))} 条关联</b>；每一条"某公司在做某主题"都挂着出处，可以点开核对。'
-        '标着 <code>TOPIC_RELATED</code>（主题相关）的是<b>按文本规则关联</b>的，比 <code>CONFIRMED</code>（已确认）弱——'
+        '标着「主题相关（文本规则关联）」的是<b>按文本规则关联</b>的，比「已确认（公司自报）」弱——'
         '不要把两者当成一件事。</p>'
         + '<p class="small muted">导出：'
           '<a href="/download?kind=map&format=md">Markdown</a>'
@@ -8479,9 +8499,9 @@ def topic_page(*, payload: Mapping[str, Any], topic_id: str,
         items = "".join(
             f'<li><a href="{esc(item.get("source_url") or "#")}" rel="noopener" target="_blank">'
             f'{esc((item.get("title") or "（无标题）")[:110])}</a>'
-            f'<div class="muted small">{esc(item.get("source") or "")}'
-            f' · {esc(item.get("confirmation") or "")}'
-            f' · {esc(item.get("record_type") or "")}'
+            f'<div class="muted small">{esc(_map_label(_MAP_SOURCE_ZH, item.get("source")))}'
+            f' · {esc(_map_label(_MAP_CONFIRM_ZH, item.get("confirmation"), "其他关联"))}'
+            f' · {esc(_map_label(_MAP_RECORD_ZH, item.get("record_type"), "资料"))}'
             f'{(" · " + esc(str(item.get("valid_from"))[:10])) if item.get("valid_from") else ""}'
             f"</div></li>"
             for item in evidence)
@@ -8542,7 +8562,7 @@ def topic_page(*, payload: Mapping[str, Any], topic_id: str,
 <div class="chips">{''.join(_chip(f"产品码 {c}") for c in (topic.get("product_codes") or [])[:8])}</div>
 <h2>谁在这块</h2>
 <p class="muted small">每条都挂着公开出处，可直接点开核对。
-<code>TOPIC_RELATED</code>（主题相关）是按文本规则关联的，比 <code>CONFIRMED</code>（已确认）弱。</p>
+「主题相关（文本规则关联）」是按文本规则关联的，比「已确认（公司自报）」弱。</p>
 {''.join(blocks) or gap_note("no_topic_evidence")}
 {literature_block}
 """

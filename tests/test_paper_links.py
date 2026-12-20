@@ -354,8 +354,9 @@ def test_the_coverage_page_says_when_enrichment_is_off(monkeypatch):
     monkeypatch.setattr(ai_worker, "default_model_path", lambda: None)
     note = pages._ai_enrichment_note()
     assert "AI 富化未启用" in note
-    assert "MEDRADAR_AI_MODEL" in note, "必须告诉读者怎么启用"
-    assert "PUBLISHED" in note, "必须说清观测停在哪个状态"
+    assert "MEDRADAR_AI_MODEL" not in note, "不应暴露内部配置变量名"
+    assert "PUBLISHED" not in note, "不应暴露内部状态枚举"
+    assert "站点管理员" in note and "已发布状态" in note, "要用中文说明如何启用与观测状态"
 
     monkeypatch.setattr(ai_worker, "default_model_path", lambda: "/models/qwen")
     assert pages._ai_enrichment_note() == "", "有模型时不该出现这条提示"

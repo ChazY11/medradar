@@ -2708,7 +2708,8 @@ def test_the_map_page_lists_topics_then_companies_then_citations():
     assert "飞利浦" in page and "/device?query=Philips" in page
     assert "https://pubmed.ncbi.nlm.nih.gov/1/" in page
     # The weaker relation is named where it appears, not buried in documentation.
-    assert "TOPIC_RELATED" in page and "CONFIRMED" in page
+    assert "主题相关（文本规则关联）" in page and "已确认（公司自报）" in page
+    assert "TOPIC_RELATED" not in page and "CONFIRMED" not in page
 
 
 def test_an_empty_map_says_so_instead_of_rendering_a_blank_page():
@@ -8777,7 +8778,7 @@ def test_the_patent_lane_shows_three_populations_and_names_the_source_as_the_cau
     assert "1.0%" in out and "12,537" in out
     # Round 52: the 503 was true when measured on 11-29 and was not permanent - the block now reports the re-measurement
     # instead of a stale verdict, and points at the document that records both.
-    assert "PATENT_SOURCES.md" in out and "解析不出来" in out
+    assert "八个候选专利源逐个实测" in out and "解析不出来" in out
     assert "2026-11-30 复测" in out
     # A refusal is not an absence.
     assert "不是「没有专利」，是没抓到" in out
@@ -9936,7 +9937,8 @@ def test_the_patent_block_says_blocked_and_names_the_way_out():
     assert text.startswith("这条卡住了，需要你做一件事")     # the ask comes first
     assert "365 条" in text
     # Three routes, each concrete enough to act on.
-    assert "OPS_CONSUMER_KEY" in text and "OPS_CONSUMER_SECRET" in text
+    assert "OPS_CONSUMER_KEY" not in text and "OPS_CONSUMER_SECRET" not in text
+    assert "开发者门户" in text and "客户端凭据" in text and "站点管理员" in text
     assert "patents.google.com" in text
     assert "离线专利数据" in text
     # Round 56: that route is now verified rather than suggested, and the format facts it cost are on the page.

@@ -142,3 +142,10 @@ reference_slim.db paper_meta/paper_abstract/paper_field/paper_device_link + /srv
 - Production check PMID 40412875: citations=1 (real Europe PMC record), references=0, patents/trials no_link_term; PMC13668056 after link refresh: products FARAPULSE, companies Boston Scientific, patents 50, trials 550 (company/brand-level local coverage, not complete patent/trial search).
 - Added tools/ops/refresh_scholar_links.py to refresh scholar_paper/FTS products/companies from paper_device_link by paper_id/pmid/doi; production refreshed 3 rows (links_source_keys=104).
 - /answer paper lane full-results link now targets /scholar?q=...; /scholar/relations added to alpha allowlist.
+
+
+## 11. SCHOLAR-001A-2 operations (2026-12-20)
+
+- Added bounded backup retention (--keep-backups, default 2) to rebuild_scholar_index.py to avoid filling disk with 313MB daily backups.
+- Added deploy/systemd/medradar-scholar-rebuild.{service,timer}: nightly 05:40 local, persistent, Nice=10; script builds atomically and keeps old index on failure.
+- Expected scheduling is on tc systemd; verify via systemctl list-timers and medradar-scholar-rebuild.timer.
