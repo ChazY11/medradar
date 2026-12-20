@@ -296,6 +296,23 @@ def _open(db_path: str | None = None) -> sqlite3.Connection:
     return con
 
 
+def warmup(db_path: str | None = None) -> bool:
+    """Load the local FTS index pages into cache; local-only, never network."""
+    try:
+        if not Path(db_path or DEFAULT_INDEX).exists():
+            return False
+        search_local("pulsed field ablation", limit=1, db_path=db_path, fetch_total=False)
+        search_local("pulse oximetry motion artifact", limit=1, db_path=db_path, fetch_total=False)
+        con = _open(db_path)
+        try:
+            con.execute("SELECT COUNT(*) FROM scholar_paper").fetchone()
+        finally:
+            con.close()
+        return True
+    except Exception:
+        return False
+
+
 def index_stats(db_path: str | None = None) -> dict[str, Any]:
     try:
         con = _open(db_path)
@@ -538,4 +555,4 @@ def similar(identifier: str, *, limit: int = 20, include_external: bool = True,
     return out
 
 
-__all__ = ["build_index", "index_stats", "search", "search_local", "paper_detail", "similar"]
+__all__ = ["build_index", "index_stats", "warmup", "search", "search_local", "paper_detail", "similar"]

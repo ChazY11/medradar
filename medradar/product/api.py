@@ -1679,6 +1679,11 @@ def create_app(
                     warmup(radar_service)
                 except Exception:  # noqa: BLE001 - a warm-up must never take the app down
                     pass
+                try:
+                    from ..radar.scholar import warmup as scholar_warmup
+                    scholar_warmup()
+                except Exception:  # noqa: BLE001
+                    pass
 
             # Round 132（硬化工期 4/30）：这个线程与 systemd 的 `medradar-warm` **重复**，而且时机最差——
             # 它在页面最冷、`/healthz` 最需要答的时候抢同一份 CPU 与锁。py-spy 抓到的现场：`medradar-warmup`
