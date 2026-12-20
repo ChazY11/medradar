@@ -101,7 +101,31 @@
         "R06"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "ROOT-C001",
+      "parameter_name_en": "Functional positioning",
+      "applicable_model": "Root Monitoring System",
+      "applicable_conditions": "FDA K151644",
+      "primary_source_id": "R05",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/K151644.pdf",
+      "source_type": "510k_summary",
+      "document_title": "Masimo Root 510(k) summary",
+      "document_version": "K151644",
+      "page_number": 7,
+      "section": "Device Description / Indications for Use",
+      "original_excerpt": "Root is intended to be used as a user interface to facilitate access control and monitoring device functions and to connect system networks ... pass-through means for communicating information between connected devices and network systems (p11).",
+      "chinese_explanation": "K151644 第 7/11 页确认 Root 为多参数患者监护平台，同时作为用户界面和 pass-through 数据网关连接外接模块/网络。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "R05",
+          "page": 11,
+          "excerpt": "Root also functions as a pass-through means for communicating information between connected devices and network systems."
+        }
+      ],
+      "uncertainty": "",
+      "engineering_relevance": "用于多参数监护平台架构与医院网络/设备集成设计对标。"
     },
     {
       "parameter": "K151644相对predicate新增",
@@ -112,7 +136,31 @@
         "R05"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "ROOT-C002",
+      "parameter_name_en": "New vs predicate K142394",
+      "applicable_model": "Root",
+      "applicable_conditions": "FDA K151644 p8/p12 对比",
+      "primary_source_id": "R05",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/K151644.pdf",
+      "source_type": "510k_summary",
+      "document_title": "Masimo Root 510(k) summary",
+      "document_version": "K151644",
+      "page_number": 8,
+      "section": "Comparison with predicate",
+      "original_excerpt": "The subject device is the same as the primary predicate (K142394). The main difference is that the subject device has been modified to integrate internal modules for temperature and NIBP ...",
+      "chinese_explanation": "K151644 第 8/12 页说明 Root 与主 predicate K142394 的主要差异是集成内部温度与 NIBP 模块，并将患者应用部分连接到 Root；属于有限差异的实质等同。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "R05",
+          "page": 12,
+          "excerpt": "The subject device includes an internal temperature module; whereas the predicate does not; and ... internal non-invasive blood pressure (NIBP) module; whereas the predicate does not ..."
+        }
+      ],
+      "uncertainty": "",
+      "engineering_relevance": "用于模块化监护平台迭代路径与 510(k) 变更范围分析。"
     },
     {
       "parameter": "尺寸/重量",
@@ -123,7 +171,33 @@
         "R06"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "ROOT-C003",
+      "parameter_name_en": "Dimensions and weight",
+      "applicable_model": "Root",
+      "applicable_conditions": "FDA K151644 p9 feature specification",
+      "primary_source_id": "R05",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/K151644.pdf",
+      "source_type": "510k_summary",
+      "document_title": "Masimo Root 510(k) summary",
+      "document_version": "K151644",
+      "page_number": 9,
+      "section": "Feature Specification — Mechanical",
+      "original_excerpt": "Dimensions 11 x 10.5 x 5.5 inch (27.9 x 26.7 x 14 cm); Weight 3.37 kg",
+      "chinese_explanation": "K151644 第 9 页表格明确 Root 尺寸与重量 3.37 kg；与宣传册 p8 的 3.63kg 存在版本/口径差异，保留 conflict 说明。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "R08",
+          "url": "https://www.masimo.de/siteassets/uk/documents/pdf/plm-11662d-brochure-o3-series-somatic-ous.pdf",
+          "page": 8,
+          "excerpt": "Root Weight <8 lbs (3.63 kg); Dimension 11 in x 10.5 in x 5.5 in (27.94 cm x 26.67 cm x 13.97 cm)",
+          "note": "宣传册版本差异"
+        }
+      ],
+      "uncertainty": "K151644 p9 的 3.37 kg 与宣传册 p8 的 3.63 kg 不同，需注意版本/包装附件口径。",
+      "engineering_relevance": "用于监护仪机壳/安装支架/便携设计；差异值需向厂商确认适用版本。"
     },
     {
       "parameter": "工作/储存环境",
@@ -134,7 +208,25 @@
         "R06"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "ROOT-C004",
+      "parameter_name_en": "Operating/storage environment",
+      "applicable_model": "Root",
+      "applicable_conditions": "FDA K151644 p9",
+      "primary_source_id": "R05",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/K151644.pdf",
+      "source_type": "510k_summary",
+      "document_title": "Masimo Root 510(k) summary",
+      "document_version": "K151644",
+      "page_number": 9,
+      "section": "Feature Specification — Environmental",
+      "original_excerpt": "Operating Temperature 32 to 122°F (0-50°C); Storage Temperature -40 to 158°F (-40 to 70°C); Humidity 10-95% non-condensing; continuous operation",
+      "chinese_explanation": "K151644 第 9 页给出宽温工作/储存与湿热环境范围；与手册 p138 的 10–40°C 工作温度不同，反映不同上市申报/版本或使用条件，需按最新 IFU 核实。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "FDA K151644 p9 的 0-50°C 与手册 p138 的 10-40°C 存在差异，可能对应版本/条件；使用时应以最新手册为准。",
+      "engineering_relevance": "用于环境试验、运输与医院部署条件定义。"
     },
     {
       "parameter": "NIBP适用人群",
@@ -145,7 +237,25 @@
         "R06"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "ROOT-C005",
+      "parameter_name_en": "NIBP patient population",
+      "applicable_model": "optional NIBP module",
+      "applicable_conditions": "FDA K151644 p5",
+      "primary_source_id": "R05",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/K151644.pdf",
+      "source_type": "510k_summary",
+      "document_title": "Masimo Root 510(k) summary",
+      "document_version": "K151644",
+      "page_number": 5,
+      "section": "Indications for Use — NIBP module patient population",
+      "original_excerpt": "Patient Population Approximate Age Range: Newborn (neonate) Birth to 1 month; Infant 1 month to 2 years; Child 2 to 12 years; Adolescent 12 to 21 years; Adult 21+",
+      "chinese_explanation": "K151644 第 5 页列出 NIBP 模块适用的五个年龄人群；具体袖带尺寸与测压范围需另查模块说明书。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于无创血压模块的年龄分层算法、袖带匹配与临床验证设计。"
     },
     {
       "parameter": "可选测量模块",
@@ -156,8 +266,34 @@
         "R06",
         "R08"
       ],
-      "evidence_grade": "A/C",
-      "status": "fact"
+      "evidence_grade": "A",
+      "status": "fact",
+      "claim_id": "ROOT-C006",
+      "parameter_name_en": "Optional measurement modules",
+      "applicable_model": "Root system",
+      "applicable_conditions": "FDA K151644 p7/p8 + Masimo 手册",
+      "primary_source_id": "R05",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/K151644.pdf",
+      "source_type": "510k_summary",
+      "document_title": "Masimo Root 510(k) summary",
+      "document_version": "K151644",
+      "page_number": 7,
+      "section": "Device Description — compatible modules",
+      "original_excerpt": "External Masimo Radical-7 Pulse CO-Oximeter ... External Masimo Radius-7 Pulse Oximeter ... External ISA-Infrared Sidestream Gas Analyzer ... SedLine module ... Internal temperature module ... Internal NIBP module.",
+      "chinese_explanation": "K151644 第 7 页列出兼容的 Radical-7、Radius-7、ISA、SedLine、内部温度和 NIBP 模块；手册 p11 补充 MOC-9 扩展与第三方测量模块接口。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "R07",
+          "url": "https://techdocs.masimo.com/globalassets/techdocs/pdf/lab-9274g_master.pdf",
+          "page": 11,
+          "section": "Product Description and Features",
+          "excerpt": "Flexible measurement expansion through Masimo Open Connect (MOC-9) ... third-party measurement expansion ... built-in network connectivity gateway through Iris."
+        }
+      ],
+      "uncertainty": "",
+      "engineering_relevance": "用于多参数平台模块化架构、接口扩展与第三方设备生态分析。"
     },
     {
       "parameter": "MRI",
@@ -168,7 +304,25 @@
         "R01"
       ],
       "evidence_grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "ROOT-C007",
+      "parameter_name_en": "MRI safety",
+      "applicable_model": "Root models (9904/9905/9515/9695/4376/9535?)",
+      "applicable_conditions": "openFDA UDI 字段",
+      "primary_source_id": "R01",
+      "primary_source_url": "https://api.fda.gov/device/udi.json?search=brand_name:Root+AND+company_name:Masimo&limit=20",
+      "source_type": "udi_registry",
+      "document_title": "openFDA Device UDI",
+      "document_version": null,
+      "page_number": null,
+      "section": "mri_safety / sterilization / is_single_use / is_rx",
+      "original_excerpt": "Root 9904/9905/9515/9695/4376: mri_safety 'Labeling does not contain MRI Safety Information'; sterilization.is_sterile false; is_single_use false; is_rx true",
+      "chinese_explanation": "UDI 记录只说明标签未包含 MRI Safety 信息，不等于 MR Safe/兼容；同时确认 Root 为非无菌、非一次性、Rx 设备。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "UDI 不提供 MRI 条件；不得把“未列 MRI Safety”解读为 MR Safe；需查最新 IFU/MRI 安全说明。",
+      "engineering_relevance": "用于 MRI 安全分区、标签合规与医院感染控制/重复使用流程设计。"
     },
     {
       "parameter": "预期用途与兼容模块（IFU p11–12）",
@@ -180,7 +334,25 @@
       ],
       "page": 11,
       "evidence_grade": "A",
-      "status": "operator manual fact"
+      "status": "operator manual fact",
+      "claim_id": "ROOT-C008",
+      "parameter_name_en": "Intended use and compatible modules",
+      "applicable_model": "Root monitoring system",
+      "applicable_conditions": "Masimo Root Operator's Manual p11-12",
+      "primary_source_id": "R07",
+      "primary_source_url": "https://techdocs.masimo.com/globalassets/techdocs/pdf/lab-9274g_master.pdf",
+      "source_type": "operator_manual",
+      "document_title": "Masimo Root Operator's Manual",
+      "document_version": "lab-9274g",
+      "page_number": 11,
+      "section": "Product Description and Features / Intended Use / Indications for Use",
+      "original_excerpt": "The Masimo Root Monitoring System is indicated for use by healthcare professionals for the monitoring of multiple physiological parameters in healthcare environments ... can transmit data for supplemental remote viewing and alarming ... can be used with the optional Radical-7, ISA product family, Radius-7, and/or SedLine module ... when used with the optional ISA module, is not intended to be used in road ambulances (p12).",
+      "chinese_explanation": "手册 p11-12 明确 Root 预期用途、远程查看/报警数据传输、兼容模块，并细分 ISA 在道路救护车中的适应证限制；具体模块适应证需按各自说明书。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于系统适应证边界、远程报警网络与模块组合验证范围定义。"
     },
     {
       "parameter": "显示与触控（IFU p139）",
@@ -192,7 +364,25 @@
       ],
       "page": 139,
       "evidence_grade": "A",
-      "status": "operator manual fact"
+      "status": "operator manual fact",
+      "claim_id": "ROOT-C009",
+      "parameter_name_en": "Display and touch",
+      "applicable_model": "Root",
+      "applicable_conditions": "Masimo Root Operator's Manual p139",
+      "primary_source_id": "R07",
+      "primary_source_url": "https://techdocs.masimo.com/globalassets/techdocs/pdf/lab-9274g_master.pdf",
+      "source_type": "operator_manual",
+      "document_title": "Masimo Root Operator's Manual",
+      "document_version": "lab-9274g",
+      "page_number": 139,
+      "section": "Chapter 15 Specifications — Touchscreen Display",
+      "original_excerpt": "Type Backlit Active Matrix TFT LCD; Resolution 1280 x 800 pixels; Size 10.1 in (25.65 cm) Diagonal; Color 24 bit RGB; Touchscreen Type Multi-Touch P-Cap",
+      "chinese_explanation": "手册 p139 给出 10.1 英寸、1280×800、24-bit RGB、多点电容触控的显示规格；为 FDA 提交手册原文（A 级）。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于床旁监护仪显示尺寸、分辨率与触控界面设计对标。"
     },
     {
       "parameter": "电源、电池与环境（IFU p138）",
@@ -204,7 +394,25 @@
       ],
       "page": 138,
       "evidence_grade": "A",
-      "status": "operator manual fact"
+      "status": "operator manual fact",
+      "claim_id": "ROOT-C010",
+      "parameter_name_en": "Power, battery and environment",
+      "applicable_model": "Root",
+      "applicable_conditions": "Masimo Root Operator's Manual p138",
+      "primary_source_id": "R07",
+      "primary_source_url": "https://techdocs.masimo.com/globalassets/techdocs/pdf/lab-9274g_master.pdf",
+      "source_type": "operator_manual",
+      "document_title": "Masimo Root Operator's Manual",
+      "document_version": "lab-9274g",
+      "page_number": 138,
+      "section": "Chapter 15 Specifications — Electrical / Battery / Environmental",
+      "original_excerpt": "AC Power requirements 100-240 VAC~, 47-63 Hz, 180 VA (Max); Fuses (2) 2 Amp Time Delay ... 250V; Battery Type Lithium Ion, Voltage 10.8V (Nominal), Capacity 4 hours*, Maximum Charging Time 4 hours; Operating Temperature 50°F to 104°F (10°C to 40°C); Transport/Storage Temperature -4°F to 122°F (-20°C to 50°C); Operating Humidity 10% to 95%, non-condensing",
+      "chinese_explanation": "手册 p138 提供电源、电池续航/充电与工作/储运环境规格；电池 4 小时是特定条件（最低亮度、满电）估算值，不是所有临床场景保证。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "实际续航随亮度/模块/无线负载变化；工作温度与 K151644 p9 的 0-50°C 不同，使用最新手册/版本需核实。",
+      "engineering_relevance": "用于电源设计、电池/充电管理、环境试验与医院部署条件评估。"
     },
     {
       "parameter": "接口/连接器（IFU p136）",
@@ -216,7 +424,25 @@
       ],
       "page": 136,
       "evidence_grade": "A",
-      "status": "operator manual fact"
+      "status": "operator manual fact",
+      "claim_id": "ROOT-C011",
+      "parameter_name_en": "Connectors",
+      "applicable_model": "Root NIBPT",
+      "applicable_conditions": "Masimo Root Operator's Manual p136",
+      "primary_source_id": "R07",
+      "primary_source_url": "https://techdocs.masimo.com/globalassets/techdocs/pdf/lab-9274g_master.pdf",
+      "source_type": "operator_manual",
+      "document_title": "Masimo Root Operator's Manual",
+      "document_version": "lab-9274g",
+      "page_number": 136,
+      "section": "Chapter 15 Specifications — Connectors",
+      "original_excerpt": "Ethernet 10/100 Mbps 1; Nurse Call 1/4 inch round female 1; MOC-9 Masimo Connector 3; USB USB 2.0 2; Iris RS-232/RJ-45 4; NIBP Nib Male Bayonet 1; Temperature MOLEX 52271-0690 1",
+      "chinese_explanation": "手册 p136 明确各接口类型与数量；用于硬件接口、网络网关和模块扩展设计。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于接口板、线缆、网络/护士呼叫集成与模块扩展槽设计对标。"
     },
     {
       "parameter": "物理尺寸与重量（官方宣传册 p8）",
@@ -228,7 +454,38 @@
       ],
       "page": 8,
       "evidence_grade": "C",
-      "status": "vendor brochure fact (version-specific)"
+      "status": "vendor brochure fact (version-specific)",
+      "claim_id": "ROOT-C012",
+      "parameter_name_en": "Physical dimensions and weight (official brochure p8)",
+      "applicable_model": "Root",
+      "applicable_conditions": "Masimo O3/Root 官方宣传册 plm-11662d p8 (2023)",
+      "primary_source_id": "R08",
+      "primary_source_url": "https://www.masimo.de/siteassets/uk/documents/pdf/plm-11662d-brochure-o3-series-somatic-ous.pdf",
+      "source_type": "official_brochure",
+      "document_title": "Masimo O3 / Root official brochure",
+      "document_version": "plm-11662d",
+      "page_number": 8,
+      "section": "Root Specifications — Physical / Electrical",
+      "original_excerpt": "Root Weight <8 lbs (3.63 kg); Dimension 11 in x 10.5 in x 5.5 in (27.94 cm x 26.67 cm x 13.97 cm); Power Consumption 65W (Max); Battery Type 10.8V Lithium Ion (Nominal); Capacity 4 Hours",
+      "chinese_explanation": "官方宣传册 p8 的 Root 规格与 K151644 p9（3.37kg/180VA）及手册 p138（180VA、10-40°C）存在重量/功耗口径差异，已标 conflict；宣传册值保留为厂商版本证据，不单方面判定谁错。",
+      "verification_status": "conflict",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [
+        {
+          "source_id": "R05",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/K151644.pdf",
+          "page": 9,
+          "excerpt": "Weight 3.37 kg; Dimensions 11 x 10.5 x 5.5 inch (27.9 x 26.7 x 14 cm)"
+        },
+        {
+          "source_id": "R07",
+          "url": "https://techdocs.masimo.com/globalassets/techdocs/pdf/lab-9274g_master.pdf",
+          "page": 138,
+          "excerpt": "AC Power requirements 100-240 VAC~, 47-63 Hz, 180 VA (Max)"
+        }
+      ],
+      "uncertainty": "重量 3.37 kg（K151644）vs 3.63 kg（宣传册）、功率 180 VA（手册）vs 65 W（宣传册）可能源于版本/口径/附件差异，尚需厂商确认；不可用于功耗/结构设计定稿。",
+      "engineering_relevance": "用于电源、散热、机械承重设计时必须先核实版本与测试条件；本行保留冲突提醒。"
     },
     {
       "parameter": "无线与网络安全（IFU p139–140）",
@@ -240,7 +497,25 @@
       ],
       "page": 139,
       "evidence_grade": "A",
-      "status": "operator manual fact"
+      "status": "operator manual fact",
+      "claim_id": "ROOT-C013",
+      "parameter_name_en": "Wireless and cybersecurity",
+      "applicable_model": "Root",
+      "applicable_conditions": "Masimo Root Operator's Manual p139-140",
+      "primary_source_id": "R07",
+      "primary_source_url": "https://techdocs.masimo.com/globalassets/techdocs/pdf/lab-9274g_master.pdf",
+      "source_type": "operator_manual",
+      "document_title": "Masimo Root Operator's Manual",
+      "document_version": "lab-9274g",
+      "page_number": 139,
+      "section": "Chapter 15 Specifications — Wireless Specifications / Security and Authentication",
+      "original_excerpt": "WLAN Radio: IEEE 802.11 a/b/g ... Bluetooth Frequency 2402-2480 MHz Max Peak Output Power 1.3 dBm ... Encryption 64/128-bit WEP, Dynamic WEP, WPA-TKIP, WPA2-AES; Authentication Open System, Shared Key, PSK, 802.1X: LEAP, PEAP, TTLS, TLS, EAP-FAST (p140).",
+      "chinese_explanation": "手册 p139-140 明确 Wi-Fi/蓝牙射频与加密/认证能力；这是产品支持能力，不等同独立安全认证或对最新漏洞的防护。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "secondary_sources": [],
+      "uncertainty": "WEP/TKIP 等旧协议安全性有限；实际临床部署需结合医院网络安全策略与固件版本。",
+      "engineering_relevance": "用于医疗设备无线连接、网络安全基线与医院网络集成设计对标。"
     }
   ],
   "components": [
@@ -512,5 +787,6 @@
     "2026-12-20：Masimo Root Operator's Manual lab-9274g（172页）和官方宣传册 plm-11662d（8页）已下载并核对；IFU A级规格与宣传册 C级/旧版本存在 180 VA vs 65W、10–40°C 等差异，保留冲突并不混用；Root-specific 临床证据仍无（IFU 显示基于模块/平台，不把模块数据外推为 Root 临床结局）。",
     "PubMed 2026-12-20：Masimo Root 查询被 PubMed 翻译为 masimo AND plant roots，返回 Masimo 脉搏血氧/可穿戴研究；未识别 Root 平台产品级临床验证；模块数据不等于 Root 整机临床结局。"
   ],
-  "media_index_ref": "docs/data/flagship/10-MASIMO-ROOT.media-index.json"
+  "media_index_ref": "docs/data/flagship/10-MASIMO-ROOT.media-index.json",
+  "evidence_claims_ref": "evidence-claims-v1.json"
 }
