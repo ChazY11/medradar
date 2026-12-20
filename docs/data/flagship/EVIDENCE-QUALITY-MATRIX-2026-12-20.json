@@ -2,7 +2,7 @@
   "schema": "medradar.flagship.evidence-quality-matrix.v1",
   "generated_at": "2026-12-20",
   "parameter_total_all": 109,
-  "note": "FARAWAVE/MX850/Micra AV2/TriClip G4/EVOQUE/Hugo RAS 已完成逐条 claim 审计（55/109）；其余4个旗舰54行为基线待审计。",
+  "note": "8/10products已逐条claim审计（79/109）；剩余Evita V800 20行、HARMONIC 1100 10行待审计。",
   "products": [
     {
       "product_id": "FARAWAVE-01",
@@ -82,17 +82,17 @@
     {
       "product_id": "05-VOLUSON-SIGNATURE-20",
       "parameter_total": 11,
-      "audited_count": 0,
-      "verified_count": null,
-      "direct_primary_source_count": 0,
-      "precise_locator_count": null,
-      "multi_source_conflicts": null,
-      "unverified_count": null,
-      "public_missing_count": null,
+      "audited_count": 11,
+      "verified_count": 10,
+      "direct_primary_source_count": 10,
+      "precise_locator_count": 10,
+      "multi_source_conflicts": 0,
+      "unverified_count": 1,
+      "public_missing_count": 0,
       "image_coverage": "生产页当前1张官方产品图",
       "paper_associations": 3,
       "patent_associations": 2,
-      "status": "baseline_pending"
+      "status": "audited_with_gaps"
     },
     {
       "product_id": "07-EVITA-V800",
@@ -142,23 +142,23 @@
     {
       "product_id": "10-MASIMO-ROOT",
       "parameter_total": 13,
-      "audited_count": 0,
-      "verified_count": null,
-      "direct_primary_source_count": 0,
-      "precise_locator_count": null,
-      "multi_source_conflicts": null,
-      "unverified_count": null,
-      "public_missing_count": null,
+      "audited_count": 13,
+      "verified_count": 12,
+      "direct_primary_source_count": 13,
+      "precise_locator_count": 13,
+      "multi_source_conflicts": 1,
+      "unverified_count": 0,
+      "public_missing_count": 0,
       "image_coverage": "生产页当前0张图",
       "paper_associations": 3,
       "patent_associations": 2,
-      "status": "baseline_pending"
+      "status": "audited_with_conflict"
     }
   ],
-  "audited_parameter_total": 55,
-  "direct_primary_source_total": 49,
-  "verified_total": 47,
-  "conflicts_total": 3,
-  "unverified_total": 5,
+  "audited_parameter_total": 79,
+  "direct_primary_source_total": 72,
+  "verified_total": 69,
+  "conflicts_total": 4,
+  "unverified_total": 6,
   "public_missing_total": 1
 }
