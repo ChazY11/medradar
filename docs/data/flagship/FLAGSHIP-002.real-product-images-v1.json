@@ -1,6 +1,6 @@
 {
   "schema": "flagship-002.real-product-images.v1",
-  "generated_at": "2026-12-19T13:20:00Z",
+  "generated_at": "2026-12-20T15:10:00+08:00",
   "policy": {
     "source": "Official manufacturer product pages, official brochures/IFU, or regulator documents only",
     "generated_images": "not allowed in public frontend",
@@ -16,11 +16,9 @@
   "counts": {
     "products": 10,
     "in_use_official": 1,
-    "official_image_ready": 5,
-    "pending_official_image": 4,
-    "official_assets_in_use": 9,
-    "official_assets_downloaded_reviewed": 10,
-    "official_assets_total": 10
+    "official_image_ready": 7,
+    "pending_official_image": 2,
+    "official_assets_total": 12
   },
   "products": [
     {
@@ -177,9 +175,25 @@
       "product_id": "03-TRICLIP-G4",
       "brand": "Abbott",
       "product": "TriClip G4",
-      "status": "pending_official_image",
+      "status": "official_image_ready",
       "official_source_page": "https://www.cardiovascular.abbott/us/en/hcp/products/structural-heart/transcatheter-valve-solutions/triclip.html",
-      "assets": [],
+      "assets": [
+        {
+          "asset_id": "TRICLIP-IMG1",
+          "local_path": "/flagship/assets/triclip-g4-ssed-figure1.png",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007B.pdf",
+          "page": 2,
+          "figure_number": "Figure 1",
+          "source": "FDA P230007B SSED — TriClip G4 System and Stabilizer Accessory",
+          "source_type": "regulatory_document_figure",
+          "dimensions": "1407x702",
+          "sha256": "771a16cbc1abbfbe1977d39380df9f5d6c383fa71f9a041526171152788b827b",
+          "alt": "TriClip G4 System 与 Stabilizer：SSED Figure 1 监管文件图示（含系统组件与夹臂尺寸标注）",
+          "status": "downloaded_official_reviewed",
+          "wired_in": [],
+          "note": "Public FDA SSED Figure 1 extracted from PDF page 2 on 2026-12-20; visually reviewed; it is a regulatory filing figure with annotations, NOT an unannotated product photo; copyright remains with the manufacturer; 版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研发研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+        }
+      ],
       "note": "Official page OG image is corporate banner, not product-specific; no official product image URL verified yet."
     },
     {
@@ -227,9 +241,25 @@
       "product_id": "10-MASIMO-ROOT",
       "brand": "Masimo",
       "product": "Root",
-      "status": "pending_official_image",
+      "status": "official_image_ready",
       "official_source_page": "https://www.masimo.com/products/root/",
-      "assets": [],
+      "assets": [
+        {
+          "asset_id": "ROOT-IMG1",
+          "local_path": "/flagship/assets/masimo-root-manual-cover.png",
+          "url": "https://techdocs.masimo.com/globalassets/techdocs/pdf/lab-9274g_master.pdf",
+          "page": 1,
+          "figure_number": "Manual cover",
+          "source": "Masimo Root Operator's Manual lab-9274g cover photograph",
+          "source_type": "public_manual_cover_photo",
+          "dimensions": "1236x834",
+          "sha256": "0db5cc2b5295e986e447f571b4efe9eb090fc0b8a37045b2cc34db1a8f221b69",
+          "alt": "Masimo Root 多参数监护平台及 NIBP 袖带、连接线（官方操作手册封面图）",
+          "status": "downloaded_official_reviewed",
+          "wired_in": [],
+          "note": "Extracted from public Masimo Root Operator's Manual lab-9274g page 1 on 2026-12-20; visually reviewed (Root monitor + NIBP cuff + cables); real product photo on manual cover; copyright Masimo; 版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研发研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+        }
+      ],
       "note": "Masimo page returned HTTP 403; no official product image URL verified yet."
     }
   ]

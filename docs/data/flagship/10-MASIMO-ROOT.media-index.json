@@ -145,6 +145,18 @@
       "copyright_status": "Masimo brochure; not copied",
       "usage_status": "link_only",
       "notes": "Downloaded 2026-12-20 (11,993,756 bytes, 8 pages)."
+    },
+    {
+      "asset_id": "R_IMG_MANUAL_COVER",
+      "material_type": "official_manual_cover_photo",
+      "title": "Masimo Root Operator's Manual lab-9274g cover — Root monitor with NIBP cuff and cables",
+      "source_url": "https://techdocs.masimo.com/globalassets/techdocs/pdf/lab-9274g_master.pdf",
+      "page": 1,
+      "local_path": "/flagship/assets/masimo-root-manual-cover.png",
+      "model": "Root Monitoring System",
+      "license_note": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研发研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权",
+      "usage_boundary": "公开官方手册封面实拍图；版权归 Masimo；仅作有出处的事实引用",
+      "status": "downloaded_reviewed_not_wired"
     }
   ]
 }

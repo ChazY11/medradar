@@ -1,0 +1,309 @@
+{
+  "schema": "medradar.flagship.evidence-image-audit.v1",
+  "generated_at": "2026-12-20",
+  "audit_scope": "FLAGSHIP EVIDENCE DELIVERY-003 image coverage & license boundary audit (all 10 products)",
+  "summary": {
+    "products": 10,
+    "products_with_local_image": 8,
+    "products_missing_local_image": 2,
+    "local_assets_total": 12,
+    "license_status": "no explicit redistribution permission confirmed for manufacturer images; usage boundaries recorded per asset"
+  },
+  "products": [
+    {
+      "product_id": "FARAWAVE-01",
+      "brand": "Boston Scientific",
+      "product": "FARAWAVE 1.0 31 mm Pulsed Field Ablation Catheter",
+      "image_status": "in_use_official",
+      "local_image_count": 4,
+      "assets": [
+        {
+          "asset_id": "FARAWAVE-01-IMG1",
+          "local_path": "/flagship/assets/farawave-31mm-flower.jpg",
+          "source_url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+          "caption": "FARAWAVE 31 mm official product image (flower position)",
+          "model": "FARAWAVE 1.0 31 mm Pulsed Field Ablation Catheter",
+          "source_type": "manufacturer_official_image",
+          "wired_in": [
+            "flagship_pages.py",
+            "showcase_pages.py"
+          ],
+          "dimensions": null,
+          "sha256": null,
+          "license_status": "not_confirmed_redistribution_permission",
+          "copyright_owner": "Boston Scientific",
+          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+        },
+        {
+          "asset_id": "FARAWAVE-01-IMG2",
+          "local_path": "/flagship/assets/farawave-31mm-basket-angle.jpg",
+          "source_url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+          "caption": "FARAWAVE 31 mm official product image (basket/flower + guidewire)",
+          "model": "FARAWAVE 1.0 31 mm Pulsed Field Ablation Catheter",
+          "source_type": "manufacturer_official_image",
+          "wired_in": [
+            "flagship_pages.py"
+          ],
+          "dimensions": null,
+          "sha256": null,
+          "license_status": "not_confirmed_redistribution_permission",
+          "copyright_owner": "Boston Scientific",
+          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+        },
+        {
+          "asset_id": "FARASTAR-IMG1",
+          "local_path": "/flagship/assets/farastar-generator-official.png",
+          "source_url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+          "caption": "FARASTAR 发生器官方产品图",
+          "model": "FARAWAVE 1.0 31 mm Pulsed Field Ablation Catheter",
+          "source_type": "manufacturer_official_image",
+          "wired_in": [
+            "flagship_pages.py"
+          ],
+          "dimensions": null,
+          "sha256": null,
+          "license_status": "not_confirmed_redistribution_permission",
+          "copyright_owner": "Boston Scientific",
+          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+        },
+        {
+          "asset_id": "FARADRIVE-IMG1",
+          "local_path": "/flagship/assets/faradrive-sheath-official.jpg",
+          "source_url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+          "caption": "FARADRIVE 可调弯鞘官方产品图",
+          "model": "FARAWAVE 1.0 31 mm Pulsed Field Ablation Catheter",
+          "source_type": "manufacturer_official_image",
+          "wired_in": [
+            "flagship_pages.py"
+          ],
+          "dimensions": null,
+          "sha256": null,
+          "license_status": "not_confirmed_redistribution_permission",
+          "copyright_owner": "Boston Scientific",
+          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+        }
+      ],
+      "missing_reason": null,
+      "recommended_next": "取得 J&J/Ethicon 官方产品图或授权后再入库；可先用 K254196 设备示意图但需明确标注为监管文件图而非产品实物"
+    },
+    {
+      "product_id": "06-INTELLIVUE-MX850",
+      "brand": "Philips",
+      "product": "IntelliVue MX850",
+      "image_status": "local_asset_ready_not_wired",
+      "local_image_count": 1,
+      "assets": [
+        {
+          "asset_id": "MX850-IMG1",
+          "local_path": "/flagship/assets/intellivue-mx850-official.jpg",
+          "source_url": "https://images.philips.com/is/image/philipsconsumer/7a1df1a54ca4420a9c76aa8b00db4b44",
+          "caption": "IntelliVue MX850",
+          "model": "IntelliVue MX850",
+          "source_type": "manufacturer_official_image",
+          "wired_in": [
+            "flagship_pages.py index card"
+          ],
+          "dimensions": "1400x933",
+          "sha256": "a0ee77417df0eedc2ab7fcb805fe55bd5883dfd449fae6a8058123ac70e00f1e",
+          "license_status": "not_confirmed_redistribution_permission",
+          "copyright_owner": "Philips",
+          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+        }
+      ],
+      "missing_reason": null,
+      "recommended_next": "取得 J&J/Ethicon 官方产品图或授权后再入库；可先用 K254196 设备示意图但需明确标注为监管文件图而非产品实物"
+    },
+    {
+      "product_id": "04-EVOQUE",
+      "brand": "Edwards Lifesciences",
+      "product": "EVOQUE Tricuspid Valve Replacement System",
+      "image_status": "local_asset_ready_not_wired",
+      "local_image_count": 2,
+      "assets": [
+        {
+          "asset_id": "EVOQUE-IMG1",
+          "local_path": "/flagship/assets/evoque-system-brochure.jpg",
+          "source_url": "https://assets-us-01.kc-usercontent.com:443/6239a81e-8f0f-0040-a1df-b4932a10f6ae/2ff69ed4-4059-482f-bd3c-346be4e6cb58/brochure%20-%20EVOQUE%20system%20brochure.jpg",
+          "caption": "EVOQUE Tricuspid Valve Replacement System",
+          "model": "EVOQUE Tricuspid Valve Replacement System",
+          "source_type": "manufacturer_official_image",
+          "wired_in": [],
+          "dimensions": "514x328",
+          "sha256": "9c12566e67a78588ca618fe2ec851df412f7093807d7e53de398815bb6c74e53",
+          "license_status": "not_confirmed_redistribution_permission",
+          "copyright_owner": "Edwards Lifesciences",
+          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+        },
+        {
+          "asset_id": "EVOQUE-IMG2",
+          "local_path": "/flagship/assets/evoque-tout.png",
+          "source_url": "https://assets-us-01.kc-usercontent.com:443/6239a81e-8f0f-0040-a1df-b4932a10f6ae/40ad7a9e-12df-4f15-bf89-579e8c923fc4/evoque-tout.png",
+          "caption": "EVOQUE Tricuspid Valve Replacement System",
+          "model": "EVOQUE Tricuspid Valve Replacement System",
+          "source_type": "manufacturer_official_image",
+          "wired_in": [
+            "flagship_pages.py index card"
+          ],
+          "dimensions": "1440x764",
+          "sha256": "a0f89b7fd8fab8fd5af5ac2b7ee6c57845b689eddb71190ef8be481e29b9263c",
+          "license_status": "not_confirmed_redistribution_permission",
+          "copyright_owner": "Edwards Lifesciences",
+          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+        }
+      ],
+      "missing_reason": null,
+      "recommended_next": "取得 J&J/Ethicon 官方产品图或授权后再入库；可先用 K254196 设备示意图但需明确标注为监管文件图而非产品实物"
+    },
+    {
+      "product_id": "05-VOLUSON-SIGNATURE-20",
+      "brand": "GE HealthCare",
+      "product": "Voluson Signature 20",
+      "image_status": "local_asset_ready_not_wired",
+      "local_image_count": 1,
+      "assets": [
+        {
+          "asset_id": "VOLUSON-IMG1",
+          "local_path": "/flagship/assets/voluson-signature-20-hero.png",
+          "source_url": "https://s7d9.scene7.com/is/image/gehealthcare/Voluson-Signature-20-Hero-Banner-1?$desktop-1920x650$&fmt=avif",
+          "caption": "Voluson Signature 20",
+          "model": "Voluson Signature 20",
+          "source_type": "manufacturer_official_image",
+          "wired_in": [
+            "flagship_pages.py index card"
+          ],
+          "dimensions": "1600x467",
+          "sha256": "4f20dbb3654e1197a03378fab8973aa459cfff92f408dbbe951c3673da01b3c8",
+          "license_status": "not_confirmed_redistribution_permission",
+          "copyright_owner": "GE HealthCare",
+          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+        }
+      ],
+      "missing_reason": null,
+      "recommended_next": "取得 J&J/Ethicon 官方产品图或授权后再入库；可先用 K254196 设备示意图但需明确标注为监管文件图而非产品实物"
+    },
+    {
+      "product_id": "02-MICRA-AV2",
+      "brand": "Medtronic",
+      "product": "Micra AV2",
+      "image_status": "local_asset_ready_not_wired",
+      "local_image_count": 1,
+      "assets": [
+        {
+          "asset_id": "MICRA-AV2-IMG1",
+          "local_path": "/flagship/assets/micra-av2-official.png",
+          "source_url": "https://www.medtronic.com/content/dam/medtronic-wide/imagery/product/cardiac-rhythm/pacing-systems/micra-av2-pacemaker-prodmast.psd.thumb.3600.3600.png",
+          "caption": "Micra AV2",
+          "model": "Micra AV2",
+          "source_type": "manufacturer_official_image",
+          "wired_in": [
+            "flagship_pages.py index card"
+          ],
+          "dimensions": "2500x2500",
+          "sha256": "f8aa71af015ef6d1a8f84bf591cd339082eedb1acc0b115c50358b53a2907bf6",
+          "license_status": "not_confirmed_redistribution_permission",
+          "copyright_owner": "Medtronic",
+          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+        }
+      ],
+      "missing_reason": null,
+      "recommended_next": "取得 J&J/Ethicon 官方产品图或授权后再入库；可先用 K254196 设备示意图但需明确标注为监管文件图而非产品实物"
+    },
+    {
+      "product_id": "03-TRICLIP-G4",
+      "brand": "Abbott",
+      "product": "TriClip G4",
+      "image_status": "local_asset_ready_not_wired",
+      "local_image_count": 1,
+      "assets": [
+        {
+          "asset_id": "TRICLIP-IMG1",
+          "local_path": "/flagship/assets/triclip-g4-ssed-figure1.png",
+          "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007B.pdf",
+          "caption": "TriClip G4 System 与 Stabilizer：SSED Figure 1 监管文件图示（含系统组件与夹臂尺寸标注）",
+          "model": "TriClip G4",
+          "source_type": "regulatory_document_figure",
+          "wired_in": [],
+          "dimensions": "1407x702",
+          "sha256": "771a16cbc1abbfbe1977d39380df9f5d6c383fa71f9a041526171152788b827b",
+          "license_status": "not_confirmed_redistribution_permission",
+          "copyright_owner": "Abbott",
+          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+        }
+      ],
+      "missing_reason": null,
+      "recommended_next": "取得 J&J/Ethicon 官方产品图或授权后再入库；可先用 K254196 设备示意图但需明确标注为监管文件图而非产品实物"
+    },
+    {
+      "product_id": "07-EVITA-V800",
+      "brand": "Draeger",
+      "product": "Evita V800",
+      "image_status": "missing",
+      "local_image_count": 0,
+      "assets": [],
+      "missing_reason": "官方产品页/IFU在本次环境返回 403/Cloudflare 或未提供可用图；未找到可核验的公开监管/官方图示；不使用 AI 生成图、无关产品图、专利线图冒充产品图。 可访问的 FDA K253647 不包含产品外观图；Dräger 官方 datasheet/IFU/产品页 403/超时。",
+      "recommended_next": "取得 Dräger 正式授权/官方图或产品手册实拍图后，记录型号、版权与使用边界再入库"
+    },
+    {
+      "product_id": "08-HUGO-RAS",
+      "brand": "Medtronic / Covidien",
+      "product": "Hugo RAS",
+      "image_status": "local_asset_ready_not_wired",
+      "local_image_count": 1,
+      "assets": [
+        {
+          "asset_id": "HUGO-IMG1",
+          "local_path": "/flagship/assets/hugo-ras-system-numbered.jpg",
+          "source_url": "https://www.medtronic.com/content/dam/medtronic-wide/public/united-states/products/surgical-robotics/robotic-assisted-surgery/hugo-ras-system-numbered.jpg",
+          "caption": "Hugo RAS",
+          "model": "Hugo RAS",
+          "source_type": "manufacturer_official_image",
+          "wired_in": [
+            "flagship_pages.py index card"
+          ],
+          "dimensions": "1922x1282",
+          "sha256": "82b9b7093f4e6c7b3c061eb2132585ea5b5a8f9a5171b301e0390c47b5c9971d",
+          "license_status": "not_confirmed_redistribution_permission",
+          "copyright_owner": "Medtronic / Covidien",
+          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+        }
+      ],
+      "missing_reason": null,
+      "recommended_next": "取得 J&J/Ethicon 官方产品图或授权后再入库；可先用 K254196 设备示意图但需明确标注为监管文件图而非产品实物"
+    },
+    {
+      "product_id": "09-HARMONIC-1100",
+      "brand": "J&J MedTech / Ethicon",
+      "product": "HARMONIC 1100",
+      "image_status": "missing",
+      "local_image_count": 0,
+      "assets": [],
+      "missing_reason": "官方产品页/IFU在本次环境返回 403/Cloudflare 或未提供可用图；未找到可核验的公开监管/官方图示；不使用 AI 生成图、无关产品图、专利线图冒充产品图。 可访问的 FDA K254196 不含产品外观图；J&J 官方页 403、IFU 镜像不可达。",
+      "recommended_next": "取得 J&J/Ethicon 官方产品图或授权后再入库；可先用 K254196 设备示意图但需明确标注为监管文件图而非产品实物"
+    },
+    {
+      "product_id": "10-MASIMO-ROOT",
+      "brand": "Masimo",
+      "product": "Root",
+      "image_status": "local_asset_ready_not_wired",
+      "local_image_count": 1,
+      "assets": [
+        {
+          "asset_id": "ROOT-IMG1",
+          "local_path": "/flagship/assets/masimo-root-manual-cover.png",
+          "source_url": "https://techdocs.masimo.com/globalassets/techdocs/pdf/lab-9274g_master.pdf",
+          "caption": "Masimo Root 多参数监护平台及 NIBP 袖带、连接线（官方操作手册封面图）",
+          "model": "Root",
+          "source_type": "public_manual_cover_photo",
+          "wired_in": [],
+          "dimensions": "1236x834",
+          "sha256": "0db5cc2b5295e986e447f571b4efe9eb090fc0b8a37045b2cc34db1a8f221b69",
+          "license_status": "not_confirmed_redistribution_permission",
+          "copyright_owner": "Masimo",
+          "usage_boundary": "版权归原厂商/原汇编者；未确认书面再分发许可；仅作有出处的研究/评论性引用，不暗示厂商背书；商业发布/再分发前须确认使用权"
+        }
+      ],
+      "missing_reason": null,
+      "recommended_next": "取得 J&J/Ethicon 官方产品图或授权后再入库；可先用 K254196 设备示意图但需明确标注为监管文件图而非产品实物"
+    }
+  ]
+}
