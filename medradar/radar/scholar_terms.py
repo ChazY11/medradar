@@ -42,9 +42,9 @@ _TRIGGERS = sorted(
     key=lambda item: -len(item[0]),
 )
 _STOP = {"and", "or", "the", "of", "in", "on", "for", "to", "with", "a", "an", "研究", "论文", "文献"}
-_PMID = re.compile(r"(?:PMID[:s]*)?(d{5,9})", re.IGNORECASE)
-_PMCID = re.compile(r"(PMCd{6,})", re.IGNORECASE)
-_DOI = re.compile(r"(10.d{4,9}/[^s])]+)", re.IGNORECASE)
+_PMID = re.compile(r"(?:PMID[:\\s]*)?(\\d{5,9})", re.IGNORECASE)
+_PMCID = re.compile(r"(PMC\\d{6,})", re.IGNORECASE)
+_DOI = re.compile(r"(10\\.\\d{4,9}/[^\\s\\]\\)]+)", re.IGNORECASE)
 
 
 def detect_identifier(query: str) -> dict[str, str] | None:
