@@ -539,3 +539,15 @@ def test_integration_micra_evita_page_locators():
     assert 'K253647.pdf#page=4' in evita and 'K253647.pdf#page=6' in evita
     assert 'automated driving-pressure' in evita and 'NTP' in evita
     assert micra.count('#page=') >= 4 and evita.count('#page=') >= 4
+
+
+def test_integration_patent_paper_links():
+    html = F.product_html(F._load("FARAWAVE-01"))
+    assert 'id="fp-patent-links"' in html
+    assert "WO2018201037A1" in html and "US10172673B2" in html
+    assert "技术术语/技术结构相关" in html
+    assert "不建立共同发明人关系" in html
+    assert "共同发明人/作者候选" in html
+    rev = F.paper_patent_links_html("40412875")
+    assert "WO2018201037A1" in rev and "技术术语/技术结构相关" in rev
+    assert F.paper_patent_links_html("99999999") == ""

@@ -2654,12 +2654,11 @@ def test_the_pages_router_mounts_at_the_site_root():
                                       # SHOWCASE-001: product/company directory and mixed-query discovery routing.
                                       "/directory", "/discover",
                                       # FLAGSHIP-001: flagship index and product dossiers.
-                                      "/flagship", "/flagship/farawave-31mm", "/flagship/farawave-31mm/report.pdf", "/flagship/assets/{name}", "/flagship/{slug}",
-                                      # FLAGSHIP-003 (#1855): nine basic archives each ship a Chinese report PDF at
-                                      # `/flagship/{slug}/report.pdf`, linked from the dossier's own 下载中文报告 button.
-                                      # Listed here because that link is a routing decision: an unlisted route and the
-                                      # page that links to it are a 404 one click away from a dossier.
-                                      "/flagship/{slug}/report.pdf",
+                                      "/flagship", "/flagship/farawave-31mm", "/flagship/farawave-31mm/report.pdf", "/flagship/assets/{name}", "/flagship/{slug}", "/flagship/{slug}/report.pdf",
+                                      # FLAGSHIP-003 (#1855): the route above is the Chinese report PDF that
+                                      # every basic dossier links to from its 下载中文报告 button. Listed here
+                                      # because an unlisted route and the page that links to it are a 404 one
+                                      # click away from a dossier.
                                       # Round 731 (R12): the R&D-direction briefs, and the gate entries that
                                       # make them reachable - the same pair of decisions as /research.
                                       "/watch", "/watch/{key}",

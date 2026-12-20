@@ -4,7 +4,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse
 
-from .scholar import index_stats, paper_detail, search, similar
+from .scholar import external_paper, index_stats, paper_detail, search, similar
 
 router = APIRouter(prefix="/api/scholar", tags=["scholar"])
 
@@ -56,6 +56,9 @@ def scholar_paper(id: str = Query(..., min_length=1, max_length=200), scope: str
         return JSONResponse(status_code=404, content={"status": "not_found", "scope": "local", "error": "not_in_local_index", "query": id,
                                                         "note": "本地索引未收录；可显式使用 scope=external 或 /api/scholar/search?scope=external 查询公开来源"})
     try:
+        detail = external_paper(id)
+        if detail.get("paper"):
+            return {"status": "ok", "scope": scope, "paper": detail["paper"], "origin": "external", "sources": detail.get("sources")}
         res = search(id, limit=5, scope="both")
     except Exception as exc:  # noqa: BLE001
         return JSONResponse(status_code=502, content={"status": "error", "error": f"{type(exc).__name__}: {exc}"})
