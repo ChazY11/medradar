@@ -624,7 +624,7 @@ def _sources(data):
         grade=str(s.get("evidence_grade") or s.get("grade") or "unknown").lower()
         gcls="fp-grade--"+("a" if grade.startswith("a") else "b" if grade.startswith("b") else "c" if grade.startswith("c") else "unknown")
         url=str(s.get("url") or "")
-        title=_e(s.get("title") or sid)
+        title=_e("MedRadar 内部数据库记录（FARAWAVE / FARAPULSE / P230030 事件与报告）" if sid=="S12" else (s.get("title") or sid))
         title_html=f'<a href="{_e(url)}" target="_blank" rel="noopener noreferrer">{title} ↗</a>' if url.startswith(("http://","https://")) else title
         cn=SOURCE_CN.get(sid,"")
         if cn: title_html=f'<b style="display:block;font-size:12px;line-height:1.5;color:var(--fp-ink)">中文摘要：{_e(cn)}</b>' + title_html

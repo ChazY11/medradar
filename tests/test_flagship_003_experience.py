@@ -433,3 +433,9 @@ def test_round174_internal_source_url_not_exposed():
     assert 'MedRadar 内部数据库（非公开）' in html
     assert '种子核验 + 自动化复核' in html
     assert 'flagship/farawave-31mm#src-S12' in html
+
+
+def test_round176_s12_chinese_internal_title():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'radar.db' not in html
+    assert 'MedRadar 内部数据库记录（FARAWAVE / FARAPULSE / P230030 事件与报告）' in html
