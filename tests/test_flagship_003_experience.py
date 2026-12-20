@@ -424,3 +424,12 @@ def test_round172_all_sources_have_evidence_grade():
     assert all(s.get('evidence_grade') for s in d['sources'])
     s29=next(s for s in d['sources'] if s.get('id')=='S29')
     assert s29['evidence_grade']=='B' and s29['type']=='patent_candidate'
+
+
+def test_round174_internal_source_url_not_exposed():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'internal:///' not in html and '/srv/medradar' not in html
+    assert '内部数据库（非公开，不提供外链）' in html
+    assert 'MedRadar 内部数据库（非公开）' in html
+    assert '种子核验 + 自动化复核' in html
+    assert 'flagship/farawave-31mm#src-S12' in html
