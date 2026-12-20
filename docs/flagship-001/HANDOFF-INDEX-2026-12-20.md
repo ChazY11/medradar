@@ -70,3 +70,12 @@ python tools/flagship_handoff_check.py
 - 生产 `/flagship`：已上线链接 /flagship/farawave-31mm；其余 9 款尚未发布（路由 404）。
 - 剩余事项：ROLE03 页面接入/发布与版权/医学审阅；ROLE02 schema v0.1/v0.2 决策与迁移审查；各产品 unknowns 中完整 IFU/独立临床/专利/竞品矩阵等补证。
 - 边界：研究交付与结构验收已完成；未写生产、未直接发布。
+
+## 7. 第 99 轮收尾核验（2026-12-20）
+
+- 最新 main：`0b5a593b8d958022f4286819ccc7fad39a53d63a`。
+- 最近补证：Evita V800 官方 datasheet 8 页页级核实（key_parameters 15→20）；IntelliVue MX850 官方页面补充（9→11）；Voluson G07 官方 brochure 20 页复核（修正 p13-14→p16/p17-18 备注）。
+- 证据门：35 files / 0 fail / 20 warn（W002×10 + W003×10）。
+- 交接脚本：products=10、json_files=35、md_files=91、relative_links=193、errors=0。
+- 生产：仍仅 `/flagship/farawave-31mm` 上线；其余 9 款资料准备中/路由 404。
+- 研究交付层与聚合元数据已闭环；剩余为 ROLE03 页面发布/医学审阅与 ROLE02 schema v0.1/v0.2 决策。
