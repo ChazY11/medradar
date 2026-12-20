@@ -2,7 +2,7 @@
   "schema": "medradar.flagship.evidence-quality-matrix.v1",
   "generated_at": "2026-12-20",
   "parameter_total_all": 109,
-  "note": "8/10products已逐条claim审计（79/109）；剩余Evita V800 20行、HARMONIC 1100 10行待审计。",
+  "note": "10/10产品109行均已逐条审计；verified 82（含已纠正冲突行），unverified 23，not_public 1，非verified冲突3；主要原始来源直接绑定85行。未核实项因Dräger/J&J官方页403、镜像不可达等，需后续补齐，不伪造。",
   "products": [
     {
       "product_id": "FARAWAVE-01",
@@ -97,17 +97,17 @@
     {
       "product_id": "07-EVITA-V800",
       "parameter_total": 20,
-      "audited_count": 0,
-      "verified_count": null,
-      "direct_primary_source_count": 0,
-      "precise_locator_count": null,
-      "multi_source_conflicts": null,
-      "unverified_count": null,
-      "public_missing_count": null,
+      "audited_count": 20,
+      "verified_count": 7,
+      "direct_primary_source_count": 7,
+      "precise_locator_count": 7,
+      "multi_source_conflicts": 0,
+      "unverified_count": 13,
+      "public_missing_count": 0,
       "image_coverage": "生产页当前0张图",
       "paper_associations": 3,
       "patent_associations": 2,
-      "status": "baseline_pending"
+      "status": "audited_primary_sources_blocked"
     },
     {
       "product_id": "08-HUGO-RAS",
@@ -127,17 +127,17 @@
     {
       "product_id": "09-HARMONIC-1100",
       "parameter_total": 10,
-      "audited_count": 0,
-      "verified_count": null,
-      "direct_primary_source_count": 0,
-      "precise_locator_count": null,
-      "multi_source_conflicts": null,
-      "unverified_count": null,
-      "public_missing_count": null,
+      "audited_count": 10,
+      "verified_count": 6,
+      "direct_primary_source_count": 6,
+      "precise_locator_count": 6,
+      "multi_source_conflicts": 0,
+      "unverified_count": 4,
+      "public_missing_count": 0,
       "image_coverage": "生产页当前0张图",
       "paper_associations": 3,
       "patent_associations": 2,
-      "status": "baseline_pending"
+      "status": "audited_partial_verified"
     },
     {
       "product_id": "10-MASIMO-ROOT",
@@ -155,10 +155,10 @@
       "status": "audited_with_conflict"
     }
   ],
-  "audited_parameter_total": 79,
-  "direct_primary_source_total": 72,
-  "verified_total": 69,
+  "audited_parameter_total": 109,
+  "direct_primary_source_total": 85,
+  "verified_total": 82,
   "conflicts_total": 4,
-  "unverified_total": 6,
+  "unverified_total": 23,
   "public_missing_total": 1
 }
