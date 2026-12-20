@@ -1,6 +1,6 @@
 # Ethicon HARMONIC 1100 超声剪 · 专业出版稿 v1
 
-> 技术档案 · 2026-12-19。技术档案：[结构化技术档案（JSON）](../../data/flagship/09-HARMONIC-1100.技术档案-v1.json)；媒体索引：[图片来源索引（JSON）](../../data/flagship/09-HARMONIC-1100.media-index.json)。
+> 技术档案 · 2026-12-19。技术档案：[结构化技术档案（JSON）](../../data/flagship/09-HARMONIC-1100.research-package-v1.json)；媒体索引：[图片来源索引（JSON）](../../data/flagship/09-HARMONIC-1100.media-index.json)。
 
 ## 30秒管理层摘要
 Ethicon HARMONIC 1100 是超声剪（HAR1120 20cm/HAR1136 36cm；K254196，2026-09-17；Product Codes GEI/HGI/LFL）。5mm轴径、弯钳、一体化手柄两个能量按钮：Energy Button可调1–5档，Advanced Hemostasis用于大血管封闭且不可调。K254196仅扩展耳鼻喉科（ENT）适应证、无设计/规格变更；模型也在Stryker再处理产品中出现，必须分开。MAUDE 1,887为品牌级；openFDA召回查询无匹配。
@@ -44,7 +44,7 @@ Ethicon原厂完整IFU页码/禁忌证；360与36字段核实；HARMONIC 1100-sp
 
 ## 来源与可追溯性
 
-- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/09-HARMONIC-1100.json)（8 条，含 A–E 证据等级与链接）；技术档案见 [技术档案](../../data/flagship/09-HARMONIC-1100.技术档案-v1.json)；媒体索引见 [图片来源索引](../../data/flagship/09-HARMONIC-1100.media-index.json)。
+- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/09-HARMONIC-1100.json)（8 条，含 A–E 证据等级与链接）；技术档案见 [技术档案](../../data/flagship/09-HARMONIC-1100.research-package-v1.json)；媒体索引见 [图片来源索引](../../data/flagship/09-HARMONIC-1100.media-index.json)。
 - 本文的数字、证据类型与适用边界以结构化技术档案与主档来源为准；本文不替代医学、法律或投资判断。
 
 - 20 分钟深读：[deep-read-20min.md](deep-read-20min.md)
