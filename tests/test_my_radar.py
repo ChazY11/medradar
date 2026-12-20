@@ -711,7 +711,7 @@ def test_toast_removal_restores_tab_focus():
 
 def test_renderall_keeps_card_action_focus():
     js = mr.SCRIPT
-    for token in ["var _ae=document.activeElement,_rfocus=null,_afocus=false;", "var _arow=_ae.closest('#daily-list>li');", "_rfocus={idx:_arow.dataset.mrIndex,act:_ae.dataset.mrAction};", "var _rb=rows[_ri].querySelector('[data-mr-action=\"'+_rfocus.act+'\"]');", "if(_rback){try{_rback.focus();}catch(_e){}}else{var _rt=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');"]:
+    for token in ["var _ae=document.activeElement,_rfocus=null,_afocus=false;", "var _arow=_ae.closest('#daily-list>li');", "_rfocus={idx:_arow.dataset.mrIndex,act:_ae.dataset.mrAction};", "var _rb=rows[_ri].querySelector('[data-mr-action=\"'+_rfocus.act+'\"]');", "if(_rback){var _md=_rback.closest?_rback.closest('details.mr-more'):null;if(_md)_md.open=true;try{_rback.focus();}catch(_e){}}else{var _rt=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');"]:
         assert token in js, token
 
 
@@ -950,3 +950,21 @@ def test_my_radar_payload_uses_001a_shared_classification():
     assert set(row["technology_ids_001a"]) == a_tech
     assert b_companies == a_companies
     assert row["event_type"] in a_events
+
+
+def test_card_actions_grouped_and_zh_title_deduplicated():
+    js = mr.SCRIPT
+    for token in [
+        "var more=el('details','mr-more');var msum=el('summary','mr-btn mr-btn-sm','更多操作');",
+        "[detail,src,mark].forEach(function(x){acts.appendChild(x);});",
+        "[fav,tech,no,reduce].forEach(function(x){mpanel.appendChild(x);});",
+        "if(_p&&_p.tagName==='P'&&(_p.textContent||'').trim()===_st){_p.className='mr-zh-title';",
+        "if(_md)_md.open=true;",
+    ]:
+        assert token in js, token
+
+
+def test_showcase_nav_compacts_at_768():
+    from medradar.radar import showcase_theme
+    assert '@media(min-width:761px) and (max-width:820px)' in showcase_theme.CSS
+    assert 'header nav > a,.nav-more>summary{padding-left:6px;padding-right:6px;font-size:12.8px}' in showcase_theme.CSS
