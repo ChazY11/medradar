@@ -1,0 +1,15 @@
+[Unit]
+Description=MedRadar Scholar atomic index rebuild
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=medradar
+WorkingDirectory=/srv/medradar/radar/app
+Environment=HOME=/srv/medradar
+Environment=MEDRADAR_REFERENCE_DB=/srv/medradar/reference_slim.db
+Environment=MEDRADAR_PAPERS=/srv/medradar/intel/papers
+Environment=MEDRADAR_SCHOLAR_DB=/srv/medradar/data/radar/scholar.db
+ExecStart=/srv/medradar/radar-venv/bin/python tools/ops/rebuild_scholar_index.py
+Nice=10
