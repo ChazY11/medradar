@@ -1,6 +1,7 @@
 """Load the versioned MY-RADAR taxonomy catalogs (pure stdlib)."""
 from __future__ import annotations
 import hashlib, json, re, unicodedata
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +18,18 @@ def norm(value: Any) -> str:
     text = unicodedata.normalize('NFKC', str(value or '')).strip().lower()
     return re.sub(r'\s+', ' ', text)
 
+@lru_cache(maxsize=16384)
+def _ascii_term_pattern(term: str, flags: int) -> re.Pattern[str]:
+    return re.compile(r'(?<![A-Za-z0-9])' + re.escape(term) + r'(?![A-Za-z0-9])', flags)
+
+@lru_cache(maxsize=8192)
+def _has_cjk(term: str) -> bool:
+    return bool(re.search(r'[\u4e00-\u9fff]', term))
+
+@lru_cache(maxsize=8192)
+def _norm_term(term: str) -> str:
+    return re.sub(r'\s+', ' ', unicodedata.normalize('NFKC', term).strip().lower())
+
 def _contains_term(text: str, term: str) -> bool:
     if not term:
         return False
@@ -25,16 +38,13 @@ def _contains_term(text: str, term: str) -> bool:
         return False
     upper = t.upper()
     if upper in SHORT_CONTEXT:
-        pat = r'(?<![A-Za-z0-9])' + re.escape(t) + r'(?![A-Za-z0-9])'
-        return bool(re.search(pat, text)) and bool(SHORT_CONTEXT[upper].search(text))
+        return bool(_ascii_term_pattern(t, 0).search(text)) and bool(SHORT_CONTEXT[upper].search(text))
     if re.fullmatch(r'[A-Za-z0-9.&+/\-]{1,3}', t):
-        pat = r'(?<![A-Za-z0-9])' + re.escape(t) + r'(?![A-Za-z0-9])'
-        return bool(re.search(pat, text, flags=0 if t.isupper() else re.IGNORECASE))
-    if not re.search(r'[\u4e00-\u9fff]', t):
+        return bool(_ascii_term_pattern(t, 0 if t.isupper() else re.IGNORECASE).search(text))
+    if not _has_cjk(t):
         flags = 0 if (len(t) <= 4 and t.isupper()) else re.IGNORECASE
-        pat = r'(?<![A-Za-z0-9])' + re.escape(t) + r'(?![A-Za-z0-9])'
-        return bool(re.search(pat, text, flags))
-    return norm(t) in norm(text)
+        return bool(_ascii_term_pattern(t, flags).search(text))
+    return _norm_term(t) in norm(text)
 
 class Catalogs:
     def __init__(self, root: str | Path | None = None):

@@ -371,16 +371,65 @@ def role_default_catalog_001a() -> dict[str, dict[str, list[str]]]:
     return out
 
 
+def _classify_with_001a(item: Mapping[str, Any]):
+    """Use the MY-RADAR-001A engine as the single classification source, mapped to 001B UI ids.
+
+    Returns (classified, compat) or None when 001A is unavailable so the daily page can
+    still render with its legacy local heuristics.
+    """
+    try:
+        from ..myradar import load_catalogs, classify_event as _classify_001a
+        from ..myradar.daily_adapter import daily_item_to_event
+        from ..myradar import compat_001b as _compat
+    except Exception:
+        return None
+    global _MY_RADAR_001A_CATALOGS
+    try:
+        if _MY_RADAR_001A_CATALOGS is None:
+            _MY_RADAR_001A_CATALOGS = load_catalogs()
+        return _classify_001a(daily_item_to_event(item), _MY_RADAR_001A_CATALOGS), _compat
+    except Exception:
+        return None
+
+_MY_RADAR_001A_CATALOGS = None
+
+
 def build_payload(*, date: str, shown: Sequence[Mapping[str, Any]], day_total: int, visible_total: int, only: str, dates: Sequence[str], generated_at: str | None = None) -> dict[str, Any]:
     catalog = build_company_catalog(shown)
     _company_by_id = {str(c.get('id')): c for c in catalog if isinstance(c, Mapping) and c.get('id')}
     _domain_label = {str(d.get('id')): str(d.get('label') or '') for d in TECH_DOMAINS if isinstance(d, Mapping)}
     items: list[dict[str, Any]] = []
+    _tech_catalog_001a = {str(t.get("id")): str(t.get("label") or "") for t in technology_catalog_001a()}
+    _valid_domains_001a = {str(d.get("id")) for d in TECH_DOMAINS}
+    _parent_of_child_001a = {str(ch.get("id")): str(dom.get("id")) for dom in TECH_DOMAINS for ch in (dom.get("children") or []) if isinstance(ch, Mapping)}
     for idx, item in enumerate(shown):
         cids = map_company_ids(item, catalog)
-        event_type, event_tags = classify_event(item)
+        event_type, event_tags = "", []
         domain_ids, tech_ids, tech_labels = match_domains(item)
-        tech_a_ids, tech_a_labels = match_technologies_001a(item)
+        tech_a_ids, tech_a_labels = [], []
+        _c001a = _classify_with_001a(item)
+        if _c001a is not None:
+            _cl001a, _compat001b = _c001a
+            _a_events = [str(x) for x in (_cl001a.get('event_type_ids') or []) if str(x) in EVENT_LABEL]
+            if _a_events:
+                event_type = _a_events[0]
+                event_tags = _a_events
+            else:
+                event_type, event_tags = classify_event(item)
+            _mapped_domains = [str(_compat001b.A_DOMAIN_TO_B.get(str(x), str(x))) for x in (_cl001a.get('domain_ids') or [])]
+            domain_ids = list(dict.fromkeys(x for x in _mapped_domains if x in _valid_domains_001a))
+            _kept_tech = [(tid, lab) for tid, lab in zip(tech_ids, tech_labels) if _parent_of_child_001a.get(str(tid)) in domain_ids]
+            tech_ids = [t for t, _ in _kept_tech]
+            tech_labels = [l for _, l in _kept_tech]
+            tech_a_ids = list(dict.fromkeys(str(x) for x in (_cl001a.get('technology_ids') or []) if str(x) in _tech_catalog_001a))
+            tech_a_labels = [_tech_catalog_001a.get(tid, '') or tid for tid in tech_a_ids]
+            _mapped_companies = [str(_compat001b.A_COMPANY_TO_B_LEGACY.get(str(x), str(x))) for x in (_cl001a.get('company_ids') or [])]
+            _catalog_ids = {str(c.get('id')) for c in catalog}
+            _day_or_duns = [str(x) for x in cids if str(x).startswith('duns:') or str(x).startswith('day:')]
+            cids = list(dict.fromkeys([x for x in _mapped_companies if x in _catalog_ids] + _day_or_duns))
+        else:
+            event_type, event_tags = classify_event(item)
+            tech_a_ids, tech_a_labels = match_technologies_001a(item)
         company_names = [str(x).strip() for x in (item.get("company"), item.get("entity_name")) if str(x or "").strip()]
         sources = [{"name": str(s.get("name") or ""), "url": str(s.get("url") or "")} for s in (item.get("sources") or []) if isinstance(s, Mapping)] if isinstance(item.get("sources"), list) else []
         url = str(item.get("url") or "")
