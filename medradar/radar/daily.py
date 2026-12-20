@@ -2097,6 +2097,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
                       + " · ".join(_cold)
                       + '　内容仍在下文，请按天数打折读。</p>')
     _notes = _editor_notes(
+        _quiet_line,
         f'<p class="verdict">这一天我们采到 <b>{n(counts.get("items"))}</b> 条，'
         + f'其中 <b>{n(counts.get("linked_to_register"))}</b> 条能挂到已建档的企业上'
         + (f'，<b>{n(counts.get("repeats"))}</b> 条是往期已经报过的（排在后面并标注首次日期）'
@@ -2123,7 +2124,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         _coverage_note(payload),
         f'<p class="small muted">生成于 {esc(payload.get("generated_at"))}。'
         + esc(payload.get("method") or "") + '</p>',
-        headline=_count_line + _quiet_line,
+        headline=_count_line,
         warning=_warn_line,
     )
 
@@ -2147,7 +2148,9 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         _mr_payload = my_radar.build_payload(
             date=date, shown=shown, day_total=_count(counts.get("items"), len(items)),
             visible_total=len(shown), only=only, dates=dates, generated_at=payload.get("generated_at"))
-        _mr_html = my_radar.scope_note(_mr_payload["day_total"], _mr_payload["visible_total"]) + my_radar.render_root(date, _mr_payload)
+        _mr_html = ('<details class="editor-notes mr-scope-details"><summary>统计口径说明 · 当日采集与可筛数量</summary>'
+                    + my_radar.scope_note(_mr_payload["day_total"], _mr_payload["visible_total"]) + '</details>'
+                    + my_radar.render_root(date, _mr_payload))
     elif only not in ("", "all"):
         _mr_html = f'<p class="small muted"><a href="/daily/{esc(date)}">回到完整日报使用“我的雷达” →</a></p>'
 
@@ -2160,7 +2163,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         # These two stay outside the disclosure: a backfilled day and a stale newest-file change what the reader is
         # looking at, and both are rare, so neither costs a line on a normal day.
         + _backfill_banner(payload)
-        + _staleness_banner(date, today)
+        + (_staleness_banner(date, today) if (not dates or str(date) == str(dates[0])) else "")
         + '<p class="small muted">' + " · ".join(nav) + '</p>'
         + listing
     )
