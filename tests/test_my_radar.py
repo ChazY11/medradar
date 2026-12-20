@@ -838,3 +838,9 @@ def test_panel_opener_aria_expanded_state():
     js = mr.SCRIPT
     for token in ["panel.opener.setAttribute('aria-haspopup','dialog');panel.opener.setAttribute('aria-controls','mr-panel-overlay');panel.opener.setAttribute('aria-expanded','true');", "function closePanel(){var p=document.getElementById('mr-panel-overlay');if(panel.opener&&panel.opener.setAttribute){try{panel.opener.setAttribute('aria-expanded','false');}catch(_e){}}"]:
         assert token in js, token
+
+
+def test_card_company_and_tech_follow_limits():
+    js = mr.SCRIPT
+    for token in ["if(prefs.selected_company_ids.length>=MR_LIMITS.selected_company_ids){toast('关注企业已达上限 '+MR_LIMITS.selected_company_ids+' 家');return;}", "if(prefs.selected_domains.length>=MR_LIMITS.selected_domains){toast('关注技术方向已达上限 '+MR_LIMITS.selected_domains+' 个');return;}"]:
+        assert token in js, token
