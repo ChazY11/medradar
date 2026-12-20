@@ -405,3 +405,9 @@ def test_round163_maude_narrative_keyword_counts():
     html=F.product_html(F._load('FARAWAVE-01'))
     for needle in ('叙述关键词初筛（31 mm 品牌词）','心包填塞相关词（30）','穿孔相关词（22）','单条叙述可命中多个关键词','可与召回 Z-2278-2025 电极环问题交叉参考'):
         assert needle in html, needle
+
+
+def test_round166_ifu_safety_and_age_boundary():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    for needle in ('IFU 禁忌/警告与高龄边界','活动性全身感染','导管必须穿过的机械人工心脏瓣膜','仅由受过培训的医生在设备齐全的电生理实验室实施','原始 PAF IFU 提示 &gt;75 岁患者安全/有效性数据有限','SSED 未报告 &gt;75 岁亚组有效性/安全性结果','ADVANTAGE AF Phase 1：入组 355 例、治疗 260 例','不得与原始 PAF IFU 混用'):
+        assert needle in html, needle
