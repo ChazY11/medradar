@@ -438,3 +438,12 @@ def test_added_commercial_companies_cover_production():
     assert e.classify({'title':'Coloplast product launch','company_names':['Coloplast A/S']})['company_ids'] == ['coloplast']
     assert e.classify({'title':'凯普生物（300639）：关于全资子公司取得医疗器械注册证书的公告'})['company_ids'] == ['kaipu_biotech']
     assert e.classify({'title':'Cairo University study','company_names':['Cairo University']})['company_ids'] == []
+
+
+def test_generic_medtech_entity_does_not_match_company_alias():
+    from medradar.myradar import load_catalogs, classify_event
+    from medradar.myradar.daily_adapter import daily_item_to_event
+    item = {"event_id": "generic-medtech-1", "title": "J&J’s Tim Schmid to step down as chair of medtech", "summary": "强生医疗科技主席Tim Schmid将卸任退休", "entity_name": "MEDTECH", "entity_duns": "264502977", "source": "MedTech Dive", "kind": "news"}
+    cl = classify_event(daily_item_to_event(item), load_catalogs())
+    assert 'venus_medtech' not in (cl.get('company_ids') or [])
+    assert 'johnson_johnson_medtech' in (cl.get('company_ids') or [])

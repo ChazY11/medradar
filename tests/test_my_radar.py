@@ -968,3 +968,23 @@ def test_showcase_nav_compacts_at_768():
     from medradar.radar import showcase_theme
     assert '@media(min-width:761px) and (max-width:820px)' in showcase_theme.CSS
     assert 'header nav > a,.nav-more>summary{padding-left:6px;padding-right:6px;font-size:12.8px}' in showcase_theme.CSS
+
+
+def test_history_payload_dedupes_across_days_and_reports_coverage(tmp_path):
+    import json
+    d1 = {"items": [{"event_id": "hist-e1", "title": "Mindray patient monitor FDA clearance", "summary": "迈瑞患者监护获FDA批准", "company": "迈瑞医疗", "kind": "approval", "importance": 4, "repeat_of": None, "sources": []}]}
+    d2 = {"items": [{"event_id": "hist-e1", "title": "Mindray patient monitor FDA clearance", "summary": "迈瑞患者监护获FDA批准", "company": "迈瑞医疗", "kind": "approval", "importance": 4, "repeat_of": "2026-12-19", "sources": []}, {"event_id": "hist-e2", "title": "Philips recall", "summary": "飞利浦召回", "company": "飞利浦", "kind": "recall", "importance": 5, "repeat_of": None, "sources": []}]}
+    (tmp_path / "2026-12-19.json").write_text(json.dumps(d1), encoding="utf-8")
+    (tmp_path / "2026-12-20.json").write_text(json.dumps(d2), encoding="utf-8")
+    h = mr.build_history_payload(days=7, end="2026-12-20", root=tmp_path)
+    assert h["coverage_days"] == 2 and h["truncated"] is True
+    assert h["start"] == "2026-12-19" and h["end"] == "2026-12-20"
+    by_id = {x["id"]: x for x in h["items"]}
+    assert set(by_id) == {"hist-e1", "hist-e2"}
+    e1 = by_id["hist-e1"]
+    assert e1["first_date"] == "2026-12-19" and e1["last_date"] == "2026-12-20"
+    assert e1["occurrences"] == 2 and e1["status"] == "repeat" and e1["fresh"] is False
+    assert e1["event_type"] == "fda_510k_clearance"
+    assert by_id["hist-e2"]["status"] == "first" and by_id["hist-e2"]["fresh"] is True
+    h30 = mr.build_history_payload(days=30, end="2026-12-20", root=tmp_path)
+    assert h30["requested_days"] == 30 and h30["truncated"] is True

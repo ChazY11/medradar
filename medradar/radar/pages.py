@@ -14987,6 +14987,16 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
         return HTMLResponse(cached(f"voices:{date}", PAGE_TTL, render))
 
+    @router.get("/api/radar/my-radar/history")
+    def my_radar_history_view(days: int = Query(7, ge=1, le=30), end: str = Query("", max_length=10)) -> Any:
+        """Read-only compact history for the browser-local My Radar filters (no preferences accepted)."""
+        from fastapi.responses import JSONResponse
+        from . import my_radar as _my_radar
+
+        n = 30 if int(days) >= 30 else 7
+        return JSONResponse(_my_radar.build_history_payload(days=n, end=end.strip() or None),
+                            headers={"Cache-Control": "public, max-age=300"})
+
     @router.get("/daily", response_class=HTMLResponse)
     def daily_index_view() -> Any:
         """The newest day of the brief, plus every date on disk."""

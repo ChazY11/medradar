@@ -126,6 +126,7 @@ def _evidence_quality(event: Mapping[str, Any]) -> dict[str, Any]:
 
 def _company_matches(text: str, event: Mapping[str, Any], cats: Catalogs) -> list[dict[str, Any]]:
     explicit = event.get('company_roles') if isinstance(event.get('company_roles'), Mapping) else {}
+    _generic_entities = {'medtech', 'medical', 'healthcare', 'health', 'device', 'devices', 'pharma', 'biotech', 'tech', 'technology', 'company', 'group', 'news', 'source', 'unknown', 'other', 'inc', 'corp', 'ltd', 'llc', 'co'}
     structured = set()
     for key in ('company_names','companies','structured_company_names'):
         if isinstance(event.get(key), (list,tuple,set)): structured.update(str(x) for x in event[key])
@@ -136,7 +137,7 @@ def _company_matches(text: str, event: Mapping[str, Any], cats: Catalogs) -> lis
     title_only_source = src.startswith(('pubmed','paper','clinicaltrials','clinical')) or 'pubmed' in src_url or 'clinicaltrials.gov' in src_url or 'doi.org' in src_url
     found = {}
     for alias, cid, _ in cats._company_aliases:
-        in_struct = any(_company_alias_hit(x, alias) or _company_alias_hit(alias, x) for x in structured if x)
+        in_struct = any(_company_alias_hit(x, alias) or (_company_alias_hit(alias, x) and norm(x) not in _generic_entities and len(norm(x)) >= 2) for x in structured if x)
         if not (_company_alias_hit(text, alias) or _company_alias_hit(title, alias) or in_struct):
             continue
         if True:
