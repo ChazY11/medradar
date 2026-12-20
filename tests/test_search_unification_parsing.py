@@ -81,3 +81,46 @@ def test_search_routes_technical_terms_to_multilane_answer(tmp_path):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_answer_trials_and_patents_use_scholar_expansion_groups():
+    con = sqlite3.connect(":memory:")
+    con.executescript("""
+        CREATE TABLE trial (query_key TEXT, nct_id TEXT, lead_sponsor TEXT, title TEXT, status TEXT,
+            phase TEXT, study_type TEXT, start_date TEXT, completion_date TEXT, enrollment INTEGER,
+            interventions TEXT, countries TEXT, condition TEXT);
+        CREATE TABLE bulk_patent (patent_id TEXT, title TEXT, patent_date TEXT);
+        CREATE TABLE bulk_patent_assignee (patent_id TEXT, organization_norm TEXT, assignee_type TEXT);
+    """)
+    con.executemany("INSERT INTO trial VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", [
+        ("pulsed field ablation", "NCT101", "Farapulse Inc", "Pulsed Field Ablation for Atrial Fibrillation", "RECRUITING", "NA", "INTERVENTIONAL", "2026-01-01", "", 100, "pulsed field ablation catheter", "US", "AF"),
+        ("PFA", "NCT102", "Acme", "PFA catheter safety study", "RECRUITING", "NA", "INTERVENTIONAL", "2026-02-01", "", 50, "PFA", "US", "AF"),
+        ("medtronic stapler", "NCT201", "Medtronic Inc", "Medtronic stapler trial", "RECRUITING", "NA", "INTERVENTIONAL", "2026-03-01", "", 80, "surgical stapler", "US", "surgery"),
+        ("stapling", "NCT202", "Medtronic Inc", "Stapler study in lung resection", "RECRUITING", "NA", "INTERVENTIONAL", "2026-04-01", "", 60, "stapler", "US", "lung"),
+        ("medtronic stapler", "NCT201", "Medtronic Inc", "Medtronic stapler trial", "RECRUITING", "NA", "INTERVENTIONAL", "2026-03-01", "", 80, "surgical stapler", "US", "surgery"),
+    ])
+    con.executemany("INSERT INTO bulk_patent VALUES (?,?,?)", [
+        ("PAT1", "Pulsed field ablation catheter with electrodes", "2025-01-01"),
+        ("PAT2", "Medtronic stapler device", "2025-02-01"),
+        ("PAT3", "Stapler query artifact", "2025-03-01"),
+    ])
+    con.executemany("INSERT INTO bulk_patent_assignee VALUES (?,?,?)", [
+        ("PAT1", "ACME MEDICAL", "applicant"),
+        ("PAT2", "MEDTRONIC INC", "applicant"),
+        ("PAT3", "QUERY MATCHED", "query_matched"),
+    ])
+    con.commit()
+    store = SimpleNamespace(conn=con)
+    pfa = answer_search(store, "脉冲电场消融")
+    tri = _lane(pfa, "trials")
+    assert tri["total"] == 2 and any("Pulsed Field Ablation" in str(r["title"]) for r in tri["rows"])
+    assert "Scholar 查询扩展" in tri["note"]
+    pat = _lane(pfa, "patents")
+    assert pat["total"] == 1 and any("Pulsed field ablation" in str(r["title"]) for r in pat["rows"])
+    assert "申请人（受让人）与标题" in pat["note"]
+
+    med = answer_search(store, "美敦力吻合器")
+    mtri = _lane(med, "trials")
+    assert mtri["total"] == 2
+    mpat = _lane(med, "patents")
+    assert mpat["total"] == 1 and any("Medtronic stapler" in str(r["title"]) for r in mpat["rows"])
