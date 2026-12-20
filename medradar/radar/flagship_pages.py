@@ -734,13 +734,26 @@ def _indications_block(data):
         return """<div class="fp-grid"><div class="fp-card"><h3>原始批准适应证（PAF）</h3><p>2024-01-30 获 PMA P230030 批准：原始 SSED 适应证为阵发性心房颤动（PAF）的肺静脉隔离。</p><p class="fp-small">依据 S04、S06。</p></div><div class="fp-card"><h3>后续标签扩展（持续性 AF）</h3><p>S007 于 2025-07-03 批准：FARAWAVE 与 FARAWAVE NAV 导管用于：1）药物难治、复发、症状性 PAF 的肺静脉隔离；2）药物难治、症状性持续性 AF（发作持续时间 &lt; 1 年）的肺静脉及后壁隔离。依据 FDA S007 批准函与 SSED。</p><p class="fp-small">依据 S15、S16、S17。</p></div><div class="fp-card"><h3>标签边界与时间关系</h3><p>原始 PAF 与后续持续性 AF（发作 &lt; 1 年）为连续标签状态；发作持续时间 ≥ 1 年的持续性 AF 未包含在该 S007 措辞中，需另行核实后续标签。</p><p class="fp-small">依据 S06、S15、S16。</p></div></div><p class="fp-note">以上为中文解读，以 FDA SSED、批准函与 IFU 原始英文文件为准；不把原始 PAF 适应证扩大到所有持续性 AF。</p>"""
     return '<p class="fp-muted">该产品适应症信息尚未完成核验，详见原始监管文件。</p>'
 
+def _label_safety(data):
+    f=data.get("ifu_label_extract") if isinstance(data.get("ifu_label_extract"),dict) else {}
+    age=data.get("advantage_af_age_boundary") if isinstance(data.get("advantage_af_age_boundary"),dict) else {}
+    contra={"active systemic infection":"活动性全身感染","mechanical prosthetic heart valve through which catheter must pass":"导管必须穿过的机械人工心脏瓣膜","conditions where insertion or intracardiac manipulation is unsafe (intracardiac thrombus or myxoma, recent cardiac surgery with atriotomy, etc.)":"插管或心内操作不安全的状况（心内血栓或黏液瘤、近期伴心房切开的心脏手术等）","bleeding disorder or inability to receive heparin or acceptable alternative anticoagulation":"出血性疾病，或无法接受肝素/可接受的替代抗凝","vena cava embolic protection filter devices and/or known femoral thrombus requiring femoral approach":"腔静脉滤器装置和/或已知股静脉血栓而需股静脉入路","contraindication to invasive EP procedure (recent cardiac surgery, anatomical congenital abnormalities) or transseptal approach with intra-atrial baffle/foramen ovale patch":"有创电生理手术禁忌（近期心脏手术、解剖性先天异常），或房间隔补片/卵圆孔补片影响经房间隔入路"}
+    warn={"stop ablation if EP catheter visibility compromised until visibility re-established":"若电生理导管可见性受影响，停止消融直至可见性恢复","perform only by trained physicians in fully-equipped EP lab":"仅由受过培训的医生在设备齐全的电生理实验室实施","administer appropriate peri-procedural anticoagulation":"围术期给予适当抗凝"}
+    prec={"do not use devices/guidewires larger than delivery lumen specified on label":"不使用大于标签指定输送内径的器械/导丝","secure Luer fittings":"固定鲁尔接头","cardiac defibrillator with paddles available if VF after ablation":"消融后如发生室颤，备有带电极板的除颤器","limited safety/effectiveness data in patients older than 75":"原始 PAF IFU 提示 >75 岁患者安全/有效性数据有限（S007 已移除该注意事项，但不能据此推断 >75 岁安全性）","deploy/undeploy under imaging guidance":"在影像引导下展开/回收"}
+    def _ul(items,mp):
+        return "".join(f"<li>{_e(mp.get(str(x),str(x)))}</li>" for x in (items or []))
+    age_html=""
+    if age:
+        age_html=f'<div class="fp-card"><h3>高龄（≥75 岁）证据边界</h3><p>ADVANTAGE AF Phase 1：入组 {_e(age.get("n_enrolled","—"))} 例、治疗 {_e(age.get("n_treatment","—"))} 例；年龄均值 {_e(age.get("age_mean_sd","—"))}（SD {_e(age.get("age_sd","—"))}），中位 {_e(age.get("age_median","—"))}，范围 {_e(age.get("age_range","—"))}。</p><p>SSED 未报告 &gt;75 岁亚组有效性/安全性结果（age75_subgroup_reported_in_ssed={_e(age.get("age75_subgroup_reported_in_ssed","—"))}）；S007 移除了“>75 岁数据有限”注意事项，但不能据此推断 >75 岁安全性。</p></div>'
+    return f'<div class="fp-grid"><div class="fp-card"><h3>禁忌症（原始 PAF IFU，{_e(f.get("source","P230030C"))}）</h3><ul class="fp-unknowns">{_ul(f.get("contraindications"),contra)}</ul></div><div class="fp-card"><h3>警告</h3><ul class="fp-unknowns">{_ul(f.get("warnings"),warn)}</ul></div><div class="fp-card"><h3>注意事项</h3><ul class="fp-unknowns">{_ul(f.get("precautions"),prec)}</ul></div></div><div class="fp-grid" style="margin-top:12px">{age_html}<div class="fp-card"><h3>标签区分</h3><p>S007 持续性 AF 标签为单独文件（P230030S007D），不得与原始 PAF IFU 混用。</p><p class="fp-small">以上为中文辅助解读，以 FDA 原始 IFU/SSED 为准。</p></div></div>'
+
 def _sections(data):
     ident=_identity(data)
     groups=[
         ("A · 产品概览",[("fp-overview","产品概览"),("fp-scope","型号与对象区分"),("fp-indications","适应症与标签边界"),("fp-faq","研发速答"),("fp-identity","精确身份"),("fp-origdocs","原始文件直达"),("fp-glossary","术语与证据等级")]),
         ("B · 技术与结构",[("fp-visual","产品外观与结构"),("fp-specs","技术参数数据库"),("fp-materials","材料与公开 BOM 边界"),("fp-system","系统与配套"),("fp-principle","工作原理")]),
         ("C · 监管与工程验证",[("fp-timeline","技术演进与监管"),("fp-premarket","工程验证与 FDA 审评")]),
-        ("D · 临床与上市后风险",[("fp-trials","临床证据"),("fp-postmarket","上市后风险与召回")]),
+        ("D · 临床与上市后风险",[("fp-trials","临床证据"),("fp-label","IFU 禁忌/警告与高龄边界"),("fp-postmarket","上市后风险与召回")]),
         ("E · 竞争与技术演进",[("fp-literature","专利与论文"),("fp-competitors","竞争产品"),("fp-commercial","商业化与市场边界"),("fp-insights","研发启示"),("fp-actions","团队行动清单"),("fp-china","中国研发启示"),("fp-unknowns","未知与争议")]),
         ("F · 原始证据库",[("fp-evidence","原始证据中心")]),
     ]
@@ -766,6 +779,7 @@ def _sections(data):
     body.append(_section("fp-timeline","07 · 技术演进","产品技术演进时间轴", _timeline(data)))
     body.append(_section("fp-premarket","08 · 工程验证","工程验证与 FDA 审评", _premarket(data)))
     body.append(_section("fp-trials","09 · 临床证据","临床证据：ADVENT / ADVANTAGE AF", _trials(data)))
+    body.append(_section("fp-label","10 · IFU 标签安全信息","IFU 禁忌症、警告、注意事项与高龄证据边界", _label_safety(data)))
     body.append(_section("fp-literature","10 · 专利与论文","专利与学术研究", _literature(data)))
     body.append(_section("fp-postmarket","11 · 上市后安全","上市后风险与重点召回 Z-2278-2025", _postmarket(data)))
     body.append(_section("fp-competitors","12 · 竞争格局","竞争产品与技术路线", _competitors(data)))
@@ -781,7 +795,7 @@ PRODUCT_JS = r'''<script>
 (function(){
   var root=document.querySelector('.fp'); if(!root) return;
   var modeBtns=root.querySelectorAll('[data-depth]'); var sections=Array.from(root.querySelectorAll('.fp-section'));
-  var visible={brief:['fp-overview','fp-scope','fp-indications','fp-faq','fp-specs','fp-postmarket','fp-origdocs'],study:['fp-overview','fp-scope','fp-visual','fp-identity','fp-specs','fp-materials','fp-system','fp-principle','fp-trials','fp-postmarket','fp-competitors','fp-insights','fp-actions','fp-china','fp-evidence']};
+  var visible={brief:['fp-overview','fp-scope','fp-indications','fp-faq','fp-specs','fp-postmarket','fp-origdocs'],study:['fp-overview','fp-scope','fp-visual','fp-identity','fp-specs','fp-materials','fp-system','fp-principle','fp-trials','fp-label','fp-postmarket','fp-competitors','fp-insights','fp-actions','fp-china','fp-evidence']};
   function setDepth(mode){
     modeBtns.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.depth===mode?'true':'false');});
     sections.forEach(function(s){ s.hidden = mode!=='all' && !(visible[mode]||[]).includes(s.id); });
