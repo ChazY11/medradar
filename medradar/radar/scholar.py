@@ -5,6 +5,7 @@ Real data only. Local index is derived from reference_slim.db paper tables and
 """
 from __future__ import annotations
 
+import copy
 import glob
 import json
 import os
@@ -366,7 +367,7 @@ def _local_identifier_search(con: sqlite3.Connection, ident: dict[str, str], lim
     return con.execute("SELECT p.* FROM scholar_paper p WHERE " + clause + " LIMIT ?", (*param, limit)).fetchall()
 
 
-def search_local(query: str, limit: int = 20, sort: str = "relevance", db_path: str | None = None,
+def _search_local_uncached(query: str, limit: int = 20, sort: str = "relevance", db_path: str | None = None,
                  expanded: dict[str, Any] | None = None, exclude_id: str = "", fetch_total: bool = True) -> dict[str, Any]:
     t0 = time.perf_counter()
     exp = expanded or expand_query(query)
@@ -435,6 +436,31 @@ def search_local(query: str, limit: int = 20, sort: str = "relevance", db_path: 
                 "timing_ms": round((time.perf_counter() - t0) * 1000, 1)}
     finally:
         con.close()
+
+
+_SEARCH_CACHE: dict[tuple[str, int, str, int, str, str, bool], tuple[float, dict[str, Any]]] = {}
+_SEARCH_CACHE_TTL = 30.0
+
+
+def search_local(query: str, limit: int = 20, sort: str = "relevance", db_path: str | None = None,
+                 expanded: dict[str, Any] | None = None, exclude_id: str = "", fetch_total: bool = True) -> dict[str, Any]:
+    """Short-TTL per-process cache for repeated local queries; invalidated by index mtime."""
+    path = Path(db_path or DEFAULT_INDEX)
+    try:
+        mtime = path.stat().st_mtime_ns
+    except OSError:
+        return _search_local_uncached(query, limit=limit, sort=sort, db_path=db_path, expanded=expanded, exclude_id=exclude_id, fetch_total=fetch_total)
+    now = time.monotonic()
+    key = (str(path), mtime, str(query), int(limit), str(sort), str(exclude_id), bool(fetch_total))
+    hit = _SEARCH_CACHE.get(key)
+    if hit is not None and now - hit[0] < _SEARCH_CACHE_TTL:
+        return copy.deepcopy(hit[1])
+    result = _search_local_uncached(query, limit=limit, sort=sort, db_path=db_path, expanded=expanded, exclude_id=exclude_id, fetch_total=fetch_total)
+    _SEARCH_CACHE[key] = (now, copy.deepcopy(result))
+    if len(_SEARCH_CACHE) > 512:
+        for old in sorted(_SEARCH_CACHE, key=lambda k: _SEARCH_CACHE[k][0])[:128]:
+            _SEARCH_CACHE.pop(old, None)
+    return copy.deepcopy(result)
 
 
 def paper_detail(identifier: str, db_path: str | None = None) -> dict[str, Any] | None:
