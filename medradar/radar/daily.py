@@ -2096,6 +2096,13 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
                       '不是采集停了）：'
                       + " · ".join(_cold)
                       + '　内容仍在下文，请按天数打折读。</p>')
+    _scope_note = ""
+    _mr_payload = None
+    if only in ("", "all") and shown:
+        _mr_payload = my_radar.build_payload(
+            date=date, shown=shown, day_total=_count(counts.get("items"), len(items)),
+            visible_total=len(shown), only=only, dates=dates, generated_at=payload.get("generated_at"))
+        _scope_note = my_radar.scope_note(_mr_payload["day_total"], _mr_payload["visible_total"])
     _notes = _editor_notes(
         _quiet_line,
         f'<p class="verdict">这一天我们采到 <b>{n(counts.get("items"))}</b> 条，'
@@ -2122,6 +2129,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         # reappear on the reader's page, with no code change to blame. The function is kept (it documents what the lane
         # was and the `/voices` route still answers) but nothing on the reader's path calls it.
         _coverage_note(payload),
+        _scope_note,
         f'<p class="small muted">生成于 {esc(payload.get("generated_at"))}。'
         + esc(payload.get("method") or "") + '</p>',
         headline=_count_line,
@@ -2144,13 +2152,8 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
     # The reading column is now one width and centred; the two cards below it (collection status, coverage) keep the
     # full wrap because they are tables and a table at 559px is a table that scrolls sideways.
     _mr_html = ""
-    if only in ("", "all") and shown:
-        _mr_payload = my_radar.build_payload(
-            date=date, shown=shown, day_total=_count(counts.get("items"), len(items)),
-            visible_total=len(shown), only=only, dates=dates, generated_at=payload.get("generated_at"))
-        _mr_html = ('<details class="editor-notes mr-scope-details"><summary>统计口径说明 · 当日采集与可筛数量</summary>'
-                    + my_radar.scope_note(_mr_payload["day_total"], _mr_payload["visible_total"]) + '</details>'
-                    + my_radar.render_root(date, _mr_payload))
+    if only in ("", "all") and shown and _mr_payload is not None:
+        _mr_html = my_radar.render_root(date, _mr_payload)
     elif only not in ("", "all"):
         _mr_html = f'<p class="small muted"><a href="/daily/{esc(date)}">回到完整日报使用“我的雷达” →</a></p>'
 
