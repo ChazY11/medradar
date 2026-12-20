@@ -729,3 +729,10 @@
 - 查清 production radar.db research_report 最新设备记录 722 条，七节 present 比例：身份 100%、监管 79.4%、参数 37.5%、前代/后来者 28.7%、失效/召回 54.4%、专利 8.4%、论文 10.1%。
 - 根因：论文人工关联表仅 105 行/9 品牌/4 公司；专利为公司级受让人且语料偏脊柱骨科；参数/监管/lineage 语料覆盖与标识归一化不足；研究按提交号建档、企业别名未统一。
 - 新增 docs/flagship-001/COVERAGE-AUDIT-2026-12-20.md。
+
+
+## INTEGRATION-002C · 潜在闲置模块调查
+
+- 逐一调查 nmpa、mcp_server、cn_media、fda_rss、premarket_bridge、gudid、page_cache、tkg、product.review。
+- 确认 mcp_server 为可运行的只读 stdio MCP（5 个 radar_* 工具，非废弃）；gudid/tkg/product.review/fda_rss 有生产/库引用；page_cache/premarket_bridge 为未接入/研究原型；不删除任何模块。
+- 新增 docs/flagship-001/IDLE-MODULES-AUDIT-2026-12-20.md。
