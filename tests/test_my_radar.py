@@ -891,3 +891,8 @@ def test_company_list_limit_raised_to_200_with_hint():
     js = mr.SCRIPT
     for token in ["shown.slice(0,200).forEach(function(c){var on=sel.indexOf(c.id)>=0;", "if(shown.length>200)h+='<p class=\"mr-hint\" id=\"mr-co-limit\">匹配较多，仅显示前 200 家；请继续输入缩小范围。</p>';"]:
         assert token in js, token
+
+
+def test_follow_scripts_sync_on_storage_event():
+    for script in (mr.COMPANY_FOLLOW_SCRIPT, mr.PRODUCT_FOLLOW_SCRIPT):
+        assert "window.addEventListener('storage',function(e){if(e.key===STORE||e.key===LEGACY_STORE)paint();});" in script
