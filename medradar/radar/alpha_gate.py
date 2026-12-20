@@ -87,7 +87,7 @@ PUBLIC_PAGES = frozenset({"/", "/device", "/device/", "/map", "/map/",
                   # Round 731 (R12): the R&D-direction briefs. Same trap as /research one round earlier: the
                   # routes exist, the gate does not list them, and every reader gets a 404.
                   "/watch", "/watch/",
-                  "/flagship", "/flagship/"})
+                  "/flagship", "/flagship/", "/scholar", "/scholar/", "/scholar/similar"})
 #: Exact non-page paths that the app itself needs.
 PUBLIC_EXACT = frozenset({
     "/favicon.svg",
