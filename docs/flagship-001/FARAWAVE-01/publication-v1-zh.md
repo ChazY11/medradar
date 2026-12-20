@@ -1,6 +1,6 @@
 # FARAWAVE 1.0 31 mm 脉冲电场消融导管 · 专业出版稿 v1
 
-> 稿件性质：产业深度研究（ROLE 01）。面向研发、产品与投资读者；所有重要事实附来源与证据等级，详细数据见 [研究包 JSON](../../data/flagship/FARAWAVE-01.research-package-v1.json)。日期：2026-12-19。
+> 稿件性质：产业深度研究（ROLE 01）。面向研发、产品与投资读者；所有重要事实附来源与证据等级，详细数据见 [技术档案 JSON](../../data/flagship/FARAWAVE-01.技术档案-v1.json)。日期：2026-12-19。
 
 ## 30 秒管理层摘要
 Boston Scientific FARAWAVE 1.0 31 mm 是经股静脉、5支条20电极的脉冲电场消融导管，PMA P230030；S007（2025-07-03）将适应证扩至持续 AF（episode <1 年）的肺静脉+后壁隔离。ADVENT 是系统级随机非劣效研究，31 mm 无独立临床；召回 Z-2278-2025（电极带潜在裂纹）仍在 Open, Classified。
@@ -57,7 +57,7 @@ FARAWAVE 1.0 是一次性使用、环氧乙烷灭菌的 12F（4 mm）多电极�
 5. **数字传播纪律**：MAUDE 报告数、关键词命中、Death 报告类型均非发生率/因果；可在演示中作为风险信号与溯源入口，不可做故障率。
 
 ## 参考与数据边界
-- 研究包：[FARAWAVE-01.research-package-v1.json](../../data/flagship/FARAWAVE-01.research-package-v1.json)
+- 技术档案：[FARAWAVE-01.技术档案-v1.json](../../data/flagship/FARAWAVE-01.技术档案-v1.json)
 - 媒体索引：[FARAWAVE-01.media-index.json](../../data/flagship/FARAWAVE-01.media-index.json)
 - 工程：[bench-engineering.md](bench-engineering.md)；标签：[ifu-label-extract.md](ifu-label-extract.md)；年龄：[advantage-af-age-boundary.md](advantage-af-age-boundary.md)
 - 本稿为事实综合与研发解读；不是法律、临床或投资建议。未取得完整原文的规格/图片已标注限制，不以推断替代事实。
@@ -66,5 +66,5 @@ FARAWAVE 1.0 是一次性使用、环氧乙烷灭菌的 12F（4 mm）多电极�
 
 ## 来源与可追溯性
 
-- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/FARAWAVE-01.json)（29 条，含 A–E 证据等级与链接）；研究包见 [research-package](../../data/flagship/FARAWAVE-01.research-package-v1.json)；媒体索引见 [media-index](../../data/flagship/FARAWAVE-01.media-index.json)。
-- 本文的数字、证据类型与适用边界以 research-package 与主档来源为准；本文不替代医学、法律或投资判断。
+- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/FARAWAVE-01.json)（29 条，含 A–E 证据等级与链接）；技术档案见 [技术档案](../../data/flagship/FARAWAVE-01.技术档案-v1.json)；媒体索引见 [图片来源索引](../../data/flagship/FARAWAVE-01.media-index.json)。
+- 本文的数字、证据类型与适用边界以结构化技术档案与主档来源为准；本文不替代医学、法律或投资判断。
