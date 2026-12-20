@@ -791,3 +791,15 @@ def test_focus_visible_outline_styles():
     css = mr.STYLE
     for token in [".mr-root :focus-visible,.mr-overlay :focus-visible,.mr-toast :focus-visible{outline:2px solid var(--accent,#0b5fd1);outline-offset:2px}", "@media (forced-colors:active){.mr-root :focus-visible,.mr-overlay :focus-visible,.mr-toast :focus-visible{outline:2px solid Highlight}}"]:
         assert token in css, token
+
+
+def test_card_company_and_tech_aria_pressed():
+    js = mr.SCRIPT
+    for token in ["fav.setAttribute('aria-pressed',has?'true':'false');", "tech.setAttribute('aria-pressed',t?'true':'false');"]:
+        assert token in js, token
+
+
+def test_card_company_toggle_off():
+    js = mr.SCRIPT
+    for token in ["toast('已取消关注企业：'+companyLabel(cid));", "if(prefs.selected_company_ids.indexOf(cid)>=0){prefs.selected_company_ids=prefs.selected_company_ids.filter(function(x){return x!==cid;});"]:
+        assert token in js, token
