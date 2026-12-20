@@ -543,7 +543,7 @@ def test_integration_micra_evita_page_locators():
 
 def test_integration_patent_paper_links():
     html = F.product_html(F._load("FARAWAVE-01"))
-    assert "id="fp-patent-links"" in html
+    assert 'id="fp-patent-links"' in html
     assert "WO2018201037A1" in html and "US10172673B2" in html
     assert "技术术语/技术结构相关" in html
     assert "不建立共同发明人关系" in html
