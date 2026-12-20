@@ -6,9 +6,12 @@
     "statement": "每条是公开已知的行业事件，由本轮会话凭公开知识整理；**没有逐条回到一手公告核对原文**。所以本文件不是事实来源，而是一份待核的样本清单：它只用于问一个可回答的问题——我们库里有没有它。任何一条在下结论前都必须先核一手来源。"
   },
   "match_rule": {
-    "window_before_days": 90,
-    "window_after_days": 540,
-    "how": "observation 或 intel_event 的 title 同时命中 company_any 与 product_any 中的一个词；命中后取最早一条的 first_observed_at 与事件日期之差作为发现时延（正数=晚于事件）。"
+    "scope": "corpus-wide",
+    "same_event_days": 90,
+    "world_date": "observation 取 event_at，缺失或格式不对时退回 published_at；intel_event 取 event_date。它只用来判「是不是同一件事」，不是时延的起点。",
+    "disclosed": "时延的起点，即这一行**自己**的公开日期：observation 取 published_at（监管方公布日），缺失或格式不对时退回 event_at；intel_event 取 source_published_at（来源发布日），缺失或格式不对时退回 event_date。",
+    "latency": "首次观测日（observation.first_observed_at / intel_event.first_detected_at）减去 disclosed 日期。缺公开日期、缺观测时间、或观测早于公开日期时不给数字（latency_days = null）并写明原因，且不计入中位数——负数不是发现速度。",
+    "how": "**不按时间窗口过滤**（全库扫描）：company_any 与 product_any 各命中一个词、且**落在同一条 title 里**才算命中。世界日期与样本 date 相差 ≤ same_event_days 才算「同一件事」（discovery_rate）；只要公司词与产品词出现在标题里就算 keyword_coverage。两个数必须分开读：R20 实测 8/10 与 1/10。"
   },
   "events": [
     {
