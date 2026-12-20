@@ -551,3 +551,12 @@ def test_integration_patent_paper_links():
     rev = F.paper_patent_links_html("40412875")
     assert "WO2018201037A1" in rev and "技术术语/技术结构相关" in rev
     assert F.paper_patent_links_html("99999999") == ""
+
+
+def test_integration_search_flagship_suggestions():
+    assert "/flagship/intellivue-mx850" in F.flagship_search_suggestions_html("飞利浦")
+    assert "/flagship/farawave-31mm" in F.flagship_search_suggestions_html("脉冲电场消融")
+    assert "/flagship/hugo-ras" in F.flagship_search_suggestions_html("美敦力吻合器")
+    page = F.inject_flagship_search_suggestions("<main><p>x</p></main>", "FARAWAVE")
+    assert "search-flagship-suggestions" in page and "/flagship/farawave-31mm" in page
+    assert F.flagship_search_suggestions_html("无关查询xyz") == ""
