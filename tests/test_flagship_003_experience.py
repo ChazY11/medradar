@@ -380,3 +380,9 @@ def test_round149_restore_scroll_on_reload_without_hash():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'fp-scroll-y' in html and "addEventListener('beforeunload'" in html
     assert "_nav.type==='reload'" in html and 'sessionStorage' in html
+
+
+def test_round152_breadcrumb_navigation():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'class="fp-crumb"' in html and 'href="/flagship"' in html
+    assert 'FARAWAVE 1.0 31 mm' in html
