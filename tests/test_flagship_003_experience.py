@@ -393,3 +393,9 @@ def test_round153_hero_official_product_page_link():
     assert '官方产品页 ↗' in html
     s01=next(s for s in d['sources'] if s.get('id')=='S01')
     assert s01['url'] in html
+
+
+def test_round161_maude_year_and_problem_distribution():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    for needle in ('年度分布','2024：662','主要问题（Top 6）','未识别设备或使用问题的不良事件（473）','装置嵌顿（469）','不应直接归因于器械故障'):
+        assert needle in html, needle
