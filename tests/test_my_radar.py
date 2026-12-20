@@ -756,3 +756,9 @@ def test_empty_state_buttons_restore_focus():
     js = mr.SCRIPT
     for token in ["var _ef=dd.querySelector('a');if(_ef){try{_ef.focus();}catch(_e){}}", "renderAll();var _et=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');if(_et){try{_et.focus();}catch(_e){}}", "renderAll();var _et2=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');if(_et2){try{_et2.focus();}catch(_e){}}", "renderAll();var _et3=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');if(_et3){try{_et3.focus();}catch(_e){}}"]:
         assert token in js, token
+
+
+def test_slash_shortcut_focuses_search():
+    js = mr.SCRIPT
+    for token in ["aria-keyshortcuts=\"/\"", "placeholder=\"在当前结果中搜索（按 / 聚焦）\"", "aria-live=\"polite\" aria-atomic=\"true\"", "if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||panel.open)return;", "t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable"]:
+        assert token in js, token
