@@ -826,3 +826,9 @@ def test_safety_locate_and_source_context_labels():
 def test_toast_focusout_does_not_restart_while_hovered():
     js = mr.SCRIPT
     assert "box.addEventListener('focusout',function(){if(box.parentNode&&!box.contains(document.activeElement)&&!box.matches(':hover')){clearTimeout(_tt);_tt=setTimeout(_removeToast,4500);}});" in js
+
+
+def test_mobile_keyboard_hints_on_search_inputs():
+    js = mr.SCRIPT
+    for token in ['<input type="search" id="mr-q" autocomplete="off" enterkeyhint="search" autocapitalize="off" spellcheck="false"', '<input type="search" id="mr-co-q" enterkeyhint="search" autocapitalize="off" spellcheck="false"', '<input type="search" id="mr-tech-q" enterkeyhint="search" autocapitalize="off" spellcheck="false"', '<input type="text" id="mr-kw-input" maxlength="60" autocapitalize="off" spellcheck="false"']:
+        assert token in js, token
