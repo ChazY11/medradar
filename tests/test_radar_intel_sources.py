@@ -5396,7 +5396,7 @@ def test_a_title_typed_into_the_paper_box_finds_candidates(tmp_path):
 
     page = paper_page(record=None, terms=[], brands=[], paper_id="Clinical Outcomes of Dental Implant Therapy",
                       title_matches=hits)
-    assert "标题里有这几个字的有 2 篇" in page
+    assert "相关论文候选有 2 篇" in page
     assert "/paper?id=PMC1" in page
     # Candidates, not an identity claim.
     assert "不是唯一识别" in page
