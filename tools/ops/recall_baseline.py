@@ -17,6 +17,12 @@
 （同一轮量到：`published_at="2024-02-20"` 在 TZ=Asia/Shanghai 的机器上变成 2024-02-19T16:00Z，世界日期印成
 2024-02-19，时延 1.0 天印成 1.3 天）。
 
+**「未发现」现在说出缺的是哪一边。** 一条未命中可能是三种完全不同的事：公司词与产品词各自都命中记录，但
+没有一条标题同时含两者（**标题形态**，可修）；只有公司词命中（产品名在库里的写法不同）；两条词表在全库都是
+0 条（**覆盖缺口**，是对来源的陈述）。以前三种都印同一个 `✗ 未发现`，R20 那两条漏报只能由人肉判定为「形态问题
+而不是数据缺失」——现在由工具在**同一次全库扫描**里数出来（`miss_reason`、`company_only_rows`、
+`product_only_rows`，以及一条例子标题）。
+
 **样本自己的一行写坏了不会中断整轮。** `date` 不是日期的那一行判不了「同一件事」：`same_event` 是 `None`
 （既不是同一件事，也不是另一件事），**不计入发现率的分母**（`events_rated` 写出分母是多少），行内标明
 「样本日期不可用」并印出它的 id——位置在 `keyword_coverage` 里照旧，因为关键词检索从来不读样本日期。
@@ -99,11 +105,35 @@ def _first_dated(*values) -> str | None:
     return None
 
 
-def _matched(title: str, company_any: list[str], product_any: list[str]) -> bool:
+def _sides(title: str, company_any: list[str], product_any: list[str]) -> tuple[bool, bool]:
+    """Which of the two word lists this title satisfies. A hit needs **both**, on the **same** title."""
     lowered = (title or "").lower()
-    company = any(word.lower() in lowered for word in company_any)
-    product = any(word.lower() in lowered for word in product_any)
+    return (any(word.lower() in lowered for word in company_any),
+            any(word.lower() in lowered for word in product_any))
+
+
+def _matched(title: str, company_any: list[str], product_any: list[str]) -> bool:
+    company, product = _sides(title, company_any, product_any)
     return company and product
+
+
+def _miss_reason(company_only: int, product_only: int) -> str:
+    """Why nothing matched - three different situations 「未发现」 used to print as one word.
+
+    R20's two misses were written up by hand as 「词表与标题形态对不上，不是覆盖缺口」
+    (`docs/radar/RECALL_BASELINE_V0_RESULT.md` §三) and the tool could not say it: it printed the same
+    `✗ 未发现` for a company that never appears in the corpus at all and for a company that appears in one
+    title while the product appears in another. The founder's number is the discovery rate, so a miss has to
+    say which kind of gap it is - a source we do not cover, or a title whose shape the two word lists cannot
+    join. Counted in the same pass that already reads every row, so the corpus is still scanned once per event.
+    """
+    if company_only and product_only:
+        return "split_across_titles"
+    if company_only:
+        return "product_words_absent"
+    if product_only:
+        return "company_words_absent"
+    return "absent_from_corpus"
 
 
 def search(connection: sqlite3.Connection, event: dict) -> dict:
@@ -146,10 +176,31 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
     # missed 1 / discovery_rate 0.0`; with the cap removed it prints `found 1 / discovery_rate 1.0 / 5.0 天`.
     # The cursor is iterated instead of fetched so removing the cap does not load the ledger into memory;
     # `observation.first_observed_at` is indexed (`ix_obs_first_observed`), so no sort is needed either.
-    hits = [record for record in (dict(row) for row in connection.execute(
-        "SELECT observation_id, source, title, first_observed_at, event_at, published_at"
-        " FROM observation ORDER BY first_observed_at"))
-        if _matched(record["title"], event["company_any"], event["product_any"])]
+    hits: list[dict] = []
+    company_only = product_only = 0
+    company_example = product_example = None
+
+    def _tally(title: str) -> bool:
+        """True when `title` matches both word lists. Otherwise count the side that did match, and keep one
+        example title, so a miss can say **which** word list failed instead of printing 「未发现」 for all three."""
+        nonlocal company_only, product_only, company_example, product_example
+        company, product = _sides(title, event["company_any"], event["product_any"])
+        if company and product:
+            return True
+        if company:
+            company_only += 1
+            company_example = company_example or (title or "")[:120]
+        elif product:
+            product_only += 1
+            product_example = product_example or (title or "")[:120]
+        return False
+
+    for row in connection.execute(
+            "SELECT observation_id, source, title, first_observed_at, event_at, published_at"
+            " FROM observation ORDER BY first_observed_at"):
+        record = dict(row)
+        if _tally(record["title"]):
+            hits.append(record)
 
     # The disclosure clock for an intel event is the source's **publication** time (`source_published_at`), not
     # `event_date`: `event_date` is when the thing happened, which can sit well before anyone published it (a
@@ -160,10 +211,13 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
     event_columns = {str(row[1]) for row in connection.execute("PRAGMA table_info(intel_event)")}
     published = ("source_published_at" if "source_published_at" in event_columns
                  else "NULL AS source_published_at")
-    event_hits = [record for record in (dict(row) for row in connection.execute(
-        f"SELECT event_id, event_type, title, first_detected_at, event_date, {published}"
-        " FROM intel_event ORDER BY first_detected_at"))
-        if _matched(record["title"], event["company_any"], event["product_any"])]
+    event_hits: list[dict] = []
+    for row in connection.execute(
+            f"SELECT event_id, event_type, title, first_detected_at, event_date, {published}"
+            " FROM intel_event ORDER BY first_detected_at"):
+        record = dict(row)
+        if _tally(record["title"]):
+            event_hits.append(record)
 
     candidates: list[dict] = []
     for hit in hits:
@@ -187,6 +241,19 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
 
     if not candidates:
         return {"id": event["id"], "found": False, "sample_date_invalid": date is None,
+                # Why it is missing, not just that it is. `company_only_rows` / `product_only_rows` count whole
+                # rows in the corpus that satisfy **one** word list; both nonzero means the words are in
+                # different titles (a shape problem, fixable); both zero means the pair is not in the corpus
+                # at all (a coverage statement about the sources). Measured on a synthetic ledger 2026-12-20:
+                # Boston Scientific in an 8-K title and Axonics in a recall title, no title carrying both,
+                # printed `✗ bsx-axonics-2024 未发现` - identical to a company the corpus never mentions.
+                "miss_reason": _miss_reason(company_only, product_only),
+                "company_only_rows": company_only,
+                "product_only_rows": product_only,
+                # The first such title in scan order (oldest observation first) - one example, for the reader
+                # to see the shape that failed to join.
+                "company_only_example": company_example,
+                "product_only_example": product_example,
                 "reason": "no observation or event title matched company ∩ product anywhere in the corpus"}
 
     def _world(item: dict) -> datetime | None:
@@ -307,6 +374,36 @@ def run(db: str, baseline_path: str) -> dict:
             "results": results}
 
 
+def _miss_note(item: dict) -> str:
+    """The tail of a 「未发现」 line: **which** word list failed, and one example title as the evidence.
+
+    Three situations that used to print as the same word (`_miss_reason`): both word lists match rows but never
+    the same title; only the company word list matches; only the product word list matches; neither matches
+    anything in the corpus. The first is a word-form/join problem we can fix; the last is a statement about
+    source coverage, which is the number the founder asks for.
+    """
+    company_only = item.get("company_only_rows") or 0
+    product_only = item.get("product_only_rows") or 0
+    reason = item.get("miss_reason")
+    if reason == "split_across_titles":
+        note = (f" · 词表各自都命中（公司词 {company_only} 条 / 产品词 {product_only} 条），"
+                f"但没有一条标题同时含两者——标题形态对不上，不是覆盖缺口")
+    elif reason == "product_words_absent":
+        note = (f" · 公司词命中 {company_only} 条，产品词 **0** 条"
+                f"——产品在库里的写法可能不同，不是没看到这家公司")
+    elif reason == "company_words_absent":
+        note = (f" · 产品词命中 {product_only} 条，公司词 **0** 条"
+                f"——公司名在库里的写法可能不同，不是没看到这个产品")
+    elif reason == "absent_from_corpus":
+        note = " · 公司词与产品词在全库都是 **0** 条——这一条是覆盖缺口，不是匹配问题"
+    else:
+        return ""
+    examples = [text for text in (item.get("company_only_example"), item.get("product_only_example")) if text]
+    if examples:
+        note += "；例： " + " / ".join(text[:44] for text in examples)
+    return note
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--db", default=DEFAULT_DB)
@@ -379,9 +476,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  ✓ {item['id']:<26} {best['kind']:<11} {best['source']:<20} "
                   f"世界日期 {world:<10} {late} · {agrees} · {best['title'][:36]}")
         elif item.get("sample_date_invalid"):
-            print(f"  ✗ {item['id']:<26} 未发现 · 样本日期不可用（这条未计入发现率分母）")
+            print(f"  ✗ {item['id']:<26} 未发现 · 样本日期不可用（这条未计入发现率分母）"
+                  f"{_miss_note(item)}")
         else:
-            print(f"  ✗ {item['id']:<26} 未发现")
+            print(f"  ✗ {item['id']:<26} 未发现{_miss_note(item)}")
     print("\n「未发现」是覆盖面的陈述，不是错误；要把它变成漏报率，需要逐条核一手来源并配人工标注。")
     return 0
 
