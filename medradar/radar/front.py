@@ -218,9 +218,9 @@ _SCRIPT = """
 
   const typeRank = (it) => {
     const type = String(it.event_type || "");
-    if (["product_launch", "product_clearance", "regulatory_clearance", "regulatory_approval", "pma", "510k", "fda_510k_clearance", "fda_pma_approval", "fda_de_novo", "product_upgrade", "new_product"].includes(type)) return 0;
+    if (["product_launch", "product_clearance", "new_product", "product_upgrade"].includes(type)) return 0;
+    if (["regulatory_clearance", "regulatory_approval", "pma", "510k", "fda_510k_clearance", "fda_pma_approval", "fda_de_novo"].includes(type)) return 0.5;
     if (["corporate_change", "acquisition", "investment", "licensing", "financing", "partnership", "clinical_result", "clinical_trial_started", "clinical_trial_results", "clinical_trial_status_change"].includes(type)) return 1;
-    if (type === "procurement_award") return 1.5;
     if (["safety_event", "product_recall", "safety_alert", "adverse_event_signal", "recall"].includes(type)) return 2;
     if (type === "patent") return 3;
     return 1.5;
@@ -288,7 +288,13 @@ _SCRIPT = """
     const lead = node("[data-front-lead]");
     if (lead) lead.innerHTML = story(leadItem, true);
 
-    const business = remainder.filter(it => typeRank(it) < 1.5).slice(0, 5);
+    const businessPool = remainder.filter(it => typeRank(it) < 1.5);
+    const productTypes = ["product_launch", "product_clearance", "new_product", "product_upgrade"];
+    const corpTypes = ["corporate_change", "acquisition", "investment", "licensing", "financing", "partnership"];
+    const productPick = businessPool.filter(it => productTypes.includes(it.event_type)).slice(0, 2);
+    const corpPick = businessPool.filter(it => !productPick.includes(it) && corpTypes.includes(it.event_type)).slice(0, 2);
+    const regPick = businessPool.filter(it => !productPick.includes(it) && !corpPick.includes(it)).slice(0, Math.max(0, 5 - productPick.length - corpPick.length));
+    const business = [...productPick, ...corpPick, ...regPick];
     const other = remainder.filter(it => typeRank(it) === 1.5).slice(0, 2);
     const safety = remainder.filter(it => it.event_type === "safety_event").slice(0, 4);
     const patents = remainder.filter(it => it.event_type === "patent").slice(0, 3);
