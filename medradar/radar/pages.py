@@ -15992,8 +15992,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                               suggestions=suggestions, title_matches=title_matches,
                               terms_error=terms_error, terms_unfiltered=terms_unfiltered)
             try:
-                from .flagship_pages import paper_product_links_html
-                block = paper_product_links_html(id)
+                from .flagship_pages import paper_product_links_html, paper_patent_links_html
+                block = paper_product_links_html(id) + paper_patent_links_html(id)
                 if block:
                     if "</main>" in html:
                         html = html.replace("</main>", block + "</main>", 1)
