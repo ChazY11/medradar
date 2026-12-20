@@ -85,7 +85,32 @@
       "condition": "UDI/IFU cover",
       "source": "S03/S05/S07",
       "grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "FARAWAVE-01-C001",
+      "parameter_name_en": "Model / REF (31 mm)",
+      "applicable_model": "FARAWAVE 1.0 31 mm catheter; 35 mm sibling REF M004PF41M402",
+      "applicable_conditions": "UDI/IFU 封面标识",
+      "primary_source_id": "S05",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf",
+      "source_type": "ifu",
+      "document_title": "FARAWAVE Pulsed Field Ablation Catheter Instructions for Use",
+      "document_version": "P230030C",
+      "page_number": 1,
+      "section": "Device label / cover",
+      "original_excerpt": "FARAWAVE™ Pulsed Field Ablation Catheter M004PF41M401; M004PF41M402",
+      "chinese_explanation": "确认 31 mm 目标型号 REF 为 M004PF41M401；M004PF41M402 为同文件列出的另一尺寸/型号，不能与 31 mm 参数混用。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "evidence_grade": "A",
+      "secondary_sources": [
+        {
+          "source_id": "S03",
+          "url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00191506043148&limit=5",
+          "note": "UDI catalog/version model 字段确认 M004PF41M401"
+        }
+      ],
+      "uncertainty": "",
+      "engineering_relevance": "工程师选型/UDI/召回追溯时用于区分 31mm 与 35mm 型号，避免跨型号套用规格。"
     },
     {
       "parameter": "UDI-DI",
@@ -95,7 +120,26 @@
       "condition": "GS1 Primary DI",
       "source": "S03/S07",
       "grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "FARAWAVE-01-C002",
+      "parameter_name_en": "UDI-DI",
+      "applicable_model": "M004PF41M401",
+      "applicable_conditions": "GS1 Primary DI",
+      "primary_source_id": "S03",
+      "primary_source_url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00191506043148&limit=5",
+      "source_type": "udi_registry",
+      "document_title": "openFDA Device UDI",
+      "document_version": "public_version_date 2026-02-20",
+      "page_number": null,
+      "section": "identifiers / catalog_number / version_or_model_number",
+      "original_excerpt": "identifiers[0].id: 00191506043148 (type Primary, issuing_agency GS1); catalog_number/version_or_model_number: M004PF41M401",
+      "chinese_explanation": "FDA UDI 数据库记录的 GS1 Primary DI，与 31 mm REF 对应。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "evidence_grade": "A",
+      "secondary_sources": [],
+      "uncertainty": "UDI 记录不包含全部厂商性能参数，仅用于身份/标签属性。",
+      "engineering_relevance": "用于医院 UDI 追溯、召回匹配与型号识别；不可用 UDI 证明性能。"
     },
     {
       "parameter": "导管轴外径",
@@ -105,7 +149,33 @@
       "condition": "IFU/product page",
       "source": "S05/S01",
       "grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "FARAWAVE-01-C003",
+      "parameter_name_en": "Catheter shaft outer diameter",
+      "applicable_model": "FARAWAVE 1.0 catheter (31/35 mm)",
+      "applicable_conditions": "IFU Device Description",
+      "primary_source_id": "S05",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf",
+      "source_type": "ifu",
+      "document_title": "FARAWAVE Pulsed Field Ablation Catheter Instructions for Use",
+      "document_version": "P230030C",
+      "page_number": 2,
+      "section": "Device Description",
+      "original_excerpt": "The FARAWAVE Catheter is a 12F catheter and is compatible with the FARADRIVE Steerable Sheath",
+      "chinese_explanation": "FDA 批准 IFU 明确导管轴外径为 12F（约 4 mm）；该参数用于血管入路、鞘管与可调弯输送兼容性评估。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "evidence_grade": "A",
+      "secondary_sources": [
+        {
+          "source_id": "S01",
+          "url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+          "section": "Feature Specifications — Shaft diameter",
+          "excerpt": "Shaft diameter 12F"
+        }
+      ],
+      "uncertainty": "",
+      "engineering_relevance": "决定最小鞘管内径、血管入路与推送/回收力学设计边界。"
     },
     {
       "parameter": "完全展开远端直径（flower）",
@@ -115,7 +185,33 @@
       "condition": "fully deployed diameter",
       "source": "S05/S01",
       "grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "FARAWAVE-01-C004",
+      "parameter_name_en": "Fully deployed distal diameter (flower)",
+      "applicable_model": "31 mm 与 35 mm 两种尺寸；目标 31 mm 为 M004PF41M401",
+      "applicable_conditions": "Fully deployed diameter",
+      "primary_source_id": "S05",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf",
+      "source_type": "ifu",
+      "document_title": "FARAWAVE Pulsed Field Ablation Catheter Instructions for Use",
+      "document_version": "P230030C",
+      "page_number": 2,
+      "section": "Device Description",
+      "original_excerpt": "The FARAWAVE Catheter is available in two sizes, 31 mm and 35 mm, representative of the fully deployed diameter.",
+      "chinese_explanation": "IFU 明确 31/35 mm 是完全展开后的远端直径，不是导管轴直径；目标型号使用 31 mm。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "evidence_grade": "A",
+      "secondary_sources": [
+        {
+          "source_id": "S01",
+          "url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+          "section": "Feature Specifications — Distal diameter",
+          "excerpt": "Distal diameter 31 mm; 35 mm"
+        }
+      ],
+      "uncertainty": "",
+      "engineering_relevance": "用于肺静脉口径匹配、贴靠策略和展开形态工程评估；31mm/35mm 不可混用。"
     },
     {
       "parameter": "可用长度",
@@ -125,7 +221,26 @@
       "condition": "product page technical specifications",
       "source": "S01",
       "grade": "C",
-      "status": "fact (vendor)"
+      "status": "fact (vendor)",
+      "claim_id": "FARAWAVE-01-C005",
+      "parameter_name_en": "Usable length",
+      "applicable_model": "FARAWAVE PFA Catheter（官方产品页未区分 31/35 mm）",
+      "applicable_conditions": "Product page Feature Specifications",
+      "primary_source_id": "S01",
+      "primary_source_url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+      "source_type": "official_product_page",
+      "document_title": "Boston Scientific FARAWAVE product page",
+      "document_version": null,
+      "page_number": null,
+      "section": "Feature Specifications — Usable length",
+      "original_excerpt": "Usable length 115 cm",
+      "chinese_explanation": "厂商官方产品页规格表列 115 cm 可用长度；IFU 已检索页未出现该数值，故为 C 级厂商声明。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "evidence_grade": "C",
+      "secondary_sources": [],
+      "uncertainty": "官方产品页未标明该长度是否同时适用于 31/35 mm 或特定型号；未在 FDA IFU 页级原文中核实到 115 cm。",
+      "engineering_relevance": "用于经股静脉入路到左心房的可达性评估；如需注册/工程定稿，需向厂商索取完整 IFU/图纸核实。"
     },
     {
       "parameter": "电极数",
@@ -135,7 +250,34 @@
       "condition": "IFU/device description",
       "source": "S05/S01",
       "grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "FARAWAVE-01-C006",
+      "parameter_name_en": "Number of electrodes",
+      "applicable_model": "FARAWAVE catheter",
+      "applicable_conditions": "官方产品页 + IFU 器械描述",
+      "primary_source_id": "S01",
+      "primary_source_url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+      "source_type": "official_product_page",
+      "document_title": "Boston Scientific FARAWAVE product page",
+      "document_version": null,
+      "page_number": null,
+      "section": "Feature Specifications — Number of electrodes",
+      "original_excerpt": "Number of electrodes 20",
+      "chinese_explanation": "官方产品页给出 20 个电极；IFU 第 1 页图示说明为 5 条 spline 各 4 个电极。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "evidence_grade": "C",
+      "secondary_sources": [
+        {
+          "source_id": "S05",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf",
+          "page": 1,
+          "section": "Figure 1 — device components",
+          "excerpt": "(7) Four electrodes on five splines"
+        }
+      ],
+      "uncertainty": "电极材料/各电极尺寸未在公开页披露。",
+      "engineering_relevance": "决定消融阵列表面积、电场覆盖与多通道脉冲发生器通道数设计。"
     },
     {
       "parameter": "导丝兼容",
@@ -145,7 +287,26 @@
       "condition": "product page technical specifications",
       "source": "S01",
       "grade": "C",
-      "status": "fact (vendor)"
+      "status": "fact (vendor)",
+      "claim_id": "FARAWAVE-01-C007",
+      "parameter_name_en": "Guidewire compatibility",
+      "applicable_model": "FARAWAVE catheter (over-the-wire)",
+      "applicable_conditions": "Product page Feature Specifications",
+      "primary_source_id": "S01",
+      "primary_source_url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+      "source_type": "official_product_page",
+      "document_title": "Boston Scientific FARAWAVE product page",
+      "document_version": null,
+      "page_number": null,
+      "section": "Feature Specifications — Guidewire compatibility",
+      "original_excerpt": "Guidewire compatibility 0.035” diameter, 180 cm minimum length",
+      "chinese_explanation": "官方产品页明确兼容 0.035 英寸导丝且最短 180 cm；这是 OTW 交换操作的必要条件。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "evidence_grade": "C",
+      "secondary_sources": [],
+      "uncertainty": "未在已检索 IFU 页中核实导丝长度数值。",
+      "engineering_relevance": "用于配套导丝选型、交换长度与推送/回收流程设计。"
     },
     {
       "parameter": "鞘管兼容",
@@ -155,7 +316,34 @@
       "condition": "product page/IFU",
       "source": "S01/S05",
       "grade": "B/C",
-      "status": "fact (vendor)"
+      "status": "fact (vendor)",
+      "claim_id": "FARAWAVE-01-C008",
+      "parameter_name_en": "Sheath compatibility",
+      "applicable_model": "FARAWAVE + FARADRIVE Steerable Sheath",
+      "applicable_conditions": "Product page Feature Specifications",
+      "primary_source_id": "S01",
+      "primary_source_url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+      "source_type": "official_product_page",
+      "document_title": "Boston Scientific FARAWAVE product page",
+      "document_version": null,
+      "page_number": null,
+      "section": "Feature Specifications — Sheath compatibility",
+      "original_excerpt": "Sheath compatibility FARADRIVE Steerable Sheath, 74 cm length REF M004PF21M402",
+      "chinese_explanation": "官方产品页指定配套 FARADRIVE 可调弯鞘（74 cm，REF M004PF21M402）；IFU 第 2 页也确认与 FARADRIVE 鞘兼容但未列 74cm/REF。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "evidence_grade": "C",
+      "secondary_sources": [
+        {
+          "source_id": "S05",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf",
+          "page": 2,
+          "section": "Device Description",
+          "excerpt": "compatible with the FARADRIVE Steerable Sheath"
+        }
+      ],
+      "uncertainty": "鞘管长度/REF 的 IFU 页级核对仍可进一步补强。",
+      "engineering_relevance": "用于鞘管配套设计、有效长度与可调弯输送匹配。"
     },
     {
       "parameter": "部署形态",
@@ -165,7 +353,33 @@
       "condition": "IFU device description",
       "source": "S05",
       "grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "FARAWAVE-01-C009",
+      "parameter_name_en": "Deployment configuration",
+      "applicable_model": "FARAWAVE catheter",
+      "applicable_conditions": "IFU Device Description",
+      "primary_source_id": "S05",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf",
+      "source_type": "ifu",
+      "document_title": "FARAWAVE Pulsed Field Ablation Catheter Instructions for Use",
+      "document_version": "P230030C",
+      "page_number": 2,
+      "section": "Device Description",
+      "original_excerpt": "the partially deployed configuration is a “basket” shape and the fully deployed configuration is a “flower” shape",
+      "chinese_explanation": "IFU 定义两种远端构型：部分展开 basket、完全展开 flower；构型切换由手柄标记提示。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "evidence_grade": "A",
+      "secondary_sources": [
+        {
+          "source_id": "S01",
+          "url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+          "section": "Product description",
+          "excerpt": "two form factors—basket and flower"
+        }
+      ],
+      "uncertainty": "",
+      "engineering_relevance": "决定导管远端结构、花键自膨胀几何与贴靠方式；仅凭形态图不能推断具体镍钛合金/聚合物牌号。"
     },
     {
       "parameter": "灭菌与使用",
@@ -175,7 +389,32 @@
       "condition": "IFU/UDI",
       "source": "S05/S03",
       "grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "FARAWAVE-01-C010",
+      "parameter_name_en": "Sterilization and use",
+      "applicable_model": "FARAWAVE catheter",
+      "applicable_conditions": "IFU / UDI",
+      "primary_source_id": "S05",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf",
+      "source_type": "ifu",
+      "document_title": "FARAWAVE Pulsed Field Ablation Catheter Instructions for Use",
+      "document_version": "P230030C",
+      "page_number": 1,
+      "section": "Contents supplied / Warnings",
+      "original_excerpt": "Contents supplied STERILE using an ethylene oxide (EO) process. ... For single use only. Do not reuse, reprocess or resterilize.",
+      "chinese_explanation": "IFU 明确产品以环氧乙烷灭菌供应且仅限一次性使用；UDI 记录同样标明无菌与 single use。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "evidence_grade": "A",
+      "secondary_sources": [
+        {
+          "source_id": "S03",
+          "url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00191506043148&limit=5",
+          "note": "sterilization.is_sterile=true; is_single_use=true"
+        }
+      ],
+      "uncertainty": "",
+      "engineering_relevance": "用于包装、EO 残留、再处理禁令与一次性耗材商业模式/成本评估。"
     },
     {
       "parameter": "储存温度",
@@ -185,7 +424,26 @@
       "condition": "IFU Handling and Storage",
       "source": "S05",
       "grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "FARAWAVE-01-C011",
+      "parameter_name_en": "Storage temperature",
+      "applicable_model": "FARAWAVE catheter",
+      "applicable_conditions": "IFU Handling and Storage",
+      "primary_source_id": "S05",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf",
+      "source_type": "ifu",
+      "document_title": "FARAWAVE Pulsed Field Ablation Catheter Instructions for Use",
+      "document_version": "P230030C",
+      "page_number": 24,
+      "section": "Handling and Storage",
+      "original_excerpt": "Store in a cool, dry, dark place, with temperature excursions between -29 °C and 60 °C degrees permitted. Do not use if the FARAWAVE Catheter is exposed to environmental conditions beyond this range.",
+      "chinese_explanation": "IFU 第 24 页规定允许温度偏移范围 -29 至 60 °C；超出范围不得使用。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "evidence_grade": "A",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于冷链/仓储验证、运输测试与医院库存条件设计。"
     },
     {
       "parameter": "MRI 安全信息",
@@ -195,7 +453,34 @@
       "condition": "UDI API field",
       "source": "S03",
       "grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "FARAWAVE-01-C012",
+      "parameter_name_en": "MRI safety",
+      "applicable_model": "FARAWAVE catheter",
+      "applicable_conditions": "IFU Warnings / Precautions",
+      "primary_source_id": "S05",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf",
+      "source_type": "ifu",
+      "document_title": "FARAWAVE Pulsed Field Ablation Catheter Instructions for Use",
+      "document_version": "P230030C",
+      "page_number": 4,
+      "section": "Warnings — MRI",
+      "original_excerpt": "Do not use the FARAWAVE Catheter in the proximity of Magnetic Resonance Imaging (MRI) equipment because the MRI equipment may adversely impact the function of a PFA Generator and the ablation system may adversely impact the image quality of the MRI equipment.",
+      "chinese_explanation": "IFU 第 4 页明确禁止在 MRI 设备附近使用 FARAWAVE；旧记录把 UDI 字段“Labeling does not contain MRI Safety Information”误读为未涉及 MRI，需更正为明确的 MRI 使用警告。",
+      "verification_status": "corrected",
+      "verified_at": "2026-12-20",
+      "evidence_grade": "A",
+      "secondary_sources": [
+        {
+          "source_id": "S03",
+          "url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00191506043148&limit=5",
+          "section": "mri_safety",
+          "excerpt": "Labeling does not contain MRI Safety Information",
+          "note": "UDI 字段只是说明 UDI 记录没有 MRI Safety 字段，不能替代 IFU 第 4 页的明确警告"
+        }
+      ],
+      "uncertainty": "该警告不能外推为所有 PFA 系统均 MRI 不安全；仅适用于 FARAWAVE 当前 IFU。",
+      "engineering_relevance": "MRI 兼容/条件安全测试与医院流程设计必须以 IFU 为准；不能仅依据 UDI 字段缺失。"
     },
     {
       "parameter": "电气安全分类",
@@ -205,7 +490,32 @@
       "condition": "IFU",
       "source": "S05",
       "grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "FARAWAVE-01-C013",
+      "parameter_name_en": "Electrical safety classification",
+      "applicable_model": "FARAWAVE 31 mm / 35 mm 导管",
+      "applicable_conditions": "IFU 电气安全/IEC 合规",
+      "primary_source_id": "S05",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf",
+      "source_type": "ifu",
+      "document_title": "FARAWAVE Pulsed Field Ablation Catheter Instructions for Use",
+      "document_version": "P230030C",
+      "page_number": 37,
+      "section": "IEC Compliance / Applied part",
+      "original_excerpt": "FARAWAVE PFA Catheter, 31 mm Ablation Catheter (Applied part, type CF defibrillation proof)",
+      "chinese_explanation": "IFU 第 37 页将 31 mm 导管列为 CF 型、除颤防护应用部分；第 4 页警告还要求相连设备满足 type CF/除颤防护。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "evidence_grade": "A",
+      "secondary_sources": [
+        {
+          "source_id": "S05",
+          "page": 4,
+          "excerpt": "any equipment used in connection with the FARAWAVE Catheter be type CF, be defibrillation proof, meet IEC 60601-1 electrical safety requirements"
+        }
+      ],
+      "uncertainty": "",
+      "engineering_relevance": "用于电气安全、除颤保护、患者漏电流与连接设备兼容性设计。"
     },
     {
       "parameter": "材料成分披露",
@@ -215,7 +525,26 @@
       "condition": "IFU Materials",
       "source": "S05",
       "grade": "A",
-      "status": "fact"
+      "status": "fact",
+      "claim_id": "FARAWAVE-01-C014",
+      "parameter_name_en": "Material disclosure",
+      "applicable_model": "FARAWAVE catheter",
+      "applicable_conditions": "IFU Materials",
+      "primary_source_id": "S05",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf",
+      "source_type": "ifu",
+      "document_title": "FARAWAVE Pulsed Field Ablation Catheter Instructions for Use",
+      "document_version": "P230030C",
+      "page_number": 2,
+      "section": "Materials",
+      "original_excerpt": "Contains Cobalt; CAS No 7440-48-4; EC No. 231-158-0. Defined as a 1B according to the European Commission in a concentration above 0.1% weight by weight.",
+      "chinese_explanation": "IFU 只披露含钴及其分类/浓度阈值，未披露钴的具体部件、合金牌号或含量；属于材料合规提示而非完整 BOM。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-20",
+      "evidence_grade": "A",
+      "secondary_sources": [],
+      "uncertainty": "未公开完整 BOM、各金属比例、聚合物/绝缘层材料与导线规格；不得从本行推断具体牌号。",
+      "engineering_relevance": "用于生物相容性、REACH/材料合规与供应链风险筛查；完整材料设计需进一步文件。"
     },
     {
       "parameter": "完整 BOM、电极金属比例、导线规格",
@@ -225,7 +554,26 @@
       "condition": "not disclosed in public docs reviewed",
       "source": "—",
       "grade": "E",
-      "status": "unknown"
+      "status": "unknown",
+      "claim_id": "FARAWAVE-01-C015",
+      "parameter_name_en": "Complete BOM / electrode metal composition / wire specification",
+      "applicable_model": "FARAWAVE",
+      "applicable_conditions": "公开 IFU/UDI/SSED 未披露",
+      "primary_source_id": null,
+      "primary_source_url": null,
+      "source_type": "not_public",
+      "document_title": "",
+      "document_version": null,
+      "page_number": null,
+      "section": "",
+      "original_excerpt": "",
+      "chinese_explanation": "已审查的 IFU、UDI 与公开产品材料未提供完整 BOM、各金属比例及导线规格；不填充推测。",
+      "verification_status": "not_public",
+      "verified_at": "2026-12-20",
+      "evidence_grade": "E",
+      "secondary_sources": [],
+      "uncertainty": "公开资料无法回答；需要厂商工程文件、图纸或供应商资料。",
+      "engineering_relevance": "若研发需对标材料体系与可靠性，应先明确这是未公开信息，通过合规技术交流/专利/拆解验证获取证据。"
     }
   ],
   "components_materials": {
@@ -1341,5 +1689,6 @@
     "indication_expansion": "isolation of pulmonary veins and posterior wall in drug-refractory symptomatic Persistent Atrial Fibrillation (episode duration less than one year)",
     "document": "P230030S007A approval letter",
     "source_note": "approval letter retrieved; date/filing/amend verified"
-  }
+  },
+  "evidence_claims_ref": "evidence-claims-v1.json"
 }
