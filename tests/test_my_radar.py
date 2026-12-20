@@ -748,7 +748,7 @@ def test_keyword_add_refocuses_input():
 
 def test_toast_timer_pauses_on_focus_or_hover():
     js = mr.SCRIPT
-    for token in ["box.addEventListener('focusin',function(){clearTimeout(_tt);});", "box.addEventListener('focusout',function(){if(box.parentNode&&!box.contains(document.activeElement)){clearTimeout(_tt);_tt=setTimeout(_removeToast,4500);}});", "box.addEventListener('mouseenter',function(){clearTimeout(_tt);});", "_tt=setTimeout(_removeToast,1500);return;"]:
+    for token in ["box.addEventListener('focusin',function(){clearTimeout(_tt);});", "box.addEventListener('focusout',function(){if(box.parentNode&&!box.contains(document.activeElement)&&!box.matches(':hover')){clearTimeout(_tt);_tt=setTimeout(_removeToast,4500);}});", "box.addEventListener('mouseenter',function(){clearTimeout(_tt);});", "_tt=setTimeout(_removeToast,1500);return;"]:
         assert token in js, token
 
 
@@ -821,3 +821,8 @@ def test_safety_locate_and_source_context_labels():
     js = mr.SCRIPT
     for token in ["aria-label=\"'+esc('原始文件：'+label)+'\">原始文件</a>", "aria-label=\"'+esc('在日报中定位：'+label)+'\">在日报中定位</button>"]:
         assert token in js, token
+
+
+def test_toast_focusout_does_not_restart_while_hovered():
+    js = mr.SCRIPT
+    assert "box.addEventListener('focusout',function(){if(box.parentNode&&!box.contains(document.activeElement)&&!box.matches(':hover')){clearTimeout(_tt);_tt=setTimeout(_removeToast,4500);}});" in js
