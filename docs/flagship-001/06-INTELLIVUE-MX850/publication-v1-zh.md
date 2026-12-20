@@ -1,6 +1,6 @@
 # Philips IntelliVue MX850 床旁患者监护仪 · 专业出版稿 v1
 
-> FLAGSHIP-002 第2轮 · 2026-12-19。研究包：[research-package-v1.json](../../data/flagship/06-INTELLIVUE-MX850.research-package-v1.json)；媒体索引：[media-index.json](../../data/flagship/06-INTELLIVUE-MX850.media-index.json)。
+> 技术档案 · 2026-12-19。技术档案：[结构化技术档案（JSON）](../../data/flagship/06-INTELLIVUE-MX850.技术档案-v1.json)；媒体索引：[图片来源索引（JSON）](../../data/flagship/06-INTELLIVUE-MX850.media-index.json)。
 
 ## 30秒管理层摘要
 Philips IntelliVue MX850 是22英寸高端床旁监护仪（866470，MHX），支持最多8个模块槽与2台独立显示；K210906表明它是MX800/FMS-4的硬件软件演进。最大风险在报警管理与网络可用性：Z-0870-2026未报警召回涉及全部序列号1,913,441台（Use error）；2026年FSN还披露AD75/AD85 + 软件R.00.01/R.00.02的OCSP重启风险。
@@ -47,7 +47,7 @@ K210906（2021-10-07）将MX750/MX850/FMX-4作为MX800/FMS-4的修改型号：�
 
 ## 来源与可追溯性
 
-- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/06-INTELLIVUE-MX850.json)（9 条，含 A–E 证据等级与链接）；研究包见 [research-package](../../data/flagship/06-INTELLIVUE-MX850.research-package-v1.json)；媒体索引见 [media-index](../../data/flagship/06-INTELLIVUE-MX850.media-index.json)。
-- 本文的数字、证据类型与适用边界以 research-package 与主档来源为准；本文不替代医学、法律或投资判断。
+- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/06-INTELLIVUE-MX850.json)（9 条，含 A–E 证据等级与链接）；技术档案见 [技术档案](../../data/flagship/06-INTELLIVUE-MX850.技术档案-v1.json)；媒体索引见 [图片来源索引](../../data/flagship/06-INTELLIVUE-MX850.media-index.json)。
+- 本文的数字、证据类型与适用边界以结构化技术档案与主档来源为准；本文不替代医学、法律或投资判断。
 
 - 20 分钟深读：[deep-read-20min.md](deep-read-20min.md)
