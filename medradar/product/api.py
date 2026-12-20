@@ -1674,15 +1674,15 @@ def create_app(
             # had never been read; every request after that took 0.3 s.
             def _warm() -> None:
                 try:
+                    from ..radar.scholar import warmup as scholar_warmup
+                    scholar_warmup()
+                except Exception:  # noqa: BLE001
+                    pass
+                try:
                     from ..radar.pages import warmup
 
                     warmup(radar_service)
                 except Exception:  # noqa: BLE001 - a warm-up must never take the app down
-                    pass
-                try:
-                    from ..radar.scholar import warmup as scholar_warmup
-                    scholar_warmup()
-                except Exception:  # noqa: BLE001
                     pass
 
             # Round 132（硬化工期 4/30）：这个线程与 systemd 的 `medradar-warm` **重复**，而且时机最差——
