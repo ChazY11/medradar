@@ -40,7 +40,7 @@ def scholar_page(q: str = Query("", max_length=500), scope: str = Query("local",
 </div>'''
     if not q.strip():
         body = '<p class="lede">MedRadar Scholar：从中文、英文、缩写、产品名、公司名、自然语言研发问题或 DOI/PMID/PMCID 找到研究论文，并继续查看相似论文与关联证据。</p>' + form + '<p class="small muted">示例：<a href="/scholar?q=%E8%84%89%E5%86%B2%E7%94%B5%E5%9C%BA%E6%B6%88%E8%9E%8D">脉冲电场消融</a> · <a href="/scholar?q=PFA">PFA</a> · <a href="/scholar?q=FARAWAVE+31mm">FARAWAVE 31mm</a> · <a href="/scholar?q=%E8%A1%80%E6%B0%A7%E8%BF%90%E5%8A%A8%E4%BC%AA%E5%BD%B1">血氧运动伪影</a> · <a href="/scholar?q=%E5%91%BC%E5%90%B8%E6%9C%BA%E4%BA%BA%E6%9C%BA%E4%B8%8D%E5%90%8C%E6%AD%A5">呼吸机人机不同步</a> · <a href="/scholar/similar?id=40412875">PMID 40412875 相似论文</a></p>'
-        return HTMLResponse(layout(title="MedRadar Scholar · 学术情报检索", body=body, active="device"))
+        return HTMLResponse(layout(title="MedRadar Scholar · 学术情报检索", body=body, active="scholar"))
     try:
         result = search(q, limit=20, scope=scope, sort=sort)
     except Exception as exc:  # noqa: BLE001
