@@ -166,8 +166,8 @@ def gap_note(code: str, *, extra: str = "", where: str = "") -> str:
         label, href = label_href
         target = href.replace("{where}", quote(str(where or ""))) if "{where}" in href else href
         action = f' <a class="small" href="{esc(target)}">{esc(label)}</a>'
-    return (f'<div class="gap"><b>没有数据，原因：</b>{esc(text)} '
-            f'<code>{esc(code)}</code>{extra}{action}</div>')
+    return (f'<div class="gap" data-gap-code="{esc(code)}"><b>没有数据，原因：</b>{esc(text)} '
+            f'{extra}{action}</div>')
 
 
 def not_found_page(path: str = "/") -> str:
