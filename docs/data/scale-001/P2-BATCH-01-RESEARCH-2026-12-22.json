@@ -482,7 +482,7 @@
       "product_name": "Dräger Infinity Delta XL",
       "category": "patient_monitor",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "udi_di": null,
@@ -494,16 +494,43 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI query (batch P2 monitor scan 2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf7/K070566.pdf",
+          "title": "FDA K070566 510(k) — Infinity Delta and Kappa Series Modular Monitors (5 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Intended use (K070566)",
+          "value": "Infinity Delta and Kappa series modular monitors (Delta, Delta XL, Kappa, Vista XL, Gamma X XL, SC7000, SC8000, SC9000XL) intended for multi-parameter patient monitoring; produce visual and audible alarms if physiological parameters vary beyond preset limits and timed or alarm recordings; connect to R50 bedside recorder directly or via Infinity Network; prescription use",
+          "source": "K070566 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Parameters (K070566)",
+          "value": "Monitors: heart rate, respiration rate, invasive pressure, non-invasive pressure, arrhythmia, temperature, cardiac output, arterial oxygen saturation, pulse rate, apnea, ST segment analysis, 12-lead ST segment analysis, tcpO2/tcpCO2, EEG signals, FiO2; Scio gas module samples breathing gases from adults/pediatrics, measures CO2, N2O, O2 and anesthetic agents halothane/isoflurane/enflurane/sevoflurane/desflurane; etCO2 end-tidal CO2, inspired CO2, respiration rate via mainstream or side-stream",
+          "source": "K070566 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/family boundary",
+          "value": "K070566 (2007-06-04) software modifications for Infinity Delta/Kappa series; predicate K060039 VF6, K051628 SCIO, K043439 VF5; later K152407 (2015-09-23) separate; Delta XL card distinct from Infinity Vista/other models; numeric accuracy not extracted",
+          "source": "K070566 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted; numeric parameters pending",
         "510(k)/regulatory records not individually verified in this batch",
-        "Variant/config-specific mapping pending"
+        "Variant/config-specific mapping pending",
+        "K070566 is family record; Delta XL-specific numeric/display specs not isolated",
+        "UDI mapping pending; later K152407 separate; Vista XL/Gamma X XL not merged"
       ],
       "quality_flags": [
-        "No exact UDI found; C-level identity gap"
+        "No exact UDI found; C-level identity gap",
+        "Upgraded C->B with K070566 family 510k; located in P2-BATCH-01 (ID 014)"
       ]
     }
   ]
