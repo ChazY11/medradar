@@ -124,7 +124,7 @@
       "model": "Logiq E10s",
       "category": "ultrasound_imaging",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -137,16 +137,37 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 11 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K200119.pdf",
+          "title": "FDA K200119 510(k) — GE LOGIQ E10s Diagnostic Ultrasound System (7 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Device description/intended use (K200119)",
+          "value": "LOGIQ E10s full featured Track 3 general purpose diagnostic ultrasound system; mobile console with digital acquisition/processing/display; user interface includes computer keyboard, specialized controls, high resolution color touch screen, color widescreen monitor; variety of linear, curved, phased and matrix array transducers; intended for qualified trained healthcare professionals for ultrasound imaging, measurement, display and analysis of human body and fluid; clinical applications include Fetal/Obstetrics; Abdominal (including Renal, Gynecology/Pelvic); Pediatric; Small Organ (Breast, Testes, Thyroid ...) and other cleared applications",
+          "source": "K200119 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Ultrasonic pulsed doppler imaging system, 21 CFR 892.1550, Class II, product codes IYN, ITX, IYO; K200119 (Dated 2020-01-18; received 2020-01-21; decision 2020-04-01); LOGIQ E10 (K173555) separate; later LOGIQ E10s K211524/K231989 and Logiq Fortis separate",
+          "source": "K200119 p1 + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Full clinical application list and transducer numeric specs not extracted",
+        "UDI mapping pending; Logiq E10 values not merged"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K200119 official 510k"
       ]
     },
     {
