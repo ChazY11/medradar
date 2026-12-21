@@ -1037,7 +1037,9 @@ def source_health_canada(since: str, until: str | None = None) -> list[dict[str,
         span = 0
     days = max(HEALTH_CANADA_LOOKBACK_DAYS, span + 1)
     end = until or since
-    events = _hc.collect(days=days, today=_reference_datetime(end))
+    root = Path(os.environ.get("MEDRADAR_RADAR_DIR", "") or "/srv/medradar/data/radar")
+    cache = root / "cache" / "health_canada.json"
+    events = _hc.collect(days=days, today=_reference_datetime(end), cache_path=cache)
     return _bounded_daily_items(_regulator_items(events, label="加拿大卫生部", prefix="hc"), end)
 
 
