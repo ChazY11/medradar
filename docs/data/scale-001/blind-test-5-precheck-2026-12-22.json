@@ -1,0 +1,78 @@
+{
+  "schema": "medradar.scale-001.blind-test-precheck.v1",
+  "generated_at": "2026-12-22",
+  "pipeline_status": {
+    "newhost_reachable": true,
+    "engineering_pipeline_status": "Newhost repo检测为较早提交a7e453e1，未见scale-001规模化流水线产物",
+    "collaboration": "首批20款、200清单、十模板、展示材料和盲测门槛已上传Newhost工作区；自动抽取盲测尚未由工程流水线执行，本文件仅为独立UDI/身份预检，不冒充完整盲测。"
+  },
+  "products": [
+    {
+      "name": "Mindray BeneVision N17",
+      "category": "patient_monitor",
+      "exact": [
+        {
+          "brand": "BeneVision N17 Patient Monitor",
+          "manufacturer": "Shenzhen Mindray Bio-Medical Electronics Co., Ltd.",
+          "model": "BeneVision N17",
+          "udidi": "06944904095578"
+        }
+      ],
+      "risk": "另有BeneVision N17 ICU Patient Monitor（DI 06936415975913）为ICU配置变体，需区分。",
+      "status": "identity_exact_udi_found; parameter extraction pending"
+    },
+    {
+      "name": "Hamilton C6",
+      "category": "ventilator",
+      "exact": [
+        {
+          "brand": "HAMILTON-C6",
+          "manufacturer": "Hamilton Medical AG",
+          "model": "160021",
+          "udidi": "07630002808590"
+        }
+      ],
+      "risk": "仅brand_name:HAMILTON-C6查询返回145条，多为缝合针、其他品牌C6；必须company+精确model过滤，否则触发跨品牌风险。",
+      "status": "identity_exact_udi_found; parameter extraction pending"
+    },
+    {
+      "name": "Philips Avalon FM30",
+      "category": "neonatal_maternal",
+      "exact": [
+        {
+          "brand": "Avalon Fetal Monitor FM30",
+          "manufacturer": "Philips Medizin Systeme Böblingen GmbH",
+          "model": "Avalon FM30 Fetal Monitor",
+          "catalog": "862199",
+          "udidi": "00884838000414"
+        }
+      ],
+      "risk": "Avalon其他型号/配置不得套用。",
+      "status": "identity_exact_udi_found; parameter extraction pending"
+    },
+    {
+      "name": "Mindray A9",
+      "category": "anesthesia_machine",
+      "exact": [],
+      "risk": "brand_name:A9 5条但company=Mindray且精确model A9过滤0条；不能用A8/A7或同名其他品牌补值。",
+      "status": "identity_udi_unresolved; need 510k/official page"
+    },
+    {
+      "name": "Canon Aplio i800",
+      "category": "ultrasound_imaging",
+      "exact": [],
+      "risk": "brand_name:Aplio 404无结果，不证明不存在；改查company/model/510(k)/官方页。",
+      "status": "identity_udi_unresolved; need 510k/official page"
+    }
+  ],
+  "quality_findings": [
+    "模糊字符串查询产生跨品牌假候选（Hamilton C6 brand-only 145条）；强制brand+manufacturer+version_or_model_number精确匹配并记录排除理由。",
+    "同系列配置变体（N17 vs N17 ICU）必须拆分。",
+    "openFDA 404/无匹配需区分检索无结果与真实不存在，转向510(k)/官方页/IFU。",
+    "Newhost流水线尚未运行：自动抽取、翻译、单位换算、专利/论文关联、页码审核仍未完成。"
+  ],
+  "next_gate": [
+    "工程流水线恢复后对5款分别输出精确UDI候选与排除表、官方页/IFU/510(k)页级摘录、参数单位/型号条件、中文解释、失败原因。",
+    "每款抽查至少5个参数和1个专利/论文归属；PDF提取0参数必须记录原因并回退官方HTML/技术数据。"
+  ]
+}
