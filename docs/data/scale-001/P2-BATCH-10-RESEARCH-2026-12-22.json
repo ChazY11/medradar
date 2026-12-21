@@ -198,7 +198,7 @@
       "model": "Giraffe OmniBed",
       "category": "neonatal_maternal",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -211,16 +211,42 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 10 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/K152814.pdf",
+          "title": "FDA K152814 510(k) — Giraffe OmniBed Carestation CS1 (6 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K152814)",
+          "value": "Giraffe OmniBed Carestation combination of infant incubator and infant warmer; can be operated as incubator or warmer and transition on user demand; cannot operate both modes simultaneously; incubators/warmers provide heat in controlled manner to neonates unable to thermo-regulate; incubators provide enclosed temperature-controlled environment, warmers provide infrared heat in open environment; may be used for short periods to facilitate neonate transition from uterus to external environment; optional Servo Controlled Oxygen Delivery System provides stable oxygen concentration in infant compartment at operator-set value 21-65%; prescription use",
+          "source": "K152814 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K152814)",
+          "value": "Giraffe OmniBed Carestation CS1 is updated version of predicate Giraffe OmniBed; combination device functions as incubator with canopy closed or infant radiant warmer with canopy open; closed canopy circulates heated air within enclosed compartment; operator selects air or skin temperature control; physical access via side portholes or side doors; open canopy operates as conventional open radiant warmer",
+          "source": "K152814 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Class II classifications/product codes include MZ, FMT etc; K152814 (2016-03-17); predicates Giraffe OmniBed K101788, K071175, K020543, K993407; later K213551/K213553 etc separate; Giraffe Warmer K201628 separate; UDI mapping pending",
+          "source": "K152814 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Exact temperature/oxygen timing specs not extracted; later CS1 versions separate; Giraffe Warmer not merged; UDI mapping pending"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K152814 official 510k"
       ]
     },
     {
