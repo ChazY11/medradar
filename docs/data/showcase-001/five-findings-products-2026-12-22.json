@@ -1,0 +1,362 @@
+{
+  "schema": "medradar.showcase-001.five-findings.v1",
+  "generated_at": "2026-12-22",
+  "products": [
+    {
+      "product_id": "FARAWAVE-01",
+      "name": "波士顿科学 FARAWAVE 1.0 31 mm 脉冲电场消融导管",
+      "positioning": "用于症状性阵发性房颤肺静脉隔离的 31/35 mm 多电极脉冲电场消融导管，以篮状/花瓣式构型实现一次性多电极贴合消融。",
+      "image": "docs/flagship-001/FARAWAVE-01/assets/farawave-31mm-flower.jpg",
+      "identity": {
+        "manufacturer": "Boston Scientific",
+        "model": "M004PF41M401 (31 mm)",
+        "udi_di": "00191506043148",
+        "regulatory": "PMA P230030 / S007"
+      },
+      "findings": [
+        {
+          "id": "FW-1",
+          "title": "12F 轴外径与 31/35 mm 花瓣直径是两个不同尺度，型号边界必须先锁定",
+          "fact": "导管轴外径 12F，完全展开远端直径为 31 mm 或 35 mm；目标 31 mm REF 为 M004PF41M401。",
+          "basis": "FDA IFU P230030C p2 Device Description；p1 标签型号；官方产品页 Feature Specifications。",
+          "technical_significance": "决定鞘管/导丝兼容性、肺静脉口径匹配与贴靠几何；把轴径与展开直径混淆会导致错误的鞘管或消融灶尺寸设计。",
+          "decision_impact": "研发规格书与临床定位必须分别定义 shaft OD、deployed diameter、适用型号 REF；验证矩阵按31/35mm分别建立。",
+          "still_to_verify": "31 mm 与 35 mm 是否各自有独立临床结果、不同肺静脉解剖下的贴靠/透壁深度未见公开对照。"
+        },
+        {
+          "id": "FW-2",
+          "title": "20 电极（5 splines×4）加上 OTW 兼容条件，决定消融与递送系统是系统级工程问题",
+          "fact": "官方产品页列 20 个电极；IFU p1 图示为 5 条 spline 每条 4 个电极；导丝兼容 0.035 英寸且最短 180 cm；配套 FARADRIVE 可调弯鞘 74 cm、REF M004PF21M402。",
+          "basis": "Boston Scientific 官方产品页 Feature Specifications；IFU P230030C p1/p2。",
+          "technical_significance": "20 电极阵列影响电场覆盖与脉冲发生器通道/极性设计；180 cm 最小导丝长度与 74 cm 鞘决定交换与到位路径。",
+          "decision_impact": "脉冲发生器通道数、连接线、鞘管有效长度和 OTW 操作流程需一起系统设计，不能只比较电极数量。",
+          "still_to_verify": "电极金属/绝缘层材料、脉冲波形、相位/极性配置与能量剂量未在公开资料中披露。"
+        },
+        {
+          "id": "FW-3",
+          "title": "MRI 警告与 CF 除颤防护是系统集成安全要求，不是‘导管本体’单点问题",
+          "fact": "IFU p4 明确禁止在 MRI 设备附近使用 FARAWAVE（MRI 可能影响 PFA 发生器，消融系统可能影响 MRI 图像）；p37 将 FARAWAVE 31/35 mm 列为 CF 型、除颤防护应用部分。",
+          "basis": "FDA IFU P230030C p4 Warnings / p37 Applied Part。",
+          "technical_significance": "旧记录曾因 UDI 字段未列 MRI 信息而误写‘无 MRI 信息’；IFU 给出了明确使用警告。CF/除颤防护要求相连设备也满足 IEC 60601-1 与除颤防护，是系统级电气安全边界。",
+          "decision_impact": "MRI 兼容/条件安全测试必须按 IFU 做；主机/连接电缆/鞘管的患者漏电流与除颤保护需系统验证，不能引用 UDI 缺失字段替代。",
+          "still_to_verify": "MRI 场强/梯度/比吸收率的具体测试数据、系统级除颤测试报告与不同发生器配置边界未公开。"
+        },
+        {
+          "id": "FW-4",
+          "title": "材料披露仅到‘含钴’层级，完整 BOM 与电极金属比例是未公开区，不能靠推测填补",
+          "fact": "IFU p2 披露含钴（CAS 7440-48-4，EC 231-158-0，按重量>0.1%分类）；完整 BOM、电极合金比例、绝缘层材料、导线规格未公开。",
+          "basis": "FDA IFU P230030C p2 Materials；FARAWAVE claim C015 not_public。",
+          "technical_significance": "材料合规与生物相容性只可确认钴的披露；仅凭宣传图或同系列其他导管无法推断电极合金、绝缘层厚度与导线材料，研发对标不能伪造细节。",
+          "decision_impact": "若研发需复刻材料/工艺，应通过合规技术交流、专利检索/拆解与供应商验证获得证据；对外材料必须明确‘未公开’。",
+          "still_to_verify": "完整 BOM、各金属比例、聚合物牌号、导线规格、制造工艺与灭菌参数细节。"
+        },
+        {
+          "id": "FW-5",
+          "title": "临床与标签证据按适应证和人群分段，不能把系统研究或单臂数据外推为所有 AF",
+          "fact": "FARAWAVE 证据包含 ADVENT 随机对照研究（阵发性 AF）与 ADVANTAGE AF 单臂研究（持续性 AF，标签限定 episode duration <1年，2025-07-03 S007 补充）；说明书中 31 mm/35 mm 共享系统级证据但单型号独立临床有限。",
+          "basis": "FDA SSED/IFU与 ADVENT/ADVANTAGE AF 公开记录；当前 evidence claims与产品证据档案。",
+          "technical_significance": "研发/注册团队必须按适应证、AF 类型/持续时间、术式（仅 PVI 或 PVI+后壁）与对照设计分层；单臂研究不能替代随机对照，不能跨试验直接比较百分比。",
+          "decision_impact": "产品定义、临床评价计划和宣传素材应按证据分层；31/35 mm 各自设计验证与标签边界需单独说明。",
+          "still_to_verify": "长期>1年持续性 AF、31 mm 单型号独立结局、与竞品头对头临床证据。"
+        }
+      ],
+      "key_parameters": [
+        [
+          "轴外径",
+          "12F",
+          "IFU p2"
+        ],
+        [
+          "完全展开直径",
+          "31 / 35 mm",
+          "IFU p2"
+        ],
+        [
+          "可用长度",
+          "115 cm",
+          "官方产品页"
+        ],
+        [
+          "电极数",
+          "20（5×4）",
+          "官方产品页/IFU p1"
+        ],
+        [
+          "导丝兼容",
+          "0.035\"；≥180 cm",
+          "官方产品页"
+        ],
+        [
+          "鞘管兼容",
+          "FARADRIVE 74 cm M004PF21M402",
+          "官方产品页"
+        ],
+        [
+          "部署形态",
+          "basket/flower",
+          "IFU p2"
+        ],
+        [
+          "灭菌/使用",
+          "STEREO EO；single use",
+          "IFU p1"
+        ],
+        [
+          "储存温度",
+          "-29 至 60°C",
+          "IFU p24"
+        ],
+        [
+          "MRI",
+          "禁止靠近 MRI 设备使用",
+          "IFU p4"
+        ],
+        [
+          "电气安全",
+          "CF 型、除颤防护",
+          "IFU p37"
+        ]
+      ],
+      "sources": [
+        "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf",
+        "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html"
+      ]
+    },
+    {
+      "product_id": "06-INTELLIVUE-MX850",
+      "name": "飞利浦 IntelliVue MX850 床旁患者监护仪",
+      "positioning": "面向 ICU/围术期的高端床旁监护平台：22 英寸全高清触控显示、最多 2 个 FMX-4 模块架/8 槽、双独立显示与网络化报警/远程查看。",
+      "image": "docs/flagship-001/06-INTELLIVUE-MX850/assets/intellivue-mx850-official.jpg",
+      "identity": {
+        "manufacturer": "Philips Medizin Systeme Böblingen GmbH",
+        "model": "866470",
+        "udi_di": "00884838070790",
+        "regulatory": "K210906 等"
+      },
+      "findings": [
+        {
+          "id": "MX-1",
+          "title": "显示规格与模块槽位共同定义高端监护的交互/扩展上限",
+          "fact": "官方产品页 Specifications：22 英寸宽屏、1920×1080、Full HD 投射电容触摸（pCAP），每屏最多16条波形；配2个FMX-4模块架时最多8个模块槽；最多2路独立显示。",
+          "basis": "Philips 官方产品页 HC866470 Specifications；UDI device_description 补充光学贴合22英寸（547mm）LCD TFT 与LCD/pCAP描述。",
+          "technical_significance": "显示/触控/波形布局与模块槽扩展不是独立参数：高波形密度、报警可见性、模块热插拔与双屏协同需要系统级 UI/总线/电源设计。",
+          "decision_impact": "定义监护仪平台时需同时定屏幕分辨率/触控、波形数量、模块架与电源预算，并在报警/趋势/低血压等临床工作流下做可用性验证。",
+          "still_to_verify": "软件版本对应的波形刷新/布局、模块兼容矩阵与显示器/采集卡内部架构未公开。"
+        },
+        {
+          "id": "MX-2",
+          "title": "接口清单显示 MX850 是‘监护+网络网关’而非单一测量仪",
+          "fact": "UDI 描述明确：100BaseT LAN、RS232、4×USB、basic nurse call relay、analog ECG sync output、2×MSL、前置 RFID Contactless ID and Communication 模块。",
+          "basis": "openFDA UDI 00884838070790 device_description。",
+          "technical_significance": "护士呼叫、ECG同步、MSL模块架和RFID身份识别意味着接口隔离、实时性、供电与网络数据流是系统工程；RFID频率/协议未公开，不能臆测其互操作标准。",
+          "decision_impact": "硬件架构需规划网络隔离/时钟同步/护士呼叫接口；软件层需把RFID身份与报警/报告审计连接起来，做网络安全威胁建模。",
+          "still_to_verify": "RFID频率/协议、USB功率预算、MSL物理层与IEC 60601互操作测试细节。"
+        },
+        {
+          "id": "MX-3",
+          "title": "网络安全与远程显示是厂商能力声明，需核实版本/协议/威胁模型",
+          "fact": "官方产品页写：原生web app（有无iPC均可）、RFID用户认证、证书节点认证、网络数据/报告/文件系统加密、原生Citrix客户端；远程视频/报警可经LAN加密传输至Active Display或XDS。官方宣传册声明与PIC iX端到端加密、PIC iX Web/Mobile等远程选项。",
+          "basis": "Philips官方产品页 HC866470；官方2页宣传册4522 991 72911 APR 2022 p1-2。",
+          "technical_significance": "证书认证、加密与远程报警能力涉及密钥生命周期、软件更新、网络分段与可用性；宣传册不等于独立安全认证或渗透测试结果。",
+          "decision_impact": "研发应建立版本化网络安全需求与SBOM/漏洞响应流程；不要把‘加密’一词当作完整安全证明，需做威胁建模与IEC 62443/62304类验证。",
+          "still_to_verify": "TLS/加密协议版本、密码算法、证书体系、SBOM、独立安全评估/渗透测试报告未公开。"
+        },
+        {
+          "id": "MX-4",
+          "title": "Z-0870-2026 的核心风险是报警关闭状态可见性与使用错误，不是硬件失效",
+          "fact": "FDA召回 Z-0870-2026 涉及 MX850（866470/UDI）全部序列号，根因为Use error/报警关闭未报警；另一份FSN 2026-069533是Active Display重启风险，不能合并为同一根因。",
+          "basis": "openFDA Recall Z-0870-2026；Philips FSN 2025-094196/2026-069533（当前产品档案记录）。",
+          "technical_significance": "报警系统必须把‘报警已关闭/暂停/无限期关闭’作为高显著状态，并做医护人员工作流与误操作防错；报警关闭可能与治疗延迟/严重伤害相关，不能用硬件故障思路解决。",
+          "decision_impact": "报警管理设计需强制显性状态、二次确认、默认/超时恢复、关键报警不可无限期静音，并纳入可用性/人因验证和上市后监测。",
+          "still_to_verify": "不同软件版本的具体修复措施、报警关闭触发路径与各临床场景伤害概率/因果裁定未公开。"
+        },
+        {
+          "id": "MX-5",
+          "title": "MX850 的产品级临床证据边界：510(k) 实质等同不等于临床优效",
+          "fact": "产品档案记录 K210906 为 MX800/FMS-4 的软硬件演进/实质等同；PubMed 2026-12-20 精确检索未见 MX850 产品级独立临床/算法验证（多为将MX850作为数据采集/监护设备的研究）；ID x01/X04等临床字段明确边界。",
+          "basis": "K210906 510(k) summary；产品档案 publications/clincal_evidence；openFDA UDI。",
+          "technical_significance": "监护仪的价值在测量准确性、报警性能、可用性与网络安全，而不是仅凭FDA clearance宣称临床疗效；需按每个模块/参数建立工程和临床证据。",
+          "decision_impact": "市场/研发材料应把‘已获批/实质等同’与‘临床获益/优效’分开；新功能需独立验证（尤其AI/算法/报警）。",
+          "still_to_verify": "各测量模块（SpO2/ECG/NIBP等）的独立临床验证、实际报警性能与特定软件版本证据。"
+        }
+      ],
+      "key_parameters": [
+        [
+          "显示屏",
+          "22英寸（547mm）光学贴合 LCD TFT，1920×1080，Full HD pCAP",
+          "官方产品页/UDI"
+        ],
+        [
+          "波形数",
+          "最多16条/屏",
+          "官方产品页"
+        ],
+        [
+          "模块槽",
+          "2×FMX-4时最多8槽；2×MSL",
+          "官方产品页/UDI"
+        ],
+        [
+          "独立显示",
+          "最多2路 Active Display/XDS，LAN加密",
+          "官方产品页"
+        ],
+        [
+          "端口",
+          "100BaseT LAN/RS232/4×USB/护士呼叫/ECG同步",
+          "UDI"
+        ],
+        [
+          "RFID",
+          "前置 Contactless ID/RFID模块",
+          "UDI"
+        ],
+        [
+          "网络安全声明",
+          "原生web app/证书节点认证/加密/Citrix",
+          "官方产品页/宣传册"
+        ],
+        [
+          "MRI",
+          "MR Unsafe",
+          "UDI"
+        ],
+        [
+          "无菌/使用",
+          "非无菌、非single-use、Rx",
+          "UDI"
+        ],
+        [
+          "重量/尺寸",
+          "未核实（旧候选11kg/544×388×217mm）",
+          "unverified"
+        ]
+      ],
+      "sources": [
+        "https://acc.philips.no/healthcare/product/HC866470",
+        "https://api.fda.gov/device/udi.json?search=identifiers.id:00884838070790&limit=1",
+        "https://www.documents.philips.com/assets/20220725/946406b871af493ab3ffaedd00de2907.pdf"
+      ]
+    },
+    {
+      "product_id": "07-EVITA-V800",
+      "name": "德尔格 Evita V800 重症呼吸机",
+      "positioning": "面向成人、儿童及最小0.4kg新生儿的重症呼吸机，覆盖有创、无创与O2治疗，支持多模式通气与可选GS500/PS500电源/电池配置。",
+      "image": "docs/flagship-001/07-EVITA-V800/assets/evita-v800-official.jpg",
+      "identity": {
+        "manufacturer": "Drägerwerk AG & Co. KGaA",
+        "model": "8422500",
+        "udi_di": "04048675542148",
+        "regulatory": "K222024 / K253647"
+      },
+      "findings": [
+        {
+          "id": "EV-1",
+          "title": "患者范围下探到0.4kg，潮气量/呼吸频率/流量必须按年龄分层控制",
+          "fact": "官方datasheet p2：患者类型成人/儿童/新生儿；VT成人100–3000mL、儿童20–300mL、新生儿2–100mL；RR成人0.5–98/min、儿童/新生儿0.5–150/min；吸气流量成人2–120L/min、儿童/新生儿2–30L/min。",
+          "basis": "Dräger Evita V800官方datasheet p2；FDA K253647 p4-5最小体重0.4kg及适用人群。",
+          "technical_significance": "新生儿2mL潮气量和30L/min流量上限要求流量传感器/阀门/死腔与压力控制算法在极小容积下保持精度和安全。",
+          "decision_impact": "控制平台需按患者分层设计增益/报警/流量阀与管路补偿，儿科/新生儿需独立台架/临床验证；不能只做成人测试。",
+          "still_to_verify": "新生儿模式下的实际潮气量误差、死腔、传感器分辨率与临床验证数据未完整公开。"
+        },
+        {
+          "id": "EV-2",
+          "title": "通气模式+压力/FiO2范围显示多模式控制与安全限值是一体的",
+          "fact": "datasheet p2列出VC-CMV/VC-SIMV/VC-AC/VC-MMV、PC-CMV/PC-SIMV+/PC-SIMV/PC-AC/PC-APRV/PC-PSV、SPN-CPAP/PS、SPN-CPAP/VS、SPN-CPAP、SPN-PPS；p3列出Pinsp 3–95、Pmax 4–100、PEEP 0–50、Psupp 0–95 cmH2O、FiO2 21–100%。",
+          "basis": "官方datasheet p2–3；FDA K253647 p16-17模式对比。",
+          "technical_significance": "APRV、PC-SIMV+、SPN-PPS等模式需要不同的压力/时间/流量控制状态机；Pmax与PEEP限制必须在每种模式下验证，不能把模式列表当作静态功能清单。",
+          "decision_impact": "软件验证需覆盖模式切换、窒息通气、报警阈值与压力限制；硬件需验证阀门/压力传感器在全部压力/FiO2范围内的线性与响应。",
+          "still_to_verify": "各模式算法细节、报警优先级、模式切换失败恢复与软件版本差异。"
+        },
+        {
+          "id": "EV-3",
+          "title": "O2治疗流量是独立控制域，不要把波形量程180L/min误当设置上限",
+          "fact": "datasheet p3：O2-therapy恒定流量成人2–80 L/min、儿童2–30、新生儿2–15；Pmax 4–55 cmH2O；FiO2 21–100%。p5的-180至180 L/min是波形/测量范围。",
+          "basis": "Dräger官方datasheet p3与p5；旧claims C005/C018纠正说明。",
+          "technical_significance": "高流量氧疗的气路/流量传感器/压力限制设计与有创通气不同；测量量程不能当作治疗设置上限，否则会造成错误的规格和报警阈值设计。",
+          "decision_impact": "将O2治疗作为独立模式做流量控制、最大压力限制与患者接口验证；规格表必须注明设置范围 vs 测量/波形范围。",
+          "still_to_verify": "HFNC/高流量湿化/接口兼容条件与不同患者下的实际流量精度、压力限制测试数据。"
+        },
+        {
+          "id": "EV-4",
+          "title": "电源/电池与配置强相关：GS500/PS500改变功耗、重量和后备时间",
+          "fact": "datasheet p6：输入100–240V 50/60Hz，最大300W；通气+显示约100W、加GS500约180W；内部NiMH电池无GS500 30min/带GS500 15min；PS500 LFP电池无GS500 240min/带GS500 120min。p7：通气单元16.5kg、显示7kg、台车34kg、PS500 8–14kg、GS500 10.5kg、标称58.5kg、最大150kg。",
+          "basis": "Dräger官方datasheet p6–7。",
+          "technical_significance": "后备时间是配置依赖的估算，且电池类型/重量/充电/切换影响供电、安全与机械结构；不能把240min当所有配置固定值。",
+          "decision_impact": "电源/电池设计与验证需覆盖所有配置组合；报警/显示/通气单元负载与电池健康管理应系统建模，台车承重按最大150kg验证。",
+          "still_to_verify": "电池循环寿命、实际临床负载功耗、切换瞬态与不同GS500/PS500版本的参数。"
+        },
+        {
+          "id": "EV-5",
+          "title": "软件安全事件与后续软件变更说明：呼吸机风险不止机械通气，而是软件状态机与报警准确性",
+          "fact": "Z-1691-2021召回（18台，Terminated）根因为Software design，包含通气单元重启、FiO2高/低报警错误、SmartCare/PS暂停撤机三类问题；K253647又新增自动驱动压、NTP时间同步、服务器触发软件更新、可选分钟通气量报警来源。",
+          "basis": "openFDA Recall Z-1691-2021；FDA K253647 p6/16/18；产品档案 postmarket。",
+          "technical_significance": "呼吸机软件变更（网络同步/远程更新/报警）会改变安全边界；软件生命周期管理、变更影响分析、重启恢复、报警验证和网络安全必须纳入设计控制。",
+          "decision_impact": "建立软件变更影响分析矩阵（通气控制/报警/网络/服务），对重启、报警阈值、撤机状态机做故障注入；服务器触发更新需签名、回滚与临床锁定验证。",
+          "still_to_verify": "具体软件版本、Z-1691召回修复内容、服务器更新认证/签名/回滚机制以及实际报警性能统计。"
+        }
+      ],
+      "key_parameters": [
+        [
+          "适用患者",
+          "成人/儿童/新生儿，最小0.4kg",
+          "K253647 p4-5"
+        ],
+        [
+          "通气模式",
+          "VC/PC/SPN共14种（含SPN-PPS可选）",
+          "datasheet p2/K253647"
+        ],
+        [
+          "潮气量VT",
+          "100–3000/20–300/2–100 mL",
+          "datasheet p2"
+        ],
+        [
+          "呼吸频率RR",
+          "0.5–98/0.5–150 /min",
+          "datasheet p2"
+        ],
+        [
+          "压力/FiO2",
+          "Pinsp 3–95；Pmax 4–100；PEEP 0–50；Psupp 0–95 cmH2O；FiO2 21–100%",
+          "datasheet p3"
+        ],
+        [
+          "O2治疗",
+          "成人2–80、儿童2–30、新生儿2–15 L/min；Pmax 4–55 cmH2O",
+          "datasheet p3"
+        ],
+        [
+          "吸气流量",
+          "成人2–120、儿童/新生儿2–30 L/min",
+          "datasheet p2"
+        ],
+        [
+          "屏幕",
+          "18.5英寸，1366×768，16:9，电容触摸（官方页概述18.3冲突）",
+          "datasheet p7"
+        ],
+        [
+          "重量/配置",
+          "通气单元16.5kg；显示7kg；台车34kg；标称58.5kg；最大150kg",
+          "datasheet p7"
+        ],
+        [
+          "电源/电池",
+          "最大300W；NiMH30/15min；PS500 240/120min（按GS500配置）",
+          "datasheet p6"
+        ],
+        [
+          "MRI",
+          "MR Unsafe",
+          "UDI"
+        ]
+      ],
+      "sources": [
+        "https://www.draeger.com/Content/Documents/Products/evita-v800-ds-dmc-111230-en-2606-1.pdf",
+        "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253647.pdf"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "schema": "medradar.showcase-001.flagship-progress-matrix.v1",
+  "generated_at": "2026-12-22",
+  "grade_definition": {
+    "S": "旗舰深度档案：关键参数≥90%verified/corrected、真实图片、原始证据/临床/监管与工程边界完整",
+    "A": "专业技术档案：主要参数核实但存在关键unverified/冲突或产品级临床缺口",
+    "B": "标准产品档案：身份+官方页+部分可核实参数",
+    "C": "基础身份及待研究档案：仅完成产品身份/候选来源，参数待核实"
+  },
+  "grade_rule": "等级基于实际证据质量、参数覆盖率与审核结果，不以页面数/字数/PDF页数判定",
+  "products": [
+    {
+      "product_id": "FARAWAVE-01",
+      "grade": "S",
+      "rationale": "14/15 verified（含MRI纠正）；1项完整BOM未公开；临床/监管原文与图片完整"
+    },
+    {
+      "product_id": "06-INTELLIVUE-MX850",
+      "grade": "A",
+      "rationale": "10/11 verified；重量/尺寸unverified；无产品级独立临床；报警召回与网络证据需版本核实"
+    },
+    {
+      "product_id": "02-MICRA-AV2",
+      "grade": "A",
+      "rationale": "7 verified +1 conflict（体积0.8mL vs 1cc）；AV2专属长期对照有限"
+    },
+    {
+      "product_id": "03-TRICLIP-G4",
+      "grade": "S",
+      "rationale": "8/8 verified；SSED/临床/UDI/图片完整；部分临床终点需按声明分层"
+    },
+    {
+      "product_id": "04-EVOQUE",
+      "grade": "S",
+      "rationale": "7/7 verified；eIFU/SSED/UDI/图片完整；长期硬终点边界明确"
+    },
+    {
+      "product_id": "05-VOLUSON-SIGNATURE-20",
+      "grade": "A",
+      "rationale": "10/11 verified；工作深度采购线索unverified；无产品级独立临床"
+    },
+    {
+      "product_id": "07-EVITA-V800",
+      "grade": "S",
+      "rationale": "20/20 verified；官方datasheet全部页码核实；屏幕18.3概述冲突已标注；临床/软件风险有边界"
+    },
+    {
+      "product_id": "08-HUGO-RAS",
+      "grade": "A",
+      "rationale": "5/6 verified；物理尺寸unverified；predicate/适应证与临床证据边界清楚"
+    },
+    {
+      "product_id": "09-HARMONIC-1100",
+      "grade": "A",
+      "rationale": "9/10 verified；轴连续旋转unverified；临床证据以适应证扩展/家族证据为主"
+    },
+    {
+      "product_id": "10-MASIMO-ROOT",
+      "grade": "A",
+      "rationale": "12 verified +1 conflict（重量/功率版本差异）；无Root产品级临床"
+    }
+  ],
+  "counts": {
+    "S": 4,
+    "A": 6,
+    "B": 0,
+    "C": 0
+  },
+  "evidence_summary": {
+    "claims": 109,
+    "direct_primary": 104,
+    "verified_incl_corrected": 102,
+    "unverified": 4,
+    "not_public": 1,
+    "conflicts": 5,
+    "images": "10/10"
+  }
+}
