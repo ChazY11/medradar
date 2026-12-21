@@ -1,0 +1,446 @@
+{
+  "schema": "medradar.scale-001.p2-batch.v1",
+  "batch": "P2-BATCH-14",
+  "generated_at": "2026-12-22",
+  "target_count": 10,
+  "exact_udi_targets": 9,
+  "products": [
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-155",
+      "brand": "Mindray",
+      "model": "BeneFusion eVP",
+      "category": "infusion",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 14 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-158",
+      "brand": "Philips",
+      "model": "HeartStart FRx",
+      "category": "ecg_defibrillation",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "861304",
+            "udi_di": "00884838006560"
+          },
+          {
+            "model": "861339",
+            "udi_di": "00884838050716"
+          },
+          {
+            "model": "861338",
+            "udi_di": "00884838050709"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "00884838006560",
+        "status": "exact_udi_found_multi_config",
+        "note": "4 UDI results total; 3 representative configs recorded"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 14 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; variant/config boundaries preserved"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-159",
+      "brand": "Philips",
+      "model": "HeartStart FR3",
+      "category": "ecg_defibrillation",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "860363",
+            "brand": "FR3 with Text and Rigid Case",
+            "udi_di": "00884838051430",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "860366",
+            "brand": "FR3 with ECG and Small Soft Case",
+            "udi_di": "00884838051461",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "860362",
+            "brand": "FR3 with ECG and Soft Case",
+            "udi_di": "00884838051423",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "00884838051430",
+        "status": "exact_udi_found_multi_config",
+        "note": "8 UDI results total; 3 representative configs recorded"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 14 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; variant/config boundaries preserved"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-160",
+      "brand": "Philips",
+      "model": "PageWriter TC70",
+      "category": "ecg_defibrillation",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "PageWriter TC70 Cardiograph",
+            "udi_di": "00884838026582",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 1,
+        "udi_di": "00884838026582",
+        "status": "exact_udi_found_multi_config",
+        "note": "Exact UDI matches; configs separated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 14 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; variant/config boundaries preserved"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-161",
+      "brand": "Philips",
+      "model": "PageWriter TC50",
+      "category": "ecg_defibrillation",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "PageWriter TC50 Cardiograph",
+            "udi_di": "00884838026568",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 1,
+        "udi_di": "00884838026568",
+        "status": "exact_udi_found_multi_config",
+        "note": "Exact UDI matches; configs separated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 14 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; variant/config boundaries preserved"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-162",
+      "brand": "ZOLL",
+      "model": "X Series",
+      "category": "ecg_defibrillation",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "620-0240011-01",
+            "udi_di": "00847946018856",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "620-0220510-01",
+            "udi_di": "00847946018689"
+          },
+          {
+            "model": "620-2131011-01-66",
+            "udi_di": "00847946020422"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "00847946018856",
+        "status": "exact_udi_found_multi_config",
+        "note": "41 UDI results total; 3 representative configs recorded"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 14 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; variant/config boundaries preserved"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-163",
+      "brand": "ZOLL",
+      "model": "R Series",
+      "category": "ecg_defibrillation",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "30000001001010012",
+            "udi_di": "00847946002411"
+          },
+          {
+            "model": "30001001001130012",
+            "udi_di": "00847946017293"
+          },
+          {
+            "model": "30001000001010012",
+            "udi_di": "00847946017125"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "00847946002411",
+        "status": "exact_udi_found_multi_config",
+        "note": "50 UDI results total; 3 representative configs recorded"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 14 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; variant/config boundaries preserved"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-164",
+      "brand": "ZOLL",
+      "model": "AED Plus",
+      "category": "ecg_defibrillation",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "70100001102011010",
+            "udi_di": "00847946096229",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "23800010102011010",
+            "udi_di": "00847946056452",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "8000-004016-01",
+            "udi_di": "00847946056650",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "00847946096229",
+        "status": "exact_udi_found_multi_config",
+        "note": "49 UDI results total; 3 representative configs recorded"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 14 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; variant/config boundaries preserved"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-165",
+      "brand": "Medtronic",
+      "model": "LIFEPAK 15",
+      "category": "ecg_defibrillation",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "41577",
+            "udi_di": "00883873870259"
+          },
+          {
+            "model": "41577",
+            "udi_di": "00883873870464"
+          },
+          {
+            "model": "41577",
+            "udi_di": "00883873870396"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "00883873870259",
+        "status": "exact_udi_found_multi_config",
+        "note": "50 UDI results total; 3 representative LIFEPAK 15 records recorded"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 14 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; variant/config boundaries preserved"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-166",
+      "brand": "Medtronic",
+      "model": "LIFEPAK 20e",
+      "category": "ecg_defibrillation",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "99507",
+            "brand": "LIFEPAK 20 and LIFEPAK 20e defibrillator/monitors",
+            "udi_di": "00885074854526",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "99507",
+            "udi_di": "00885074515267/00883873813768"
+          },
+          {
+            "model": "94507",
+            "brand": "RELI LIFEPAK 20E (reprocessed)",
+            "udi_di": "00883873862933",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "00885074854526",
+        "status": "exact_udi_found_multi_config",
+        "note": "50 UDI results total; includes REPROCESSED RELI variant (94507) separated from new LIFEPAK 20e; do not merge"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 14 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; variant/config boundaries preserved"
+      ]
+    }
+  ]
+}
