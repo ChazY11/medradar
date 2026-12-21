@@ -268,7 +268,7 @@
       "model": "A7",
       "category": "anesthesia_machine",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -287,16 +287,43 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 6 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf14/K142552.pdf",
+          "title": "FDA K142552 510(k) — Mindray A7 Anesthesia System (10 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K142552)",
+          "value": "A7 Anesthesia System used to administer continuously or intermittently a general inhalation anesthetic and maintain ventilation; intended for licensed clinicians, patients requiring anesthesia within a healthcare facility; adult and pediatric populations; prescription use",
+          "source": "K142552 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K142552)",
+          "value": "Continuous flow inhalation gas anesthesia system delivering anesthetic vapor with automatic and manual ventilation modes; monitors O2, CO2, N2O and agent concentration (Desflurane, Isoflurane, Enflurane, Sevoflurane, Halothane); main unit (anesthetic ventilator and flow meter monitor assembly) plus detachable breathing system",
+          "source": "K142552 Device Description",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Gas Machine For Anesthesia Or Analgesia, Class II, 21 CFR 868.5160, product code BSZ; K142552 decision 2015-01-23; later A7 K151954/K171292/K253330 separate; A9 K201957 separate",
+          "source": "K142552 p1 + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Numeric ranges/modes details not fully extracted",
+        "UDI 06944904039695 exact; gas module accessory excluded; A9 values not merged"
       ],
       "quality_flags": [
-        "Exact machine UDI found; accessory excluded"
+        "Exact machine UDI found; accessory excluded",
+        "Upgraded C->B with K142552 official 510k"
       ]
     },
     {
