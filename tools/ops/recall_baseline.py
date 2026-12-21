@@ -50,6 +50,14 @@ date 与一手记录相差 ≤ ±`SAME_EVENT_DAYS` 天），drifted / unverifiab
 `masimo-rad97-2024`，drift −19 天，正好是 5 条 confirmed 之一）。样本日期被一手来源否掉的行，连 id 与带符号
 的天数一起印出来（JSON 里是 `sample_date_drifted`），让读者看见哪些行的 date 只是「样本这么写」。
 
+**confirmed 日期的分子也有自己的时延中位数。** `latency_median_days` 数的是**样本手填 date** 判为同一件事的行
+（其中含着 3 条 drifted 的日期），所以它答不了「一手来源确认过日期的那些命中，我们是多久看到的」。现在 CLI 在
+confirmed 发现率那一行之后印 `同事件时延·一手来源 confirmed 的日期命中的行 X 天（N 条可计）`，JSON 里是
+`confirmed_latency_median_days`、`confirmed_latency_n`、`confirmed_latency_inconsistent`。规则与头条时延相同
+——每一行有没有数字仍由 `_latency_of` 决定（无公开日期 / 无观测时间 / 观测早于公开日期都不报数），最后一种
+单独印 `时延 未核 N 条（一手来源 confirmed 的日期命中的行）`——**只差在行集**：`confirmed_dates_same_event` 那批
+行，drifted 的行不在其中。没有一行 confirmed 时这个中位数是 `null`，CLI 也不印这一行。
+
 **第三个分母：一手来源见证记录自己的日期（`witness.date`）。** 上面两行判的都是「样本手填的 date」（一个是全
 样本，一个只留 confirmed），而 drifted 那 3 行的日期在一手记录里根本不存在。所以核验产物里每条见证记录自己
 的日期（`witness.date`，一手来源真的印过的那天）再算一次：`同事件发现·只算一手来源见证记录的日期 X/8`，
@@ -693,6 +701,14 @@ def run(db: str, baseline_path: str) -> dict:
                        if verdicts_apply and item.get("sample_date_verdict") == "confirmed"]
     confirmed_same = [item for item in confirmed_items if item.get("same_event")]
     confirmed_rate = round(len(confirmed_same) / len(confirmed_items), 3) if confirmed_items else None
+    # 「披露到发现的延迟」在**一手来源确认过的日期**上是什么数，此前没有一行回答：`confirmed_dates_same_event`
+    # 只有一个计数，时延却只在整个 headline 分母（含 3 条 drifted）与见证日期分母上算。这两个中位数**只差在行集**，
+    # 不差在规则：每一行有没有数字仍由 `_latency_of` 决定（无公开日期 / 无观测 / 观测早于公开日期都不报数），
+    # 最后一种与 headline 一样被计数而不是被悄悄丢掉。
+    confirmed_latencies = [item["latency_days"] for item in confirmed_same
+                           if item.get("latency_days") is not None]
+    confirmed_latency_inconsistent = sum(
+        1 for item in confirmed_same if item.get("latency_missing") == "observed_before_disclosed")
     # 第三个分母：**一手来源见证记录自己的日期**（`witness.date`），不是样本手填的 date，也不是「只留 confirmed」。
     # 它回答的是一个比前两个都更靠近事实的问题：「一手来源当天打印的那条记录，我们看到了没有」。判据与发现率
     # 相同（命中行世界日期与该日期相差 ≤ `SAME_EVENT_DAYS` 天），但分母不同：可检索、且核验产物给了一条带日期的
@@ -748,6 +764,15 @@ def run(db: str, baseline_path: str) -> dict:
             "discovery_rate_confirmed_dates": confirmed_rate,
             "confirmed_dates_rated": len(confirmed_items),
             "confirmed_dates_same_event": len(confirmed_same),
+            # The latency of that numerator on its **own** denominator (`confirmed_dates_same_event`), the rows
+            # whose hand-typed date a primary source confirmed **and** whose hit is the same event. Same rules as
+            # `latency_median_days`: a row with no public date, no observation, or an observation before its own
+            # public date has no number (`_latency_of` names which) and leaves the median; the last kind is
+            # counted, not silently dropped.
+            "confirmed_latency_median_days": (round(statistics.median(confirmed_latencies), 1)
+                                              if confirmed_latencies else None),
+            "confirmed_latency_n": len(confirmed_latencies),
+            "confirmed_latency_inconsistent": confirmed_latency_inconsistent,
             # The same question again, judged against the witness record's **own** date (`witness.date`) - the
             # date a primary source actually printed - with its own denominator. Drifted rows stay in this one:
             # their witness date exists in the primary record even when the sample's hand-typed date does not.
@@ -932,6 +957,20 @@ def main(argv: list[str] | None = None) -> int:
                   f"{report['confirmed_dates_same_event']}/{report['confirmed_dates_rated']} ({rate:.1f}%)"
                   f"   ← 分母 {report['confirmed_dates_rated']} = {report['events_rated']} 条 rated 里 "
                   f"date 与一手记录相差 ≤{SAME_EVENT_DAYS} 天的行；drifted / unverifiable / absent 不计入")
+            # The number a reader asks for next: 「一手来源确认过日期的那些命中，我们是多久看到的」. It sits
+            # on the numerator above (each taking its own row's latency) and carries its own count, because the
+            # headline `同事件时延中位数` is over another set of rows (it keeps the drifted ones).
+            confirmed_median = report["confirmed_latency_median_days"]
+            print(f"同事件时延·一手来源 confirmed 的日期命中的行 "
+                  f"{'—' if confirmed_median is None else f'{confirmed_median} 天'}"
+                  f"（{report['confirmed_latency_n']} 条可计）"
+                  f"   ← 只算上一行分子里的 {report['confirmed_dates_same_event']} 条命中，"
+                  f"各取该行的时延；无公开日期 / 观测早于公开日期的行不报时延")
+            if report["confirmed_latency_inconsistent"]:
+                print(f"时延 未核 {report['confirmed_latency_inconsistent']} 条"
+                      f"（一手来源 confirmed 的日期命中的行）："
+                      f"这些行的首次观测时间**早于**它自己的公开日期——两个日期相矛盾，"
+                      f"负时延不是发现速度，也不计入中位数")
         else:
             print(f"同事件发现·只算一手来源 confirmed 的日期 —"
                   f"（没有一行 confirmed，这个分母是空的：一手来源没有确认过任何一个样本日期）")

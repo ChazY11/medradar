@@ -167,3 +167,15 @@ confirmed 之一），空台账上是 `0/10` 与 `0/5`。样本日期被一手�
 2022-01-19，标题 `Medtronic HawkOne Directional Atherectomy catheter recall`）印
 `命中词 公司 Medtronic（1/1） · 产品 HawkOne / Directional Atherectomy / catheter（3/3）`。未命中的行仍在 JSON
 里带 `company_words_offered` / `product_words_offered`，所以漏报仍可与命中按同一分母比较。
+
+**Confirmed 日期的命中也有自己的时延中位数（2026-12-21）**：`latency_median_days` 数的是**样本手填 date** 判为
+同一件事的行（其中含着 3 条 drifted 的日期），所以它答不了「一手来源确认过日期的那些命中，我们是多久看到的」。
+现在 CLI 在 `同事件发现·只算一手来源 confirmed 的日期` 那一行之后印
+`同事件时延·一手来源 confirmed 的日期命中的行 X 天（N 条可计）`，JSON 里是 `confirmed_latency_median_days`、
+`confirmed_latency_n`、`confirmed_latency_inconsistent`。规则与头条时延相同（无公开日期 / 无观测时间 / 观测早于
+公开日期都不报数，最后一种单独印 `时延 未核 N 条（一手来源 confirmed 的日期命中的行）`），**只差在行集**：
+只算 `confirmed_dates_same_event` 那批行，drifted 的行不在其中。实测（合成台账 2026-12-21：Masimo 样本 date
+2024-05-01 判 confirmed、公开 2024-04-20、首次观测 2024-04-25；Getinge 样本 date 2024-02-01 判 drifted +104 天、
+公开 2024-02-10、首次观测 2024-03-01）：头条 `同事件时延中位数 12.5 天（2 条可计）`（5.0 与 20.0 的中位），
+confirmed 行为 `同事件时延·一手来源 confirmed 的日期命中的行 5.0 天（1 条可计）`——两个中位数各自只在自己的
+行集上算，互不代答。没有一行 confirmed（核验产物缺失或过期）时中位数是 `null`，CLI 也不印这一行。
