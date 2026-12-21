@@ -513,7 +513,7 @@
       "product_name": "GE HealthCare Dash 4000",
       "category": "patient_monitor",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "udi_di": null,
@@ -525,16 +525,42 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI query (batch P2 monitor scan 2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf5/K051367.pdf",
+          "title": "FDA K051367 510(k) — DASH 3000/4000/5000 Patient Monitor (5 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Intended use (K051367)",
+          "value": "DASH 3000/4000/5000 Patient Monitor intended for use under direct supervision of licensed healthcare practitioner; monitor physiologic parameter data on adult, pediatric and neonatal patients; designed as bedside, portable, and transport monitor for all professional medical facilities and medical transport modes including emergency department, operating room, post-anesthesia recovery, critical care, surgical ICU, respiratory ICU, coronary care, medical ICU etc.",
+          "source": "K051367 Intended Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Parameters/features (K051367)",
+          "value": "Monitor, display and print ECG, invasive blood pressure, non-invasive blood pressure, oxygen saturation, temperature, impedance respiration, end-tidal CO2, oxygen, nitrous oxide, anesthetic agents; features arrhythmia, cardiac output, cardiac and pulmonary calculations, dose calculations, PA wedge, ST analysis, interpretive 12-lead ECG analysis (12SL); network interface for display/transfer of network available patient data",
+          "source": "K051367 Device Description",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Multiple Class II classifications incl 21 CFR 870.1025 MHX, 870.2300 DRT, 870.2700 DQA, 870.1130, 870.1425, 870.2340 etc.; K051367 (2005-06-20); predicates K033304 Dash 3000/4000, K012891 N-595, K983684 Datex Ohmeda SpO2, K040183 Aspect; later K073462 etc separate; Dash 3000/5000 not merged",
+          "source": "K051367 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted; numeric parameters pending",
         "510(k)/regulatory records not individually verified in this batch",
-        "Variant/config-specific mapping pending"
+        "Variant/config-specific mapping pending",
+        "UDI mapping pending; Dash 3000/5000 not merged; later K073462 separate"
       ],
       "quality_flags": [
-        "No exact UDI found; C-level identity gap"
+        "No exact UDI found; C-level identity gap",
+        "Upgraded C->B with K051367 official 510k"
       ]
     },
     {
