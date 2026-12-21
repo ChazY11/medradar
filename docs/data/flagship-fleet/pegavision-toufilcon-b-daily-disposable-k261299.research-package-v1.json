@@ -1,0 +1,131 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "pegavision-toufilcon-b-daily-disposable-k261299",
+  "slug": "pegavision-toufilcon-b-daily-disposable-k261299",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Pegavision (Toufilcon B) Daily Disposable Soft (Hydrophilic) Contact Lenses; Pegavision (Toufilcon B) Soft (Hydrophilic) Contact Lenses 医疗器械技术档案",
+  "title_en": "Pegavision (Toufilcon B) Daily Disposable Soft (Hydrophilic) Contact Lenses; Pegavision (Toufilcon B) Soft (Hydrophilic) Contact Lenses",
+  "executive_summary_zh": "本文件为 Pegavision (Toufilcon B) 日抛及软性（亲水）接触镜的 510(k) 摘要（K261299）。镜片为透明或可见性着色，含 UV 阻断剂，提供球面、非球面、散光、多焦及多焦散光设计。镜片材料 Toufilcon B 为共聚物，采用浇铸成型与湿热灭菌。",
+  "technical_intro_zh": "镜片材料 Toufilcon B 为共聚物；采用浇铸成型（Cast-molding）生产，湿热（Moist Heat）灭菌，包装溶液为硼酸盐缓冲盐水。",
+  "identity": {
+    "manufacturer": "Pegavision Corporation",
+    "brand": "Pegavision (Toufilcon B) Daily Disposable Soft (Hydrophilic) Contact Lenses; Pegavision (Toufilcon B) Soft (Hydrophilic) Contact Lenses",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "LPL",
+    "k_numbers": [
+      "K261299"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "含水量",
+      "value": "50%±2% %",
+      "condition": "主体器械与 predicate 的含水量均为 50%±2%。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Pegavision (Toufilcon B) Daily Disposable Soft (Hydrophilic) Contact Lenses; Pegavision (Toufilcon B) Soft (Hydrophilic) Contact Lenses"
+    },
+    {
+      "parameter": "透氧性",
+      "value": "91 x10-11 (cm2/s)ȴmlO2/(ml × mmHg)ȵ",
+      "condition": "主体器械与 predicate 的透氧性均为 91。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Pegavision (Toufilcon B) Daily Disposable Soft (Hydrophilic) Contact Lenses; Pegavision (Toufilcon B) Soft (Hydrophilic) Contact Lenses"
+    },
+    {
+      "parameter": "光透射率",
+      "value": "95±5% %",
+      "condition": "主体器械与 predicate 的光透射率均为 95±5%。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Pegavision (Toufilcon B) Daily Disposable Soft (Hydrophilic) Contact Lenses; Pegavision (Toufilcon B) Soft (Hydrophilic) Contact Lenses"
+    },
+    {
+      "parameter": "屈光度范围",
+      "value": "+6.00D ~ -12.25D D",
+      "condition": "主体器械与 predicate 的屈光度范围相同。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Pegavision (Toufilcon B) Daily Disposable Soft (Hydrophilic) Contact Lenses; Pegavision (Toufilcon B) Soft (Hydrophilic) Contact Lenses"
+    },
+    {
+      "parameter": "柱镜度数范围",
+      "value": "-0.25D ~ -3.50D D",
+      "condition": "主体器械与 predicate 的柱镜度数范围相同。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Pegavision (Toufilcon B) Daily Disposable Soft (Hydrophilic) Contact Lenses; Pegavision (Toufilcon B) Soft (Hydrophilic) Contact Lenses"
+    },
+    {
+      "parameter": "附加度数范围",
+      "value": "+0.25D ~ +3.00D D",
+      "condition": "主体器械与 predicate 的附加度数范围相同。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Pegavision (Toufilcon B) Daily Disposable Soft (Hydrophilic) Contact Lenses; Pegavision (Toufilcon B) Soft (Hydrophilic) Contact Lenses"
+    },
+    {
+      "parameter": "折射率",
+      "value": "1.405",
+      "condition": "主体器械与 predicate 的折射率均为 1.405。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Pegavision (Toufilcon B) Daily Disposable Soft (Hydrophilic) Contact Lenses; Pegavision (Toufilcon B) Soft (Hydrophilic) Contact Lenses"
+    }
+  ],
+  "components": [
+    {
+      "component": "Toufilcon B 镜片材料",
+      "role": "镜片材料为 Toufilcon B 共聚物。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "UV 阻断剂",
+      "role": "镜片含 UV 阻断剂。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "包装溶液",
+      "role": "包装溶液为硼酸盐缓冲盐水。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "镜片直径、基弧、中心厚度的具体数值未在文本中给出。",
+    "多焦散光设计的验证与确认测试具体数据及接受标准未在文本中列出。",
+    "UV 阻断剂的具体成分及 UV 阻断等级的具体数值未在文本中给出。",
+    "Toufilcon B 共聚物的完整化学组成未在文本中给出。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

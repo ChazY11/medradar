@@ -1,0 +1,215 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "ai-contouring-va10a-k261306",
+  "slug": "ai-contouring-va10a-k261306",
+  "title_zh": "AI Contouring (VA10A) 医疗器械技术档案",
+  "title_en": "AI Contouring (VA10A)",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T17:05:07Z",
+    "product_id": "ai-contouring-va10a-k261306",
+    "k_number": "K261306",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 12,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K261306",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "b4eb13b0254ee59bad0b95f246509333b5062aba1025882af15ec1ba01202055",
+          "bytes": 1095636
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 28,
+          "chars": 96300,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 0,
+          "verified_claims": 10,
+          "verified_components": 2,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 10
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.909,
+          "rejected": 1
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 5906
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "publications": 5,
+          "trials": 1,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 4
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Varian Medical Systems",
+    "brand": "AI Contouring (VA10A)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "QKB",
+    "k_numbers": [
+      "K261306"
+    ]
+  },
+  "device_description": "AI Contouring（VA10A）是一款后处理软件，使用基于深度学习的算法自动勾画 CT 和 MR 结构，包括已知（已诊断）的脑转移灶。生成的轮廓可作为放射治疗计划临床工作流程的输入，并须与治疗计划系统等适当软件配合使用以审核、编辑和接受轮廓。",
+  "specifications": {},
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K261306 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261306.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K261306 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K261306%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 AI Contouring (VA10A)",
+      "url": "https://api.fda.gov/device/udi.json?search=AI+Contouring+(VA10A)",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K261306）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K261306%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K261306）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K261306%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未提供具体的分割准确性数值（如 Dice、ASSD 结果）。",
+    "文本未提供临床验证的具体样本量或研究结果数据。",
+    "文本未列出具体的硬件/软件运行环境要求或系统配置。",
+    "文本未提供具体的性能测试通过标准或阈值。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 12,
+    "checks_total": 13
+  }
+}

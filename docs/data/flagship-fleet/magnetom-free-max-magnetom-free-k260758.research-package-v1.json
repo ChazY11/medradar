@@ -1,0 +1,52 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "magnetom-free-max-magnetom-free-k260758",
+  "slug": "magnetom-free-max-magnetom-free-k260758",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "MAGNETOM Free.Max; MAGNETOM Free.Star 医疗器械技术档案",
+  "title_en": "MAGNETOM Free.Max; MAGNETOM Free.Star",
+  "executive_summary_zh": "本文件为 MAGNETOM Free.Max 与 MAGNETOM Free.Star 磁共振诊断设备（软件 Syngo MR XB10）的 510(k) 摘要，分类为 21 CFR 892.1000 磁共振诊断设备，Class II，产品代码 LNH、MOS。申办方称其与已上市 predicate 设备 MAGNETOM Free.Max 与 MAGNETOM Free.Star（软件 syngo MR XA80A，K251822）具有相同预期用途和基本相同技术特征，并已完成非临床测试。",
+  "technical_intro_zh": "文本说明受试设备与 predicate 在运行环境、编程语言、操作系统和性能方面实质等同，符合医疗器械软件标准 IEC 62304 及其他相关 IEC 和 NEMA 标准；与 predicate 存在新技术特征差异，包括新的和修改的硬件与软件功能，这些差异已通过测试。",
+  "identity": {
+    "manufacturer": "Siemens Shenzhen Magnetic Resonance , Ltd.",
+    "brand": "MAGNETOM Free.Max; MAGNETOM Free.Star",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "LNH",
+    "k_numbers": [
+      "K260758"
+    ]
+  },
+  "key_parameters": [],
+  "components": [
+    {
+      "component": "局部线圈（Coils）",
+      "role": "文本在性能测试表中列出线圈作为受试硬件/软件之一，并说明图像显示取决于系统配置的可选局部线圈。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "软件 Syngo MR XB10",
+      "role": "受试设备所配软件，文本称其包含已在参考设备上获批的硬件和软件。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "本文件未提供具体性能测试数值结果或台架测试参数。",
+    "本文件未提供磁场强度、孔径、梯度等设备规格参数。",
+    "本文件未提供临床图像样本的具体数量或评价方法细节。",
+    "本文件未提供与 predicate 技术差异的具体清单。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

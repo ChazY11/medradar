@@ -1,0 +1,217 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "bariatric-heavy-duty-wheelchair-yj-k260141",
+  "slug": "bariatric-heavy-duty-wheelchair-yj-k260141",
+  "title_zh": "Bariatric Heavy Duty Wheelchair (YJ-010V, YJ-010C) 医疗器械技术档案",
+  "title_en": "Bariatric Heavy Duty Wheelchair (YJ-010V, YJ-010C)",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:42:16Z",
+    "product_id": "bariatric-heavy-duty-wheelchair-yj-k260141",
+    "k_number": "K260141",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 11,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K260141",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "8a6629a35e75f9a1602cf5d48cf07c56f82481ec2e15fbf637ca885c64274ecb",
+          "bytes": 2757354
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 13,
+          "chars": 31401,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 1,
+          "verified_claims": 9,
+          "verified_components": 6,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 9
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.818,
+          "rejected": 2
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 4661
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Zhenjiang Assure Medical Equipment Co., Ltd.",
+    "brand": "Bariatric Heavy Duty Wheelchair (YJ-010V, YJ-010C)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "IOR",
+    "k_numbers": [
+      "K260141"
+    ]
+  },
+  "device_description": "YJ-010V 与 YJ-010C 为手动机械轮椅，可折叠以便运输，用于为限于坐姿者提供移动能力。设备由主车架、座椅、两个可调脚踏板和四个车轮等组成，后轮带手圈，并配有作用于后轮胎的制动器及两个推手。",
+  "specifications": {
+    "YJ-010V 最差靠背角度": "7 °"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K260141 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k260141.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K260141 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K260141%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 Bariatric Heavy Duty Wheelchair (YJ-010V, YJ-010C)",
+      "url": "https://api.fda.gov/device/udi.json?search=Bariatric+Heavy+Duty+Wheelchair+(YJ-010V,+YJ-010C)",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K260141）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K260141%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K260141）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K260141%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未提供展开尺寸、收纳尺寸、设备重量、承重能力、轮胎尺寸等具体数值。",
+    "文本未提供各型号的详细技术规格表。",
+    "文本未提供临床或使用者研究数据。",
+    "文本未提供生物相容性新测试数据。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 11,
+    "checks_total": 13
+  }
+}

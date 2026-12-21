@@ -1,0 +1,217 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "reusable-smartpeg-k261987",
+  "slug": "reusable-smartpeg-k261987",
+  "title_zh": "Reusable SmartPeg 医疗器械技术档案",
+  "title_en": "Reusable SmartPeg",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:42:22Z",
+    "product_id": "reusable-smartpeg-k261987",
+    "k_number": "K261987",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 11,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K261987",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "38bc60c1472280367d5d81b870d3af9d728f593f9d1603da5260e3925be93ef8",
+          "bytes": 725576
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 10,
+          "chars": 30346,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 1,
+          "verified_claims": 9,
+          "verified_components": 2,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 9
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 1.0,
+          "rejected": 0
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 4483
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Osstell AB",
+    "brand": "Reusable SmartPeg",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "EKX",
+    "k_numbers": [
+      "K261987"
+    ]
+  },
+  "device_description": "Reusable SmartPeg 是 Osstell AB 的牙科种植体稳定性分析仪配件，与 Osstell ISQ 设备配合使用，用于测量口腔及颌面区域种植体的稳定性。该产品以非无菌形式交付，需在患者之间进行清洁、消毒和灭菌，最多可再处理 20 次。其工作原理与一次性 SmartPeg 相同，仅材料涂层和可重复处理性有所改变。",
+  "specifications": {
+    "可再处理次数": "20 times"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K261987 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261987.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K261987 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K261987%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 Reusable SmartPeg",
+      "url": "https://api.fda.gov/device/udi.json?search=Reusable+SmartPeg",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K261987）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K261987%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K261987）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K261987%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未提供具体的 ISQ 性能数值或接受标准。",
+    "文本未提供灭菌验证的具体参数（如温度、时间）。",
+    "文本未提供再处理 20 次后的具体性能数据。",
+    "文本未提供生物相容性测试的具体结果。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 11,
+    "checks_total": 13
+  }
+}

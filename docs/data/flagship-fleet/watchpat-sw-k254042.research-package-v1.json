@@ -1,0 +1,116 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "watchpat-sw-k254042",
+  "slug": "watchpat-sw-k254042",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "WatchPAT SW 医疗器械技术档案",
+  "title_en": "WatchPAT SW",
+  "executive_summary_zh": "WatchPAT SW 是一款软件，用于分析 WatchPAT 设备（WP300、WP1、WP400）记录的数据，并自动生成呼吸指数、睡眠分期、鼾声水平和体位。该软件在医疗专业人员指导下用于辅助诊断阻塞性和中枢性睡眠相关呼吸障碍。本次提交更新了睡眠分期和事件检测算法，并新增呼吸暂停指数（AI）和觉醒指数（ArI）两个输出。",
+  "technical_intro_zh": "该软件为不进行持续学习的机器学习医疗器械（MLMD），对给定输入始终产生相同输出；输入信号与 predicate 相同，使用神经网络模型和其他分类器改进事件检测和睡眠分期算法。模型训练使用超过900例 WatchPAT 夜间研究数据，这些数据与实验室多导睡眠图（PSG）同步采集，并由经验丰富的睡眠实验室技术人员/医师手动评分作为监督学习参考。",
+  "identity": {
+    "manufacturer": "Itamar Medical , Ltd.",
+    "brand": "WatchPAT SW",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "MNR",
+    "k_numbers": [
+      "K254042"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "AHI3% 灵敏度（TH≥15）",
+      "value": "0.91",
+      "condition": "AHI3% 在阈值≥15时的灵敏度",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "WatchPAT SW"
+    },
+    {
+      "parameter": "AHI3% 特异度（TH≥15）",
+      "value": "0.93",
+      "condition": "AHI3% 在阈值≥15时的特异度",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "WatchPAT SW"
+    },
+    {
+      "parameter": "AHI4% 灵敏度（TH≥15）",
+      "value": "0.92",
+      "condition": "AHI4% 在阈值≥15时的灵敏度",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "WatchPAT SW"
+    },
+    {
+      "parameter": "AHI4% 特异度（TH≥15）",
+      "value": "0.96",
+      "condition": "AHI4% 在阈值≥15时的特异度",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "WatchPAT SW"
+    },
+    {
+      "parameter": "RDI3% 灵敏度（TH≥15）",
+      "value": "0.87",
+      "condition": "RDI3% 在阈值≥15时的灵敏度",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "WatchPAT SW"
+    },
+    {
+      "parameter": "RDI4% 灵敏度（TH≥15）",
+      "value": "0.90",
+      "condition": "RDI4% 在阈值≥15时的灵敏度",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "WatchPAT SW"
+    },
+    {
+      "parameter": "AHIc3% 灵敏度（TH≥10）",
+      "value": "0.88",
+      "condition": "AHIc3% 在阈值≥10时的灵敏度",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "WatchPAT SW"
+    },
+    {
+      "parameter": "AHIc4% 灵敏度（TH≥10）",
+      "value": "0.93",
+      "condition": "AHIc4% 在阈值≥10时的灵敏度",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "WatchPAT SW"
+    }
+  ],
+  "components": [],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未列出软件的具体组件或模块清单。",
+    "文本未提供软件版本号或具体算法细节。",
+    "文本未提供临床研究中各输出的完整置信区间或样本量分层信息。",
+    "文本未说明软件运行所需的硬件平台或操作系统要求。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

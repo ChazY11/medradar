@@ -1,0 +1,104 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "arthrex-beaming-k262975",
+  "slug": "arthrex-beaming-k262975",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Arthrex Beaming System 医疗器械技术档案",
+  "title_en": "Arthrex Beaming System",
+  "executive_summary_zh": "Arthrex Beaming System 是一种骨固定装置系统，由 316L 不锈钢（符合 ASTM F138）制成，提供空心（cannulated）和实心（solid）两种选项。梁的直径为 5 mm 至 8 mm，长度为 50 mm 至 170 mm。该装置用于足部和踝部骨折、融合、截骨及骨不连的稳定、重建与固定。",
+  "technical_intro_zh": "文本仅说明其为不锈钢（316L，ASTM F138）骨固定装置系统，提供空心与实心两种选项；未描述具体工作原理。",
+  "identity": {
+    "manufacturer": "Arthrex, Inc.",
+    "brand": "Arthrex Beaming System",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "HWC",
+    "k_numbers": [
+      "K262975"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "梁直径范围",
+      "value": "5 mm to 8 mm mm",
+      "condition": "梁的直径范围。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Arthrex Beaming System"
+    },
+    {
+      "parameter": "梁长度范围",
+      "value": "50 mm to 170 mm mm",
+      "condition": "梁的长度范围。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Arthrex Beaming System"
+    },
+    {
+      "parameter": "测试泡沫密度（跖骨/楔骨区）",
+      "value": "15 pcf",
+      "condition": "本次 510(k) 测试使用 15 pcf 泡沫块代表跖骨/楔骨区域。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Arthrex Beaming System"
+    },
+    {
+      "parameter": "测试泡沫密度（舟骨/距骨区）",
+      "value": "20 pcf",
+      "condition": "本次 510(k) 测试使用 20 pcf 泡沫块代表舟骨/距骨区域。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Arthrex Beaming System"
+    },
+    {
+      "parameter": "predicate 测试泡沫密度",
+      "value": "30 pcf",
+      "condition": "predicate 装置 K254215 原测试使用 30 pcf 聚氨酯泡沫。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Arthrex Beaming System"
+    }
+  ],
+  "components": [
+    {
+      "component": "Beams（梁）",
+      "role": "不锈钢（316L，ASTM F138）制成的固定梁，提供空心和实心两种选项，直径 5–8 mm，长度 50–170 mm。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "包装（双 PETG 泡罩托盘 + Tyvek 盖材）",
+      "role": "一次性、Gamma 灭菌装置采用双 PETG 泡罩托盘配 Tyvek 盖材包装。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供具体失效扭矩数值或接受标准数值。",
+    "未提供样本量、统计结果或具体测试数据。",
+    "未提供 MRI 参数的具体数值（如场强、SAR 等）。",
+    "未提供临床研究数据。",
+    "未描述装置的具体工作原理或手术操作方式。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

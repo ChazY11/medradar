@@ -1,0 +1,141 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "stedi-scan-k253840",
+  "slug": "stedi-scan-k253840",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "STEDI Scan Device 医疗器械技术档案",
+  "title_en": "STEDI Scan Device",
+  "executive_summary_zh": "STEDI Scan Device 是一种生物阻抗谱设备，用于监测易发生脑液体容量变化的患者。该设备通过射频线圈无创评估头部左右两侧的生物阻抗，并由软件处理信号后向临床医生提供反映脑液体容量状态的单一数值——生物阻抗不对称评分（BAS）。",
+  "technical_intro_zh": "采用多频生物阻抗谱和低功率射频电流，通过射频线圈无创监测生物组织对射频线圈响应的生物阻抗变化；软件处理信号数据并输出生物阻抗不对称评分（BAS）。",
+  "identity": {
+    "manufacturer": "Stroke DX",
+    "brand": "STEDI Scan Device",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "QAF",
+    "k_numbers": [
+      "K253840"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "频率范围",
+      "value": "0.5-30 MHz",
+      "condition": "受试设备的射频电流频率范围。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "STEDI Scan Device"
+    },
+    {
+      "parameter": "重量",
+      "value": "18.6 lbs",
+      "condition": "受试设备物理尺寸中的重量。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "STEDI Scan Device"
+    },
+    {
+      "parameter": "长度",
+      "value": "19.8 inches",
+      "condition": "受试设备物理尺寸中的长度。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "STEDI Scan Device"
+    },
+    {
+      "parameter": "宽度",
+      "value": "16.8 inches",
+      "condition": "受试设备物理尺寸中的宽度。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "STEDI Scan Device"
+    },
+    {
+      "parameter": "高度",
+      "value": "15.1 inches",
+      "condition": "受试设备物理尺寸中的高度。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "STEDI Scan Device"
+    },
+    {
+      "parameter": "电压",
+      "value": "100 – 240 V",
+      "condition": "电源电压范围。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "STEDI Scan Device"
+    },
+    {
+      "parameter": "频率",
+      "value": "50 – 60 Hz",
+      "condition": "电源频率范围。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "STEDI Scan Device"
+    },
+    {
+      "parameter": "电流",
+      "value": "2.71 amp",
+      "condition": "受试设备电源适配器电流。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "STEDI Scan Device"
+    }
+  ],
+  "components": [
+    {
+      "component": "STEDI Device",
+      "role": "设备主体，与控制器及医用电源共同构成系统。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "STEDI Controller",
+      "role": "系统控制器。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "medical-grade power supply",
+      "role": "医用级电源。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供 BAS 的具体数值范围或阈值。",
+    "文本未提供健康志愿者研究的详细样本量、统计结果或临床性能数据。",
+    "文本未提供设备的详细组件清单或传感器规格。",
+    "文本未提供与 predicate 设备频率范围差异的详细性能数据。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

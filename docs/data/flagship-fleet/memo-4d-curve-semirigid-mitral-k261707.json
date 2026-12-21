@@ -1,0 +1,224 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "memo-4d-curve-semirigid-mitral-k261707",
+  "slug": "memo-4d-curve-semirigid-mitral-k261707",
+  "title_zh": "MEMO 4D Curve Semirigid mitral annuloplasty ring 医疗器械技术档案",
+  "title_en": "MEMO 4D Curve Semirigid mitral annuloplasty ring",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:43:18Z",
+    "product_id": "memo-4d-curve-semirigid-mitral-k261707",
+    "k_number": "K261707",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 11,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K261707",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "udi_di": "08022057015990"
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "5cdf19c3a721750c2a30ed522ad78439f6c9cbe7e92e0faaa4706f5dafa05166",
+          "bytes": 600604
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 8,
+          "chars": 16162,
+          "needs_ocr_pages": 1
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 6,
+          "verified_claims": 14,
+          "verified_components": 5,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": [
+            4
+          ]
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 14
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.933,
+          "rejected": 1
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 5895
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Corcym S.r.l.",
+    "brand": "Memo 4D Curve",
+    "model_510k": "4DC32",
+    "udi_di": "08022057015990",
+    "udi_brand": "Memo 4D Curve",
+    "udi_model_string": "4DC32",
+    "product_code": "KRH",
+    "k_numbers": [
+      "K261707"
+    ]
+  },
+  "device_description": "MEMO 4D Curve™ 是一种半刚性开放式二尖瓣成形环，用于通过重塑二尖瓣环恢复瓣叶对合与瓣膜功能。该器械由超弹性镍钛合金核心、包覆核心的硅胶弹性体及覆有 Carbofilm™ 的针织聚酯织物构成，提供 24 至 42 号共 10 种尺寸，经蒸汽灭菌、无热原、一次性使用。",
+  "specifications": {
+    "尺寸步进": "2 mm",
+    "三维形状起始尺寸": "34 to 42 size",
+    "预期寿命循环次数": "400 million cycles",
+    "对应植入寿命": "10 years",
+    "机械强度安全倍数": "3 times",
+    "货架期": "5 years"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K261707 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261707.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K261707 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K261707%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 MEMO 4D Curve Semirigid mitral annuloplasty ring",
+      "url": "https://api.fda.gov/device/udi.json?search=MEMO+4D+Curve+Semirigid+mitral+annuloplasty+ring",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K261707）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K261707%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K261707）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K261707%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "本文件未提供临床研究数据。",
+    "本文件未给出具体的机械强度、缝线拉出或疲劳测试数值结果。",
+    "本文件未提供各尺寸对应的具体尺寸数值（仅给出尺寸编号与步进）。",
+    "本文件未提供 Carbofilm™ 涂层或 PET 织物的具体材料参数。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 11,
+    "checks_total": 13
+  }
+}

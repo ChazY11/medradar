@@ -1,0 +1,53 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "geniant-cranial-navigated-neurosurgical-posi-k253856",
+  "slug": "geniant-cranial-navigated-neurosurgical-posi-k253856",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Geniant Cranial (Navigated Neurosurgical Positioning Robot) 医疗器械技术档案",
+  "title_en": "Geniant Cranial (Navigated Neurosurgical Positioning Robot)",
+  "executive_summary_zh": "Geniant Cranial 是 Koh Young Technology 的导航神经外科定位机器人，监管分类为 21 CFR 882.4560 立体定向器械（Class II，产品代码 HAW）。本次 510(k)（K253856）针对 SW V3.2 新增的可选软件功能：在安装 Robot Tool Guide（RTG）或 Robot Tool Drive（RTD）时允许机器人移动，以提升工作流程效率。文本称其余系统功能、预期用途和既有安全特性未变。",
+  "technical_intro_zh": "软件以轴位、矢状位和冠状位显示透视方向内容；术前可创建并保存手术路径、创建和操作人体解剖 3D 模型；术中追踪特殊手术工具在患者解剖中的位置并持续更新图像中的工具位置，显示实际位置与路径同术前计划的关系并引导沿计划轨迹操作。",
+  "identity": {
+    "manufacturer": "Koh Young Technology, Inc.",
+    "brand": "Geniant Cranial (Navigated Neurosurgical Positioning Robot)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "HAW",
+    "k_numbers": [
+      "K253856"
+    ]
+  },
+  "key_parameters": [],
+  "components": [
+    {
+      "component": "Robot Tool Guide (RTG)",
+      "role": "机器人工具导向器，可在其安装状态下进行机器人移动（SW V3.2 新功能）。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Robot Tool Drive (RTD)",
+      "role": "机器人工具驱动器，可在其安装状态下进行机器人移动（SW V3.2 新功能）。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供具体性能测试数值结果或台架测试数据。",
+    "未提供临床研究数据。",
+    "未列出具体 predicate 器械名称及详细技术对比内容（仅给出 K241333 编号）。",
+    "未提供机器人定位精度等量化规格参数。",
+    "未提供软件控制措施的具体内容。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

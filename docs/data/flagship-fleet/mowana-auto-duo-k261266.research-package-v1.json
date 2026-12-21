@@ -1,0 +1,150 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "mowana-auto-duo-k261266",
+  "slug": "mowana-auto-duo-k261266",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "MOWANA Auto Duo 医疗器械技术档案",
+  "title_en": "MOWANA Auto Duo",
+  "executive_summary_zh": "MOWANA™ Auto Duo 是一次性使用、无菌的皮下注射笔针，与笔式注射器配合用于皮下注射药物（包括但不限于胰岛素）。该装置具有被动式双端安全机制，使用后可覆盖针头两端以防止意外针刺伤。产品有 G31x4mm、G31x5mm、G31x6mm 和 G31x8mm 四种规格，采用环氧乙烷（ETO）灭菌。",
+  "technical_intro_zh": "装置外壳内含注射用针头，外壳带标准螺纹以连接笔式注射器；外壳内还容纳针头护套、压缩弹簧和保持件，构成笔端安全机制；外壳与枢轴、扭转弹簧和滑块组装于护罩中，构成患者端安全机制。产品密封于带纸盖的容器内，采用环氧乙烷（ETO）灭菌。",
+  "identity": {
+    "manufacturer": "PENTAMASTER MEDIQ SDN BHD",
+    "brand": "MOWANA Auto Duo",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "FMI",
+    "k_numbers": [
+      "K261266"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "针头有效长度（G31x4mm 规格）",
+      "value": "4 mm",
+      "condition": "四种规格之一，针头有效长度为 4mm。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "MOWANA Auto Duo"
+    },
+    {
+      "parameter": "针头有效长度（G31x5mm 规格）",
+      "value": "5 mm",
+      "condition": "四种规格之一，针头有效长度为 5mm。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "MOWANA Auto Duo"
+    },
+    {
+      "parameter": "针头有效长度（G31x6mm 规格）",
+      "value": "6 mm",
+      "condition": "四种规格之一，针头有效长度为 6mm。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "MOWANA Auto Duo"
+    },
+    {
+      "parameter": "针头有效长度（G31x8mm 规格）",
+      "value": "8 mm",
+      "condition": "四种规格之一，针头有效长度为 8mm。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "MOWANA Auto Duo"
+    },
+    {
+      "parameter": "可用性验证评估者人数",
+      "value": "30 evaluators",
+      "condition": "模拟临床使用可用性验证研究纳入 30 名评估者（医护人员和家庭用户），覆盖六种商用笔式注射器。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "MOWANA Auto Duo"
+    },
+    {
+      "parameter": "置信度",
+      "value": "99.80 %",
+      "condition": "装置级置信度-可靠性工程验证的置信度。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "MOWANA Auto Duo"
+    },
+    {
+      "parameter": "可靠性",
+      "value": "99 %",
+      "condition": "装置级置信度-可靠性工程验证的可靠性。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "MOWANA Auto Duo"
+    },
+    {
+      "parameter": "通过样本数",
+      "value": "619/619 samples",
+      "condition": "装置级置信度-可靠性工程验证中全部样本通过。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "MOWANA Auto Duo"
+    }
+  ],
+  "components": [
+    {
+      "component": "外壳（housing）",
+      "role": "容纳注射用针头，带标准螺纹以连接笔式注射器，并容纳笔端安全机制部件。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "针头护套、压缩弹簧和保持件",
+      "role": "位于外壳内，构成笔端安全机制。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "护罩、枢轴、扭转弹簧和滑块",
+      "role": "外壳与这些部件组装形成患者端安全机制。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "容器与纸盖",
+      "role": "针头密封于容器内并带纸盖。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供针头规格（如 31G）以外的具体尺寸、针管材料牌号或组件材料详细清单。",
+    "未提供功能性能测试的具体接受标准与实测数值。",
+    "未提供生物相容性测试的具体项目与结果。",
+    "未提供灭菌验证的具体参数（如 ETO 浓度、暴露时间、残留限值）。",
+    "未提供可用性验证研究中各评估者任务完成率或错误率的详细数据。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

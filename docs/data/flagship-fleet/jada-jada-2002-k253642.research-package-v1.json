@@ -1,0 +1,116 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "jada-jada-2002-k253642",
+  "slug": "jada-jada-2002-k253642",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Jada System (Jada-2002) 医疗器械技术档案",
+  "title_en": "Jada System (Jada-2002)",
+  "executive_summary_zh": "Jada System (Jada-2002) 是一种真空诱导的产后出血控制装置，由硅胶制成的宫内环、宫颈密封圈和真空连接管组成，通过施加真空控制异常产后子宫出血。该提交为 K253642，与已上市 predicate 装置 Jada System (K212757) 实质等同。",
+  "technical_intro_zh": "装置为 41 cm 长的硅胶宫内装置，远端为宫内环，近端有真空连接器；宫内环有 21 个朝向内径的真空孔，外表面有护罩；宫颈密封圈通过鲁尔锁注射器注入 60-120 mL 无菌液体充盈；真空施加至最大 90 mmHg 直至出血受控。",
+  "identity": {
+    "manufacturer": "Organon, LLC",
+    "brand": "JADA System",
+    "model_510k": "8000126/500061",
+    "udi_di": "00893029002830",
+    "udi_brand": "JADA System",
+    "udi_model_string": "8000126/500061",
+    "product_code": "OQY",
+    "k_numbers": [
+      "K253642"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "装置长度",
+      "value": "41 cm",
+      "condition": "Jada System 为 41 cm 长的硅胶宫内装置。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Jada System (Jada-2002)"
+    },
+    {
+      "parameter": "宫颈密封圈充盈液体量",
+      "value": "60-120 mL",
+      "condition": "宫颈密封圈通过鲁尔锁注射器注入 60-120 mL 无菌液体。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Jada System (Jada-2002)"
+    },
+    {
+      "parameter": "真空孔数量",
+      "value": "21 pores",
+      "condition": "宫内环有 21 个朝向内径的真空孔。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Jada System (Jada-2002)"
+    },
+    {
+      "parameter": "最大真空值",
+      "value": "90 mmHg",
+      "condition": "施加真空至最大 90 mmHg 直至出血受控。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Jada System (Jada-2002)"
+    }
+  ],
+  "components": [
+    {
+      "component": "Jada System 宫内装置",
+      "role": "41 cm 长硅胶宫内装置，由远端宫内环和半透明管组成。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "真空管",
+      "role": "市售预灭菌真空管，连接至装置近端真空连接器。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "鲁尔锁注射器",
+      "role": "市售预灭菌鲁尔锁注射器，用于充盈和排空宫颈密封圈。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "宫颈密封圈",
+      "role": "位于宫内环连接处近端的甜甜圈形密封圈，通过鲁尔锁注射器注入 60-120 mL 无菌液体。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "宫内环",
+      "role": "由带 21 个真空孔的环管组成，外表面有护罩。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供非临床性能测试的具体项目或结果。",
+    "文本未提供装置的具体灭菌方法或货架期信息。",
+    "文本未提供完整的组件清单或材料规格。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

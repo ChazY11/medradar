@@ -1,0 +1,97 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "stratafix-symmetric-pds-plus-knotless-k252047",
+  "slug": "stratafix-symmetric-pds-plus-knotless-k252047",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "STRATAFIX Symmetric PDS Plus Knotless Tissue Control Devices 医疗器械技术档案",
+  "title_en": "STRATAFIX Symmetric PDS Plus Knotless Tissue Control Devices",
+  "executive_summary_zh": "STRATAFIX™ Symmetric PDS™ Plus 无结组织控制装置是一种抗菌型聚二氧六环酮单丝合成可吸收缝线，含不超过 2360 μg/m 的三氯生，并染有 D&C Violet No. 2。该装置由带单向锚的缝线、一端手术针和另一端固定片组成，可在不结扎的情况下实现组织对合。本次 510(k) 与已上市 predicate 相比仅更新了说明书，增加高张力闭合的标签内使用说明。",
+  "technical_intro_zh": "由聚对二氧环己酮聚酯制成的抗菌单丝合成可吸收装置，含三氯生抗菌剂；带单向锚的缝线配合一端手术针和另一端固定片，无需打结即可实现组织对合。",
+  "identity": {
+    "manufacturer": "ETHICON, Inc.",
+    "brand": "STRATAFIX Symmetric PDS Plus Knotless Tissue Control Devices",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "NEW",
+    "k_numbers": [
+      "K252047"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "三氯生含量上限",
+      "value": "2360 μg/m",
+      "condition": "装置中 IRGACARE® MP（三氯生）含量不超过该值。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "STRATAFIX Symmetric PDS Plus Knotless Tissue Control Devices"
+    },
+    {
+      "parameter": "无菌保证水平",
+      "value": "10-6",
+      "condition": "与 predicate 相同的灭菌工艺（环氧乙烷）及 SAL。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "STRATAFIX Symmetric PDS Plus Knotless Tissue Control Devices"
+    }
+  ],
+  "components": [
+    {
+      "component": "带单向锚的可吸收缝线",
+      "role": "装置主体为带单向锚的可吸收缝线。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "手术针",
+      "role": "缝线一端配备手术针。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "固定片",
+      "role": "缝线另一端配备固定片。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "IRGACARE® MP（三氯生）",
+      "role": "广谱抗菌剂，含量不超过 2360 μg/m。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "D&C Violet No. 2 染料",
+      "role": "装置使用 D&C Violet No. 2 染色。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "本文件未提供缝线规格（如线径、长度）及锚数量等具体参数。",
+    "本文件未提供两项回顾性研究的具体样本量、效应量或统计结果。",
+    "本文件未提供台架性能测试数据。",
+    "本文件未提供吸收时间或抗张强度保持等性能指标。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

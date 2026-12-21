@@ -1,0 +1,218 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "sk-knee-k253961",
+  "slug": "sk-knee-k253961",
+  "title_zh": "SK Knee System 医疗器械技术档案",
+  "title_en": "SK Knee System",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:42:29Z",
+    "product_id": "sk-knee-k253961",
+    "k_number": "K253961",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 12,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K253961",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "14872bc5bdec3e9a4613639684e239f3e3a0081c28512a7f78fad33f2b577b8d",
+          "bytes": 1796278
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 7,
+          "chars": 17493,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 2,
+          "verified_claims": 14,
+          "verified_components": 4,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 14
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 1.0,
+          "rejected": 0
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 7209
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "publications": 5,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Just Medical Devices (Tianjin) Co., Ltd.",
+    "brand": "SK Knee System",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "JWH",
+    "k_numbers": [
+      "K253961"
+    ]
+  },
+  "device_description": "SK Knee System 是一种用于骨水泥固定的全膝关节置换系统，包含后稳定型（PS）和交叉韧带保留型（CR）两种选择。系统包括左右不对称的 CR/PS 股骨组件、带中央柄的对称胫骨底板、模块化 UHMWPE 胫骨衬垫以及对称单半径穹顶 UHMWPE 髌骨组件。股骨和胫骨底板组件由铸造 CoCrMo 合金制成，髌骨和胫骨衬垫由 UHMWPE 制成。",
+  "specifications": {
+    "髌骨组件厚度选项": "8 or 9 mm",
+    "胫骨组件尺寸数量": "seven sizes"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K253961 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/k253961.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K253961 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K253961%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 SK Knee System",
+      "url": "https://api.fda.gov/device/udi.json?search=SK+Knee+System",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K253961）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K253961%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K253961）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K253961%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "本文件未提供临床研究数据。",
+    "本文件未提供具体的尺寸范围数值（仅说明尺寸数量）。",
+    "本文件未提供器械的具体性能测试数值结果，仅说明满足验收标准。",
+    "本文件未提供可重复使用器械的详细清单或具体设计参数。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 12,
+    "checks_total": 13
+  }
+}

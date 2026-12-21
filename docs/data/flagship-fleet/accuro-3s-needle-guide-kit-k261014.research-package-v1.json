@@ -1,0 +1,76 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "accuro-3s-needle-guide-kit-k261014",
+  "slug": "accuro-3s-needle-guide-kit-k261014",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Accuro® 3S Needle Guide Kit 医疗器械技术档案",
+  "title_en": "Accuro® 3S Needle Guide Kit",
+  "executive_summary_zh": "Accuro® 3S Needle Guide Kit 是 Rivanna Medical 的 II 类诊断超声换能器附件套件（21 CFR 892.1570，产品代码 ITX），用于配合 Accuro® 3S 诊断超声成像系统使用。套件包含针导、导电超声凝胶、探头罩、弹性带、患者铺巾以及带 SafeTrack™ 磁体的针，经环氧乙烷灭菌，一次性使用。FDA 认定其与已上市 predicate 器械实质等同。",
+  "technical_intro_zh": "SafeTrack™ 磁体集成于针座，不与患者直接接触，其发出的磁场由兼容的 Accuro® 3S 超声成像系统探头中的磁传感器检测，以显示针的位置。",
+  "identity": {
+    "manufacturer": "Rivanna Medical, Inc.",
+    "brand": "Accuro® 3S Needle Guide Kit",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "ITX",
+    "k_numbers": [
+      "K261014"
+    ]
+  },
+  "key_parameters": [],
+  "components": [
+    {
+      "component": "Needle Guide",
+      "role": "针导组件",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Probe Cover",
+      "role": "探头罩，包裹换能器并隔离针插入部位",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Elastic Bands",
+      "role": "弹性带，用于稳定针导定位",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Patient Drape",
+      "role": "患者铺巾",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Needle with integrated SafeTrack™ Magnet",
+      "role": "带集成 SafeTrack™ 磁体的针",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供具体尺寸、力值、精度等数值规格。",
+    "文本未提供台架测试的具体结果数值或通过标准。",
+    "文本未提供生物相容性测试的具体结果。",
+    "文本未提供磁体磁场强度或传感器检测距离等参数。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "epiq-inspira-series-diagnostic-ultrasound-k262548",
+  "slug": "epiq-inspira-series-diagnostic-ultrasound-k262548",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "EPIQ Inspira Series Diagnostic Ultrasound System; Affiniti Series Diagnostic Ultrasound System 医疗器械技术档案",
+  "title_en": "EPIQ Inspira Series Diagnostic Ultrasound System; Affiniti Series Diagnostic Ultrasound System",
+  "executive_summary_zh": "本文件为 EPIQ Inspira 系列与 Affiniti 系列诊断超声系统的传统 510(k) 摘要，新增仅软件功能 2D Auto LA，用于成人经胸超声心动图中左心房容积与应变的自动/半自动量化。系统在硬件平台、软件架构、成像模式与基本工作原理上与 predicate 相同，2D Auto LA 整合了 AutoMeasure 与 AutoStrain LA 的功能。",
+  "technical_intro_zh": "2D Auto LA 是 AI 辅助、非自适应（锁定）算法，基于心尖四腔（A4C）与心尖两腔（A2C）视图提供双平面左心房应变与容积测量；所有输出需用户审核、编辑并接受后方可用于临床，用户可回退至手动操作。",
+  "identity": {
+    "manufacturer": "Philips Ultrasound, LLC",
+    "brand": "EPIQ Inspira Series Diagnostic Ultrasound System; Affiniti Series Diagnostic Ultrasound System",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "IYN",
+    "k_numbers": [
+      "K262548"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "LA ESV 预设接受标准",
+      "value": "±46 %",
+      "condition": "双平面左心房舒张末期容积的一致性预设接受标准。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "EPIQ Inspira Series Diagnostic Ultrasound System; Affiniti Series Diagnostic Ultrasound System"
+    },
+    {
+      "parameter": "LASr ED 预设接受标准",
+      "value": "±28 %",
+      "condition": "双平面左心房舒张末期应变储备的一致性预设接受标准。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "EPIQ Inspira Series Diagnostic Ultrasound System; Affiniti Series Diagnostic Ultrasound System"
+    },
+    {
+      "parameter": "双平面 LA ESV 一致性下限",
+      "value": "−11.10 %",
+      "condition": "Bland-Altman 分析中双平面 LA ESV 的一致性下限。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "EPIQ Inspira Series Diagnostic Ultrasound System; Affiniti Series Diagnostic Ultrasound System"
+    },
+    {
+      "parameter": "双平面 LA ESV 一致性上限",
+      "value": "21.97 %",
+      "condition": "Bland-Altman 分析中双平面 LA ESV 的一致性上限。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "EPIQ Inspira Series Diagnostic Ultrasound System; Affiniti Series Diagnostic Ultrasound System"
+    },
+    {
+      "parameter": "双平面 LASr ED 一致性下限",
+      "value": "−5.99 %",
+      "condition": "Bland-Altman 分析中双平面 LASr ED 的一致性下限。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "EPIQ Inspira Series Diagnostic Ultrasound System; Affiniti Series Diagnostic Ultrasound System"
+    },
+    {
+      "parameter": "双平面 LASr ED 一致性上限",
+      "value": "11.05 %",
+      "condition": "Bland-Altman 分析中双平面 LASr ED 的一致性上限。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "EPIQ Inspira Series Diagnostic Ultrasound System; Affiniti Series Diagnostic Ultrasound System"
+    },
+    {
+      "parameter": "研究纳入的 TTE 检查数",
+      "value": "217 examinations",
+      "condition": "回顾性临床性能研究纳入的成人受试者经胸超声心动图检查数。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "EPIQ Inspira Series Diagnostic Ultrasound System; Affiniti Series Diagnostic Ultrasound System"
+    },
+    {
+      "parameter": "LA ESV 分析子集例数",
+      "value": "170 examinations",
+      "condition": "纳入 LA ESV 分析的检查数。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "EPIQ Inspira Series Diagnostic Ultrasound System; Affiniti Series Diagnostic Ultrasound System"
+    }
+  ],
+  "components": [
+    {
+      "component": "2D Auto LA",
+      "role": "仅软件功能，AI 辅助的心脏超声量化工具，整合 AutoMeasure 与 AutoStrain LA 功能。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "AutoMeasure (K253595)",
+      "role": "predicate 功能，可自动测量包括左心房容积在内的心脏结构。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "AutoStrain LA (K190913)",
+      "role": "predicate 功能，提供基于斑点追踪的左心房应变分析。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供 2D Auto LA 的具体算法细节或训练数据信息。",
+    "文本未提供临床研究中各亚组的具体样本量或统计结果。",
+    "文本未提供换能器型号清单或声输出具体数值。",
+    "文本未提供软件版本号或上市后监测计划。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

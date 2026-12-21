@@ -1,0 +1,96 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "spinalogic-bone-growth-stimulator-k262721",
+  "slug": "spinalogic-bone-growth-stimulator-k262721",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Spinalogic Bone Growth Stimulator 医疗器械技术档案",
+  "title_en": "Spinalogic Bone Growth Stimulator",
+  "executive_summary_zh": "Spinalogic 骨生长刺激器是一种便携式、电池供电、微控制的无创骨生长刺激器，采用复合磁场（CMF）技术在治疗部位产生低能量电磁场。该装置在体外施加刺激，无植入组件，供处方及医生指导下的家庭使用。本次 510(k) 仅更新标签和适应证，装置组件、材料、软件及制造工艺均未改变。",
+  "technical_intro_zh": "采用复合磁场（CMF）技术，在治疗部位产生低能量电磁场；刺激在体外施加，无植入组件；装置按处方每日治疗 30 分钟，输出程序化 CMF 信号。",
+  "identity": {
+    "manufacturer": "Djo, LLC",
+    "brand": "Spinalogic Bone Growth Stimulator",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "LOF",
+    "k_numbers": [
+      "K262721"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "每日治疗时长",
+      "value": "30 minutes",
+      "condition": "装置按处方每日治疗时长输出程序化 CMF 信号。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Spinalogic Bone Growth Stimulator"
+    }
+  ],
+  "components": [
+    {
+      "component": "控制单元/波形发生器",
+      "role": "系统组成部分之一，用于产生治疗波形。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "治疗线圈或施加器组件",
+      "role": "治疗时置于脊柱融合部位体表外部。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "患者接触支撑/定位组件",
+      "role": "系统组成部分之一，用于患者接触与定位。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "用户界面指示/提示",
+      "role": "系统组成部分之一，提供用户界面指示与提示。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "电源",
+      "role": "系统组成部分之一，装置为电池供电。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "标签/使用说明",
+      "role": "系统组成部分之一，包含标签与使用说明。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供 CMF 信号的频率、场强等具体输出参数数值。",
+    "文本未提供装置尺寸、重量、电池规格等物理参数。",
+    "文本未提供各组件材料的具体信息。",
+    "文本未提供颈椎真实世界证据研究的完整方法学细节（如混杂控制方式）。",
+    "文本未提供非临床毒理学与动物研究的具体结果数据。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

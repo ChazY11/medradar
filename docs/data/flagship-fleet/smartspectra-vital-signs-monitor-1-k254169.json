@@ -1,0 +1,225 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "smartspectra-vital-signs-monitor-1-k254169",
+  "slug": "smartspectra-vital-signs-monitor-1-k254169",
+  "title_zh": "SmartSpectra Vital Signs Monitor 1.0 医疗器械技术档案",
+  "title_en": "SmartSpectra Vital Signs Monitor 1.0",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:43:20Z",
+    "product_id": "smartspectra-vital-signs-monitor-1-k254169",
+    "k_number": "K254169",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 12,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K254169",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "21dcc86fc8ac95308365f08140e7189a385d89fb4ffab1b5dc2850cc107831ac",
+          "bytes": 906011
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 12,
+          "chars": 36824,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 8,
+          "verified_claims": 14,
+          "verified_components": 2,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 14
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 1.0,
+          "rejected": 0
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 7295
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 1,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Presage Security, Inc. d/b/a Presage Technologies, Inc.",
+    "brand": "SmartSpectra Vital Signs Monitor 1.0",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "QME",
+    "k_numbers": [
+      "K254169"
+    ]
+  },
+  "device_description": "SmartSpectra Vital Signs Monitor 1.0 是一款仅软件的医疗器械（SDK），通过软件算法分析光学摄像头视频信号，估算脉率和呼吸率。该设备在 Samsung Galaxy S24 或 Apple iPhone 16 Pro 上运行，需处方使用，并由 Presage 培训人员静态安装于医院、诊所等场所。",
+  "specifications": {
+    "脉率 RMSE（Android，静息）": "1.34 bpm",
+    "脉率 RMSE（iPhone，静息）": "1.52 bpm",
+    "脉率 RMSE（Android，心率升高后）": "1.51 bpm",
+    "脉率 RMSE（iPhone，心率升高后）": "1.81 bpm",
+    "脉率 RMSE（Android，临床评估研究）": "1.73 bpm",
+    "脉率 RMSE（iPhone，临床评估研究）": "1.77 bpm",
+    "呼吸率接受标准": "3.0 breaths/min",
+    "呼吸率偏差（合并数据）": "0.03"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K254169 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/k254169.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K254169 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K254169%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 SmartSpectra Vital Signs Monitor 1.0",
+      "url": "https://api.fda.gov/device/udi.json?search=SmartSpectra+Vital+Signs+Monitor+1.0",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K254169）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K254169%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K254169）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K254169%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未提供设备的详细算法原理或具体软件版本信息。",
+    "文本未提供完整的性能测试数据表或所有子组分析结果。",
+    "文本未提供临床研究中不良事件或安全性终点的详细数据。",
+    "文本未提供设备的具体尺寸、重量或硬件规格（除手机型号外）。",
+    "文本未提供与 predicate 设备差异的完整列表。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 12,
+    "checks_total": 13
+  }
+}

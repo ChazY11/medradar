@@ -1,0 +1,106 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "ecg-analysis-software-aitialvsd-k254302",
+  "slug": "ecg-analysis-software-aitialvsd-k254302",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "ECG Analysis Software (AiTiALVSD) 医疗器械技术档案",
+  "title_en": "ECG Analysis Software (AiTiALVSD)",
+  "executive_summary_zh": "AiTiALVSD 是一款利用人工智能算法、基于 12 导联心电图数据辅助诊断左心室收缩功能障碍（LVSD，定义为 LVEF ≤40%）的软件。该软件仅分析 12 导联心电图，输出 High 或 Low 二分类结果，供合格临床医生结合其他临床信息解读。",
+  "technical_intro_zh": "基于深度学习神经网络（含 transformer 自注意力机制）的监督学习模型，仅分析 12 导联心电图数据，输出 High 或 Low 二分类结果；输入心电图数据需以 XML 格式上传，结果及关联心电图数据可保存为 HL7 aECG XML、JPG 或 DICOM 格式。",
+  "identity": {
+    "manufacturer": "Medical AI Co., Ltd.",
+    "brand": "ECG Analysis Software (AiTiALVSD)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "QYE",
+    "k_numbers": [
+      "K254302"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "LVEF 阈值",
+      "value": "40 %",
+      "condition": "LVSD 定义为左心室射血分数小于或等于 40%",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "ECG Analysis Software (AiTiALVSD)"
+    },
+    {
+      "parameter": "训练数据集患者数",
+      "value": "148,624 patients",
+      "condition": "训练数据集包含约 148,624 名患者",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "ECG Analysis Software (AiTiALVSD)"
+    },
+    {
+      "parameter": "训练数据集心电图数",
+      "value": "400,339 ECGs",
+      "condition": "训练数据集包含 400,339 份心电图",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "ECG Analysis Software (AiTiALVSD)"
+    },
+    {
+      "parameter": "性能研究患者数",
+      "value": "22,101 patients",
+      "condition": "美国回顾性性能研究纳入 22,101 名患者",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "ECG Analysis Software (AiTiALVSD)"
+    },
+    {
+      "parameter": "性能研究心电图样本数",
+      "value": "22,101 ECG samples",
+      "condition": "性能研究心电图样本数为 22,101",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "ECG Analysis Software (AiTiALVSD)"
+    },
+    {
+      "parameter": "性能研究年龄范围",
+      "value": "18, 106 years",
+      "condition": "性能研究患者年龄最小 18 岁、最大 106 岁",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "ECG Analysis Software (AiTiALVSD)"
+    },
+    {
+      "parameter": "观察到的 LVSD 患病率",
+      "value": "10.5 %",
+      "condition": "美国临床研究中观察到的 LVSD 患病率",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "ECG Analysis Software (AiTiALVSD)"
+    }
+  ],
+  "components": [],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供总体敏感性、特异性等完整性能指标数值。",
+    "文本未列出软件的具体组件或模块清单。",
+    "文本未提供训练数据集中种族、民族和 BMI 信息（标注为 Not collected）。",
+    "文本未说明软件运行所需的硬件或操作系统要求。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

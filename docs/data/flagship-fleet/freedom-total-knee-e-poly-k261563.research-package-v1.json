@@ -1,0 +1,87 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "freedom-total-knee-e-poly-k261563",
+  "slug": "freedom-total-knee-e-poly-k261563",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Freedom Total Knee System (E-Poly Tibial Liners) 医疗器械技术档案",
+  "title_en": "Freedom Total Knee System (E-Poly Tibial Liners)",
+  "executive_summary_zh": "本文件为 Maxx Orthopedics, Inc. 的 Freedom Total Knee System（E-Poly Tibial Liners）510(k) 通知 K261563 的摘要。该产品在既有 Freedom 全膝关节系统基础上引入含 0.1% 维生素 E 的 GUR 1020-E UHMPE 交联材料，保留原有设计特征与几何形状。FDA 认定其与已上市 predicate 器械实质等同。",
+  "technical_intro_zh": "E-Poly 胫骨植入物采用含 0.1% 维生素 E 的 GUR 1020-E UHMPE 制造，通过维生素 E 交联去除聚合物中导致氧化的多余自由基；其设计特征、几何形状、尺寸范围和关节面类型与既有 All-Poly 及模块化金属背衬 Freedom 系统相同。",
+  "identity": {
+    "manufacturer": "Maxx Orthopedics, Inc.",
+    "brand": "Freedom Total Knee System (E-Poly Tibial Liners)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "JWH",
+    "k_numbers": [
+      "K261563"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "维生素 E 含量",
+      "value": "0.1 %",
+      "condition": "E-Poly 胫骨植入物所用 GUR 1020-E UHMPE 材料中的维生素 E 含量。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Freedom Total Knee System (E-Poly Tibial Liners)"
+    }
+  ],
+  "components": [
+    {
+      "component": "E-Poly Tibial Liners",
+      "role": "采用含 0.1% 维生素 E 的 GUR 1020-E UHMPE 制造的胫骨衬垫，保留既有 Freedom 系统设计特征与几何形状。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Cruciate-Retaining articular surface",
+      "role": "交叉韧带保留型关节面，与 K082019 中已获批的关节面相同。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Posterior-Stabilized articular surface",
+      "role": "后稳定型关节面，与 K082019 中已获批的关节面相同。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Ultracongruent articular surface",
+      "role": "超匹配型关节面，与 K182574 中已获批的关节面相同。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Medial Congruent articular surface",
+      "role": "内侧匹配型关节面，与 K243277 中已获批的关节面相同。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "本文件未提供临床研究数据。",
+    "本文件未提供具体的磨损率数值或测试结果数值。",
+    "本文件未提供尺寸范围的具体数值。",
+    "本文件未提供除维生素 E 含量外的其他材料或力学参数。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

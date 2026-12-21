@@ -1,0 +1,115 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "powder-free-nitrile-examination-gloves-k261793",
+  "slug": "powder-free-nitrile-examination-gloves-k261793",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Powder-free Nitrile Examination Gloves Tested for Use With Chemotherapy Drugs and Fentanyl Citrate (Blue and Black Color) 医疗器械技术档案",
+  "title_en": "Powder-free Nitrile Examination Gloves Tested for Use With Chemotherapy Drugs and Fentanyl Citrate (Blue and Black Color)",
+  "executive_summary_zh": "本文件为 FDA 对 Maxter Healthcare, Inc. 提交的 K261793 的 510(k) 实质等同性认定函及摘要节选，涉及无粉丁腈检查手套（蓝色和黑色），该手套经测试可用于化疗药物和枸橼酸芬太尼。文件说明该器械与已上市 predicate 器械（K213040）实质等同，并列出与 predicate 的技术比较、非临床测试及货架期信息。",
+  "technical_intro_zh": "本文件为 FDA 对 Maxter Healthcare, Inc. 提交的 K261793 的 510(k) 实质等同性认定函及摘要节选，涉及无粉丁腈检查手套（蓝色和黑色），该手套经测试可用于化疗药物和枸橼酸芬太尼。文件说明该器械与已上市 predicate 器械（K213040）实质等同，并列出与 predicate 的技术比较、非临床测试及货架期信息。",
+  "identity": {
+    "manufacturer": "Maxter Healthcare, Inc.",
+    "brand": "Powder-free Nitrile Examination Gloves Tested for Use With Chemotherapy Drugs and Fentanyl Citrate (Blue and Black Color)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "LZA",
+    "k_numbers": [
+      "K261793"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "甲氨蝶呤穿透检测时间",
+      "value": ">240 min",
+      "condition": "25 mg/mL (25,000 ppm) 甲氨蝶呤的穿透检测时间",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Powder-free Nitrile Examination Gloves Tested for Use With Chemotherapy Drugs and Fentanyl Citrate (Blue and Black Color)"
+    },
+    {
+      "parameter": "丝裂霉素 C 穿透检测时间",
+      "value": ">240 min",
+      "condition": "0.5 mg/mL (500 ppm) 丝裂霉素 C 的穿透检测时间",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Powder-free Nitrile Examination Gloves Tested for Use With Chemotherapy Drugs and Fentanyl Citrate (Blue and Black Color)"
+    },
+    {
+      "parameter": "米托蒽醌 HCl 穿透检测时间",
+      "value": ">240 min",
+      "condition": "2 mg/mL (2,000 ppm) 米托蒽醌 HCl 的穿透检测时间",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Powder-free Nitrile Examination Gloves Tested for Use With Chemotherapy Drugs and Fentanyl Citrate (Blue and Black Color)"
+    },
+    {
+      "parameter": "紫杉醇穿透检测时间",
+      "value": ">240 min",
+      "condition": "6 mg/mL (6,000 ppm) 紫杉醇的穿透检测时间",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Powder-free Nitrile Examination Gloves Tested for Use With Chemotherapy Drugs and Fentanyl Citrate (Blue and Black Color)"
+    },
+    {
+      "parameter": "塞替派穿透检测时间",
+      "value": "60 min",
+      "condition": "10 mg/mL (10,000 ppm) 塞替派的穿透检测时间",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Powder-free Nitrile Examination Gloves Tested for Use With Chemotherapy Drugs and Fentanyl Citrate (Blue and Black Color)"
+    },
+    {
+      "parameter": "硫酸长春新碱穿透检测时间",
+      "value": ">240 min",
+      "condition": "1 mg/mL (1,000 ppm) 硫酸长春新碱的穿透检测时间",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Powder-free Nitrile Examination Gloves Tested for Use With Chemotherapy Drugs and Fentanyl Citrate (Blue and Black Color)"
+    },
+    {
+      "parameter": "枸橼酸芬太尼穿透检测时间",
+      "value": ">240 min",
+      "condition": "Fentanyl Citrate Injection, 100mcg/2 mL 的穿透检测时间",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Powder-free Nitrile Examination Gloves Tested for Use With Chemotherapy Drugs and Fentanyl Citrate (Blue and Black Color)"
+    },
+    {
+      "parameter": "XS 和 S 码最小长度",
+      "value": "230 mm",
+      "condition": "拟议器械 XS 和 S 码的最小长度",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Powder-free Nitrile Examination Gloves Tested for Use With Chemotherapy Drugs and Fentanyl Citrate (Blue and Black Color)"
+    }
+  ],
+  "components": [],
+  "rd_questions": [],
+  "unknowns": [
+    "预期用途与适应证的完整表述未在本节选中出现。",
+    "器械的具体组件/部件清单未在本节选中列出。",
+    "predicate 器械的货架期信息在 FDA 510(k) 数据库中不可公开获得。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

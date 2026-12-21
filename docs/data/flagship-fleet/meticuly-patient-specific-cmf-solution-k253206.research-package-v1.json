@@ -1,0 +1,76 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "meticuly-patient-specific-cmf-solution-k253206",
+  "slug": "meticuly-patient-specific-cmf-solution-k253206",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "METICULY Patient-specific CMF solution 医疗器械技术档案",
+  "title_en": "METICULY Patient-specific CMF solution",
+  "executive_summary_zh": "METICULY Patient-specific CMF solution 是一种患者特异性系统，用于支持虚拟手术规划以及颌面、中面部和下颌骨区域的稳定、固定与重建。该系统利用患者 CT/CBCT 影像数据生成定制器械，包括植入物、手术导板、骨模型、夹板和报告。该器械被判定与已上市 predicate 器械实质等同。",
+  "technical_intro_zh": "患者特异性植入物和手术导板由 Ti-6Al-4V 钛合金通过增材制造制成，骨模型和手术夹板由生物相容性聚合物材料通过增材制造制成；定制植入物通过钛骨螺钉固定于颌面骨骼，使用非锁定钛螺钉，并与市售 FDA 已批准钛螺钉系统兼容。器械以非无菌形式提供，需由用户按经验证的说明清洁和灭菌。",
+  "identity": {
+    "manufacturer": "Meticuly Co., Ltd.",
+    "brand": "METICULY Patient-specific CMF solution",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "JEY",
+    "k_numbers": [
+      "K253206"
+    ]
+  },
+  "key_parameters": [],
+  "components": [
+    {
+      "component": "患者特异性植入物",
+      "role": "由 Ti-6Al-4V 钛合金通过增材制造制成",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "手术导板",
+      "role": "由 Ti-6Al-4V 钛合金通过增材制造制成",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "骨模型",
+      "role": "由生物相容性聚合物材料通过增材制造制成",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "手术夹板",
+      "role": "由生物相容性聚合物材料通过增材制造制成",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "钛骨螺钉",
+      "role": "用于将定制植入物固定于颌面骨骼",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供具体的板厚、宽度和螺钉尺寸范围数值。",
+    "文本未提供临床研究数据。",
+    "文本未提供具体的机械测试数值结果。",
+    "文本未提供灭菌方法的具体细节。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

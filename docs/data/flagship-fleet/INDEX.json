@@ -1,0 +1,1807 @@
+{
+  "schema": "flagship-fleet-index-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "count": 200,
+  "rows": [
+    {
+      "file": "4dm-k260879",
+      "slug": "4dm-k260879",
+      "title_zh": "4DM 医疗器械技术档案",
+      "title_en": "4DM",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "4k-camera-head-olympus-ch-k262079",
+      "slug": "4k-camera-head-olympus-ch-k262079",
+      "title_zh": "4K Camera Head OLYMPUS CH-S700-08-LB 医疗器械技术档案",
+      "title_en": "4K Camera Head OLYMPUS CH-S700-08-LB",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "access-nt-probnp-k262109",
+      "slug": "access-nt-probnp-k262109",
+      "title_zh": "Access NT-proBNP 医疗器械技术档案",
+      "title_en": "Access NT-proBNP",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "accuro-3s-needle-guide-kit-k261014",
+      "slug": "accuro-3s-needle-guide-kit-k261014",
+      "title_zh": "Accuro® 3S Needle Guide Kit 医疗器械技术档案",
+      "title_en": "Accuro® 3S Needle Guide Kit",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "acist-pro-diagnostic-019304-processing-k252653",
+      "slug": "acist-pro-diagnostic-019304-processing-k252653",
+      "title_zh": "ACIST Pro Diagnostic System (019304); Processing Unit Bed Mount; AngioTouch Module; ACIST Pro Cart; Single Transducer Cable; Triple Transducer Cable 医疗器械技术档案",
+      "title_en": "ACIST Pro Diagnostic System (019304); Processing Unit Bed Mount; AngioTouch Module; ACIST Pro Cart; Single Transducer Cable; Triple Transducer Cable",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "ai-contouring-va10a-k261306",
+      "slug": "ai-contouring-va10a-k261306",
+      "title_zh": "AI Contouring (VA10A) 医疗器械技术档案",
+      "title_en": "AI Contouring (VA10A)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "air-compression-massager-hy-1165-k260529",
+      "slug": "air-compression-massager-hy-1165-k260529",
+      "title_zh": "Air Compression Massager (HY-1165) 医疗器械技术档案",
+      "title_en": "Air Compression Massager (HY-1165)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "alians-forearm-k262649",
+      "slug": "alians-forearm-k262649",
+      "title_zh": "Alians Forearm 医疗器械技术档案",
+      "title_en": "Alians Forearm",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "anti-snoring-mouthpiece-l09-bb-k262104",
+      "slug": "anti-snoring-mouthpiece-l09-bb-k262104",
+      "title_zh": "Anti Snoring Mouthpiece (L09-BB, L09-PP, L09-TB, L09-BT, L09-TP, L09-PT, L09-TT) 医疗器械技术档案",
+      "title_en": "Anti Snoring Mouthpiece (L09-BB, L09-PP, L09-TB, L09-BT, L09-TP, L09-PT, L09-TT)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "aperio-gt-450-dx-aperio-k253554",
+      "slug": "aperio-gt-450-dx-aperio-k253554",
+      "title_zh": "Aperio GT 450 DX; Aperio GT 180 DX 医疗器械技术档案",
+      "title_en": "Aperio GT 450 DX; Aperio GT 180 DX",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "apro-35-swift-catheter-k262392",
+      "slug": "apro-35-swift-catheter-k262392",
+      "title_zh": "APRO 35 Swift Catheter 医疗器械技术档案",
+      "title_en": "APRO 35 Swift Catheter",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "aries-anterior-cervical-plate-systems-k252776",
+      "slug": "aries-anterior-cervical-plate-systems-k252776",
+      "title_zh": "ARIES Anterior Cervical Plate Systems 医疗器械技术档案",
+      "title_en": "ARIES Anterior Cervical Plate Systems",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "arm-type-fully-automatic-digital-k253425",
+      "slug": "arm-type-fully-automatic-digital-k253425",
+      "title_zh": "Arm-type Fully Automatic Digital Blood Pressure Monitor (DBP-6194-P,DBP-6294B-P,DBP-6195P,DBP-6295B-P, DBP-6196P,DBP-6296B-P,DBP-61E1-P, DBP-62E1B-P,DBP-62E3B-P,DBP-61E2-P,DBP-62E2B-P,DBP-61E3-P,DBP-6173-P,DBP-6273B-P,DBP-6179-P,DBP-6279B-P) 医疗器械技术档案",
+      "title_en": "Arm-type Fully Automatic Digital Blood Pressure Monitor (DBP-6194-P,DBP-6294B-P,DBP-6195P,DBP-6295B-P, DBP-6196P,DBP-6296B-P,DBP-61E1-P, DBP-62E1B-P,DBP-62E3B-P,DBP-61E2-P,DBP-62E2B-P,DBP-61E3-P,DBP-6173-P,DBP-6273B-P,DBP-6179-P,DBP-6279B-P)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "arthrex-beaming-k262975",
+      "slug": "arthrex-beaming-k262975",
+      "title_zh": "Arthrex Beaming System 医疗器械技术档案",
+      "title_en": "Arthrex Beaming System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "arthrex-sterile-val-val-kreulock-k260809",
+      "slug": "arthrex-sterile-val-val-kreulock-k260809",
+      "title_zh": "Arthrex Sterile VAL and VAL KreuLock Compression Screw System 医疗器械技术档案",
+      "title_en": "Arthrex Sterile VAL and VAL KreuLock Compression Screw System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "arthrotak-tendon-anchor-kit-k262809",
+      "slug": "arthrotak-tendon-anchor-kit-k262809",
+      "title_zh": "ArthroTAK Tendon Anchor Kit 医疗器械技术档案",
+      "title_en": "ArthroTAK Tendon Anchor Kit",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "atellica-ch-acetaminophen-2-actm-k261364",
+      "slug": "atellica-ch-acetaminophen-2-actm-k261364",
+      "title_zh": "Atellica CH Acetaminophen 2 (ACTM) 医疗器械技术档案",
+      "title_en": "Atellica CH Acetaminophen 2 (ACTM)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "augment-off-axis-instrument-k261683",
+      "slug": "augment-off-axis-instrument-k261683",
+      "title_zh": "Augment Off-Axis Instrument System 医疗器械技术档案",
+      "title_en": "Augment Off-Axis Instrument System",
+      "category": "医疗器械",
+      "status": "partial",
+      "quality_verdict": "draft_partial"
+    },
+    {
+      "file": "bariatric-heavy-duty-wheelchair-yj-k260141",
+      "slug": "bariatric-heavy-duty-wheelchair-yj-k260141",
+      "title_zh": "Bariatric Heavy Duty Wheelchair (YJ-010V, YJ-010C) 医疗器械技术档案",
+      "title_en": "Bariatric Heavy Duty Wheelchair (YJ-010V, YJ-010C)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "bau-mer-surgical-gowns-cop01-k260725",
+      "slug": "bau-mer-surgical-gowns-cop01-k260725",
+      "title_zh": "BAÜMER Surgical Gowns (COP01, COP04, COP05, COP10) 医疗器械技术档案",
+      "title_en": "BAÜMER Surgical Gowns (COP01, COP04, COP05, COP10)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "beddot-g1-k253274",
+      "slug": "beddot-g1-k253274",
+      "title_zh": "BedDot (G1) 医疗器械技术档案",
+      "title_en": "BedDot (G1)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "biowave-biowraps-k261522",
+      "slug": "biowave-biowraps-k261522",
+      "title_zh": "BioWave BioWraps 医疗器械技术档案",
+      "title_en": "BioWave BioWraps",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "bluex-cervical-expandable-cage-k262489",
+      "slug": "bluex-cervical-expandable-cage-k262489",
+      "title_zh": "BluEX Cervical Expandable Cage System 医疗器械技术档案",
+      "title_en": "BluEX Cervical Expandable Cage System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "bp-go-bpp-855-k261061",
+      "slug": "bp-go-bpp-855-k261061",
+      "title_zh": "BP Go (BPP-855) 医疗器械技术档案",
+      "title_en": "BP Go (BPP-855)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "brain20-brain20-k253301",
+      "slug": "brain20-brain20-k253301",
+      "title_zh": "BraiN20® (BraiN20) 医疗器械技术档案",
+      "title_en": "BraiN20® (BraiN20)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "briefcase-triage-k261317",
+      "slug": "briefcase-triage-k261317",
+      "title_zh": "BriefCase-Triage 医疗器械技术档案",
+      "title_en": "BriefCase-Triage",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "btl-899tt-k252963",
+      "slug": "btl-899tt-k252963",
+      "title_zh": "BTL-899TT 医疗器械技术档案",
+      "title_en": "BTL-899TT",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "careflux-h60-careflux-h70-careflux-k261267",
+      "slug": "careflux-h60-careflux-h70-careflux-k261267",
+      "title_zh": "Careflux H60;Careflux H70;Careflux V500 医疗器械技术档案",
+      "title_en": "Careflux H60;Careflux H70;Careflux V500",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "cerasmart-forte-k262202",
+      "slug": "cerasmart-forte-k262202",
+      "title_zh": "Cerasmart Forte 医疗器械技术档案",
+      "title_en": "Cerasmart Forte",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "ceribell-neurology-review-software-k260998",
+      "slug": "ceribell-neurology-review-software-k260998",
+      "title_zh": "Ceribell Neurology Review Software 医疗器械技术档案",
+      "title_en": "Ceribell Neurology Review Software",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "clearsafe-closed-k261041",
+      "slug": "clearsafe-closed-k261041",
+      "title_zh": "ClearSafe Closed System 医疗器械技术档案",
+      "title_en": "ClearSafe Closed System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "cobas-ct-ng-use-on-k260917",
+      "slug": "cobas-ct-ng-use-on-k260917",
+      "title_zh": "cobas CT/NG for use on the cobas 5800/6800/8800 systems; cobas TV/MG for use on the cobas 5800/6800/8800 systems 医疗器械技术档案",
+      "title_en": "cobas CT/NG for use on the cobas 5800/6800/8800 systems; cobas TV/MG for use on the cobas 5800/6800/8800 systems",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "cobas-strep-a-nucleic-acid-k260047",
+      "slug": "cobas-strep-a-nucleic-acid-k260047",
+      "title_zh": "cobas Strep A Nucleic acid test for use on the cobas Liat System (07341911190); cobas Strep A Quality Control Kit (07402678190) 医疗器械技术档案",
+      "title_en": "cobas Strep A Nucleic acid test for use on the cobas Liat System (07341911190); cobas Strep A Quality Control Kit (07402678190)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "cochlear-osia-3-i-sound-k260902",
+      "slug": "cochlear-osia-3-i-sound-k260902",
+      "title_zh": "Cochlear Osia® 3(I) Sound Processor;Cochlear Osia® 3 Sound Processor;Cochlear Osia® 3 Charger;Cochlear Osia® 3 Aqua+;Cochlear Osia® Fitting Software 3;Cochlear Osia® Smart App;Cochlear Osia® System 医疗器械技术档案",
+      "title_en": "Cochlear Osia® 3(I) Sound Processor;Cochlear Osia® 3 Sound Processor;Cochlear Osia® 3 Charger;Cochlear Osia® 3 Aqua+;Cochlear Osia® Fitting Software 3;Cochlear Osia® Smart App;Cochlear Osia® System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "collagen-wound-powder-k260596",
+      "slug": "collagen-wound-powder-k260596",
+      "title_zh": "Collagen Wound Powder 医疗器械技术档案",
+      "title_en": "Collagen Wound Powder",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "concerto-versa-detachable-coil-k261866",
+      "slug": "concerto-versa-detachable-coil-k261866",
+      "title_zh": "Concerto Versa Detachable Coil 医疗器械技术档案",
+      "title_en": "Concerto Versa Detachable Coil",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "corra-cervical-plating-k262149",
+      "slug": "corra-cervical-plating-k262149",
+      "title_zh": "corra® cervical plating system 医疗器械技术档案",
+      "title_en": "corra® cervical plating system",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "corvista-pcwp-add-on-k253576",
+      "slug": "corvista-pcwp-add-on-k253576",
+      "title_zh": "CorVista System® with PCWP Add-On 医疗器械技术档案",
+      "title_en": "CorVista System® with PCWP Add-On",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "cranius-plate-k261058",
+      "slug": "cranius-plate-k261058",
+      "title_zh": "CraniUS Plate 医疗器械技术档案",
+      "title_en": "CraniUS Plate",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "cube-4d-navigation-virtueye-pro-k261540",
+      "slug": "cube-4d-navigation-virtueye-pro-k261540",
+      "title_zh": "Cube 4D Navigation System, VirtuEye Pro 医疗器械技术档案",
+      "title_en": "Cube 4D Navigation System, VirtuEye Pro",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "cxrdetectai-k253751",
+      "slug": "cxrdetectai-k253751",
+      "title_zh": "CXRDetectAI 医疗器械技术档案",
+      "title_en": "CXRDetectAI",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "danumed-stomameter-k262038",
+      "slug": "danumed-stomameter-k262038",
+      "title_zh": "danumed StomaMeter 医疗器械技术档案",
+      "title_en": "danumed StomaMeter",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "dentca-tru-flexible-k261474",
+      "slug": "dentca-tru-flexible-k261474",
+      "title_zh": "DENTCA Tru Flexible 医疗器械技术档案",
+      "title_en": "DENTCA Tru Flexible",
+      "category": "医疗器械",
+      "status": "partial",
+      "quality_verdict": "draft_partial"
+    },
+    {
+      "file": "depuy-attune-knee-k252887",
+      "slug": "depuy-attune-knee-k252887",
+      "title_zh": "DePuy ATTUNE Knee System 医疗器械技术档案",
+      "title_en": "DePuy ATTUNE Knee System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "dess-dental-smart-solutions-k260564",
+      "slug": "dess-dental-smart-solutions-k260564",
+      "title_zh": "DESS Dental Smart Solutions 医疗器械技术档案",
+      "title_en": "DESS Dental Smart Solutions",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "dexcom-g7-continuous-glucose-monitoring-k261402",
+      "slug": "dexcom-g7-continuous-glucose-monitoring-k261402",
+      "title_zh": "Dexcom G7 Continuous Glucose Monitoring System;Dexcom G7 15 Day Continuous Glucose Monitoring System 医疗器械技术档案",
+      "title_en": "Dexcom G7 Continuous Glucose Monitoring System;Dexcom G7 15 Day Continuous Glucose Monitoring System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "discreetduo-flow-wearable-breast-pump-k260259",
+      "slug": "discreetduo-flow-wearable-breast-pump-k260259",
+      "title_zh": "DiscreetDuo Flow Wearable Breast Pump (Model S3) 医疗器械技术档案",
+      "title_en": "DiscreetDuo Flow Wearable Breast Pump (Model S3)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "drainage-catheter-k254179",
+      "slug": "drainage-catheter-k254179",
+      "title_zh": "Drainage Catheter 医疗器械技术档案",
+      "title_en": "Drainage Catheter",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "ds-footankle-16ch-1-5t-k262294",
+      "slug": "ds-footankle-16ch-1-5t-k262294",
+      "title_zh": "dS FootAnkle 16Ch 1.5T;dS FootAnkle 16Ch 3.0T;dS HiRes Hand/Wrist 16Ch 1.5T;dS HiRes Hand/Wrist 16CH 3.0T;dS Small Extremity 16Ch 1.5T;dS Small Extremity 16Ch 3.0T 医疗器械技术档案",
+      "title_en": "dS FootAnkle 16Ch 1.5T;dS FootAnkle 16Ch 3.0T;dS HiRes Hand/Wrist 16Ch 1.5T;dS HiRes Hand/Wrist 16CH 3.0T;dS Small Extremity 16Ch 1.5T;dS Small Extremity 16Ch 3.0T",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "dynamis-robotic-surgical-k260369",
+      "slug": "dynamis-robotic-surgical-k260369",
+      "title_zh": "Dynamis Robotic Surgical System 医疗器械技术档案",
+      "title_en": "Dynamis Robotic Surgical System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "ecg-analysis-software-aitialvsd-k254302",
+      "slug": "ecg-analysis-software-aitialvsd-k254302",
+      "title_zh": "ECG Analysis Software (AiTiALVSD) 医疗器械技术档案",
+      "title_en": "ECG Analysis Software (AiTiALVSD)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "elecsys-phospho-tau-217p-plasma-k261686",
+      "slug": "elecsys-phospho-tau-217p-plasma-k261686",
+      "title_zh": "Elecsys Phospho-Tau (217P) Plasma 医疗器械技术档案",
+      "title_en": "Elecsys Phospho-Tau (217P) Plasma",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "electric-nasal-aspirator-bc027-bc030-k260473",
+      "slug": "electric-nasal-aspirator-bc027-bc030-k260473",
+      "title_zh": "Electric nasal aspirator (BC027, BC030, BC033, BC035, BC035B) 医疗器械技术档案",
+      "title_en": "Electric nasal aspirator (BC027, BC030, BC033, BC035, BC035B)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "electric-wheelchair-d03-k261354",
+      "slug": "electric-wheelchair-d03-k261354",
+      "title_zh": "Electric wheelchair (D03) 医疗器械技术档案",
+      "title_en": "Electric wheelchair (D03)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "electric-wheelchair-xw-ly007-k261164",
+      "slug": "electric-wheelchair-xw-ly007-k261164",
+      "title_zh": "Electric wheelchair (XW-LY007 ) 医疗器械技术档案",
+      "title_en": "Electric wheelchair (XW-LY007 )",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "eleos-nanocept-technology-limb-salvage-k253066",
+      "slug": "eleos-nanocept-technology-limb-salvage-k253066",
+      "title_zh": "ELEOS with NanoCept® Technology Limb Salvage System 医疗器械技术档案",
+      "title_en": "ELEOS with NanoCept® Technology Limb Salvage System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "embrace-vision-neonatal-mri-k261758",
+      "slug": "embrace-vision-neonatal-mri-k261758",
+      "title_zh": "Embrace Vision Neonatal MRI System 医疗器械技术档案",
+      "title_en": "Embrace Vision Neonatal MRI System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "empatica-health-monitoring-platform-parkinso-k260374",
+      "slug": "empatica-health-monitoring-platform-parkinso-k260374",
+      "title_zh": "Empatica Health Monitoring Platform for Parkinson's Disease Monitoring; EmbracePlus; EmbraceMini; Empatica Care; PKG Monitor by Empatica; Care Portal 医疗器械技术档案",
+      "title_en": "Empatica Health Monitoring Platform for Parkinson's Disease Monitoring; EmbracePlus; EmbraceMini; Empatica Care; PKG Monitor by Empatica; Care Portal",
+      "category": "医疗器械",
+      "status": "partial",
+      "quality_verdict": "draft_partial"
+    },
+    {
+      "file": "enobio-dx-enobio-dx-8-k261604",
+      "slug": "enobio-dx-enobio-dx-8-k261604",
+      "title_zh": "Enobio Dx (Enobio Dx 8);Enobio Dx (Enobio Dx 20);Enobio Dx (Enobio Dx 32) 医疗器械技术档案",
+      "title_en": "Enobio Dx (Enobio Dx 8);Enobio Dx (Enobio Dx 20);Enobio Dx (Enobio Dx 32)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "epiq-inspira-series-diagnostic-ultrasound-k262548",
+      "slug": "epiq-inspira-series-diagnostic-ultrasound-k262548",
+      "title_zh": "EPIQ Inspira Series Diagnostic Ultrasound System; Affiniti Series Diagnostic Ultrasound System 医疗器械技术档案",
+      "title_en": "EPIQ Inspira Series Diagnostic Ultrasound System; Affiniti Series Diagnostic Ultrasound System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "evolution-am-biofoam-tibial-k253728",
+      "slug": "evolution-am-biofoam-tibial-k253728",
+      "title_zh": "EVOLUTION® AM BIOFOAM® Tibial System 医疗器械技术档案",
+      "title_en": "EVOLUTION® AM BIOFOAM® Tibial System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "eye-recovery-pro-ph-e03-k261602",
+      "slug": "eye-recovery-pro-ph-e03-k261602",
+      "title_zh": "Eye Recovery Pro (PH-e03) 医疗器械技术档案",
+      "title_en": "Eye Recovery Pro (PH-e03)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "facial-beauty-facial-mask-led-k260767",
+      "slug": "facial-beauty-facial-mask-led-k260767",
+      "title_zh": "Facial Beauty Device (Facial Mask LED Beauty Device A-901; Facial LED & EMS Beauty Device A-902; Facial Mask LED & EMS Beauty Device A-907) 医疗器械技术档案",
+      "title_en": "Facial Beauty Device (Facial Mask LED Beauty Device A-901; Facial LED & EMS Beauty Device A-902; Facial Mask LED & EMS Beauty Device A-907)",
+      "category": "医疗器械",
+      "status": "partial",
+      "quality_verdict": "draft_partial"
+    },
+    {
+      "file": "fama-male-latex-condoms-aqueous-k262108",
+      "slug": "fama-male-latex-condoms-aqueous-k262108",
+      "title_zh": "FAMA Male Latex Condoms  Aqueous Lubricant (Ultra-thin);FAMA Male Latex Condoms  Aqueous Lubricant (Plain);FAMA Male Latex Condoms  Aqueous Lubricant (Ribbed);FAMA Male Latex Condoms  Aqueous Lubricant (Dotted);FAMA Male Latex Condoms  Aqueous Lubricant (Non-regular Shaped);MO Male Latex Condoms  Aqueous Lubricant (Ultra-thin);MO Male Latex Condoms  Aqueous Lubricant (Plain);MO Male Latex Condoms  Aqueous Lubricant (Ribbed);MO Male Latex Condoms  Aqueous Lubricant (Dotted);MO 医疗器械技术档案",
+      "title_en": "FAMA Male Latex Condoms  Aqueous Lubricant (Ultra-thin);FAMA Male Latex Condoms  Aqueous Lubricant (Plain);FAMA Male Latex Condoms  Aqueous Lubricant (Ribbed);FAMA Male Latex Condoms  Aqueous Lubricant (Dotted);FAMA Male Latex Condoms  Aqueous Lubricant (Non-regular Shaped);MO Male Latex Condoms  Aqueous Lubricant (Ultra-thin);MO Male Latex Condoms  Aqueous Lubricant (Plain);MO Male Latex Condoms  Aqueous Lubricant (Ribbed);MO Male Latex Condoms  Aqueous Lubricant (Dotted);MO",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "fct-istream-phase-2-k253836",
+      "slug": "fct-istream-phase-2-k253836",
+      "title_zh": "FCT iStream Phase 2 医疗器械技术档案",
+      "title_en": "FCT iStream Phase 2",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "flexitouch-plus-advanced-pneumatic-compressi-k253555",
+      "slug": "flexitouch-plus-advanced-pneumatic-compressi-k253555",
+      "title_zh": "Flexitouch® Plus Advanced Pneumatic Compression System 医疗器械技术档案",
+      "title_en": "Flexitouch® Plus Advanced Pneumatic Compression System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "freedom-total-knee-e-poly-k261563",
+      "slug": "freedom-total-knee-e-poly-k261563",
+      "title_zh": "Freedom Total Knee System (E-Poly Tibial Liners) 医疗器械技术档案",
+      "title_en": "Freedom Total Knee System (E-Poly Tibial Liners)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "fujifilm-processor-ep-8000-balloon-k261880",
+      "slug": "fujifilm-processor-ep-8000-balloon-k261880",
+      "title_zh": "FUJIFILM Processor EP-8000;Balloon Controller PB-30;Endoscopy Support Program EW10-VM01 医疗器械技术档案",
+      "title_en": "FUJIFILM Processor EP-8000;Balloon Controller PB-30;Endoscopy Support Program EW10-VM01",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "fule-vertebroplasty-balloon-catheter-k260203",
+      "slug": "fule-vertebroplasty-balloon-catheter-k260203",
+      "title_zh": "Fule Vertebroplasty Balloon Catheter 医疗器械技术档案",
+      "title_en": "Fule Vertebroplasty Balloon Catheter",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "genesisx-rmn-k262744",
+      "slug": "genesisx-rmn-k262744",
+      "title_zh": "GenesisX RMN 医疗器械技术档案",
+      "title_en": "GenesisX RMN",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "geniant-cranial-navigated-neurosurgical-posi-k253856",
+      "slug": "geniant-cranial-navigated-neurosurgical-posi-k253856",
+      "title_zh": "Geniant Cranial (Navigated Neurosurgical Positioning Robot) 医疗器械技术档案",
+      "title_en": "Geniant Cranial (Navigated Neurosurgical Positioning Robot)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "grappler-suture-anchor-k262047",
+      "slug": "grappler-suture-anchor-k262047",
+      "title_zh": "Grappler Suture Anchor System 医疗器械技术档案",
+      "title_en": "Grappler Suture Anchor System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "hand-held-dental-x-ray-k260795",
+      "slug": "hand-held-dental-x-ray-k260795",
+      "title_zh": "Hand-held Dental X-ray System (HyperLight-M) 医疗器械技术档案",
+      "title_en": "Hand-held Dental X-ray System (HyperLight-M)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "harmony-referral-harmony-oct-viewer-k253893",
+      "slug": "harmony-referral-harmony-oct-viewer-k253893",
+      "title_zh": "Harmony Referral System with Harmony OCT Viewer (Octave) 医疗器械技术档案",
+      "title_en": "Harmony Referral System with Harmony OCT Viewer (Octave)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "heartfocus-k260780",
+      "slug": "heartfocus-k260780",
+      "title_zh": "HeartFocus 医疗器械技术档案",
+      "title_en": "HeartFocus",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "histosonics-planning-tool-k252947",
+      "slug": "histosonics-planning-tool-k252947",
+      "title_zh": "HistoSonics® Planning Tool 医疗器械技术档案",
+      "title_en": "HistoSonics® Planning Tool",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "horizon-8af-integrated-oxy-module-k261438",
+      "slug": "horizon-8af-integrated-oxy-module-k261438",
+      "title_zh": "HORIZON 8AF (Integrated OXY MODULE 8AF and Horizon CVR) (US5305) 医疗器械技术档案",
+      "title_en": "HORIZON 8AF (Integrated OXY MODULE 8AF and Horizon CVR) (US5305)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "hoya-illumina-sorafilcon-a-daily-k261812",
+      "slug": "hoya-illumina-sorafilcon-a-daily-k261812",
+      "title_zh": "HOYA Illumina (sorafilcon A) Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Toric Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Multifocal Daily Disposable Soft Contact Lens 医疗器械技术档案",
+      "title_en": "HOYA Illumina (sorafilcon A) Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Toric Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Multifocal Daily Disposable Soft Contact Lens",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "id-now-influenza-a-b-k262747",
+      "slug": "id-now-influenza-a-b-k262747",
+      "title_zh": "ID NOW Influenza A & B 2; ID NOW RSV; ID NOW Strep A 2; ID NOW COVID-19 2.0 医疗器械技术档案",
+      "title_en": "ID NOW Influenza A & B 2; ID NOW RSV; ID NOW Strep A 2; ID NOW COVID-19 2.0",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "ifuse-granite-onyx-implant-k262067",
+      "slug": "ifuse-granite-onyx-implant-k262067",
+      "title_zh": "iFuse Granite Onyx Implant System 医疗器械技术档案",
+      "title_en": "iFuse Granite Onyx Implant System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "ilet-dosing-decision-software-k262763",
+      "slug": "ilet-dosing-decision-software-k262763",
+      "title_zh": "iLet Dosing Decision Software 医疗器械技术档案",
+      "title_en": "iLet Dosing Decision Software",
+      "category": "医疗器械",
+      "status": "partial",
+      "quality_verdict": "draft_partial"
+    },
+    {
+      "file": "inno-switch-laparoscopic-instruments-k252535",
+      "slug": "inno-switch-laparoscopic-instruments-k252535",
+      "title_zh": "Inno-Switch Laparoscopic Instruments 医疗器械技术档案",
+      "title_en": "Inno-Switch Laparoscopic Instruments",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "inqwire-amplatz-guide-wire-k254137",
+      "slug": "inqwire-amplatz-guide-wire-k254137",
+      "title_zh": "InQwire Amplatz Guide Wire 医疗器械技术档案",
+      "title_en": "InQwire Amplatz Guide Wire",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "instant-view-hcg-combo-ii-k262299",
+      "slug": "instant-view-hcg-combo-ii-k262299",
+      "title_zh": "Instant-View® hCG Combo II Cassette Test 医疗器械技术档案",
+      "title_en": "Instant-View® hCG Combo II Cassette Test",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "intense-pulsed-light-therapy-k261204",
+      "slug": "intense-pulsed-light-therapy-k261204",
+      "title_zh": "Intense Pulsed Light Therapy Device 医疗器械技术档案",
+      "title_en": "Intense Pulsed Light Therapy Device",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "jada-jada-2002-k253642",
+      "slug": "jada-jada-2002-k253642",
+      "title_zh": "Jada System (Jada-2002) 医疗器械技术档案",
+      "title_en": "Jada System (Jada-2002)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "karl-storz-tipcam1-rubina-k262547",
+      "slug": "karl-storz-tipcam1-rubina-k262547",
+      "title_zh": "KARL STORZ TIPCAM1 Rubina 医疗器械技术档案",
+      "title_en": "KARL STORZ TIPCAM1 Rubina",
+      "category": "医疗器械",
+      "status": "partial",
+      "quality_verdict": "draft_partial"
+    },
+    {
+      "file": "kentrospine-viktr-mis-pedicle-screw-k252139",
+      "slug": "kentrospine-viktr-mis-pedicle-screw-k252139",
+      "title_zh": "Kentrospine Viktr-MIS® Pedicle screw system 医疗器械技术档案",
+      "title_en": "Kentrospine Viktr-MIS® Pedicle screw system",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "lancet-k262211",
+      "slug": "lancet-k262211",
+      "title_zh": "Lancet 医疗器械技术档案",
+      "title_en": "Lancet",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "lancing-k262135",
+      "slug": "lancing-k262135",
+      "title_zh": "Lancing device 医疗器械技术档案",
+      "title_en": "Lancing device",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "laport-k252985",
+      "slug": "laport-k252985",
+      "title_zh": "Laport 医疗器械技术档案",
+      "title_en": "Laport",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "led-light-therapy-masks-led-k261370",
+      "slug": "led-light-therapy-masks-led-k261370",
+      "title_zh": "LED Light Therapy Masks (LED Face Mask Pulse (FAC06NA)) 医疗器械技术档案",
+      "title_en": "LED Light Therapy Masks (LED Face Mask Pulse (FAC06NA))",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "led-therapy-qlxy-01-k261673",
+      "slug": "led-therapy-qlxy-01-k261673",
+      "title_zh": "LED Therapy Device (QLXY-01) 医疗器械技术档案",
+      "title_en": "LED Therapy Device (QLXY-01)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "ligasure-ras-maryland-jaw-vessel-k261070",
+      "slug": "ligasure-ras-maryland-jaw-vessel-k261070",
+      "title_zh": "LigaSure RAS Maryland Jaw Vessel Sealer/Divider, Nano-coated 医疗器械技术档案",
+      "title_en": "LigaSure RAS Maryland Jaw Vessel Sealer/Divider, Nano-coated",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "lipipor-nlf1a-infusion-filter-lipipor-k261403",
+      "slug": "lipipor-nlf1a-infusion-filter-lipipor-k261403",
+      "title_zh": "Lipipor NLF1A Infusion Filter, Lipipor NLF2A & NLF2NTA Infusion Filters, Lipipor TNA2A Infusion Filter 医疗器械技术档案",
+      "title_en": "Lipipor NLF1A Infusion Filter, Lipipor NLF2A & NLF2NTA Infusion Filters, Lipipor TNA2A Infusion Filter",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "lithovue-elite-digital-flexible-ureteroscope-k261153",
+      "slug": "lithovue-elite-digital-flexible-ureteroscope-k261153",
+      "title_zh": "LithoVue Elite Digital Flexible Ureteroscope System 医疗器械技术档案",
+      "title_en": "LithoVue Elite Digital Flexible Ureteroscope System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "lixi-lxosfm1-k253662",
+      "slug": "lixi-lxosfm1-k253662",
+      "title_zh": "LIXI (LXOSFM1) 医疗器械技术档案",
+      "title_en": "LIXI (LXOSFM1)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "luja-soft-k262045",
+      "slug": "luja-soft-k262045",
+      "title_zh": "Luja Soft 医疗器械技术档案",
+      "title_en": "Luja Soft",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "lungflow-airway-catheter-k254037",
+      "slug": "lungflow-airway-catheter-k254037",
+      "title_zh": "LungFlow Airway Catheter 医疗器械技术档案",
+      "title_en": "LungFlow Airway Catheter",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "luofucon-wound-matrix-k254256",
+      "slug": "luofucon-wound-matrix-k254256",
+      "title_zh": "LUOFUCON® Wound Matrix 医疗器械技术档案",
+      "title_en": "LUOFUCON® Wound Matrix",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "magnetom-free-max-magnetom-free-k260758",
+      "slug": "magnetom-free-max-magnetom-free-k260758",
+      "title_zh": "MAGNETOM Free.Max; MAGNETOM Free.Star 医疗器械技术档案",
+      "title_en": "MAGNETOM Free.Max; MAGNETOM Free.Star",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "maverix-cryo-biopsy-pro-mcb-k262420",
+      "slug": "maverix-cryo-biopsy-pro-mcb-k262420",
+      "title_zh": "Maverix Cryo Biopsy Pro (MCB Pro) (MCBP-1000); Maverix Cryo Cartridge (CC-1000) 医疗器械技术档案",
+      "title_en": "Maverix Cryo Biopsy Pro (MCB Pro) (MCBP-1000); Maverix Cryo Cartridge (CC-1000)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "mayumi-thrombectomy-k254035",
+      "slug": "mayumi-thrombectomy-k254035",
+      "title_zh": "Mayumi Thrombectomy System 医疗器械技术档案",
+      "title_en": "Mayumi Thrombectomy System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "medical-monitor-40ht513d-k261213",
+      "slug": "medical-monitor-40ht513d-k261213",
+      "title_zh": "Medical Monitor (40HT513D) 医疗器械技术档案",
+      "title_en": "Medical Monitor (40HT513D)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "megalodon-dynamic-compression-k261121",
+      "slug": "megalodon-dynamic-compression-k261121",
+      "title_zh": "Megalodon Dynamic Compression System 医疗器械技术档案",
+      "title_en": "Megalodon Dynamic Compression System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "memo-4d-curve-semirigid-mitral-k261707",
+      "slug": "memo-4d-curve-semirigid-mitral-k261707",
+      "title_zh": "MEMO 4D Curve Semirigid mitral annuloplasty ring 医疗器械技术档案",
+      "title_en": "MEMO 4D Curve Semirigid mitral annuloplasty ring",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "meticuly-patient-specific-cmf-solution-k253206",
+      "slug": "meticuly-patient-specific-cmf-solution-k253206",
+      "title_zh": "METICULY Patient-specific CMF solution 医疗器械技术档案",
+      "title_en": "METICULY Patient-specific CMF solution",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "microlife-digital-peak-flow-meter-k253180",
+      "slug": "microlife-digital-peak-flow-meter-k253180",
+      "title_zh": "Microlife Digital Peak Flow Meter, Model PF200B (PF200B) 医疗器械技术档案",
+      "title_en": "Microlife Digital Peak Flow Meter, Model PF200B (PF200B)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "millipede-k262399",
+      "slug": "millipede-k262399",
+      "title_zh": "Millipede System 医疗器械技术档案",
+      "title_en": "Millipede System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "millipede88-access-catheter-k253901",
+      "slug": "millipede88-access-catheter-k253901",
+      "title_zh": "Millipede88 Access Catheter 医疗器械技术档案",
+      "title_en": "Millipede88 Access Catheter",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "mistral-air-warming-k261437",
+      "slug": "mistral-air-warming-k261437",
+      "title_zh": "Mistral-Air® Warming System 医疗器械技术档案",
+      "title_en": "Mistral-Air® Warming System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "mobilelink-acetabular-cup-40mm-id-k261009",
+      "slug": "mobilelink-acetabular-cup-40mm-id-k261009",
+      "title_zh": "MobileLink Acetabular Cup System  40mm ID Inserts (various) 医疗器械技术档案",
+      "title_en": "MobileLink Acetabular Cup System  40mm ID Inserts (various)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "mowana-auto-duo-k261266",
+      "slug": "mowana-auto-duo-k261266",
+      "title_zh": "MOWANA Auto Duo 医疗器械技术档案",
+      "title_en": "MOWANA Auto Duo",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "mpa-max-adhesive-k262252",
+      "slug": "mpa-max-adhesive-k262252",
+      "title_zh": "MPa Max adhesive 医疗器械技术档案",
+      "title_en": "MPa Max adhesive",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "mpact-3d-metal-foam-k253630",
+      "slug": "mpact-3d-metal-foam-k253630",
+      "title_zh": "Mpact 3D Metal Foam 医疗器械技术档案",
+      "title_en": "Mpact 3D Metal Foam",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "mucover-proposed-name-oral-wound-k253816",
+      "slug": "mucover-proposed-name-oral-wound-k253816",
+      "title_zh": "MuCover (proposed name) Oral Wound Dressing 医疗器械技术档案",
+      "title_en": "MuCover (proposed name) Oral Wound Dressing",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "multifunctional-wheelchair-yj-059-k261919",
+      "slug": "multifunctional-wheelchair-yj-059-k261919",
+      "title_zh": "Multifunctional wheelchair (YJ-059) 医疗器械技术档案",
+      "title_en": "Multifunctional wheelchair (YJ-059)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "multiple-therapy-aesthetic-treatment-bhs-k243223",
+      "slug": "multiple-therapy-aesthetic-treatment-bhs-k243223",
+      "title_zh": "Multiple therapy aesthetic treatment device (BHS 202 UNYQUE) 医疗器械技术档案",
+      "title_en": "Multiple therapy aesthetic treatment device (BHS 202 UNYQUE)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "myablation-guide-vc10a-k253264",
+      "slug": "myablation-guide-vc10a-k253264",
+      "title_zh": "myAblation Guide (VC10A) 医疗器械技术档案",
+      "title_en": "myAblation Guide (VC10A)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "natural-cycles-k253694",
+      "slug": "natural-cycles-k253694",
+      "title_zh": "Natural Cycles 医疗器械技术档案",
+      "title_en": "Natural Cycles",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "nd-needle-guidance-k262474",
+      "slug": "nd-needle-guidance-k262474",
+      "title_zh": "ND Needle Guidance System 医疗器械技术档案",
+      "title_en": "ND Needle Guidance System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "northstar-mapping-map01-or-map01-k261119",
+      "slug": "northstar-mapping-map01-or-map01-k261119",
+      "title_zh": "NorthStar Mapping System (MAP01 or MAP01-01) 医疗器械技术档案",
+      "title_en": "NorthStar Mapping System (MAP01 or MAP01-01)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "noveos-specific-ige-sige-capture-k261027",
+      "slug": "noveos-specific-ige-sige-capture-k261027",
+      "title_zh": "NOVEOS Specific IgE (sIgE); Capture Reagent F014, Soybean (Glycine max); Capture Reagent F017, Hazelnut (Corylus avellana); Capture Reagent F352, Ara h 8 PR-10, Peanut; Capture Reagent F423, Ara h 2, Peanut; Capture Reagent F447, Ara h 6, Peanut 医疗器械技术档案",
+      "title_en": "NOVEOS Specific IgE (sIgE); Capture Reagent F014, Soybean (Glycine max); Capture Reagent F017, Hazelnut (Corylus avellana); Capture Reagent F352, Ara h 8 PR-10, Peanut; Capture Reagent F423, Ara h 2, Peanut; Capture Reagent F447, Ara h 6, Peanut",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "omni-directional-multi-unit-abutment-k254145",
+      "slug": "omni-directional-multi-unit-abutment-k254145",
+      "title_zh": "Omni-Directional Multi-Unit Abutment System (Trade Name: Omnibut) 医疗器械技术档案",
+      "title_en": "Omni-Directional Multi-Unit Abutment System (Trade Name: Omnibut)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "omnifit-20-series-i-insert-k261624",
+      "slug": "omnifit-20-series-i-insert-k261624",
+      "title_zh": "Omnifit® 20° Series I Insert;Omnifit® Crossfire® 10° Series II Insert; Constrained Acetabular Insert; Trident® Crossfire® 0° Polyethylene Insert; Trident ® Crossfire ® 10° Polyethylene Insert;System 12 Crossfire® 10° Insert; Trident® 0° Constrained Acetabular Insert; Trident® Constrained Acetabular Liner;Trident® All Poly Constrained Acetabular Insert; Crossfire® Eccentric Insert 10°; Artisan® Bone Plug;UHR® Universal Head Bipolar Component 医疗器械技术档案",
+      "title_en": "Omnifit® 20° Series I Insert;Omnifit® Crossfire® 10° Series II Insert; Constrained Acetabular Insert; Trident® Crossfire® 0° Polyethylene Insert; Trident ® Crossfire ® 10° Polyethylene Insert;System 12 Crossfire® 10° Insert; Trident® 0° Constrained Acetabular Insert; Trident® Constrained Acetabular Liner;Trident® All Poly Constrained Acetabular Insert; Crossfire® Eccentric Insert 10°; Artisan® Bone Plug;UHR® Universal Head Bipolar Component",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "otocompanion-version-1-0-k261725",
+      "slug": "otocompanion-version-1-0-k261725",
+      "title_zh": "OtoCompanion (Version 1.0) 医疗器械技术档案",
+      "title_en": "OtoCompanion (Version 1.0)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "peak-flow-meter-pf-10-k252802",
+      "slug": "peak-flow-meter-pf-10-k252802",
+      "title_zh": "Peak Flow Meter (PF-10(BR-PEF231)) 医疗器械技术档案",
+      "title_en": "Peak Flow Meter (PF-10(BR-PEF231))",
+      "category": "医疗器械",
+      "status": "partial",
+      "quality_verdict": "draft_partial"
+    },
+    {
+      "file": "pediatric-nailing-platform-femur-k261345",
+      "slug": "pediatric-nailing-platform-femur-k261345",
+      "title_zh": "Pediatric Nailing Platform  Femur 医疗器械技术档案",
+      "title_en": "Pediatric Nailing Platform  Femur",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "peerbridge-cor-mdx-cor-mdx-k253529",
+      "slug": "peerbridge-cor-mdx-cor-mdx-k253529",
+      "title_zh": "Peerbridge COR MDx (Cor MDx) 医疗器械技术档案",
+      "title_en": "Peerbridge COR MDx (Cor MDx)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "pegavision-toufilcon-b-daily-disposable-k261299",
+      "slug": "pegavision-toufilcon-b-daily-disposable-k261299",
+      "title_zh": "Pegavision (Toufilcon B) Daily Disposable Soft (Hydrophilic) Contact Lenses; Pegavision (Toufilcon B) Soft (Hydrophilic) Contact Lenses 医疗器械技术档案",
+      "title_en": "Pegavision (Toufilcon B) Daily Disposable Soft (Hydrophilic) Contact Lenses; Pegavision (Toufilcon B) Soft (Hydrophilic) Contact Lenses",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "pen-needle-ordinary-type-i-k262427",
+      "slug": "pen-needle-ordinary-type-i-k262427",
+      "title_zh": "Pen Needle (Ordinary Type I, Safety Type IIA, Safety Type IIB, Safety Type IIIA, Safety Type IIIB, Safety Type IV, Safety Type V, Ordinary Type VIA, Ordinary Type VIB, Ordinary Type VIC, Safety Type VII, Ordinary Type IB, Safety type VIII, Safety Type IX, Safety Type X, Ordinary Type XI, Safety Type XII) 医疗器械技术档案",
+      "title_en": "Pen Needle (Ordinary Type I, Safety Type IIA, Safety Type IIB, Safety Type IIIA, Safety Type IIIB, Safety Type IV, Safety Type V, Ordinary Type VIA, Ordinary Type VIB, Ordinary Type VIC, Safety Type VII, Ordinary Type IB, Safety type VIII, Safety Type IX, Safety Type X, Ordinary Type XI, Safety Type XII)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "perfadex-plus-k261644",
+      "slug": "perfadex-plus-k261644",
+      "title_zh": "Perfadex Plus 医疗器械技术档案",
+      "title_en": "Perfadex Plus",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "permatage-flowable-settable-hemostatic-bone-k261439",
+      "slug": "permatage-flowable-settable-hemostatic-bone-k261439",
+      "title_zh": "Permatage Flowable, Settable Hemostatic Bone Paste 医疗器械技术档案",
+      "title_en": "Permatage Flowable, Settable Hemostatic Bone Paste",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "picoremax-picoremax-k254199",
+      "slug": "picoremax-picoremax-k254199",
+      "title_zh": "PicoreMax (PicoreMax) 医疗器械技术档案",
+      "title_en": "PicoreMax (PicoreMax)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "pinkslip-water-based-personal-lubricant-k261177",
+      "slug": "pinkslip-water-based-personal-lubricant-k261177",
+      "title_zh": "PINKSLIP Water-Based Personal Lubricant and Moisturizer 医疗器械技术档案",
+      "title_en": "PINKSLIP Water-Based Personal Lubricant and Moisturizer",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "ponto-5-mini-ponto-5-k261142",
+      "slug": "ponto-5-mini-ponto-5-k261142",
+      "title_zh": "Ponto 5 Mini; Ponto 5 Superpower 医疗器械技术档案",
+      "title_en": "Ponto 5 Mini; Ponto 5 Superpower",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "powder-free-blue-nitrile-examination-k260703",
+      "slug": "powder-free-blue-nitrile-examination-k260703",
+      "title_zh": "Powder Free Blue Nitrile Examination Glove - Tested for Use with Chemotherapy Drugs and Fentanyl;Powder Free Black Nitrile Examination Glove - Tested for Use with Chemotherapy Drugs and Fentanyl 医疗器械技术档案",
+      "title_en": "Powder Free Blue Nitrile Examination Glove - Tested for Use with Chemotherapy Drugs and Fentanyl;Powder Free Black Nitrile Examination Glove - Tested for Use with Chemotherapy Drugs and Fentanyl",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "powder-free-nitrile-examination-gloves-k261793",
+      "slug": "powder-free-nitrile-examination-gloves-k261793",
+      "title_zh": "Powder-free Nitrile Examination Gloves Tested for Use With Chemotherapy Drugs and Fentanyl Citrate (Blue and Black Color) 医疗器械技术档案",
+      "title_en": "Powder-free Nitrile Examination Gloves Tested for Use With Chemotherapy Drugs and Fentanyl Citrate (Blue and Black Color)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "power-mobility-scooter-ma03-k262213",
+      "slug": "power-mobility-scooter-ma03-k262213",
+      "title_zh": "Power Mobility Scooter (MA03) 医疗器械技术档案",
+      "title_en": "Power Mobility Scooter (MA03)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "precice-max-precice-ankle-salvage-k261651",
+      "slug": "precice-max-precice-ankle-salvage-k261651",
+      "title_zh": "Precice Max System and Precice Ankle Salvage System 医疗器械技术档案",
+      "title_en": "Precice Max System and Precice Ankle Salvage System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "profoject-safety-needle-profoject-syringe-k260514",
+      "slug": "profoject-safety-needle-profoject-syringe-k260514",
+      "title_zh": "Profoject Safety Needle; Profoject Syringe with Safety Needle; Profoject Low Dead Space Syringe with Safety Needle 医疗器械技术档案",
+      "title_en": "Profoject Safety Needle; Profoject Syringe with Safety Needle; Profoject Low Dead Space Syringe with Safety Needle",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "prorib-fixation-k261892",
+      "slug": "prorib-fixation-k261892",
+      "title_zh": "ProRib Fixation System 医疗器械技术档案",
+      "title_en": "ProRib Fixation System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "pulmonex-ii-xenon-132-503-k253942",
+      "slug": "pulmonex-ii-xenon-132-503-k253942",
+      "title_zh": "Pulmonex II Xenon System (132-503) 医疗器械技术档案",
+      "title_en": "Pulmonex II Xenon System (132-503)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "quickvision-ultimate-rtms-k261228",
+      "slug": "quickvision-ultimate-rtms-k261228",
+      "title_zh": "QuickVision Ultimate rTMS 医疗器械技术档案",
+      "title_en": "QuickVision Ultimate rTMS",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "radical-064-reperfusion-catheter-radical-k261089",
+      "slug": "radical-064-reperfusion-catheter-radical-k261089",
+      "title_zh": "Radical 064 Reperfusion Catheter; Radical 076 Reperfusion Catheter; Radical Aspiration Tubing Kit 医疗器械技术档案",
+      "title_en": "Radical 064 Reperfusion Catheter; Radical 076 Reperfusion Catheter; Radical Aspiration Tubing Kit",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "radoncai-k253050",
+      "slug": "radoncai-k253050",
+      "title_zh": "RadOncAI 医疗器械技术档案",
+      "title_en": "RadOncAI",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "remedy-poly-plus-snap-fit-k262290",
+      "slug": "remedy-poly-plus-snap-fit-k262290",
+      "title_zh": "REMEDY POLY+PLUS SNAP FIT Acetabular Cup 医疗器械技术档案",
+      "title_en": "REMEDY POLY+PLUS SNAP FIT Acetabular Cup",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "reusable-smartpeg-k261987",
+      "slug": "reusable-smartpeg-k261987",
+      "title_zh": "Reusable SmartPeg 医疗器械技术档案",
+      "title_en": "Reusable SmartPeg",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "revision-2-k251417",
+      "slug": "revision-2-k251417",
+      "title_zh": "ReVISION 2 医疗器械技术档案",
+      "title_en": "ReVISION 2",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "rezum-k262460",
+      "slug": "rezum-k262460",
+      "title_zh": "Rezum System 医疗器械技术档案",
+      "title_en": "Rezum System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "rx-1-sleep-k253148",
+      "slug": "rx-1-sleep-k253148",
+      "title_zh": "RX-1 Sleep 医疗器械技术档案",
+      "title_en": "RX-1 Sleep",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "seismiq-intravascular-lithotripsy-k260246",
+      "slug": "seismiq-intravascular-lithotripsy-k260246",
+      "title_zh": "SEISMIQ Intravascular Lithotripsy System 医疗器械技术档案",
+      "title_en": "SEISMIQ Intravascular Lithotripsy System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "septalign-spln001-k260620",
+      "slug": "septalign-spln001-k260620",
+      "title_zh": "SeptAlign (SPLN001) 医疗器械技术档案",
+      "title_en": "SeptAlign (SPLN001)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "sequential-circulator-sc-4004-dl-k261807",
+      "slug": "sequential-circulator-sc-4004-dl-k261807",
+      "title_zh": "Sequential Circulator (SC-4004-DL, SC-4008-DL) 医疗器械技术档案",
+      "title_en": "Sequential Circulator (SC-4004-DL, SC-4008-DL)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "sine-monitoring-parkinson-s-disease-k253055",
+      "slug": "sine-monitoring-parkinson-s-disease-k253055",
+      "title_zh": "Sine Monitoring Parkinsons Disease Tremor Dyskinesia Apple Watch (SMPDTDAW) 医疗器械技术档案",
+      "title_en": "Sine Monitoring Parkinsons Disease Tremor Dyskinesia Apple Watch (SMPDTDAW)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "single-use-digital-hysteroscope-gyut-k254294",
+      "slug": "single-use-digital-hysteroscope-gyut-k254294",
+      "title_zh": "Single-use Digital Hysteroscope (GYUT-A 12.6- 0,  GYUT-A12.6- 12, GYUT-A 12.6- 22, GYUT-A 12.6- 30,  GYUT-A 14.4- 0, GYUT-A 14.4- 12,GYUT-A 14.4- 22,  GYUT-A 14.4- 30, GYUT-B 15- 0, GYUT-B 15- 12,  GYUT-B 15-22, GYUT-B 15- 30) 医疗器械技术档案",
+      "title_en": "Single-use Digital Hysteroscope (GYUT-A 12.6- 0,  GYUT-A12.6- 12, GYUT-A 12.6- 22, GYUT-A 12.6- 30,  GYUT-A 14.4- 0, GYUT-A 14.4- 12,GYUT-A 14.4- 22,  GYUT-A 14.4- 30, GYUT-B 15- 0, GYUT-B 15- 12,  GYUT-B 15-22, GYUT-B 15- 30)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "single-use-video-flexible-ureterorenoscope-k262488",
+      "slug": "single-use-video-flexible-ureterorenoscope-k262488",
+      "title_zh": "Single-Use Video Flexible Ureterorenoscope (RP-U-C06R9, RP-U-C06R3, RP-U-C06S9, RP-U-C06S3) 医疗器械技术档案",
+      "title_en": "Single-Use Video Flexible Ureterorenoscope (RP-U-C06R9, RP-U-C06R3, RP-U-C06S9, RP-U-C06S3)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "sk-knee-k253961",
+      "slug": "sk-knee-k253961",
+      "title_zh": "SK Knee System 医疗器械技术档案",
+      "title_en": "SK Knee System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "smartct-r3-0-l10-k253670",
+      "slug": "smartct-r3-0-l10-k253670",
+      "title_zh": "SmartCT (R3.0 (L10)) 医疗器械技术档案",
+      "title_en": "SmartCT (R3.0 (L10))",
+      "category": "医疗器械",
+      "status": "partial",
+      "quality_verdict": "draft_partial"
+    },
+    {
+      "file": "smartspectra-vital-signs-monitor-1-k254169",
+      "slug": "smartspectra-vital-signs-monitor-1-k254169",
+      "title_zh": "SmartSpectra Vital Signs Monitor 1.0 医疗器械技术档案",
+      "title_en": "SmartSpectra Vital Signs Monitor 1.0",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "sofjec-single-use-needle-sofjec-k253112",
+      "slug": "sofjec-single-use-needle-sofjec-k253112",
+      "title_zh": "Sofjec (Single use Needle); Sofjec (Single use Syringe with or without Needle); Sofjec (Membrane Filter Syringe) 医疗器械技术档案",
+      "title_en": "Sofjec (Single use Needle); Sofjec (Single use Syringe with or without Needle); Sofjec (Membrane Filter Syringe)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "spectrum-2-k254129",
+      "slug": "spectrum-2-k254129",
+      "title_zh": "Spectrum-2 医疗器械技术档案",
+      "title_en": "Spectrum-2",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "sphincterotome-k260962",
+      "slug": "sphincterotome-k260962",
+      "title_zh": "Sphincterotome 医疗器械技术档案",
+      "title_en": "Sphincterotome",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "spinalogic-bone-growth-stimulator-k262721",
+      "slug": "spinalogic-bone-growth-stimulator-k262721",
+      "title_zh": "Spinalogic Bone Growth Stimulator 医疗器械技术档案",
+      "title_en": "Spinalogic Bone Growth Stimulator",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "statseal-disc-k254073",
+      "slug": "statseal-disc-k254073",
+      "title_zh": "StatSeal Disc 医疗器械技术档案",
+      "title_en": "StatSeal Disc",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "stedi-scan-k253840",
+      "slug": "stedi-scan-k253840",
+      "title_zh": "STEDI Scan Device 医疗器械技术档案",
+      "title_en": "STEDI Scan Device",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "sterile-latex-powder-free-surgical-k253060",
+      "slug": "sterile-latex-powder-free-surgical-k253060",
+      "title_zh": "Sterile Latex Powder Free Surgical Gloves 医疗器械技术档案",
+      "title_en": "Sterile Latex Powder Free Surgical Gloves",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "stimelmd-ssmd-k260142",
+      "slug": "stimelmd-ssmd-k260142",
+      "title_zh": "StimelMD (SSMD) system 医疗器械技术档案",
+      "title_en": "StimelMD (SSMD) system",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "stratafix-symmetric-pds-plus-knotless-k252047",
+      "slug": "stratafix-symmetric-pds-plus-knotless-k252047",
+      "title_zh": "STRATAFIX Symmetric PDS Plus Knotless Tissue Control Devices 医疗器械技术档案",
+      "title_en": "STRATAFIX Symmetric PDS Plus Knotless Tissue Control Devices",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "surgimage-sim-1000h-fluorescence-imaging-k253181",
+      "slug": "surgimage-sim-1000h-fluorescence-imaging-k253181",
+      "title_zh": "SURGIMAGE SIM 1000H Fluorescence Imaging Platform 医疗器械技术档案",
+      "title_en": "SURGIMAGE SIM 1000H Fluorescence Imaging Platform",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "symbia-pro-specta-q3-11364751-k261315",
+      "slug": "symbia-pro-specta-q3-11364751-k261315",
+      "title_zh": "Symbia Pro.specta Q3 (11364751);Symbia Pro.specta X3 (11364752);Symbia Pro.specta X7 (11364753);Symbia Pro.specta VA40 Family 医疗器械技术档案",
+      "title_en": "Symbia Pro.specta Q3 (11364751);Symbia Pro.specta X3 (11364752);Symbia Pro.specta X7 (11364753);Symbia Pro.specta VA40 Family",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "symmetrix-l-spinal-k261020",
+      "slug": "symmetrix-l-spinal-k261020",
+      "title_zh": "Symmetrix L Spinal System 医疗器械技术档案",
+      "title_en": "Symmetrix L Spinal System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "syneris-pacs-v-1-0-k261874",
+      "slug": "syneris-pacs-v-1-0-k261874",
+      "title_zh": "Syneris PACS v.1.0.1.0 医疗器械技术档案",
+      "title_en": "Syneris PACS v.1.0.1.0",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "syngo-carbon-space-va4-k263048",
+      "slug": "syngo-carbon-space-va4-k263048",
+      "title_zh": "Syngo Carbon Space (VA4) 医疗器械技术档案",
+      "title_en": "Syngo Carbon Space (VA4)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "taurus-posterior-occipital-cervico-thoracic-k253195",
+      "slug": "taurus-posterior-occipital-cervico-thoracic-k253195",
+      "title_zh": "TAURUS Posterior Occipital-Cervico-Thoracic Spinal Systems 医疗器械技术档案",
+      "title_en": "TAURUS Posterior Occipital-Cervico-Thoracic Spinal Systems",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "tetric-plus-fill-tetric-plus-k261485",
+      "slug": "tetric-plus-fill-tetric-plus-k261485",
+      "title_zh": "Tetric plus Fill;Tetric plus Flow 医疗器械技术档案",
+      "title_en": "Tetric plus Fill;Tetric plus Flow",
+      "category": "医疗器械",
+      "status": "partial",
+      "quality_verdict": "draft_partial"
+    },
+    {
+      "file": "thermeo-i-msi-k260031",
+      "slug": "thermeo-i-msi-k260031",
+      "title_zh": "THERMEO® I MSI 医疗器械技术档案",
+      "title_en": "THERMEO® I MSI",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "thinksono-guidance-k260338",
+      "slug": "thinksono-guidance-k260338",
+      "title_zh": "ThinkSono Guidance 医疗器械技术档案",
+      "title_en": "ThinkSono Guidance",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "tissue-approximation-k261484",
+      "slug": "tissue-approximation-k261484",
+      "title_zh": "Tissue Approximation System 医疗器械技术档案",
+      "title_en": "Tissue Approximation System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "tmini-miniature-robotic-k261024",
+      "slug": "tmini-miniature-robotic-k261024",
+      "title_zh": "TMINI Miniature Robotic System 医疗器械技术档案",
+      "title_en": "TMINI Miniature Robotic System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "tontarra-punches-rongeurs-k260446",
+      "slug": "tontarra-punches-rongeurs-k260446",
+      "title_zh": "Tontarra Punches and Rongeurs 医疗器械技术档案",
+      "title_en": "Tontarra Punches and Rongeurs",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "traumaguard-intra-abdominal-pressure-sensing-k260756",
+      "slug": "traumaguard-intra-abdominal-pressure-sensing-k260756",
+      "title_zh": "TraumaGuard Intra-Abdominal Pressure-Sensing System (000-0221) 医疗器械技术档案",
+      "title_en": "TraumaGuard Intra-Abdominal Pressure-Sensing System (000-0221)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "tri-staple-2-0-black-k253527",
+      "slug": "tri-staple-2-0-black-k253527",
+      "title_zh": "Tri-Staple 2.0 Black Circular Reload 21mm Extra Thick (SIGCIR21XT); Tri-Staple 2.0 Black Circular Reload 25mm Extra Thick (SIGCIR25XT) 医疗器械技术档案",
+      "title_en": "Tri-Staple 2.0 Black Circular Reload 21mm Extra Thick (SIGCIR21XT); Tri-Staple 2.0 Black Circular Reload 25mm Extra Thick (SIGCIR25XT)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "tritanium-c-anterior-cervical-cage-k262061",
+      "slug": "tritanium-c-anterior-cervical-cage-k262061",
+      "title_zh": "Tritanium® C Anterior Cervical Cage; Tritanium® PL Cage; Tritanium® TL Curved Posterior Lumbar Cage; Aero® -C Cervical Cage System; AVS® Anchor-C Cervical Cage System; AVS® TL PEEK Spacer; AVS® PL PEEK Spacers; AVS® Navigator PEEK Spacer; AVS® AS PEEK Spacer; Monterey AL Interbody System; Aleutian IBF System; Cascadia Interbody System; Chesapeake Stabilization System; Sahara Stabilization System; SANTORINI Corpectomy Cage System; MOJAVE Interbody System; VLIFT VERTEBRAL BODY REPLACEM 医疗器械技术档案",
+      "title_en": "Tritanium® C Anterior Cervical Cage; Tritanium® PL Cage; Tritanium® TL Curved Posterior Lumbar Cage; Aero® -C Cervical Cage System; AVS® Anchor-C Cervical Cage System; AVS® TL PEEK Spacer; AVS® PL PEEK Spacers; AVS® Navigator PEEK Spacer; AVS® AS PEEK Spacer; Monterey AL Interbody System; Aleutian IBF System; Cascadia Interbody System; Chesapeake Stabilization System; Sahara Stabilization System; SANTORINI Corpectomy Cage System; MOJAVE Interbody System; VLIFT VERTEBRAL BODY REPLACEM",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "trulift-expandable-k261430",
+      "slug": "trulift-expandable-k261430",
+      "title_zh": "TruLift Expandable System 医疗器械技术档案",
+      "title_en": "TruLift Expandable System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "uangio-aviva-cx-k253726",
+      "slug": "uangio-aviva-cx-k253726",
+      "title_zh": "uAngio AVIVA CX 医疗器械技术档案",
+      "title_en": "uAngio AVIVA CX",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "unidrive-siii-hopkins-telescope-0o-k254252",
+      "slug": "unidrive-siii-hopkins-telescope-0o-k254252",
+      "title_zh": "UNIDRIVE SIII System; HOPKINS Telescope 0º (26205AMA) Operating Sheath (26205CD) Obturator (26205OC) Shaver Blade (26205SA) Shaver Blade (26205SB) Shaver Blade (091133-01/-10) Shaver Blade (091134-01/-10) 医疗器械技术档案",
+      "title_en": "UNIDRIVE SIII System; HOPKINS Telescope 0º (26205AMA) Operating Sheath (26205CD) Obturator (26205OC) Shaver Blade (26205SA) Shaver Blade (26205SB) Shaver Blade (091133-01/-10) Shaver Blade (091134-01/-10)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "uv-phototherapy-kn-4001a-kn-k261775",
+      "slug": "uv-phototherapy-kn-4001a-kn-k261775",
+      "title_zh": "Uv Phototherapy (KN-4001A,KN-4001B,KN-4001AB) 医疗器械技术档案",
+      "title_en": "Uv Phototherapy (KN-4001A,KN-4001B,KN-4001AB)",
+      "category": "医疗器械",
+      "status": "partial",
+      "quality_verdict": "draft_partial"
+    },
+    {
+      "file": "vashe-plus-antimicrobial-solution-k253665",
+      "slug": "vashe-plus-antimicrobial-solution-k253665",
+      "title_zh": "Vashe Plus Antimicrobial Solution 医疗器械技术档案",
+      "title_en": "Vashe Plus Antimicrobial Solution",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "velmeni-dentists-v4d-endo-perio-k252953",
+      "slug": "velmeni-dentists-v4d-endo-perio-k252953",
+      "title_zh": "Velmeni for Dentists (V4D)  Endo-Perio 医疗器械技术档案",
+      "title_en": "Velmeni for Dentists (V4D)  Endo-Perio",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "verafeye-imaging-catheter-vf-vic-k261849",
+      "slug": "verafeye-imaging-catheter-vf-vic-k261849",
+      "title_zh": "VERAFEYE Imaging Catheter (VF-VIC-002) 医疗器械技术档案",
+      "title_en": "VERAFEYE Imaging Catheter (VF-VIC-002)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "visby-medical-flu-covid-19-k253971",
+      "slug": "visby-medical-flu-covid-19-k253971",
+      "title_zh": "Visby Medical Flu and COVID-19 Test 医疗器械技术档案",
+      "title_en": "Visby Medical Flu and COVID-19 Test",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "vitek-reveal-gn-ast-assay-k260160",
+      "slug": "vitek-reveal-gn-ast-assay-k260160",
+      "title_zh": "VITEK REVEAL GN AST Assay and VITEK REVEAL AST System 医疗器械技术档案",
+      "title_en": "VITEK REVEAL GN AST Assay and VITEK REVEAL AST System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "vivid-explorer-vivid-advanced-vivid-k261313",
+      "slug": "vivid-explorer-vivid-advanced-vivid-k261313",
+      "title_zh": "Vivid Explorer/Vivid Advanced/Vivid Focus 医疗器械技术档案",
+      "title_en": "Vivid Explorer/Vivid Advanced/Vivid Focus",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "watchpat-sw-k254042",
+      "slug": "watchpat-sw-k254042",
+      "title_zh": "WatchPAT SW 医疗器械技术档案",
+      "title_en": "WatchPAT SW",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "wearable-breast-pump-s32a-k261199",
+      "slug": "wearable-breast-pump-s32a-k261199",
+      "title_zh": "Wearable Breast Pump (Model S32A) 医疗器械技术档案",
+      "title_en": "Wearable Breast Pump (Model S32A)",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "xpert-respiratory-panel-k261336",
+      "slug": "xpert-respiratory-panel-k261336",
+      "title_zh": "Xpert Respiratory Panel 医疗器械技术档案",
+      "title_en": "Xpert Respiratory Panel",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "yumizen-h550-k260781",
+      "slug": "yumizen-h550-k260781",
+      "title_zh": "Yumizen H550 医疗器械技术档案",
+      "title_en": "Yumizen H550",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "zoom-4s-catheter-k261176",
+      "slug": "zoom-4s-catheter-k261176",
+      "title_zh": "Zoom 4S Catheter 医疗器械技术档案",
+      "title_en": "Zoom 4S Catheter",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    },
+    {
+      "file": "zsalign-cervical-interbody-k261451",
+      "slug": "zsalign-cervical-interbody-k261451",
+      "title_zh": "ZSAlign Cervical Interbody System 医疗器械技术档案",
+      "title_en": "ZSAlign Cervical Interbody System",
+      "category": "医疗器械",
+      "status": "verified",
+      "quality_verdict": "draft_passed"
+    }
+  ]
+}

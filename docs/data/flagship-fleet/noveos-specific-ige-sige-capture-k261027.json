@@ -1,0 +1,224 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "noveos-specific-ige-sige-capture-k261027",
+  "slug": "noveos-specific-ige-sige-capture-k261027",
+  "title_zh": "NOVEOS Specific IgE (sIgE); Capture Reagent F014, Soybean (Glycine max); Capture Reagent F017, Hazelnut (Corylus avellana); Capture Reagent F352, Ara h 8 PR-10, Peanut; Capture Reagent F423, Ara h 2, Peanut; Capture Reagent F447, Ara h 6, Peanut 医疗器械技术档案",
+  "title_en": "NOVEOS Specific IgE (sIgE); Capture Reagent F014, Soybean (Glycine max); Capture Reagent F017, Hazelnut (Corylus avellana); Capture Reagent F352, Ara h 8 PR-10, Peanut; Capture Reagent F423, Ara h 2, Peanut; Capture Reagent F447, Ara h 6, Peanut",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:42:57Z",
+    "product_id": "noveos-specific-ige-sige-capture-k261027",
+    "k_number": "K261027",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 12,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K261027",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "0995f18f3fc48d7323e16c4651b0771c629214a7ba2051b913786b9daf0312bd",
+          "bytes": 1215605
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 21,
+          "chars": 56614,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 8,
+          "verified_claims": 20,
+          "verified_components": 5,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 20
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 1.0,
+          "rejected": 0
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 8824
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "publications": 5,
+          "trials": 1,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Hycor Biomedical",
+    "brand": "NOVEOS Specific IgE (sIgE); Capture Reagent F014, Soybean (Glycine max); Capture Reagent F017, Hazelnut (Corylus avellana); Capture Reagent F352, Ara h 8 PR-10, Peanut; Capture Reagent F423, Ara h 2, Peanut; Capture Reagent F447, Ara h 6, Peanut",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "DHB",
+    "k_numbers": [
+      "K261027"
+    ]
+  },
+  "device_description": "NOVEOS Specific IgE (sIgE) 是一种体外定量检测人血清中过敏原特异性 IgE 的免疫测定试剂，需与 NOVEOS Immunoassay Analyzer 配合使用。本次 510(k) 涵盖五种过敏原捕获试剂：F014 大豆、F017 榛子、F352 Ara h 8 PR-10 花生、F423 Ara h 2 花生、F447 Ara h 6 花生。该检测作为体外诊断辅助手段，结合其他临床发现用于 IgE 介导过敏性疾病诊断，供临床实验室使用。",
+  "specifications": {
+    "样本体积": "4 µL",
+    "反应温度": "37 °C",
+    "F014 大豆检出限 LoB": "0.07 kU/L",
+    "F014 大豆检出限 LoD": "0.09 kU/L",
+    "F017 榛子检出限 LoD": "0.08 kU/L",
+    "F447 花生测量范围": "0.10 – 100 kU/L",
+    "首次结果时间": "1 hour 45 minutes",
+    "开瓶稳定性": "15 days"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K261027 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261027.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K261027 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K261027%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 NOVEOS Specific IgE (sIgE); Capture Reagent F014, Soybean (Glycine max); Capture Reagent F017, Hazelnut (Corylus avellana); Capture Reagent F352, Ara h 8 PR-10, Peanut; Capture Reagent F423, Ara h 2, Peanut; Capture Reagent F447, Ara h 6, Peanut",
+      "url": "https://api.fda.gov/device/udi.json?search=NOVEOS+Specific+IgE+(sIgE);+Capture+Reagent+F014,+Soybean+(Glycine+max);+Capture+Reagent+F017,+Hazelnut+(Corylus+avellana);+Capture+Reagent+F352,+Ara+h+8+PR-10,+Peanut;+Capture+Reagent+F423,+Ara+h+2,+Peanut;+Capture+Reagent+F447,+Ara+h+6,+Peanut",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K261027）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K261027%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K261027）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K261027%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未提供 F352、F423 的完整检出限（LoB/LoD/LoQ）数值。",
+    "文本未提供 F014、F017、F352、F423 的测量范围数值。",
+    "文本未提供精密度、干扰、交叉反应等分析性能数据。",
+    "文本未提供各过敏原捕获试剂的具体组成或生产信息。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 12,
+    "checks_total": 13
+  }
+}

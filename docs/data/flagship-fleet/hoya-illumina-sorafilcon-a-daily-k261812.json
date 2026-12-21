@@ -1,0 +1,224 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "hoya-illumina-sorafilcon-a-daily-k261812",
+  "slug": "hoya-illumina-sorafilcon-a-daily-k261812",
+  "title_zh": "HOYA Illumina (sorafilcon A) Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Toric Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Multifocal Daily Disposable Soft Contact Lens 医疗器械技术档案",
+  "title_en": "HOYA Illumina (sorafilcon A) Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Toric Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Multifocal Daily Disposable Soft Contact Lens",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:43:10Z",
+    "product_id": "hoya-illumina-sorafilcon-a-daily-k261812",
+    "k_number": "K261812",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 12,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K261812",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "863180556f1071a11349145990b946f8067ccbaff789da76b2705524c5f23cc0",
+          "bytes": 959180
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 9,
+          "chars": 26658,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 7,
+          "verified_claims": 13,
+          "verified_components": 2,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 13
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 1.0,
+          "rejected": 0
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 7113
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "publications": 3,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "HOYA Lamphun , Ltd.",
+    "brand": "HOYA Illumina (sorafilcon A) Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Toric Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Multifocal Daily Disposable Soft Contact Lens",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "MVN",
+    "k_numbers": [
+      "K261812"
+    ]
+  },
+  "device_description": "HOYA Illumina（sorafilcon A）日抛型软性接触镜（含球面、散光和多焦点三种型号）由 sorafilcon A 硅水凝胶材料制成，并添加 Reactive Blue 246 作为可见性操作染色。该器械被判定与 K223397 项下已上市的 HOYA Illumina 日抛软性接触镜系列实质等同。",
+  "specifications": {
+    "含水量": "48 %",
+    "氧渗透性": "112 x 10-11 [(cm2/sec)x(cm3O2)/ (ml x mmHg)] @ 35 0C",
+    "折射率": "1.408",
+    "比重": "1.123",
+    "球镜度数范围": "+5.00D to -10.00D D",
+    "附加度数范围": "+0.50D to +2.50D D",
+    "可佩戴散光度数上限": "1.00 diopter"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K261812 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261812.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K261812 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K261812%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 HOYA Illumina (sorafilcon A) Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Toric Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Multifocal Daily Disposable Soft Contact Lens",
+      "url": "https://api.fda.gov/device/udi.json?search=HOYA+Illumina+(sorafilcon+A)+Daily+Disposable+Soft+Contact+Lens;+HOYA+Illumina+(sorafilcon+A)+Toric+Daily+Disposable+Soft+Contact+Lens;+HOYA+Illumina+(sorafilcon+A)+Multifocal+Daily+Disposable+Soft+Contact+Lens",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K261812）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K261812%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K261812）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K261812%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "未提供人体临床研究数据。",
+    "未提供镜片基弧、直径等几何参数的具体数值。",
+    "未提供各非临床测试的具体结果数值，仅说明满足接受标准。",
+    "未提供包装液的具体成分信息。",
+    "未提供镜片 UV 吸收的具体波长或透射率数值。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 12,
+    "checks_total": 13
+  }
+}

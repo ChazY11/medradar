@@ -1,0 +1,57 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "tetric-plus-fill-tetric-plus-k261485",
+  "slug": "tetric-plus-fill-tetric-plus-k261485",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Tetric plus Fill;Tetric plus Flow 医疗器械技术档案",
+  "title_en": "Tetric plus Fill;Tetric plus Flow",
+  "executive_summary_zh": "本文件为 Ivoclar Vivadent, Inc. 的 Tetric plus Fill 与 Tetric plus Flow 牙科复合树脂材料的 510(k) 摘要（K261485），监管分类为 21 CFR 872.3690 牙色树脂材料，Class II，产品代码 EBF。两款器械以 Tetric PowerFill（K183380）为对比器械，声明工作原理相同、主要成分相同，并新增变色龙效应配方。文件结论为两款器械与对比器械实质等同。",
+  "technical_intro_zh": "光固化复合树脂材料，按 ISO 4049:2019 及 FDA《Dental Composite Resin Devices》指南进行性能测试；通过配方调整实现变色龙效应。",
+  "identity": {
+    "manufacturer": "Ivoclar Vivadent, Inc.",
+    "brand": "Tetric plus Fill;Tetric plus Flow",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "EBF",
+    "k_numbers": [
+      "K261485"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "固化深度要求",
+      "value": "1.5 mm",
+      "condition": "ISO 4049:2019 对固化深度的要求",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Tetric plus Fill;Tetric plus Flow"
+    },
+    {
+      "parameter": "初始层厚度",
+      "value": "4 mm",
+      "condition": "I 类和 II 类修复中的初始层",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Tetric plus Fill;Tetric plus Flow"
+    }
+  ],
+  "components": [],
+  "rd_questions": [],
+  "unknowns": [
+    "Tetric plus Fill 的完整适应证列表未在本节选中给出。",
+    "具体配方成分、材料组成及组件清单未在本节选中列出。",
+    "具体性能测试数值（如弯曲强度、吸水值等）未在本节选中给出，仅引用内部文件编号。",
+    "未提供临床研究数据。",
+    "未提供具体尺寸、重量、包装容量等规格参数。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

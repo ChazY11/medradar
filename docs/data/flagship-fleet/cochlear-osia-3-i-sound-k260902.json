@@ -1,0 +1,223 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "cochlear-osia-3-i-sound-k260902",
+  "slug": "cochlear-osia-3-i-sound-k260902",
+  "title_zh": "Cochlear Osia® 3(I) Sound Processor;Cochlear Osia® 3 Sound Processor;Cochlear Osia® 3 Charger;Cochlear Osia® 3 Aqua+;Cochlear Osia® Fitting Software 3;Cochlear Osia® Smart App;Cochlear Osia® System 医疗器械技术档案",
+  "title_en": "Cochlear Osia® 3(I) Sound Processor;Cochlear Osia® 3 Sound Processor;Cochlear Osia® 3 Charger;Cochlear Osia® 3 Aqua+;Cochlear Osia® Fitting Software 3;Cochlear Osia® Smart App;Cochlear Osia® System",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:43:04Z",
+    "product_id": "cochlear-osia-3-i-sound-k260902",
+    "k_number": "K260902",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 12,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K260902",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "udi_di": "09321502082259"
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "f193c7deb8a6a9e9249d180b8b66169426a04b10c4e35da521e4c0ea4bbe06c6",
+          "bytes": 837833
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 19,
+          "chars": 43089,
+          "needs_ocr_pages": 1
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 4,
+          "verified_claims": 14,
+          "verified_components": 2,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": [
+            4
+          ]
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 14
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.778,
+          "rejected": 4
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 7697
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "publications": 3,
+          "trials": 5,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Cochlear Americas",
+    "brand": "Cochlear® Osia® 3 Sound Processor Cover Petrol",
+    "model_510k": "N/A",
+    "udi_di": "09321502082259",
+    "udi_brand": "Cochlear® Osia® 3 Sound Processor Cover Petrol",
+    "udi_model_string": "N/A",
+    "product_code": "PFO",
+    "k_numbers": [
+      "K260902"
+    ]
+  },
+  "device_description": "本文件为 FDA 对 Cochlear™ Osia® System（含 Osia® 3(I) 与 Osia® 3 声音处理器、Osia® 3 充电器、Osia® 3 Aqua+、Osia® Fitting Software 3 及 Osia® Smart App）的 510(k) 实质等同性认定函（K260902）。该器械按 21 CFR 874.3340 归为 Class II 主动植入式骨传导听力系统，产品代码 PFO。文件说明 Osia 3/3(I) 声音处理器与已上市 Osia 2/2(I) 声音处理器（predicate）在预期用途、机械设计、功能特性与基本工作原理上相同。",
+  "specifications": {
+    "声音处理器尺寸": "35.5 x 32.1 x 11.2 mm",
+    "声音处理器重量（含最轻磁体）": "10.8 g",
+    "声音处理器重量（含最重磁体）": "14.1 g",
+    "骨传导阈值（临床研究受试者）": "55 dB HL"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K260902 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k260902.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K260902 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K260902%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 Cochlear Osia® 3(I) Sound Processor;Cochlear Osia® 3 Sound Processor;Cochlear Osia® 3 Charger;Cochlear Osia® 3 Aqua+;Cochlear Osia® Fitting Software 3;Cochlear Osia® Smart App;Cochlear Osia® System",
+      "url": "https://api.fda.gov/device/udi.json?search=Cochlear+Osia®+3(I)+Sound+Processor;Cochlear+Osia®+3+Sound+Processor;Cochlear+Osia®+3+Charger;Cochlear+Osia®+3+Aqua+;Cochlear+Osia®+Fitting+Software+3;Cochlear+Osia®+Smart+App;Cochlear+Osia®+System",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K260902）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K260902%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K260902）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K260902%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "本文件未提供预期用途（intended use）与适应证（indications for use）的完整表述。",
+    "本文件未提供具体台架测试数值结果或临床研究样本量、统计细节。",
+    "本文件未列出 predicate 器械的具体名称与 K 号（仅提及 Osia 2/2(I) Sound Processor 为 predicate 系统）。",
+    "本文件未提供 Osia 3 Aqua+ 的组件描述或性能数据。",
+    "本文件未提供植入体（OSI100/OSI200/OSI300）的技术参数。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 12,
+    "checks_total": 13
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "omni-directional-multi-unit-abutment-k254145",
+  "slug": "omni-directional-multi-unit-abutment-k254145",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Omni-Directional Multi-Unit Abutment System (Trade Name: Omnibut) 医疗器械技术档案",
+  "title_en": "Omni-Directional Multi-Unit Abutment System (Trade Name: Omnibut)",
+  "executive_summary_zh": "Omnibut 是一种预制的修复组件，直接连接于骨内牙种植体，用于辅助修复重建。该 510(k)（K254145）为全向多单位基台系统，与主要对比器械 K242064 及参考器械实质等同。",
+  "technical_intro_zh": "全向多单位基台，具有内部种植体-基台接口、螺丝固位修复体连接，基台角度从直型至 30°；由钛合金制造，非无菌供应，单患者单次使用。",
+  "identity": {
+    "manufacturer": "Smart Denture Conversions, LLC",
+    "brand": "Omni-Directional Multi-Unit Abutment System (Trade Name: Omnibut)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "NHA",
+    "k_numbers": [
+      "K254145"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "基台角度",
+      "value": "Straight to 30° °",
+      "condition": "主要对比器械及部分参考器械的基台角度范围",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Omni-Directional Multi-Unit Abutment System (Trade Name: Omnibut)"
+    },
+    {
+      "parameter": "平台直径",
+      "value": "4.8mm mm",
+      "condition": "多个器械列出的平台直径",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Omni-Directional Multi-Unit Abutment System (Trade Name: Omnibut)"
+    },
+    {
+      "parameter": "无菌保证水平",
+      "value": "10⁻⁶",
+      "condition": "湿热蒸汽灭菌验证达到的 SAL",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Omni-Directional Multi-Unit Abutment System (Trade Name: Omnibut)"
+    }
+  ],
+  "components": [
+    {
+      "component": "Omnibut 基台",
+      "role": "预制修复组件，直接连接骨内牙种植体",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Omnibut ball–retention component interface",
+      "role": "球-固位组件接口，引用 K242064 的固位（推出）测试",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供临床研究数据。",
+    "文本未给出具体疲劳循环次数或扭矩数值。",
+    "文本未列出全部参考器械编号。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

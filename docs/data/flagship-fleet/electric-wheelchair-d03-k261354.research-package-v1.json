@@ -1,0 +1,126 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "electric-wheelchair-d03-k261354",
+  "slug": "electric-wheelchair-d03-k261354",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Electric wheelchair (D03) 医疗器械技术档案",
+  "title_en": "Electric wheelchair (D03)",
+  "executive_summary_zh": "该器械为电动轮椅（型号 D03），由 Foshan Sowell Medical Technology Co., Ltd. 提交 510(k)（K261354），分类为 21 CFR 890.3860 动力轮椅，Class II，产品代码 ITI。器械可展开和折叠，装有自动电磁制动器，仅可在平坦坚硬表面操作。",
+  "technical_intro_zh": "采用后轮直接驱动、摇杆控制，配备自动电磁制动系统（不使用时自动接合，不能手动使用）及离板充电器；控制器与驱动系统设计原则与 predicate 相同，并符合 ISO 7176-14:2022。",
+  "identity": {
+    "manufacturer": "Foshan Sowell Medical Technology Co., Ltd.",
+    "brand": "Electric wheelchair (D03)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "ITI",
+    "k_numbers": [
+      "K261354"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "车轮数量",
+      "value": "6 wheels",
+      "condition": "包括两个前轮、两个后轮、两个防倾轮",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Electric wheelchair (D03)"
+    },
+    {
+      "parameter": "充电器输入电压",
+      "value": "100-240 V",
+      "condition": "离板充电器输入",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Electric wheelchair (D03)"
+    },
+    {
+      "parameter": "充电器输入频率",
+      "value": "50/60 Hz",
+      "condition": "离板充电器输入",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Electric wheelchair (D03)"
+    },
+    {
+      "parameter": "充电器输入电流",
+      "value": "2 A",
+      "condition": "受试器械离板充电器输入",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Electric wheelchair (D03)"
+    }
+  ],
+  "components": [
+    {
+      "component": "车架",
+      "role": "包括前轮支架、电机架、座椅架、靠背架",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "扶手",
+      "role": "文本仅列出，未描述",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "控制器",
+      "role": "文本仅列出，未描述",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "驱动器",
+      "role": "文本仅列出，未描述",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "座垫与靠背垫",
+      "role": "文本仅列出，未描述",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "脚托、车轮、后轮电机、防倾轮、安全带、锂离子电池组",
+      "role": "文本列出 4 个车轮、2 个后轮电机、2 个防倾轮、安全带和 1 个锂离子电池组",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未给出最大速度、续航、载重、尺寸、重量等具体数值规格。",
+    "文本未给出转弯半径和最大安全操作坡度的具体数值。",
+    "文本未说明电池容量、电压或充电时间。",
+    "文本未提供生物相容性具体材料清单或测试结果。",
+    "文本未提供软件验证的具体内容或结果。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

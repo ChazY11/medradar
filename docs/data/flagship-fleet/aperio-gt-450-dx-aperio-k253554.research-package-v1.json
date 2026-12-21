@@ -1,0 +1,127 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "aperio-gt-450-dx-aperio-k253554",
+  "slug": "aperio-gt-450-dx-aperio-k253554",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Aperio GT 450 DX; Aperio GT 180 DX 医疗器械技术档案",
+  "title_en": "Aperio GT 450 DX; Aperio GT 180 DX",
+  "executive_summary_zh": "本文件为 Leica Biosystems Imaging, Inc. 的 Aperio GT 450 DX 与 Aperio GT 180 DX 全切片成像系统的 510(k) 通知（K253554），监管分类为 21 CFR 864.3700、Class II、产品代码 PSY。两款设备均为自动化数字切片创建与查看系统，用于体外诊断，辅助病理医师审阅和解读 FFPE 组织外科病理切片的数字图像。与 predicate（K232202）相比，Aperio GT 450 DX 仅包含软件修改，Aperio GT 180 DX 基于 GT 450 DX 设计但体积更小、容量更低。",
+  "technical_intro_zh": "系统由扫描仪、光学路径、数字图像传感器、图像处理软件、图像合成与图像文件格式、图像审阅操作软件、计算机环境及显示器组成；数字图像传感器将切片的光学信号转换为数字信号。与 predicate 相比，硬件、光学路径和关键组件无变化，Aperio GT 450 DX 仅包含软件修改。",
+  "identity": {
+    "manufacturer": "Leica Biosystems Imaging, Inc.",
+    "brand": "Aperio GT 450 DX; Aperio GT 180 DX",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "PSY",
+    "k_numbers": [
+      "K253554"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "设备重量",
+      "value": "63.5 kg",
+      "condition": "设备重量对比表中列出的数值",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Aperio GT 450 DX; Aperio GT 180 DX"
+    },
+    {
+      "parameter": "转盘槽位数（GT 180 DX）",
+      "value": "6 slots",
+      "condition": "Aperio GT 180 DX 的转盘槽位数",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Aperio GT 450 DX; Aperio GT 180 DX"
+    },
+    {
+      "parameter": "最大切片容量（GT 180 DX）",
+      "value": "180 slides",
+      "condition": "Aperio GT 180 DX 转盘可容纳的最大切片数",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Aperio GT 450 DX; Aperio GT 180 DX"
+    },
+    {
+      "parameter": "转盘槽位数（GT 450 DX）",
+      "value": "15 slots",
+      "condition": "Aperio GT 450 DX 的转盘槽位数",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Aperio GT 450 DX; Aperio GT 180 DX"
+    },
+    {
+      "parameter": "最大切片容量（GT 450 DX）",
+      "value": "450 slides",
+      "condition": "Aperio GT 450 DX 转盘可容纳的最大切片数",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Aperio GT 450 DX; Aperio GT 180 DX"
+    }
+  ],
+  "components": [
+    {
+      "component": "Aperio GT 450 DX scanner",
+      "role": "Aperio GT 450 DX 的扫描仪组件",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "6-slot carousel",
+      "role": "Aperio GT 180 DX 的 6 槽转盘，最多可容纳 180 张切片",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "15-slot carousel",
+      "role": "Aperio GT 450 DX 的 15 槽转盘，最多可容纳 450 张切片",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Interoperable Display (Monitor)",
+      "role": "经认证的互操作显示器型号列表",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Digital imaging sensor",
+      "role": "将切片光学信号转换为数字信号的图像传感器",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "本文件未提供临床研究数据。",
+    "本文件未给出具体的性能测试数值结果（如分辨率、扫描速度、压缩比等）。",
+    "本文件未列出完整的预期用户与操作原理细节。",
+    "本文件未提供 Aperio GT 180 DX 的完整组件清单。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

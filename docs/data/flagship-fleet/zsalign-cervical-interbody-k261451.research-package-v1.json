@@ -1,0 +1,82 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "zsalign-cervical-interbody-k261451",
+  "slug": "zsalign-cervical-interbody-k261451",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "ZSAlign Cervical Interbody System 医疗器械技术档案",
+  "title_en": "ZSAlign Cervical Interbody System",
+  "executive_summary_zh": "ZSAlign Cervical Interbody System 是一种颈椎椎间融合装置，用于在融合过程中为颈椎提供机械支撑。该装置包括椎间融合器、骨螺钉和前路钢板；融合器由 Ti-6Al-4V ELI 增材制造并灭菌供应，螺钉和钢板由 Ti-6Al-4V ELI 制造且非灭菌供应。",
+  "technical_intro_zh": "椎间融合器由 Ti-6Al-4V ELI 按 ASTM F3001 增材制造并灭菌供应；螺钉和钢板由 Ti-6Al-4V ELI 按 ASTM F136 制造并非灭菌供应。融合器需填充自体骨和/或同种异体骨，或 FDA 批准的骨空隙填充物，以促进融合；融合器不得单独使用，必须与钢板和螺钉构成 cage-plate-screw 结构。",
+  "identity": {
+    "manufacturer": "ZSFab, Inc.",
+    "brand": "ZSAlign Cervical Interbody System",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "OVE",
+    "k_numbers": [
+      "K261451"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "钢板孔配置",
+      "value": "2-, 3-, and 4-hole hole",
+      "condition": "前路颈椎钢板可提供 2、3、4 孔配置。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "ZSAlign Cervical Interbody System"
+    },
+    {
+      "parameter": "术前非手术治疗时长",
+      "value": "six (6) weeks weeks",
+      "condition": "患者在使用本装置前应接受至少六周非手术治疗。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "ZSAlign Cervical Interbody System"
+    }
+  ],
+  "components": [
+    {
+      "component": "椎间融合器（interbody cage）",
+      "role": "由 Ti-6Al-4V ELI 按 ASTM F3001 增材制造并灭菌供应；需填充骨移植材料，不得单独使用。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "骨螺钉（bone screws）",
+      "role": "由 Ti-6Al-4V ELI 按 ASTM F136 制造并非灭菌供应；每个治疗节段均需固定。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "前路钢板（anterior plate）",
+      "role": "由 Ti-6Al-4V ELI 按 ASTM F136 制造并非灭菌供应；提供 2、3、4 孔配置。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供具体尺寸规格数值。",
+    "文本未提供非临床测试的具体数值结果。",
+    "文本未提供临床研究数据。",
+    "文本未提供生物相容性测试的具体内容。",
+    "文本未提供灭菌方法细节。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "bariatric-heavy-duty-wheelchair-yj-k260141",
+  "slug": "bariatric-heavy-duty-wheelchair-yj-k260141",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Bariatric Heavy Duty Wheelchair (YJ-010V, YJ-010C) 医疗器械技术档案",
+  "title_en": "Bariatric Heavy Duty Wheelchair (YJ-010V, YJ-010C)",
+  "executive_summary_zh": "YJ-010V 与 YJ-010C 为手动机械轮椅，可折叠以便运输，用于为限于坐姿者提供移动能力。设备由主车架、座椅、两个可调脚踏板和四个车轮等组成，后轮带手圈，并配有作用于后轮胎的制动器及两个推手。",
+  "technical_intro_zh": "手动机械轮椅，可折叠；后轮手圈略小于轮胎直径并突出于轮胎之外，使用者可推动手圈操控；制动器作用于后轮胎；车架后上方有两个推手供助手手动推进。",
+  "identity": {
+    "manufacturer": "Zhenjiang Assure Medical Equipment Co., Ltd.",
+    "brand": "Bariatric Heavy Duty Wheelchair (YJ-010V, YJ-010C)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "IOR",
+    "k_numbers": [
+      "K260141"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "YJ-010V 最差靠背角度",
+      "value": "7 °",
+      "condition": "YJ-010V 在最差靠背角度配置下测试并通过静态稳定性、制动效能和结构完整性测试。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Bariatric Heavy Duty Wheelchair (YJ-010V, YJ-010C)"
+    }
+  ],
+  "components": [
+    {
+      "component": "主车架",
+      "role": "轮椅主车架。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "座椅",
+      "role": "座椅。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "可调脚踏板",
+      "role": "两个可调脚踏板。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "车轮",
+      "role": "四个车轮。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "后轮手圈",
+      "role": "后轮手圈直径略小于轮胎并突出于轮胎之外。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "制动器",
+      "role": "作用于后轮胎的制动器。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供展开尺寸、收纳尺寸、设备重量、承重能力、轮胎尺寸等具体数值。",
+    "文本未提供各型号的详细技术规格表。",
+    "文本未提供临床或使用者研究数据。",
+    "文本未提供生物相容性新测试数据。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

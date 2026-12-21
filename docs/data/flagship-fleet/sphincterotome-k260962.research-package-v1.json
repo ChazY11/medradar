@@ -1,0 +1,111 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "sphincterotome-k260962",
+  "slug": "sphincterotome-k260962",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Sphincterotome 医疗器械技术档案",
+  "title_en": "Sphincterotome",
+  "executive_summary_zh": "Sphincterotome 是 Taewoong Medical 的内镜电外科附件，由切割丝、鞘管和手柄三部分组成。该器械用于胆总管选择性插管及乳头/括约肌切开，并可注射造影剂。FDA 认定其与已上市 predicate 器械实质等同。",
+  "technical_intro_zh": "切割丝由非导电聚合物管绝缘，具有预弯和锥形尖端；鞘管为三腔聚合物管，分别用于切割丝传导高频电流、输送造影剂或生理盐水、以及引入导丝；手柄包括插头、注射口和导丝口，医生可通过旋转手柄操作切割丝。使用单极射频电流。",
+  "identity": {
+    "manufacturer": "Taewoong Medical Co., Ltd.",
+    "brand": "Sphincterotome",
+    "model_510k": "OST0730S",
+    "udi_di": "08809909424557",
+    "udi_brand": "Sphincterotome",
+    "udi_model_string": "OST0730S",
+    "product_code": "KNS",
+    "k_numbers": [
+      "K260962"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "远端尖端外径",
+      "value": "1.6 mm",
+      "condition": "受试器械尺寸规格",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Sphincterotome"
+    },
+    {
+      "parameter": "尖端长度",
+      "value": "7 mm",
+      "condition": "受试器械尺寸规格",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Sphincterotome"
+    },
+    {
+      "parameter": "切割丝长度",
+      "value": "20/25/30 mm",
+      "condition": "受试器械尺寸规格",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Sphincterotome"
+    },
+    {
+      "parameter": "器械长度",
+      "value": "1950 mm",
+      "condition": "受试器械尺寸规格",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Sphincterotome"
+    },
+    {
+      "parameter": "货架期",
+      "value": "3 years",
+      "condition": "受试器械货架期",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Sphincterotome"
+    }
+  ],
+  "components": [
+    {
+      "component": "切割丝 (cutting wire)",
+      "role": "由非导电聚合物管绝缘，具有预弯和锥形尖端，用于向目标部位传导高频电流。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "鞘管 (sheath)",
+      "role": "三腔聚合物管：一腔用于切割丝传导高频电流，一腔用于输送造影剂或生理盐水，一腔用于引入导丝。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "手柄 (handle)",
+      "role": "包括从 ESU 向切割丝传导高频电流的插头、注射口和导丝口；可通过旋转手柄操作切割丝。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供临床研究或临床数据。",
+    "未提供各项性能测试的具体结果数值。",
+    "未提供与 predicate 器械差异的详细分析。",
+    "未提供软件相关信息（文本说明不适用）。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

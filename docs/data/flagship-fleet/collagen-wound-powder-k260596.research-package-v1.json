@@ -1,0 +1,94 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "collagen-wound-powder-k260596",
+  "slug": "collagen-wound-powder-k260596",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Collagen Wound Powder 医疗器械技术档案",
+  "title_en": "Collagen Wound Powder",
+  "executive_summary_zh": "Collagen Wound Powder 是一种可吸收、低 pH 的纯化 I 型胶原粉末，来源于牛腱，用于吸收伤口液体并维持湿润伤口环境。该器械以终端无菌、一次性使用形式提供，规格为 Small、Large 和 X-Large，可通过干粉或水化形式施用。FDA 认定其与已上市 predicate 器械实质等同。",
+  "technical_intro_zh": "可吸收微纤维胶原来源于牛腱，吸收伤口液体并维持湿润伤口环境；可干粉或水化形式施用，可作为直接接触伤口的一级敷料或与其他二级敷料联合使用；终端经伽马辐照灭菌。",
+  "identity": {
+    "manufacturer": "Ventris Medical",
+    "brand": "Collagen Wound Powder",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "KGN",
+    "k_numbers": [
+      "K260596"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "小号规格",
+      "value": ".015 oz",
+      "condition": "器械提供 Small、Large、X-Large 三种规格",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Collagen Wound Powder"
+    },
+    {
+      "parameter": "大号规格",
+      "value": ".030 oz",
+      "condition": "器械提供 Small、Large、X-Large 三种规格",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Collagen Wound Powder"
+    },
+    {
+      "parameter": "超大号规格",
+      "value": ".045 oz",
+      "condition": "器械提供 Small、Large、X-Large 三种规格",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Collagen Wound Powder"
+    },
+    {
+      "parameter": "无菌保证水平",
+      "value": "10-6 SAL",
+      "condition": "伽马辐照终端灭菌验证",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Collagen Wound Powder"
+    }
+  ],
+  "components": [
+    {
+      "component": "bellows applicator",
+      "role": "包装于泡罩包装中的风箱式施药器",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "open-barrel syringe",
+      "role": "包装于 Tyvek 袋中的开筒式注射器",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供具体 pH 数值。",
+    "未提供吸收性、粒径、羟脯氨酸、水分和热转变温度等台架测试的具体结果数值。",
+    "未提供有效期具体时长。",
+    "未提供人体临床数据。",
+    "未提供包装材料的具体材质信息。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "hoya-illumina-sorafilcon-a-daily-k261812",
+  "slug": "hoya-illumina-sorafilcon-a-daily-k261812",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "HOYA Illumina (sorafilcon A) Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Toric Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Multifocal Daily Disposable Soft Contact Lens 医疗器械技术档案",
+  "title_en": "HOYA Illumina (sorafilcon A) Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Toric Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Multifocal Daily Disposable Soft Contact Lens",
+  "executive_summary_zh": "HOYA Illumina（sorafilcon A）日抛型软性接触镜（含球面、散光和多焦点三种型号）由 sorafilcon A 硅水凝胶材料制成，并添加 Reactive Blue 246 作为可见性操作染色。该器械被判定与 K223397 项下已上市的 HOYA Illumina 日抛软性接触镜系列实质等同。",
+  "technical_intro_zh": "镜片由 sorafilcon A 材料制成，该材料是 N-乙烯基吡咯烷酮的亲水性硅氧烷共聚物，浸入无菌磷酸盐缓冲盐水包装液时含水量为 48%（按重量计）；材料中使用 UV 吸收单体，并添加 Reactive Blue 246 作为可见性操作染色。镜片采用浇铸模压法制造，并采用湿热灭菌。",
+  "identity": {
+    "manufacturer": "HOYA Lamphun , Ltd.",
+    "brand": "HOYA Illumina (sorafilcon A) Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Toric Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Multifocal Daily Disposable Soft Contact Lens",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "MVN",
+    "k_numbers": [
+      "K261812"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "含水量",
+      "value": "48 %",
+      "condition": "镜片浸入无菌磷酸盐缓冲盐水包装液时的含水量（按重量计）",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "HOYA Illumina (sorafilcon A) Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Toric Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Multifocal Daily Disposable Soft Contact Lens"
+    },
+    {
+      "parameter": "氧渗透性",
+      "value": "112 x 10-11 [(cm2/sec)x(cm3O2)/ (ml x mmHg)] @ 35 0C",
+      "condition": "采用极谱法测定，35°C 条件下",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "HOYA Illumina (sorafilcon A) Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Toric Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Multifocal Daily Disposable Soft Contact Lens"
+    },
+    {
+      "parameter": "折射率",
+      "value": "1.408",
+      "condition": "镜片材料折射率",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "HOYA Illumina (sorafilcon A) Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Toric Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Multifocal Daily Disposable Soft Contact Lens"
+    },
+    {
+      "parameter": "比重",
+      "value": "1.123",
+      "condition": "predicate 器械的比重",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "HOYA Illumina (sorafilcon A) Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Toric Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Multifocal Daily Disposable Soft Contact Lens"
+    },
+    {
+      "parameter": "球镜度数范围",
+      "value": "+5.00D to -10.00D D",
+      "condition": "用于矫正近视或远视的球镜度数范围",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "HOYA Illumina (sorafilcon A) Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Toric Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Multifocal Daily Disposable Soft Contact Lens"
+    },
+    {
+      "parameter": "附加度数范围",
+      "value": "+0.50D to +2.50D D",
+      "condition": "用于老视矫正的附加度数范围",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "HOYA Illumina (sorafilcon A) Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Toric Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Multifocal Daily Disposable Soft Contact Lens"
+    },
+    {
+      "parameter": "可佩戴散光度数上限",
+      "value": "1.00 diopter",
+      "condition": "散光不超过 1.00 屈光度且不影响视力者可佩戴",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "HOYA Illumina (sorafilcon A) Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Toric Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Multifocal Daily Disposable Soft Contact Lens"
+    }
+  ],
+  "components": [
+    {
+      "component": "镜片材料 sorafilcon A",
+      "role": "亲水性硅氧烷共聚物（N-乙烯基吡咯烷酮），浸入无菌磷酸盐缓冲盐水包装液时含水量为 48%（按重量计）",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Reactive Blue 246 可见性操作染色",
+      "role": "作为可见性操作染色添加的色素",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供人体临床研究数据。",
+    "未提供镜片基弧、直径等几何参数的具体数值。",
+    "未提供各非临床测试的具体结果数值，仅说明满足接受标准。",
+    "未提供包装液的具体成分信息。",
+    "未提供镜片 UV 吸收的具体波长或透射率数值。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

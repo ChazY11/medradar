@@ -1,0 +1,60 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "genesisx-rmn-k262744",
+  "slug": "genesisx-rmn-k262744",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "GenesisX RMN 医疗器械技术档案",
+  "title_en": "GenesisX RMN",
+  "executive_summary_zh": "GenesisX RMN 是一种介入工作站，通过计算机控制的永磁体产生磁场，对磁适配器械（如导管或导丝）的尖端进行定向或操控，以在血管内导航至目标部位。本次 K262744 提交在 K251792 已批准版本基础上增加了被动机械限位装置，用于限制透视系统的角度，并同步更新了用户界面。",
+  "technical_intro_zh": "使用计算机控制的永磁体产生磁场，以定向或操控磁性器械尖端；软件根据医师与用户界面设备的交互确定磁场施加方向；与 Cardiodrive 配合推进和回撤兼容的消融和标测导管。本次修改增加被动机械限位装置，在系统使用时限制透视系统角度，并触发透视系统内置的碰撞避免传感器。",
+  "identity": {
+    "manufacturer": "Stereotaxis, Inc.",
+    "brand": "GenesisX RMN",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "DXX",
+    "k_numbers": [
+      "K262744"
+    ]
+  },
+  "key_parameters": [],
+  "components": [
+    {
+      "component": "被动机械限位装置",
+      "role": "在 GenesisX RMN 系统使用时限制透视系统角度，并激活透视系统内置的碰撞避免传感器。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "用户界面",
+      "role": "同步更新，以确保用户在将 RMN 系统移至活动位置前知晓并确认透视系统位置适当。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Cardiodrive",
+      "role": "与 GenesisX RMN 配合推进和回撤兼容的消融和标测导管。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供具体性能测试项目、测试方法或量化结果。",
+    "文本未提供临床研究数据。",
+    "文本未列出器械的具体物理规格、尺寸或磁场参数。",
+    "文本未提供限位装置的具体设计细节或材料信息。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

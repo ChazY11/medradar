@@ -1,0 +1,129 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "elecsys-phospho-tau-217p-plasma-k261686",
+  "slug": "elecsys-phospho-tau-217p-plasma-k261686",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Elecsys Phospho-Tau (217P) Plasma 医疗器械技术档案",
+  "title_en": "Elecsys Phospho-Tau (217P) Plasma",
+  "executive_summary_zh": "Elecsys Phospho-Tau (217P) Plasma 是一种体外电化学发光免疫分析（ECLIA），用于测量人血浆中的磷酸化 Tau 217 蛋白。该检测采用夹心法原理，总检测时间为 18 分钟，需在 cobas e 免疫分析仪上使用。FDA 认定其与 predicate 器械 Lumipulse G pTau217/ß-Amyloid 1-42 Plasma Ratio 实质等同。",
+  "technical_intro_zh": "采用夹心法原理的体外电化学发光免疫分析（ECLIA）：第一次孵育时，60 µL 样本、针对苏氨酸 217 位点磷酸化的生物素化单克隆抗体和钌复合物标记的 tau 特异性单克隆抗体反应形成夹心复合物；加入链霉亲和素包被微粒后，复合物通过生物素-链霉亲和素结合到固相；反应混合物被吸入测量池，微粒被磁捕获到电极表面，未结合物质用 ProCell II M 去除，施加电压诱导化学发光并由光电倍增管测量；结果通过仪器特异性生成的校准曲线确定（2 点校准及 cobas link 提供的引导校准曲线）。",
+  "identity": {
+    "manufacturer": "Roche Diagnostics",
+    "brand": "Elecsys Phospho-Tau (217P) Plasma",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "SET",
+    "k_numbers": [
+      "K261686"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "样本体积",
+      "value": "60 µL",
+      "condition": "第一次孵育时使用的样本体积",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Elecsys Phospho-Tau (217P) Plasma"
+    },
+    {
+      "parameter": "总检测时间",
+      "value": "18 minutes",
+      "condition": "检测总时长",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Elecsys Phospho-Tau (217P) Plasma"
+    },
+    {
+      "parameter": "适用年龄下限",
+      "value": "55 years",
+      "condition": "适应证中适用人群的年龄下限",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Elecsys Phospho-Tau (217P) Plasma"
+    },
+    {
+      "parameter": "参考范围总体中位数",
+      "value": "0.176 pg/mL",
+      "condition": "按性别分层的参考范围表中总体中位数",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Elecsys Phospho-Tau (217P) Plasma"
+    },
+    {
+      "parameter": "参考范围总体 2.5 百分位",
+      "value": "0.0832 pg/mL",
+      "condition": "按性别分层的参考范围表中总体 2.5 百分位",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Elecsys Phospho-Tau (217P) Plasma"
+    },
+    {
+      "parameter": "参考范围总体 97.5 百分位",
+      "value": "0.628 pg/mL",
+      "condition": "按性别分层的参考范围表中总体 97.5 百分位",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Elecsys Phospho-Tau (217P) Plasma"
+    }
+  ],
+  "components": [
+    {
+      "component": "生物素化单克隆抗体",
+      "role": "针对苏氨酸 217 位点磷酸化的生物素化单克隆抗体",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "钌复合物标记的 tau 特异性单克隆抗体",
+      "role": "标记有钌复合物的 tau 特异性单克隆抗体",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "链霉亲和素包被微粒",
+      "role": "用于通过生物素-链霉亲和素相互作用将复合物结合到固相的微粒",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "ProCell II M",
+      "role": "用于去除未结合物质的试剂",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供分析灵敏度、特异性、线性范围等具体分析性能数值。",
+    "文本未提供临床研究的完整样本量、敏感性和特异性等详细结果。",
+    "文本未列出试剂盒的全部组件清单及储存条件。",
+    "文本未提供参考范围分层的完整方法学细节。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

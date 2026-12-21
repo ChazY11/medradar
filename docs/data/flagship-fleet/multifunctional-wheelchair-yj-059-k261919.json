@@ -1,0 +1,226 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "multifunctional-wheelchair-yj-059-k261919",
+  "slug": "multifunctional-wheelchair-yj-059-k261919",
+  "title_zh": "Multifunctional wheelchair (YJ-059) 医疗器械技术档案",
+  "title_en": "Multifunctional wheelchair (YJ-059)",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:42:14Z",
+    "product_id": "multifunctional-wheelchair-yj-059-k261919",
+    "k_number": "K261919",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 10,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K261919",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "1bd22d15e6ba2131d0941c187eba7bc2b004941be037d7161827454f3d8676e3",
+          "bytes": 797667
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 9,
+          "chars": 19963,
+          "needs_ocr_pages": 1
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 8,
+          "verified_claims": 14,
+          "verified_components": 3,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": [
+            4
+          ]
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 14
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.933,
+          "rejected": 1
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 4921
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Zhenjiang Assure Medical Equipment Co., Ltd.",
+    "brand": "Multifunctional wheelchair (YJ-059)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "IOR",
+    "k_numbers": [
+      "K261919"
+    ]
+  },
+  "device_description": "本文件为 K261919 的 510(k) 摘要，涉及镇江 Assure 医疗器械有限公司的多功能轮椅 YJ-059（通用名手动轮椅）。该轮椅面向被动使用者，具有座椅倾斜机构、可后仰靠背和可调角度折叠脚踏，适用于需要姿势调整以提升舒适度的使用者。",
+  "specifications": {
+    "最大使用者体重": "300 LBS",
+    "总质量": "44.65 kg",
+    "最重部件质量": "31 kg",
+    "座宽": "425 mm",
+    "座深": "440 mm",
+    "靠背高度": "520 mm",
+    "驱动轮直径": "600 mm",
+    "脚轮直径": "20 mm"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K261919 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261919.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K261919 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K261919%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 Multifunctional wheelchair (YJ-059)",
+      "url": "https://api.fda.gov/device/udi.json?search=Multifunctional+wheelchair+(YJ-059)",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K261919）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K261919%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K261919）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K261919%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未提供座椅倾斜机构的具体角度范围或驱动方式。",
+    "文本未提供制动方式的具体细节（仅提及增加了一种制动方法）。",
+    "文本未提供生物相容性测试的具体结果数值。",
+    "文本未提供 ISO 7176 各项测试的具体测试数据或通过/失败数值。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 10,
+    "checks_total": 13
+  }
+}

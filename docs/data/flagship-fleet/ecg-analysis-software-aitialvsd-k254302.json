@@ -1,0 +1,223 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "ecg-analysis-software-aitialvsd-k254302",
+  "slug": "ecg-analysis-software-aitialvsd-k254302",
+  "title_zh": "ECG Analysis Software (AiTiALVSD) 医疗器械技术档案",
+  "title_en": "ECG Analysis Software (AiTiALVSD)",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T14:51:22Z",
+    "product_id": "ecg-analysis-software-aitialvsd-k254302",
+    "k_number": "K254302",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 12,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K254302",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "ca250a613fc6631c481a195fce91710d43ed9fcef739aa48eab973ab1389d47d",
+          "bytes": 2871064
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 10,
+          "chars": 29554,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 7,
+          "verified_claims": 11,
+          "verified_components": 0,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 11
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 1.0,
+          "rejected": 0
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 8196
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "publications": 5,
+          "trials": 5,
+          "patents": 5
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 4
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Medical AI Co., Ltd.",
+    "brand": "ECG Analysis Software (AiTiALVSD)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "QYE",
+    "k_numbers": [
+      "K254302"
+    ]
+  },
+  "device_description": "AiTiALVSD 是一款利用人工智能算法、基于 12 导联心电图数据辅助诊断左心室收缩功能障碍（LVSD，定义为 LVEF ≤40%）的软件。该软件仅分析 12 导联心电图，输出 High 或 Low 二分类结果，供合格临床医生结合其他临床信息解读。",
+  "specifications": {
+    "LVEF 阈值": "40 %",
+    "训练数据集患者数": "148,624 patients",
+    "训练数据集心电图数": "400,339 ECGs",
+    "性能研究患者数": "22,101 patients",
+    "性能研究心电图样本数": "22,101 ECG samples",
+    "性能研究年龄范围": "18, 106 years",
+    "观察到的 LVSD 患病率": "10.5 %"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K254302 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/k254302.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K254302 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K254302%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 ECG Analysis Software (AiTiALVSD)",
+      "url": "https://api.fda.gov/device/udi.json?search=ECG+Analysis+Software+(AiTiALVSD)",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K254302）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K254302%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K254302）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K254302%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未提供总体敏感性、特异性等完整性能指标数值。",
+    "文本未列出软件的具体组件或模块清单。",
+    "文本未提供训练数据集中种族、民族和 BMI 信息（标注为 Not collected）。",
+    "文本未说明软件运行所需的硬件或操作系统要求。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 12,
+    "checks_total": 13
+  }
+}

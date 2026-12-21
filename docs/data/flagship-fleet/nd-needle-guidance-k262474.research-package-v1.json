@@ -1,0 +1,102 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "nd-needle-guidance-k262474",
+  "slug": "nd-needle-guidance-k262474",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "ND Needle Guidance System 医疗器械技术档案",
+  "title_en": "ND Needle Guidance System",
+  "executive_summary_zh": "ND Needle Guidance System 是一种无菌、一次性使用的器械，由模制支架和两种可互换的针导配置（平面内和平面外）组成。该器械可牢固安装在市售超声探头上，在诊断或治疗性操作中为经皮穿刺提供机械稳定性和方向对准。",
+  "technical_intro_zh": "器械利用简单几何原理，根据超声血管深度测量值，通过计算的角度转换来选择所需深度；超声探头覆盖无菌套，器械在实时可视化下为插入的针/器械提供机械稳定性和方向对准。",
+  "identity": {
+    "manufacturer": "Accurate Access, LLC",
+    "brand": "ND Needle Guidance System",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "ITX",
+    "k_numbers": [
+      "K262474"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "平面内针导深度范围",
+      "value": "10-35 mm",
+      "condition": "平面内针导提供的深度范围。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "ND Needle Guidance System"
+    },
+    {
+      "parameter": "平面外针导深度范围",
+      "value": "5-40 mm",
+      "condition": "平面外针导允许的深度范围。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "ND Needle Guidance System"
+    },
+    {
+      "parameter": "无菌保证水平",
+      "value": "1x10-6",
+      "condition": "环氧乙烷灭菌验证达到的无菌保证水平。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "ND Needle Guidance System"
+    },
+    {
+      "parameter": "加速老化货架期",
+      "value": "1 year",
+      "condition": "按 ISO 11607-1/-2 进行 1 年加速老化测试验证货架期。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "ND Needle Guidance System"
+    }
+  ],
+  "components": [
+    {
+      "component": "模制支架（Bracket）",
+      "role": "模制塑料支架，用于牢固连接到超声探头。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "平面内针导（In-plane needle guide）",
+      "role": "可调针导，位于超声视野平面内，提供 10-35 mm 深度范围。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "平面外针导（Out-of-plane needle guide）",
+      "role": "可调针导，位于超声视野平面外，允许 5-40 mm 深度范围。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供具体性能测试的数值结果（仅说明满足验收标准）。",
+    "文本未提供针中心线测试和针深度精度测试的具体数值。",
+    "文本未提供可用性测试的详细结果数据。",
+    "文本未提供与兼容超声探头型号的完整列表。",
+    "文本未提供货架期实际（非加速）老化验证数据。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "instant-view-hcg-combo-ii-k262299",
+  "slug": "instant-view-hcg-combo-ii-k262299",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Instant-View® hCG Combo II Cassette Test 医疗器械技术档案",
+  "title_en": "Instant-View® hCG Combo II Cassette Test",
+  "executive_summary_zh": "Instant-View® hCG Combo II Cassette Test 是一种侧向层析免疫层析检测卡，用于定性检测尿液或血清中的人绒毛膜促性腺激素（hCG），作为早期妊娠检测的辅助手段。该产品仅限医疗保健专业人员使用，不用于自测。FDA 认定其与已上市 predicate 器械 K203272 实质等同。",
+  "technical_intro_zh": "侧向层析夹心免疫层析法：结合垫含胶体金标记的小鼠单克隆抗-hCG 抗体，硝酸纤维素膜在检测线（T 线）预包被兔单克隆抗人 CGA 抗体、在质控线（C 线）预包被山羊抗小鼠 IgG；样本中的 hCG 与金标抗体结合后沿膜迁移，达到阈值时在 T 线显色，C 线始终显色。",
+  "identity": {
+    "manufacturer": "Alfa Scientific Designs, Inc.",
+    "brand": "Instant-View® hCG Combo II Cassette Test",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "JHI",
+    "k_numbers": [
+      "K262299"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "血清检测阈值",
+      "value": "10 mIU/mL",
+      "condition": "血清样本的 hCG 检测阈值",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Instant-View® hCG Combo II Cassette Test"
+    },
+    {
+      "parameter": "尿液检测阈值",
+      "value": "20 mIU/mL",
+      "condition": "尿液样本的 hCG 检测阈值",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Instant-View® hCG Combo II Cassette Test"
+    },
+    {
+      "parameter": "血清判读时间",
+      "value": "5 minutes",
+      "condition": "血清样本结果判读时间",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Instant-View® hCG Combo II Cassette Test"
+    },
+    {
+      "parameter": "尿液判读时间",
+      "value": "5 minutes",
+      "condition": "尿液样本结果判读时间（predicate 为 3 分钟）",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Instant-View® hCG Combo II Cassette Test"
+    }
+  ],
+  "components": [
+    {
+      "component": "结合垫（conjugate pad）",
+      "role": "含胶体金标记的小鼠单克隆抗-hCG 抗体",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "硝酸纤维素膜（nitrocellulose membrane）",
+      "role": "T 线预包被兔单克隆抗人 CGA 抗体，C 线预包被山羊抗小鼠 IgG",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "分析性能（精密度、阈值、干扰、特异性）的具体数值与试验细节未在节选中提供。",
+    "文本未说明样本量、研究地点及方法学比较的具体设计细节。",
+    "文本未提供产品有效期、包装规格等信息。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

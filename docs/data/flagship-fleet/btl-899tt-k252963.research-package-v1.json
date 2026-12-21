@@ -1,0 +1,134 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "btl-899tt-k252963",
+  "slug": "btl-899tt-k252963",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "BTL-899TT 医疗器械技术档案",
+  "title_en": "BTL-899TT",
+  "executive_summary_zh": "BTL-899TT 是 BTL Industries, Inc. 的非侵入式短波透热治疗设备，由主机和多个施加器组成，向目标组织输送 27.12 MHz 电磁能量以施加治疗性深部热。该设备仅限医疗机构专业人员使用，仅限室内使用，不用于家庭。FDA 认定其与已上市 predicate 设备 ThermoPro（K161862）实质等同。",
+  "technical_intro_zh": "设备由主机和施加器组成，向目标组织输送 27.12 MHz 电磁能量以产生治疗性深部热；主机包含发生器、计算机和触摸屏控制面板，治疗参数通过触摸屏设置，治疗中显示治疗类型、剩余时间和主要参数。",
+  "identity": {
+    "manufacturer": "BTL Industries, Inc.",
+    "brand": "BTL-899TT",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "IMJ",
+    "k_numbers": [
+      "K252963"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "工作频率",
+      "value": "27.12 MHz",
+      "condition": "设备向目标组织输送的电磁能量频率。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BTL-899TT"
+    },
+    {
+      "parameter": "治疗时间",
+      "value": "30 min",
+      "condition": "最长治疗时间。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BTL-899TT"
+    },
+    {
+      "parameter": "电源",
+      "value": "100 – 240 V AC, 50–60 Hz",
+      "condition": "设备电源输入规格。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BTL-899TT"
+    },
+    {
+      "parameter": "系统尺寸",
+      "value": "592 x 985 x 730 mm",
+      "condition": "设备外形尺寸（宽×高×深）。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BTL-899TT"
+    },
+    {
+      "parameter": "系统重量",
+      "value": "70 kg",
+      "condition": "设备重量。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BTL-899TT"
+    },
+    {
+      "parameter": "环境储存温度",
+      "value": "-10°C to +55°C °C",
+      "condition": "储存环境温度范围。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BTL-899TT"
+    },
+    {
+      "parameter": "相对储存湿度",
+      "value": "10% to 85% %",
+      "condition": "储存相对湿度范围。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BTL-899TT"
+    },
+    {
+      "parameter": "治疗温度范围",
+      "value": "40-43 °C",
+      "condition": "使用组织模拟材料进行热特性测试，设备可维持约 40-43°C 的治疗温度。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BTL-899TT"
+    }
+  ],
+  "components": [
+    {
+      "component": "触摸屏控制面板",
+      "role": "大尺寸彩色触摸屏，用于设置治疗参数并显示治疗信息。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "系统控制台（system console）",
+      "role": "由发生器、计算机和触摸屏控制面板组成。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未给出最大输出功率的具体数值。",
+    "文本未给出射频类型（RF type）的具体描述。",
+    "文本未给出显示屏尺寸的具体数值。",
+    "文本未提供临床研究数据。",
+    "文本未提供 predicate 设备的储存温度、湿度和环境规格（标注为 Not publicly available）。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "electric-nasal-aspirator-bc027-bc030-k260473",
+  "slug": "electric-nasal-aspirator-bc027-bc030-k260473",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Electric nasal aspirator (BC027, BC030, BC033, BC035, BC035B) 医疗器械技术档案",
+  "title_en": "Electric nasal aspirator (BC027, BC030, BC033, BC035, BC035B)",
+  "executive_summary_zh": "本文件为 Shenzhen Kingboom Technology Co., Ltd. 电动吸鼻器（型号 BC027、BC030、BC033、BC035、BC035B）的 510(k) 摘要，监管编号 K260473，按 21 CFR 878.4780（Powered Suction Pump）归为 Class II，产品代码 BTA。该器械用于家庭环境中间歇性清除 2-12 岁儿童的鼻腔分泌物和黏液，FDA 认定其与已上市 predicate 器械实质等同。",
+  "technical_intro_zh": "设备由独立主机和吸液腔组成，电机泵提供负压以清除鼻腔分泌物；患者接触部件为硅胶吸头（漏斗喷嘴），接触鼻腔皮肤和黏膜少于 24 小时。",
+  "identity": {
+    "manufacturer": "Shenzhen Kingboom Technology Co., Ltd.",
+    "brand": "Electric nasal aspirator (BC027, BC030, BC033, BC035, BC035B)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "BTA",
+    "k_numbers": [
+      "K260473"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "负压（BC035/BC035B）",
+      "value": "60 to 75 kPa",
+      "condition": "BC035、BC035B 型号的负压范围。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Electric nasal aspirator (BC027, BC030, BC033, BC035, BC035B)"
+    },
+    {
+      "parameter": "最大流量（BC027/BC030/BC033，1 档）",
+      "value": "2.8-3.7 L/min",
+      "condition": "BC027、BC030、BC033 型号 1 档流量。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Electric nasal aspirator (BC027, BC030, BC033, BC035, BC035B)"
+    },
+    {
+      "parameter": "最大流量（BC027/BC030/BC033，5 档）",
+      "value": "6.8-9.0 L/min",
+      "condition": "BC027、BC030、BC033 型号 5 档流量。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Electric nasal aspirator (BC027, BC030, BC033, BC035, BC035B)"
+    }
+  ],
+  "components": [
+    {
+      "component": "硅胶吸头（漏斗喷嘴）",
+      "role": "患者接触部件，材料为硅胶，接触鼻腔皮肤和黏膜少于 24 小时。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "电机泵",
+      "role": "提供负压以清除鼻腔分泌物。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供电池容量、充电时间、噪声等具体规格。",
+    "未提供各型号之间的具体差异说明。",
+    "未提供软件版本号及软件验证的具体结果数据。",
+    "未提供生物相容性测试的具体项目结果数值。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

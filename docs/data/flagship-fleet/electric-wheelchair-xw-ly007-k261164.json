@@ -1,0 +1,218 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "electric-wheelchair-xw-ly007-k261164",
+  "slug": "electric-wheelchair-xw-ly007-k261164",
+  "title_zh": "Electric wheelchair (XW-LY007 ) 医疗器械技术档案",
+  "title_en": "Electric wheelchair (XW-LY007 )",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T17:02:13Z",
+    "product_id": "electric-wheelchair-xw-ly007-k261164",
+    "k_number": "K261164",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 11,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K261164",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "730ea697245247d3b8e729a7f17392768d77782275970e1dd8a1f7b5d40916c3",
+          "bytes": 1078425
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 9,
+          "chars": 22216,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 2,
+          "verified_claims": 9,
+          "verified_components": 3,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 9
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.75,
+          "rejected": 3
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 5211
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 3
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Yongkang Ruihe Metal Product Co., Ltd.",
+    "brand": "Electric wheelchair (XW-LY007 )",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "ITI",
+    "k_numbers": [
+      "K261164"
+    ]
+  },
+  "device_description": "该器械为电动轮椅（型号 XW-LY007），由永康市瑞和金属制品有限公司提交 510(k)（K261164），按 21 CFR 890.3860 归为 II 类，产品代码 ITI。器械由车架、扶手、控制器、驱动器、坐垫、靠背垫、脚踏、4 个车轮、2 个后轮电机、2 个防倾轮、安全带和 2 块铅酸电池等组成，采用两组四连杆铰链可展开和折叠。",
+  "specifications": {
+    "电池充电器输入电压": "100-240 V",
+    "电池充电器输入频率": "50/60 Hz"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K261164 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261164.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K261164 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K261164%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 Electric wheelchair (XW-LY007 )",
+      "url": "https://api.fda.gov/device/udi.json?search=Electric+wheelchair+(XW-LY007+)",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K261164）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K261164%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K261164）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K261164%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未给出最大速度、续航里程、转弯半径、最大安全坡度等具体数值。",
+    "文本未给出器械尺寸、质量、电池容量等具体规格。",
+    "文本未提供台架测试的具体结果数值。",
+    "文本未说明软件版本或软件验证的具体内容。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 11,
+    "checks_total": 13
+  }
+}

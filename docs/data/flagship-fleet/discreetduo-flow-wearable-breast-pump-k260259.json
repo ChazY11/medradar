@@ -1,0 +1,225 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "discreetduo-flow-wearable-breast-pump-k260259",
+  "slug": "discreetduo-flow-wearable-breast-pump-k260259",
+  "title_zh": "DiscreetDuo Flow Wearable Breast Pump (Model S3) 医疗器械技术档案",
+  "title_en": "DiscreetDuo Flow Wearable Breast Pump (Model S3)",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:42:57Z",
+    "product_id": "discreetduo-flow-wearable-breast-pump-k260259",
+    "k_number": "K260259",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 10,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K260259",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "ec22e233c927b91580ce0cda4f2c33bee34c3f09e56afe6feecb70b5150d3800",
+          "bytes": 1058161
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 9,
+          "chars": 20492,
+          "needs_ocr_pages": 1
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 8,
+          "verified_claims": 15,
+          "verified_components": 3,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": [
+            4
+          ]
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 15
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.938,
+          "rejected": 1
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 5965
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Shenzhen TPH Technology Co., Ltd.",
+    "brand": "DiscreetDuo Flow Wearable Breast Pump (Model S3)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "HGX",
+    "k_numbers": [
+      "K260259"
+    ]
+  },
+  "device_description": "DiscreetDuo™ Flow 可穿戴式电动吸奶器（型号 S3）由深圳 TPH Technology 公司提交，属于 21 CFR 884.5160 项下的 II 类电动吸奶器（产品代码 HGX）。该设备供哺乳期女性从乳房吸出并收集乳汁，仅供单人使用，可单侧或双侧使用，由可充电锂离子电池供电。",
+  "specifications": {
+    "电池电压": "3.7 V",
+    "电池容量": "1500 mAh",
+    "刺激模式吸力强度": "40-160 mmHg",
+    "吸乳模式吸力强度": "120-245 mmHg",
+    "按摩模式吸力强度": "40-120 mmHg",
+    "自动模式吸力强度": "40-245 mmHg",
+    "刺激模式循环速度": "93-138 cycles/minute",
+    "吸乳模式循环速度": "32-106 cycles/minute"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K260259 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k260259.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K260259 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K260259%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 DiscreetDuo Flow Wearable Breast Pump (Model S3)",
+      "url": "https://api.fda.gov/device/udi.json?search=DiscreetDuo+Flow+Wearable+Breast+Pump+(Model+S3)",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K260259）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K260259%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K260259）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K260259%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未提供临床研究数据。",
+    "文本未给出使用寿命的具体时长数值。",
+    "文本未列出完整的组件清单（仅列出部分材质）。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 10,
+    "checks_total": 13
+  }
+}

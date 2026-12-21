@@ -1,0 +1,221 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "maverix-cryo-biopsy-pro-mcb-k262420",
+  "slug": "maverix-cryo-biopsy-pro-mcb-k262420",
+  "title_zh": "Maverix Cryo Biopsy Pro (MCB Pro) (MCBP-1000); Maverix Cryo Cartridge (CC-1000) 医疗器械技术档案",
+  "title_en": "Maverix Cryo Biopsy Pro (MCB Pro) (MCBP-1000); Maverix Cryo Cartridge (CC-1000)",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:42:27Z",
+    "product_id": "maverix-cryo-biopsy-pro-mcb-k262420",
+    "k_number": "K262420",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 11,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K262420",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "daf5d81b1191fe78262c00f23b29916547b06c4ca57071e8a5655af66aef649c",
+          "bytes": 3256349
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 9,
+          "chars": 25018,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 5,
+          "verified_claims": 11,
+          "verified_components": 2,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 11
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.733,
+          "rejected": 4
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 5397
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Serpex Medical",
+    "brand": "Maverix Cryo Biopsy Pro (MCB Pro) (MCBP-1000); Maverix Cryo Cartridge (CC-1000)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "GEH",
+    "k_numbers": [
+      "K262420"
+    ]
+  },
+  "device_description": "本文件为 Serpex Medical 的 Maverix Cryo Biopsy Pro（MCB Pro）探头（MCBP-1000）及 Maverix Cryo Cartridge（CC-1000）的 510(k) 摘要，监管编号 K262420，分类为 21 CFR 878.4350 冷冻手术单元及附件（Class II，产品代码 GEH）。该探头通过极冷与冷冻黏附在介入操作中实现组织的姑息性灭活（破坏）。FDA 认定其与合法上市的前代器械实质等同。",
+  "specifications": {
+    "探头最小外径": "0.8 mm",
+    "探头最大外径": "1.2 mm",
+    "患者接触持续时间": "24 hours",
+    "MCB Pro 货架期": "6 months",
+    "无菌保证水平": "10⁻⁶"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K262420 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k262420.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K262420 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K262420%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 Maverix Cryo Biopsy Pro (MCB Pro) (MCBP-1000); Maverix Cryo Cartridge (CC-1000)",
+      "url": "https://api.fda.gov/device/udi.json?search=Maverix+Cryo+Biopsy+Pro+(MCB+Pro)+(MCBP-1000);+Maverix+Cryo+Cartridge+(CC-1000)",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K262420）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K262420%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K262420）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K262420%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "未提供临床研究数据（仅提及离体组织与猪体内 GLP 动物测试）。",
+    "未给出冷冻性能的具体定量指标（如降温速率、温度值、冷冻区尺寸）。",
+    "未提供具体性能测试的数值结果或通过标准。",
+    "未说明与 predicate 相比在临床使用中的具体差异影响。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 11,
+    "checks_total": 13
+  }
+}

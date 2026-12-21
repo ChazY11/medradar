@@ -1,0 +1,105 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "mpa-max-adhesive-k262252",
+  "slug": "mpa-max-adhesive-k262252",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "MPa Max adhesive 医疗器械技术档案",
+  "title_en": "MPa Max adhesive",
+  "executive_summary_zh": "MPa Max adhesive 是 Den-Mat Holdings, LLC 的瓶装光固化牙科粘接树脂，用于修复牙科中粘接修复材料与牙本质、釉质、瓷、氧化锆、金属及复合树脂。文本称其与主要对比器械 Peak Universal Bond 在设计与作用方式上实质等同，并额外支持氧化锆粘接。",
+  "technical_intro_zh": "采用全酸蚀/酸蚀-冲洗技术：磷酸酸蚀牙本质和釉质后冲洗，再涂布粘接剂；乙醇基配方促进树脂渗入，光固化后通过化学粘接和微机械嵌合形成粘接层。",
+  "identity": {
+    "manufacturer": "Den-Mat Holdings, LLC",
+    "brand": "MPa Max adhesive",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "KLE",
+    "k_numbers": [
+      "K262252"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "填料含量",
+      "value": "7.5 %",
+      "condition": "粘接树脂的填料比例。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "MPa Max adhesive"
+    },
+    {
+      "parameter": "氯己定含量",
+      "value": "0.2 %",
+      "condition": "配方中含氯己定。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "MPa Max adhesive"
+    },
+    {
+      "parameter": "固化后膜厚",
+      "value": "2 µm",
+      "condition": "固化粘接剂的近似膜厚。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "MPa Max adhesive"
+    },
+    {
+      "parameter": "剪切粘接强度最低接受标准",
+      "value": "25 MPa",
+      "condition": "各基材样本均需达到的最低剪切粘接强度。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "MPa Max adhesive"
+    },
+    {
+      "parameter": "高强光源暴露时间",
+      "value": "5 minutes",
+      "condition": "包装避光测试中瓶体暴露于高强光源的时间。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "MPa Max adhesive"
+    },
+    {
+      "parameter": "标准光源暴露时间",
+      "value": "10 minutes",
+      "condition": "同一瓶体随后暴露于标准光源的额外时间。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "MPa Max adhesive"
+    }
+  ],
+  "components": [
+    {
+      "component": "瓶装粘接树脂",
+      "role": "以瓶装形式提供的粘接树脂。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供具体剪切粘接强度数值，仅给出最低接受标准 25 MPa。",
+    "未提供具体光固化波长、照射时间或光强要求。",
+    "未提供保质期、储存条件或包装规格信息。",
+    "未提供生物相容性或其他非临床测试数据。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

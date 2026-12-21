@@ -1,0 +1,128 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "northstar-mapping-map01-or-map01-k261119",
+  "slug": "northstar-mapping-map01-or-map01-k261119",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "NorthStar Mapping System (MAP01 or MAP01-01) 医疗器械技术档案",
+  "title_en": "NorthStar Mapping System (MAP01 or MAP01-01)",
+  "executive_summary_zh": "本文件为 Imricor Medical Systems 的 NorthStar™ Mapping System 与 Vision-MR™ Diagnostic Catheter 的 Special 510(k) 摘要（K261119）。NorthStar 是用于介入性心血管磁共振成像（iCMRI）程序的三维标测与导航系统，Vision-MR 是 MR Conditional 9F 可调弯诊断导管，用于心脏电生理标测。本次提交旨在将两器械的预期患者人群扩展至儿科患者，设计、预期用途、材料、软件等均无变更。",
+  "technical_intro_zh": "NorthStar 提供三维环境，显示解剖结构的实时 MR 图像、解剖结构的三维表示及器械，并可在电生理程序中显示电解剖图（电压或激动）和/或治疗输送信息；其工作模式包括实时 MR 图像、解剖结构三维表示、介入器械定位、电解剖图（EA Maps）和消融点。Vision-MR 导管为单向可调弯导管，远端含接收线圈以支持 MR 追踪，通过无菌附件电缆（Vision-MR™ Diagnostic Cable 2.0）与 Advantage-MR EP Recorder/Stimulator System 接口。",
+  "identity": {
+    "manufacturer": "Imricor Medical Systems, Inc.",
+    "brand": "NorthStar Mapping System (MAP01 or MAP01-01)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "DQK",
+    "k_numbers": [
+      "K261119"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "导管外径",
+      "value": "9F (3.0 mm) F (mm)",
+      "condition": "Vision-MR 导管为 MR Conditional 9F（3.0 mm）导管。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "NorthStar Mapping System (MAP01 or MAP01-01)"
+    },
+    {
+      "parameter": "电极间距",
+      "value": "1.3 mm",
+      "condition": "两个金电极的间距。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "NorthStar Mapping System (MAP01 or MAP01-01)"
+    },
+    {
+      "parameter": "头端电极长度",
+      "value": "1.5 mm",
+      "condition": "头端电极尺寸。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "NorthStar Mapping System (MAP01 or MAP01-01)"
+    },
+    {
+      "parameter": "环电极长度",
+      "value": "1.4 mm",
+      "condition": "环电极尺寸。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "NorthStar Mapping System (MAP01 or MAP01-01)"
+    },
+    {
+      "parameter": "导管长度",
+      "value": "115 cm",
+      "condition": "Vision-MR 导管为单向可调弯导管，长度 115 cm。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "NorthStar Mapping System (MAP01 or MAP01-01)"
+    }
+  ],
+  "components": [
+    {
+      "component": "计算机与应用软件",
+      "role": "NorthStar 系统由计算机和应用软件组成。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "显示器、鼠标、键盘",
+      "role": "位于控制室的显示器、鼠标和键盘。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "导管远端接收线圈",
+      "role": "导管远端包含接收线圈以支持 MR 追踪。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "导管手柄拇指控制",
+      "role": "导管手柄含拇指控制，向前推时使导管偏转。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Vision-MR™ Diagnostic Cable 2.0",
+      "role": "导管通过无菌附件电缆与 Advantage-MR 系统接口。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供具体的儿科患者年龄或体重范围。",
+    "未提供临床研究数据或具体性能测试数值。",
+    "未提供 MR Conditional 的具体磁场条件或扫描参数。",
+    "未提供 EO/ECH 残留评估的具体数值结果。",
+    "未提供软件版本或具体软件功能细节。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

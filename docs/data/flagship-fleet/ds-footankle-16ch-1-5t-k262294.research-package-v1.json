@@ -1,0 +1,84 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "ds-footankle-16ch-1-5t-k262294",
+  "slug": "ds-footankle-16ch-1-5t-k262294",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "dS FootAnkle 16Ch 1.5T;dS FootAnkle 16Ch 3.0T;dS HiRes Hand/Wrist 16Ch 1.5T;dS HiRes Hand/Wrist 16CH 3.0T;dS Small Extremity 16Ch 1.5T;dS Small Extremity 16Ch 3.0T 医疗器械技术档案",
+  "title_en": "dS FootAnkle 16Ch 1.5T;dS FootAnkle 16Ch 3.0T;dS HiRes Hand/Wrist 16Ch 1.5T;dS HiRes Hand/Wrist 16CH 3.0T;dS Small Extremity 16Ch 1.5T;dS Small Extremity 16Ch 3.0T",
+  "executive_summary_zh": "本文件为 K262294 的 510(k) 实质等同性决定函及摘要，涉及 Philips 的 dS FootAnkle 16Ch、dS HiRes Hand/Wrist 16Ch 与 dS Small Extremity 16Ch 系列 1.5T/3.0T 磁共振接收线圈。设备为 Class II 磁共振诊断设备（21 CFR 892.1000，产品代码 MOS），与合法上市 predicate 设备实质等同。",
+  "technical_intro_zh": "采用仅接收式射频（RF）线圈的磁共振成像原理：专用 RF 线圈单元接收人体氢核产生的磁共振信号，由 MRI 系统处理并重建诊断图像；使用仅接收式相控阵 RF 线圈单元，配合 MRI 系统体线圈进行 RF 发射，并与兼容的 1.5T 和/或 3.0T MR 系统配合使用。",
+  "identity": {
+    "manufacturer": "Philips Medical Systems Nederland B.V.",
+    "brand": "dS FootAnkle 16Ch 1.5T;dS FootAnkle 16Ch 3.0T;dS HiRes Hand/Wrist 16Ch 1.5T;dS HiRes Hand/Wrist 16CH 3.0T;dS Small Extremity 16Ch 1.5T;dS Small Extremity 16Ch 3.0T",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "MOS",
+    "k_numbers": [
+      "K262294"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "磁场强度",
+      "value": "1.5 T",
+      "condition": "设备型号标示为 1.5T 线圈，与兼容的 1.5T 和/或 3.0T MR 系统配合使用。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "dS FootAnkle 16Ch 1.5T;dS FootAnkle 16Ch 3.0T;dS HiRes Hand/Wrist 16Ch 1.5T;dS HiRes Hand/Wrist 16CH 3.0T;dS Small Extremity 16Ch 1.5T;dS Small Extremity 16Ch 3.0T"
+    },
+    {
+      "parameter": "磁场强度",
+      "value": "3.0 T",
+      "condition": "设备型号标示为 3.0T 线圈，与兼容的 1.5T 和/或 3.0T MR 系统配合使用。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "dS FootAnkle 16Ch 1.5T;dS FootAnkle 16Ch 3.0T;dS HiRes Hand/Wrist 16Ch 1.5T;dS HiRes Hand/Wrist 16CH 3.0T;dS Small Extremity 16Ch 1.5T;dS Small Extremity 16Ch 3.0T"
+    },
+    {
+      "parameter": "通道数",
+      "value": "16 Ch",
+      "condition": "设备名称中标注为 16 通道线圈。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "dS FootAnkle 16Ch 1.5T;dS FootAnkle 16Ch 3.0T;dS HiRes Hand/Wrist 16Ch 1.5T;dS HiRes Hand/Wrist 16CH 3.0T;dS Small Extremity 16Ch 1.5T;dS Small Extremity 16Ch 3.0T"
+    }
+  ],
+  "components": [
+    {
+      "component": "Receive-only phased array RF coil elements",
+      "role": "仅接收式相控阵射频线圈单元，与 MRI 系统体线圈配合用于 RF 发射。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Coil housings and pads",
+      "role": "线圈外壳与垫片，用于解剖部位的定位与稳定。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "本文件未提供具体 predicate 设备名称或 K 号。",
+    "本文件未提供具体性能测试数值、接受标准或测试方法细节。",
+    "本文件未提供生物相容性测试的具体结果数据。",
+    "本文件未提供线圈的详细物理规格（如尺寸、重量、电缆长度等）。",
+    "本文件未提供 dS FootAnkle 系列的适应证声明原文。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

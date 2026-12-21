@@ -1,0 +1,125 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "rezum-k262460",
+  "slug": "rezum-k262460",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Rezum System 医疗器械技术档案",
+  "title_en": "Rezum System",
+  "executive_summary_zh": "Rezūm System 是一种用于治疗良性前列腺增生（BPH）相关症状的蒸汽消融装置，利用射频电流产生水蒸气并注入前列腺组织。本次 510(k) 提交的修改仅涉及 Rezūm Console，输送装置保持不变。",
+  "technical_intro_zh": "利用射频电流产生“湿”热能形式的水蒸气，以受控的 9 秒剂量注入前列腺移行区和/或中叶组织；蒸汽在组织细胞间隙扩散，冷却时凝结并释放热能，使细胞膜变性并导致细胞死亡，变性细胞被机体吸收从而减少尿道旁前列腺组织体积。",
+  "identity": {
+    "manufacturer": "Boston Scientific",
+    "brand": "Rezum System",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "KNS",
+    "k_numbers": [
+      "K262460"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "蒸汽剂量时长",
+      "value": "9 seconds",
+      "condition": "水蒸气以受控的 9 秒剂量注入前列腺组织。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Rezum System"
+    },
+    {
+      "parameter": "适用年龄下限",
+      "value": "50 years",
+      "condition": "适应证为年龄 ≥ 50 岁的男性。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Rezum System"
+    },
+    {
+      "parameter": "前列腺体积下限",
+      "value": "30 cm3",
+      "condition": "适应证要求前列腺体积 30 cm3 ≤ 150 cm3。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Rezum System"
+    },
+    {
+      "parameter": "前列腺体积上限",
+      "value": "150 cm3",
+      "condition": "适应证要求前列腺体积 30 cm3 ≤ 150 cm3。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Rezum System"
+    }
+  ],
+  "components": [
+    {
+      "component": "Rezūm Console",
+      "role": "可重复使用、非无菌的主机设备，随附一根电源线。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Rezūm Delivery Device Kit",
+      "role": "无菌、一次性使用的套件，包含一次性组件。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Delivery Device",
+      "role": "无菌输送装置，带电缆和管路。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Syringe",
+      "role": "无菌注射器。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Spike adaptor",
+      "role": "无菌穿刺适配器。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Water vial",
+      "role": "无菌水瓶。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "本文件未提供具体的临床研究数据。",
+    "本文件未提供具体的性能测试数值结果，仅说明测试通过。",
+    "本文件未提供 Rezūm Console 修改的具体技术细节或参数。",
+    "本文件未提供 Mobility Pole 的规格或参数。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

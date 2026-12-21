@@ -1,0 +1,95 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "sterile-latex-powder-free-surgical-k253060",
+  "slug": "sterile-latex-powder-free-surgical-k253060",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Sterile Latex Powder Free Surgical Gloves 医疗器械技术档案",
+  "title_en": "Sterile Latex Powder Free Surgical Gloves",
+  "executive_summary_zh": "该器械为无菌、一次性、无粉天然橡胶外科手套，型号为5.5至9.0，货架期3年，白色。申请人声明其符合ASTM D3577-19橡胶外科手套标准，并提交了生物相容性与性能测试。FDA认定其与已上市predicate K212848实质等同。",
+  "technical_intro_zh": "由天然橡胶制成，无菌、一次性、无粉，设计符合ASTM D3577-19橡胶外科手套标准。",
+  "identity": {
+    "manufacturer": "Protect Gloves Company Limited",
+    "brand": "Sterile Latex Powder Free Surgical Gloves",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "KGO",
+    "k_numbers": [
+      "K253060"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "货架期",
+      "value": "3 years",
+      "condition": "器械描述中说明手套货架期为3年。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Sterile Latex Powder Free Surgical Gloves"
+    },
+    {
+      "parameter": "5.5号手套长度",
+      "value": "288-292 mm",
+      "condition": "ASTM D3577-19尺寸测试结果，5.5号长度。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Sterile Latex Powder Free Surgical Gloves"
+    },
+    {
+      "parameter": "6.0号手套长度",
+      "value": "276-280 mm",
+      "condition": "ASTM D3577-19尺寸测试结果，6.0号长度。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Sterile Latex Powder Free Surgical Gloves"
+    },
+    {
+      "parameter": "6.5号手套长度",
+      "value": "278-280 mm",
+      "condition": "ASTM D3577-19尺寸测试结果，6.5号长度。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Sterile Latex Powder Free Surgical Gloves"
+    },
+    {
+      "parameter": "7.0号手套长度",
+      "value": "280-286 mm",
+      "condition": "ASTM D3577-19尺寸测试结果，7.0号长度。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Sterile Latex Powder Free Surgical Gloves"
+    },
+    {
+      "parameter": "7.5号手套长度",
+      "value": "279-285 mm",
+      "condition": "ASTM D3577-19尺寸测试结果，7.5号长度。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Sterile Latex Powder Free Surgical Gloves"
+    }
+  ],
+  "components": [],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供可提取蛋白的具体检测数值。",
+    "未提供除尺寸外的其他物理性能测试具体结果数值。",
+    "未提供包装、灭菌方式等详细信息。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

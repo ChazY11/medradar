@@ -1,0 +1,74 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "4k-camera-head-olympus-ch-k262079",
+  "slug": "4k-camera-head-olympus-ch-k262079",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "4K Camera Head OLYMPUS CH-S700-08-LB 医疗器械技术档案",
+  "title_en": "4K Camera Head OLYMPUS CH-S700-08-LB",
+  "executive_summary_zh": "本文件为 4K CAMERA HEAD OLYMPUS CH-S700-08-LB（K262079）的 510(k) 摘要，该设备为 VISERA ELITE III 手术成像系统的组成部分，以非无菌形式交付。设备与内镜、视频系统中心及其他辅助设备配合，用于内镜诊断、治疗和观察。FDA 认定其与已上市 predicate 设备 4K CAMERA HEAD OLYMPUS CH-S700-XZ-EA（K242067）实质等同。",
+  "technical_intro_zh": "采用单个 CMOS 图像传感器，具备 4K 兼容性、2D 观察模式、光学数字图像信号传输、数字变焦、NBI 与 EDOF 支持、电动手动对焦控制、三个遥控开关及 Type CF 电气安全分类；与 predicate 具有相同的基本成像、光学和电气组件。",
+  "identity": {
+    "manufacturer": "Olympus Medical Systems Corp.",
+    "brand": "4K Camera Head OLYMPUS CH-S700-08-LB",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "FET",
+    "k_numbers": [
+      "K262079"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "线缆规格",
+      "value": "Ø 5.1 mm × 3 m mm / m",
+      "condition": "线缆直径与长度",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "4K Camera Head OLYMPUS CH-S700-08-LB"
+    },
+    {
+      "parameter": "戊二醛高水平消毒浓度",
+      "value": "2.0 – 3.4 %",
+      "condition": "手动高水平消毒所用戊二醛浓度范围",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "4K Camera Head OLYMPUS CH-S700-08-LB"
+    }
+  ],
+  "components": [
+    {
+      "component": "CMOS 图像传感器",
+      "role": "单个 CMOS 图像传感器，像素数与像素尺寸与 predicate 相当",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "遥控开关",
+      "role": "三个遥控开关",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供 CMOS 传感器的具体像素数与像素尺寸数值。",
+    "未提供分辨率、延迟、视场角等性能测试的具体数值结果。",
+    "未提供再处理验证的具体数据或灭菌保证水平数值。",
+    "未提供货架期（shelf life）相关信息。",
+    "未提供人体临床研究数据。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

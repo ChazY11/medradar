@@ -1,0 +1,107 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "septalign-spln001-k260620",
+  "slug": "septalign-spln001-k260620",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "SeptAlign (SPLN001) 医疗器械技术档案",
+  "title_en": "SeptAlign (SPLN001)",
+  "executive_summary_zh": "SeptAlign（SPLN001）是一种用于支撑和矫正鼻中隔软骨偏曲的植入物，采用可生物吸收的聚二氧六环酮（polydioxanone）植入物，通过双向锚定结构固定于鼻中隔。该器械为一次性使用、环氧乙烷灭菌，货架期为6个月，属于Class II器械（21 CFR 874.3620，产品代码NHB）。",
+  "technical_intro_zh": "植入物为可生物吸收的聚二氧六环酮材料，通过穿过鼻中隔、位于偏曲远端和近端的双向锚定结构施加机械牵引，在软骨重塑过程中支撑矫正后的软骨，并在六个月内被吸收。远端锚定部分使用一次性输送工具放置，近端使用植入针放置并修剪多余材料。",
+  "identity": {
+    "manufacturer": "Spirair, Inc.",
+    "brand": "SeptAlign (SPLN001)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "NHB",
+    "k_numbers": [
+      "K260620"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "植入物长度",
+      "value": "100 mm",
+      "condition": "受试器械植入物长度，predicate为190mm。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "SeptAlign (SPLN001)"
+    },
+    {
+      "parameter": "近端锚定链长度",
+      "value": "25.5 mm",
+      "condition": "受试器械近端锚定链长度（18个锚定），predicate为69.5mm（22个锚定）。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "SeptAlign (SPLN001)"
+    },
+    {
+      "parameter": "货架期",
+      "value": "6 months",
+      "condition": "受试器械与predicate相同。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "SeptAlign (SPLN001)"
+    }
+  ],
+  "components": [
+    {
+      "component": "可生物吸收聚二氧六环酮植入物",
+      "role": "植入物主体，带双向锚定结构，用于支撑和矫正鼻中隔软骨。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "一次性输送工具",
+      "role": "用于放置植入物远端锚定部分。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "植入针",
+      "role": "用于放置植入物近端，随后修剪掉多余植入材料。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "深度指示器（Depth Indicator）",
+      "role": "附着于套管，在穿刺软骨时提供触觉反馈。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "致动器锁（actuator lock）",
+      "role": "防止植入物意外释放。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供predicate器械的具体名称或K号。",
+    "文本未提供植入物吸收的具体机制或降解产物信息。",
+    "文本未提供医生可用性测试的具体样本量或结果数据。",
+    "文本未提供包装完整性测试的具体方法或接受标准。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

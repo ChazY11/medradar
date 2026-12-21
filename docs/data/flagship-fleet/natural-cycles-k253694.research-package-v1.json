@@ -1,0 +1,101 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "natural-cycles-k253694",
+  "slug": "natural-cycles-k253694",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Natural Cycles 医疗器械技术档案",
+  "title_en": "Natural Cycles",
+  "executive_summary_zh": "本文件为 Natural Cycles（K253694）的 510(k) 许可函及摘要节选，产品为用于避孕的软件应用（21 CFR 884.5370，II 类，产品代码 PYT）。该应用为独立软件，供 18 岁及以上女性监测生育力，可用于避孕或备孕。摘要还描述了更新后的混合算法（统计算法、机器学习算法与决策引擎）及其与 predicate 的临床验证比较。",
+  "technical_intro_zh": "更新后的算法由三部分组成：统计算法、机器学习算法和决策引擎。所有数据先由统计算法处理，机器学习算法利用用户记录的数据及统计算法输出估计排卵和月经概率，决策引擎作为监督层决定采用哪个输出。机器学习模型为“locked”，相同输入产生相同输出，不随使用改变。",
+  "identity": {
+    "manufacturer": "Natural Cycles Nordic AB",
+    "brand": "Natural Cycles",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "PYT",
+    "k_numbers": [
+      "K253694"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "训练集用户占比",
+      "value": "70 %",
+      "condition": "机器学习模型训练数据划分。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Natural Cycles"
+    },
+    {
+      "parameter": "验证集用户占比",
+      "value": "10 %",
+      "condition": "机器学习模型训练数据划分。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Natural Cycles"
+    },
+    {
+      "parameter": "测试集用户占比",
+      "value": "20 %",
+      "condition": "机器学习模型训练数据划分。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Natural Cycles"
+    },
+    {
+      "parameter": "平均绿日比例非劣效界值",
+      "value": "3.5 %",
+      "condition": "临床验证中平均绿日比例的非劣效界值。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Natural Cycles"
+    }
+  ],
+  "components": [
+    {
+      "component": "Statistical Algorithm",
+      "role": "此前版本 Natural Cycles 应用使用的算法，首先处理所有数据。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Machine Learning Algorithm",
+      "role": "利用用户记录的数据及统计算法输出估计排卵和月经概率。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Decision Engine",
+      "role": "结合统计算法与机器学习算法输出，作为监督层决定特定用户和周期采用哪个输出。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供完整的临床验证结果数值（如各 KPI 的具体点估计和置信区间）。",
+    "未提供台架测试或软件验证的详细结果。",
+    "未提供 PCCP 的完整内容及具体验收标准。",
+    "未提供设备的具体版本号或发布日期。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "symmetrix-l-spinal-k261020",
+  "slug": "symmetrix-l-spinal-k261020",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Symmetrix L Spinal System 医疗器械技术档案",
+  "title_en": "Symmetrix L Spinal System",
+  "executive_summary_zh": "Symmetrix™ L Spinal System 是一种椎间融合器，采用增材制造的钛合金宏观多孔 gyroid 晶格核心，具有中央植骨腔和宏观/微观粗糙化多孔终板。该器械以辐射灭菌包装提供，用于胸椎至骶椎的脊柱融合手术，并与已获批的补充固定器械及植骨材料配合使用。",
+  "technical_intro_zh": "椎间融合器由钛粉增材制造，具有宏观多孔 gyroid 晶格结构核心、中央植骨腔以及宏观和微观粗糙化的多孔终板；晶格结构的表观模量与松质骨相当，互连晶格设计用于实现生物固定并促进椎间融合。",
+  "identity": {
+    "manufacturer": "Medtronic Sofamor Danek USA, Inc.",
+    "brand": "Symmetrix L Spinal System",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "MAX",
+    "k_numbers": [
+      "K261020"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "植入物组织/骨接触持续时间",
+      "value": ">30 days",
+      "condition": "椎间融合器为永久性（>30 天）组织和骨接触器械。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Symmetrix L Spinal System"
+    },
+    {
+      "parameter": "手术器械接触持续时间",
+      "value": "<24 hours",
+      "condition": "相关手术器械为非植入器械，预期用于有限时间（<24 小时）的组织和骨接触。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Symmetrix L Spinal System"
+    }
+  ],
+  "components": [
+    {
+      "component": "中央植骨腔（Central graft chamber）",
+      "role": "椎间融合器内的中央腔室，可填充植骨材料以促进融合。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "宏观和微观粗糙化多孔终板",
+      "role": "椎间融合器终板表面经宏观和微观粗糙化处理，用于抵抗脱出。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "手术器械（Surgical instruments）",
+      "role": "非植入器械，用于有限时间（<24 小时）的组织和骨接触，由符合 ASTM A564 的不锈钢制造。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供临床研究或患者随访数据。",
+    "未提供机械测试的具体数值和接受标准。",
+    "未提供椎间融合器的具体尺寸范围和型号列表。",
+    "未提供 MRI 安全性的具体条件参数。",
+    "未提供手术器械的具体清单和规格。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "corvista-pcwp-add-on-k253576",
+  "slug": "corvista-pcwp-add-on-k253576",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "CorVista System® with PCWP Add-On 医疗器械技术档案",
+  "title_en": "CorVista System® with PCWP Add-On",
+  "executive_summary_zh": "CorVista System 是由硬件、固件和软件组成的系统，可采集、传输、存储和处理数据，并在安全网页门户中生成报告。本次提交聚焦于 PCWP Add-On，该附加模块使用机器学习检测算法分析传感器采集的生理信号，以指示肺毛细血管楔压（PCWP）升高的可能性。",
+  "technical_intro_zh": "CorVista Base System 的架构允许与适应症特定的“Add-Ons”集成，这些附加模块使用机器学习检测算法进行数据分析，以指示特定疾病的可能性。PCWP Add-On 分析传感器采集的生理信号，提供二元输出。",
+  "identity": {
+    "manufacturer": "Analytics For Life, Inc.",
+    "brand": "CorVista System® with PCWP Add-On",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "DQK",
+    "k_numbers": [
+      "K253576"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "PCWP 升高阈值",
+      "value": ">18 mmHg",
+      "condition": "预期用途中定义 PCWP 升高为右心导管检查测得 >18 mmHg。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "CorVista System® with PCWP Add-On"
+    },
+    {
+      "parameter": "临床验证样本量",
+      "value": "255 subjects",
+      "condition": "前瞻性、多中心、非随机、repository 研究纳入的男女受试者总数。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "CorVista System® with PCWP Add-On"
+    },
+    {
+      "parameter": "敏感性",
+      "value": "82 %",
+      "condition": "在广泛症状人群中诊断性能的敏感性，95% 置信区间 74%–89%。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "CorVista System® with PCWP Add-On"
+    },
+    {
+      "parameter": "特异性",
+      "value": "83 %",
+      "condition": "在广泛症状人群中诊断性能的特异性，95% 置信区间 76%–89%。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "CorVista System® with PCWP Add-On"
+    },
+    {
+      "parameter": "AUC-ROC",
+      "value": "0.91",
+      "condition": "在广泛症状人群中诊断性能的 AUC-ROC。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "CorVista System® with PCWP Add-On"
+    },
+    {
+      "parameter": "PPV",
+      "value": "13.0 %",
+      "condition": "假设人群疾病患病率为 3% 时的阳性预测值。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "CorVista System® with PCWP Add-On"
+    },
+    {
+      "parameter": "NPV",
+      "value": ">99 %",
+      "condition": "假设人群疾病患病率为 3% 时的阴性预测值。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "CorVista System® with PCWP Add-On"
+    },
+    {
+      "parameter": "似然比计算验证的 PCWP 评分值数量",
+      "value": "60 PCWP score values",
+      "condition": "计算验证与确认将手动计算的似然比值与网页门户软件生成的值进行比较，覆盖 60 个 PCWP 评分值。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "CorVista System® with PCWP Add-On"
+    }
+  ],
+  "components": [
+    {
+      "component": "CorVista Base System",
+      "role": "由硬件、固件和软件组件组成，具备采集、传输、存储和处理数据并在安全网页门户中生成报告的功能。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "PCWP Add-On",
+      "role": "使用机器学习检测算法进行数据分析，指示肺毛细血管楔压（PCWP）升高的可能性。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "CorVista Capture",
+      "role": "用于从受试者采集传感器生理信号的硬件。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供 PCWP Add-On 算法的具体模型结构、输入信号类型或特征细节。",
+    "文本未提供完整的组件清单及各部件的详细规格。",
+    "文本未提供临床研究中各亚组的具体人数分布。",
+    "文本未提供 Capture 2 硬件的具体性能测试数值。",
+    "文本未提供似然比计算验证的具体通过标准或结果数值。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

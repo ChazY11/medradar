@@ -1,0 +1,81 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "zoom-4s-catheter-k261176",
+  "slug": "zoom-4s-catheter-k261176",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Zoom 4S Catheter 医疗器械技术档案",
+  "title_en": "Zoom 4S Catheter",
+  "executive_summary_zh": "Zoom 4S Catheter 是一种单腔、编织与线圈增强、可变刚度的经皮导管，远端带有不透射线标记和亲水润滑涂层，近端为鲁尔接头。该导管与最小内径 0.071 英寸的导引导管及 0.014–0.035 英寸导丝兼容，并随附旋转止血阀（RHV）。FDA 认定其与已上市 predicate 器械实质等同。",
+  "technical_intro_zh": "单腔、编织与线圈增强、可变刚度导管，远端带不透射线标记和亲水润滑涂层，近端为鲁尔接头；随附 RHV 用于连接近端接头并在与其他器械配合使用时控制止血。",
+  "identity": {
+    "manufacturer": "Imperative Care, Inc.",
+    "brand": "Zoom 4S Catheter",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "QJP",
+    "k_numbers": [
+      "K261176"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "兼容微导管最大外径",
+      "value": "0.040 inch",
+      "condition": "最大外径 0.040 英寸的微导管可与该导管配合使用以辅助进入目标血管。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Zoom 4S Catheter"
+    },
+    {
+      "parameter": "最低无菌保证水平",
+      "value": "10-6",
+      "condition": "采用经验证的环氧乙烷灭菌工艺，最低无菌保证水平为 10-6。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Zoom 4S Catheter"
+    }
+  ],
+  "components": [
+    {
+      "component": "导管主体",
+      "role": "单腔、编织与线圈增强、可变刚度导管，远端带不透射线标记和亲水润滑涂层。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "近端鲁尔接头",
+      "role": "导管近端设有鲁尔接头。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "旋转止血阀（RHV）",
+      "role": "随导管包装的附件，用于连接近端接头并在与其他器械配合使用时控制止血。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供导管的具体尺寸规格（如长度、各段内径/外径数值）。",
+    "文本未提供涂层材料、导管材料的具体成分。",
+    "文本未提供具体性能测试的数值结果，仅给出 Pass。",
+    "文本未提供临床使用数据或不良事件信息。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

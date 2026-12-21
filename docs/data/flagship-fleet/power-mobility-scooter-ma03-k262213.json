@@ -1,0 +1,226 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "power-mobility-scooter-ma03-k262213",
+  "slug": "power-mobility-scooter-ma03-k262213",
+  "title_zh": "Power Mobility Scooter (MA03) 医疗器械技术档案",
+  "title_en": "Power Mobility Scooter (MA03)",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T14:51:25Z",
+    "product_id": "power-mobility-scooter-ma03-k262213",
+    "k_number": "K262213",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 11,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K262213",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "5316218723b29e2dfdb8db65cef851fe701763f1fccdcb7f6ef851a379759227",
+          "bytes": 815868
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 12,
+          "chars": 32578,
+          "needs_ocr_pages": 1
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 7,
+          "verified_claims": 10,
+          "verified_components": 4,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": [
+            4
+          ]
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 10
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.833,
+          "rejected": 2
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 6256
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 0,
+          "patents": 5
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 2
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Nanjing Mijo Technology Co., Ltd.",
+    "brand": "Power Mobility Scooter (MA03)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "INI",
+    "k_numbers": [
+      "K262213"
+    ]
+  },
+  "device_description": "本文件为南京美久科技有限公司 Power Mobility Scooter（型号 MA03）的 510(k) 摘要，监管分类为 21 CFR 890.3800 电动三轮车，Class II，产品代码 INI。该设备为电池供电、四轮、后轮驱动、带电磁制动和防倾装置的移动代步车，与主要对比器械 K253936（MJMA01）具有相同预期用途和基本科学原理。",
+  "specifications": {
+    "最大乘员质量": "182 kg",
+    "电机功率": "180 W",
+    "电池容量": "10.4 Ah",
+    "最大前进速度": "6.12 km/h",
+    "制动距离": "1.0 m",
+    "最大安全坡度": "8 °",
+    "理论行驶里程": "10.1 km"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K262213 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k262213.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K262213 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K262213%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 Power Mobility Scooter (MA03)",
+      "url": "https://api.fda.gov/device/udi.json?search=Power+Mobility+Scooter+(MA03)",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K262213）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K262213%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K262213）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K262213%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "未提供具体尺寸、轮径、离地间隙和转弯半径数值。",
+    "未提供电池充电时间、充电器输出规格等详细参数。",
+    "未提供具体测试报告数据或接受准则数值。",
+    "未提供标签、说明书全文或具体使用限制细节。",
+    "未提供临床或真实使用数据。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 11,
+    "checks_total": 13
+  }
+}

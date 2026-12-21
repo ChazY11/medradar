@@ -1,0 +1,135 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "intense-pulsed-light-therapy-k261204",
+  "slug": "intense-pulsed-light-therapy-k261204",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Intense Pulsed Light Therapy Device 医疗器械技术档案",
+  "title_en": "Intense Pulsed Light Therapy Device",
+  "executive_summary_zh": "该器械为强脉冲光治疗设备（Intense Pulsed Light Therapy Device），510(k) 编号 K261204，属 Class II，产品代码 ONF，法规 21 CFR 878.4810。设备由主机、手柄、滤光片和脚踏开关组成，通过高压触发光源电离并释放高强度光脉冲，经滤光片形成多波段光输出。FDA 认定其与已上市 predicate 器械实质等同。",
+  "technical_intro_zh": "触发装置对光源中特定物质施加高压使其电离；储能电容经较长时间充电后在极短时间内放电，引起光源中特定物质雪崩电离，将电能以高强度光辐射形式释放形成光脉冲；滤光片可去除不需要的发射光谱，形成多波段光输出以实现不同预期用途。",
+  "identity": {
+    "manufacturer": "Sanhe LEFIS Electronics Co., Ltd.",
+    "brand": "Intense Pulsed Light Therapy Device",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "ONF",
+    "k_numbers": [
+      "K261204"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "末端波长",
+      "value": "1200 nm",
+      "condition": "与 predicate 器械的末端波长完全一致。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Intense Pulsed Light Therapy Device"
+    },
+    {
+      "parameter": "测试器械脉宽设置",
+      "value": "0.5ms/1ms ms",
+      "condition": "测试器械脉宽设为 0.5ms/1ms，predicate 为 1-20ms 范围。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Intense Pulsed Light Therapy Device"
+    },
+    {
+      "parameter": "predicate 脉宽范围",
+      "value": "1-20 ms",
+      "condition": "predicate 器械采用的脉宽范围。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Intense Pulsed Light Therapy Device"
+    },
+    {
+      "parameter": "关键安全参数脉宽",
+      "value": "5-50 ms",
+      "condition": "两器械间保持一致的关键安全参数。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Intense Pulsed Light Therapy Device"
+    },
+    {
+      "parameter": "接触时间",
+      "value": "<24 h",
+      "condition": "治疗头与透镜罩接触完整皮肤的持续时间。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Intense Pulsed Light Therapy Device"
+    }
+  ],
+  "components": [
+    {
+      "component": "主机（main unit）",
+      "role": "设备组成部件之一，文本仅列出名称。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "手柄（handpiece）",
+      "role": "设备组成部件之一，文本仅列出名称。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "滤光片（filter）",
+      "role": "用于去除不需要的发射光谱，形成多波段光输出。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "脚踏开关（footswitch）",
+      "role": "设备组成部件之一，文本仅列出名称。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "治疗头（Treatment Head）",
+      "role": "与体表接触的部件，材料为蓝宝石晶体，接触完整皮肤，短期（<24h）。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "透镜罩（Lens hood）",
+      "role": "材料为镀铬铜，接触完整皮肤，短期（<24h）。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未给出起始波长、能量输出范围、脉冲序列、光斑尺寸和最大功耗的具体数值。",
+    "文本未单独给出预期用途（intended use）声明，仅有适应证列表。",
+    "文本未提供具体台架测试结果数值。",
+    "文本未说明处方使用或非处方使用的选择结果。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

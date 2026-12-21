@@ -1,0 +1,220 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "vashe-plus-antimicrobial-solution-k253665",
+  "slug": "vashe-plus-antimicrobial-solution-k253665",
+  "title_zh": "Vashe Plus Antimicrobial Solution 医疗器械技术档案",
+  "title_en": "Vashe Plus Antimicrobial Solution",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T17:05:06Z",
+    "product_id": "vashe-plus-antimicrobial-solution-k253665",
+    "k_number": "K253665",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 11,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K253665",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "b793c3ec8dbe4ecddf1ef88e157066259467338a87a50349189b8673e1f482d1",
+          "bytes": 2965898
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 7,
+          "chars": 20025,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 3,
+          "verified_claims": 13,
+          "verified_components": 2,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 13
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.722,
+          "rejected": 5
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 5061
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 3
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Urgo Medical North America, LLC",
+    "brand": "Vashe Plus Antimicrobial Solution",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "FRO",
+    "k_numbers": [
+      "K253665"
+    ]
+  },
+  "device_description": "Vashe Plus Antimicrobial Solution 是一种以生理盐水为基础的伤口清洁液，含次氯酸作为防腐剂，用于抑制溶液在货架期内的微生物污染。该产品通过液体在伤口床上的机械作用去除污物、碎屑和微生物，并保持伤口湿润。FDA 认定其与已上市 predicate 器械 Vashe Wound Solution（K131848）实质等同。",
+  "specifications": {
+    "包装容量": "250ml, 475ml, 1000ml ml",
+    "防腐效力挑战试验微生物减少量": ">4.5 log",
+    "加速老化样品时间": "9 month"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K253665 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/k253665.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K253665 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K253665%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 Vashe Plus Antimicrobial Solution",
+      "url": "https://api.fda.gov/device/udi.json?search=Vashe+Plus+Antimicrobial+Solution",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K253665）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K253665%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K253665）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K253665%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未提供次氯酸的具体浓度或有效游离氯（AFC）的数值规格。",
+    "文本未提供 pH 的具体规格范围。",
+    "文本未提供货架期具体时长（仅提及 9 个月老化样品和 3 个月储存测试）。",
+    "文本未提供灭菌方式或无菌状态信息。",
+    "文本未提供包装容量 118ml 是否适用于本产品（predicate 列出 118ml，受试器械未列出）。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 11,
+    "checks_total": 13
+  }
+}

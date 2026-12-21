@@ -1,0 +1,117 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "otocompanion-version-1-0-k261725",
+  "slug": "otocompanion-version-1-0-k261725",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "OtoCompanion (Version 1.0) 医疗器械技术档案",
+  "title_en": "OtoCompanion (Version 1.0)",
+  "executive_summary_zh": "OtoCompanion 是 Ironsides Medical 的独立软件（SaMD），使用卷积神经网络分析耳镜图像，将鼓膜后方有无积液分类为“Fluid Present”或“Dry”，并输出分割叠加图供临床医生核对。该软件在 macOS 本地离线运行，供合格医疗专业人员作为儿科患者（6 个月至 21 岁）临床评估的辅助工具。",
+  "technical_intro_zh": "基于卷积神经网络的机器学习算法，作为独立 macOS 应用程序离线处理高分辨率耳镜静态图像（JPEG、PNG、TIFF 或 BMP），输出分类结果及标注分割叠加图。",
+  "identity": {
+    "manufacturer": "Ironsides Medical, Inc.",
+    "brand": "OtoCompanion (Version 1.0)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "SHL",
+    "k_numbers": [
+      "K261725"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "患者年龄范围",
+      "value": "6 months to 21 years",
+      "condition": "预期使用人群为 6 个月至 21 岁儿科患者",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "OtoCompanion (Version 1.0)"
+    },
+    {
+      "parameter": "内部算法评估测试集样本量",
+      "value": "460 images",
+      "condition": "独立留出测试集图像数量",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "OtoCompanion (Version 1.0)"
+    },
+    {
+      "parameter": "内部算法评估敏感度",
+      "value": "96.09 %",
+      "condition": "留出测试集敏感度（95% CI: 92.7–98.2%）",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "OtoCompanion (Version 1.0)"
+    },
+    {
+      "parameter": "内部算法评估特异度",
+      "value": "96.96 %",
+      "condition": "留出测试集特异度（95% CI: 93.8–98.8%）",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "OtoCompanion (Version 1.0)"
+    },
+    {
+      "parameter": "临床验证队列耳数",
+      "value": "181 ears",
+      "condition": "来自 93 名儿科患者的可评估耳数",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "OtoCompanion (Version 1.0)"
+    },
+    {
+      "parameter": "临床验证患者数",
+      "value": "93 patients",
+      "condition": "临床验证队列儿科患者数",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "OtoCompanion (Version 1.0)"
+    },
+    {
+      "parameter": "低置信度输出比例",
+      "value": "4.4 %",
+      "condition": "181 耳中 8 耳返回低置信度输出",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "OtoCompanion (Version 1.0)"
+    },
+    {
+      "parameter": "主要分析总体准确率",
+      "value": "93.4 %",
+      "condition": "意向诊断分析（181 耳全部纳入，低置信度计为分类错误）",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "OtoCompanion (Version 1.0)"
+    }
+  ],
+  "components": [],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未列出具体软件组件或硬件部件清单。",
+    "文本未提供设备尺寸、重量等物理规格。",
+    "文本未说明训练数据集规模与构成。",
+    "文本未提供上市后监测或长期临床结局数据。",
+    "文本未说明除 macOS 外的其他运行平台支持情况。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "arthrotak-tendon-anchor-kit-k262809",
+  "slug": "arthrotak-tendon-anchor-kit-k262809",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "ArthroTAK Tendon Anchor Kit 医疗器械技术档案",
+  "title_en": "ArthroTAK Tendon Anchor Kit",
+  "executive_summary_zh": "ArthroTAK Tendon Anchor Kit 由 ArthroTAK 植入物和插入器组成，植入物为 PEEK 锚钉，包含近端 tack 与远端 bullet 两个部件；插入器预装植入物，用于将植入物插入骨内。另提供一次性骨冲，可在硬骨中制作导孔。该器械用于肩、足/踝、膝、手/腕和肘部的软组织至骨固定。",
+  "technical_intro_zh": "植入物为聚醚醚酮（PEEK）锚钉，由近端 tack 和远端 bullet 两个部件组成；插入器预装植入物，用于将植入物插入骨内；一次性骨冲可用于在硬骨中制作导孔。",
+  "identity": {
+    "manufacturer": "ArthroTAK, LLC",
+    "brand": "ArthroTAK Tendon Anchor Kit",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "MBI",
+    "k_numbers": [
+      "K262809"
+    ]
+  },
+  "key_parameters": [],
+  "components": [
+    {
+      "component": "ArthroTAK implant",
+      "role": "PEEK 锚钉，由近端 tack 和远端 bullet 两个部件组成。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "ArthroTAK inserter",
+      "role": "预装 ArthroTAK 植入物，用于将植入物插入骨内。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "single-use bone punch",
+      "role": "一次性骨冲，可用于在硬骨中制作导孔。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供具体 predicate 器械名称及编号列表（除 K101823 外）。",
+    "未提供插入、拔出、循环疲劳等测试的具体数值结果。",
+    "未提供灭菌、包装、制造等细节。",
+    "未提供临床研究数据。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

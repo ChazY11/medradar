@@ -1,0 +1,81 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "aries-anterior-cervical-plate-systems-k252776",
+  "slug": "aries-anterior-cervical-plate-systems-k252776",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "ARIES Anterior Cervical Plate Systems 医疗器械技术档案",
+  "title_en": "ARIES Anterior Cervical Plate Systems",
+  "executive_summary_zh": "ARIES 颈椎前路钢板系统由不同长度的钛板和一系列螺钉组成，螺钉经钢板孔植入颈椎椎体进行固定，钢板带有螺钉防退出锁定机构。器械材料为 Ti6Al4V（ISO 5832-3），以非无菌形式提供，采用湿热灭菌，一次性使用，与骨及周围组织永久接触（>30 天）。",
+  "technical_intro_zh": "螺钉通过固定钢板上的孔植入颈椎椎体实现固定；钛板包含螺钉防退出锁定机构，覆盖螺钉头部以减少螺钉退出的可能。",
+  "identity": {
+    "manufacturer": "ZheJiang Decans Medical Devices Co., Ltd.",
+    "brand": "ARIES Anterior Cervical Plate Systems",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "KWQ",
+    "k_numbers": [
+      "K252776"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "接触持续时间",
+      "value": ">30 days",
+      "condition": "患者接触持续时间：永久，>30 天。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "ARIES Anterior Cervical Plate Systems"
+    },
+    {
+      "parameter": "无菌保证水平",
+      "value": "10-6",
+      "condition": "按 ISO 17665:2024 进行湿热灭菌验证，已证明 SAL 为 10-6。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "ARIES Anterior Cervical Plate Systems"
+    }
+  ],
+  "components": [
+    {
+      "component": "钛板（titanium plates）",
+      "role": "不同长度的钛板，带有螺钉孔及螺钉防退出锁定机构。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "螺钉（screws）",
+      "role": "一系列螺钉，经钢板孔植入颈椎椎体用于固定。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "螺钉防退出锁定机构",
+      "role": "覆盖螺钉头部，减少螺钉退出可能。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "钢板长度、螺钉直径/长度等具体规格范围未提供。",
+    "台架测试的具体数值结果与接受标准未列出。",
+    "未提供临床或动物研究数据。",
+    "未提供锁定机构的具体设计细节。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

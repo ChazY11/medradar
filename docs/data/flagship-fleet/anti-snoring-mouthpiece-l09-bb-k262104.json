@@ -1,0 +1,220 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "anti-snoring-mouthpiece-l09-bb-k262104",
+  "slug": "anti-snoring-mouthpiece-l09-bb-k262104",
+  "title_zh": "Anti Snoring Mouthpiece (L09-BB, L09-PP, L09-TB, L09-BT, L09-TP, L09-PT, L09-TT) 医疗器械技术档案",
+  "title_en": "Anti Snoring Mouthpiece (L09-BB, L09-PP, L09-TB, L09-BT, L09-TP, L09-PT, L09-TT)",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:42:35Z",
+    "product_id": "anti-snoring-mouthpiece-l09-bb-k262104",
+    "k_number": "K262104",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 10,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K262104",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "1c3ee22de7ca4881fce38dbacf4e66a61c88e63a39cc75d7e0c7a7b4db425b10",
+          "bytes": 519117
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 10,
+          "chars": 16363,
+          "needs_ocr_pages": 1
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 2,
+          "verified_claims": 10,
+          "verified_components": 2,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": [
+            4
+          ]
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 10
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.833,
+          "rejected": 2
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 4743
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Ram.Shaw Pte., Ltd.",
+    "brand": "Anti Snoring Mouthpiece (L09-BB, L09-PP, L09-TB, L09-BT, L09-TP, L09-PT, L09-TT)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "LRK",
+    "k_numbers": [
+      "K262104"
+    ]
+  },
+  "device_description": "本文件为 K262104 的 510(k) 摘要，产品为 Anti Snoring Mouthpiece（L09 系列，型号 L09-BB、L09-PP、L09-TB、L09-BT、L09-TP、L09-PT、L09-TT，尺寸 S 和 L），属 Class II，法规 21 CFR 872.5570，产品代码 LRK、LQZ。该装置为热塑成型口内装置，通过将下颌向前牵引以减少打鼾，供 18 岁及以上成人非处方家庭使用。",
+  "specifications": {
+    "下颌前移量（端口等长时）": "0 mm",
+    "下牙托端口延长量": "6 mm"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K262104 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k262104.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K262104 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K262104%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 Anti Snoring Mouthpiece (L09-BB, L09-PP, L09-TB, L09-BT, L09-TP, L09-PT, L09-TT)",
+      "url": "https://api.fda.gov/device/udi.json?search=Anti+Snoring+Mouthpiece+(L09-BB,+L09-PP,+L09-TB,+L09-BT,+L09-TP,+L09-PT,+L09-TT)",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K262104）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K262104%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K262104）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K262104%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "未提供具体非临床测试结果数值或通过/失败数据。",
+    "未提供生物相容性测试的具体项目结果。",
+    "未提供清洁方法验证、货架期与使用寿命测试的具体条件与结果。",
+    "未提供各型号（L09-BB 等）之间的具体配置差异说明。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 10,
+    "checks_total": 13
+  }
+}

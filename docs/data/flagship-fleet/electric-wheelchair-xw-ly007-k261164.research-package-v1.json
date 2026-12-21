@@ -1,0 +1,81 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "electric-wheelchair-xw-ly007-k261164",
+  "slug": "electric-wheelchair-xw-ly007-k261164",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Electric wheelchair (XW-LY007 ) 医疗器械技术档案",
+  "title_en": "Electric wheelchair (XW-LY007 )",
+  "executive_summary_zh": "该器械为电动轮椅（型号 XW-LY007），由永康市瑞和金属制品有限公司提交 510(k)（K261164），按 21 CFR 890.3860 归为 II 类，产品代码 ITI。器械由车架、扶手、控制器、驱动器、坐垫、靠背垫、脚踏、4 个车轮、2 个后轮电机、2 个防倾轮、安全带和 2 块铅酸电池等组成，采用两组四连杆铰链可展开和折叠。",
+  "technical_intro_zh": "采用后轮直接驱动，摇杆控制，自动电磁制动（不使用时自动接合，不能手动使用制动），仅可在平坦坚硬路面操作；控制器与驱动系统设计原则与 predicate 相同并符合 ISO 7176-14:2022。",
+  "identity": {
+    "manufacturer": "Yongkang Ruihe Metal Product Co., Ltd.",
+    "brand": "Electric wheelchair (XW-LY007 )",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "ITI",
+    "k_numbers": [
+      "K261164"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "电池充电器输入电压",
+      "value": "100-240 V",
+      "condition": "受试器械外置充电器输入为 100-240V、50/60Hz、3A。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Electric wheelchair (XW-LY007 )"
+    },
+    {
+      "parameter": "电池充电器输入频率",
+      "value": "50/60 Hz",
+      "condition": "受试器械外置充电器输入频率为 50/60Hz。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Electric wheelchair (XW-LY007 )"
+    }
+  ],
+  "components": [
+    {
+      "component": "车架（前轮支架、电机架、座椅架、靠背架）",
+      "role": "车架由前轮支架、电机架、座椅架和靠背架组成。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "四连杆铰链",
+      "role": "器械由两组四连杆铰链组成，可展开和折叠。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "电磁制动器",
+      "role": "安装电磁制动器，不使用时自动接合，且不能手动使用制动。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未给出最大速度、续航里程、转弯半径、最大安全坡度等具体数值。",
+    "文本未给出器械尺寸、质量、电池容量等具体规格。",
+    "文本未提供台架测试的具体结果数值。",
+    "文本未说明软件版本或软件验证的具体内容。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "medical-monitor-40ht513d-k261213",
+  "slug": "medical-monitor-40ht513d-k261213",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Medical Monitor (40HT513D) 医疗器械技术档案",
+  "title_en": "Medical Monitor (40HT513D)",
+  "executive_summary_zh": "本文件为 LG Electronics Inc. 的 Medical Monitor（40HT513D）510(k) 摘要，产品为曲面屏幕显示器，采用 TFT 液晶显示模块，40 英寸 WUHD 分辨率。该设备用于显示放射影像并增强图像质量，供受训医疗人员审阅、分析和诊断，不用于乳腺摄影。",
+  "technical_intro_zh": "曲面屏幕显示器，采用 a-Si 薄膜晶体管作为有源元件的 TFT 液晶显示模块，透射型、常黑模式；每个像素分为红绿蓝子像素，以 8 位灰度信号确定亮度，采用 eDP（HBR2，5.4Gbps）接口。",
+  "identity": {
+    "manufacturer": "Lg Electronics.Inc",
+    "brand": "LG",
+    "model_510k": "40HT513D",
+    "udi_di": "00195174155103",
+    "udi_brand": "LG",
+    "udi_model_string": "40HT513D",
+    "product_code": "PGY",
+    "k_numbers": [
+      "K261213"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "对角线有效显示区域",
+      "value": "40 inch",
+      "condition": "对角线测量的有效显示区域尺寸。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Medical Monitor (40HT513D)"
+    },
+    {
+      "parameter": "水平像素数",
+      "value": "5120 pixels",
+      "condition": "WUHD 分辨率水平像素阵列。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Medical Monitor (40HT513D)"
+    },
+    {
+      "parameter": "垂直像素数",
+      "value": "2160 pixels",
+      "condition": "WUHD 分辨率垂直像素阵列。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Medical Monitor (40HT513D)"
+    },
+    {
+      "parameter": "灰度位深",
+      "value": "8 bit",
+      "condition": "每个点的灰度或子像素颜色亮度由 8 位灰度信号确定。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Medical Monitor (40HT513D)"
+    },
+    {
+      "parameter": "颜色数量",
+      "value": "16.78 Million colors",
+      "condition": "8 位灰度信号呈现超过 16.78 百万种颜色。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Medical Monitor (40HT513D)"
+    },
+    {
+      "parameter": "eDP 接口速率",
+      "value": "5.4 Gbps",
+      "condition": "设计采用 eDP（HBR2，5.4Gbps）接口。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Medical Monitor (40HT513D)"
+    }
+  ],
+  "components": [
+    {
+      "component": "TFT 液晶显示模块",
+      "role": "采用 a-Si 薄膜晶体管作为有源元件的 TFT 液晶显示模块，文本称其 with without LED driver。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "eDP 接口",
+      "role": "设计采用 eDP（HBR2，5.4Gbps）接口。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供亮度、对比度、灰阶响应时间等显示性能参数。",
+    "未提供具体台架测试数值结果，仅列出符合的标准。",
+    "未提供软件版本、软件功能或网络安全相关信息。",
+    "未提供与 predicate 的详细技术对比表内容。",
+    "未提供标签、UDI 或上市后监测的具体信息。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

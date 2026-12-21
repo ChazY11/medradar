@@ -1,0 +1,225 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "otocompanion-version-1-0-k261725",
+  "slug": "otocompanion-version-1-0-k261725",
+  "title_zh": "OtoCompanion (Version 1.0) 医疗器械技术档案",
+  "title_en": "OtoCompanion (Version 1.0)",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:42:11Z",
+    "product_id": "otocompanion-version-1-0-k261725",
+    "k_number": "K261725",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 12,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K261725",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "79cdface7b514954c3560ec90b71f5ed347bea4c1548d51417a5ac9e8e1407df",
+          "bytes": 2771970
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 8,
+          "chars": 21553,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 8,
+          "verified_claims": 12,
+          "verified_components": 0,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 12
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.923,
+          "rejected": 1
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 7294
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "publications": 5,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Ironsides Medical, Inc.",
+    "brand": "OtoCompanion (Version 1.0)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "SHL",
+    "k_numbers": [
+      "K261725"
+    ]
+  },
+  "device_description": "OtoCompanion 是 Ironsides Medical 的独立软件（SaMD），使用卷积神经网络分析耳镜图像，将鼓膜后方有无积液分类为“Fluid Present”或“Dry”，并输出分割叠加图供临床医生核对。该软件在 macOS 本地离线运行，供合格医疗专业人员作为儿科患者（6 个月至 21 岁）临床评估的辅助工具。",
+  "specifications": {
+    "患者年龄范围": "6 months to 21 years",
+    "内部算法评估测试集样本量": "460 images",
+    "内部算法评估敏感度": "96.09 %",
+    "内部算法评估特异度": "96.96 %",
+    "临床验证队列耳数": "181 ears",
+    "临床验证患者数": "93 patients",
+    "低置信度输出比例": "4.4 %",
+    "主要分析总体准确率": "93.4 %"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K261725 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261725.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K261725 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K261725%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 OtoCompanion (Version 1.0)",
+      "url": "https://api.fda.gov/device/udi.json?search=OtoCompanion+(Version+1.0)",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K261725）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K261725%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K261725）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K261725%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未列出具体软件组件或硬件部件清单。",
+    "文本未提供设备尺寸、重量等物理规格。",
+    "文本未说明训练数据集规模与构成。",
+    "文本未提供上市后监测或长期临床结局数据。",
+    "文本未说明除 macOS 外的其他运行平台支持情况。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 12,
+    "checks_total": 13
+  }
+}

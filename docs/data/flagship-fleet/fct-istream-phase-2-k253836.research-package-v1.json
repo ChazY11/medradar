@@ -1,0 +1,116 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "fct-istream-phase-2-k253836",
+  "slug": "fct-istream-phase-2-k253836",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "FCT iStream Phase 2 医疗器械技术档案",
+  "title_en": "FCT iStream Phase 2",
+  "executive_summary_zh": "FCT iStream Phase 2 是一种多层面 CT 系统，与主要对比器械 SCENARIA View Phase 5.0（K250370）具有相同的预期用途和基本科学技术。该器械包含 AutoPose、AutoPositioning、Cardio StillShot 和 Body StillShot 等功能，并新增 Headrest 3 附件。文本结论认为其与主要对比器械实质等同。",
+  "technical_intro_zh": "该器械为多层面 CT 系统，具有轴向、螺旋和动态扫描能力；包含基于 AI 的 AutoPose 扫描范围规划辅助和 AutoPositioning 患者定位辅助功能，以及用于减少心脏和身体运动伪影的运动校正重建功能。",
+  "identity": {
+    "manufacturer": "Fujifilm Corporation",
+    "brand": "FCT iStream Phase 2",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "JAK",
+    "k_numbers": [
+      "K253836"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "AutoPose 减少手动调整操作的比例",
+      "value": "98.9 %",
+      "condition": "与常规手动扫描范围设置流程相比，AutoPose 减少所需手动调整操作的评估比例。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "FCT iStream Phase 2"
+    },
+    {
+      "parameter": "AutoPositioning 无需手动调整或仅调整一个参数的比例",
+      "value": "97.2 %",
+      "condition": "AutoPositioning 移动患者床后，无需手动调整或仅调整一个定位参数的评估比例。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "FCT iStream Phase 2"
+    },
+    {
+      "parameter": "AutoPositioning 双侧 Wilson 95% 置信区间下限",
+      "value": "96.0 %",
+      "condition": "AutoPositioning 评估结果的双侧 Wilson 95% 置信区间下限。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "FCT iStream Phase 2"
+    },
+    {
+      "parameter": "Cardio StillShot 在 60 bpm 下的有效时间分辨率",
+      "value": "13 ms",
+      "condition": "数字心脏体模评估中，60 bpm 心率下的有效时间分辨率。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "FCT iStream Phase 2"
+    },
+    {
+      "parameter": "Cardio StillShot 在 70 bpm 下的有效时间分辨率",
+      "value": "19 ms",
+      "condition": "数字心脏体模评估中，70 bpm 心率下的有效时间分辨率。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "FCT iStream Phase 2"
+    },
+    {
+      "parameter": "Cardio StillShot 在 80 bpm 下的有效时间分辨率",
+      "value": "28 ms",
+      "condition": "数字心脏体模评估中，80 bpm 心率下的有效时间分辨率。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "FCT iStream Phase 2"
+    },
+    {
+      "parameter": "Body StillShot 平均重建吞吐量",
+      "value": "20.51 images per second",
+      "condition": "Body StillShot 重建吞吐量评估的平均值。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "FCT iStream Phase 2"
+    }
+  ],
+  "components": [
+    {
+      "component": "Headrest 3",
+      "role": "该附件未包含在两个对比器械中，已通过适用性能测试评估。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供预期用途的完整表述。",
+    "文本未提供适应证。",
+    "文本未提供 CT 系统具体技术规格（如管电压、管电流、层厚范围等）。",
+    "文本未提供 AutoPose 和 AutoPositioning 的完整算法细节或训练数据来源。",
+    "文本未提供 Cardio StillShot 和 Body StillShot 的完整重建算法细节。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

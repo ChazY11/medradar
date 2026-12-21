@@ -1,0 +1,116 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "beddot-g1-k253274",
+  "slug": "beddot-g1-k253274",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "BedDot (G1) 医疗器械技术档案",
+  "title_en": "BedDot (G1)",
+  "executive_summary_zh": "BedDot (G1) 是一种非接触式、床装式生命体征监测仪，用于在验证工作范围内连续测量成人呼吸频率（RR）及运动。该设备为 Class II 呼吸频率监测仪（21 CFR 868.2375，产品代码 BZQ），通过 510(k) K253274 被判定与 EarlySense InSight System（K152911）实质等同。",
+  "technical_intro_zh": "采用安装在床架下方的基于检波器（geophone）的振动传感元件，采集心脏活动、呼吸和身体运动产生的低幅机械微动信号，再经信号处理得出呼吸频率等生理参数。",
+  "identity": {
+    "manufacturer": "Intelligent Dots, LLC",
+    "brand": "BedDot (G1)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "BZQ",
+    "k_numbers": [
+      "K253274"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "呼吸频率验证工作范围",
+      "value": "12–24 breaths/min",
+      "condition": "预期用途声明中的呼吸频率验证工作范围。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BedDot (G1)"
+    },
+    {
+      "parameter": "研究人群体重下限",
+      "value": "50 Kg",
+      "condition": "预期用途声明中研究成人的体重范围下限。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BedDot (G1)"
+    },
+    {
+      "parameter": "研究人群体重上限",
+      "value": "115 Kg",
+      "condition": "预期用途声明中研究成人的体重范围上限。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BedDot (G1)"
+    },
+    {
+      "parameter": "呼吸频率平均绝对误差",
+      "value": "1.77 breaths/min",
+      "condition": "临床验证研究中 BedDot 呼吸频率输出的 MAE。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BedDot (G1)"
+    },
+    {
+      "parameter": "呼吸频率均方根误差",
+      "value": "2.80 breaths/min",
+      "condition": "临床验证研究中 BedDot 呼吸频率输出的 RMSE。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BedDot (G1)"
+    },
+    {
+      "parameter": "呼吸频率标准差",
+      "value": "2.57 breaths/min",
+      "condition": "临床验证研究中 BedDot 呼吸频率输出的 STD。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BedDot (G1)"
+    },
+    {
+      "parameter": "临床研究受试者总数",
+      "value": "52 adult subjects",
+      "condition": "临床验证研究纳入并分析的成人受试者数量。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BedDot (G1)"
+    }
+  ],
+  "components": [
+    {
+      "component": "geophone-based vibration sensing element",
+      "role": "安装在床架下方的检波器式振动传感元件，用于采集机械微动信号。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供设备的具体尺寸、重量、电源/电池规格或无线通信参数。",
+    "文本未提供呼吸频率在 12–24 次/分范围之外的性能数据。",
+    "文本未提供儿童、非仰卧或活动状态人群的数据。",
+    "文本未列出除检波器传感元件外的其他组件清单。",
+    "文本未提供货架期与可靠性的具体数值结果。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

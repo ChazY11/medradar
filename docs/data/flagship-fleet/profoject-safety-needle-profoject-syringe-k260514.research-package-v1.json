@@ -1,0 +1,145 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "profoject-safety-needle-profoject-syringe-k260514",
+  "slug": "profoject-safety-needle-profoject-syringe-k260514",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Profoject Safety Needle; Profoject Syringe with Safety Needle; Profoject Low Dead Space Syringe with Safety Needle 医疗器械技术档案",
+  "title_en": "Profoject Safety Needle; Profoject Syringe with Safety Needle; Profoject Low Dead Space Syringe with Safety Needle",
+  "executive_summary_zh": "本文件为一次性使用注射器与安全针的 510(k) 实质等同性比较节选，将拟议器械与已上市对照器械在规格、材料、性能标准、生物相容性、灭菌及货架期等方面逐项对比。拟议器械与对照器械共享流体抽取/注射及用后针头防护的核心预期用途，并采用低死腔设计。",
+  "technical_intro_zh": "文本提及拟议器械为手动使用的一次性无菌皮下注射器与无菌皮下针，带安全针防护机制，采用低死腔设计；未进一步描述具体工作原理。",
+  "identity": {
+    "manufacturer": "CMT Health PTE., Ltd.",
+    "brand": "Profoject Safety Needle; Profoject Syringe with Safety Needle; Profoject Low Dead Space Syringe with Safety Needle",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "FMF",
+    "k_numbers": [
+      "K260514"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "注射器容积",
+      "value": "1 mL",
+      "condition": "拟议器械单次使用注射器容积",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Profoject Safety Needle; Profoject Syringe with Safety Needle; Profoject Low Dead Space Syringe with Safety Needle"
+    },
+    {
+      "parameter": "最大死腔",
+      "value": "0.035 mL",
+      "condition": "拟议器械低死腔规格的最大死腔",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Profoject Safety Needle; Profoject Syringe with Safety Needle; Profoject Low Dead Space Syringe with Safety Needle"
+    },
+    {
+      "parameter": "内毒素限值",
+      "value": "20 EU per device",
+      "condition": "每器械内毒素限值",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Profoject Safety Needle; Profoject Syringe with Safety Needle; Profoject Low Dead Space Syringe with Safety Needle"
+    },
+    {
+      "parameter": "无菌保证水平",
+      "value": "10-6",
+      "condition": "灭菌无菌保证水平",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Profoject Safety Needle; Profoject Syringe with Safety Needle; Profoject Low Dead Space Syringe with Safety Needle"
+    },
+    {
+      "parameter": "货架期",
+      "value": "5 year",
+      "condition": "声称的货架期",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Profoject Safety Needle; Profoject Syringe with Safety Needle; Profoject Low Dead Space Syringe with Safety Needle"
+    },
+    {
+      "parameter": "模拟临床研究测试器械数",
+      "value": "520 devices",
+      "condition": "人因/模拟临床使用试验中测试的器械总数",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Profoject Safety Needle; Profoject Syringe with Safety Needle; Profoject Low Dead Space Syringe with Safety Needle"
+    }
+  ],
+  "components": [
+    {
+      "component": "针筒（Barrel）",
+      "role": "材料为聚丙烯（PP）",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "推杆（Plunger）",
+      "role": "材料为聚丙烯（PP）",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "推杆活塞（Plunger stopper）",
+      "role": "材料为聚异戊二烯",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "针座（Needle hub）",
+      "role": "材料为聚丙烯（PP）",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "针管（Needle tube）",
+      "role": "材料为不锈钢",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "安全护套（Safety shield）",
+      "role": "材料为聚丙烯（PP）",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "对照器械（predicate）的具体名称、型号与 510(k) 编号未在本节选中出现。",
+    "拟议器械的完整预期用途与适应证原文未在本节选中出现。",
+    "针头规格与长度的完整拟议器械清单未在本节选中完整列出。",
+    "灭菌参数、包装材料细节及加速老化具体条件未在本节选中给出。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}
