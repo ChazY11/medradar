@@ -765,3 +765,10 @@
 - Scholar 本地检索增加研发相关性重排：标题/摘要核心概念与技术信号优先，全文偶发提及不再压过设备性能/准确性研究；30 组真实研发查询评测集落库。
 - 旗舰证据门禁显式识别 medradar.flagship.paper-associations.v1 与 patent-paper-links.v1 辅助 schema，并新增兼容性与负向测试。
 - 普通器械页、每日情报、研究中心、论文详情等页面按旗舰名称/别名/查询词注入旗舰入口；布局层统一补充旗舰入口卡片。
+
+
+## SHOWCASE-RELIABILITY · Health Canada IncompleteRead 紧急修复
+
+- 加拿大卫生部 16MB open-data 整份 urllib.read() 在 8MiB 处触发 IncompleteRead；改为分块/断点 Range 续传，校验目标 Content-Length，失败显式报错。
+- daily_collect 的 Health Canada 采集改为复用 /srv/medradar/data/radar/cache/health_canada.json 缓存，和事件扫描器同源，避免每日重复下载 16MB 及与缓存/ETag 脱节。
+- 不更改任何来源日期、去重或展示口径；采集失败仍显示真实失败原因。

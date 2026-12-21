@@ -2092,10 +2092,18 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         #
         # 「已停更」 says the collection stopped. `源没有新发布` says what happened. A reader deciding whether to trust
         # the numbers below needed that distinction and was being handed the wrong half of it.
-        _warn_line = ('<p class="alertline">⚠ <b>' + n(len(_cold)) + ' 路</b>最近没有新数据（源没有新发布，'
-                      '不是采集停了）：'
-                      + " · ".join(_cold)
-                      + '　内容仍在下文，请按天数打折读。</p>')
+        _failed_notes = [note for note in _cold if "今天没采到" in note]
+        _cold_only = [note for note in _cold if note not in _failed_notes]
+        _warn_parts = []
+        if _failed_notes:
+            _warn_parts.append('<p class="alertline">⚠ <b>' + n(len(_failed_notes)) + ' 路</b>今天没采到'
+                               '（采集/读取失败，不等于该来源没有新发布）：'
+                               + " · ".join(_failed_notes) + '</p>')
+        if _cold_only:
+            _warn_parts.append('<p class="alertline">⚠ <b>' + n(len(_cold_only)) + ' 路</b>最近没有新数据'
+                               '（采集成功，源没有新发布，不是采集停了）：'
+                               + " · ".join(_cold_only) + '　内容仍在下文，请按天数打折读。</p>')
+        _warn_line = "".join(_warn_parts)
     _scope_note = ""
     _mr_payload = None
     if only in ("", "all") and shown:

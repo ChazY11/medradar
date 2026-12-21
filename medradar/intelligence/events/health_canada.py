@@ -92,6 +92,40 @@ def _store_parsed(cache_path: Path, rows: list[dict[str, Any]]) -> None:
     except OSError:
         pass  # 写不进去只意味着下次还要解析一遍
 
+
+def _download_resilient(url: str, headers: dict[str, str], *, timeout: float = 180.0):
+    """Download a large open-data file, resuming with Range when a read is truncated."""
+    import http.client
+    request = urllib.request.Request(url, headers=headers)
+    fresh_etag = ""
+    with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 - fixed host, https
+        fresh_etag = response.headers.get("ETag") or ""
+        expected = int(response.headers.get("Content-Length") or 0)
+        try:
+            data = response.read()
+        except http.client.IncompleteRead as exc:
+            data = exc.partial or b""
+            if not expected:
+                expected = len(data) + int(getattr(exc, "expected", 0) or 0)
+    attempts = 0
+    while expected and len(data) < expected and attempts < 12:
+        attempts += 1
+        range_headers = dict(headers)
+        range_headers["Range"] = f"bytes={len(data)}-"
+        request2 = urllib.request.Request(url, headers=range_headers)
+        with urllib.request.urlopen(request2, timeout=timeout) as response2:  # noqa: S310
+            part = b""
+            try:
+                part = response2.read()
+            except http.client.IncompleteRead as exc2:
+                part = exc2.partial or b""
+        if not part:
+            break
+        data += part
+    if expected and len(data) < expected:
+        raise OSError(f"incomplete download: got {len(data)} of {expected} bytes")
+    return data, fresh_etag
+
 def fetch(*, url: str = DATASET, getter: Any = None,
           cache_path: str | Path | None = None, max_age_hours: float = 6.0) -> list[dict[str, Any]]:
     """The whole open-data file. One request; the caller decides how much of it to turn into events.
@@ -130,11 +164,9 @@ def fetch(*, url: str = DATASET, getter: Any = None,
             stored = ""
         if stored:
             headers["If-None-Match"] = stored
-    request = urllib.request.Request(url, headers=headers)
     try:
-        with urllib.request.urlopen(request, timeout=180) as response:  # noqa: S310 - fixed host, https
-            payload = response.read().decode("utf-8", errors="replace")
-            fresh_etag = response.headers.get("ETag") or ""
+        payload_bytes, fresh_etag = _download_resilient(url, headers)
+        payload = payload_bytes.decode("utf-8", errors="replace")
     except urllib.error.HTTPError as error:
         if error.code == 304 and cache_path is not None:
             # 没变：复用本地副本，并把时间戳刷新——否则下一轮又要问一次（问也无害，但没必要）。
