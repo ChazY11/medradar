@@ -295,7 +295,7 @@
       "model": "EPIQ CVx",
       "category": "ultrasound_imaging",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -323,16 +323,30 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 11 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251110.pdf",
+          "title": "FDA K251110 510(k) — EPIQ Series/Affiniti Series Diagnostic Ultrasound Systems (13 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Family clearance (K251110)",
+          "value": "K251110 covers EPIQ Series and Affiniti Series; supported by all EPIQ models at software 13.0+ including EPIQ CVx/CVxi, EPIQ Elite Advanced, EPIQ Elite, EPIQ 7, EPIQ 5, and all Affiniti models including Affiniti CVx, Affiniti 70, Affiniti 50, Affiniti 30; SWM v2 and Auto EF with contrast associated with Cardiac Adult indication; special 510(k) software update (VM13) – not model-specific numeric validation",
+          "source": "K251110",
+          "status": "verified_regulatory_family_only"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "K251110 is EPIQ/Affiniti series special software 510k; model-specific transducers/frequencies/display specs not isolated; UDI mapping pending"
       ],
       "quality_flags": [
-        "Exact UDI matches; configuration/version boundaries preserved"
+        "Exact UDI matches; configuration/version boundaries preserved",
+        "Upgraded C->B with K251110 series official 510k; model family caveat"
       ]
     },
     {
@@ -342,7 +356,7 @@
       "model": "Affiniti 70",
       "category": "ultrasound_imaging",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -369,16 +383,30 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 11 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251110.pdf",
+          "title": "FDA K251110 510(k) — EPIQ Series/Affiniti Series Diagnostic Ultrasound Systems (13 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Family clearance (K251110)",
+          "value": "K251110 covers EPIQ Series and Affiniti Series; supported by all EPIQ models at software 13.0+ including EPIQ CVx/CVxi, EPIQ Elite Advanced, EPIQ Elite, EPIQ 7, EPIQ 5, and all Affiniti models including Affiniti CVx, Affiniti 70, Affiniti 50, Affiniti 30; SWM v2 and Auto EF with contrast associated with Cardiac Adult indication; special 510(k) software update (VM13) – not model-specific numeric validation",
+          "source": "K251110",
+          "status": "verified_regulatory_family_only"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "K251110 is EPIQ/Affiniti series special software 510k; model-specific transducers/frequencies/display specs not isolated; UDI mapping pending"
       ],
       "quality_flags": [
-        "Exact UDI matches; configuration/version boundaries preserved"
+        "Exact UDI matches; configuration/version boundaries preserved",
+        "Upgraded C->B with K251110 series official 510k; model family caveat"
       ]
     },
     {
