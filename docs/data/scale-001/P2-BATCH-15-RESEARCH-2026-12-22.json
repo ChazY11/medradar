@@ -525,7 +525,7 @@
       "model": "THUNDERBEAT",
       "category": "surgical_energy_robotics",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -552,16 +552,36 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 15 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf13/K132703.pdf",
+          "title": "FDA K132703 510(k) — THUNDERBEAT Hand Instruments (10 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K132703)",
+          "value": "THUNDERBEAT hand instruments intended for use with Ultrasonic Generator USG-400, Electrosurgical Generator ESG-400, and THUNDERBEAT Transducer TD-TB400; Seal & Cut mode indicated for open, laparoscopic (including single-site surgery) general surgery and gynecological surgery (including urologic, thoracic, plastic/reconstructive, bowel resections, cholecystectomies, Nissen fundoplication, adhesiolysis, oophorectomy, hysterectomies vaginal-assisted and abdominal etc.) and endoscopic surgery or procedures where cutting, vessel ligation (sealing/cutting), coagulation, grasping and dissection is performed; designed to seal and cut vessels up to and including 7 mm in diameter, tissue bundles, lymphatics; Seal mode used for sealing and related maneuvers",
+          "source": "K132703 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Electrosurgical cutting and coagulation device and accessories (21 CFR 878.4400 etc.), Class II; K132703 (2014-05-19) Olympus/Gyrus ACMI THUNDERBEAT models TB-0535PC/0545PC/0510IC/0520IC/0535IC/0545IC; later K151743/K172610/K180575/K192103/K252150 separate; ESG-400 generator card separate; UDI not found",
+          "source": "K132703 p1 + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "UDI not found; exact numeric/energy specs not extracted; later variants separate; generator USG-400/ESG-400 not merged"
       ],
       "quality_flags": [
-        "Exact UDI match; variants/accessories separated"
+        "Exact UDI match; variants/accessories separated",
+        "Upgraded C->B with K132703 official 510k; accessory/generator boundary retained"
       ]
     },
     {
