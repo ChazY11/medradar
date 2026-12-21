@@ -1457,6 +1457,11 @@ entries:
     status: GREEN
     content: json
     synthetic: false
+  - path: docs/data/scale-001/blind-test-5-precheck-2026-12-22.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
   - path: docs/data/showcase-001/flagship-progress-matrix-2026-12-22.json
     source_id: medradar_derived_artifacts
     status: GREEN
