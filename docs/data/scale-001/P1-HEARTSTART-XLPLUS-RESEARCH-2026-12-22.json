@@ -44,18 +44,43 @@
       "title": "XL-series IFU M4735A (third-party host; not used as primary)",
       "access": "search-indexed PDF; not treated as verified official source in this round",
       "evidence_grade": "C"
+    },
+    {
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf11/K110825.pdf",
+      "title": "FDA K110825 510(k) — Philips HeartStart XL+ Defibrillator/Monitor (10 pages)",
+      "evidence_grade": "A"
     }
   ],
-  "parameters": [],
-  "not_verified": [
-    "Official numeric specs (dimensions/weight/battery/defib energy/modes/pacing/SpO2/NBP/EtCO2) not extracted; page JS rendered or PDFs not parsed",
-    "Exact UDI-DI for HeartStart XL+ unit not found (SLA battery accessory UDI excluded)",
-    "Full IFU/clinical/regulatory details pending"
+  "parameters": [
+    {
+      "name": "Device description/modes (K110825 summary)",
+      "value": "HeartStart XL+ lightweight portable defibrillator/monitor; four clinical modes: Monitor, Manual Defibrillator, AED, Pacer (optional); monitor up to 3 ECG waveforms at a time (3-lead: I/II/III; 5-lead: two of I/II/III/aVR/aVL/aVF/V); optional SpO2 or NBP; manual defibrillation 1-2-3 (select energy, charge, shock) using internal/external paddles or multifunction electrode pads; synchronized cardioversion in manual mode; Philips low-energy SMART biphasic waveform; AED voice prompts; Vital Signs Trending Report",
+      "source": "K110825 summary",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Indications (K110825)",
+      "value": "For qualified medical personnel trained in device and certified in BLS/ALS/defibrillation; must be used by/on order of physician; AED mode for suspected cardiac arrest unresponsive/not breathing/pulseless; manual asynchronous defibrillation for VF/VT pulseless unresponsive; synchronous defibrillation/cardioversion for atrial fibrillation; non-invasive pacing option for symptomatic bradycardia; SpO2 option to assess oxygen saturation; NBP option for non-invasive arterial BP; ECG monitoring option for monitoring/alarming/recording heart rate/morphology",
+      "source": "K110825 Indications for Use",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Classification (K110825)",
+      "value": "Device Class III for AED mode (MKJ), Class II for remaining: LDD (870.5300 low-energy defibrillator), DRO (870.5550 external transcutaneous pacemaker), DQA (870.2700 pulse oximeter), DXN (870.1130 NIBP), MHX (870.1025 arrhythmia detector/alarm); product codes MKJ, LDD, DRO, DQA, DXN; K133659 (2015-01-23) ETCO2 monitoring clearance separate",
+      "source": "K110825 p2-3",
+      "status": "verified_regulatory"
+    }
   ],
-  "grade": "C",
+  "not_verified": [
+    "Exact energy joule settings not extracted from summary",
+    "UDI exact for unit not confirmed (query only SLA battery accessory; excluded)",
+    "K133659 ETCO2 version separate; K091308 not applicable"
+  ],
+  "grade": "B",
   "quality_flags": [
     "K110825 and K133659 confirm HeartStart XL+ 510k; do not mix HeartStart Intrepid/FRx/XL (non-plus) or battery accessory",
     "UDI result is SLA battery accessory only (989803107041) — not the monitor/defibrillator unit",
-    "No parameters fabricated"
+    "No parameters fabricated",
+    "Upgraded C->B with K110825 official 510k evidence; HeartStart Intrepid/XL non-plus/FRx/FR3 separate"
   ]
 }
