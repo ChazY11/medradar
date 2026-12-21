@@ -1,0 +1,24 @@
+# Showcase 最终冻结准备清单（2026-12-22）
+
+## 对外展示关键文档清洁性（已扫描 main docs/showcase-001）
+- `THREE-CORE-PRODUCTS-ONEPAGER-2026-12-22.md`：未发现 PR/Newhost/PROMETHEUS 内部引用 → 可直接对外。
+- `MEETING-QA-HONEST-LIMITS-2026-12-22.md`：未发现 PR/Newhost/PROMETHEUS 内部引用 → 可直接对外。
+- `EVIDENCE-RELIABILITY-2026-12-22.md`：未发现内部流程引用 → 可直接对外（保留证据可靠性限制说明）。
+- `BLIND-TEST-5-PLAN-2026-12-22.md`：含 Newhost 引用（3 处）→ 内部规划文档，不直接外发。
+- `CONTENT-STATUS.md`/`CONTROL.md`/`ENGINEERING-STATUS.md`/`INTEGRATION-REPORT.md`：含 PR/PROMETHEUS/Newhost 历史内部流程字样 → 内部工程文档，不直接外发。
+
+## 数据与口径冻结检查
+- 200目标清单、P1 20/20建卡、P2 覆盖170/170（P2-COVERAGE-AUDIT）。
+- P2 等级脚本实测（Round 104/107核对）：B 65/C105起；随轮次递增，最新以 P2-ENRICHMENT-PROGRESS 看板为准。
+- 最新看板：P2 B 89 / C 81（Round 132更新）；Round 133为冻结扫描，无新增升级，看板仍为最新等级口径。
+- 已保留品牌纠错、型号边界、OCR/家族许可、无许可保持C等限制。
+
+## 生产与回滚
+- 本阶段未对生产环境做任何写入；仅GitHub仓库文档/数据变更与Newhost交接目录同步。
+- 所有变更均通过PR+CI合并；如展示前需回滚，使用Git revert对应squash commit。
+
+## 展示前仍待完成
+1) 把Round 133及之后升级/校准的最新P2看板最终同步到Newhost（当前Newhost 54文件，Open issue：repo旧提交a7e453e1）。
+2) Newhost自动流水线仍未见产物；自动盲测对照需工程侧解决。
+3) Canon Aplio i800/A9完整IFU未取得；P2 C级仍约81项待官方规格/IFU。
+4) 最终冻结时再跑一次对外文档清洁扫描与链接检查；不要在会议材料中放入内部工程文档。
