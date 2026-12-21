@@ -169,7 +169,7 @@
       "model": "Resona A20",
       "category": "ultrasound_imaging",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -198,16 +198,43 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 12 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf24/K242231.pdf",
+          "title": "FDA K242231 510(k) — Resona A20 family Diagnostic Ultrasound System (10 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K242231)",
+          "value": "Resona A10S/A20 variants etc applicable for adults, pregnant women, pediatric patients and neonates; intended for Ophthalmic, fetal, abdominal, pediatric, small organ (breast, thyroid, testes), neonatal and adult cephalic, trans-rectal, trans-vaginal, musculo-skeletal (conventional, superficial), GYN/Pelvic, urology, adult and pediatric cardiac, peripheral vessel exams; general purpose diagnostic ultrasound for qualified and trained healthcare professionals for imaging, measurement, display and analysis of human body and fluid; intended in hospital or medical clinic",
+          "source": "K242231 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description/modes (K242231)",
+          "value": "General purpose mobile software-controlled ultrasonic diagnostic system; modes B, M, PWD, CWD, Color Doppler, Power Doppler, combined (B+M, PW+B, Color+B, Power+B, PW+Color+B, Power+PW+B), Tissue Harmonic Imaging, iScape View, Color M, TDI, V Flow, Smart 3D, 4D real-time 3D, Strain Elastography, STE, STQ, contrast imaging (LVO contrast agent; Liver contrast agent)",
+          "source": "K242231 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/family boundary",
+          "value": "Ultrasonic Pulsed Doppler Imaging System, 21 CFR 892.1550, Class II, product codes IYN, IYO, ITX; K242231 (Dated 2024-10-08, received 2024-10-08, decision 2024-11-08) covers Resona A20 family; K253049 (2026-02-11) later separate; model-specific A20 differences not isolated",
+          "source": "K242231 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Family clearance; A20-specific numeric/transducer performance not isolated",
+        "UDI mapping pending; K253049 later update separate; Recho/R9S not merged"
       ],
       "quality_flags": [
-        "Exact UDI matches; variant boundaries kept"
+        "Exact UDI matches; variant boundaries kept",
+        "Upgraded C->B with K242231 official 510k; family caveat"
       ]
     },
     {
