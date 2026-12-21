@@ -38,3 +38,31 @@ def test_scholar_public_labels_are_chinese():
     assert "已关联产品 / 公司信息" in reason and "abstract matched" not in reason
     assert sp._sch_reason_zh("pubmed_elink:pubmed_pubmed:neighbor_score") == "PubMed 主题 / 引用相似推荐"
     assert sp._sch_status_label("partial") == "部分可用"
+
+
+def test_scholar_relations_page_uses_title_and_chinese_labels(monkeypatch):
+    _skip_if_no_fastapi()
+    import sys
+    import types
+    from medradar.radar import scholar_pages as sp
+
+    payload = {
+        "paper": {"title": "测试论文标题", "pmcid": "PMC123456", "pmid": "12345678"},
+        "overall_status": "ok", "products": [], "companies": [],
+        "citations": {"status": "ok", "total": 0, "results": []},
+        "references": {"status": "ok", "total": 1, "results": [
+            {"title": "Ref paper", "url": "https://example.org/ref", "journal": "J", "published_at": "2024", "authors": "A"}]},
+        "patents": {"status": "ok", "total": 0, "results": []},
+        "trials": {"status": "ok", "total": 0, "results": []},
+    }
+    fake = types.ModuleType("medradar.radar.scholar_relations")
+    fake.relations = lambda *a, **k: payload
+    monkeypatch.setitem(sys.modules, "medradar.radar.scholar_relations", fake)
+    monkeypatch.setattr(sp, "layout", lambda *, title, body, active="": body)
+    rendered = sp.scholar_relations_page(id="PMC123456", limit=20).body.decode("utf-8")
+    assert "论文关系：测试论文标题" in rendered
+    assert "总体状态：正常" in rendered and "总体状态：ok" not in rendered
+    assert "引用关系" in rendered and "参考文献关系" in rendered
+    assert "citations" not in rendered and "references" not in rendered
+    assert 'href="https://pmc.ncbi.nlm.nih.gov/articles/PMC123456/"' in rendered
+    assert 'href="https://example.org/ref"' in rendered and 'rel="noopener noreferrer"' in rendered
