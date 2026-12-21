@@ -76,7 +76,7 @@
       "model": "SV800",
       "category": "ventilator",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -95,13 +95,43 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 5 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf22/K220107.pdf",
+          "title": "FDA K220107 510(k) — Mindray SV600/SV800 Ventilators (14 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Intended use (K220107 indications)",
+          "value": "SV600/SV800 intended for intensive care settings for long-term use or during transport within a professional healthcare facility; ventilation assistance and breathing support for adult and pediatric patients with minimum body weight 10 kg (all pediatric subgroups except newborns/neonates); operated by properly trained and authorized medical personnel; not suitable for use in an MRI environment",
+          "source": "K220107 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K220107 p5)",
+          "value": "SV600 and SV800 are pneumatically-driven and electronically-controlled ventilators; consist of main unit (pneumatic circuit, electronic system, mechanical structure, display, CO2 module, SpO2 module), trolley and support arm",
+          "source": "K220107 p5",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Predicate/integrated modules",
+          "value": "Primary predicate Evita XL Ventilator K083050; incorporates BeneVision N Series Patient Monitor modules (N12/N15/N17/N19/N22/N1) cleared under K202405 with no changes; supports CO2 and SpO2 modules/accessories",
+          "source": "K220107 p5-6",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory",
+          "value": "21 CFR 868.5895 Continuous Ventilator, Class II, Product Code CBK; decision 2023-06-16; K243767 (2025-08-28) later update separate",
+          "source": "K220107 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Ventilation modes/numeric ranges not extracted from this summary; do not borrow SV600 values",
+        "UDI 06944904096681 exact; model mapping fine; later K243767 separate",
+        "No independent clinical validation extracted"
       ],
       "quality_flags": [
         "Exact UDI found"
