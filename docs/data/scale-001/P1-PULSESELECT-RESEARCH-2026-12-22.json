@@ -41,6 +41,12 @@
       "url": "https://api.fda.gov/device/udi.json?search=brand_name:PulseSelect&limit=20",
       "title": "openFDA UDI query brand_name:PulseSelect (8 records)",
       "evidence_grade": "A"
+    },
+    {
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230017B.pdf",
+      "title": "FDA P230017B SSED — PulseSelect PFA System (43 pages)",
+      "access": "visible Chrome fetch HTTP 200; downloaded 949,480 bytes; pdftotext verified pages",
+      "evidence_grade": "A"
     }
   ],
   "parameters": [
@@ -103,19 +109,48 @@
       "value": "PSCC100 = PulseSelect PFA catheter; PSG100 = PulseSelect PFA generator",
       "source": "official page Ordering information",
       "status": "vendor_page"
+    },
+    {
+      "name": "FDA indications (SSED p1)",
+      "value": "PulseSelect PFA loop catheter indicated for cardiac electrophysiological mapping (stimulation and recording) and treatment of drug refractory, recurrent, symptomatic paroxysmal AF or persistent AF (episode duration less than 1 year) with PulseSelect PFA system",
+      "source": "P230017B SSED p1",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Catheter description / sheath / guidewire (SSED p2)",
+      "value": "Sterile, single-use multi-electrode catheter; e-beam sterilization; compatible with introducer sheath minimum inside diameter 3.33 mm (10 Fr) and 0.81 mm (0.032 in) J-tip guidewire; bidirectional steering lever; slide control changes circular/spiral/longitudinal shape",
+      "source": "P230017B SSED p2",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Primary safety endpoints (SSED p20)",
+      "value": "Within 6 months: PV stenosis >70% diameter reduction, ongoing phrenic nerve injury/diaphragmatic paralysis at 6 months, atrioesophageal fistula; within 30 days includes tamponade/perforation, CVA, major bleeding, MI, pericarditis, TIA, vagal injury, vascular access/PE requiring intervention, pulmonary edema, death, etc.",
+      "source": "P230017B SSED p20",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Primary safety results (SSED p25)",
+      "value": "Among 150 subjects per arm, 1 primary safety event in each arm: paroxysmal CVA 1/150; persistent cardiac tamponade/perforation 1/150; other listed events 0/150",
+      "source": "P230017B SSED p25",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "1-year primary effectiveness (SSED p28-29)",
+      "value": "One-year Kaplan-Meier success 66.2% (95% CI 57.9–73.2) paroxysmal and 55.1% (95% CI 46.7–62.7) persistent; raw no-primary-failure 100/150 (66.7%) vs 83/150 (55.3%)",
+      "source": "P230017B SSED p28-29",
+      "status": "verified_regulatory"
     }
   ],
   "not_verified": [
-    "FDA P230017B SSED PDF download returned HTTP404 at attempted URL; no page-level SSED verification yet",
-    "Official Medtronic spec sheet PDF and generator spec PDF not successfully parsed yet",
-    "No independent head-to-head clinical comparison; page clinical numbers are vendor summary",
-    "Full IFU/contraindications/MRI conditions not yet extracted"
+    "Official Medtronic spec sheet PDF/generator spec PDF not parsed; full IFU not obtained; 9 electrode/25mm loop/9Fr/20° details currently from Medtronic UK official page (vendor) not yet all cross-checked in SSED",
+    "No independent head-to-head clinical comparison"
   ],
   "engineering_relevance": "PFA loop catheter electrode spacing, 9Fr OTW bidirectional steering, 25mm loop, impedance-based proximity feedback, overcurrent detection and optional R-wave gating are directly relevant to PFA catheter/generator design and safety verification.",
-  "grade": "B",
+  "grade": "A",
   "quality_notes": [
     "Identity and UDI from openFDA; parameters from Medtronic UK official page accessed via visible Chrome; no sibiling product parameters used.",
     "Clinical numbers labeled vendor claim; cannot be treated as independent/head-to-head evidence.",
-    "PMA P230017 is supported by 13 records; model PSCC100/P SG100 mapping from official ordering table."
+    "PMA P230017 is supported by 13 records; model PSCC100/P SG100 mapping from official ordering table.",
+    "FDA P230017B SSED official PDF downloaded via visible Chrome and verified (43 pages): indications, device description, safety endpoints/results, 1-year efficacy added."
   ]
 }
