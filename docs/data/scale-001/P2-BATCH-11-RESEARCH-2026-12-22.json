@@ -1,0 +1,390 @@
+{
+  "schema": "medradar.scale-001.p2-batch.v1",
+  "batch": "P2-BATCH-11",
+  "generated_at": "2026-12-22",
+  "target_count": 10,
+  "exact_udi_targets": 4,
+  "products": [
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-119",
+      "brand": "Fisher & Paykel",
+      "model": "CosyCot",
+      "category": "neonatal_maternal",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 11 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-120",
+      "brand": "Natus",
+      "model": "Algo 5",
+      "category": "neonatal_maternal",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "000698C",
+            "udi_di": "05713315012174",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "040951",
+            "udi_di": "05713315012204",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "000954",
+            "udi_di": "05713315012181",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "05713315012174",
+        "status": "exact_udi_found_multi_config",
+        "note": "6 UDI results for ALGO 5; 3 representative configs recorded; Natus Medical Denmark"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 11 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; configuration/version boundaries preserved"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-124",
+      "brand": "GE HealthCare",
+      "model": "Voluson Expert 22",
+      "category": "ultrasound_imaging",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 11 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-125",
+      "brand": "GE HealthCare",
+      "model": "Logiq E10s",
+      "category": "ultrasound_imaging",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 11 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-126",
+      "brand": "GE HealthCare",
+      "model": "Logiq E10",
+      "category": "ultrasound_imaging",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 11 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-127",
+      "brand": "GE HealthCare",
+      "model": "Logiq P9",
+      "category": "ultrasound_imaging",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 11 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-128",
+      "brand": "Philips",
+      "model": "EPIQ Elite",
+      "category": "ultrasound_imaging",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "795125",
+            "udi_di": "00884838109971",
+            "note": "EPIQ Elite Diamond Select"
+          },
+          {
+            "model": "795258",
+            "udi_di": "00884838111004",
+            "note": "EPIQ Elite W"
+          },
+          {
+            "model": "795125",
+            "udi_di": "00884838113961",
+            "note": "EPIQ Elite Circular Edition"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "00884838109971",
+        "status": "exact_udi_found_multi_config",
+        "note": "11 UDI results total; 3 representative configs recorded; configurations separated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 11 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; configuration/version boundaries preserved"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-129",
+      "brand": "Philips",
+      "model": "EPIQ CVx",
+      "category": "ultrasound_imaging",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "795231",
+            "udi_di": "00884838107526"
+          },
+          {
+            "model": "795122",
+            "udi_di": "00884838113923",
+            "note": "Circular Edition"
+          },
+          {
+            "model": "795122",
+            "udi_di": "00884838125643",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "00884838107526",
+        "status": "exact_udi_found_multi_config",
+        "note": "6 UDI results total; 3 representative configs recorded"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 11 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; configuration/version boundaries preserved"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-130",
+      "brand": "Philips",
+      "model": "Affiniti 70",
+      "category": "ultrasound_imaging",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "795210",
+            "udi_di": "00884838114180",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "795187",
+            "udi_di": "00884838114456"
+          },
+          {
+            "model": "795119",
+            "udi_di": "00884838097735"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "00884838114180",
+        "status": "exact_udi_found_multi_config",
+        "note": "12 UDI results total; 3 representative configs recorded"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 11 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; configuration/version boundaries preserved"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-131",
+      "brand": "Philips",
+      "model": "Compact 5000",
+      "category": "ultrasound_imaging",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 11 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    }
+  ]
+}

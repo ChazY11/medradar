@@ -1,0 +1,393 @@
+{
+  "schema": "medradar.scale-001.p2-batch.v1",
+  "batch": "P2-BATCH-12",
+  "generated_at": "2026-12-22",
+  "target_count": 10,
+  "exact_udi_targets": 4,
+  "products": [
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-133",
+      "brand": "Canon Medical Systems",
+      "model": "Aplio i700",
+      "category": "ultrasound_imaging",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 12 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-134",
+      "brand": "Canon Medical Systems",
+      "model": "Aplio i900",
+      "category": "ultrasound_imaging",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 12 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-135",
+      "brand": "Siemens Healthineers",
+      "model": "Acuson Sequoia",
+      "category": "ultrasound_imaging",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "11658635",
+            "brand": "ACUSON Sequoia Select",
+            "udi_di": "04056869981062",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "11148775",
+            "brand": "ACUSON Sequoia",
+            "udi_di": "04056869173566",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 2,
+        "udi_di": "04056869981062",
+        "status": "exact_udi_found_multi_config",
+        "note": "Exact UDI matches; configs/versions separated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 12 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; variant boundaries kept"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-136",
+      "brand": "Siemens Healthineers",
+      "model": "Acuson S2000",
+      "category": "ultrasound_imaging",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "10434730",
+            "brand": "ACUSON S2000 Automated Breast Volume Scanner",
+            "udi_di": "04056869002767"
+          },
+          {
+            "model": "10440017",
+            "brand": "ACUSON S2000 Diagnostic Ultrasound System",
+            "udi_di": "04056869002781"
+          },
+          {
+            "model": "10041461",
+            "brand": "ACUSON S2000 Diagnostic Ultrasound System",
+            "udi_di": "04056869002774"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "04056869002767",
+        "status": "exact_udi_found_multi_config",
+        "note": "Exact UDI matches; configs/versions separated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 12 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; variant boundaries kept"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-137",
+      "brand": "Mindray",
+      "model": "Resona A20",
+      "category": "ultrasound_imaging",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "Resona A20 Plus",
+            "udi_di": "06903053045322",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "Resona A20 Elite",
+            "udi_di": "06903053045315",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "Resona A20 Premium",
+            "udi_di": "06903053045308",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "06903053045322",
+        "status": "exact_udi_found_multi_config",
+        "note": "6 UDI results total; 3 representative configs (Plus/Elite/Premium) recorded; configurations separated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 12 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; variant boundaries kept"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-138",
+      "brand": "Mindray",
+      "model": "Resona A19",
+      "category": "ultrasound_imaging",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 12 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-139",
+      "brand": "Mindray",
+      "model": "R9s",
+      "category": "ultrasound_imaging",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "brand": "Recho R9S",
+            "model": "Recho R9S",
+            "udi_di": "06903053040785",
+            "mri": "MR Unsafe"
+          },
+          {
+            "brand": "Resona R9S",
+            "model": "Resona R9S",
+            "udi_di": "06936415970970",
+            "mri": "MR Unsafe"
+          },
+          {
+            "brand": "Nuewa R9S",
+            "model": "Nuewa R9S",
+            "udi_di": "06936415970932",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "06903053040785",
+        "status": "exact_udi_found_multi_config",
+        "note": "3 distinct product families (Recho/Resona/Nuewa R9S); target 'R9s' ambiguous; all 3 kept separate"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 12 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; variant boundaries kept"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-140",
+      "brand": "FUJIFILM SonoSite",
+      "model": "PX",
+      "category": "ultrasound_imaging",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "Only Sonosite PX Mounting Solution accessory (P32009-01, UDI 00841517109653) matched; accessory excluded; no PX system UDI confirmed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 12 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-143",
+      "brand": "BD",
+      "model": "Spectrum IQ",
+      "category": "infusion",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 12 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-144",
+      "brand": "Baxter",
+      "model": "Infusomat Space",
+      "category": "infusion",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 12 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    }
+  ]
+}
