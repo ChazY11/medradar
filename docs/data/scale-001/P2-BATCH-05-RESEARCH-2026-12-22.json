@@ -281,16 +281,30 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 5 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.mindray.com/content/dam/xpace/en/resources/brochure/SV300_Ventilator_Product_Brochure.pdf",
+          "title": "Mindray SV300 Ventilator official product brochure (6 pages, 2020)",
+          "evidence_grade": "C"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Manufacturer brochure highlights (not enough for B)",
+          "value": "SV300 ventilator: built-in turbine; acute ICU use; modes including APRV, PRVC, ATRC, PV Tool; 4 waveforms, 2 loops, 72 h patient trend data, 5000 event log; O2 therapy/enrichment, AMV+IntelliCycle, adjustable screen; distributor/recall search showed no SV300-specific US 510k; English operator manual V18.0 mirror returned HTML not PDF.",
+          "source": "Mindray SV300 brochure + boundary checks",
+          "status": "manufacturer_brochure_only"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "No SV300-specific US FDA 510(k) found; openFDA 404 and web results only recalls/other SV300 (Siemens Servo). Official English manual mirror returned HTML (not PDF). Brochure alone lacks indications/populations/FDA clearance; remain C."
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Kept C: only official brochure; no clearance/IFU page-level evidence"
       ]
     },
     {
