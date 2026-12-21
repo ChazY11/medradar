@@ -591,7 +591,7 @@
       "model": "Sonopet iQ",
       "category": "surgical_energy_robotics",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -620,16 +620,42 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 15 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf19/K190070.pdf",
+          "title": "FDA K190070 510(k) Portfolio — Sonopet iQ Ultrasonic Aspirator System (510kSummary/IFU/Letter)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K190070)",
+          "value": "Sonopet iQ Ultrasonic Aspirator System indicated for surgical procedures where fragmentation, emulsification and aspiration of soft tissue and hard tissue is desirable, including Neurosurgery, Gastrointestinal and affiliated organ surgery, Urological surgery, Plastic and Reconstructive surgery, General surgery, Orthopedic surgery, Gynecological surgery, Thoracic surgery, Laparoscopic surgery, Thoracoscopic surgery",
+          "source": "K190070 510k Summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K190070)",
+          "value": "Ultrasonically vibrating surgical device which, with irrigation and aspiration, fragments, emulsifies and removes unwanted tissue; allows selective resection of target tissue while preserving vessels, ducts and delicate structures; system consists of console (control/power), surgical handpiece providing ultrasonic mechanical energy (25 kHz), fifteen titanium tips with irrigation sleeves, Irrigation Suction Cassette; three footswitch styles; optional hand controller for console settings; aspiration vacuum maximum 75.5 kPa; power delivery constant/variable",
+          "source": "K190070 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "K190070 (2019-04-11) for Sonopet iQ Ultrasonic Aspirator System; later K213824/K243930/K262244/K223770 separate; exact regulation/product code and contraindication text not extracted; UDI mapping pending",
+          "source": "K190070 + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Exact regulation/product code/contraindication not extracted; UDI mapping pending; later variants separate"
       ],
       "quality_flags": [
-        "Exact UDI match; variants/accessories separated"
+        "Exact UDI match; variants/accessories separated",
+        "Upgraded C->B with K190070 official 510k portfolio"
       ]
     }
   ]
