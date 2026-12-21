@@ -1,0 +1,90 @@
+{
+  "schema": "medradar.scale-001.new-target-research.v1",
+  "product_id": "SCALE-001-P1-ENSEAL-X1",
+  "brand": "Ethicon",
+  "manufacturer": "Ethicon Endo-Surgery, LLC",
+  "model": "ENSEAL X1 Curved Jaw Tissue Sealer (NSLX137C / NSLX145C / NSLX120L)",
+  "product_name": "Ethicon ENSEAL X1 Curved Jaw Tissue Sealer",
+  "category": "surgical_energy_robot",
+  "existing_flagship": false,
+  "research_priority": "P1",
+  "identity": {
+    "fda_510k": [
+      {
+        "k": "K201066",
+        "device_name": "ENSEAL X1 Tissue Sealer, Curved Jaw, 25/37/45 cm Shaft Length",
+        "applicant": "Ethicon Endo-Surgery, LLC",
+        "decision": "2021-01-22",
+        "class": "II",
+        "product_code": "GEI"
+      }
+    ],
+    "udi_models": [
+      {
+        "model": "NSLX137C",
+        "udi_ids": [
+          "20705036015465",
+          "10705036015468"
+        ],
+        "brand": "Enseal (UDI) / ETHICON ENDO-SURGERY, LLC"
+      },
+      {
+        "model": "NSLX145C",
+        "udi_ids": [
+          "20705036015496",
+          "10705036015499"
+        ]
+      },
+      {
+        "model": "NSLX120L",
+        "udi_ids": [
+          "10705036015024",
+          "20705036015021"
+        ],
+        "brand": "ENSEAL X1"
+      }
+    ],
+    "other_510k": [
+      "K172580 (ENSEAL X1 Curved Jaw/related, 2017-09-07)",
+      "K163548 (ENSEAL X1 Large Jaw Tissue Sealer)"
+    ],
+    "note": "UDI company_name:Ethicon AND brand_name:ENSEAL returned 26 records; exact ENSEAL X1 models selected; broad query had huge cross-brand noise (994). Do not use other Enseal/G2 models."
+  },
+  "sources": [
+    {
+      "url": "https://api.fda.gov/device/510k.json?search=k_number%3AK201066&limit=1",
+      "title": "openFDA 510(k) K201066 exact record",
+      "evidence_grade": "A"
+    },
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=company_name%3AEthicon%20AND%20brand_name%3AENSEAL&limit=50",
+      "title": "openFDA UDI Ethicon+Enseal (26 records; ENSEAL X1 models isolated)",
+      "evidence_grade": "A"
+    },
+    {
+      "url": "https://www.jnjmedtech.com/en-US/products/surgery/surgical-energy/enseal-x1-curved-jaw-tissue-sealer/",
+      "title": "J&J MedTech official ENSEAL X1 Curved Jaw page",
+      "access": "web_fetch HTTP403; official search snippet only ('vessels up to and including 7mm and lymphatics'), not used as verified parameter",
+      "evidence_grade": "C"
+    },
+    {
+      "url": "https://www.ethicon.com/ensealx1lap/pdf/enseal-x1-curved-jaw-tissue-sealer-fact-sheet.pdf",
+      "title": "Ethicon ENSEAL X1 fact sheet PDF",
+      "access": "curl HTTP403 HTML; not downloaded",
+      "evidence_grade": "C"
+    }
+  ],
+  "parameters": [],
+  "not_verified": [
+    "Official J&J/Ethicon numeric specs not directly accessed (HTTP403); vessel 7mm snippet not used as verified",
+    "Jaw length/width, shaft lengths per UDI model (NSLX137C/145C/120L), shaft diameter, sealing/transection time, generator compatibility not extracted",
+    "NSLX120L shaft length mapping not confirmed",
+    "Full IFU/clinical/regulatory performance not extracted"
+  ],
+  "grade": "C",
+  "quality_flags": [
+    "Exact UDI model records isolated from 26 Ethicon/Enseal records; general Enseal G2 and other models excluded",
+    "K201066 is ENSEAL X1 Curved Jaw 25/37/45 cm; do not mix large jaw/straight jaw or other Enseal families",
+    "Official page/fact sheet 403; do not fabricate numeric specs"
+  ]
+}
