@@ -48,7 +48,7 @@ def test_factory_section_is_on_flagship_index_alongside_ten_flagships():
     _skip()
     html = fp.index_html()
     assert 'id="factory-verified"' in html
-    assert 'content-visibility:auto' in html and 'contain-intrinsic-size:auto 260px' in html
+    assert 'content-visibility:auto' in html and 'contain-intrinsic-size:auto 515px' in html and 'contain-intrinsic-size:auto 630px' in html and '@media (max-width:640px)' in html
     assert 'scroll-margin-top:84px' in html
     assert "批次核验档案（代理核验 · 11 款）" in html
     assert "/flagship/omnifit-20-series-i-insert-k261624" in html

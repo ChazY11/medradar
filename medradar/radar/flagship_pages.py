@@ -2298,7 +2298,8 @@ def index_html(q: str = "", cat: str = "") -> str:
         chips.append('<a class="fp-chip' + (' fp-chip--accent' if active else '') + '" href="' + _e(href) + '">' + _e(c) + '</a>')
     catbar = '<div class="fp-chips" role="group" aria-label="按医疗器械领域筛选" style="margin:14px 0 0">' + "".join(chips) + '</div>'
     body=f'''<style>{PAGE_CSS}
-.fp-index-grid>.fp-card{{content-visibility:auto;contain-intrinsic-size:auto 260px}}
+.fp-index-grid>.fp-card{{content-visibility:auto;contain-intrinsic-size:auto 515px}}
+@media (max-width:640px){{.fp-index-grid>.fp-card{{contain-intrinsic-size:auto 630px}}}}
 #factory-verified{{scroll-margin-top:84px}}
 </style><div class="fp">
 <div class="fp-index-head">
