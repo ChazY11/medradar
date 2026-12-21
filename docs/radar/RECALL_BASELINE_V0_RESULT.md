@@ -28,6 +28,89 @@
 第一版工具只看第 1 层，会给出 8/10 这个让人放心的数。加上世界日期后，真实结论是 **1/10**。
 这正是「一个数在对错的题目上」的又一次实例，只不过这次是我自己的工具犯的。
 
+**工具已改（同一处缺陷，2026-12-11）**：`tools/ops/recall_baseline.py` 现在**同时**打印两个数，并把创始人度量的那个
+放在第一行——`同事件发现 / discovery_rate`（世界日期与样本日期相差 ≤90 天）在上，`关键词覆盖 / keyword_coverage`
+在下并在行内注明它**不是**发现了同一件事。顺带修掉同一条代码路径里的两个缺陷，它们都改变过判读：
+
+* **无日期的候选曾经压倒有日期的**——`world_date` 为空时借用样本自身日期，距离算成 **0**，于是排在最前，
+  这条事件被读成「世界日期未核」，而**同一份候选列表里**就有落在窗口内的有日期记录；
+* **`event_at` 格式不对会中断整份基准**——`_moment(best["world_date"])` 原本没有保护，一条坏字符串就让整轮跑不完；
+* **格式不对的世界日期被念成「另一件事」并原样印在日期列**——判读看的是 `best["world_date"]` 有没有值，坏字符串
+  是真值，于是这条既没被标「世界日期未核」，又把 `not-a-date` 印在了本该是日期的位置。现在 `world_date` 是
+  **解析后的日期或 `None`**：解析不了和没有一样，都是「世界日期未核」。
+
+上述四条各有测试固定（`tests/test_recall_baseline_reports_discovery_rate.py`）。**本节上方 8/10 与 1/10 这两个数没有变**，
+它们是 R20 的生产实测值，本轮改的是**仪表怎么念出它们**，不是测量结果。
+
+**时延那一列也改了口径（2026-12-12）**：原来算的是 `first_observed_at − 样本里手写的日期`，不是「披露 → 发现」。
+在合成台账上量到的形状：一条 **2024-02-20 披露、2024-02-25 首次观测**的召回（5 天的发现），因为样本日期写的是
+2024-05-01，印出来是 **−66.0 天**——一次五天就被看见的发现，读起来像提前两个月知道。没有日期的行更糟：一行字
+写着「世界日期未核」，旁边仍印着一个很确定的数字。
+
+现在的口径：
+
+* observation：`published_at`（没有或格式不对时退回 `event_at`）→ `first_observed_at`；
+* intel_event：`source_published_at`（缺失或格式不对时退回 `event_date`）→ `first_detected_at`；
+* 两个日期缺任何一个就**不报时延**（`latency_days: null`），行内写清缺的是哪一个；
+* 中位数只算**同一件事**、且**有数**的行，并写出计了几条（`latency_n`）；
+* `search` 去掉从未生效的窗口参数，报告不再印窗口——匹配本来就是全库（`match_scope: corpus-wide`）。
+
+测试在 `tests/test_recall_baseline_latency_is_disclosure_to_discovery.py`（合成台账，9 条）。
+**生产库不在本轮这台机器上，所以没有重跑 R20 的时延中位数**；8/10 与 1/10 不受影响，因为它们不读时延列。
+
+**时延那一列还有两处会说出不是「披露 → 发现」的数字（2026-12-19 修，合成台账实测，生产库不在本机）：**
+
+| 形状 | 修前 | 修后 |
+| --- | --- | --- |
+| `published_at = "2024-02-20"`（监管方公布日**不带时间**），首次观测 2024-02-21T00:00Z，本机 TZ=Asia/Shanghai | 世界日期印成 **2024-02-19**，时延印成 **1.3 天** | 世界日期 **2024-02-20**，时延 **1.0 天**，UTC 机器与 CST 机器读数相同 |
+| `first_observed_at` 2024-02-25 早于 `published_at` 2024-03-10 | 「同事件时延中位数 **-14.0 天**（1 条可计）」——负数**进了中位数** | 「同事件时延中位数 —（0 条可计）」＋行内写「时延 未核（观测 2024-02-25 早于公开日期 2024-03-10）」＋汇总行「时延 未核 1 条」 |
+
+* **不带时间或时区的日期按 UTC 解析**，不按本机时区。原来 `astimezone(utc)` 作用在一个 naive datetime 上，
+  等于把**跑这工具的机器**的时区偏移放进了世界日期与时延，也放进了 ±90 天的「同一件事」判定；
+* **观测早于公开日期**是这条记录两个日期相矛盾，不是「发现得最快」。这种行**不报时延**（`latency_days: null`、
+  `latency_missing: observed_before_disclosed`、`latency_conflict` 写出两个日期），**不计入中位数**，
+  而且**被数出来**（`latency_inconsistent`）——悄悄剔除同样是藏数。
+
+测试在 `tests/test_recall_baseline_dates_are_utc_and_never_negative.py`（7 条，修前 7 条全红、修后全绿）。
+**上面 8/10 与 1/10 不读时延列，不受影响**；生产上的时延中位数本轮**没有重算**（这台机器上没有生产库）。
+
+**样本文件自己声明的规则也是错的（2026-12-20 修）：** `RECALL_BASELINE_V0.json` 的 `match_rule` 还写着
+`window_before_days: 90 / window_after_days: 540` 与「取最早一条的 `first_observed_at` 与事件日期之差作为发现时延」，
+而工具**既不按窗口过滤**（`match_scope: corpus-wide`），**同一件事的判据也只是 ±90 天对称**（不是前 90 后 540），
+时延算的是**记录自己的公开日期 → 首次观测**而不是样本里手写的日期。三处都不成立，却没人发现，因为
+**工具从来不读 `match_rule`**——它是给读者的声明，不是输入。现在声明改成与实现一致的那一条，并由
+`tests/test_recall_baseline_declared_rule_matches_the_tool.py`（5 条，读真实样本文件；把声明改回旧形状时 5 条全红）
+钉住声明里的阈值与工具常量 `SAME_EVENT_DAYS` 相等、且不再承诺一个工具不做的窗口。**8/10 与 1/10 这两个数不变**：
+它们来自 R20 的生产实测，本轮改的是样本描述自己的方式。
+
+**未命中的原因、坏样本日期与不可用的词表也改了口径（2026-12-20 修，合成台账实测；生产库不在本机）：**
+
+1. **未命中现在说清缺的是哪一边。** 原来只印一句「未命中」，把「标题形态」和「语料没有」读成同一件事。
+   现在在**同一次全库扫描**里数出 `company_only_rows`（只命中公司词的记录数）与 `product_only_rows`（只命中产品词的），
+   据此给出 `miss_reason`：`split_across_titles`（两侧都命中，但没有一条标题同时含两者——标题形态，可修）、
+   `product_words_absent`（只有公司词）、`company_words_absent`（只有产品词）、`absent_from_corpus`（两侧都是 0——覆盖缺口），
+   并各附一条例子标题。测试 `tests/test_recall_baseline_miss_names_which_word_list_failed.py`（8 条）。
+
+2. **`date` 不是日期的样本行不再中断整轮。** `search()` 原来一开头就 `_moment(event["date"] + "T00:00:00Z")`，
+   手编样本文件里一条坏日期就抛 `ValueError`，十条事件一条也没跑。现在这种行 `same_event` 为 `null`
+   （既不算同一件事也不算另一件事）、**不进发现率分母**（`events_rated` 写出分母，`sample_date_invalid_ids` 列出 id），
+   **仍留在关键词覆盖**（检索本来就不读样本日期）；`other_event` 数的是 `same_event is False`，
+   所以未判定的行不会被当成发现。测试 `tests/test_recall_baseline_malformed_sample_date_does_not_end_the_run.py`（8 条）。
+
+3. **词表不可用是坏样本行，不是关于语料的发现。** `company_any` / `product_any` 是检索输入，五种形状都曾给出
+   看起来像覆盖率结论的数字：把词表写成单个字符串 `"Axonics"` 会被**逐字符**迭代，词 `a` 命中无关的 Masimo 标题
+   （`found 1`、`keyword_coverage 1.0`）；`["", "Axonics"]` 里的空字符串在**每个**标题里，命中了 Medtronic 的召回；
+   `[780]` 抛 `AttributeError: 'int' object has no attribute 'lower'` 结束整轮；`[]` 被报成
+   `miss_reason: product_words_absent`（等于告诉读者语料里产品拼法不同，而这一行根本没写产品）；缺键直接 `KeyError`，
+   十条行一条都没有结果。五者是同一件事：**这一行无法检索**。现在扫描前就检查，写出字段与问题
+   （`sample_words_problem`）与 id，**从两个分母都剔除**（`events_searchable` 是关键词覆盖的分母，
+   `events_rated` 是发现率的分母），且**不计入 `missed`**——「未发现」是这一行并不作出的覆盖结论；整轮继续。
+   测试 `tests/test_recall_baseline_unsearchable_sample_row.py`（14 条）。真实样本文件被测试钉住：10 行的两个词表
+   都是非空字符串列表，所以 `events_searchable == events == events_rated == 10`。
+
+**8/10 与 1/10 这两个数不变**：它们来自 R20 的生产实测，这三处改的是「未命中或行本身不可用时工具怎么念」，
+不是测量结果。
+
 ## 二、这说明什么
 
 我们的语料**没有** 2021–2024 年的这些具体事件，只有 2025–2026 年同公司的其它事件。
