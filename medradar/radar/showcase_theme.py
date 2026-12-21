@@ -244,4 +244,8 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:24px 0 36px;colo
   header nav > a,.nav-more>summary{padding-left:6px;padding-right:6px;font-size:12.8px}
 }
 
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
 """
