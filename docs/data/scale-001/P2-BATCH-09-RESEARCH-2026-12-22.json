@@ -229,7 +229,7 @@
       "model": "Olympic Brainz",
       "category": "sensors_oximetry",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -248,16 +248,36 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 9 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf12/K123079.pdf",
+          "title": "FDA K123079 510(k) — Olympic Brainz Monitor (20 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K123079)",
+          "value": "Olympic Brainz Monitor (OBM) is a three-channel electroencephalograph (EEG) acquisition system intended for use in hospital environment to record, collect, display and facilitate manual marking of aEEG recordings; signals from P3-P4, O3-P3 and C4-P4 channels only for neonatal patients (birth to 28 days post-delivery; postconceptual age 24-46 weeks) to display aEEG for monitoring brain state; P3-P4 channel intended to assist assessment of Hypoxic-Ischemic Encephalopathy severity and long-term outcome in full-term neonates (postconceptual age 37-46 weeks) after hypoxic-ischemic event; RecogniZe seizure detection algorithm intended to mark sections of EEG/aEEG that may correspond to electrographic seizures only in centro-parietal regions of full-term neonates (37-46 weeks, birth to 28 days), electrodes P3/P4/C3/C4 per 10/20, output assists post hoc assessment by qualified personnel",
+          "source": "K123079 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Electroencephalograph / Amplitude Integrated EEG / Automatic Event Detection Software / Reduced-Montage Standard EEG, 21 CFR 882.1400, Class II, product codes OMA, OMB, OMO; K123079 (2013-05-08); predicates Olympic Brainz Monitor K093949, IndenEvent K092039, Persyst Reveal K011397; internal engineering name CFM7000; later clearances separate",
+          "source": "K123079 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Exact numeric EEG specs not extracted; UDI mapping pending; later clearances separate"
       ],
       "quality_flags": [
-        "Exact UDI matches; configuration boundaries kept"
+        "Exact UDI matches; configuration boundaries kept",
+        "Upgraded C->B with K123079 official 510k"
       ]
     },
     {
