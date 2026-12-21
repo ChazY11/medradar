@@ -25,13 +25,26 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 11 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://api.fda.gov/device/510k.json?search=device_name:CosyCot",
+          "title": "openFDA 510(k) query — CosyCot infant warmers K971695/K972885",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Partial regulatory identity only",
+          "value": "openFDA lists K971695 (servo-control CosyCot infant warmer; manual-control CosyCot infant warmer, 1997-07-28) and K972885 (servo-control wall-mount CosyCot model IW960; manual control wall-mount model IW970, 1997-10-30), applicant Fisher & Paykel Electronics Ltd. Official PDF at pdf9/pdf97 paths returned 404 HTML during this round; no official indications/specs extracted; grade remains C.",
+          "source": "openFDA 510k",
+          "status": "partial_identity_only"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "K971695/K972885 official PDF paths returned 404; no official indications/specs; remain C"
       ],
       "quality_flags": [
         "No exact UDI; C-level gap"
