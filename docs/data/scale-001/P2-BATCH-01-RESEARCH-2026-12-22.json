@@ -78,7 +78,7 @@
       "product_name": "Philips IntelliVue MX400",
       "category": "patient_monitor",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -96,16 +96,30 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI query (batch P2 monitor scan 2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.usa.philips.com/healthcare/product/HC866060/intellivuemx400patientmonitor",
+          "title": "Philips official product page — IntelliVue MX400 Portable/bedside patient monitor",
+          "evidence_grade": "B"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Official page features (MX400)",
+          "value": "Philips IntelliVue MX400 portable/bedside patient monitor; continuous monitoring; powerful monitoring in a highly compact, highly transportable unit; display with ambient light sensor automatically adjusts screen brightness for readability (also supports NICU developmental care per page); connectivity shares data with clinical information systems/EMR; optional Philips IntelliBridge device interfacing eliminating separate device concentrator/data consolidation server; exact numeric specs not extracted",
+          "source": "Philips official product page",
+          "status": "verified_official_page"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted; numeric parameters pending",
         "510(k)/regulatory records not individually verified in this batch",
-        "Variant/config-specific mapping pending"
+        "Variant/config-specific mapping pending",
+        "No numeric screen/battery specs extracted from official page; K141015 family classification only; do not borrow MX450/MX750 values; UDI mapping pending"
       ],
       "quality_flags": [
-        "Exact UDI matches found; variants listed separately"
+        "Exact UDI matches found; variants listed separately",
+        "Upgraded C->B with Philips official MX400 page + K141015 family classification"
       ]
     },
     {
