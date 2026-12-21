@@ -12,7 +12,7 @@
       "model": "Aisys CS2",
       "category": "anesthesia_machine",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -25,16 +25,37 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 6 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf13/K132530.pdf",
+          "title": "FDA K132530 510(k) — GE Datex-Ohmeda Aisys CS2 Anesthesia System (7 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K132530)",
+          "value": "GE Datex-Ohmeda Aisys CS2 Anesthesia System intended to provide general inhalation anesthesia and ventilatory support to a wide range of patients (neonatal, pediatric, adult); intended for volume or pressure control ventilation; prescription use",
+          "source": "K132530 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description/regulatory",
+          "value": "Gas Machine, Anesthesia, 21 CFR 868.5160, Class II, product code BSZ; K132530 decision 2013-12-19; predicate GE Datex-Ohmeda Aisys K110213; part of Datex-Ohmeda Excel/Aestiva/Aespire/Aisys/Avance line; for use only by trained and qualified medical professionals; later K170872 (2017-08-15) update separate; Avance CS2/Carestation 650/750 separate",
+          "source": "K132530 summary + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Specific numeric ranges/screen specs not extracted",
+        "UDI mapping pending; K170872 update separate; Avance CS2 not merged"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K132530 official 510k"
       ]
     },
     {
