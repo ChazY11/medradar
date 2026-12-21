@@ -212,7 +212,7 @@
       "model": "PageWriter TC70",
       "category": "ecg_defibrillation",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -231,13 +231,37 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 14 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf11/K113144.pdf",
+          "title": "FDA K113144 510(k) Summary — Philips PageWriter TC20/30/50/70 (11 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Family/feature description (K113144 p2)",
+          "value": "TC series cardiographs all provide same basic functionality and use same software code with different features; TC70 has digital patient interface module, largest display, complete set of clinical features, latest ECG data management capabilities; TC20 (new addition) has 12-lead ECG acquisition/analysis, rhythm printing, 12-lead report, battery/line power, ECG storage and LAN/wireless connectivity",
+          "source": "K113144 p2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Indications (p2)",
+          "value": "Acquire multi-channel ECG signals from adult and pediatric patients from body surface ECG electrodes; record, display, analyze and store for review; healthcare facilities by trained professionals; algorithms provide measurements/data/graphical presentations/interpretations; interpreted ECG offered on advisory basis only, used with clinician knowledge/physical exam/tracings/other findings; qualified physician asked to overread/validate/change computer interpretation",
+          "source": "K113144 p2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Classification/related clearance",
+          "value": "Electrocardiograph 21 CFR 870.2340, product code DPS, Class II, Cardiovascular panel; K113144 covers PageWriter TC20/30/50/70; K191738 (2020-09-29) later update record separate",
+          "source": "K113144 p2 + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Model-specific display sizes/numeric performance not extracted for TC70 vs TC50",
+        "UDI configuration mapping pending",
+        "K191738 updates not merged into base K113144 claims"
       ],
       "quality_flags": [
         "Exact UDI matches; variant/config boundaries preserved"
@@ -250,7 +274,7 @@
       "model": "PageWriter TC50",
       "category": "ecg_defibrillation",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -269,13 +293,37 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 14 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf11/K113144.pdf",
+          "title": "FDA K113144 510(k) Summary — Philips PageWriter TC20/30/50/70 (11 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Family/feature description (K113144 p2)",
+          "value": "TC series cardiographs all provide same basic functionality and use same software code with different features; TC70 has digital patient interface module, largest display, complete set of clinical features, latest ECG data management capabilities; TC20 (new addition) has 12-lead ECG acquisition/analysis, rhythm printing, 12-lead report, battery/line power, ECG storage and LAN/wireless connectivity",
+          "source": "K113144 p2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Indications (p2)",
+          "value": "Acquire multi-channel ECG signals from adult and pediatric patients from body surface ECG electrodes; record, display, analyze and store for review; healthcare facilities by trained professionals; algorithms provide measurements/data/graphical presentations/interpretations; interpreted ECG offered on advisory basis only, used with clinician knowledge/physical exam/tracings/other findings; qualified physician asked to overread/validate/change computer interpretation",
+          "source": "K113144 p2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Classification/related clearance",
+          "value": "Electrocardiograph 21 CFR 870.2340, product code DPS, Class II, Cardiovascular panel; K113144 covers PageWriter TC20/30/50/70; K191738 (2020-09-29) later update record separate",
+          "source": "K113144 p2 + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Model-specific display sizes/numeric performance not extracted for TC70 vs TC50",
+        "UDI configuration mapping pending",
+        "K191738 updates not merged into base K113144 claims"
       ],
       "quality_flags": [
         "Exact UDI matches; variant/config boundaries preserved"
