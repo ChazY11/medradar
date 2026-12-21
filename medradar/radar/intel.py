@@ -351,7 +351,7 @@ def event_page(event: Mapping[str, Any], *, store: Any = None, layout: Any = Non
 
     body = (
         crumbs([("首页", "/"), ("情报台", "/intel"), (str(event.get("headline"))[:20], "")])
-        + f'<p class="small muted">情报编号 <code>{esc(event_id)}</code>'
+        + f'<p class="small muted">事件研究'
         + f' · 类别 {esc(event.get("kind"))} · {esc(event.get("region"))}'
         + (f' · <a href="{esc(research_href)}">查看研究记录 →</a>' if research_href else '')
         + '</p>'
@@ -415,6 +415,58 @@ def _ledger_json_list(text: Any) -> list[dict[str, Any]]:
     return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
 
 
+_INTEL_SOURCE_LABELS = {
+    "hkex_news": "港交所披露易", "cninfo": "巨潮资讯", "sec_edgar": "SEC EDGAR", "nih_reporter": "NIH RePORTER",
+    "openfda_510k": "FDA 510(k)", "openfda_pma": "FDA PMA", "openfda_udi": "FDA UDI", "openfda_maude": "FDA MAUDE",
+    "openfda_recall": "FDA 召回", "clinicaltrials_gov": "ClinicalTrials.gov", "clinicaltrials": "ClinicalTrials.gov",
+    "pubmed": "PubMed", "company_press": "公司公告",
+}
+_INTEL_ROLE_LABELS = {"subject": "主体", "target": "对象", "acquirer": "收购方", "seller": "出售方",
+                      "grantee": "获资助方", "grantor": "资助方", "company": "公司", "product": "产品",
+                      "regulator": "监管机构", "partner": "合作方"}
+_INTEL_FIELD_LABELS = {"news_id": "新闻编号", "announcement_id": "公告编号", "stock_code": "股票代码",
+                       "language": "语言", "file_type": "文件类型", "award_amount_usd": "奖励金额（美元）",
+                       "agency": "机构", "document_id": "文件编号", "accession_number": "文件编号",
+                       "form_type": "表格类型", "cik": "CIK", "ticker": "股票代码", "source_url": "原文链接"}
+
+
+def _intel_is_code(value: Any) -> bool:
+    s = str(value or "").strip()
+    return bool(s) and all(c.isascii() and (c.isalnum() or c in "_-") for c in s) and any(c.isalpha() for c in s)
+
+
+def _intel_source_label(value: Any) -> str:
+    s = str(value or "").strip()
+    if not s:
+        return "未标注来源"
+    return _INTEL_SOURCE_LABELS.get(s.lower(), "公开来源" if _intel_is_code(s) else s)
+
+
+def _intel_role_label(value: Any) -> str:
+    s = str(value or "").strip()
+    if not s:
+        return "未标注角色"
+    return _INTEL_ROLE_LABELS.get(s.lower(), "相关方" if _intel_is_code(s) else s)
+
+
+def _intel_field_label(key: Any) -> str:
+    s = str(key or "").strip()
+    return _INTEL_FIELD_LABELS.get(s.lower(), "补充字段" if _intel_is_code(s) else s)
+
+
+def _intel_value_text(key: Any, value: Any) -> str:
+    k = str(key or "").strip().lower()
+    if isinstance(value, bool):
+        return "是" if value else "否"
+    if k == "language":
+        return {"zh": "中文", "zh-cn": "中文（简体）", "zh-hk": "中文（繁体）", "en": "英文"}.get(str(value).strip().lower(), str(value))
+    if k == "file_type":
+        return str(value).upper()
+    if isinstance(value, (dict, list)):
+        return json.dumps(value, ensure_ascii=False)
+    return str(value)
+
+
 def ledger_event_page(event: Mapping[str, Any], *, research_href: str = "", layout: Any = None) -> str:
     """Minimal event page for an intel_event ledger row (research records link to these ids)."""
     from . import pages as _pages
@@ -438,9 +490,9 @@ def ledger_event_page(event: Mapping[str, Any], *, research_href: str = "", layo
         kind_label = EVENT_TYPE_LABELS.get(kind, "")
     except Exception:  # noqa: BLE001 - the event page must render without the research UI
         kind_label = ""
-    kind_text = f"{kind_label}（{kind}）" if kind_label else kind
+    kind_text = kind_label or ("其他事件" if _intel_is_code(kind) else (kind or "未分类"))
     kind_href = f"/research?kind=event&type={quote(kind)}" if kind else ""
-    facts = [f"日期：{date} · 类别：{kind_text} · 来源：{source}"
+    facts = [f"日期：{date} · 类别：{kind_text} · 来源：{_intel_source_label(source)} · "
              f"重要度：{importance if importance is not None else '未记录'}"]
     if event.get("summary"):
         facts.append(str(event.get("summary"))[:400])
@@ -449,27 +501,27 @@ def ledger_event_page(event: Mapping[str, Any], *, research_href: str = "", layo
         names = [str(item.get("name") or "").strip() for item in entities if str(item.get("name") or "").strip()]
         roles = [str(item.get("role") or "") for item in entities]
         entity_html = ('<section class="card"><h2>涉及实体</h2><ul>' + "".join(
-            f'<li>{esc(name)}（{esc(role or "未标注角色")}）</li>'
+            f'<li>{esc(name)}（{esc(_intel_role_label(role))}）</li>'
             for name, role in zip(names, roles)) + '</ul></section>')
     evidence_items = []
     for item in evidence[:8]:
         raw_url = str(item.get("url") or item.get("source_url") or "").strip()
         url = raw_url if raw_url.startswith(("http://", "https://")) else ""
         quote_text = str(item.get("quote") or item.get("source_type") or "")[:300]
-        link = f'<a href="{esc(url)}" rel="noopener">原文链接</a>' if url else ""
+        link = f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer">查看原文 ↗</a>' if url else ""
         evidence_items.append(f'<li>{esc(quote_text)} {link}</li>')
     evidence_html = (('<section class="card"><h2>一手证据</h2><ul>' + "".join(evidence_items) + '</ul></section>')
                      if evidence_items else '')
     extra_fields = ""
     if isinstance(extra_obj, dict) and extra_obj:
-        pairs = [f"{esc(str(key))}={esc(str(value))}" for key, value in list(extra_obj.items())[:12]
-                 if value not in (None, "", [], {})]
+        pairs = [f"{esc(_intel_field_label(key))}：{esc(_intel_value_text(key, value))}"
+                 for key, value in list(extra_obj.items())[:12] if value not in (None, "", [], {})]
         if pairs:
             extra_fields = '<section class="card"><h2>关键字段</h2><p class="small">' + " · ".join(pairs) + '</p></section>'
-    body = (f'<p class="small muted">情报编号 <code>{esc(event_id)}</code>'
+    body = (f'<p class="small muted" data-event-id="{esc(event_id)}">事件研究'
             + (f' · <a href="{esc(research_href)}">查看研究记录 →</a>' if research_href else '')
             + (f' · <a href="{esc(kind_href)}">同类事件研究 →</a>' if kind_href else '')
-            + f' · 来源 {esc(source)}</p>'
+            + f' · 来源：{esc(_intel_source_label(source))}</p>'
             + f'<h1>{esc(title)}</h1>'
             + '<section class="card"><h2>事件台账</h2><ul>'
             + "".join(f'<li>{esc(fact)}</li>' for fact in facts)

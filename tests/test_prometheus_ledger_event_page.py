@@ -33,10 +33,14 @@ def test_ledger_event_reads_intel_event_and_renders_page(tmp_path):
     html = ledger_event_page(row, research_href=f"/research/{EVENT_ID}",
                              layout=lambda title, body, active="": body)
     assert "Acme Medical 获 NIH 资助" in html
-    assert "类别：投资（investment）" in html
+    assert "类别：投资" in html
+    assert "投资（investment）" not in html
     assert '<a href="/research?kind=event&amp;type=investment">同类事件研究 →</a>' in html
     assert "Acme Medical" in html
     assert f'<a href="/research/{EVENT_ID}">查看研究记录 →</a>' in html
-    assert '<a href="https://reporter.nih.gov/project-details/1" rel="noopener">原文链接</a>' in html
-    assert "award_amount_usd=1500000" in html
+    assert '<a href="https://reporter.nih.gov/project-details/1" target="_blank" rel="noopener noreferrer">查看原文 ↗</a>' in html
+    assert "奖励金额（美元）：1500000" in html
+    assert "award_amount_usd=" not in html
+    assert "NIH RePORTER" in html and "（获资助方）" in html
+    assert "情报编号" not in html
     assert ledger_event(ledger, "ev_missing") is None
