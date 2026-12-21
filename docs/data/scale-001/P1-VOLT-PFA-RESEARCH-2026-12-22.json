@@ -1,0 +1,76 @@
+{
+  "schema": "medradar.scale-001.new-target-research.v1",
+  "product_id": "SCALE-001-P1-VOLT-PFA",
+  "brand": "Abbott",
+  "manufacturer": "Abbott Medical",
+  "model": "Volt PFA System",
+  "product_name": "Abbott Volt Pulsed Field Ablation System",
+  "category": "cardiovascular_ep",
+  "existing_flagship": false,
+  "research_priority": "P1",
+  "identity": {
+    "pma": "P250022",
+    "pma_records": 13,
+    "applicant": "ABBOTT MEDICAL",
+    "original_decision": "2025-12-19 (per FDA/Innolitics record; verify original openFDA row)",
+    "latest_supplement_seen": "S013 2026-11-23",
+    "udi_di": null,
+    "indications": "symptomatic, recurrent, drug-refractory paroxysmal or persistent atrial fibrillation (episode duration less than one year)"
+  },
+  "sources": [
+    {
+      "url": "https://www.cardiovascular.abbott/int/en/hcp/products/electrophysiology/ablation-technology/pulse-field-ablation/volt-pfa.html",
+      "title": "Abbott Volt PFA System official HCP page (international)",
+      "access": "web_fetch HTTP200; official Abbott domain",
+      "evidence_grade": "C"
+    },
+    {
+      "url": "https://api.fda.gov/device/pma.json?search=pma_number:P250022&limit=20",
+      "title": "openFDA PMA P250022 query (13 records)",
+      "evidence_grade": "A"
+    },
+    {
+      "url": "https://fda.innolitics.com/device/P250022",
+      "title": "FDA PMA/510(k) Innolitics P250022 summary (secondary; used only for original decision/indications cross-check)",
+      "evidence_grade": "C"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "Catheter architecture (official page)",
+      "value": "8-spline balloon-in-basket design that conforms to anatomy and creates a wide-band lesion; fewer repositions",
+      "source": "Abbott official Volt PFA page",
+      "status": "vendor_page"
+    },
+    {
+      "name": "Contact visualization (official page)",
+      "value": "Impedance-based contact visualization through AutoMark and eField integration; integrated tissue contact display on generator",
+      "source": "official page",
+      "status": "vendor_page"
+    },
+    {
+      "name": "Generator (official page)",
+      "value": "Current PFA Generator; standalone generator with integrated tissue contact display; designed to minimize microbubbles and patient movement during energy delivery (vendor claims)",
+      "source": "official page",
+      "status": "vendor_page"
+    },
+    {
+      "name": "Clinical claim (official page)",
+      "value": "Simplifies therapy delivery/minimizes procedural burden; official page cites comparative claims; not independently verified",
+      "source": "official page",
+      "status": "vendor_claim_not_independent"
+    }
+  ],
+  "not_verified": [
+    "UDI-DI/catheter & generator model numbers not found via openFDA UDI query company_name:Abbott AND brand_name:Volt (HTTP404)",
+    "Full official specifications/IFU/SSED not extracted; 8-spline/electrode dimensions/energy waveform/balloon/ sheath sizes pending",
+    "PMA P250022 original row and full supplement list need official FDA PMA page export; decision date 2025-12-19 from Innolitics/FDA summary, verify against FDA PMA page",
+    "No independent head-to-head evidence extracted"
+  ],
+  "grade": "C",
+  "quality_flags": [
+    "PMA P250022 confirmed by openFDA (13 records) and official Abbott page; do not confuse with Abbott other PFA products",
+    "Volt PFA catheter/generator model UDI unresolved; no fabricated DI",
+    "8-spline balloon-in-basket and AutoMark/eField are official vendor page features, not independent validation"
+  ]
+}
