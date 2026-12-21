@@ -364,7 +364,7 @@
       "model": "R Series",
       "category": "ecg_defibrillation",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -390,13 +390,43 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 14 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf8/K081574.pdf",
+          "title": "FDA K081574 — ZOLL R Series with WiFi Option (5 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Device description/indications (K081574 p1)",
+          "value": "ZOLL R Series External Defibrillator for defibrillation, noninvasive transcutaneous pacing, multi-parameter monitoring (ECG, pulse oximetry, CPR performance) and data printing/recording for resting patients in critical care and transport; intended for use by qualified trained medical personnel; tabletop use and lightweight transport",
+          "source": "K081574 p1",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "WiFi option (p1)",
+          "value": "K081574 adds WiFi Option for wireless transmission of Summary Reports, Full Disclosure Waveforms and Device Logs between R Series and a network server or handheld device; substantially equivalent to R Series K060559 (cleared 8/17/2006)",
+          "source": "K081574 p1",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Classification (p1)",
+          "value": "Low-energy DC defibrillator 21 CFR 870.5300 Class II; AED 870.5310 Class III; CPR aid 870.5200 Class III; cardiac monitor 870.2300 Class II; external transcutaneous pacemaker 870.5550 Class II; oximeter 870.2700 Class II; FDA letter product code LDD/Class III 870.5310 (document discrepancy in class/code wording retained)",
+          "source": "K081574 p1 + clearance letter",
+          "status": "verified_regulatory_with_document_note"
+        },
+        {
+          "name": "Related clearances",
+          "value": "K060559 (R Series base, 2006-08-17); K110361 (2010 AHA guidelines software); K120907 (2012) — separate records; do not merge all updates into base",
+          "source": "openFDA 510k query",
+          "status": "regulatory_boundary"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Energy joule levels and detailed mode menu not extracted from this summary",
+        "UDI 50 configuration mapping pending",
+        "K081574 is WiFi option modification to K060559; other supplements not merged"
       ],
       "quality_flags": [
         "Exact UDI matches; variant/config boundaries preserved"
