@@ -156,7 +156,7 @@
       "model": "Logiq E10",
       "category": "ultrasound_imaging",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -169,16 +169,43 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 11 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf17/K173555.pdf",
+          "title": "FDA K173555 510(k) — GE LOGIQ E10 Diagnostic Ultrasound System (23 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Intended use/applications (K173555)",
+          "value": "LOGIQ E10 full-featured general-purpose diagnostic ultrasound; intended for use by qualified physician for ultrasound evaluation of Fetal/Obstetrics; Abdominal; Pediatric; Small Organ (breast, testes, thyroid); Neonatal Cephalic; Adult Cephalic; Cardiac (adult and pediatric); Peripheral Vascular; Musculoskeletal Conventional and Superficial; Urology (including prostate); Transrectal; Transvaginal; Transesophageal; Intraoperative (vascular)",
+          "source": "K173555 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K173555)",
+          "value": "Mobile console approximately 585 mm wide (keyboard), 900 mm deep, 1300 mm high; digital acquisition, processing and display; user interface includes computer keyboard, specialized controls, 12-inch LCD touch screen and color widescreen monitor",
+          "source": "K173555 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Ultrasonic pulsed doppler imaging system 21 CFR 892.1550, Class II, product codes IYN, IYO, ITX; K173555 (Dated November 15, 2017; Received November 17, 2017; decision 2017-12-20); predicate Voluson E6/E8/E10 K172342; later K200158/K211488/K231966/K251985 separate; LOGIQ E10s (K200119/K211524/K231989) separate",
+          "source": "K173555 p1 + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Transducer frequencies/numeric performance not extracted",
+        "UDI mapping pending; Logiq E10s/P9 not merged; later K200158 etc separate"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K173555 official 510k"
       ]
     },
     {
