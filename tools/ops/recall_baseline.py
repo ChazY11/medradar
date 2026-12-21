@@ -7,7 +7,9 @@
 
 两个数必须分开念（EVOLUTION-002 R20 实测 8/10 vs 1/10）：
   · `discovery_rate` —— 世界日期与样本日期相差 ≤ `SAME_EVENT_DAYS` 天，**是同一件事**；
-  · `keyword_coverage` —— 只看「同公司 ∩ 同产品」出现在标题里，**不是**同一件事。
+  · `keyword_coverage` —— 只看「同公司 ∩ 同产品」出现在标题里，**不是**同一件事。两个词必须真的各命中一次：
+    样本里与公司词**同一个词**的产品词（`medtronic-minimed780g-2023` 的 `MiniMed`）只算公司命中，
+    否则公司名自己就把两边凑齐了；被这样收窄的行数与被丢掉的词会印出来。
 
 时延只在两个日期不自相矛盾时才报：没有公开日期、没有观测时间，或观测时间早于公开日期，都写「时延 未核」
 并给出原因，`latency_days` 为 `null`（负数不是发现速度）。日期不带时间或时区时按 **UTC** 解析。
@@ -101,16 +103,38 @@ def _nearest_date(dates, sample: datetime | None) -> tuple[datetime | None, str 
     return nearest, nearest_basis
 
 
-def _sides(title: str, company_any: list[str], product_any: list[str]) -> tuple[bool, bool]:
-    """Which of the two word lists this title satisfies. A hit needs **both**, on the **same** title."""
+def _matched_words(title: str, company_any: list[str],
+                   product_any: list[str]) -> tuple[str | None, str | None]:
+    """Which word of each list `title` contains - the evidence behind a hit, not only a True.
+
+    A hit is now printed with the two words that earned it. R20 read `edwards-pascal-2022` as 命中 while the
+    word that made it a hit was `mitral`, which is in every mitral-valve title, not the PASCAL system: without
+    the words on the line the reader cannot tell a product match from a category match. First match in the
+    declared order, so the output is deterministic.
+    """
     lowered = (title or "").lower()
-    return (any(word.lower() in lowered for word in company_any),
-            any(word.lower() in lowered for word in product_any))
+    company = next((word for word in company_any if word.lower() in lowered), None)
+    product = next((word for word in product_any if word.lower() in lowered), None)
+    return company, product
 
 
-def _matched(title: str, company_any: list[str], product_any: list[str]) -> bool:
-    company, product = _sides(title, company_any, product_any)
-    return company and product
+def _shared_words(event: dict) -> list[str]:
+    """Product words this row **also** lists as company words (case-insensitive), in declared order.
+
+    A word on both sides testifies to neither: 「同公司 ∩ 同产品」 was satisfied by the company name itself. In the
+    shipped sample `medtronic-minimed780g-2023` lists `MiniMed` as a company word *and* as a product word, and
+    R20's hit on 「MiniMed 620G 召回」 (`docs/radar/RECALL_BASELINE_V0_RESULT.md`, 另一件事) was made by that brand
+    word alone - the product word `780G` never appeared in the title.
+
+    Returned rather than dropped quietly: narrowing a search without saying so is a hidden change to the number,
+    so `run()` counts these rows and `main()` prints their ids and the words.
+    """
+    company = event.get("company_any")
+    product = event.get("product_any")
+    if not isinstance(company, (list, tuple)) or not isinstance(product, (list, tuple)):
+        return []
+    company_words = {word.casefold() for word in company if isinstance(word, str)}
+    return [word for word in product if isinstance(word, str) and word.casefold() in company_words]
 
 
 def _word_lists(event: dict) -> tuple[list[str], list[str], dict | None]:
@@ -136,7 +160,16 @@ def _word_lists(event: dict) -> tuple[list[str], list[str], dict | None]:
             if not word.strip():
                 return [], [], {"field": field, "problem": "blank_word"}
         lists.append(list(value))
-    return lists[0], lists[1], None
+    company, product = lists
+    # A word on both sides counts for the **company** side only (see `_shared_words`). A row left with no
+    # product word cannot be searched at all - the same condition as an empty product list - so it leaves both
+    # denominators with its id and the problem on screen instead of being reported as a coverage gap.
+    dropped = {word.casefold() for word in _shared_words(event)}
+    if dropped:
+        product = [word for word in product if word.casefold() not in dropped]
+        if not product:
+            return [], [], {"field": "product_any", "problem": "only_company_words"}
+    return company, product, None
 
 
 def _miss_reason(company_only: int, product_only: int) -> str:
@@ -210,25 +243,27 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
     company_only = product_only = 0
     company_example = product_example = None
 
-    def _tally(title: str) -> bool:
-        """True when `title` matches both word lists; else count the side that matched and keep one example."""
+    def _tally(title: str) -> tuple[str, str] | None:
+        """The two words that matched `title`, or None - and then count the side that matched, with one example."""
         nonlocal company_only, product_only, company_example, product_example
-        company, product = _sides(title, company_any, product_any)
-        if company and product:
-            return True
-        if company:
+        company, product = _matched_words(title, company_any, product_any)
+        if company is not None and product is not None:
+            return company, product
+        if company is not None:
             company_only += 1
             company_example = company_example or (title or "")[:120]
-        elif product:
+        elif product is not None:
             product_only += 1
             product_example = product_example or (title or "")[:120]
-        return False
+        return None
 
     for row in connection.execute(
             "SELECT observation_id, source, title, first_observed_at, event_at, published_at"
             " FROM observation ORDER BY first_observed_at"):
         record = dict(row)
-        if _tally(record["title"]):
+        words = _tally(record["title"])
+        if words:
+            record["matched_company"], record["matched_product"] = words
             hits.append(record)
 
     # Disclosure for an intel event is `source_published_at`, not `event_date` (which is when it happened);
@@ -242,7 +277,9 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
             f"SELECT event_id, event_type, title, first_detected_at, event_date, {published}"
             " FROM intel_event ORDER BY first_detected_at"):
         record = dict(row)
-        if _tally(record["title"]):
+        words = _tally(record["title"])
+        if words:
+            record["matched_company"], record["matched_product"] = words
             event_hits.append(record)
 
     candidates: list[dict] = []
@@ -251,6 +288,8 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
         # `published_at` falls back to `event_at` instead of blanking the latency. They are **both** of the
         # row's own dates, because a recall can carry one months before the other (see `_nearest_date`).
         candidates.append({"kind": "observation", "source": hit["source"], "title": hit["title"][:120],
+                           "matched_company": hit.get("matched_company"),
+                           "matched_product": hit.get("matched_product"),
                            "seen_at": hit["first_observed_at"], "id": hit["observation_id"],
                            "world_dates": (("event_at", hit.get("event_at")),
                                            ("published_at", hit.get("published_at"))),
@@ -259,6 +298,8 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
                            "seen_basis": "first_observed_at"})
     for hit in event_hits:
         candidates.append({"kind": "event", "source": hit["event_type"], "title": hit["title"][:120],
+                           "matched_company": hit.get("matched_company"),
+                           "matched_product": hit.get("matched_product"),
                            "seen_at": hit["first_detected_at"], "id": hit["event_id"],
                            "world_dates": (("event_date", hit.get("event_date")),
                                            ("source_published_at", hit.get("source_published_at"))),
@@ -341,6 +382,9 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
             "latency_basis": (f"{disclosed_basis}→{best.get('seen_basis')}"
                               if latency is not None else None),
             "observations": len(hits), "events": len(event_hits),
+            # Which word of each list this hit was made by, so 「同产品」 can be read off the output.
+            "matched_company": best.get("matched_company"),
+            "matched_product": best.get("matched_product"),
             "same_event": same_event,
             "date_agrees_with_world": same_event}
 
@@ -364,6 +408,12 @@ def run(db: str, baseline_path: str) -> dict:
     unrated = [item for item in results
                if item.get("sample_date_invalid") or item.get("sample_words_invalid")]
     rated = total - len(unrated)
+    shared = {}
+    for event in baseline["events"]:
+        if isinstance(event, dict):
+            words = _shared_words(event)
+            if words:
+                shared[str(event.get("id"))] = words
     return {"baseline": baseline_path,
             # The match is corpus-wide by design (see `search`). Stated instead of a window the code never applied.
             "match_scope": "corpus-wide",
@@ -374,6 +424,10 @@ def run(db: str, baseline_path: str) -> dict:
                                         if item.get("sample_date_invalid")],
             "sample_words_invalid": len(unsearchable),
             "sample_words_invalid_ids": [item["id"] for item in unsearchable],
+            # Sample rows whose product word is also a company word: that word no longer counts as the product
+            # hit (`_word_lists`), so which rows were narrowed - and by which word - is a printed fact.
+            "shared_word_rows": len(shared),
+            "shared_product_words": shared,
             "found": len(found), "missed": searchable - len(found),
             "same_event": len(same_event),
             # Two different questions with two different answers (R20: 8/10 vs 1/10). Both are printed, and the
@@ -465,6 +519,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"关键词覆盖 {report['found']}/{report['events_searchable']}"
           f" ({(report['keyword_coverage'] or 0) * 100:.1f}%)"
           f"   ← 只是「同公司 ∩ 同产品」出现在标题里，**不是**发现了同一件事{coverage_note}")
+    if report.get("shared_word_rows"):
+        detail = "、".join(f"{eid}: {'/'.join(words)}"
+                           for eid, words in report["shared_product_words"].items())
+        print(f"产品词与公司词重叠 {report['shared_word_rows']} 条（{detail}）——重叠的那个词只算公司命中，"
+              f"不算产品命中：否则公司名自己就把「同公司 ∩ 同产品」凑齐了")
     # Printed only when the kind occurs: a zero count would put 「另一件事」/「世界日期未核」 on the screen for a
     # row the tool does rate.
     kinds = []
@@ -530,8 +589,11 @@ def main(argv: list[str] | None = None) -> int:
                     late = "时延 未核（无公开日期）"
             else:
                 late = f"时延 {item['latency_days']:>8.1f} 天（{item['latency_basis']}）"
+            words = ""
+            if item.get("matched_company") and item.get("matched_product"):
+                words = f" · 词 {item['matched_company']} ∩ {item['matched_product']}"
             print(f"  ✓ {item['id']:<26} {best['kind']:<11} {best['source']:<20} "
-                  f"世界日期 {world:<10} {late} · {agrees} · {best['title'][:36]}")
+                  f"世界日期 {world:<10} {late} · {agrees}{words} · {best['title'][:36]}")
         elif item.get("sample_date_invalid"):
             print(f"  ✗ {item['id']:<26} 未发现 · 样本日期不可用（这条未计入发现率分母）"
                   f"{_miss_note(item)}")
