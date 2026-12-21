@@ -9,3 +9,8 @@ def test_sitemap_xml():
     assert "/flagship/farawave-31mm</loc>" in xml
     assert "/flagship/access-nt-probnp-k262109</loc>" in xml
     assert "/flagship/septalign-spln001-k260620</loc>" in xml
+
+
+def test_robots_declares_sitemap():
+    from medradar.radar.alpha_gate import ROBOTS_TXT
+    assert "Sitemap: https://medradar.icu/sitemap.xml" in ROBOTS_TXT.decode("utf-8")
