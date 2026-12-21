@@ -43,6 +43,129 @@ def _load(name: str):
     _CACHE[key] = value
     return value
 
+
+def _factory_verified_index():
+    try:
+        from .factory_verified_data import INDEX as _INDEX
+    except Exception:
+        return []
+    out = []
+    for row in (_INDEX.get("rows") if isinstance(_INDEX, dict) else []) or []:
+        if isinstance(row, dict) and isinstance(row.get("slug"), str):
+            slug = row["slug"]
+            if slug and all(c.isalnum() or c in "-_" for c in slug):
+                out.append(row)
+    return out
+
+
+def _factory_verified(slug):
+    if not isinstance(slug, str) or not slug or any(not (c.isalnum() or c in "-_") for c in slug):
+        return None
+    if slug not in {r["slug"] for r in _factory_verified_index()}:
+        return None
+    try:
+        from .factory_verified_data import PROFILES
+        data = PROFILES.get(slug)
+    except Exception:
+        return None
+    return data if isinstance(data, dict) and data.get("status") == "verified_batch" else None
+
+
+def _factory_verified_index_html():
+    rows = _factory_verified_index()
+    if not rows:
+        return ""
+    cards = []
+    for row in rows:
+        slug = str(row.get("slug") or "")
+        lims = row.get("limitations") or []
+        lim_txt = ("；限制：" + " / ".join(str(x) for x in lims[:2])) if lims else ""
+        pdf = str(row.get("pdf") or ("/flagship/" + slug + "/report.pdf"))
+        cards.append(
+            '<article class="fp-card fv-card"><div class="fv-badge">批次核验档案 · 代理核验</div>'
+            '<h3><a href="/flagship/' + _e(slug) + '">' + _e(row.get("title_zh") or slug) + '</a></h3>'
+            '<p class="fp-small">' + _e(row.get("manufacturer") or "—") + ' · K 号 ' + _e(row.get("k_number") or "—")
+            + ' · 产品代码 ' + _e(row.get("product_code") or "—") + '</p>'
+            '<p class="fp-small">UDI-DI ' + _e(row.get("udi_di") or "—") + ' · 证据 ' + str(row.get("evidence_count") or 0)
+            + ' 条 · 核验于 ' + _e(str(row.get("reviewed_at") or "")[:10]) + _e(lim_txt) + '</p>'
+            '<p class="fp-small"><a href="/flagship/' + _e(slug) + '">查看核验档案 →</a> · '
+            '<a href="' + _e(pdf) + '">下载核验版 PDF ↓</a></p></article>')
+    return (
+        '<section id="factory-verified" class="fv-wrap" aria-labelledby="fv-title">'
+        '<div class="fv-head"><div><div class="fp-eyebrow">FLAGSHIP FACTORY-001 · 批次核验档案</div>'
+        '<h2 id="fv-title">批次核验档案（代理核验 · ' + str(len(rows)) + ' 款）</h2>'
+        '<p class="fp-sub">来自 Newhost 200 款自动化流水线中通过官方契约 QA 零失败与代理核验的子集。它们是批次核验档案，不等于既有十旗舰完整档案；每页明确列出来源、参数、限制与核验版 PDF，未核实字段不补写。</p></div>'
+        '<a class="fp-chip fp-chip--accent" href="/flagship">回到十旗舰</a></div>'
+        '<div class="fp-index-grid fv-grid">' + "".join(cards) + '</div></section>')
+
+
+def factory_verified_html(slug):
+    d = _factory_verified(slug)
+    if not d:
+        return None
+    from .pages import layout
+    idn = d.get("identity") or {}
+    title = _e(d.get("title_zh") or slug)
+    ten = _e(d.get("title_en") or "")
+    specs = d.get("key_parameters") or []
+    if specs:
+        rows = "".join(
+            '<tr><td>' + _e(str(p.get("parameter") or "参数")) + '</td><td>' + _e(str(p.get("value") or ""))
+            + ((' ' + _e(str(p.get("unit"))) ) if p.get("unit") else "")
+            + '</td><td>' + _e(str(p.get("source_excerpt") or "—")) + '</td></tr>' for p in specs if isinstance(p, dict))
+        spec_html = '<table class="fv-table"><thead><tr><th>参数</th><th>已核实值</th><th>来源摘录（C 级 / 未人工重核）</th></tr></thead><tbody>' + rows + '</tbody></table>'
+    else:
+        spec_html = '<p class="fp-small">未提取到可核验的数值参数；具体缺口见下方限制。</p>'
+    srcs = []
+    for s in d.get("sources") or []:
+        if not isinstance(s, dict):
+            continue
+        url = str(s.get("url") or "")
+        label = _e(str(s.get("title") or s.get("kind") or "公开来源"))
+        if url:
+            srcs.append('<li><a href="' + _e(url) + '" target="_blank" rel="noopener noreferrer">' + label + '</a> · 等级 '
+                        + _e(str(s.get("grade") or "C")) + ' · ' + str(s.get("bytes") or 0) + ' 字节</li>')
+        else:
+            srcs.append('<li>' + label + '</li>')
+    src_html = '<ul>' + ("".join(srcs) or "<li>未记录来源</li>") + '</ul>'
+    lims = d.get("limitations") or []
+    lim_html = '<ul>' + ("".join('<li>' + _e(str(x)) + '</li>' for x in lims) if lims else '<li>无额外限制记录（仍为非完整旗舰的批次核验档案）</li>') + '</ul>'
+    rev = d.get("review") or {}
+    pdf = d.get("pdf") or {}
+    cand = d.get("candidates") or {}
+    style = ('<style>' + PAGE_CSS +
+             '.fv-wrap{margin:30px 0 10px;padding:20px;border:1px solid var(--fp-line);border-radius:14px;background:#f8fbff}'
+             '.fv-head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start}'
+             '.fv-badge{display:inline-block;font-size:11px;font-weight:700;color:#0b5aa5;background:#e3efff;border:1px solid #b7d1f5;border-radius:999px;padding:2px 8px}'
+             '.fv-card{border:1px solid var(--fp-line)}'
+             '.fv-table{width:100%;border-collapse:collapse;margin:8px 0}'
+             '.fv-table th,.fv-table td{border:1px solid var(--fp-line);padding:6px 8px;text-align:left;vertical-align:top;font-size:13px;overflow-wrap:anywhere}'
+             '.fv-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:12px 0}'
+             '.fv-meta div{border:1px solid var(--fp-line);border-radius:8px;padding:8px 10px;background:#fff}'
+             '.fv-meta b{display:block;font-size:11px;color:var(--fp-muted)}'
+             '.fp-back-row a{display:inline-flex;align-items:center;min-height:44px;margin-right:12px}'
+             '</style>')
+    body = (style + '<div class="fp fv-detail"><nav class="fp-crumb" aria-label="面包屑"><a href="/flagship">旗舰技术档案</a> <span aria-hidden="true">/</span> '
+            '<a href="/flagship#factory-verified">批次核验档案</a> <span aria-hidden="true">/</span> <span>' + title + '</span></nav>'
+            '<div class="fv-badge">FLAGSHIP FACTORY-001 · 批次核验档案（代理核验）</div>'
+            '<h1>' + title + '</h1><p class="fp-sub">' + ten + '</p>'
+            '<div class="fp-focusbox"><b>阅读边界：</b>本页为 200 款自动化流水线中通过官方契约 QA 零失败与代理核验的批次档案，并非既有十旗舰完整档案；草稿/核验信息与限制逐项列出，不补写未公开或未核实内容。</div>'
+            '<div class="fv-meta"><div><b>K 号</b>' + _e(str(idn.get("k_number") or "—")) + '</div><div><b>申请人 / 制造商</b>'
+            + _e(str(idn.get("manufacturer") or "—")) + '</div><div><b>产品代码</b>' + _e(str(idn.get("product_code") or "—"))
+            + '</div><div><b>UDI-DI</b>' + _e(str(idn.get("udi_di") or "—")) + '</div><div><b>核验时间</b>'
+            + _e(str(rev.get("reviewed_at") or "—")) + '</div><div><b>核验者</b>' + _e(str(rev.get("reviewer") or "—")) + '</div></div>'
+            '<h2>已核实关键参数</h2>' + spec_html +
+            '<h2>公开来源与证据</h2><p class="fp-small">证据条目 ' + str(d.get("evidence_count") or 0) + ' 条 · 论文/专利候选：'
+            + str(cand.get("publications") or 0) + ' / ' + str(cand.get("patents") or 0) + '（候选，未经人工逐条确认）</p>' + src_html +
+            '<h2>核验依据与限制</h2><p class="fp-small">核验依据：' + _e(str(rev.get("basis") or "官方契约 QA 零失败 + 自动质检 draft_passed + 代理核验")) + '</p>' + lim_html +
+            '<p><a class="fp-orig" href="' + _e(str(pdf.get("file") or ("/flagship/" + slug + "/report.pdf"))) + '" rel="noopener">下载核验版报告 PDF（草稿候选 + FDA 原始文件附录）↓</a></p>'
+            '<p class="fp-small">核验版 PDF：' + str(pdf.get("pages") or 0) + ' 页（候选 ' + str(pdf.get("candidate_pages") or 0) + ' 页 + FDA 原始附录 '
+            + str(pdf.get("source_pages") or 0) + ' 页），SHA256 ' + _e(str(pdf.get("sha256") or "")[:16]) + '…；原始文件：'
+            + (('<a href="' + _e(str(pdf.get("source_url") or "")) + '" target="_blank" rel="noopener noreferrer">FDA 510(k) Summary ↗</a>') if pdf.get("source_url") else '—') + '</p>'
+            '<div class="fp-back-row"><a href="/flagship#factory-verified">← 返回批次核验档案目录</a><a href="/flagship">返回旗舰技术档案</a></div></div>')
+    return layout(title=str(d.get("title_zh") or slug) + ' · 旗舰技术档案 · MedRadar', body=body, active='flagship', meta='<meta name="medradar-page" content="flagship-factory-verified">')
+
+
 def _e(value) -> str:
     return html.escape("" if value is None else str(value), quote=True)
 
@@ -2127,6 +2250,7 @@ def index_html(q: str = "", cat: str = "") -> str:
 </div>
 {focusbox}
 <div class="fp-index-grid">{cards}</div>
+{_factory_verified_index_html()}
 <div class="fp-focusbox" style="margin-bottom:28px"><b>阅读边界</b>：完整技术档案与已核实基础档案均只呈现公开来源支持的内容；未公开、未核实、临床证据不足与召回数据边界逐项标注。研究更新中的产品不开放产品页，不用占位内容冒充满分档案。</div>
 </div>'''
     return layout(title="旗舰技术档案 · MedRadar Intelligence", body=body, active="flagship", meta='<meta name="medradar-page" content="flagship-index">')
@@ -2209,6 +2333,10 @@ def register(router: Any) -> None:
     def flagship_generic_report_pdf(slug: str) -> Any:
         from fastapi.responses import FileResponse
         from fastapi import HTTPException
+        if _factory_verified(slug):
+            fpdf = Path(__file__).resolve().parents[2] / "docs/flagship-factory" / slug / (slug + "-report.pdf")
+            if fpdf.is_file():
+                return FileResponse(str(fpdf), media_type="application/pdf", filename=slug + "-report.pdf")
         name = _SLUGS.get(slug)
         if not name:
             raise HTTPException(status_code=404, detail="report not found")
@@ -2221,6 +2349,10 @@ def register(router: Any) -> None:
     def flagship_other(slug: str) -> Any:
         if slug == "farawave-31mm":
             return farawave_page()
+        if _factory_verified(slug):
+            page = factory_verified_html(slug)
+            if page:
+                return HTMLResponse(page)
         name = _SLUGS.get(slug)
         if name:
             data = _load(name)
