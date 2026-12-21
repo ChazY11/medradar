@@ -1,0 +1,105 @@
+{
+  "schema": "medradar.scale-001.blind-test-extracted.v1",
+  "generated_at": "2026-12-22",
+  "status": "Mindray N17 extraction complete; other four pending; Newhost pipeline not observed",
+  "products": [
+    {
+      "product_id": "BT-N17",
+      "name": "Mindray BeneVision N17",
+      "identity": {
+        "udi_di": "06944904095578",
+        "manufacturer": "Shenzhen Mindray Bio-Medical Electronics Co., Ltd.",
+        "model": "BeneVision N17",
+        "variant_note": "N17 ICU DI 06936415975913 separate"
+      },
+      "sources": [
+        {
+          "url": "https://www.mindray.com/content/dam/xpace/en_us/products-solutions/products/patient-monitoring/continuous-patient-monitoring/high-acuity/image/new-resource/BeneVision-N12_N15_N17-Phys-sheet_8114_RevA.pdf",
+          "pages": 4,
+          "status": "downloaded 200; pdftotext verified"
+        },
+        {
+          "url": "https://www.mindray.com/content/dam/xpace/en_us/resource-library/patient-monitoring/brochure/continuous-patient-monitoring/N17_N15_N12_spec-8101_Rev-1.0_2023-08-22.pdf",
+          "pages": 5,
+          "status": "downloaded 200; pdftotext verified"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "Display",
+          "value": "N17: 18.5-inch, 1920x1080 FHD, medical-grade color TFT LCD, capacitive multi-touch",
+          "source": "performance PDF p1"
+        },
+        {
+          "name": "Waveforms",
+          "value": "N17: up to 12 waveforms",
+          "source": "performance PDF p1"
+        },
+        {
+          "name": "ECG bandwidth",
+          "value": "Diagnostic 0.05–150 Hz; Monitor 0.5–40 Hz; Surgical 1–20 Hz; ST 0.05–40 Hz",
+          "source": "performance PDF p1"
+        },
+        {
+          "name": "Module slots",
+          "value": "N17/N15: 6 slots; N12: 4 slots",
+          "source": "physical PDF p1"
+        },
+        {
+          "name": "Weight",
+          "value": "16.1 lb (7.3 kg) standard parameters, excluding modules/recorder/battery/accessories",
+          "source": "physical PDF p1"
+        },
+        {
+          "name": "Dimensions",
+          "value": "14.0 in H x 18.3 in W x 8.3 in D (35.5 cm H x 46.6 cm W; PDF cm depth printed as 2.1? typo; use inch and verify cm)",
+          "source": "physical PDF p1"
+        },
+        {
+          "name": "Battery",
+          "value": "Rechargeable Li-ion 4500 mAh 11.1 VDC; N17/N15 run >2 hr at 25°C±5°C, 5-lead ECG/SpO2/auto NIBP q15min, brightness 1; recharge 4.5 hr to 90% when off",
+          "source": "physical PDF p1"
+        },
+        {
+          "name": "Interfaces",
+          "value": "N17: 1x RJ45 100Base-TX, 4x USB 2.0, 2x DVI-D, 1x BNC, 1x nonstandard USB SMR, 1x defib sync/analog output",
+          "source": "physical PDF p1"
+        },
+        {
+          "name": "Ingress",
+          "value": "IPX1",
+          "source": "physical PDF p1"
+        }
+      ],
+      "quality_audit": {
+        "model_boundary": "PDF covers N12/N15/N17; only N17 values used; siblings not used",
+        "source_typo": "cm depth printed as 2.1 cm vs inch 8.3 in; retain inch and flag source typo",
+        "cross_brand": "exact UDI 06944904095578; N17 ICU variant separated"
+      }
+    }
+  ],
+  "pending": [
+    {
+      "name": "Hamilton C6",
+      "status": "exact UDI 07630002808590; tech-spec PDF download truncated 64929/653285 bytes; no extraction"
+    },
+    {
+      "name": "Mindray A9",
+      "status": "no exact UDI; specifications URL 404"
+    },
+    {
+      "name": "Philips Avalon FM30",
+      "status": "exact UDI 00884838000414; ANVISA IFU 403"
+    },
+    {
+      "name": "Canon Aplio i800",
+      "status": "UDI brand query 404; official source pending"
+    }
+  ],
+  "findings": [
+    "N17 multi-model PDF requires column selection; siblings prohibited.",
+    "Source unit typo must be flagged, not silently normalized.",
+    "Partial C6 download must not be parsed as complete coverage.",
+    "Pending products not filled from sibling models."
+  ]
+}
