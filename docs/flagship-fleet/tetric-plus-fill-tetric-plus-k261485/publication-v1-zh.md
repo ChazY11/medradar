@@ -1,6 +1,6 @@
 # Tetric plus Fill;Tetric plus Flow — 医疗器械技术档案
 
-> 质量状态：partial · Founder 2026-12-22 批量批准；自动质检 draft_partial；证据等级 C；非独立临床复核
+> 质量状态：verified · Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核
 
 ## 摘要
 本文件为 Ivoclar Vivadent, Inc. 的 Tetric plus Fill 与 Tetric plus Flow 牙科复合树脂材料的 510(k) 摘要（K261485），监管分类为 21 CFR 872.3690 牙色树脂材料，Class II，产品代码 EBF。两款器械以 Tetric PowerFill（K183380）为对比器械，声明工作原理相同、主要成分相同，并新增变色龙效应配方。文件结论为两款器械与对比器械实质等同。
@@ -14,6 +14,8 @@
 ## 关键参数
 - 固化深度要求：1.5 mm（ISO 4049:2019 对固化深度的要求）
 - 初始层厚度：4 mm（I 类和 II 类修复中的初始层）
+
+- 储存条件：48 months at 2-28 °C / 36-82 °F
 
 ## 组成部分
 - 当前公开摘要未列明可核验部件。

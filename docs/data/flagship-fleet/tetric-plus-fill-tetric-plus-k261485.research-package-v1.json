@@ -2,7 +2,7 @@
   "schema": "flagship-fleet-research-package-v1",
   "product_id": "tetric-plus-fill-tetric-plus-k261485",
   "slug": "tetric-plus-fill-tetric-plus-k261485",
-  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "generated_at": "2026-12-21T18:58:54Z",
   "title_zh": "Tetric plus Fill;Tetric plus Flow 医疗器械技术档案",
   "title_en": "Tetric plus Fill;Tetric plus Flow",
   "executive_summary_zh": "本文件为 Ivoclar Vivadent, Inc. 的 Tetric plus Fill 与 Tetric plus Flow 牙科复合树脂材料的 510(k) 摘要（K261485），监管分类为 21 CFR 872.3690 牙色树脂材料，Class II，产品代码 EBF。两款器械以 Tetric PowerFill（K183380）为对比器械，声明工作原理相同、主要成分相同，并新增变色龙效应配方。文件结论为两款器械与对比器械实质等同。",
@@ -34,6 +34,16 @@
       "parameter": "初始层厚度",
       "value": "4 mm",
       "condition": "I 类和 II 类修复中的初始层",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Tetric plus Fill;Tetric plus Flow"
+    },
+    {
+      "parameter": "储存条件",
+      "value": "48 months at 2-28 °C",
+      "condition": "公开 510(k) Summary 标示的储存寿命与温度范围",
       "source_ids": [
         "S01"
       ],
