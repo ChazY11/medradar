@@ -519,7 +519,7 @@
       "model": "Aurora EV-ICD",
       "category": "cardiovascular_ep",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -539,16 +539,36 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 16 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf22/P220012B.pdf",
+          "title": "FDA P220012 SSED — Aurora EV-ICD MRI SureScan System (54 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (P220012 SSED)",
+          "value": "Aurora EV-ICD MRI SureScan Model DVEA3E4 indicated for automated treatment of patients who have experienced, or are at significant risk of developing, life-threatening ventricular tachyarrhythmias through antitachycardia pacing, cardioversion and defibrillation therapies; medical conditions include previous ventricular tachyarrhythmias, coronary disease with left ventricular dysfunction, cardiomyopathy, inherited primary arrhythmia syndromes, congenital heart disease; Epsila EV MRI SureScan Model EV2401 extravascular lead indicated in anterior mediastinum for pacing/cardioversion/defibrillation when extravascular ICD indicated; EAZ101 sternal and EAZ201 transverse tunneling tools for implant of compatible anterior mediastinum lead",
+          "source": "P220012 SSED",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Contraindications/regulatory (P220012 SSED)",
+          "value": "Contraindicated if implanted with unipolar pacemaker; with device delivering dual-chamber or triple-chamber pacing; with device delivering antitachyarrhythmia therapies; if incessant ventricular tachyarrhythmia (VT) or ventricular fibrillation (VF) exists; if primary disorder is chronic atrial tachyarrhythmia etc (text continues); PMA P220012 approved 2023-10-20; Class III; product code? not extracted; later supplements S004/S006/S019/S052/S077 separate",
+          "source": "P220012 SSED + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/PMA records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "PMA product code not extracted; later supplements separate; UDI mapping pending; contraindications partially truncated"
       ],
       "quality_flags": [
-        "Exact UDI matches; system components/configs separated"
+        "Exact UDI matches; system components/configs separated",
+        "Upgraded C->B with P220012 official SSED"
       ]
     },
     {
