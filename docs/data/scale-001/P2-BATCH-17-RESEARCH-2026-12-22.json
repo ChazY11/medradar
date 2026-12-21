@@ -1,0 +1,179 @@
+{
+  "schema": "medradar.scale-001.p2-batch.v1",
+  "batch": "P2-BATCH-17",
+  "generated_at": "2026-12-22",
+  "target_count": 5,
+  "exact_udi_targets": 3,
+  "products": [
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-068",
+      "brand": "Mindray",
+      "model": "A9",
+      "category": "anesthesia_machine",
+      "research_priority": "P2",
+      "grade": "B",
+      "identity": {
+        "udi_di": "06936415912284",
+        "status": "exact_udi_found",
+        "note": "Also researched as P1-A9; P2 row cross-referenced to P1-A9 card; no duplicate data"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number%3AA9%20AND%20company_name%3A%22Shenzhen%20Mindray%20Bio-Medical%20Electronics%20Co.%2C%20Ltd.%22",
+          "title": "openFDA UDI A9 exact",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Full IFU pending (see P1-A9 card)"
+      ],
+      "quality_flags": [
+        "Priority conflict: target list has A9 under P2; existing P1-A9 research card is authoritative; avoid duplicate card divergence"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-116",
+      "brand": "Natus",
+      "model": "BiliStick",
+      "category": "neonatal_maternal",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI brand query Brand_name:BiliStick returned 404; no UDI confirmed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI BiliStick 404",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official specs/IFU/UDI pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-117",
+      "brand": "Natus",
+      "model": "NeoBLUE",
+      "category": "neonatal_maternal",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "brand": "NeoBLUE blanket LED Phototherapy",
+            "model": "007283",
+            "udi_di": "05713315011283",
+            "mri": "MR Unsafe"
+          },
+          {
+            "brand": "NeoBLUE blanket LED Phototherapy",
+            "model": "006895",
+            "udi_di": "05713315011351",
+            "mri": "MR Unsafe"
+          },
+          {
+            "brand": "neoBLUE",
+            "model": "blanket Mattress Small",
+            "udi_di": "00382830015431/00382830005883"
+          },
+          {
+            "brand": "neoBLUE LED Phototherapy System",
+            "model": "neoBLUE",
+            "udi_di": "00382830011594"
+          }
+        ],
+        "exact_udi_count": 4,
+        "udi_di": "05713315011283",
+        "status": "exact_udi_found_multi_config",
+        "note": "26 UDI results in query; multiple NeoBLUE blanket/LED system/mattress variants; separate configurations; NeoBLUE is family not single model"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json?search=brand_name%3ANeoBLUE&limit=30",
+          "title": "openFDA UDI NeoBLUE (26 records)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official specs/IFU pending; configuration mapping pending; other NeoBLUE variants not yet enumerated"
+      ],
+      "quality_flags": [
+        "Multi-config UDI preserved; not one model"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-118",
+      "brand": "Dräger",
+      "model": "Photo-Therapy 4000",
+      "category": "neonatal_maternal",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI brand query Photo-Therapy 4000 returned 3297 noisy records; no exact Dräger Photo-Therapy 4000 match confirmed; do not use unrelated noise"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI Photo-Therapy 4000 noisy result",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official specs/IFU/UDI pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap; noisy query excluded"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-132",
+      "brand": "Canon Medical Systems",
+      "model": "Aplio i800",
+      "category": "ultrasound_imaging",
+      "research_priority": "P2",
+      "grade": "B",
+      "identity": {
+        "nmpa_registration": "国械注进20183060381",
+        "fda_510k": "K252074 etc.",
+        "status": "researched_under_P1_APLIO",
+        "note": "Also researched as P1-APLIO/blind-test; P2 row cross-referenced; no duplicate data"
+      },
+      "sources": [
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K252074.pdf",
+          "title": "K252074",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Full numeric spec/IFU pending (see P1 Aplio card)"
+      ],
+      "quality_flags": [
+        "Priority conflict: target list P2; P1-APLIO card authoritative"
+      ]
+    }
+  ]
+}
