@@ -522,8 +522,8 @@
       "title_zh": "Empatica Health Monitoring Platform for Parkinson's Disease Monitoring; EmbracePlus; EmbraceMini; Empatica Care; PKG Monitor by Empatica; Care Portal 医疗器械技术档案",
       "title_en": "Empatica Health Monitoring Platform for Parkinson's Disease Monitoring; EmbracePlus; EmbraceMini; Empatica Care; PKG Monitor by Empatica; Care Portal",
       "category": "医疗器械",
-      "status": "partial",
-      "quality_verdict": "draft_partial"
+      "status": "verified",
+      "quality_verdict": "draft_passed"
     },
     {
       "file": "enobio-dx-enobio-dx-8-k261604",
