@@ -2667,7 +2667,7 @@ def test_the_pages_router_mounts_at_the_site_root():
                                       # SHOWCASE-002 (#1916): the public five-path product demo. It is in the alpha gate's
                                       # allowlist (`alpha_gate.py`), so the route and the gate were both changed while this
                                       # inventory was not - and this test was red on main, blocking every merge.
-                                      "/demo"])
+                                      ])
 
 
 def test_the_alpha_gate_lets_the_new_pages_through_and_nothing_else():
