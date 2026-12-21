@@ -44,7 +44,7 @@
       "model": "Algo 5",
       "category": "neonatal_maternal",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -73,16 +73,43 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 11 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf7/K073665.pdf",
+          "title": "FDA K073665 510(k) — Natus ALGO 5 Newborn Hearing Screener (5 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K073665)",
+          "value": "ALGO 5 Newborn Hearing Screener is a mobile, noninvasive instrument used to screen infants for hearing loss using AABR technology; intended for babies between 34 weeks gestation and 6 months; babies well enough to be ready for hospital discharge and asleep or quiet during screening; simple to operate, basic equipment training sufficient for screening infants in good health about to be discharged; typical screening <=15 minutes; sites include well-baby nursery, NICU, mother's bedside, audiology suite, outpatient clinic, doctor's office",
+          "source": "K073665 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K073665)",
+          "value": "Detects auditory brainstem response (ABR) to series of stimulus clicks screening entire hearing pathway from outer ear to brainstem; ABR not affected by middle-ear status and middle-ear evaluation not required prior to ABR; generates soft clicks at 35 dB nHL or 40 dB nHL delivered via Acoustic Transducer Assembly cable (ATA) to disposable earphones (Flexicoupler); Jelly Tab sensors on skin pick up brain-wave response to screener via Patient Cable Attachment (PCA) and Preamplifier; advanced signal processing separates ABR from background noise/brain activity; statistical algorithm determines response and consistency with normal-hearing ABR template (AABR)",
+          "source": "K073665 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/predicate",
+          "value": "Classification Stimulator, Auditory Evoked Response; common Hearing Screener; predicate ALGO 3 Newborn Hearing Screener K013137; K073665 (2008-01-25); Algo Pro K233649 and Algo 3/3i separate",
+          "source": "K073665 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "UDI configuration mapping pending; Algo Pro/3i not merged",
+        "Clinical sensitivity/specificity numbers not extracted"
       ],
       "quality_flags": [
-        "Exact UDI matches; configuration/version boundaries preserved"
+        "Exact UDI matches; configuration/version boundaries preserved",
+        "Upgraded C->B with K073665 official 510k"
       ]
     },
     {
