@@ -265,6 +265,27 @@
           "value": "Continual flow inhalation gas anesthesia system; provides anesthetic vapor and automatic/manual ventilation; incorporates O2, CO2, N2O and agent concentration monitoring (desflurane, isoflurane, halothane, sevoflurane); modified A7",
           "source": "K201957 p5",
           "status": "verified_regulatory"
+        },
+        {
+          "name": "Anesthetic ventilator setting ranges (K201957 p8-9, A8/A9 subject column)",
+          "value": "VT 10–2000 mL (VCV, SIMV-VC) and 5–2000 mL (PCV-VG, SIMV-VG); Inspiratory Pressure 5–90 cmH2O; Support Pressure 0, 3–60 cmH2O; Apnea Pressure 3–60 cmH2O; Plimit 5–100 cmH2O; PEEP 0–50 cmH2O; Tslope 0.0–2.0 s; RR 4–100 bpm; Min RR 2–60 bpm; I:E 4:1–1:8; Tpause OFF, 5–60% Tinsp; Phigh 3–90 cmH2O; Plow 0–50 cmH2O; Maximum Inspiratory Flow 180 L/min",
+          "conditions": "K201957 p8-9 table: A8/A9 subject device column; A7 predicate column has different values (e.g. VT 20–1500 mL, PEEP OFF/3–30, Plimit 10–100) and must not be used for A9",
+          "source": "K201957 p8-9 (layout-preserved table extraction)",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Anesthetic ventilator monitoring ranges (K201957 p9)",
+          "value": "Tidal Volume 0–3000 mL; Minute Volume 0–100 L/min; Airway pressure (PEAK, PLAT, MEAN) -20 to 120 cmH2O; PEEP 0–70 cmH2O; RR 0–150 bpm; Spirometry loops Flow-Volume, Pressure-Volume and Pressure-Flow; multi-step and one-step recruitment",
+          "conditions": "K201957 p9 A8/A9 subject column; verify version/IFU for clinical use",
+          "source": "K201957 p9",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Ventilation modes (K201957 p8)",
+          "value": "Lung Recruitment Yes; Cardiac Bypass Yes; ACGO mode Yes; Flow Pause Yes; Monitor mode Yes; Automatic ventilation modes: VCV, PCV, PCV-VG, SIMV-VC, SIMV-PC, SIMV-VG, PS, CPAP/PS, APRV",
+          "source": "K201957 p8",
+          "status": "verified_regulatory",
+          "conditions": "A9/A8 subject column; A7 predicate also lists modes but use subject column"
         }
       ],
       "quality_audit": {
