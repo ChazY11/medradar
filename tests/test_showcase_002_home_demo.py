@@ -57,3 +57,11 @@ def test_public_condition_text_hides_collector_logs_and_localises_labels():
     cleaned = flagship_pages._public_condition_text(raw)
     assert "fetched" not in cleaned and "HTTP 200" not in cleaned
     assert "UDI 登记描述" in cleaned and "官方产品页" in cleaned and "规格区" in cleaned
+
+
+def test_public_telemetry_html_removes_collector_http_logs():
+    _skip_if_unavailable()
+    raw = '已改用官方页（HTTP 200）。Fetched 2026-12-20 HTTP 200; 2026-12-20 link probe: HTTP 200. 2026-12-20 official page fetch HTTP 200;'
+    cleaned = flagship_pages._public_telemetry_html(raw)
+    assert 'HTTP 200' not in cleaned and 'Fetched' not in cleaned
+    assert '可正常访问' in cleaned and '核实于 2026-12-20' in cleaned
