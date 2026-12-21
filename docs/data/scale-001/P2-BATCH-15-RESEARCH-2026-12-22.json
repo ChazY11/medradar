@@ -1,0 +1,407 @@
+{
+  "schema": "medradar.scale-001.p2-batch.v1",
+  "batch": "P2-BATCH-15",
+  "generated_at": "2026-12-22",
+  "target_count": 10,
+  "exact_udi_targets": 6,
+  "products": [
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-167",
+      "brand": "Medtronic",
+      "model": "LIFEPAK CR2",
+      "category": "ecg_defibrillation",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "99512",
+            "udi_di": "00883873824108",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "99512",
+            "udi_di": "00883873824092",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 2,
+        "udi_di": "00883873824108",
+        "status": "exact_udi_found_multi_config",
+        "note": "11 UDI results total; includes LIFEPAK CR2 AED Lithium Battery (11141) accessory which was excluded; 2 CR2 unit records listed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 15 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI match; variants/accessories separated"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-168",
+      "brand": "GE HealthCare",
+      "model": "MAC 5500 HD",
+      "category": "ecg_defibrillation",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 15 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-169",
+      "brand": "GE HealthCare",
+      "model": "MAC 2000",
+      "category": "ecg_defibrillation",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 15 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-170",
+      "brand": "Nihon Kohden",
+      "model": "Cardiofax M",
+      "category": "ecg_defibrillation",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "company": "NIHON KOHDEN CORPORATION",
+            "model": "ECG-1350A",
+            "udi_di": "04931921110713"
+          },
+          {
+            "company": "NIHON KOHDEN AMERICA, INC.",
+            "model": "ECG-1350A",
+            "udi_di": "00841983102394"
+          }
+        ],
+        "exact_udi_count": 2,
+        "udi_di": "04931921110713",
+        "status": "exact_udi_found_multi_config",
+        "note": "Exact UDI match; configs/accessories separated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 15 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI match; variants/accessories separated"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-175",
+      "brand": "Medtronic",
+      "model": "LigaSure Exact Dissector",
+      "category": "surgical_energy_robotics",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 15 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-176",
+      "brand": "Medtronic",
+      "model": "Valleylab FT10",
+      "category": "surgical_energy_robotics",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "VLFT10GENZD",
+            "udi_di": "10884521640474"
+          },
+          {
+            "model": "VLFT10ADP1",
+            "udi_di": "10884521706385"
+          },
+          {
+            "model": "VLFT10GEN",
+            "udi_di": "10884521516328/20884521512808"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "10884521640474",
+        "status": "exact_udi_found_multi_config",
+        "note": "4 UDI results total; 3 representative records recorded; Covidien LP"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 15 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI match; variants/accessories separated"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-177",
+      "brand": "Medtronic",
+      "model": "ForceTriad",
+      "category": "surgical_energy_robotics",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "FTBRKIT",
+            "udi_di": "10884521035379"
+          },
+          {
+            "model": "FT0510",
+            "udi_di": "40667085012663/00667085012665"
+          },
+          {
+            "model": "FT6003",
+            "udi_di": "10884524002545"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "10884521035379",
+        "status": "exact_udi_found_multi_config",
+        "note": "12 UDI results total; 3 representative records recorded; includes kit/accessory codes; do not merge all"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 15 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI match; variants/accessories separated"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-178",
+      "brand": "Olympus",
+      "model": "ESG-400",
+      "category": "surgical_energy_robotics",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 15 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-179",
+      "brand": "Olympus",
+      "model": "THUNDERBEAT",
+      "category": "surgical_energy_robotics",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "TB-0545IC",
+            "udi_di": "04953170464980/14953170464987",
+            "note": "5 mm 45 cm Inline Grip"
+          },
+          {
+            "model": "TB-0520FCS",
+            "udi_di": "14953170383578/04953170383571"
+          },
+          {
+            "model": "TB-0520IC",
+            "udi_di": "14953170308717/04953170308710"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "04953170464980/14953170464987",
+        "status": "exact_udi_found_multi_config",
+        "note": "38 UDI results total; 3 representative instrument variants recorded; THUNDERBEAT is a family of instruments, not one model"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 15 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI match; variants/accessories separated"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-180",
+      "brand": "Stryker",
+      "model": "Sonopet iQ",
+      "category": "surgical_energy_robotics",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "5500573000",
+            "udi_di": "37613327298636/07613327298635",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "5500255000",
+            "udi_di": "07613327298611",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "5500050000",
+            "udi_di": "07613327364675",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "37613327298636/07613327298635",
+        "status": "exact_udi_found_multi_config",
+        "note": "25 UDI results total; 3 representative records recorded"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 15 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI match; variants/accessories separated"
+      ]
+    }
+  ]
+}
