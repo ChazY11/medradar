@@ -1,0 +1,390 @@
+{
+  "schema": "medradar.scale-001.p2-batch.v1",
+  "batch": "P2-BATCH-08",
+  "generated_at": "2026-12-22",
+  "target_count": 10,
+  "exact_udi_targets": 7,
+  "products": [
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-084",
+      "brand": "Nellcor",
+      "model": "PM1000N",
+      "category": "sensors_oximetry",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "PM1000N",
+            "udi_di": "10884521182530",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "PM1000N-RR",
+            "udi_di": "10884521182547",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 2,
+        "udi_di": "10884521182530",
+        "status": "exact_udi_found_multi_config",
+        "note": "Exact UDI match; variants/configurations separated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 8 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI match; variants separated"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-085",
+      "brand": "Nellcor",
+      "model": "N-600x",
+      "category": "sensors_oximetry",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 8 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-086",
+      "brand": "Nellcor",
+      "model": "N-560",
+      "category": "sensors_oximetry",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 8 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-087",
+      "brand": "Contec",
+      "model": "CMS50D",
+      "category": "sensors_oximetry",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "CMS50D",
+            "udi_di": "06945040100188/16945040100185/26945040100182"
+          },
+          {
+            "model": "CMS50D-BT",
+            "udi_di": "06945040101437"
+          },
+          {
+            "model": "CMS50D-BT (second)",
+            "udi_di": "06945040105466"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "06945040100188/16945040100185/26945040100182",
+        "status": "exact_udi_found_multi_config",
+        "note": "Exact CMS50D and CMS50D-BT matches; BT/non-BT variants separated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 8 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI match; variants separated"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-088",
+      "brand": "Contec",
+      "model": "CMS50E",
+      "category": "sensors_oximetry",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "CMS50E",
+            "udi_di": "06945040100225"
+          }
+        ],
+        "exact_udi_count": 1,
+        "udi_di": "06945040100225",
+        "status": "exact_udi_found_multi_config",
+        "note": "Exact UDI match; variants/configurations separated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 8 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI match; variants separated"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-089",
+      "brand": "Contec",
+      "model": "CMS60D",
+      "category": "sensors_oximetry",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "CMS60D",
+            "udi_di": "06945040104636"
+          },
+          {
+            "model": "CMS60D",
+            "udi_di": "06945040100218"
+          },
+          {
+            "model": "CMS60D",
+            "udi_di": "06945040105497"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "06945040104636",
+        "status": "exact_udi_found_multi_config",
+        "note": "Exact UDI match; variants/configurations separated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 8 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI match; variants separated"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-090",
+      "brand": "Berry",
+      "model": "BM1000C",
+      "category": "sensors_oximetry",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "BM1000C",
+            "brand": "BERRY®",
+            "udi_di": "06924054330125",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "BM1000C",
+            "brand": "BERRY®贝瑞",
+            "udi_di": "06924054330026",
+            "mri": "Labeling does not contain MRI Safety Information"
+          }
+        ],
+        "exact_udi_count": 2,
+        "udi_di": "06924054330125",
+        "status": "exact_udi_found_multi_config",
+        "note": "Exact UDI match; variants/configurations separated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 8 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI match; variants separated"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-091",
+      "brand": "Creative",
+      "model": "PC-60FW",
+      "category": "sensors_oximetry",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "PC-60FW",
+            "udi_di": "06941900604414",
+            "brand": "Pulse Oximeter"
+          }
+        ],
+        "exact_udi_count": 1,
+        "udi_di": "06941900604414",
+        "status": "exact_udi_found_multi_config",
+        "note": "Exact UDI match; variants/configurations separated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 8 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI match; variants separated"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-092",
+      "brand": "Heal Force",
+      "model": "Prince-100F",
+      "category": "sensors_oximetry",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "Query returned 1 non-matching record; no exact Heal Force Prince-100F match confirmed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 8 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-093",
+      "brand": "Edan",
+      "model": "H100N",
+      "category": "sensors_oximetry",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 8 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    }
+  ]
+}
