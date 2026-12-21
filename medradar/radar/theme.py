@@ -608,3 +608,7 @@ form.library-filters button{padding:12px 20px}
   .library-head{padding-top:14px}
 }
 """
+
+
+# Round 70/200: keep keyboard focus ring visible on search/text inputs (theme focus rule had outline:none).
+CSS = CSS + "\ninput[type=search]:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}\n"
