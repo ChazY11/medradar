@@ -68,16 +68,37 @@ def _parse_or_none(text) -> datetime | None:
         return None
 
 
-def _first_dated(*values) -> str | None:
-    """The first of these dates that **parses**, so a malformed one falls through to the next.
+def _nearest_date(dates, sample: datetime | None) -> tuple[datetime | None, str | None]:
+    """Which of a row's own dates is nearest `sample`, and the column it came from - what "same event" uses.
 
-    A non-empty non-date string used to be kept as the world date: the row read `世界日期未核` in one column while
-    its latency was computed from `published_at` in the next. The declared rule says 「缺失或格式不对时退回」.
+    **A recall carries two dates and they can be months apart**: `event_at` is when it happened (FDA
+    `event_date_initiated`), `published_at` when the regulator posted it (`event_date_posted`).
+    `docs/DATA_STRATEGY.md` §2d measured 2026-09-26 vs 2026-12-02 on the live endpoint - 67 days, and wrote
+    「两者可以差几个月」. Judging「同一件事」on `event_at` alone, measured on a synthetic ledger 2026-12-21: a
+    recall initiated 2023-11-01, posted 2024-05-01, first observed 2024-05-03 against a 2024-05-01 sample printed
+    `same_event False` / `discovery_rate 0.0` / `另一件事 1` **and** `时延 2.0 天（published_at→first_observed_at）`
+    on the same line - the verdict and the clock disagreed about which date defines the event, and an event we
+    had discovered was counted as a miss. The verdict is now 「任一自己的日期落在 ±90 天内」, and the nearest of
+    them is the date printed.
+
+    A malformed value is **skipped**, not kept: a non-empty non-date string used to be kept as the world date, so
+    the row read `世界日期未核` in one column while its latency was computed from `published_at` in the next. The
+    declared rule says 「缺失或格式不对时退回」. No usable date returns `(None, None)`; with no sample date the
+    first usable date is used, in the declared order, as before.
     """
-    for value in values:
-        if _parse_or_none(value) is not None:
-            return value
-    return None
+    nearest: datetime | None = None
+    nearest_basis: str | None = None
+    for basis, raw in dates:
+        moment = _parse_or_none(raw)
+        if moment is None:
+            continue
+        if nearest is None or (sample is not None
+                               and abs((moment - sample).total_seconds())
+                               < abs((nearest - sample).total_seconds())):
+            nearest, nearest_basis = moment, basis
+        if sample is None:
+            break  # no sample date: the first usable date, in the declared order
+    return nearest, nearest_basis
 
 
 def _sides(title: str, company_any: list[str], product_any: list[str]) -> tuple[bool, bool]:
@@ -226,18 +247,21 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
 
     candidates: list[dict] = []
     for hit in hits:
-        # `world_date` decides "same event"; `disclosed` is an ordered list of candidates for when it became
-        # public, so a malformed `published_at` falls back to `event_at` instead of blanking the latency.
+        # `world_dates` decides "same event" and `disclosed` is when it became public, so a malformed
+        # `published_at` falls back to `event_at` instead of blanking the latency. They are **both** of the
+        # row's own dates, because a recall can carry one months before the other (see `_nearest_date`).
         candidates.append({"kind": "observation", "source": hit["source"], "title": hit["title"][:120],
                            "seen_at": hit["first_observed_at"], "id": hit["observation_id"],
-                           "world_date": _first_dated(hit.get("event_at"), hit.get("published_at")),
+                           "world_dates": (("event_at", hit.get("event_at")),
+                                           ("published_at", hit.get("published_at"))),
                            "disclosed": (("published_at", hit.get("published_at")),
                                          ("event_at", hit.get("event_at"))),
                            "seen_basis": "first_observed_at"})
     for hit in event_hits:
         candidates.append({"kind": "event", "source": hit["event_type"], "title": hit["title"][:120],
                            "seen_at": hit["first_detected_at"], "id": hit["event_id"],
-                           "world_date": _first_dated(hit.get("event_date")),
+                           "world_dates": (("event_date", hit.get("event_date")),
+                                           ("source_published_at", hit.get("source_published_at"))),
                            "disclosed": (("source_published_at", hit.get("source_published_at")),
                                          ("event_date", hit.get("event_date"))),
                            "seen_basis": "first_detected_at"})
@@ -255,13 +279,13 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
                 "product_only_example": product_example,
                 "reason": "no observation or event title matched company ∩ product anywhere in the corpus"}
 
-    def _world(item: dict) -> datetime | None:
-        """The world's own date for a candidate, or None when the row carries no usable one."""
-        return _parse_or_none(item.get("world_date"))
+    def _nearest(item: dict) -> tuple[datetime | None, str | None]:
+        """Which of a candidate's own dates is nearest the sample date, and which column it came from."""
+        return _nearest_date(item.get("world_dates", ()), date)
 
     def _rank(item: dict) -> tuple[int, float]:
         """A candidate the world dates outranks one it does not (an undated row used to score distance 0)."""
-        world = _world(item)
+        world, _basis = _nearest(item)
         if world is None:
             return (1, 0.0)
         if date is None:
@@ -270,10 +294,15 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
         return (0, abs((world - date).total_seconds()))
 
     best = min(candidates, key=_rank)
-    world = _world(best)
+    world, world_basis = _nearest(best)
     # `None` when the sample's own date is unusable: not judged, which is neither "this event" nor "another".
-    same_event = None if date is None else (
-        world is not None and abs((world - date).total_seconds()) <= SAME_EVENT_DAYS * 86400)
+    # **Either** of the row's own dates puts it inside the window: a recall initiated 2023-11-01 and posted
+    # 2024-05-01 is the 2024-05-01 event, and judging on `event_at` alone counted that discovered recall as
+    # 「另一件事」 while the same line printed its 2.0-day latency measured from `published_at`.
+    judged = [moment for _basis, raw in best.get("world_dates", ())
+              if (moment := _parse_or_none(raw)) is not None]
+    same_event = None if date is None else any(
+        abs((moment - date).total_seconds()) <= SAME_EVENT_DAYS * 86400 for moment in judged)
 
     # Disclosure → discovery, from this row's own public date. No public date, no latency: printing one against
     # the sample's date is how a row labelled 「世界日期未核」 carried a confident number.
@@ -305,6 +334,7 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
             "sample_date_invalid": date is None,
             "sample_words_invalid": False, "sample_words_problem": None,
             "world_date": world.strftime("%Y-%m-%d") if world is not None else None,
+            "world_basis": world_basis,
             "latency_days": latency,
             "latency_missing": missing,
             "latency_conflict": conflict,
@@ -486,6 +516,8 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 agrees = "世界日期未核"
             world = item.get("world_date") or "—"
+            if item.get("world_basis"):
+                world = f"{world}（{item['world_basis']}）"
             if item.get("latency_days") is None:
                 reason = item.get("latency_missing")
                 clash = item.get("latency_conflict")
