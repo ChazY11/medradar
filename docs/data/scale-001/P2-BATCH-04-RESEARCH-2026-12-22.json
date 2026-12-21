@@ -12,7 +12,7 @@
       "model": "HAMILTON-T1",
       "category": "ventilator",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -46,16 +46,37 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 4 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf12/K120670.pdf",
+          "title": "FDA K120670 510(k) — HAMILTON-T1 (9 pages; OCR-quality scan)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Device description (K120670 summary, OCR)",
+          "value": "HAMILTON-T1 designed for adults and pediatrics requiring invasive or noninvasive ventilation support; compact/full-loaded weight 6.5 kg (14.3 lb); twin hot-swappable battery supply; built-in turbine; can accompany ventilated patient within/outside hospital; runs on AC or DC; no compressed air or O2 needed to drive pneumatics; tested/evaluated for flight and high-altitude environments; usable during patient transfer by emergency rescue vehicles, fixed-wing aircraft, or helicopter, relevant for aeromedical evacuation and Medevac; graphical user interface/touchscreen Ventilation Cockpit same as HAMILTON-C2 and G5",
+          "source": "K120670 summary (OCR)",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/predicate",
+          "value": "Continuous Ventilator, Class II, 21 CFR 868.5895, product code CBK; special 510(k) K120670 (2012-04-03); predicate HAMILTON-C1 K112006; later K140939 (2015) and K181216 (2019) separate updates; Hamilton T1/C1/C6 distinct",
+          "source": "K120670 p1 + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified in this batch",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "PDF is low-quality scanned text; exact indications/ventilation modes/numeric ranges not fully extracted; OCR quality caveat",
+        "UDI 5 configurations mapping pending; Hamilton C1/C6 values not merged"
       ],
       "quality_flags": [
-        "UDI matches isolated by exact brand/model; multi-config preserved"
+        "UDI matches isolated by exact brand/model; multi-config preserved",
+        "Upgraded C->B with K120670 OCR-quality 510k; ranges/indications remain pending"
       ]
     },
     {
