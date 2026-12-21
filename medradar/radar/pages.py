@@ -8626,6 +8626,9 @@ RISING_MIN_RECENT = _TREND_MIN_PAPERS
 #: between two cycles - audit 13 counted the same 300.0 written at nine call sites, which is the audit-12 defect
 #: (a policy value typed many times) one round later.
 PAGE_TTL = 300.0
+# Daily briefs change at most a few times a day and are large to render (cold 1-4 s measured);
+# cache them longer while the cache key carries the brief file mtime stamp (new/changed brief => new key).
+DAILY_PAGE_TTL = 1800.0
 
 #: Round 449. Set inside create_app; the start-up warm-up calls them so the masthead cache is not empty
 #: when the first reader arrives.
@@ -8657,6 +8660,27 @@ def _newest_brief_stamp() -> str:
         path = _daily.daily_dir() / f"{dates[0]}.json"
         return f"{dates[0]}:{int(path.stat().st_mtime)}"
     except Exception:  # noqa: BLE001 - an unreadable directory means no key, and no key means no cache hit
+        return "none"
+
+
+
+
+def _daily_brief_stamp(date: str | None = None) -> str:
+    """mtime identity for one daily brief (or the newest brief when date is empty/latest).
+
+    Used in /daily cache keys so a newly written or rewritten brief is visible at once,
+    while an unchanged brief can stay cached longer than the generic PAGE_TTL.
+    """
+    try:
+        from . import daily as _daily
+
+        if date and date != "latest":
+            path = _daily.daily_dir() / f"{date}.json"
+            if not path.is_file():
+                return f"{date}:missing"
+            return f"{date}:{int(path.stat().st_mtime)}"
+        return _newest_brief_stamp()
+    except Exception:  # noqa: BLE001 - unreadable daily dir means no reusable key
         return "none"
 
 
@@ -15065,7 +15089,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         """The newest day of the brief, plus every date on disk."""
         from . import daily as _daily
 
-        return HTMLResponse(cached("daily:index", PAGE_TTL, lambda: _daily.index()))
+        stamp = _daily_brief_stamp()
+        return HTMLResponse(cached(f"daily:index:{stamp}", DAILY_PAGE_TTL, lambda: _daily.index()))
 
     @router.get("/daily/{date}", response_class=HTMLResponse)
     def daily_date_view(date: str, only: str = Query("", max_length=16)) -> Any:
@@ -15079,7 +15104,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 return _daily.index()
             return _daily.page(date, payload, dates=dates, only=only if only in ("important", "new") else "")
 
-        return HTMLResponse(cached(f"daily:{date}:{only}", PAGE_TTL, render))
+        stamp = _daily_brief_stamp(date)
+        return HTMLResponse(cached(f"daily:{date}:{only}:{stamp}", DAILY_PAGE_TTL, render))
 
     @router.get("/intel", response_class=HTMLResponse)
     def intel_index_view() -> Any:
