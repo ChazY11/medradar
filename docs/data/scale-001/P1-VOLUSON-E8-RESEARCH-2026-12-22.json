@@ -42,19 +42,43 @@
       "url": "https://api.fda.gov/device/510k.json?search=device_name%3AVoluson%20AND%20applicant%3AGE&limit=30",
       "title": "openFDA 510k Voluson GE (K142472, K112213)",
       "evidence_grade": "A"
+    },
+    {
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf14/K142472.pdf",
+      "title": "FDA K142472 510(k) — Voluson E6/E8/E10 Diagnostic Ultrasound Systems (28 pages)",
+      "evidence_grade": "A"
     }
   ],
-  "parameters": [],
-  "not_verified": [
-    "Official GE product page/spec table/IFU not extracted",
-    "BT-version-specific performance/display/probe specs pending",
-    "MRI safety not reported in UDI record; do not infer",
-    "Do not mix E10/E8 Expert/Voluson Signature 20"
+  "parameters": [
+    {
+      "name": "Device description (K142472)",
+      "value": "Voluson E Series full-featured Track 3 ultrasound systems (Voluson E6/E8/E10) primarily general radiology, specialized OB/GYN with real-time 3D/4D; mobile console with keyboard control panel, color LCD/TFT touch panel, color video display, optional image storage/printing; comprehensive networking and DICOM; linear, curved linear, matrix phased array, mechanical/electronic scanning transducers",
+      "source": "K142472 summary",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Intended use/applications (K142472)",
+      "value": "Diagnostic ultrasound imaging/fluid flow analysis; clinical applications: Fetal/OB; Abdominal (including GYN, pelvic and infertility monitoring/follicle development); Pediatric; Small Organ (breast, testes, thyroid etc.); Neonatal and Adult Cephalic; Cardiac (adult and pediatric); Musculoskeletal Conventional/Superficial; Peripheral Vascular; Transvaginal (including GYN); Transrectal; modes B, M, PW/Color/ColorM/Power Doppler, combined modes, Harmonic, Coded Pulse, 3D/4D etc. (full mode matrix in K142472)",
+      "source": "K142472 Indications forms",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Regulatory/model family boundary",
+      "value": "21 CFR 892.1550 Ultrasonic pulsed doppler imaging system, Class II, product codes IYN, IYO, ITX; K142472 covers Voluson E6/E8/E10 (also E8 Expert/E8 Expert LE in description); not an E8-only clearance; E8-specific numeric specs/6 BT versions still require verification; E10/Signature 20 not mixed",
+      "source": "K142472 p1",
+      "status": "verified_regulatory"
+    }
   ],
-  "grade": "C",
+  "not_verified": [
+    "K142472 is Voluson E6/E8/E10 family record; E8-specific transducer/mode numeric differences not isolated",
+    "E8 4 BT versions UDI mapping pending",
+    "E10/Signature 20 values not borrowed"
+  ],
+  "grade": "B",
   "quality_flags": [
     "Exact UDI resolved for E8 BT16/BT17/BT18/BT21; only E8 versions accepted",
     "K142472/K112213 are family clearances including E6/E10/E8 Expert; not E8-only performance claims",
-    "No numeric parameters fabricated"
+    "No numeric parameters fabricated",
+    "Upgraded C->B with K142472 family official 510k; E8 family boundaries preserved"
   ]
 }
