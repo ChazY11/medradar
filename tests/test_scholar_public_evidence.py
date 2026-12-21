@@ -1,6 +1,10 @@
 """Scholar result pages expose one-click original paper links and Chinese public labels."""
 from __future__ import annotations
 
+import pytest
+
+pytest.importorskip("fastapi")
+
 from medradar.radar import scholar_pages as sp
 
 
