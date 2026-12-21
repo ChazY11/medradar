@@ -1,0 +1,70 @@
+{
+  "schema": "medradar.scale-001.new-target-research.v1",
+  "product_id": "SCALE-001-P1-VOLUSON-E10",
+  "brand": "GE Healthcare",
+  "manufacturer": "GE Healthcare Austria GmbH & Co OG",
+  "model": "Voluson E10",
+  "product_name": "GE Voluson E10 Diagnostic Ultrasound System",
+  "category": "ultrasound_imaging",
+  "existing_flagship": false,
+  "research_priority": "P1",
+  "identity": {
+    "udi_models": [
+      {
+        "version": "E10 BT16",
+        "udi_di": "00840682100144"
+      },
+      {
+        "version": "E10 BT17",
+        "udi_di": "00840682117951"
+      },
+      {
+        "version": "E10 BT18",
+        "udi_di": "00840682123938"
+      },
+      {
+        "version": "E10 BT19",
+        "udi_di": "00840682139151"
+      },
+      {
+        "version": "E10 BT20",
+        "udi_di": "00840682144353"
+      },
+      {
+        "version": "E10 BT21",
+        "udi_di": "00195278016812"
+      }
+    ],
+    "udi_note": "Exact openFDA UDI query company_name GE Healthcare Austria + version_or_model_number:E10 returned 6 hardware-version records; target BT/version must be chosen before cross-version comparison",
+    "fda_510k": [
+      "K201768 (Voluson E10)",
+      "K152567 (Voluson E6/E8/E10 family record)"
+    ],
+    "mri": "Not extracted"
+  },
+  "sources": [
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=company_name%3A%22GE%20Healthcare%20Austria%20GmbH%20%26%20Co%20OG%22%20AND%20version_or_model_number%3AE10&limit=100",
+      "title": "openFDA UDI exact Voluson E10 6 records",
+      "evidence_grade": "A"
+    },
+    {
+      "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K201768",
+      "title": "FDA 510(k) K201768 — Voluson E10",
+      "evidence_grade": "A"
+    }
+  ],
+  "parameters": [],
+  "not_verified": [
+    "Official GE product page/specification table/IFU not extracted in this round",
+    "Per-version numeric performance/display/probe specifications not extracted",
+    "MRI safety attributes for UDI records not reported in this query",
+    "Do not use Voluson Signature 20 or E8/E6 values"
+  ],
+  "grade": "C",
+  "quality_flags": [
+    "Exact UDI resolved for 6 BT versions; previous 274 noisy query avoided",
+    "K201768 is Voluson E10 clearance; K152567 family also includes E6/E8/E10; do not use other models",
+    "No numeric parameters fabricated; official specs next"
+  ]
+}
