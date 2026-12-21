@@ -58,7 +58,7 @@
       "model": "da Vinci Xi",
       "category": "surgical_energy_robotics",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -85,16 +85,42 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 16 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf17/K172643.pdf",
+          "title": "FDA K172643 510(k) — da Vinci Xi/X Surgical Systems IS4000/IS4200 (12 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K172643)",
+          "value": "da Vinci Surgical System Models IS4000/IS4200 intended to assist accurate control of Intuitive Surgical Endoscopic Instruments including rigid endoscopes, blunt/sharp dissectors, scissors, scalpels, forceps/pick-ups, needle holders, endoscopic retractors, electrocautery and accessories for grasping, cutting, blunt/sharp dissection, approximation, ligation, electrocautery, suturing, delivery/placement of microwave and cryogenic ablation probes during urologic surgical procedures, general laparoscopic surgical procedures, gynecologic laparoscopic surgical procedures, general thoracoscopic surgical procedures and thoracoscopically-assisted cardiotomy procedures; can be used with adjunctive mediastinotomy to perform coronary anastomosis during cardiac revascularization; adult and pediatric; trained physicians in operating room per Professional IFU",
+          "source": "K172643 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description/update (K172643)",
+          "value": "da Vinci Xi (IS4000) and X (IS4200) are software-controlled electro-mechanical systems for minimally invasive surgery; system consists of Surgeon Console, Patient Side Cart, Vision Side Cart; used with Endoscope, EndoWrist instruments and accessories; K172643 is labeling modification only adding representative specific procedures under cleared general laparoscopic indication: pancreatectomy (partial/distal/segmental), pancreaticoduodenectomy (Whipple), splenectomy, cholecystectomy; no technological changes; safety/efficacy based on device as surgical tool, not cancer outcomes",
+          "source": "K172643 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Endoscope and Accessories 21 CFR 876.1500, Class II, product code NAY; K172643 (dated 2018-01-29, received 2018-01-31, decision 2018-01-31); predicates Xi/X K131861/K152578/K153276/K161178/K170713/K171294 and Si K081137 etc; later K192803/K202834/K242427 separate; da Vinci 5/SP separate",
+          "source": "K172643 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/PMA records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "UDI mapping pending; later Xi/X versions separate; no exact instrument list beyond representative procedures; Xi vs X shared labeling"
       ],
       "quality_flags": [
-        "Exact UDI matches; system components/configs separated"
+        "Exact UDI matches; system components/configs separated",
+        "Upgraded C->B with K172643 official 510k"
       ]
     },
     {
