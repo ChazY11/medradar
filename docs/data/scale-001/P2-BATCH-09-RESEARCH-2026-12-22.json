@@ -279,7 +279,7 @@
       "model": "Avalon FM20",
       "category": "neonatal_maternal",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -292,16 +292,42 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 9 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf14/K140535.pdf",
+          "title": "FDA K140535 510(k) — Philips Avalon Fetal/Maternal Monitors FM20/FM30/FM40/FM50 (9 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K140535)",
+          "value": "Avalon FM20 indicated for trained healthcare professionals when monitoring physiological parameters uterine activity, heart rate, oxygen saturation, NIBP, pulse rate and temperature of pregnant women and fetal heart rates of single fetuses, twins, and triplets in labor and delivery rooms, antepartum testing areas, private households, and during transports in healthcare facilities",
+          "source": "K140535 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "FM20 parameters (K140535)",
+          "value": "Avalon FM20 external measurement parameters: up to three fetal heart rates via ultrasound (US), fetal movement profile, uterine activity via external Toco, maternal pulse rate, maternal heart rate via maternal ECG, noninvasive blood pressure (NBP), maternal temperature, pulse oximetry (maternal SpO2); FM30 shares FM20 features plus direct fetal ECG (DECG) and intrauterine pressure (IUP) etc.",
+          "source": "K140535 Device Description",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/classification",
+          "value": "Perinatal monitor and accessories; Class II classifications Obstetrical/Gynecological §884.2740 HGM, obstetric ultrasonic transducer §884.2960 HGL, external uterine contraction monitor §884.2720 HFM, Cardiovascular §870.2780 JOM etc.; K140535 (2014-11-25) covers FM20/FM30/FM40/FM50 software J.30; FM30 previously B retains own evidence; FM20-specific numeric specs not isolated beyond parameter list; K140535 is family record",
+          "source": "K140535 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Family record; FM20-specific numeric ranges/display not isolated; FM30/FM40/FM50 not merged; UDI mapping pending"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K140535 official 510k; FM30 independent evidence retained"
       ]
     },
     {
