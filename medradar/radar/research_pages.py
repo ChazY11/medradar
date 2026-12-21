@@ -509,7 +509,7 @@ def _link_event_refs(text: str) -> str:
     for match in _EVENT_REF_RE.finditer(str(text or "")):
         out.append(_esc(text[last:match.start()]))
         event_id = match.group(0)
-        out.append(f'<a href="/intel/{_esc(event_id)}">{_esc(event_id)}</a>')
+        out.append(f'<a href="/intel/{_esc(event_id)}" title="查看相关事件">相关事件 ↗</a>')
         last = match.end()
     out.append(_esc(text[last:]))
     return "".join(out)
@@ -518,6 +518,30 @@ def _link_event_refs(text: str) -> str:
 def _emphasize(text: str) -> str:
     """Render simple **bold** spans after escaping/linkifying; other markup stays literal."""
     return re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
+
+
+_EVENT_TAG_RE = re.compile(r"\[([a-z_]+)\]")
+
+
+def _public_research_text(text: Any) -> str:
+    s = str(text or "")
+    s = _EVENT_TAG_RE.sub(lambda m: "[" + EVENT_TYPE_LABELS.get(m.group(1), m.group(1)) + "]", s)
+    s = (s.replace("news_id=", "新闻编号 ").replace("announcement_id=", "公告编号 ")
+          .replace("document_id=", "文件编号 ").replace("(subject)", "（主体）")
+          .replace("(target)", "（对象）").replace("(company)", "（公司）")
+          .replace("（subject）", "（主体）").replace("（target）", "（对象）").replace("（company）", "（公司）"))
+    s = s.replace("本节证据指得到行，见下方来源。", "本节证据见下方来源，可点开原文核对。")
+    return s
+
+
+def detail_title(ledger_path: str | Path, subject: str) -> str:
+    payload = report(ledger_path, subject)
+    if payload is None:
+        return ""
+    title = " ".join(str(payload.get("title") or "").split())
+    if not title:
+        return "研究记录 · MedRadar"
+    return (title + " · MedRadar") if "研究记录" in title else (title + " · 研究记录 · MedRadar")
 
 
 def detail_body(ledger_path: str | Path, subject: str) -> str | None:
@@ -534,7 +558,7 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
     evidence = int(payload.get("evidence_count") or 0)
     kind_note = ""
     if str(subject).startswith("ev_"):
-        subject_label = f"事件 {_esc(subject)}"
+        subject_label = "事件研究"
         subject_link = f'<a href="/intel/{_esc(subject)}">查看事件页 →</a>'
         event_kind = event_type_for(ledger_path, subject)
         back_links = '<a href="/research">全部研究记录</a> · <a href="/research?kind=event">事件研究</a>'
@@ -556,17 +580,18 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
                      f'<span class="tag">{_esc(STATUS_LABEL.get(status, status))}</span></h2>')
         if section.get("facts"):
             parts.append("<ul>" + "".join(
-                f"<li>{_emphasize(_link_event_refs(_gloss_tables(_localise_state(fact))))}</li>"
+                f"<li>{_emphasize(_link_event_refs(_public_research_text(_gloss_tables(_localise_state(fact)))))}</li>"
                 for fact in section["facts"]) + "</ul>")
         if section.get("gap"):
-            parts.append(f'<p class="small muted">{_esc(_gloss_tables(_localise_state(section["gap"])))}</p>')
+            parts.append(f'<p class="small muted">{_esc(_public_research_text(_gloss_tables(_localise_state(section["gap"]))))}</p>')
         if status == PRESENT and section.get("evidence"):
-            parts.append('<p class="small muted">本节证据指得到行，见下方来源。</p>')
+            parts.append('<p class="small muted">本节证据见下方来源，可点开原文核对。</p>')
         if section.get("evidence"):
             items = []
             for item in section["evidence"]:
                 table = _esc(item.get("table") or "（未记录表名）")
                 key = _esc(item.get("key") or "（未记录键）")
+                key_text = "雷达事件记录" if str(item.get("table") or "") == "intel_event" else f"key {key}"
                 rows = item.get("rows")
                 suffix = f" · {int(rows):,} 行" if isinstance(rows, int) else ""
                 # #790：pdf_link_check 的 url 只在通过 FDA 主机白名单时才当原件链接渲染；
@@ -577,7 +602,7 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
                         gloss = _table_gloss(table)
                         items.append(f"<li><code>{table}</code>"
                                      + (f' <span class="muted small">{_esc(gloss)}</span>' if gloss else "")
-                                     + f" · key {key}{suffix} · "
+                                     + f" · {key_text}{suffix} · "
                                      "原件地址未通过 FDA 主机核验，不渲染为链接</li>")
                         continue
                 gloss = _table_gloss(table)
@@ -590,7 +615,7 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
                         source_note = " · 来源地址未通过核验"
                 items.append(f"<li><code>{table}</code>"
                              + (f' <span class="muted small">{_esc(gloss)}</span>' if gloss else "")
-                             + f" · key {key}{suffix}{source_note}</li>")
+                             + f" · {key_text}{suffix}{source_note}</li>")
             parts.append('<p class="small muted">证据来源：</p><ul class="small muted">'
                          + "".join(items) + "</ul>")
         elif section.get("id") == "regulatory":

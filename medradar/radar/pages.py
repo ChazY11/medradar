@@ -16610,7 +16610,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                              + gap_note("research_report_absent")),
                        active="research"),
                 status_code=404)
-        return HTMLResponse(layout(title=f"{subject} 研究记录 · MedRadar", body=body, active="research"))
+        page_title = research_pages.detail_title(service.paths.ledger, subject) or "研究记录 · MedRadar"
+        return HTMLResponse(layout(title=page_title, body=body, active="research"))
 
     # HERMES Research Center (Round 005): released deep-research publications compiled by the HERMES
     # pipeline. Bodies live in `library_pages.py`, content in `library_data/`; no database write.
