@@ -300,7 +300,7 @@
       "product_name": "GE HealthCare CARESCAPE B450",
       "category": "patient_monitor",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -322,13 +322,32 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI query (batch P2 monitor scan 2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf13/K132533.pdf",
+          "title": "FDA K132533 510(k) Summary — GE CARESCAPE Monitor B450 (8 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Device description (K132533 p2)",
+          "value": "CARESCAPE Monitor B450 low acuity portable multi-parameter patient monitoring system; built-in CPU and power unit; CARESCAPE Software Platform ESP V2; one or two batteries; 12-inch touchscreen display; mounting for PSMIP DM hemodynamic module and frame for one additional parameter measurement module; optional additional displays/input devices (keyboard, mouse, barcode reader, USB remote control), additional modules; supports existing physiological parameter modules and OEM devices via network; cabled/wireless interface to other patient monitoring systems; features/subsystems optional or configurable",
+          "source": "K132533 p2",
+          "status": "verified_regulatory",
+          "note": "PDF extraction prints 'CARESCAPE Monitor 8450' likely B450 OCR/print issue; model retained as B450 per title/other mentions"
+        },
+        {
+          "name": "Classification (p1)",
+          "value": "Multi-parameter patient monitor; 21 CFR 870.1025 Arrhythmia detector and alarm (ST-segment measurement/alarm); primary product code MHX; secondary product codes BZK, BZL, BZQ, CAP, CBQ, CBR, CBS, CCK, CCL, DPS, DPZ, DQA, DQK, DRT, DSI, DSJ, DSK, DXG, DXN, FLL, GWJ, GWQ, KOI, KRB, MLD, NHO, NHP, NIAQ, OLT, OLW, OMG, ORT; predicate K102239",
+          "source": "K132533 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted; numeric parameters pending",
-        "510(k)/regulatory records not individually verified in this batch",
-        "Variant/config-specific mapping pending"
+        "Full intended use/population and parameter list not fully extracted",
+        "B650/B850/B105 separate; do not merge",
+        "K213363 (CARESCAPE B450 E-musb, 2022-04-13) separate; UDI B450/B450-LI mapping pending"
       ],
       "quality_flags": [
         "Exact UDI matches found; variants listed separately"
