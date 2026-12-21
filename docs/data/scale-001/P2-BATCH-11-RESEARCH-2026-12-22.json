@@ -220,7 +220,7 @@
       "model": "EPIQ Elite",
       "category": "ultrasound_imaging",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -249,16 +249,43 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 11 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251110.pdf",
+          "title": "FDA K251110 510(k) — EPIQ Series/Affiniti Series Diagnostic Ultrasound Systems (13 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "EPIQ Series indications (K251110)",
+          "value": "Philips EPIQ series diagnostic ultrasound systems intended for diagnostic ultrasound imaging and fluid flow analysis of human body; indications: Abdominal, Cardiac Adult, Cardiac other (Fetal), Cardiac Pediatric, Cerebral Vascular, Cephalic (Adult), Cephalic (Neonatal), Fetal/Obstetric, Gynecological, Intraoperative (Vascular), Intraoperative (Cardiac), Intra-luminal, Intra-cardiac Echo, Musculoskeletal Conventional/Superficial, Ophthalmic, Other Urology, Pediatric, Peripheral Vessel, Small Organ (Breast/Thyroid/Testicle), Transesophageal (Cardiac), Transrectal, Transvaginal, Lung; modes B, M, PW Doppler, CW Doppler, Color Doppler, Color M Doppler, Power Doppler, Harmonic Imaging",
+          "source": "K251110 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device/software scope (K251110)",
+          "value": "K251110 special 510(k) modifies segmental wall motion (SWM) and introduces Auto EF with contrast software onto EPIQ Series and Affiniti Series; SWM v2 automatically evaluates segmental/regional LV function from adult TTE echo exams (3 apical views A4C/A2C/A3C); software release VM13 replaces v11 SWM with cleared K243862 and integrates Auto EF contrast K243235; supported by all EPIQ models running software version 13.0+ including EPIQ CVx/CVxi, EPIQ Elite Advanced, EPIQ Elite, EPIQ 7, EPIQ 5, and Affiniti CVx/70/50/30; SWM v2 and Auto EF with contrast associated with Cardiac Adult indication",
+          "source": "K251110 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/family boundary",
+          "value": "Ultrasonic Pulsed Doppler Imaging System 21 CFR 892.1550, Class II, product codes IYN, IYO, ITX, QIH, OBJ; decision 2025 (Dated April 11, 2025); K251110 covers EPIQ Series including EPIQ Elite at software 13.0+ but is a special software 510(k); do not treat as Elite-only numeric validation; EPIQ CVx/Affiniti 70 separate targets",
+          "source": "K251110 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "K251110 is EPIQ series family special software 510k; EPIQ Elite-specific transducer/frequency/display numeric specs not isolated",
+        "UDI mapping pending; Affiniti 70/CVx not merged"
       ],
       "quality_flags": [
-        "Exact UDI matches; configuration/version boundaries preserved"
+        "Exact UDI matches; configuration/version boundaries preserved",
+        "Upgraded C->B with K251110 EPIQ Series official 510k; family/software caveat"
       ]
     },
     {
