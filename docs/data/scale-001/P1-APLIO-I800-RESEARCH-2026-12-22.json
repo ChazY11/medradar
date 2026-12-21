@@ -1,0 +1,114 @@
+{
+  "schema": "medradar.scale-001.new-target-research.v1",
+  "product_id": "SCALE-001-P1-APLIO-I800",
+  "brand": "Canon Medical Systems",
+  "manufacturer": "Canon Medical Systems Corporation",
+  "model": "Aplio i800 TUS-AI800",
+  "product_name": "Canon Aplio i800 Ultrasound System",
+  "category": "ultrasound_imaging",
+  "existing_flagship": false,
+  "research_priority": "P1",
+  "sources": [
+    {
+      "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMN/pmn.cfm?ID=K252074",
+      "title": "FDA K252074 510(k) record — Aplio i900/i800/i700 Software V9.0",
+      "status": "identity only"
+    },
+    {
+      "url": "https://www.canon-medical.com.cn/article/1177.html",
+      "title": "Canon Medical China Aplio family article (not model-specific parameter table)",
+      "status": "family-level marketing, not used as primary parameter"
+    },
+    {
+      "url": "https://www.canon-medical.com.cn/article/1177.html",
+      "title": "佳能医疗旗舰系列超声产品 APLIO i800 TUS-AI800（Canon Medical China 官方页）",
+      "verification": "HTTP 200 HTML; model/registration/technical features parsed; page is vendor product article, not full IFU/numeric spec table"
+    },
+    {
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K252074.pdf",
+      "title": "FDA K252074 510(k) — Aplio i900/i800/i700 Software V9.0 (9 pages)",
+      "verification": "Chrome fetch HTTP200, downloaded 579,877 bytes, pdftotext p1/p4/p6 verified"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "平台架构",
+      "value": "iBeam平台架构（声束发射、接收与处理）",
+      "source": "Canon China official page",
+      "status": "vendor_claim"
+    },
+    {
+      "name": "三维声束成型",
+      "value": "iDMS Intelligent Dynamic Micro Slice 技术",
+      "source": "Canon China official page",
+      "status": "vendor_claim"
+    },
+    {
+      "name": "高频探头",
+      "value": "硬件22MHz曲棍球杆型探头、24MHz高频探头、33MHz高频探头（页面列出）",
+      "source": "Canon China official page",
+      "status": "vendor_claim",
+      "conditions": "probe options/claims; exact probe model/bandwidth table pending IFU"
+    },
+    {
+      "name": "弹性与衰减成像",
+      "value": "智能剪切波成像（SWE）与ATI衰减成像",
+      "source": "Canon China official page",
+      "status": "vendor_claim"
+    },
+    {
+      "name": "血流成像",
+      "value": "SMI超微血流成像、ADF高级动态血流、高帧频造影与造影向量成像CVI",
+      "source": "Canon China official page",
+      "status": "vendor_claim"
+    },
+    {
+      "name": "融合/导航",
+      "value": "Smart Sensor 3D、Smart Fusion、Smart Navigation、Breast Scan Guide",
+      "source": "Canon China official page",
+      "status": "vendor_claim"
+    },
+    {
+      "name": "多参数报告",
+      "value": "Multi Parametric Report (MPR) 汇总SWE/SWD/ATI与生化/身高体重信息",
+      "source": "Canon China official page",
+      "status": "vendor_claim"
+    },
+    {
+      "name": "FDA device description (K252074 p6)",
+      "value": "Aplio i900 TUS-AI900 / Aplio i800 TUS-AI800 / Aplio i700 TUS-AI700 V9.0 are mobile diagnostic ultrasound systems; Track 3 devices; wide array of probes including flat linear, convex, and sector array with frequency ranges between approximately 2 MHz to 33 MHz",
+      "source": "K252074 p6",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "FDA indications (K252074 p4)",
+      "value": "General visualization of structures and dynamic processes in the human body using ultrasound; with EUS transducer GF-UCT180 and BF-UC190F connected, Aplio i800 TUS-AI800/E3 provides image information for diagnosis of upper GI tract and surrounding organs, airways, tracheobronchial tree and esophagus (per p4 snippet)",
+      "source": "K252074 p4",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Device identity (K252074 p1)",
+      "value": "Aplio i900, Aplio i800 and Aplio i700 Software V9.0 Diagnostic Ultrasound System; 21 CFR 892.1550 Class II; product codes IYN, IYO, ITX, QIH; decision 2025-10-31",
+      "source": "K252074 p1",
+      "status": "verified_regulatory"
+    }
+  ],
+  "identity": {
+    "nmpa_registration": "国械注进20183060381",
+    "fda_510k": [
+      "K252074 (Aplio i900/i800/i700 Software V9.0, 2025-10-31)",
+      "K212333 (V6.5, 2022-01-24)",
+      "K201972 (V5.1, 2020-10-08)"
+    ],
+    "udi_di": null
+  },
+  "grade": "B",
+  "not_verified": [
+    "Complete numeric specification table/IFU not obtained",
+    "Full probe model/bandwidth table beyond approximately 2–33 MHz not extracted",
+    "No UDI exact record found for Aplio brand query",
+    "EUS-specific claims limited to p4 regulatory text; do not mix Olympus EUS variant"
+  ],
+  "engineering_relevance": "Track 3 mobile diagnostic ultrasound with 2–33 MHz wideband probes, 22/24/33 MHz high-frequency probes per Canon China page, SWE/ATI/SMI/ADF/Smart Fusion; relevant to beamforming/transducer/algorithm and display architecture; numeric limits pending IFU.",
+  "quality_note": "Vendor China page qualitative features + FDA K252074 official page-level description/indications; full numeric spec/IFU still pending."
+}

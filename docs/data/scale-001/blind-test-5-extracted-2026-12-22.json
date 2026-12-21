@@ -411,6 +411,11 @@
           "url": "https://www.canon-medical.com.cn/article/1177.html",
           "title": "佳能医疗旗舰系列超声产品 APLIO i800 TUS-AI800（Canon Medical China 官方页）",
           "verification": "HTTP 200 HTML; model/registration/technical features parsed; page is vendor product article, not full IFU/numeric spec table"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K252074.pdf",
+          "title": "FDA K252074 510(k) — Aplio i900/i800/i700 Software V9.0 (9 pages)",
+          "verification": "Chrome fetch HTTP200, downloaded 579,877 bytes, pdftotext p1/p4/p6 verified"
         }
       ],
       "parameters": [
@@ -456,6 +461,24 @@
           "value": "Multi Parametric Report (MPR) 汇总SWE/SWD/ATI与生化/身高体重信息",
           "source": "Canon China official page",
           "status": "vendor_claim"
+        },
+        {
+          "name": "FDA device description (K252074 p6)",
+          "value": "Aplio i900 TUS-AI900 / Aplio i800 TUS-AI800 / Aplio i700 TUS-AI700 V9.0 are mobile diagnostic ultrasound systems; Track 3 devices; wide array of probes including flat linear, convex, and sector array with frequency ranges between approximately 2 MHz to 33 MHz",
+          "source": "K252074 p6",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "FDA indications (K252074 p4)",
+          "value": "General visualization of structures and dynamic processes in the human body using ultrasound; with EUS transducer GF-UCT180 and BF-UC190F connected, Aplio i800 TUS-AI800/E3 provides image information for diagnosis of upper GI tract and surrounding organs, airways, tracheobronchial tree and esophagus (per p4 snippet)",
+          "source": "K252074 p4",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device identity (K252074 p1)",
+          "value": "Aplio i900, Aplio i800 and Aplio i700 Software V9.0 Diagnostic Ultrasound System; 21 CFR 892.1550 Class II; product codes IYN, IYO, ITX, QIH; decision 2025-10-31",
+          "source": "K252074 p1",
+          "status": "verified_regulatory"
         }
       ],
       "quality_audit": {
