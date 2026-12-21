@@ -8,34 +8,54 @@
     {
       "schema": "medradar.scale-001.p2-research-card.v1",
       "product_id": "SCALE-001-145",
-      "brand": "Baxter",
+      "brand": "B. Braun",
       "model": "Perfusor Space",
       "category": "infusion",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
         "udi_di": null,
         "status": "no_exact_udi",
-        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated",
+        "brand_correction": "Baxter -> B. Braun per FDA 510(k) applicants B.Braun Medical"
       },
       "sources": [
         {
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 13 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf6/K062699.pdf",
+          "title": "FDA K062699 510(k) — Perfusor Space Infusion Syringe Pump System (8 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Device description (K062699 summary)",
+          "value": "Perfusor Space Infusion Syringe Pump System includes external transportable electronic volumetric infusion pump and accessories; Perfusor Space is a 12V DC or battery-powered external transportable infusion syringe pump using a swivel-drive pumping mechanism; intended for parenteral and enteral fluids; intended for trained healthcare professionals in healthcare facilities, home care, outpatient and medical transport; trained Biomedical Technician must perform complete set-up before clinical use; intermittent or continuous flow of parenteral and enteral fluids including standard fluids/medications and blood/blood products; uses standard single-use disposable syringes with luer-lock connectors validated on Perfusor Space",
+          "source": "K062699 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/brand correction",
+          "value": "Class II 21 CFR 880.5725 Infusion Pump, product codes FRN and LZH (enteral infusion pump); decision 2006-10-26; applicant/submitter B. Braun Medical Inc. / B. Braun Melsungen AG; brand is B. Braun Perfusor Space, not Baxter; K092313/K172831 later updates separate",
+          "source": "K062699 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Flow rates/occlusion/battery run-time specs not extracted",
+        "UDI no match; do not fabricate UDI",
+        "K092313/K172831 updates separate"
       ],
       "quality_flags": [
         "No exact UDI; C-level gap"
-      ]
+      ],
+      "manufacturer": "B. Braun Medical Inc."
     },
     {
       "schema": "medradar.scale-001.p2-research-card.v1",
