@@ -31,19 +31,34 @@
       "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfres/res.cfm?id=216847",
       "title": "FDA recall record id 216847 — Class 2 BD Alaris Pump Module model 8100 (initiated 2025-11-06 per search snippet)",
       "evidence_grade": "A"
+    },
+    {
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf13/K133532.pdf",
+      "title": "FDA K133532 — Alaris System with Guardrails Suite MX (system-level)",
+      "evidence_grade": "A"
     }
   ],
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "Regulatory boundary — no module-specific clearance found",
+      "value": "Public FDA 510(k) searches and web search returned system-level Alaris System with Guardrails Suite MX records (K133532 2014, K211218 2023, K243855 etc.) and recall records, but no separate 8100 Pump Module-only 510(k); therefore 8100 remains C and system-level clearance is not treated as module-specific B evidence.",
+      "source": "openFDA 510k + web search",
+      "status": "not_upgraded_boundary"
+    }
+  ],
   "not_verified": [
     "Exact UDI-DI for Pump Module 8100",
     "Official BD product page/manual numeric specs (flow range, dimensions 3.3x8.9x5.5in? weight 2.5lb? not directly parsed from official BD page)",
     "K243855 is system-level clearance; 8100 module-specific predicate/clearance not independently verified",
-    "Recall details/root cause/corrective actions not fully extracted — safety signal only from search snippets; verify FDA recall pages"
+    "Recall details/root cause/corrective actions not fully extracted — safety signal only from search snippets; verify FDA recall pages",
+    "No dedicated 8100 Pump Module-only 510(k) located; system-level K133532/K211218/K243855 records cannot substitute module-specific clearance",
+    "UDI exact not located (AccessGUDID 10885403810015 noted but not confirmed as target DI); pump module safety signals include FDA 2025 recalls id214407/216847"
   ],
   "grade": "C",
   "quality_flags": [
     "8100 is Pump Module, not PC Unit 8015; do not mix roles",
     "UDI 404 does not mean nonexistent; official BD page/manual required",
-    "FDA recall records for Pump Module 8100 exist in 2025 — treat as safety signal requiring verification, do not suppress or overstate"
+    "FDA recall records for Pump Module 8100 exist in 2025 — treat as safety signal requiring verification, do not suppress or overstate",
+    "Kept C: no module-specific 510k; K133532 recorded as system-level only; recalls noted as safety signals not grade evidence"
   ]
 }
