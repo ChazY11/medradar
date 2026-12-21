@@ -410,7 +410,7 @@
       "model": "Atlan A350",
       "category": "anesthesia_machine",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -434,13 +434,37 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 5 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/K230931.pdf",
+          "title": "FDA K230931 510(k) — Dräger Atlan anesthesia workstation (17 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Intended use/populations (K230931)",
+          "value": "Intended for anesthetizing adults, pediatric patients and neonates; mechanical ventilation, manual ventilation, pressure-supported spontaneous breathing, spontaneous breathing; ventilation monitoring, inspiratory O2 measurement, device monitoring, anesthetic gas receiving system; options: patient-gas measurement module for O2/CO2/N2O/anesthetic gases, O2 insufflation; anesthesia via O2+Air or O2+N2O plus volatile anesthetic agents; ventilation via laryngeal mask, breathing mask or endotracheal tube; integrated breathing system usable with partial rebreathing (low-flow or minimum-flow)",
+          "source": "K230931 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K230931 p1-2)",
+          "value": "Atlan anesthesia workstation manufactured in Lübeck, Germany; specified for inhalational anesthesia using volatile agents and/or patient ventilation including O2 delivery and monitoring; four major subsystems: gas reception/delivery gas mixer, anesthetic breathing system, anesthetic ventilator, anesthetic gas scavenger; available in different variants, upgradeable software/hardware/accessories",
+          "source": "K230931 Device Description p1-2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/model boundary",
+          "value": "21 CFR 868.5160 Gas Machine For Anesthesia Or Analgesia, Class II, product code BSZ; decision 2023-07-23; K230931 trade name Atlan (family); K252746 (A100/A100 XL/A350/A350 XL, 2026-05-21) later record separate. A350/A350 XL UDI 8621500/8621600; A350-specific numeric specs from official datasheet must be used, not inferred from this family clearance",
+          "source": "K230931 p1 + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "A350 vs A350 XL detailed numeric differences/modes not extracted in this round",
+        "Specific datasheet values not yet integrated into this card (only UDI/identity + K230931 family evidence)",
+        "K252746 later variant record separate"
       ],
       "quality_flags": [
         "Exact UDI found"
