@@ -1,0 +1,88 @@
+{
+  "schema": "medradar.scale-001.new-target-research.v1",
+  "product_id": "SCALE-001-P1-RADIUS-7",
+  "brand": "Masimo",
+  "manufacturer": "Masimo Corporation",
+  "model": "Radius-7 (UDI models 9903 / 9916 / 9664)",
+  "product_name": "Masimo Radius-7 Wearable Pulse CO-Oximeter",
+  "category": "sensor_pulse_oximetry",
+  "existing_flagship": false,
+  "research_priority": "P1",
+  "identity": {
+    "udi_models": [
+      {
+        "model": "9903",
+        "udi_ids": [
+          "00843997014106",
+          "10843997015905"
+        ]
+      },
+      {
+        "model": "9916",
+        "udi_ids": [
+          "00843997014267",
+          "00843997015899"
+        ]
+      },
+      {
+        "model": "9664",
+        "udi_ids": [
+          "00843997009249",
+          "00843997015875"
+        ]
+      }
+    ],
+    "manufacturer": "MASIMO CORPORATION",
+    "mri": "Labeling does not contain MRI Safety Information",
+    "note": "Brand query returned 53 records with Radius PPG/T/VSM/PCG and Radical-7; exact Radius-7 models 9903/9916/9664 isolated; do not mix"
+  },
+  "sources": [
+    {
+      "url": "https://techdocs.masimo.com/globalassets/techdocs/pdf/lab-10053d_master.pdf",
+      "title": "Masimo Operator's Manual Radius-7 Wearable Pulse CO-Oximeter (120 pages, lab-10053d)",
+      "verification": "HTTP200 3,668,481 bytes; pdftotext p11/p93/p97 verified",
+      "evidence_grade": "C"
+    },
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=company_name%3AMasimo%20AND%20brand_name%3ARadius-7&limit=50",
+      "title": "openFDA UDI Masimo+Radius-7 (53 records; three exact Radius-7 models isolated)",
+      "evidence_grade": "A"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "Function/measurements (p11)",
+      "value": "Noninvasive wearable device for continuous monitoring when patient is ambulatory; measures SpO2, pulse rate (PR), perfusion index (Pi), Pleth Variability Index (PVi), optional SpHb, SpCO, SpOC, SpMet; Bluetooth radio transfers parameter data to Root; optional Wi-Fi for direct communication",
+      "source": "Radius-7 manual p11",
+      "status": "verified_vendor_manual"
+    },
+    {
+      "name": "Physical dimensions/weights (p93)",
+      "value": "4.97 × 2.5 × 1.1 in (126.2 × 63.2 × 27.2 mm); Battery Module 0.21 lb (93 g); Instrument Module 0.15 lb (67 g)",
+      "source": "p93",
+      "status": "verified_vendor_manual"
+    },
+    {
+      "name": "Environmental (p93)",
+      "value": "Operating temperature 41–95°F (5–35°C); storage -40 to 158°F (-40 to 70°C); operating humidity 10–95% non-condensing",
+      "source": "p93",
+      "status": "verified_vendor_manual"
+    },
+    {
+      "name": "Wireless (p97)",
+      "value": "WLAN radio IEEE 802.11 a/b/g; 802.11a 5180–5240/5745–5825 MHz; 802.11b/g 2412–2462 MHz; Bluetooth radio for Root communication (p11)",
+      "source": "p97",
+      "status": "verified_vendor_manual"
+    }
+  ],
+  "not_verified": [
+    "Exact mapping of UDI models 9903/9916/9664 to configurations not confirmed from manual",
+    "Accuracy tables/spec ranges per parameter not extracted in this round",
+    "Indications page details & alarms limits not fully extracted; full manual 120 pages verified key pages only"
+  ],
+  "grade": "B",
+  "quality_flags": [
+    "Exact UDI models 9903/9916/9664 separated from Radius PPG/T/VSM/PCG and Radical-7",
+    "Official manual 120 pages; key pages listed; no fabricated accuracy"
+  ]
+}
