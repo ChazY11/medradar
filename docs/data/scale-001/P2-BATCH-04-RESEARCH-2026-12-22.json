@@ -464,7 +464,7 @@
       "model": "Puritan Bennett 980",
       "category": "ventilator",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -477,16 +477,44 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 4 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf13/K131252.pdf",
+          "title": "FDA K131252 510(k) — Puritan Bennett 980 Series Ventilator System (7 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Device description (K131252)",
+          "value": "Puritan Bennett 980 Series Ventilator System: dual-microprocessor-based, touchscreen-controlled critical care ventilator intended for continuous ventilation for neonate to adult patients requiring invasive or non-invasive ventilation; can be used in hospitals/institutions and for intra-hospital transport with access to appropriate services; ventilates Neonatal, Pediatric and Adult patients with predicted body weights from 0.3 kg; tidal volumes for mandatory volume-controlled breaths from 2 mL to 2500 mL; assists synchrony with patient's spontaneous effort via software options",
+          "source": "K131252 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Indications/modes (K131252)",
+          "value": "Designed for patient population from Neonatal (NICU) through Adult requiring respiratory support or mechanical ventilation and weighing minimum 0.3 kg (0.66 lb); suitable in hospitals (institutions) and intra-hospital transport to provide continuous positive pressure ventilatory support, delivered invasively (endotracheal/trach tube) or noninvasively (mask/nasal prongs); Assist/Control, SIMV, or Spontaneous modes of ventilation",
+          "source": "K131252 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/model boundary",
+          "value": "Ventilator, continuous, facility use, Class II, 21 CFR 868.5895, product code CBK; decision 2014-02-24; predicates Puritan Bennett 840 with Expanded NeoMode K092847 and AVEA K103211; later K162738 (2017-10-27) and K193056 (2020-11-20) separate; PB840/AVEA not merged",
+          "source": "K131252 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified in this batch",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Full numeric settings/alarm limits not extracted",
+        "UDI configuration mapping pending",
+        "K162738/K193056 later updates separate"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K131252 official 510k"
       ]
     }
   ]
