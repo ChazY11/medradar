@@ -34,32 +34,47 @@
       "url": "https://api.fda.gov/device/510k.json?search=device_name%3AIntelliVue%20AND%20applicant%3APhilips&limit=50",
       "title": "openFDA 510k IntelliVue Philips (K161531 contains MX700)",
       "evidence_grade": "A"
+    },
+    {
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf16/K161531.pdf",
+      "title": "FDA K161531 510(k) — Philips IntelliVue Patient Monitors MP2/MP20-90/MX400-800 + X2 (16 pages)",
+      "evidence_grade": "A"
     }
   ],
   "parameters": [
     {
-      "name": "Display/iPC (official page)",
-      "value": "15-inch widescreen; integrated PC (iPC) cloud platform for patient info from IntelliSpace/ICCA, PACS, CVIS and other systems; single display combines monitoring and clinical info; family member of IntelliVue",
-      "source": "Philips China official page",
-      "status": "vendor_page"
+      "name": "Family content (K161531 p1)",
+      "value": "K161531 device names include IntelliVue MX700 among MP2, MP20/30/40/50/60/70/80/90, MX400, MX430, MX450, MX500, MX550, MX600, MX700, MX800 and Multi-Measurement Module X2; 21 CFR 870.1025 Arrhythmia Detector and Alarm (including ST-segment measurement and alarm), Class II; decision 2016-06-02",
+      "source": "K161531 p1",
+      "status": "verified_regulatory"
     },
     {
-      "name": "Identity/UDI (openFDA)",
-      "value": "Model 865241; UDI-DI 00884838029088; brand IntelliVue Patient Monitor MX700; company Philips Medizin Systeme Böblingen GmbH; MR Unsafe",
-      "source": "openFDA UDI",
+      "name": "Indications (family, K161531 p1)",
+      "value": "Indicated for use by healthcare professionals whenever monitoring physiological parameters is needed; for monitoring, recording and alarms for multiple physiological parameters of adults, pediatrics, and neonates; trained healthcare professionals in hospital environment; intended for use during patient transport inside and outside hospital; single patient at a time; not intended for home use; not a therapeutic device; prescription use only; ECG intended for diagnostic recording of rhythm/morphology of complex cardiac complexes (AAMI EC 11); ST segment monitoring intended for adult patients only, not clinically validated for neonatal/pediatric patients",
+      "source": "K161531 p1 Indications for Use",
       "status": "verified_regulatory"
+    },
+    {
+      "name": "Model boundary",
+      "value": "K161531 is a family record including MX700; no MX700-only numeric/display/parameter section was isolated in this round; do not copy MX750/MX850/other model values; UDI 00884838029088/catalog 865241 for MX700 retained from identity research; K251146 later update separate",
+      "source": "K161531 vs target",
+      "status": "regulatory_boundary"
     }
   ],
   "not_verified": [
     "Complete numeric specifications (resolution, waveform count, module racks, ports, weight/dimensions, battery, cybersecurity, alarm limits) not extracted",
     "IFU not obtained",
     "No independent clinical evidence",
-    "K161531 family includes many models; do not use other model values"
+    "K161531 family includes many models; do not use other model values",
+    "K161531 family indications only; MX700-specific screen size/resolution/parameter list not extracted from this PDF",
+    "No MX700-specific numeric validation/IFU in this round",
+    "K251146 (2025) later software update separate; not merged"
   ],
-  "grade": "C",
+  "grade": "B",
   "quality_flags": [
     "Exact UDI via catalog_number:865241; brand query with exact quotes also returned 1",
     "Official China page only qualitative 15in/iPC; no numeric display resolution/waves extracted",
-    "Do not mix MX750/MX800/MX850"
+    "Do not mix MX750/MX800/MX850",
+    "Upgraded C->B with K161531 family 510k evidence; MX700 stays distinct from MX750/MX450/MX850"
   ]
 }
