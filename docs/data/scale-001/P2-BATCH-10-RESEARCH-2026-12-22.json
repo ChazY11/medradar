@@ -140,7 +140,7 @@
       "model": "Panda iRes Warmer",
       "category": "neonatal_maternal",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -153,16 +153,42 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 10 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K201628.pdf",
+          "title": "FDA K201628 510(k) — Panda iRes Warmer, Giraffe Warmer (8 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K201628)",
+          "value": "Infant radiant warmers provide infrared heat in controlled manner to neonates unable to thermoregulate based on own physiology; may facilitate neonate transition to external environment or provide controlled open environment; optional integrated SpO2 feature for continuous noninvasive functional SpO2 and pulse rate; optional integrated resuscitation system for basic pulmonary resuscitation of infants including clear airway, oxygen or air/oxygen mixtures, and/or manual ventilation; prescription use",
+          "source": "K201628 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K201628)",
+          "value": "Panda iRes Warmer and Giraffe Warmer infant radiant warmers with heating source maintain thermal balance via direct infrared radiation focused onto bed; operator selects heater power or skin temperature control method; Manual Mode uses heater power percentage setting; Baby Mode controls heater output using skin temperature probe/reflective probe patch and set temperature; optional integrated SpO2 and resuscitation",
+          "source": "K201628 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Infant Radiant Warmer, 21 CFR 880.5130, Class II, product code FMT; K201628 (dated 2020-12-21, received 2020-12-22, decision 2021-02-12); Giraffe Warmer shares clearance but kept separate; prior Panda/Giraffe warmers K122267/K101804 etc separate; UDI mapping pending",
+          "source": "K201628 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Giraffe Warmer not merged; numeric temperature/timings not extracted; UDI mapping pending"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K201628 official 510k"
       ]
     },
     {
