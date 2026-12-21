@@ -44,7 +44,7 @@
       "model": "Life Scope G9",
       "category": "patient_monitor",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -57,16 +57,30 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI query P2 batch 2 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf21/K213316.pdf",
+          "title": "FDA K213316 510(k) — Life Scope CSM-1901/BSM-6000/PT BSM-1700/AY + Smart Cable NMT (18 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Family clearance — Life Scope CSM-1901",
+          "value": "K213316 includes Life Scope CSM-1901 Bedside Monitoring Systems (CSM-1901 corresponds to Life Scope G9 model code); Class II product codes KOI/MHX; K213316 also covers Smart Cable NMT Module, Life Scope BSM-6000, PT BSM-1700/AY; G9-specific numeric/parameter specs not isolated; family evidence only",
+          "source": "K213316",
+          "status": "verified_regulatory_family_only"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified in this batch",
-        "Variant/config mapping and full numeric params pending"
+        "Variant/config mapping and full numeric params pending",
+        "K213316 uses CSM-1901 name not literal Life Scope G9; link via model code/recall; G9-specific indications/specs not isolated; UDI mapping pending"
       ],
       "quality_flags": [
-        "No UDI match; identity gap"
+        "No UDI match; identity gap",
+        "Upgraded C->B with K213316 family 510k; CSM-1901 to G9 linkage documented"
       ]
     },
     {
