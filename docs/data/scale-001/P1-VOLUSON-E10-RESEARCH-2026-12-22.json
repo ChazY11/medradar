@@ -52,19 +52,49 @@
       "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K201768",
       "title": "FDA 510(k) K201768 — Voluson E10",
       "evidence_grade": "A"
+    },
+    {
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K201768.pdf",
+      "title": "FDA K201768 510(k) — Voluson E10 (8 pages)",
+      "evidence_grade": "A"
     }
   ],
-  "parameters": [],
-  "not_verified": [
-    "Official GE product page/specification table/IFU not extracted in this round",
-    "Per-version numeric performance/display/probe specifications not extracted",
-    "MRI safety attributes for UDI records not reported in this query",
-    "Do not use Voluson Signature 20 or E8/E6 values"
+  "parameters": [
+    {
+      "name": "Indications (K201768)",
+      "value": "General purpose ultrasound system for qualified trained healthcare professionals; clinical applications: Fetal/OB; Abdominal (including GYN, pelvic and infertility monitoring/follicle development); Pediatric; Small Organ (breast, testes, thyroid etc.); Neonatal and Adult Cephalic; Cardiac (adult and pediatric); Musculoskeletal Conventional and Superficial; Peripheral Vascular; Transvaginal (including GYN); Transrectal; intended for hospital or medical clinic",
+      "source": "K201768 Indications for Use",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Modes (K201768)",
+      "value": "B, M, PW Doppler, Color Doppler, Color M Doppler, Power Doppler, Harmonic Imaging, Coded Pulse, 3D/4D Imaging mode and combined modes B/M, B/Color, B/PWD, B/Color/PWD, B/Power/PWD",
+      "source": "K201768 Indications for Use",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Device description (K201768 summary)",
+      "value": "Full-featured Track 3 ultrasound systems primarily for general radiology and specialized for OB/GYN with real-time 3D/4D; mobile console with keyboard control panel, color LCD/TFT touch panel, color video display, optional image storage/printing; high-performance imaging/analysis, networking and DICOM; variety of linear, curved linear, matrix phased array transducers including mechanical/electronic scanning transducers",
+      "source": "K201768 summary",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Regulatory/versions",
+      "value": "Ultrasonic pulsed doppler imaging system 21 CFR 892.1550, Class II, product codes IYN, IYO, ITX; decision 2020-09-16; six UDI BT versions (BT16-BT21) retained separately; Voluson Signature 20/E8/E6 separate",
+      "source": "K201768 p1 + openFDA",
+      "status": "verified_regulatory"
+    }
   ],
-  "grade": "C",
+  "not_verified": [
+    "Specific transducer models/frequencies and numeric performance not extracted",
+    "No IFU/display specs extracted",
+    "6 BT-version-specific differences not confirmed; UDI records retained separately"
+  ],
+  "grade": "B",
   "quality_flags": [
     "Exact UDI resolved for 6 BT versions; previous 274 noisy query avoided",
     "K201768 is Voluson E10 clearance; K152567 family also includes E6/E8/E10; do not use other models",
-    "No numeric parameters fabricated; official specs next"
+    "No numeric parameters fabricated; official specs next",
+    "Upgraded C->B with K201768 official 510k; no Signature 20/E8/E6 data borrowed"
   ]
 }
