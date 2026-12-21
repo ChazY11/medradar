@@ -79,7 +79,7 @@
 
 ## 仍需补强（C级104个）
 - 品牌纠错：SCALE-001-144 Infusomat Space 与 SCALE-001-145 Perfusor Space 均为 B. Braun，不是 Baxter（已修正目标清单与 P2 卡）。
-- 多数为UDI/身份卡；需要官方页/510(k)/IFU的数值参数；例如Masimo Rad-97（K170168识别，但适应证PDF字体乱码待OCR/官方手册）、GE MAC 5500 HD（仅基础MAC 5500 K073625证据，HD专属待补）、GE CARESCAPE B105已升级而B125/B105差异待补等。
+- 多数为UDI/身份卡；需要官方页/510(k)/IFU的数值参数；例如Masimo Rad-97已通过OCR K170168升B（示例移除；保留OCR限制说明）、GE MAC 5500 HD已通过K110266专属HD许可升B（示例移除）、GE CARESCAPE B105已升级而B125/B105差异待补等。
 
 ## 本看板口径
 - B=有官方监管PDF/官方手册页级核实；C=身份/UDI覆盖但规格/IFU待补；A=更完整多源档案（P1/P2中暂无需要滥升级）。
