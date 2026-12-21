@@ -9,13 +9,18 @@
   "existing_flagship": false,
   "research_priority": "P1",
   "identity": {
-    "udi_di": null,
+    "udi_di": "06936415912284",
     "manufacturer_identity": "Shenzhen Mindray Bio-Medical Electronics Co., Ltd.",
     "k_number": "K201957",
     "decision_date": "2021-03-26",
     "device_name": "A8, A9 Anesthesia System",
     "regulation": "21 CFR 868.5160 Class II",
-    "note": "Exact A9 UDI not found in openFDA UDI brand/company/model filters; A8/A9 510(k) summary verified; do not invent UDI"
+    "note": "Exact A9 UDI not found in openFDA UDI brand/company/model filters; A8/A9 510(k) summary verified; do not invent UDI",
+    "brand": "Anesthesia System",
+    "mri_safety": "MR Unsafe",
+    "sterile": "false",
+    "single_use": "false",
+    "is_rx": "false"
   },
   "grade": "B",
   "sources": [
@@ -28,6 +33,11 @@
       "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K201957.pdf",
       "title": "FDA K201957 510(k) Summary — A8, A9 Anesthesia System (19 pages)",
       "verification": "Chrome fetch HTTP 200, downloaded 789,794 bytes, pdftotext verified p1/5/6/8/16"
+    },
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number%3AA9%20AND%20company_name%3A%22Shenzhen%20Mindray%20Bio-Medical%20Electronics%20Co.%2C%20Ltd.%22&limit=50",
+      "title": "openFDA UDI exact record (A9 + Shenzhen Mindray) — DI 06936415912284",
+      "evidence_grade": "A"
     }
   ],
   "parameters": [
@@ -132,7 +142,7 @@
     "parameter_limit": "Brochure does not provide full pressure/volume/alarm ranges; stay pending for full IFU/technical table"
   },
   "not_verified": [
-    "Exact A9 UDI-DI (openFDA UDI exact company+model match not found)",
+    "Full IFU/manual still pending (ANVISA 403); UDI confirms identity only, not performance",
     "Full Instructions for Use / operator manual not obtained (ANVISA manual URL returned HTTP403 in curl and Chrome context)",
     "Software version and alarm/ventilator mode interlock details not fully extracted",
     "Clinical validation details beyond K201957 summary not obtained"

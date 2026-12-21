@@ -169,7 +169,7 @@
       "product_id": "BT-A9",
       "name": "Mindray A9",
       "identity": {
-        "udi_di": null,
+        "udi_di": "06936415912284",
         "manufacturer": "Mindray",
         "model": "A9",
         "identity_note": "No exact Mindray+A9 UDI found; model identity from official Mindray A8/A9 brochure; regulatory/510(k) still pending",
@@ -178,7 +178,12 @@
           "decision_date": "2021-03-26",
           "device_name": "A8, A9 Anesthesia System",
           "applicant": "Shenzhen Mindray Bio-Medical Electronics Co., Ltd."
-        }
+        },
+        "brand": "Anesthesia System",
+        "mri_safety": "MR Unsafe",
+        "sterile": "false",
+        "single_use": "false",
+        "is_rx": "false"
       },
       "sources": [
         {
@@ -190,6 +195,11 @@
           "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K201957.pdf",
           "title": "FDA K201957 510(k) Summary — A8, A9 Anesthesia System (19 pages)",
           "verification": "Chrome fetch HTTP 200, downloaded 789,794 bytes, pdftotext verified p1/5/6/8/16"
+        },
+        {
+          "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number%3AA9%20AND%20company_name%3A%22Shenzhen%20Mindray%20Bio-Medical%20Electronics%20Co.%2C%20Ltd.%22&limit=50",
+          "title": "openFDA UDI version_or_model_number:A9 AND company_name Mindray — 1 exact record",
+          "verification": "HTTP200; DI 06936415912284; brand Anesthesia System"
         }
       ],
       "parameters": [
@@ -289,7 +299,7 @@
         }
       ],
       "quality_audit": {
-        "identity_warning": "510(k) K201957 official PDF now downloaded and pages verified; UDI exact still absent; numeric table on p8/9 column mapping requires careful extraction; brochure and 510k pages now available",
+        "identity_warning": "Exact UDI found by version_or_model_number:A9 + company filter (1 record): DI 06936415912284, brand Anesthesia System, MR Unsafe, non-sterile, not single-use, Rx false; brand_name:A9 query alone returned unrelated records and was insufficient",
         "model_boundary": "A9-specific: electronic vaporisers, ACA, VE breathing system; do not map A8 features to A9",
         "parameter_limit": "Brochure does not provide full pressure/volume/alarm ranges; stay pending for full IFU/technical table"
       }
@@ -500,6 +510,7 @@
     "Avalon FM30 official page: up to 3 FHR, twin standard/triplets optional, 6.5in touchscreen, 5.1/5.3kg with/without battery; waveforms not for diagnostic use.",
     "Mindray A9 510(k) K201957 confirmed; UDI exact not found; brochure only.",
     "Canon Aplio i800 510(k) K252074 confirms family identity (Aplio i900/i800/i700 Software V9.0); official page/IFU parameter extraction pending; do not use family/i700/i900 parameters.",
-    "Canon Aplio i800 official China page confirms model TUS-AI800/国械注进20183060381 and vendor feature points (iBeam/iDMS/22-33MHz probes/SWE/ATI/SMI/ADF/CVI/Smart Fusion); numeric specification table and IFU page-level verification pending."
+    "Canon Aplio i800 official China page confirms model TUS-AI800/国械注进20183060381 and vendor feature points (iBeam/iDMS/22-33MHz probes/SWE/ATI/SMI/ADF/CVI/Smart Fusion); numeric specification table and IFU page-level verification pending.",
+    "Mindray A9 exact UDI 06936415912284 (brand Anesthesia System) found only via company+version_or_model_number filter; broad brand_name:A9 was noise."
   ]
 }
