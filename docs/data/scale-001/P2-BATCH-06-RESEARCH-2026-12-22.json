@@ -130,7 +130,7 @@
       "model": "Carestation 750",
       "category": "anesthesia_machine",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -143,16 +143,38 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 6 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf21/K213867.pdf",
+          "title": "FDA K213867 510(k) — Carestation 750/750c anesthesia systems (17 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K213867)",
+          "value": "Carestation 750/750c anesthesia systems intended to provide monitored anesthesia care, general inhalation anesthesia and/or ventilatory support to a wide range of patients (neonatal, pediatric, and adult); suitable in patient environments such as hospitals, surgical centers, or clinics; intended to be operated by a clinician qualified in the administration of general anesthesia; prescription use",
+          "source": "K213867 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/family boundary",
+          "value": "Gas Machine For Anesthesia Or Analgesia, Class II, 21 CFR 868.5160, product code BSZ; K213867 (Dated February 17, 2023; Received February 22, 2023) covers Carestation 750/750c; 750c not merged; Carestation 650/620 (K151570), Aisys CS2, Avance CS2 separate",
+          "source": "K213867 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "750-specific numeric modes/settings not extracted from this summary",
+        "UDI mapping pending; 750c not merged",
+        "Carestation 650/Aisys/Avance values not merged; FDA 2025 recall is safety signal not grade evidence"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K213867 official 510k; recall noted as safety signal only"
       ]
     },
     {
