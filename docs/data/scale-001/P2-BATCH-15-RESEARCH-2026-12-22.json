@@ -85,7 +85,7 @@
       "model": "MAC 5500 HD",
       "category": "ecg_defibrillation",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -103,30 +103,44 @@
           "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf7/K073625.pdf",
           "title": "FDA K073625 510(k) — MAC 5500 ECG Analysis System (base, not HD-specific; 5 pages)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf11/K110266.pdf",
+          "title": "FDA K110266 510(k) — MAC 5500 HD, MAC 3500 ECG Analysis Systems (7 pages)",
+          "evidence_grade": "A"
         }
       ],
       "parameters": [
         {
-          "name": "Related base MAC 5500 description (K073625 p1-2)",
-          "value": "MAC 5500 ECG Analysis System designed to acquire/analyze/display/record ECG signals from surface electrodes; processing unit + patient acquisition module; rechargeable battery/trolley options; delivers 3, 6, 12, or 15 lead ECGs, interpretive analysis, vector loops; optional high-resolution signal averaging of QRS/P; optional central ECG system transmission; CAM 14 acquisition module",
-          "source": "K073625 p1-2",
-          "status": "related_base_clearance_only"
+          "name": "Indications (K110266)",
+          "value": "MAC 5500 HD ECG Analysis System intended to acquire, analyze, display, and record electrocardiographic information from adult and pediatric populations; basic systems deliver 3, 6, 12, or 15 lead ECGs, interpretive analysis, vector loops, upgradable to software analysis options such as high-resolution signal averaging of QRS and P wave portions; transmission/reception of ECG data to/from central ECG cardiovascular information system optional; intended under direct supervision of licensed healthcare practitioner by trained operators in hospital or medical professional's facility; prescription use",
+          "source": "K110266 Indications for Use",
+          "status": "verified_regulatory"
         },
         {
-          "name": "Related base classification (K073625 p1)",
-          "value": "Trade name MAC 5500 ECG Analysis System; 21 CFR 870.2340 Electrocardiograph DPS; 870.1425 Programmable Diagnostic Computer DQK; 870.2920 telephone ECG transmitter/receiver DHX; predicate K042177",
-          "source": "K073625 p1",
-          "status": "related_base_clearance_only"
+          "name": "Device description (K110266)",
+          "value": "MAC 5500 HD and MAC 3500 acquire/analyze/display/record ECG signals from surface electrodes; consist of processing unit and patient acquisition module; deliver 3/6/12/15 lead ECGs, interpretive analysis, 12/15-lead full-size reports; MAC 5500 HD additionally delivers vector loops and can be upgraded with high-resolution signal averaging of QRS/P waves; MAC 5500 HD uses external CAM HD patient data acquisition module (closer to patient improves signal fidelity/reduces noise); MAC 3500 has acquisition module integrated; alphanumeric keyboard, full VGA display etc.",
+          "source": "K110266 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Classification/predicates",
+          "value": "Electrocardiograph 21 CFR 870.2340 DPS; Programmable Diagnostic Computer 870.1425 DQK; Telephone Electrocardiograph Transmitter and Receiver 870.2920 DXH; Class II; predicate MAC 5500 ECG Analysis System K073625; MAC 5500 HD distinct from MAC 3500 and MAC 2000; later clearances separate",
+          "source": "K110266 p1",
+          "status": "verified_regulatory"
         }
       ],
       "not_verified": [
         "K073625 is MAC 5500 base ECG system, NOT specifically MAC 5500 HD; HD-specific clearance/features not confirmed",
         "Do not treat these base MAC 5500 specs as verified HD performance",
-        "UDI no match, official GE page/IFU pending"
+        "UDI no match, official GE page/IFU pending",
+        "Exact decision date not extracted from PDF header; UDI mapping pending",
+        "MAC 3500/MAC 2000 not merged; specific display/battery specs not extracted"
       ],
       "quality_flags": [
         "No exact UDI; C-level gap",
-        "Related base MAC 5500 clearance recorded only; MAC 5500 HD remains C pending HD-specific evidence"
+        "Related base MAC 5500 clearance recorded only; MAC 5500 HD remains C pending HD-specific evidence",
+        "Upgraded C->B with K110266 MAC 5500 HD-specific 510k (supersedes earlier base-only caveat)"
       ]
     },
     {
