@@ -7,3 +7,7 @@ PRODUCT_FOLLOW_SCRIPT = "(function(){\r\r\r\r\r\n  var host=document.querySelect
 
 # Round 18/200: skip offscreen daily-card layout; intrinsic heights calibrated from Chrome baseline (261px desktop, 347px mobile).
 STYLE = STYLE + "\n.daily-item{content-visibility:auto;contain-intrinsic-size:auto 261px}\n@media (max-width:640px){.daily-item{contain-intrinsic-size:auto 347px}}\n"
+
+
+# Round 31/200: My Radar disclosure summary gets a 36px minimum touch target.
+STYLE = STYLE + "\n.mr-root summary{min-height:36px;padding-top:2px;padding-bottom:2px;box-sizing:border-box}\n"
