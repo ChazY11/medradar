@@ -72,19 +72,43 @@
       "title": "Ethicon ENSEAL X1 fact sheet PDF",
       "access": "curl HTTP403 HTML; not downloaded",
       "evidence_grade": "C"
+    },
+    {
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K201066.pdf",
+      "title": "FDA K201066 510(k) Summary — Ethicon ENSEAL X1 Curved Jaw Tissue Sealers (8 pages)",
+      "evidence_grade": "A"
     }
   ],
-  "parameters": [],
-  "not_verified": [
-    "Official J&J/Ethicon numeric specs not directly accessed (HTTP403); vessel 7mm snippet not used as verified",
-    "Jaw length/width, shaft lengths per UDI model (NSLX137C/145C/120L), shaft diameter, sealing/transection time, generator compatibility not extracted",
-    "NSLX120L shaft length mapping not confirmed",
-    "Full IFU/clinical/regulatory performance not extracted"
+  "parameters": [
+    {
+      "name": "Device description (K201066 p2)",
+      "value": "ENSEAL X1 Tissue Sealer: sterile, single-patient-use surgical instrument to coagulate and transect vessels up to and including 7 mm diameter, tissue and/or vascular bundles; soft tissue only; consists of grip housing assembly, rotating shaft, movable jaw, knife; shaft rotates 360 degrees; jaws normally open, partially/fully closed by handle; separate seal and cut capabilities; lower jaw usable open/closed to deliver energy; bipolar energy delivered when SEAL button or MIN foot pedal pressed; power cord permanently attached to device; designed for use exclusively with Ethicon Generator G11 (GEN11) software version 2016-1 or later, packaged separately",
+      "source": "K201066 p2",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Indications (K201066)",
+      "value": "Bipolar electrosurgical instruments for use with an electrosurgical generator; intended during open or laparoscopic surgical procedures to cut and seal vessels and to cut, grasp and dissect tissue during surgery; indications include open and laparoscopic general, gynecological, urological (remainder of list not fully extracted); Class II 21 CFR 878.4400 Electrosurgical Cutting and Coagulation Device and Accessories, Product Code GEI",
+      "source": "K201066 Indications for Use",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Models/regulatory",
+      "value": "Curved Jaw 25 cm, 37 cm, 45 cm shaft lengths; K201066 decision 2021-01-22; Ethicon Endo-Surgery, LLC; UDI models NSLX137C/NSLX145C/NSLX120L separately retained; K172580/K163548 family records separate",
+      "source": "K201066 p1 + openFDA",
+      "status": "verified_regulatory"
+    }
   ],
-  "grade": "C",
+  "not_verified": [
+    "Full indications list beyond general/gyn/urology not completely extracted",
+    "Exact UDI mapping to 25/37/45cm not fully verified",
+    "Official J&J/Ethicon page 403; FDA K201066 used as official evidence"
+  ],
+  "grade": "B",
   "quality_flags": [
     "Exact UDI model records isolated from 26 Ethicon/Enseal records; general Enseal G2 and other models excluded",
     "K201066 is ENSEAL X1 Curved Jaw 25/37/45 cm; do not mix large jaw/straight jaw or other Enseal families",
-    "Official page/fact sheet 403; do not fabricate numeric specs"
+    "Official page/fact sheet 403; do not fabricate numeric specs",
+    "Upgraded C->B with K201066 official 510k; generator compatibility GEN11 software 2016-1 or later explicitly recorded"
   ]
 }
