@@ -3128,6 +3128,36 @@ def _history_block(history: Mapping[str, Any] | None) -> str:
             + _source_line("data/radar/ops_history.jsonl"))
 
 
+def _paper_original_target(paper_id: str) -> tuple[str, str, str] | None:
+    """Return (label, url, source_name) for a real paper identifier; never invent a link."""
+    pid = str(paper_id or "").strip()
+    if not pid:
+        return None
+    up = pid.upper()
+    if re.fullmatch(r"PMC\d+", up):
+        return ("查看论文原文（PMC） ↗", "https://pmc.ncbi.nlm.nih.gov/articles/" + up + "/", "PMC")
+    if re.fullmatch(r"\d{6,9}", pid):
+        return ("查看 PubMed 原文 ↗", "https://pubmed.ncbi.nlm.nih.gov/" + pid + "/", "PubMed")
+    if re.fullmatch(r"10\.\d{4,9}/\S+", pid):
+        from urllib.parse import quote as _quote
+        return ("查看 DOI 原文 ↗", "https://doi.org/" + _quote(pid, safe="/()"), "DOI")
+    return None
+
+
+def _paper_primary_evidence(paper_id: str) -> str:
+    target = _paper_original_target(paper_id)
+    if not target:
+        return ""
+    label, url, source_name = target
+    return ('<div class="paper-primary-evidence" style="margin:12px 0">'
+            f'<a class="paper-primary-link" href="{esc(url)}" target="_blank" rel="noopener noreferrer"'
+            f' aria-label="打开论文原始资料：{esc(source_name)}"'
+            ' style="display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;'
+            'border:1px solid #1a5fb4;border-radius:6px;font-weight:700;text-decoration:none">'
+            f'{esc(label)}</a>'
+            f' <span class="small muted">原始文献来源：{esc(source_name)} · 打开原始论文页面</span></div>')
+
+
 def _degraded_paper_block(paper_id: str) -> str:
     """When the only text we hold is a cache entry, say which level it is before showing it.
 
@@ -3161,6 +3191,7 @@ def _degraded_paper_block(paper_id: str) -> str:
         '这不是全文：没有方法、结果数字与图表，引用前请核对原文。'
         '完整口径（哪些是作者摘要、哪些是 PMC 正文节选、哪些源方本来就没有）写在 '
         '<a href="/preprints">只有元数据的论文</a>。</p></div>'
+        f'{_paper_primary_evidence(paper_id)}'
         f'{text_html}')
 
 
@@ -12566,6 +12597,7 @@ def paper_page(*, record: Mapping[str, Any] | None, terms: Sequence[Mapping[str,
                   f'<input type="search" name="id" value="{esc(paper_id)}" '
                   'aria-label="论文编号或标题关键词">'
                   '<button type="submit">反查</button></form>'
+                  + _paper_primary_evidence(paper_id)
                   + found
                   + (f'<p class="small muted">例如：'
                      + " · ".join(f'<a href="/paper?id={esc(s)}">{esc(s)}</a>' for s in suggestions[:4])
@@ -12596,10 +12628,10 @@ def paper_page(*, record: Mapping[str, Any] | None, terms: Sequence[Mapping[str,
     body = f"""
 {_crumbs([("首页", "/"), ("论文索引", "/preprints"), (paper_id, "")])}
 {_paper_verdict(paper_id, terms, brands, record)}
-{_degraded_paper_block(paper_id) if not record else '<p class="small muted">你读到的是：<b>索引里的全文条目</b>'
-                                             '（不是摘要级降级）。带 <code>abstract_level</code> 的才是降级记录。</p>'}
+{_degraded_paper_block(paper_id) if not record else '<p class="small muted">你读到的是：<b>索引里的全文条目</b>（不是仅摘要的降级记录）。</p>'}
 <p class="small muted"><a href="/">← 重新查询</a></p>
 <h1>{esc(record.get("title") or paper_id)}</h1>
+{_paper_primary_evidence(paper_id)}
 <p class="small muted">导出：<a href="/download?kind=paper&format=md&q={esc(paper_id)}">Markdown</a>
  · <a href="/download?kind=paper&format=csv&q={esc(paper_id)}">CSV</a>
  · <a href="/download?kind=paper&format=json&q={esc(paper_id)}">JSON</a>
