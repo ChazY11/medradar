@@ -164,7 +164,7 @@ def factory_verified_html(slug):
             '<div class="fv-badge">FLAGSHIP FACTORY-001 · 批次核验档案（代理核验）</div>'
             '<h1>' + title + '</h1><p class="fp-sub" lang="en">' + ten + '</p>'
             '<div class="fp-focusbox"><b>阅读边界：</b>本页为 200 款自动化流水线中通过官方契约 QA 零失败与代理核验的批次档案，并非既有十旗舰完整档案；草稿/核验信息与限制逐项列出，不补写未公开或未核实内容。</div>'
-            '<div class="fv-meta"><div><b>K 号</b>' + _e(str(idn.get("k_number") or "—")) + '</div><div><b>申请人 / 制造商</b>'
+            '<div class="fv-meta">' + ('<div><b>产品族 / 领域</b>' + _e(str((d.get("product_family") or {}).get("name_zh") or "—")) + ((' · ' + _e(str((d.get("product_family") or {}).get("category") or ""))) if (d.get("product_family") or {}).get("category") else '') + '</div><div><b>目录名（中文）</b>' + _e(str((d.get("product_family") or {}).get("catalog_name_zh") or "—")) + '</div>') + '<div><b>K 号</b>' + _e(str(idn.get("k_number") or "—")) + '</div><div><b>申请人 / 制造商</b>'
             + _e(str(idn.get("manufacturer") or "—")) + '</div><div><b>产品代码</b>' + _e(str(idn.get("product_code") or "—"))
             + '</div><div><b>UDI-DI</b>' + _e(str(idn.get("udi_di") or "—")) + '</div><div><b>核验时间</b><time datetime="'
             + _e(str(rev.get("reviewed_at") or "")) + '">' + _e(str(rev.get("reviewed_at") or "—")) + '</time></div><div><b>核验者</b>' + _e(str(rev.get("reviewer") or "—")) + '</div></div>'
