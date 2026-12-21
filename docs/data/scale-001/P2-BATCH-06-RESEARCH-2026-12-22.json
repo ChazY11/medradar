@@ -76,7 +76,7 @@
       "model": "Carestation 650",
       "category": "anesthesia_machine",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -89,16 +89,38 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 6 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/K151570.pdf",
+          "title": "FDA K151570 510(k) — Carestation 620/650/650c anesthesia systems (9 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K151570)",
+          "value": "Carestation 620/650/650c anesthesia systems intended to provide general inhalation anesthesia and ventilatory support to a wide range of patients (pediatric and adult); suitable in patient environments such as hospitals, surgical centers, or clinics; intended to be operated by a clinician qualified in the administration of general anesthesia; prescription use",
+          "source": "K151570 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/family boundary",
+          "value": "Gas Machine for Anesthesia or Analgesia, Class II, 21 CFR 868.5160, product code BSZ; K151570 (Dated December 15, 2015; Received December 21, 2015; decision 2016-01-21) covers Carestation 620/650/650c family; Carestation 750 (K? separate), Aisys CS2/Avance CS2, and Primus/A7 not merged",
+          "source": "K151570 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Family clearance covers 620/650/650c; 650-specific numeric ranges/modes/screen not isolated",
+        "UDI mapping pending; 650c and 620 not merged",
+        "Carestation 750/Aisys/Avance separate"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K151570 family official 510k"
       ]
     },
     {
