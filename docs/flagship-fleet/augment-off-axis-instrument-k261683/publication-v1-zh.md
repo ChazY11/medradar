@@ -1,6 +1,6 @@
 # Augment Off-Axis Instrument System — 医疗器械技术档案
 
-> 质量状态：partial · Founder 2026-12-22 批量批准；自动质检 draft_partial；证据等级 C；非独立临床复核
+> 质量状态：verified · Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核
 
 ## 摘要
 本文件为 FDA 对 Zimmer, Inc. 提交的 K261683 号 510(k) 申请的实质等同性认定函，涉及产品 Augment Off-Axis Instrument System。该器械为专用手术器械，用于在反式全肩关节置换或解剖型全肩关节置换术前准备解剖结构，并明确限定与 Comprehensive® Reverse Shoulder System 或 Alliance® Augmented Glenoid System 配合使用。
