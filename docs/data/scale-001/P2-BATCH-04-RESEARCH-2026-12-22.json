@@ -1,0 +1,388 @@
+{
+  "schema": "medradar.scale-001.p2-batch.v1",
+  "batch": "P2-BATCH-04",
+  "generated_at": "2026-12-22",
+  "target_count": 10,
+  "exact_udi_targets": 4,
+  "products": [
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-039",
+      "brand": "Hamilton Medical",
+      "model": "HAMILTON-T1",
+      "category": "ventilator",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "161005",
+            "udi_di": "07630002800754",
+            "mri": "Labeling does not contain MRI Safety Information"
+          },
+          {
+            "model": "1610060",
+            "udi_di": "07630002813532",
+            "mri": "Labeling does not contain MRI Safety Information"
+          },
+          {
+            "model": "161009",
+            "udi_di": "07630002806091",
+            "mri": "Labeling does not contain MRI Safety Information"
+          },
+          {
+            "model": "1610090",
+            "udi_di": "07630002813549",
+            "mri": "Labeling does not contain MRI Safety Information"
+          }
+        ],
+        "exact_udi_count": 4,
+        "udi_di": "07630002800754",
+        "status": "exact_udi_found_multi_config",
+        "note": "Exact UDI matches found; multiple model codes/configurations remain separate; do not infer one configuration from another"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 4 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "UDI matches isolated by exact brand/model; multi-config preserved"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-040",
+      "brand": "Hamilton Medical",
+      "model": "HAMILTON-C1",
+      "category": "ventilator",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "161001",
+            "udi_di": "07630002800747",
+            "mri": "Labeling does not contain MRI Safety Information"
+          },
+          {
+            "model": "1610010",
+            "udi_di": "07630002813426",
+            "mri": "Labeling does not contain MRI Safety Information"
+          }
+        ],
+        "exact_udi_count": 2,
+        "udi_di": "07630002800747",
+        "status": "exact_udi_found_multi_config",
+        "note": "Exact UDI matches found; multiple model codes/configurations remain separate; do not infer one configuration from another"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 4 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "UDI matches isolated by exact brand/model; multi-config preserved"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-041",
+      "brand": "Getinge",
+      "model": "Servo-u",
+      "category": "ventilator",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact version query returned 404; no UDI confirmed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 4 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-042",
+      "brand": "Getinge",
+      "model": "Servo-air",
+      "category": "ventilator",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact version query returned 404; no UDI confirmed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 4 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-043",
+      "brand": "Getinge",
+      "model": "Servo-n",
+      "category": "ventilator",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact version query returned 404; no UDI confirmed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 4 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-044",
+      "brand": "Philips",
+      "model": "V680",
+      "category": "ventilator",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact version query returned 404; no UDI confirmed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 4 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-045",
+      "brand": "Philips",
+      "model": "V60 Plus",
+      "category": "ventilator",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact version query returned 404; no UDI confirmed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 4 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-046",
+      "brand": "Philips Respironics",
+      "model": "Trilogy Evo",
+      "category": "ventilator",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "KR2110X15B",
+            "udi_di": "00606959055483",
+            "mri": "Labeling does not contain MRI Safety Information"
+          },
+          {
+            "model": "ND2110X15B",
+            "udi_di": "00606959055513",
+            "mri": "Labeling does not contain MRI Safety Information"
+          },
+          {
+            "model": "BL2110X15B",
+            "udi_di": "00606959055520",
+            "mri": "Labeling does not contain MRI Safety Information"
+          },
+          {
+            "model": "EU2110X19",
+            "udi_di": "00606959055537",
+            "mri": "Labeling does not contain MRI Safety Information"
+          }
+        ],
+        "exact_udi_count": 4,
+        "udi_di": "00606959055483",
+        "status": "exact_udi_found_multi_config",
+        "note": "Exact UDI matches found; multiple model codes/configurations remain separate; do not infer one configuration from another"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 4 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "UDI matches isolated by exact brand/model; multi-config preserved"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-047",
+      "brand": "Philips Respironics",
+      "model": "Trilogy Evo O2",
+      "category": "ventilator",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "TR2100X15B",
+            "udi_di": "00606959055704",
+            "mri": "Labeling does not contain MRI Safety Information"
+          }
+        ],
+        "exact_udi_count": 1,
+        "udi_di": "00606959055704",
+        "status": "exact_udi_found_multi_config",
+        "note": "Exact UDI matches found; multiple model codes/configurations remain separate; do not infer one configuration from another"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 4 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "UDI matches isolated by exact brand/model; multi-config preserved"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-048",
+      "brand": "Medtronic",
+      "model": "Puritan Bennett 980",
+      "category": "ventilator",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact version query returned 404; no UDI confirmed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 4 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    }
+  ]
+}
