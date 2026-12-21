@@ -339,7 +339,7 @@
       "model": "AVEIR VR",
       "category": "cardiovascular_ep",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -352,16 +352,36 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 16 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/P150035B.pdf",
+          "title": "FDA P150035 SSED — Aveir VR Leadless System (39 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (P150035 SSED)",
+          "value": "Aveir Leadless Pacemaker indicated for patients with bradycardia and: normal sinus rhythm with only rare episodes of A-V block or sinus arrest; chronic atrial fibrillation; severe physical disability; Rate-Modulated Pacing indicated for chronotropic incompetence and those who would benefit from increased stimulation rates concurrent with physical activity; MR Conditional (per Abbott MRI-Ready Leadless System Manual); Delivery Catheter intended for peripheral vasculature and cardiovascular system to deliver/manipulate leadless pacemaker including implanting in target chamber; Link Module used with Merlin PCS Programmer to interrogate/program pacemaker and monitor function during implant/retrieval/follow-up",
+          "source": "P150035 SSED",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Contraindications/scope (P150035 SSED)",
+          "value": "Aveir LP contraindicated with co-implanted ICD (high-voltage shocks damage pacemaker/could reduce shock effectiveness); single-chamber ventricular demand pacing relatively contraindicated with pacemaker syndrome, retrograde VA conduction, or arterial BP drop with ventricular pacing; rate-responsive pacing contraindicated with intolerance of high sensor-driven rates; contraindicated with implanted vena cava filter or mechanical tricuspid valve; known allergy to components; MR contraindications per MRI Procedure Manual; no contraindications for Link Module; PMA approved 2022-03-31",
+          "source": "P150035 SSED",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/PMA records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Later P150035 supplements (DR, delivery catheters etc) and P880086 dual-chamber separate; battery longevity numeric not extracted; UDI mapping pending"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with P150035 official SSED"
       ]
     },
     {
