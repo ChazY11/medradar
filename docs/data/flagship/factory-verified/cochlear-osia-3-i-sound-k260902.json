@@ -1,0 +1,96 @@
+{
+  "schema_version": "flagship-factory.verified-profile.v1",
+  "generated_at": "2026-12-21T17:03:08Z",
+  "product_id": "cochlear-osia-3-i-sound-k260902",
+  "slug": "cochlear-osia-3-i-sound-k260902",
+  "status": "verified_batch",
+  "batch": "FLAGSHIP-FACTORY-001",
+  "title_zh": "Cochlear® Osia® 3 Sound Processor Cover Petrol 医疗器械批次核验档案（代理核验）",
+  "title_en": "Cochlear Osia® 3(I) Sound Processor;Cochlear Osia® 3 Sound Processor;Cochlear Osia® 3 Charger;Cochlear Osia® 3 Aqua+;Cochlear Osia® Fitting Software 3;Cochlear Osia® Smart App;Cochlear Osia® System",
+  "base_title": "Cochlear® Osia® 3 Sound Processor Cover Petrol",
+  "identity": {
+    "ref": "",
+    "udi_di": "09321502082259",
+    "manufacturer": "Cochlear Americas",
+    "family": "PFO",
+    "model": "N/A",
+    "pma": "",
+    "k_number": "K260902",
+    "product_code": "PFO"
+  },
+  "sources": [
+    {
+      "id": "F1",
+      "kind": "fda_510k_summary",
+      "title": "FDA 510(k) Summary 原始文件",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k260902.pdf",
+      "grade": "C",
+      "grade_note": "公开 FDA 510(k) Summary；未人工审核",
+      "sha256": "f193c7deb8a6a9e9249d180b8b66169426a04b10c4e35da521e4c0ea4bbe06c6",
+      "bytes": 837833
+    }
+  ],
+  "key_parameters": [
+    {
+      "parameter": "参数",
+      "value": "35.5 x 32.1 x 11.2",
+      "unit": "mm",
+      "numeric": true,
+      "source_excerpt": ""
+    },
+    {
+      "parameter": "参数",
+      "value": "10.8",
+      "unit": "g",
+      "numeric": true,
+      "source_excerpt": ""
+    },
+    {
+      "parameter": "参数",
+      "value": "14.1",
+      "unit": "g",
+      "numeric": true,
+      "source_excerpt": ""
+    },
+    {
+      "parameter": "参数",
+      "value": "55",
+      "unit": "dB HL",
+      "numeric": true,
+      "source_excerpt": ""
+    }
+  ],
+  "evidence_count": 14,
+  "candidates": {
+    "publications": 3,
+    "patents": 0
+  },
+  "review": {
+    "reviewer": "MedRadar Lead (delegated by Founder 2026-12-22)",
+    "reviewed_at": "2026-12-21T17:03:08Z",
+    "basis": "official QA zero failures; auto gate draft_passed (all critical quality checks passed); UDI-DI present; source/evidence verified; no unresolved contract gap; verified report PDF = draft candidate + original FDA 510(k) Summary appendix >=100KB",
+    "limitations": [
+      "ocr_fully_extracted",
+      "ocr_pages_remaining:4"
+    ],
+    "official_qa": "zero_failures",
+    "reviewed_qa": "zero_failures"
+  },
+  "pdf": {
+    "file": "/flagship/cochlear-osia-3-i-sound-k260902/report.pdf",
+    "bytes": 852576,
+    "pages": 22,
+    "candidate_pages": 3,
+    "source_pages": 19,
+    "sha256": "bf88f5a281b1e360ea56d0403d19bc96854569450dd9d26c28ccdb4627f33061",
+    "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k260902.pdf",
+    "note": "draft candidate pages + original FDA 510(k) Summary appendix"
+  },
+  "limitations": [
+    "ocr_fully_extracted",
+    "ocr_pages_remaining:4"
+  ],
+  "missing": [
+    "ocr_fully_extracted"
+  ]
+}

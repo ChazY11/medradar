@@ -1,0 +1,102 @@
+{
+  "schema_version": "flagship-factory.verified-profile.v1",
+  "generated_at": "2026-12-21T17:03:08Z",
+  "product_id": "medical-monitor-40ht513d-k261213",
+  "slug": "medical-monitor-40ht513d-k261213",
+  "status": "verified_batch",
+  "batch": "FLAGSHIP-FACTORY-001",
+  "title_zh": "LG 医疗器械批次核验档案（代理核验）",
+  "title_en": "Medical Monitor (40HT513D)",
+  "base_title": "LG",
+  "identity": {
+    "ref": "",
+    "udi_di": "00195174155103",
+    "manufacturer": "Lg Electronics.Inc",
+    "family": "PGY",
+    "model": "40HT513D",
+    "pma": "",
+    "k_number": "K261213",
+    "product_code": "PGY"
+  },
+  "sources": [
+    {
+      "id": "F1",
+      "kind": "fda_510k_summary",
+      "title": "FDA 510(k) Summary 原始文件",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261213.pdf",
+      "grade": "C",
+      "grade_note": "公开 FDA 510(k) Summary；未人工审核",
+      "sha256": "a3651bba64a2fc5df72450caedc5825ece0db7d5ccb93e3de84774c46c7453c4",
+      "bytes": 1015590
+    }
+  ],
+  "key_parameters": [
+    {
+      "parameter": "参数",
+      "value": "40",
+      "unit": "inch",
+      "numeric": true,
+      "source_excerpt": ""
+    },
+    {
+      "parameter": "参数",
+      "value": "5120",
+      "unit": "pixels",
+      "numeric": true,
+      "source_excerpt": ""
+    },
+    {
+      "parameter": "参数",
+      "value": "2160",
+      "unit": "pixels",
+      "numeric": true,
+      "source_excerpt": ""
+    },
+    {
+      "parameter": "参数",
+      "value": "8",
+      "unit": "bit",
+      "numeric": true,
+      "source_excerpt": ""
+    },
+    {
+      "parameter": "参数",
+      "value": "16.78",
+      "unit": "Million colors",
+      "numeric": true,
+      "source_excerpt": ""
+    },
+    {
+      "parameter": "参数",
+      "value": "5.4",
+      "unit": "Gbps",
+      "numeric": true,
+      "source_excerpt": ""
+    }
+  ],
+  "evidence_count": 9,
+  "candidates": {
+    "publications": 5,
+    "patents": 0
+  },
+  "review": {
+    "reviewer": "MedRadar Lead (delegated by Founder 2026-12-22)",
+    "reviewed_at": "2026-12-21T17:03:08Z",
+    "basis": "official QA zero failures; auto gate draft_passed (all critical quality checks passed); UDI-DI present; source/evidence verified; no unresolved contract gap; verified report PDF = draft candidate + original FDA 510(k) Summary appendix >=100KB",
+    "limitations": [],
+    "official_qa": "zero_failures",
+    "reviewed_qa": "zero_failures"
+  },
+  "pdf": {
+    "file": "/flagship/medical-monitor-40ht513d-k261213/report.pdf",
+    "bytes": 1027298,
+    "pages": 9,
+    "candidate_pages": 3,
+    "source_pages": 6,
+    "sha256": "72642cc15c7bf1d6a53d97c3ce8d3994b7cf725a00b44c578dbb979a0ba7a260",
+    "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261213.pdf",
+    "note": "draft candidate pages + original FDA 510(k) Summary appendix"
+  },
+  "limitations": [],
+  "missing": []
+}

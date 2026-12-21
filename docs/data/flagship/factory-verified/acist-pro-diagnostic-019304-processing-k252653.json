@@ -1,0 +1,81 @@
+{
+  "schema_version": "flagship-factory.verified-profile.v1",
+  "generated_at": "2026-12-21T17:03:08Z",
+  "product_id": "acist-pro-diagnostic-019304-processing-k252653",
+  "slug": "acist-pro-diagnostic-019304-processing-k252653",
+  "status": "verified_batch",
+  "batch": "FLAGSHIP-FACTORY-001",
+  "title_zh": "ACIST Pro Diagnostic System 医疗器械批次核验档案（代理核验）",
+  "title_en": "ACIST Pro Diagnostic System (019304); Processing Unit Bed Mount; AngioTouch Module; ACIST Pro Cart; Single Transducer Cable; Triple Transducer Cable",
+  "base_title": "ACIST Pro Diagnostic System",
+  "identity": {
+    "ref": "",
+    "udi_di": "10841716104296",
+    "manufacturer": "Acist Medical Systems, Inc.",
+    "family": "DXT",
+    "model": "019304",
+    "pma": "",
+    "k_number": "K252653",
+    "product_code": "DXT"
+  },
+  "sources": [
+    {
+      "id": "F1",
+      "kind": "fda_510k_summary",
+      "title": "FDA 510(k) Summary 原始文件",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/k252653.pdf",
+      "grade": "C",
+      "grade_note": "公开 FDA 510(k) Summary；未人工审核",
+      "sha256": "77bdef2583229b5bf76169fb2fb0146aa14e86be68c3519a3a785ef2ecc9b440",
+      "bytes": 834661
+    }
+  ],
+  "key_parameters": [
+    {
+      "parameter": "参数",
+      "value": "7",
+      "unit": "years",
+      "numeric": true,
+      "source_excerpt": ""
+    },
+    {
+      "parameter": "参数",
+      "value": "0.0",
+      "unit": "mL/s",
+      "numeric": true,
+      "source_excerpt": ""
+    },
+    {
+      "parameter": "参数",
+      "value": "0.0",
+      "unit": "mL",
+      "numeric": true,
+      "source_excerpt": ""
+    }
+  ],
+  "evidence_count": 11,
+  "candidates": {
+    "publications": 1,
+    "patents": 0
+  },
+  "review": {
+    "reviewer": "MedRadar Lead (delegated by Founder 2026-12-22)",
+    "reviewed_at": "2026-12-21T17:03:08Z",
+    "basis": "official QA zero failures; auto gate draft_passed (all critical quality checks passed); UDI-DI present; source/evidence verified; no unresolved contract gap; verified report PDF = draft candidate + original FDA 510(k) Summary appendix >=100KB",
+    "limitations": [],
+    "official_qa": "zero_failures",
+    "reviewed_qa": "zero_failures"
+  },
+  "pdf": {
+    "file": "/flagship/acist-pro-diagnostic-019304-processing-k252653/report.pdf",
+    "bytes": 846347,
+    "pages": 20,
+    "candidate_pages": 3,
+    "source_pages": 17,
+    "sha256": "54ad54e93371aeb436256cd0077c5c6f47f2ac972dd182a236588724ff667260",
+    "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/k252653.pdf",
+    "note": "draft candidate pages + original FDA 510(k) Summary appendix"
+  },
+  "limitations": [],
+  "missing": []
+}

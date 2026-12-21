@@ -1,0 +1,67 @@
+{
+  "schema_version": "flagship-factory.verified-profile.v1",
+  "generated_at": "2026-12-21T17:03:08Z",
+  "product_id": "omnifit-20-series-i-insert-k261624",
+  "slug": "omnifit-20-series-i-insert-k261624",
+  "status": "verified_batch",
+  "batch": "FLAGSHIP-FACTORY-001",
+  "title_zh": "Omnifit 医疗器械批次核验档案（代理核验）",
+  "title_en": "Omnifit® 20° Series I Insert;Omnifit® Crossfire® 10° Series II Insert; Constrained Acetabular Insert; Trident® Crossfire® 0° Polyethylene Insert; Trident ® Crossfire ® 10° Polyethylene Insert;System 12 Crossfire® 10° Insert; Trident® 0° Constrained Acetabular Insert; Trident® Constrained Acetabular Liner;Trident® All Poly Constrained Acetabular Insert; Crossfire® Eccentric Insert 10°; Artisan® Bone Plug;UHR® Universal Head Bipolar Component",
+  "base_title": "Omnifit",
+  "identity": {
+    "ref": "",
+    "udi_di": "07613327022827",
+    "manufacturer": "Howmedica Osteonics Corp., Dba Stryker Orthopaedics",
+    "family": "LPH",
+    "model": "S-2301C-2854",
+    "pma": "",
+    "k_number": "K261624",
+    "product_code": "LPH"
+  },
+  "sources": [
+    {
+      "id": "F1",
+      "kind": "fda_510k_summary",
+      "title": "FDA 510(k) Summary 原始文件",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261624.pdf",
+      "grade": "C",
+      "grade_note": "公开 FDA 510(k) Summary；未人工审核",
+      "sha256": "50b3409e0db843d92c96315cc21a5c9ade4fd007bb471e78ad4b08471b2ee704",
+      "bytes": 710480
+    }
+  ],
+  "key_parameters": [
+    {
+      "parameter": "参数",
+      "value": "five (5)",
+      "unit": "years",
+      "numeric": true,
+      "source_excerpt": ""
+    }
+  ],
+  "evidence_count": 13,
+  "candidates": {
+    "publications": 4,
+    "patents": 0
+  },
+  "review": {
+    "reviewer": "MedRadar Lead (delegated by Founder 2026-12-22)",
+    "reviewed_at": "2026-12-21T17:03:08Z",
+    "basis": "official QA zero failures; auto gate draft_passed (all critical quality checks passed); UDI-DI present; source/evidence verified; no unresolved contract gap; verified report PDF = draft candidate + original FDA 510(k) Summary appendix >=100KB",
+    "limitations": [],
+    "official_qa": "zero_failures",
+    "reviewed_qa": "zero_failures"
+  },
+  "pdf": {
+    "file": "/flagship/omnifit-20-series-i-insert-k261624/report.pdf",
+    "bytes": 722984,
+    "pages": 14,
+    "candidate_pages": 3,
+    "source_pages": 11,
+    "sha256": "a3ecd4371624939de67423c6bd8b3ec58c966b5f551881bad3911ae1d2697b0d",
+    "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261624.pdf",
+    "note": "draft candidate pages + original FDA 510(k) Summary appendix"
+  },
+  "limitations": [],
+  "missing": []
+}

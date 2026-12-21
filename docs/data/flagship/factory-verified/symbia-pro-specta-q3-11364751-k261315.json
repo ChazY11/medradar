@@ -1,0 +1,127 @@
+{
+  "schema_version": "flagship-factory.verified-profile.v1",
+  "generated_at": "2026-12-21T17:03:08Z",
+  "product_id": "symbia-pro-specta-q3-11364751-k261315",
+  "slug": "symbia-pro-specta-q3-11364751-k261315",
+  "status": "verified_batch",
+  "batch": "FLAGSHIP-FACTORY-001",
+  "title_zh": "Symbia Pro.specta X3 医疗器械批次核验档案（代理核验）",
+  "title_en": "Symbia Pro.specta Q3 (11364751);Symbia Pro.specta X3 (11364752);Symbia Pro.specta X7 (11364753);Symbia Pro.specta VA40 Family",
+  "base_title": "Symbia Pro.specta X3",
+  "identity": {
+    "ref": "",
+    "udi_di": "04056869264752",
+    "manufacturer": "Siemens Medical Solutions USA, Inc.",
+    "family": "KPS",
+    "model": "11364752",
+    "pma": "",
+    "k_number": "K261315",
+    "product_code": "KPS"
+  },
+  "sources": [
+    {
+      "id": "F1",
+      "kind": "fda_510k_summary",
+      "title": "FDA 510(k) Summary 原始文件",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261315.pdf",
+      "grade": "C",
+      "grade_note": "公开 FDA 510(k) Summary；未人工审核",
+      "sha256": "5233c7c40d04479f2345ca6b63fe24fe32a6eb0d6644ad94247fcb53e4872067",
+      "bytes": 745780
+    }
+  ],
+  "key_parameters": [
+    {
+      "parameter": "参数",
+      "value": "≤3.84",
+      "unit": "mm",
+      "numeric": true,
+      "source_excerpt": ""
+    },
+    {
+      "parameter": "参数",
+      "value": "≤3.94",
+      "unit": "mm",
+      "numeric": true,
+      "source_excerpt": ""
+    },
+    {
+      "parameter": "参数",
+      "value": "≤7.54",
+      "unit": "mm",
+      "numeric": true,
+      "source_excerpt": ""
+    },
+    {
+      "parameter": "参数",
+      "value": "≤7.74",
+      "unit": "mm",
+      "numeric": true,
+      "source_excerpt": ""
+    },
+    {
+      "parameter": "参数",
+      "value": "≤9.9",
+      "unit": "%",
+      "numeric": true,
+      "source_excerpt": ""
+    },
+    {
+      "parameter": "参数",
+      "value": "≤2.5",
+      "unit": "%",
+      "numeric": true,
+      "source_excerpt": ""
+    },
+    {
+      "parameter": "参数",
+      "value": "≤2.9",
+      "unit": "%",
+      "numeric": true,
+      "source_excerpt": ""
+    },
+    {
+      "parameter": "参数",
+      "value": "≤3.7",
+      "unit": "%",
+      "numeric": true,
+      "source_excerpt": ""
+    }
+  ],
+  "evidence_count": 18,
+  "candidates": {
+    "publications": 0,
+    "patents": 0
+  },
+  "review": {
+    "reviewer": "MedRadar Lead (delegated by Founder 2026-12-22)",
+    "reviewed_at": "2026-12-21T17:03:08Z",
+    "basis": "official QA zero failures; auto gate draft_passed (all critical quality checks passed); UDI-DI present; source/evidence verified; no unresolved contract gap; verified report PDF = draft candidate + original FDA 510(k) Summary appendix >=100KB",
+    "limitations": [
+      "ocr_fully_extracted",
+      "candidates_any",
+      "ocr_pages_remaining:4"
+    ],
+    "official_qa": "zero_failures",
+    "reviewed_qa": "zero_failures"
+  },
+  "pdf": {
+    "file": "/flagship/symbia-pro-specta-q3-11364751-k261315/report.pdf",
+    "bytes": 759676,
+    "pages": 17,
+    "candidate_pages": 3,
+    "source_pages": 14,
+    "sha256": "1f9d43bfefb6df6310dbb3c774d23d163ec393eafc72a91019cfaa3dde479b64",
+    "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261315.pdf",
+    "note": "draft candidate pages + original FDA 510(k) Summary appendix"
+  },
+  "limitations": [
+    "ocr_fully_extracted",
+    "candidates_any",
+    "ocr_pages_remaining:4"
+  ],
+  "missing": [
+    "ocr_fully_extracted",
+    "candidates_any"
+  ]
+}

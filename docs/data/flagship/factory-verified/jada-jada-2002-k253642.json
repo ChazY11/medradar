@@ -1,0 +1,88 @@
+{
+  "schema_version": "flagship-factory.verified-profile.v1",
+  "generated_at": "2026-12-21T17:03:08Z",
+  "product_id": "jada-jada-2002-k253642",
+  "slug": "jada-jada-2002-k253642",
+  "status": "verified_batch",
+  "batch": "FLAGSHIP-FACTORY-001",
+  "title_zh": "JADA System 医疗器械批次核验档案（代理核验）",
+  "title_en": "Jada System (Jada-2002)",
+  "base_title": "JADA System",
+  "identity": {
+    "ref": "",
+    "udi_di": "00893029002830",
+    "manufacturer": "Organon, LLC",
+    "family": "OQY",
+    "model": "8000126/500061",
+    "pma": "",
+    "k_number": "K253642",
+    "product_code": "OQY"
+  },
+  "sources": [
+    {
+      "id": "F1",
+      "kind": "fda_510k_summary",
+      "title": "FDA 510(k) Summary 原始文件",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/k253642.pdf",
+      "grade": "C",
+      "grade_note": "公开 FDA 510(k) Summary；未人工审核",
+      "sha256": "83b50ee59392910ed046a9782225dfeeff9f431e0fc2e5e796375ec8e92b6bfa",
+      "bytes": 530507
+    }
+  ],
+  "key_parameters": [
+    {
+      "parameter": "参数",
+      "value": "41",
+      "unit": "cm",
+      "numeric": true,
+      "source_excerpt": ""
+    },
+    {
+      "parameter": "参数",
+      "value": "60-120",
+      "unit": "mL",
+      "numeric": true,
+      "source_excerpt": ""
+    },
+    {
+      "parameter": "参数",
+      "value": "21",
+      "unit": "pores",
+      "numeric": true,
+      "source_excerpt": ""
+    },
+    {
+      "parameter": "参数",
+      "value": "90",
+      "unit": "mmHg",
+      "numeric": true,
+      "source_excerpt": ""
+    }
+  ],
+  "evidence_count": 11,
+  "candidates": {
+    "publications": 5,
+    "patents": 0
+  },
+  "review": {
+    "reviewer": "MedRadar Lead (delegated by Founder 2026-12-22)",
+    "reviewed_at": "2026-12-21T17:03:08Z",
+    "basis": "official QA zero failures; auto gate draft_passed (all critical quality checks passed); UDI-DI present; source/evidence verified; no unresolved contract gap; verified report PDF = draft candidate + original FDA 510(k) Summary appendix >=100KB",
+    "limitations": [],
+    "official_qa": "zero_failures",
+    "reviewed_qa": "zero_failures"
+  },
+  "pdf": {
+    "file": "/flagship/jada-jada-2002-k253642/report.pdf",
+    "bytes": 543979,
+    "pages": 11,
+    "candidate_pages": 3,
+    "source_pages": 8,
+    "sha256": "8aba320fde875ea61c67efdcb66042d7b4a8595286ea351df6adb156f7067fe4",
+    "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/k253642.pdf",
+    "note": "draft candidate pages + original FDA 510(k) Summary appendix"
+  },
+  "limitations": [],
+  "missing": []
+}

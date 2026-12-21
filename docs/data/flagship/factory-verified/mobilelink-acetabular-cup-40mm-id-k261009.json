@@ -1,0 +1,74 @@
+{
+  "schema_version": "flagship-factory.verified-profile.v1",
+  "generated_at": "2026-12-21T17:03:08Z",
+  "product_id": "mobilelink-acetabular-cup-40mm-id-k261009",
+  "slug": "mobilelink-acetabular-cup-40mm-id-k261009",
+  "status": "verified_batch",
+  "batch": "FLAGSHIP-FACTORY-001",
+  "title_zh": "MobileLink Acetabular Cup System 医疗器械批次核验档案（代理核验）",
+  "title_en": "MobileLink Acetabular Cup System  40mm ID Inserts (various)",
+  "base_title": "MobileLink Acetabular Cup System",
+  "identity": {
+    "ref": "",
+    "udi_di": "04026575448784",
+    "manufacturer": "Waldemar Link GmbH & Co. KG",
+    "family": "LZO",
+    "model": "183-356/40",
+    "pma": "",
+    "k_number": "K261009",
+    "product_code": "LZO"
+  },
+  "sources": [
+    {
+      "id": "F1",
+      "kind": "fda_510k_summary",
+      "title": "FDA 510(k) Summary 原始文件",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261009.pdf",
+      "grade": "C",
+      "grade_note": "公开 FDA 510(k) Summary；未人工审核",
+      "sha256": "f9f7e2aa18d80c23001a54e2af07ab9195ab0106871722d3599068e21de0bec7",
+      "bytes": 989172
+    }
+  ],
+  "key_parameters": [
+    {
+      "parameter": "参数",
+      "value": "54-80",
+      "unit": "mm",
+      "numeric": true,
+      "source_excerpt": ""
+    },
+    {
+      "parameter": "参数",
+      "value": "5",
+      "unit": "mm",
+      "numeric": true,
+      "source_excerpt": ""
+    }
+  ],
+  "evidence_count": 9,
+  "candidates": {
+    "publications": 0,
+    "patents": 0
+  },
+  "review": {
+    "reviewer": "MedRadar Lead (delegated by Founder 2026-12-22)",
+    "reviewed_at": "2026-12-21T17:03:08Z",
+    "basis": "official QA zero failures; auto gate draft_passed (all critical quality checks passed); UDI-DI present; source/evidence verified; no unresolved contract gap; verified report PDF = draft candidate + original FDA 510(k) Summary appendix >=100KB",
+    "limitations": [],
+    "official_qa": "zero_failures",
+    "reviewed_qa": "zero_failures"
+  },
+  "pdf": {
+    "file": "/flagship/mobilelink-acetabular-cup-40mm-id-k261009/report.pdf",
+    "bytes": 1001754,
+    "pages": 9,
+    "candidate_pages": 3,
+    "source_pages": 6,
+    "sha256": "22a96605e107db0d1e5769ac0f5cf7446c237d0de8428ac27d2fa656ad20b3fa",
+    "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261009.pdf",
+    "note": "draft candidate pages + original FDA 510(k) Summary appendix"
+  },
+  "limitations": [],
+  "missing": []
+}

@@ -1,0 +1,157 @@
+{
+  "schema_version": "flagship-factory.verified-index.v1",
+  "generated_at": "2026-12-21T17:03:08Z",
+  "batch": "FLAGSHIP-FACTORY-001",
+  "count": 10,
+  "note": "Newhost FLAGSHIP FACTORY-001 批次核验档案（代理核验）；与既有十旗舰完整档案分开标注，不宣称完整旗舰。",
+  "rows": [
+    {
+      "slug": "omnifit-20-series-i-insert-k261624",
+      "title_zh": "Omnifit 医疗器械批次核验档案（代理核验）",
+      "title_en": "Omnifit® 20° Series I Insert;Omnifit® Crossfire® 10° Series II Insert; Constrained Acetabular Insert; Trident® Crossfire® 0° Polyethylene Insert; Trident ® Crossfire ® 10° Polyethylene Insert;System 12 Crossfire® 10° Insert; Trident® 0° Constrained Acetabular Insert; Trident® Constrained Acetabular Liner;Trident® All Poly Constrained Acetabular Insert; Crossfire® Eccentric Insert 10°; Artisan® Bone Plug;UHR® Universal Head Bipolar Component",
+      "manufacturer": "Howmedica Osteonics Corp., Dba Stryker Orthopaedics",
+      "k_number": "K261624",
+      "product_code": "LPH",
+      "udi_di": "07613327022827",
+      "reviewed_at": "2026-12-21T17:03:08Z",
+      "limitations": [],
+      "evidence_count": 13,
+      "pdf": "/flagship/omnifit-20-series-i-insert-k261624/report.pdf"
+    },
+    {
+      "slug": "cochlear-osia-3-i-sound-k260902",
+      "title_zh": "Cochlear® Osia® 3 Sound Processor Cover Petrol 医疗器械批次核验档案（代理核验）",
+      "title_en": "Cochlear Osia® 3(I) Sound Processor;Cochlear Osia® 3 Sound Processor;Cochlear Osia® 3 Charger;Cochlear Osia® 3 Aqua+;Cochlear Osia® Fitting Software 3;Cochlear Osia® Smart App;Cochlear Osia® System",
+      "manufacturer": "Cochlear Americas",
+      "k_number": "K260902",
+      "product_code": "PFO",
+      "udi_di": "09321502082259",
+      "reviewed_at": "2026-12-21T17:03:08Z",
+      "limitations": [
+        "ocr_fully_extracted",
+        "ocr_pages_remaining:4"
+      ],
+      "evidence_count": 14,
+      "pdf": "/flagship/cochlear-osia-3-i-sound-k260902/report.pdf"
+    },
+    {
+      "slug": "mobilelink-acetabular-cup-40mm-id-k261009",
+      "title_zh": "MobileLink Acetabular Cup System 医疗器械批次核验档案（代理核验）",
+      "title_en": "MobileLink Acetabular Cup System  40mm ID Inserts (various)",
+      "manufacturer": "Waldemar Link GmbH & Co. KG",
+      "k_number": "K261009",
+      "product_code": "LZO",
+      "udi_di": "04026575448784",
+      "reviewed_at": "2026-12-21T17:03:08Z",
+      "limitations": [],
+      "evidence_count": 9,
+      "pdf": "/flagship/mobilelink-acetabular-cup-40mm-id-k261009/report.pdf"
+    },
+    {
+      "slug": "dynamis-robotic-surgical-k260369",
+      "title_zh": "Dynamis Robotic Surgical System 医疗器械批次核验档案（代理核验）",
+      "title_en": "Dynamis Robotic Surgical System",
+      "manufacturer": "LEM Surgical AG",
+      "k_number": "K260369",
+      "product_code": "OLO",
+      "udi_di": "07649998256704",
+      "reviewed_at": "2026-12-21T17:03:08Z",
+      "limitations": [
+        "ocr_fully_extracted",
+        "candidates_any",
+        "ocr_pages_remaining:4"
+      ],
+      "evidence_count": 10,
+      "pdf": "/flagship/dynamis-robotic-surgical-k260369/report.pdf"
+    },
+    {
+      "slug": "memo-4d-curve-semirigid-mitral-k261707",
+      "title_zh": "Memo 4D Curve 医疗器械批次核验档案（代理核验）",
+      "title_en": "MEMO 4D Curve Semirigid mitral annuloplasty ring",
+      "manufacturer": "Corcym S.r.l.",
+      "k_number": "K261707",
+      "product_code": "KRH",
+      "udi_di": "08022057015990",
+      "reviewed_at": "2026-12-21T17:03:08Z",
+      "limitations": [
+        "ocr_fully_extracted",
+        "candidates_any",
+        "ocr_pages_remaining:4"
+      ],
+      "evidence_count": 14,
+      "pdf": "/flagship/memo-4d-curve-semirigid-mitral-k261707/report.pdf"
+    },
+    {
+      "slug": "medical-monitor-40ht513d-k261213",
+      "title_zh": "LG 医疗器械批次核验档案（代理核验）",
+      "title_en": "Medical Monitor (40HT513D)",
+      "manufacturer": "Lg Electronics.Inc",
+      "k_number": "K261213",
+      "product_code": "PGY",
+      "udi_di": "00195174155103",
+      "reviewed_at": "2026-12-21T17:03:08Z",
+      "limitations": [],
+      "evidence_count": 9,
+      "pdf": "/flagship/medical-monitor-40ht513d-k261213/report.pdf"
+    },
+    {
+      "slug": "symbia-pro-specta-q3-11364751-k261315",
+      "title_zh": "Symbia Pro.specta X3 医疗器械批次核验档案（代理核验）",
+      "title_en": "Symbia Pro.specta Q3 (11364751);Symbia Pro.specta X3 (11364752);Symbia Pro.specta X7 (11364753);Symbia Pro.specta VA40 Family",
+      "manufacturer": "Siemens Medical Solutions USA, Inc.",
+      "k_number": "K261315",
+      "product_code": "KPS",
+      "udi_di": "04056869264752",
+      "reviewed_at": "2026-12-21T17:03:08Z",
+      "limitations": [
+        "ocr_fully_extracted",
+        "candidates_any",
+        "ocr_pages_remaining:4"
+      ],
+      "evidence_count": 18,
+      "pdf": "/flagship/symbia-pro-specta-q3-11364751-k261315/report.pdf"
+    },
+    {
+      "slug": "sphincterotome-k260962",
+      "title_zh": "Sphincterotome 医疗器械批次核验档案（代理核验）",
+      "title_en": "Sphincterotome",
+      "manufacturer": "Taewoong Medical Co., Ltd.",
+      "k_number": "K260962",
+      "product_code": "KNS",
+      "udi_di": "08809909424557",
+      "reviewed_at": "2026-12-21T17:03:08Z",
+      "limitations": [
+        "ocr_fully_extracted",
+        "ocr_pages_remaining:4"
+      ],
+      "evidence_count": 12,
+      "pdf": "/flagship/sphincterotome-k260962/report.pdf"
+    },
+    {
+      "slug": "jada-jada-2002-k253642",
+      "title_zh": "JADA System 医疗器械批次核验档案（代理核验）",
+      "title_en": "Jada System (Jada-2002)",
+      "manufacturer": "Organon, LLC",
+      "k_number": "K253642",
+      "product_code": "OQY",
+      "udi_di": "00893029002830",
+      "reviewed_at": "2026-12-21T17:03:08Z",
+      "limitations": [],
+      "evidence_count": 11,
+      "pdf": "/flagship/jada-jada-2002-k253642/report.pdf"
+    },
+    {
+      "slug": "acist-pro-diagnostic-019304-processing-k252653",
+      "title_zh": "ACIST Pro Diagnostic System 医疗器械批次核验档案（代理核验）",
+      "title_en": "ACIST Pro Diagnostic System (019304); Processing Unit Bed Mount; AngioTouch Module; ACIST Pro Cart; Single Transducer Cable; Triple Transducer Cable",
+      "manufacturer": "Acist Medical Systems, Inc.",
+      "k_number": "K252653",
+      "product_code": "DXT",
+      "udi_di": "10841716104296",
+      "reviewed_at": "2026-12-21T17:03:08Z",
+      "limitations": [],
+      "evidence_count": 11,
+      "pdf": "/flagship/acist-pro-diagnostic-019304-processing-k252653/report.pdf"
+    }
+  ]
+}

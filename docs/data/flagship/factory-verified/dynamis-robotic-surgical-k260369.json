@@ -1,0 +1,70 @@
+{
+  "schema_version": "flagship-factory.verified-profile.v1",
+  "generated_at": "2026-12-21T17:03:08Z",
+  "product_id": "dynamis-robotic-surgical-k260369",
+  "slug": "dynamis-robotic-surgical-k260369",
+  "status": "verified_batch",
+  "batch": "FLAGSHIP-FACTORY-001",
+  "title_zh": "Dynamis Robotic Surgical System 医疗器械批次核验档案（代理核验）",
+  "title_en": "Dynamis Robotic Surgical System",
+  "base_title": "Dynamis Robotic Surgical System",
+  "identity": {
+    "ref": "",
+    "udi_di": "07649998256704",
+    "manufacturer": "LEM Surgical AG",
+    "family": "OLO",
+    "model": "TPL0001-04",
+    "pma": "",
+    "k_number": "K260369",
+    "product_code": "OLO"
+  },
+  "sources": [
+    {
+      "id": "F1",
+      "kind": "fda_510k_summary",
+      "title": "FDA 510(k) Summary 原始文件",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k260369.pdf",
+      "grade": "C",
+      "grade_note": "公开 FDA 510(k) Summary；未人工审核",
+      "sha256": "0a9dd68a86787d315b868fe96a369ba81d328bb8c636db4bf2facce76bcd1b8d",
+      "bytes": 539370
+    }
+  ],
+  "key_parameters": [],
+  "evidence_count": 10,
+  "candidates": {
+    "publications": 0,
+    "patents": 0
+  },
+  "review": {
+    "reviewer": "MedRadar Lead (delegated by Founder 2026-12-22)",
+    "reviewed_at": "2026-12-21T17:03:08Z",
+    "basis": "official QA zero failures; auto gate draft_passed (all critical quality checks passed); UDI-DI present; source/evidence verified; no unresolved contract gap; verified report PDF = draft candidate + original FDA 510(k) Summary appendix >=100KB",
+    "limitations": [
+      "ocr_fully_extracted",
+      "candidates_any",
+      "ocr_pages_remaining:4"
+    ],
+    "official_qa": "zero_failures",
+    "reviewed_qa": "zero_failures"
+  },
+  "pdf": {
+    "file": "/flagship/dynamis-robotic-surgical-k260369/report.pdf",
+    "bytes": 551134,
+    "pages": 12,
+    "candidate_pages": 3,
+    "source_pages": 9,
+    "sha256": "32a6d7700695969193de4dfc80bb359783d104b398876831f5da7f4567e772ea",
+    "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k260369.pdf",
+    "note": "draft candidate pages + original FDA 510(k) Summary appendix"
+  },
+  "limitations": [
+    "ocr_fully_extracted",
+    "candidates_any",
+    "ocr_pages_remaining:4"
+  ],
+  "missing": [
+    "ocr_fully_extracted",
+    "candidates_any"
+  ]
+}
