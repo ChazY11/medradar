@@ -65,3 +65,5 @@ def test_public_telemetry_html_removes_collector_http_logs():
     cleaned = flagship_pages._public_telemetry_html(raw)
     assert 'HTTP 200' not in cleaned and 'Fetched' not in cleaned
     assert '可正常访问' in cleaned and '核实于 2026-12-20' in cleaned
+    cleaned2 = flagship_pages._public_telemetry_html('Multiple official locale pages fetched 2026-12-20: articulation 360.')
+    assert 'fetched 2026-12-20' not in cleaned2 and '核实于 2026-12-20' in cleaned2
