@@ -286,7 +286,7 @@
       "model": "C3",
       "category": "ventilator",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -299,16 +299,37 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI query P2 batch 3 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf12/K123637.pdf",
+          "title": "FDA K123637 510(k) — HAMILTON-C3 (7 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Device description (K123637)",
+          "value": "HAMILTON-C3 designed to ventilate adult and pediatric patients in critical care environment; with optional support also able to ventilate infants and neonates; uses same graphical user interface as predicate HAMILTON-C2 (touchscreen Ventilation Cockpit); includes ASV ventilation mode (automatically applies lung-protective strategies, reduces operator error risk, promotes early weaning); designed with built-in batteries and turbine; offers same ventilation modes as HAMILTON-C2 for full and partial ventilatory support",
+          "source": "K123637 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Continuous Ventilator, Class II, 21 CFR 868.5895, product code CBK; K123637 (2012-12-21; preparation date 2012-12-19); predicate HAMILTON-C2 K121226; later K161450 (2017) and K201306 (2021) separate; Hamilton T1/C1/C6 separate",
+          "source": "K123637 p1 + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified in this batch",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Exact indications text/numeric ranges not fully extracted (scanned/typed summary)",
+        "UDI configurations mapping pending; T1/C1/C6 not merged; later K161450/K201306 separate"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K123637 official 510k"
       ]
     },
     {
