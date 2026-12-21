@@ -1,0 +1,540 @@
+{
+  "schema": "medradar.scale-001.p2-batch.v1",
+  "batch": "P2-BATCH-16",
+  "generated_at": "2026-12-22",
+  "target_count": 14,
+  "exact_udi_targets": 6,
+  "products": [
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-181",
+      "brand": "Ethicon",
+      "model": "HARMONIC ACE+7",
+      "category": "surgical_energy_robotics",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 16 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/PMA records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-182",
+      "brand": "Intuitive Surgical",
+      "model": "da Vinci Xi",
+      "category": "surgical_energy_robotics",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "380723",
+            "udi_di": "00886874115374"
+          },
+          {
+            "model": "470397",
+            "brand": "da Vinci Xi Surgical System",
+            "udi_di": "10886874116934/00886874116937"
+          },
+          {
+            "model": "380721",
+            "udi_di": "00886874115343"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "00886874115374",
+        "status": "exact_udi_found_multi_config",
+        "note": "3 UDI results for da Vinci Xi; components/system records separated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 16 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/PMA records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; system components/configs separated"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-183",
+      "brand": "Intuitive Surgical",
+      "model": "da Vinci 5",
+      "category": "surgical_energy_robotics",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 16 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/PMA records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-184",
+      "brand": "CMR Surgical",
+      "model": "Versius",
+      "category": "surgical_energy_robotics",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "V-SS-3020",
+            "brand": "Versius Visualisation Bedside Unit",
+            "udi_di": "05060548211240"
+          },
+          {
+            "model": "11020",
+            "brand": "Versius Cadiere Grasper",
+            "udi_di": "05060548211325"
+          },
+          {
+            "model": "11220",
+            "brand": "Versius Bipolar Fenestrated Grasper",
+            "udi_di": "05060548211332"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "05060548211240",
+        "status": "exact_udi_found_multi_config",
+        "note": "23 UDI results; system consists of bedside unit, surgeon console, instruments; 3 representative components listed; target 'Versius' is system, not one UDI"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 16 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/PMA records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; system components/configs separated"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-185",
+      "brand": "Asensus Surgical",
+      "model": "Senhance",
+      "category": "surgical_energy_robotics",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "X9007026",
+            "udi_di": "00815440020491"
+          },
+          {
+            "model": "X9007680",
+            "udi_di": "00815440021924"
+          },
+          {
+            "model": "X9007028",
+            "udi_di": "00815440021382"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "00815440020491",
+        "status": "exact_udi_found_multi_config",
+        "note": "50 UDI results; multiple system/instrument components; 3 representative listed; not one UDI"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 16 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/PMA records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; system components/configs separated"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-192",
+      "brand": "Medtronic",
+      "model": "Affera System",
+      "category": "cardiovascular_ep",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 16 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/PMA records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-193",
+      "brand": "Abbott",
+      "model": "AVEIR VR",
+      "category": "cardiovascular_ep",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 16 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/PMA records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-194",
+      "brand": "Abbott",
+      "model": "AVEIR AR",
+      "category": "cardiovascular_ep",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 16 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/PMA records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-195",
+      "brand": "Abbott",
+      "model": "AVEIR DR",
+      "category": "cardiovascular_ep",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 16 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/PMA records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-196",
+      "brand": "Medtronic",
+      "model": "Cobalt XT DR",
+      "category": "cardiovascular_ep",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 16 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/PMA records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-197",
+      "brand": "Boston Scientific",
+      "model": "EMBLEM S-ICD",
+      "category": "cardiovascular_ep",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 16 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/PMA records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-198",
+      "brand": "Medtronic",
+      "model": "Aurora EV-ICD",
+      "category": "cardiovascular_ep",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "DVEA3E4",
+            "brand": "Aurora EV-ICD MRI SureScan",
+            "udi_di": "00763000368470",
+            "mri": "MR Conditional"
+          }
+        ],
+        "exact_udi_count": 1,
+        "udi_di": "00763000368470",
+        "status": "exact_udi_found_multi_config",
+        "note": "Exact UDI matches; configs/components separated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 16 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/PMA records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; system components/configs separated"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-199",
+      "brand": "Boston Scientific",
+      "model": "LUX-Dx",
+      "category": "cardiovascular_ep",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "M301",
+            "brand": "LUX-Dx Insertable Cardiac Monitor",
+            "udi_di": "00802526607103",
+            "mri": "MR Conditional"
+          },
+          {
+            "model": "60M312-100",
+            "brand": "LUX-Dx II+",
+            "udi_di": "00802526620706",
+            "mri": "MR Conditional"
+          },
+          {
+            "model": "667256-100",
+            "brand": "LUX-Dx Clinic Assistant Mobile Device",
+            "udi_di": "00802526621017",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "00802526607103",
+        "status": "exact_udi_found_multi_config",
+        "note": "7 UDI results; Clinic Assistant mobile device is a component/accessory (MR Unsafe) — separate from ICM M301 (MR Conditional)"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 16 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/PMA records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; system components/configs separated"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-200",
+      "brand": "Biotronik",
+      "model": "Ilesto 7 DR-T",
+      "category": "cardiovascular_ep",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "383563",
+            "udi_di": "04035479125196"
+          },
+          {
+            "model": "383562",
+            "brand": "Ilesto 7 DR-T DF-1 US",
+            "udi_di": "04035479125189"
+          },
+          {
+            "model": "383565",
+            "udi_di": "04035479125219"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "04035479125196",
+        "status": "exact_udi_found_multi_config",
+        "note": "4 UDI results; 3 representative records listed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 16 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/PMA records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches; system components/configs separated"
+      ]
+    }
+  ]
+}
