@@ -226,7 +226,7 @@
       "model": "Flow-e",
       "category": "anesthesia_machine",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -239,16 +239,43 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 6 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf19/K191027.pdf",
+          "title": "FDA K191027 510(k) — Flow-i/Flow-c/Flow-e Anesthesia System (11 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K191027)",
+          "value": "Flow-i/Flow-c/Flow-e Anesthesia System indicated for administering inhalation anesthesia while controlling entire ventilation of patients with no ability to breathe, and supporting patients with limited ability to breathe; neonatal to adult; hospital environments except MRI; healthcare professionals trained in inhalation anesthesia administration",
+          "source": "K191027 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K191027)",
+          "value": "Flow Anesthesia family 4.7 (Flow-i/c/e): high-performance software-controlled semi-closed anesthesia systems for inhalation anesthesia (Sevoflurane, Desflurane, Isoflurane and/or nitrous oxide); consist of core where gases mixed/administered and User Interface for settings/monitoring; based on cleared predicate FLOW-i 4.2 K160665; when not in operation, system designed for in-hospital transport",
+          "source": "K191027 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/model boundary",
+          "value": "Gas Machine for Anesthesia or Analgesia, Class II, 21 CFR 868.5160, product code BSZ; K191027 (Dated 2020-02-17; Received 2020-02-18) covers Flow-i/Flow-c/Flow-e family; model-specific configurations/differences not isolated; Flow-i card retains K112114 separately; Flow-e/Flow-c distinct target IDs",
+          "source": "K191027 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Family record; model-specific numeric ranges/configurations not isolated",
+        "UDI mapping pending; Flow-i values not merged"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K191027 family official 510k"
       ]
     },
     {
@@ -258,7 +285,7 @@
       "model": "Flow-c",
       "category": "anesthesia_machine",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -271,16 +298,43 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 6 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf19/K191027.pdf",
+          "title": "FDA K191027 510(k) — Flow-i/Flow-c/Flow-e Anesthesia System (11 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K191027)",
+          "value": "Flow-i/Flow-c/Flow-e Anesthesia System indicated for administering inhalation anesthesia while controlling entire ventilation of patients with no ability to breathe, and supporting patients with limited ability to breathe; neonatal to adult; hospital environments except MRI; healthcare professionals trained in inhalation anesthesia administration",
+          "source": "K191027 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K191027)",
+          "value": "Flow Anesthesia family 4.7 (Flow-i/c/e): high-performance software-controlled semi-closed anesthesia systems for inhalation anesthesia (Sevoflurane, Desflurane, Isoflurane and/or nitrous oxide); consist of core where gases mixed/administered and User Interface for settings/monitoring; based on cleared predicate FLOW-i 4.2 K160665; when not in operation, system designed for in-hospital transport",
+          "source": "K191027 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/model boundary",
+          "value": "Gas Machine for Anesthesia or Analgesia, Class II, 21 CFR 868.5160, product code BSZ; K191027 (Dated 2020-02-17; Received 2020-02-18) covers Flow-i/Flow-c/Flow-e family; model-specific configurations/differences not isolated; Flow-i card retains K112114 separately; Flow-e/Flow-c distinct target IDs",
+          "source": "K191027 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Family record; model-specific numeric ranges/configurations not isolated",
+        "UDI mapping pending; Flow-i values not merged"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K191027 family official 510k"
       ]
     },
     {
