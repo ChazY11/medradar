@@ -290,7 +290,7 @@
       "model": "Flow-i",
       "category": "anesthesia_machine",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -303,16 +303,43 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 6 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf11/K112114.pdf",
+          "title": "FDA K112114 510(k) — MAQUET FLOW-i Anesthesia System C20/C30/C40 (6 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K112114)",
+          "value": "FLOW-i Anaesthesia System indicated for administering inhalation anesthesia while controlling entire ventilation of patients with no ability to breathe, and supporting patients with limited ability to breathe; intended for neonatal to adult patient populations; used in hospital environments except MRI environment; by healthcare professionals trained in inhalation anesthesia administration",
+          "source": "K112114 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description/modes (K112114)",
+          "value": "High-performance software-controlled semi-closed anesthesia system for inhalation anesthesia (sevoflurane, desflurane, isoflurane and/or nitrous oxide); ventilator based on ICU-ventilator technology; volume reflector technology; electronically controlled injector vaporizers; K112114 adds two ventilation modes and backup function: PRVC (Pressure Regulated Volume Control), SIMV (VC and PC), Pressure Support with Backup; models MAQUET FLOW-i C20/C30/C40 (6677200/6677300/6677400)",
+          "source": "K112114 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Gas-Machine Anesthesia, product code BSZ, 21 CFR 868.5160, Class II; K112114 decision 2012-01-13; predicates FLOW-i K102182 and GE Aisys K090233; K133958/K160665/K191027 later updates separate; K191027 covers Flow-i/Flow-c/Flow-e separately",
+          "source": "K112114 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Numeric ranges/settings not fully extracted",
+        "UDI mapping pending; Flow-c/Flow-e not merged; K191027 later separate"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K112114 official 510k"
       ]
     },
     {
