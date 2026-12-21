@@ -1,0 +1,399 @@
+{
+  "schema": "medradar.scale-001.p2-batch.v1",
+  "batch": "P2-BATCH-01",
+  "generated_at": "2026-12-22",
+  "target_count": 10,
+  "exact_udi_count": 8,
+  "no_udi_count": 2,
+  "products": [
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-005",
+      "brand": "Philips",
+      "model": "IntelliVue MX450",
+      "product_name": "Philips IntelliVue MX450",
+      "category": "patient_monitor",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "IntelliVue Patient Monitor MX450",
+            "di": "00884838038769",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "udi_di": "00884838038769",
+        "status": "exact_udi_found",
+        "note": "openFDA UDI exact matches; product variant/config boundary preserved"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI query (batch P2 monitor scan 2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted; numeric parameters pending",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Variant/config-specific mapping pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches found; variants listed separately"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-006",
+      "brand": "Philips",
+      "model": "IntelliVue MX400",
+      "product_name": "Philips IntelliVue MX400",
+      "category": "patient_monitor",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "IntelliVue Patient Monitor MX400",
+            "di": "00884838038752",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "udi_di": "00884838038752",
+        "status": "exact_udi_found",
+        "note": "openFDA UDI exact matches; product variant/config boundary preserved"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI query (batch P2 monitor scan 2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted; numeric parameters pending",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Variant/config-specific mapping pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches found; variants listed separately"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-007",
+      "brand": "Philips",
+      "model": "IntelliVue X3",
+      "product_name": "Philips IntelliVue X3",
+      "category": "patient_monitor",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "IntelliVue X3",
+            "di": "00884838082588",
+            "mri": "MR Unsafe",
+            "note": "UDI brand is IntelliVue Multi-Measurement Module X3; compact measurement module/monitor; separate from MX monitors"
+          }
+        ],
+        "udi_di": "00884838082588",
+        "status": "exact_udi_found",
+        "note": "openFDA UDI exact matches; product variant/config boundary preserved"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI query (batch P2 monitor scan 2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted; numeric parameters pending",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Variant/config-specific mapping pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches found; variants listed separately"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-008",
+      "brand": "Philips",
+      "model": "IntelliVue MX100",
+      "product_name": "Philips IntelliVue MX100",
+      "category": "patient_monitor",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "IntelliVue MX100",
+            "di": "00884838082595",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "udi_di": "00884838082595",
+        "status": "exact_udi_found",
+        "note": "openFDA UDI exact matches; product variant/config boundary preserved"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI query (batch P2 monitor scan 2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted; numeric parameters pending",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Variant/config-specific mapping pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches found; variants listed separately"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-009",
+      "brand": "GE HealthCare",
+      "model": "CARESCAPE B850",
+      "product_name": "GE HealthCare CARESCAPE B850",
+      "category": "patient_monitor",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "Monitor B850-LI",
+            "di": "00840682107761",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "Monitor B850 CPU-C1",
+            "di": "00840682105118"
+          }
+        ],
+        "udi_di": "00840682107761",
+        "status": "exact_udi_found",
+        "note": "openFDA UDI exact matches; product variant/config boundary preserved"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI query (batch P2 monitor scan 2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted; numeric parameters pending",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Variant/config-specific mapping pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches found; variants listed separately"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-010",
+      "brand": "GE HealthCare",
+      "model": "CARESCAPE B650",
+      "product_name": "GE HealthCare CARESCAPE B650",
+      "category": "patient_monitor",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "Monitor B650-LI",
+            "di": "00840682108379",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "Monitor B650",
+            "di": "00840682105200"
+          }
+        ],
+        "udi_di": "00840682108379",
+        "status": "exact_udi_found",
+        "note": "openFDA UDI exact matches; product variant/config boundary preserved"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI query (batch P2 monitor scan 2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted; numeric parameters pending",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Variant/config-specific mapping pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches found; variants listed separately"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-011",
+      "brand": "GE HealthCare",
+      "model": "CARESCAPE B450",
+      "product_name": "GE HealthCare CARESCAPE B450",
+      "category": "patient_monitor",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "Monitor B450",
+            "di": "00840682105224",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "Monitor B450-LI",
+            "di": "00840682108263"
+          }
+        ],
+        "udi_di": "00840682105224",
+        "status": "exact_udi_found",
+        "note": "openFDA UDI exact matches; product variant/config boundary preserved"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI query (batch P2 monitor scan 2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted; numeric parameters pending",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Variant/config-specific mapping pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches found; variants listed separately"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-012",
+      "brand": "GE HealthCare",
+      "model": "CARESCAPE B105",
+      "product_name": "GE HealthCare CARESCAPE B105",
+      "category": "patient_monitor",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "B105 VSP3.0 Patient Monitor",
+            "di": "00840682146708",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "B105 Patient Monitor",
+            "di": "00840682124348"
+          },
+          {
+            "model": "B105 Patient Monitor",
+            "di": "00840682138574"
+          }
+        ],
+        "udi_di": "00840682146708",
+        "status": "exact_udi_found",
+        "note": "openFDA UDI exact matches; product variant/config boundary preserved"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI query (batch P2 monitor scan 2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted; numeric parameters pending",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Variant/config-specific mapping pending"
+      ],
+      "quality_flags": [
+        "Exact UDI matches found; variants listed separately"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-013",
+      "brand": "GE HealthCare",
+      "model": "Dash 4000",
+      "product_name": "GE HealthCare Dash 4000",
+      "category": "patient_monitor",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no matches; do not fabricate UDI"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI query (batch P2 monitor scan 2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted; numeric parameters pending",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Variant/config-specific mapping pending"
+      ],
+      "quality_flags": [
+        "No exact UDI found; C-level identity gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-014",
+      "brand": "Dräger",
+      "model": "Infinity Delta XL",
+      "product_name": "Dräger Infinity Delta XL",
+      "category": "patient_monitor",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no matches; do not fabricate UDI"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI query (batch P2 monitor scan 2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted; numeric parameters pending",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Variant/config-specific mapping pending"
+      ],
+      "quality_flags": [
+        "No exact UDI found; C-level identity gap"
+      ]
+    }
+  ]
+}
