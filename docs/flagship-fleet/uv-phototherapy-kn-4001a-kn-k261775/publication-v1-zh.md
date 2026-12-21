@@ -1,6 +1,6 @@
 # Uv Phototherapy (KN-4001A,KN-4001B,KN-4001AB) — 医疗器械技术档案
 
-> 质量状态：partial · Founder 2026-12-22 批量批准；自动质检 draft_partial；证据等级 C；非独立临床复核
+> 质量状态：verified · Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核
 
 ## 摘要
 本文件为 Xuzhou Kernel Medical Equipment Co., Ltd. 的 Uv Phototherapy（型号 KN-4001A、KN-4001B、KN-4001AB）510(k) 摘要，产品代码 FTC，分类为 Class II，法规编号 21 CFR 878.4630。该器械由照射器、控制电路和 UV 光疗软件组成，用于在医生指导下治疗已确诊的皮肤疾病。FDA 认定其与 predicate 器械 K230382（3 Series NeoLux，Daavlin Distributing Company）实质等同。
