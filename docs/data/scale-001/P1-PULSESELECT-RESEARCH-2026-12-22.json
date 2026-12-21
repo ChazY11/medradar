@@ -1,0 +1,121 @@
+{
+  "schema": "medradar.scale-001.new-target-research.v1",
+  "product_id": "SCALE-001-P1-PULSESELECT",
+  "brand": "Medtronic",
+  "manufacturer": "Medtronic, Inc.",
+  "model": "PSCC100 / PSG100",
+  "product_name": "Medtronic PulseSelect PFA System",
+  "category": "cardiovascular_ep",
+  "existing_flagship": false,
+  "research_priority": "P1",
+  "identity": {
+    "pma": "P230017",
+    "pma_records": 13,
+    "original_decision_date": "2023-12-13",
+    "latest_supplement_seen": "S013 2026-11-30",
+    "udi_pscc100": "00763000617554",
+    "udi_generator_psg100": "00763000897215",
+    "other_udi": [
+      "PSRC101 00763000617752",
+      "PSCIC101 00763000617592",
+      "PSEGM100 00763000617578",
+      "PSFS100 00763000617783",
+      "PSRC100 00763000617745",
+      "PSG100 00763000617530"
+    ]
+  },
+  "sources": [
+    {
+      "url": "https://www.medtronic.com/en-gb/healthcare-professionals/products/surgical-energy/ablation/pulsed-field-ablation/systems/pulseselect-pulsed-field-ablation-system.html",
+      "title": "Medtronic UK PulseSelect PFA System official product page",
+      "access": "HTTP 403 on automated fetch; visible Chrome no-proxy page read 2026-12-22; page text verified via CDP",
+      "evidence_grade": "C",
+      "page": null
+    },
+    {
+      "url": "https://api.fda.gov/device/pma.json?search=pma_number:P230017&limit=20",
+      "title": "openFDA PMA P230017 query (13 records)",
+      "evidence_grade": "A"
+    },
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=brand_name:PulseSelect&limit=20",
+      "title": "openFDA UDI query brand_name:PulseSelect (8 records)",
+      "evidence_grade": "A"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "Electrode count",
+      "value": "9 electrodes built to sense, ablate, and pace",
+      "source": "Medtronic UK official product page",
+      "status": "vendor_page"
+    },
+    {
+      "name": "Loop diameter",
+      "value": "25 mm diameter loop",
+      "source": "official page",
+      "status": "vendor_page"
+    },
+    {
+      "name": "Catheter shaft",
+      "value": "9 Fr over-the-wire shaft with bidirectional steering",
+      "source": "official page",
+      "status": "vendor_page"
+    },
+    {
+      "name": "Electrode geometry",
+      "value": "Fixed electrode spacing; twenty-degree forward tilt for consistent tissue contact",
+      "source": "official page",
+      "status": "vendor_page"
+    },
+    {
+      "name": "Tissue contact feedback",
+      "value": "Real-time tissue contact feedback built into generator display; PulseSelect proximity indicator impedance-based, single-electrode sensitivity, user-configurable thresholds, auto-baseline impedance, built-in ablation counter",
+      "source": "official page",
+      "status": "vendor_page"
+    },
+    {
+      "name": "Generator features",
+      "value": "Automatic overcurrent detection; optional R-wave gating for synchronization of energy delivery; test pulse for proximity detection to phrenic nerve",
+      "source": "official page",
+      "status": "vendor_page"
+    },
+    {
+      "name": "Compatible sheath",
+      "value": "FlexCath Contour steerable sheath 10 Fr; FlexCath Cross transseptal solution supported",
+      "source": "official page",
+      "status": "vendor_page"
+    },
+    {
+      "name": "Indications",
+      "value": "PulseSelect PFA catheter indicated for drug refractory, recurrent, symptomatic paroxysmal atrial fibrillation (PAF) and persistent atrial fibrillation; page cites PULSED AF trial",
+      "source": "official page FAQ",
+      "status": "vendor_page"
+    },
+    {
+      "name": "Clinical claims on official page",
+      "value": "PULSED AF pivotal trial: 0.7% primary safety event rate in each cohort; acute PVI achieved 100% of PVs treated (1,200/1,200); all PVs isolated in <30 seconds total energy application during PULSED AF",
+      "source": "Medtronic UK official page (vendor summary of PULSED AF)",
+      "status": "vendor_claim_not_independent_reanalysis"
+    },
+    {
+      "name": "Ordering information",
+      "value": "PSCC100 = PulseSelect PFA catheter; PSG100 = PulseSelect PFA generator",
+      "source": "official page Ordering information",
+      "status": "vendor_page"
+    }
+  ],
+  "not_verified": [
+    "FDA P230017B SSED PDF download returned HTTP404 at attempted URL; no page-level SSED verification yet",
+    "Official Medtronic spec sheet PDF and generator spec PDF not successfully parsed yet",
+    "No independent head-to-head clinical comparison; page clinical numbers are vendor summary",
+    "Full IFU/contraindications/MRI conditions not yet extracted"
+  ],
+  "engineering_relevance": "PFA loop catheter electrode spacing, 9Fr OTW bidirectional steering, 25mm loop, impedance-based proximity feedback, overcurrent detection and optional R-wave gating are directly relevant to PFA catheter/generator design and safety verification.",
+  "grade": "B",
+  "quality_notes": [
+    "Identity and UDI from openFDA; parameters from Medtronic UK official page accessed via visible Chrome; no sibiling product parameters used.",
+    "Clinical numbers labeled vendor claim; cannot be treated as independent/head-to-head evidence.",
+    "PMA P230017 is supported by 13 records; model PSCC100/P SG100 mapping from official ordering table."
+  ]
+}
