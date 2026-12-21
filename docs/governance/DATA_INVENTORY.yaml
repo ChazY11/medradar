@@ -1457,6 +1457,21 @@ entries:
     status: GREEN
     content: json
     synthetic: false
+  - path: docs/data/scale-001/category-templates-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/scale-001/batch-01-20.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/scale-001/target-products-200.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
   - path: docs/data/flagship/engineering-dossiers-v1.json
     source_id: medradar_derived_artifacts
     status: GREEN

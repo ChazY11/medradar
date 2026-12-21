@@ -1,0 +1,433 @@
+{
+  "schema": "medradar.scale-001.target-batch.v1",
+  "batch_no": 1,
+  "total": 20,
+  "existing_flagship_count": 10,
+  "new_count": 10,
+  "instruction": "首批20款：10款现有旗舰+10款新增（每品类1款）。工程建设Agent可立即按此批次建立身份/来源验证流水线；新目标先用UDI/510(k)与官方页确认精确型号。",
+  "products": [
+    {
+      "product_id": "FLAGSHIP-06-INTELLIVUE-MX850",
+      "brand": "Philips",
+      "manufacturer": "Philips Medizin Systeme Böblingen GmbH",
+      "model": "866470",
+      "product_name_zh": "飞利浦 IntelliVue MX850 床旁患者监护仪",
+      "product_name_en": "IntelliVue MX850 Patient Monitor",
+      "category": "patient_monitor",
+      "category_zh": "患者监护仪",
+      "regulatory_identifiers": {
+        "udi_di": [
+          "00884838070790"
+        ],
+        "k_numbers": [
+          "K210906",
+          "K231671",
+          "K221348",
+          "K251702"
+        ]
+      },
+      "official_source_candidates": [
+        "https://acc.philips.no/healthcare/product/HC866470",
+        "https://api.fda.gov/device/udi.json?search=identifiers.id:00884838070790&limit=1"
+      ],
+      "research_priority": "P0",
+      "engineering_relevance": "显示/参数/报警/模块/接口/电池与报警安全",
+      "identity_confidence": "verified_flagship",
+      "expected_source_coverage": "verified_claims+official_source+regulatory",
+      "existing_flagship": true,
+      "flagship_id": "FLAGSHIP-06-INTELLIVUE-MX850"
+    },
+    {
+      "product_id": "FLAGSHIP-10-MASIMO-ROOT",
+      "brand": "Masimo",
+      "manufacturer": "Masimo Corporation",
+      "model": "Root",
+      "product_name_zh": "Masimo Root 多参数患者监护平台",
+      "product_name_en": "Masimo Root Monitoring System",
+      "category": "patient_monitor",
+      "category_zh": "患者监护仪",
+      "regulatory_identifiers": {
+        "k_number": "K151644"
+      },
+      "official_source_candidates": [
+        "https://techdocs.masimo.com/globalassets/techdocs/pdf/lab-9274g_master.pdf"
+      ],
+      "research_priority": "P0",
+      "engineering_relevance": "显示/参数/报警/模块/接口/电池与报警安全",
+      "identity_confidence": "verified_flagship",
+      "expected_source_coverage": "verified_claims+official_source+regulatory",
+      "existing_flagship": true,
+      "flagship_id": "FLAGSHIP-10-MASIMO-ROOT"
+    },
+    {
+      "product_id": "FLAGSHIP-07-EVITA-V800",
+      "brand": "Dräger",
+      "manufacturer": "Drägerwerk AG & Co. KGaA",
+      "model": "8422500 (Evita V800)",
+      "product_name_zh": "德尔格 Evita V800 重症呼吸机",
+      "product_name_en": "Dräger Evita V800 ICU Ventilator",
+      "category": "ventilator",
+      "category_zh": "呼吸机",
+      "regulatory_identifiers": {
+        "udi_di": [
+          "04048675542148"
+        ],
+        "k_numbers": [
+          "K222024",
+          "K253647"
+        ]
+      },
+      "official_source_candidates": [
+        "https://www.draeger.com/Content/Documents/Products/evita-v800-ds-dmc-111230-en-2606-1.pdf"
+      ],
+      "research_priority": "P0",
+      "engineering_relevance": "通气模式/潮气量/压力/流量/触发/报警/气源/患者范围/屏幕电池",
+      "identity_confidence": "verified_flagship",
+      "expected_source_coverage": "verified_claims+official_source+regulatory",
+      "existing_flagship": true,
+      "flagship_id": "FLAGSHIP-07-EVITA-V800"
+    },
+    {
+      "product_id": "FLAGSHIP-05-VOLUSON-SIGNATURE-20",
+      "brand": "GE HealthCare",
+      "manufacturer": "GE HealthCare",
+      "model": "Voluson Signature 20",
+      "product_name_zh": "GE HealthCare Voluson Signature 20 妇产超声系统",
+      "product_name_en": "Voluson Signature 20",
+      "category": "ultrasound_imaging",
+      "category_zh": "超声影像",
+      "regulatory_identifiers": {
+        "k_number": "K233692"
+      },
+      "official_source_candidates": [
+        "https://landing1.gehealthcare.com/rs/005-SHS-767/images/1756_1598_Signature-20_Brochure_JB27580XX_297x210mm_20pg.pdf?version=0"
+      ],
+      "research_priority": "P0",
+      "engineering_relevance": "探头频段/成像模式/声输出/图像处理/屏幕/DICOM/临床适用",
+      "identity_confidence": "verified_flagship",
+      "expected_source_coverage": "verified_claims+official_source+regulatory",
+      "existing_flagship": true,
+      "flagship_id": "FLAGSHIP-05-VOLUSON-SIGNATURE-20"
+    },
+    {
+      "product_id": "FLAGSHIP-09-HARMONIC-1100",
+      "brand": "Ethicon",
+      "manufacturer": "Ethicon Endo-Surgery, LLC (Johnson & Johnson MedTech)",
+      "model": "HAR1120 / HAR1136",
+      "product_name_zh": "爱惜康 HARMONIC 1100 Shears 超声刀",
+      "product_name_en": "HARMONIC 1100 Shears",
+      "category": "surgical_energy_robotics",
+      "category_zh": "手术能量器械与机器人",
+      "regulatory_identifiers": {
+        "k_number": "K254196"
+      },
+      "official_source_candidates": [
+        "https://www.jnjmedtech.com/en-EMEA/product/harmonic-1100-shears"
+      ],
+      "research_priority": "P0",
+      "engineering_relevance": "能量频率/功率/血管闭合/热扩散/器械轴/机器人自由度/控制架构",
+      "identity_confidence": "verified_flagship",
+      "expected_source_coverage": "verified_claims+official_source+regulatory",
+      "existing_flagship": true,
+      "flagship_id": "FLAGSHIP-09-HARMONIC-1100"
+    },
+    {
+      "product_id": "FLAGSHIP-08-HUGO-RAS",
+      "brand": "Medtronic",
+      "manufacturer": "Covidien, LLC (Medtronic)",
+      "model": "Hugo RAS System",
+      "product_name_zh": "美敦力 Hugo RAS 机器人辅助手术系统",
+      "product_name_en": "Hugo RAS System",
+      "category": "surgical_energy_robotics",
+      "category_zh": "手术能量器械与机器人",
+      "regulatory_identifiers": {
+        "k_number": "K250725"
+      },
+      "official_source_candidates": [
+        "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K250725.pdf"
+      ],
+      "research_priority": "P0",
+      "engineering_relevance": "能量频率/功率/血管闭合/热扩散/器械轴/机器人自由度/控制架构",
+      "identity_confidence": "verified_flagship",
+      "expected_source_coverage": "verified_claims+official_source+regulatory",
+      "existing_flagship": true,
+      "flagship_id": "FLAGSHIP-08-HUGO-RAS"
+    },
+    {
+      "product_id": "FLAGSHIP-01-FARAWAVE-01",
+      "brand": "Boston Scientific",
+      "manufacturer": "Boston Scientific Corporation",
+      "model": "M004PF41M401 (31 mm)",
+      "product_name_zh": "波士顿科学 FARAWAVE 1.0 脉冲电场消融导管",
+      "product_name_en": "FARAWAVE Pulsed Field Ablation Catheter",
+      "category": "cardiovascular_ep",
+      "category_zh": "心血管与电生理",
+      "regulatory_identifiers": {
+        "udi_di": [
+          "00191506043148"
+        ],
+        "pma": "P230030"
+      },
+      "official_source_candidates": [
+        "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+        "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf"
+      ],
+      "research_priority": "P0",
+      "engineering_relevance": "能量/导管尺寸/电极/血管闭合/瓣膜/心律失常/临床证据/监管",
+      "identity_confidence": "verified_flagship",
+      "expected_source_coverage": "verified_claims+official_source+regulatory",
+      "existing_flagship": true,
+      "flagship_id": "FLAGSHIP-01-FARAWAVE-01"
+    },
+    {
+      "product_id": "FLAGSHIP-02-MICRA-AV2",
+      "brand": "Medtronic",
+      "manufacturer": "Medtronic, Inc.",
+      "model": "MC2AVR1",
+      "product_name_zh": "美敦力 Micra AV2 无导线起搏器",
+      "product_name_en": "Micra AV2 Leadless Pacemaker",
+      "category": "cardiovascular_ep",
+      "category_zh": "心血管与电生理",
+      "regulatory_identifiers": {
+        "udi_di": [
+          "00763000078645"
+        ],
+        "pma": "P150033",
+        "supplement": "S161"
+      },
+      "official_source_candidates": [
+        "https://www.medtronic.com/en-ae/healthcare-professionals/products/cardiac-rhythm/pacing-systems/pacemakers/micra-av2-leadless-pacemaker.html"
+      ],
+      "research_priority": "P0",
+      "engineering_relevance": "能量/导管尺寸/电极/血管闭合/瓣膜/心律失常/临床证据/监管",
+      "identity_confidence": "verified_flagship",
+      "expected_source_coverage": "verified_claims+official_source+regulatory",
+      "existing_flagship": true,
+      "flagship_id": "FLAGSHIP-02-MICRA-AV2"
+    },
+    {
+      "product_id": "FLAGSHIP-03-TRICLIP-G4",
+      "brand": "Abbott",
+      "manufacturer": "Abbott Medical",
+      "model": "TCDS0301-NT/NTW/XT/XTW",
+      "product_name_zh": "雅培 TriClip G4 经导管三尖瓣缘对缘修复系统",
+      "product_name_en": "TriClip G4 System",
+      "category": "cardiovascular_ep",
+      "category_zh": "心血管与电生理",
+      "regulatory_identifiers": {
+        "pma": "P230007"
+      },
+      "official_source_candidates": [
+        "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007B.pdf"
+      ],
+      "research_priority": "P0",
+      "engineering_relevance": "能量/导管尺寸/电极/血管闭合/瓣膜/心律失常/临床证据/监管",
+      "identity_confidence": "verified_flagship",
+      "expected_source_coverage": "verified_claims+official_source+regulatory",
+      "existing_flagship": true,
+      "flagship_id": "FLAGSHIP-03-TRICLIP-G4"
+    },
+    {
+      "product_id": "FLAGSHIP-04-EVOQUE",
+      "brand": "Edwards Lifesciences",
+      "manufacturer": "Edwards Lifesciences, LLC",
+      "model": "EVOQUE TTVR System",
+      "product_name_zh": "爱德华 EVOQUE 经导管三尖瓣置换系统",
+      "product_name_en": "EVOQUE Tricuspid Valve Replacement System",
+      "category": "cardiovascular_ep",
+      "category_zh": "心血管与电生理",
+      "regulatory_identifiers": {
+        "pma": "P230013"
+      },
+      "official_source_candidates": [
+        "https://eifu.edwards.com/eifu/tmtt-production-eifus/DOC-0255961C.pdf"
+      ],
+      "research_priority": "P0",
+      "engineering_relevance": "能量/导管尺寸/电极/血管闭合/瓣膜/心律失常/临床证据/监管",
+      "identity_confidence": "verified_flagship",
+      "expected_source_coverage": "verified_claims+official_source+regulatory",
+      "existing_flagship": true,
+      "flagship_id": "FLAGSHIP-04-EVOQUE"
+    },
+    {
+      "product_id": "SCALE-001-003",
+      "brand": "Philips",
+      "manufacturer": "Philips",
+      "model": "IntelliVue MX750",
+      "product_name_zh": "飞利浦 IntelliVue MX750 床旁患者监护仪",
+      "product_name_en": "IntelliVue MX750 Patient Monitor",
+      "category": "patient_monitor",
+      "category_zh": "患者监护仪",
+      "regulatory_identifiers": {},
+      "official_source_candidates": [],
+      "research_priority": "P1",
+      "engineering_relevance": "显示/参数/报警/模块/接口/电池与报警安全",
+      "identity_confidence": "model_seed_pending_registry_verification",
+      "expected_source_coverage": "expected_official_page+UDI+regulatory; IFU subject to availability",
+      "existing_flagship": false,
+      "source_discovery_hint": "优先厂商官方产品页/IFU/技术数据；以精确型号查询 openFDA UDI/510(k)/PMA 并核对品牌与型号，禁止用同系列其他型号或同UDI跨品牌记录补齐参数。"
+    },
+    {
+      "product_id": "SCALE-001-032",
+      "brand": "Dräger",
+      "manufacturer": "Dräger",
+      "model": "Evita V600",
+      "product_name_zh": "德尔格 Evita V600 重症呼吸机",
+      "product_name_en": "Evita V600",
+      "category": "ventilator",
+      "category_zh": "呼吸机",
+      "regulatory_identifiers": {},
+      "official_source_candidates": [],
+      "research_priority": "P1",
+      "engineering_relevance": "通气模式/潮气量/压力/流量/触发/报警/气源/患者范围/屏幕电池",
+      "identity_confidence": "model_seed_pending_registry_verification",
+      "expected_source_coverage": "expected_official_page+UDI+regulatory; IFU subject to availability",
+      "existing_flagship": false,
+      "source_discovery_hint": "优先厂商官方产品页/IFU/技术数据；以精确型号查询 openFDA UDI/510(k)/PMA 并核对品牌与型号，禁止用同系列其他型号或同UDI跨品牌记录补齐参数。"
+    },
+    {
+      "product_id": "SCALE-001-056",
+      "brand": "Dräger",
+      "manufacturer": "Dräger",
+      "model": "Perseus A500",
+      "product_name_zh": "德尔格 Perseus A500 麻醉机",
+      "product_name_en": "Perseus A500",
+      "category": "anesthesia_machine",
+      "category_zh": "麻醉机",
+      "regulatory_identifiers": {},
+      "official_source_candidates": [],
+      "research_priority": "P1",
+      "engineering_relevance": "麻醉通气模式/新鲜气体/蒸发器/气体监测/报警/废气/患者范围",
+      "identity_confidence": "model_seed_pending_registry_verification",
+      "expected_source_coverage": "expected_official_page+UDI+regulatory; IFU subject to availability",
+      "existing_flagship": false,
+      "source_discovery_hint": "优先厂商官方产品页/IFU/技术数据；以精确型号查询 openFDA UDI/510(k)/PMA 并核对品牌与型号，禁止用同系列其他型号或同UDI跨品牌记录补齐参数。"
+    },
+    {
+      "product_id": "SCALE-001-076",
+      "brand": "Masimo",
+      "manufacturer": "Masimo",
+      "model": "Radical-7",
+      "product_name_zh": "Masimo Radical-7 脉搏碳氧血氧仪",
+      "product_name_en": "Radical-7",
+      "category": "sensors_oximetry",
+      "category_zh": "医疗传感器及血氧",
+      "regulatory_identifiers": {},
+      "official_source_candidates": [],
+      "research_priority": "P1",
+      "engineering_relevance": "测量原理/探头波长/SpO2精度/抗运动/灌注/信号处理/接口/兼容性",
+      "identity_confidence": "model_seed_pending_registry_verification",
+      "expected_source_coverage": "expected_official_page+UDI+regulatory; IFU subject to availability",
+      "existing_flagship": false,
+      "source_discovery_hint": "优先厂商官方产品页/IFU/技术数据；以精确型号查询 openFDA UDI/510(k)/PMA 并核对品牌与型号，禁止用同系列其他型号或同UDI跨品牌记录补齐参数。"
+    },
+    {
+      "product_id": "SCALE-001-101",
+      "brand": "GE HealthCare",
+      "manufacturer": "GE HealthCare",
+      "model": "Corometrics 250cx",
+      "product_name_zh": "GE Corometrics 250cx 胎儿监护仪",
+      "product_name_en": "Corometrics 250cx",
+      "category": "neonatal_maternal",
+      "category_zh": "新生儿与母婴",
+      "regulatory_identifiers": {},
+      "official_source_candidates": [],
+      "research_priority": "P1",
+      "engineering_relevance": "胎儿心率/宫缩/新生儿监护/暖箱/蓝光/安全与报警",
+      "identity_confidence": "model_seed_pending_registry_verification",
+      "expected_source_coverage": "expected_official_page+UDI+regulatory; IFU subject to availability",
+      "existing_flagship": false,
+      "source_discovery_hint": "优先厂商官方产品页/IFU/技术数据；以精确型号查询 openFDA UDI/510(k)/PMA 并核对品牌与型号，禁止用同系列其他型号或同UDI跨品牌记录补齐参数。"
+    },
+    {
+      "product_id": "SCALE-001-122",
+      "brand": "GE HealthCare",
+      "manufacturer": "GE HealthCare",
+      "model": "Voluson E10",
+      "product_name_zh": "GE Voluson E10 妇产超声系统",
+      "product_name_en": "Voluson E10",
+      "category": "ultrasound_imaging",
+      "category_zh": "超声影像",
+      "regulatory_identifiers": {},
+      "official_source_candidates": [],
+      "research_priority": "P1",
+      "engineering_relevance": "探头频段/成像模式/声输出/图像处理/屏幕/DICOM/临床适用",
+      "identity_confidence": "model_seed_pending_registry_verification",
+      "expected_source_coverage": "expected_official_page+UDI+regulatory; IFU subject to availability",
+      "existing_flagship": false,
+      "source_discovery_hint": "优先厂商官方产品页/IFU/技术数据；以精确型号查询 openFDA UDI/510(k)/PMA 并核对品牌与型号，禁止用同系列其他型号或同UDI跨品牌记录补齐参数。"
+    },
+    {
+      "product_id": "SCALE-001-141",
+      "brand": "BD",
+      "manufacturer": "BD",
+      "model": "Alaris 8015",
+      "product_name_zh": "BD Alaris 8015 输注泵",
+      "product_name_en": "Alaris 8015",
+      "category": "infusion",
+      "category_zh": "输注设备",
+      "regulatory_identifiers": {},
+      "official_source_candidates": [],
+      "research_priority": "P1",
+      "engineering_relevance": "泵送机制/流速范围/精度/阻塞报警/药物库/多通道/电池/网络",
+      "identity_confidence": "model_seed_pending_registry_verification",
+      "expected_source_coverage": "expected_official_page+UDI+regulatory; IFU subject to availability",
+      "existing_flagship": false,
+      "source_discovery_hint": "优先厂商官方产品页/IFU/技术数据；以精确型号查询 openFDA UDI/510(k)/PMA 并核对品牌与型号，禁止用同系列其他型号或同UDI跨品牌记录补齐参数。"
+    },
+    {
+      "product_id": "SCALE-001-156",
+      "brand": "Philips",
+      "manufacturer": "Philips",
+      "model": "HeartStart Intrepid",
+      "product_name_zh": "飞利浦 HeartStart Intrepid 除颤监护仪",
+      "product_name_en": "HeartStart Intrepid",
+      "category": "ecg_defibrillation",
+      "category_zh": "心电与除颤",
+      "regulatory_identifiers": {},
+      "official_source_candidates": [],
+      "research_priority": "P1",
+      "engineering_relevance": "除颤能量/波形/阻抗/ECG采样/报警/起搏/转运/电池/自检",
+      "identity_confidence": "model_seed_pending_registry_verification",
+      "expected_source_coverage": "expected_official_page+UDI+regulatory; IFU subject to availability",
+      "existing_flagship": false,
+      "source_discovery_hint": "优先厂商官方产品页/IFU/技术数据；以精确型号查询 openFDA UDI/510(k)/PMA 并核对品牌与型号，禁止用同系列其他型号或同UDI跨品牌记录补齐参数。"
+    },
+    {
+      "product_id": "SCALE-001-173",
+      "brand": "Ethicon",
+      "manufacturer": "Ethicon Endo-Surgery",
+      "model": "ENSEAL X1 Curved Jaw",
+      "product_name_zh": "爱惜康 ENSEAL X1 Curved Jaw 组织闭合器",
+      "product_name_en": "ENSEAL X1 Curved Jaw",
+      "category": "surgical_energy_robotics",
+      "category_zh": "手术能量器械与机器人",
+      "regulatory_identifiers": {},
+      "official_source_candidates": [],
+      "research_priority": "P1",
+      "engineering_relevance": "能量频率/功率/血管闭合/热扩散/器械轴/机器人自由度/控制架构",
+      "identity_confidence": "model_seed_pending_registry_verification",
+      "expected_source_coverage": "expected_official_page+UDI+regulatory; IFU subject to availability",
+      "existing_flagship": false,
+      "source_discovery_hint": "优先厂商官方产品页/IFU/技术数据；以精确型号查询 openFDA UDI/510(k)/PMA 并核对品牌与型号，禁止用同系列其他型号或同UDI跨品牌记录补齐参数。"
+    },
+    {
+      "product_id": "SCALE-001-190",
+      "brand": "Medtronic",
+      "manufacturer": "Medtronic",
+      "model": "PulseSelect",
+      "product_name_zh": "美敦力 PulseSelect 脉冲电场消融系统",
+      "product_name_en": "PulseSelect PFA System",
+      "category": "cardiovascular_ep",
+      "category_zh": "心血管与电生理",
+      "regulatory_identifiers": {},
+      "official_source_candidates": [],
+      "research_priority": "P1",
+      "engineering_relevance": "能量/导管尺寸/电极/血管闭合/瓣膜/心律失常/临床证据/监管",
+      "identity_confidence": "model_seed_pending_registry_verification",
+      "expected_source_coverage": "expected_official_page+UDI+regulatory; IFU subject to availability",
+      "existing_flagship": false,
+      "source_discovery_hint": "优先厂商官方产品页/IFU/技术数据；以精确型号查询 openFDA UDI/510(k)/PMA 并核对品牌与型号，禁止用同系列其他型号或同UDI跨品牌记录补齐参数。"
+    }
+  ]
+}
