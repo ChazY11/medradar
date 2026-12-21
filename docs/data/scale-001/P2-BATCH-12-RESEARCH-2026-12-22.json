@@ -308,16 +308,30 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 12 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K202785.pdf",
+          "title": "FDA K202785 510(k) — Resona R9/Nuewa R9/R9S/Resona 7 family (13 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Partial family clearance — Resona R9S and Nuewa R9S only",
+          "value": "K202785 (Dated 2020-12-01, received 2021-03-08) includes Resona R9/R9 Exp/R9 Pro/R9S and Nuewa R9/R9 Exp/R9 Pro/R9S; indications adults/pregnant women/pediatric/neonates; fetal, abdominal, intra-operative, pediatric, small organ, neonatal/adult cephalic, transrectal, transvaginal, MSK, adult/pediatric cardiac, transesophageal cardiac, peripheral vessel, urology; general purpose for qualified trained professionals in hospital/clinic; mobile software-controlled Track 3; modes B/M/PWD/CWD/Color Doppler/Amplitude Doppler etc.; Class II 892.1550 IYN/IYO/ITX (PACS LLZ 892.2050). Recho R9S is NOT listed in K202785 and remains unverified; card remains C because aggregate includes Recho R9S.",
+          "source": "K202785",
+          "status": "partial_family_evidence_only"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "K202785 covers Resona R9S and Nuewa R9S only; Recho R9S not listed and remains unverified; overall card remains C until all 3 UDI variants have official evidence"
       ],
       "quality_flags": [
-        "Exact UDI matches; variant boundaries kept"
+        "Exact UDI matches; variant boundaries kept",
+        "Partial evidence added; grade remains C due Recho R9S unverified; Resona/Nuewa R9S family coverage noted"
       ]
     },
     {
