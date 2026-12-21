@@ -1,0 +1,383 @@
+{
+  "schema": "medradar.scale-001.p2-batch.v1",
+  "batch": "P2-BATCH-02",
+  "generated_at": "2026-12-22",
+  "target_count": 10,
+  "exact_udi_targets": 4,
+  "products": [
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-015",
+      "brand": "Dräger",
+      "model": "Vista 120",
+      "category": "patient_monitor",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact version query returned 404; no UDI confirmed; do not fabricate"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI query P2 batch 2 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Variant/config mapping and full numeric params pending"
+      ],
+      "quality_flags": [
+        "No UDI match; identity gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-016",
+      "brand": "Nihon Kohden",
+      "model": "Life Scope G9",
+      "category": "patient_monitor",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact version query returned 404; no UDI confirmed; do not fabricate"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI query P2 batch 2 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Variant/config mapping and full numeric params pending"
+      ],
+      "quality_flags": [
+        "No UDI match; identity gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-017",
+      "brand": "Nihon Kohden",
+      "model": "Life Scope G7",
+      "category": "patient_monitor",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact version query returned 404; no UDI confirmed; do not fabricate"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI query P2 batch 2 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Variant/config mapping and full numeric params pending"
+      ],
+      "quality_flags": [
+        "No UDI match; identity gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-018",
+      "brand": "Nihon Kohden",
+      "model": "PVM-2703",
+      "category": "patient_monitor",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact version query returned 404; no UDI confirmed; do not fabricate"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI query P2 batch 2 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Variant/config mapping and full numeric params pending"
+      ],
+      "quality_flags": [
+        "No UDI match; identity gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-019",
+      "brand": "Spacelabs Healthcare",
+      "model": "Ultraview SL2600",
+      "category": "patient_monitor",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact version query returned 404; no UDI confirmed; do not fabricate"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI query P2 batch 2 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Variant/config mapping and full numeric params pending"
+      ],
+      "quality_flags": [
+        "No UDI match; identity gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-020",
+      "brand": "Spacelabs Healthcare",
+      "model": "Ultraview SL2700",
+      "category": "patient_monitor",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact version query returned 404; no UDI confirmed; do not fabricate"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI query P2 batch 2 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Variant/config mapping and full numeric params pending"
+      ],
+      "quality_flags": [
+        "No UDI match; identity gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-021",
+      "brand": "Mindray",
+      "model": "BeneVision N22",
+      "category": "patient_monitor",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "variant": "BeneVision N22 OR",
+            "udi_di": "06903053064453",
+            "mri": "MR Unsafe"
+          },
+          {
+            "variant": "BeneVision N22 ICU",
+            "udi_di": "06936415975944",
+            "mri": "MR Unsafe"
+          },
+          {
+            "variant": "BeneVision N22",
+            "udi_di": "06944904095615",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "06903053064453",
+        "status": "exact_udi_found_multi_config",
+        "note": "Exact UDI matches; OR/ICU/Neo/base variants must remain separate. N15 fourth query record needs exact model verification"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI query P2 batch 2 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Variant/config mapping and full numeric params pending"
+      ],
+      "quality_flags": [
+        "Multiple UDI configs separated; no cross-config inference"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-023",
+      "brand": "Mindray",
+      "model": "BeneVision N15",
+      "category": "patient_monitor",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "variant": "BeneVision N15",
+            "udi_di": "06944904095585",
+            "mri": "MR Unsafe"
+          },
+          {
+            "variant": "BeneVision N15 OR",
+            "udi_di": "06936415975906",
+            "mri": "MR Unsafe"
+          },
+          {
+            "variant": "BeneVision N15 ICU",
+            "udi_di": "06936415975890",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "06944904095585",
+        "status": "exact_udi_found_multi_config",
+        "note": "Exact UDI matches; OR/ICU/Neo/base variants must remain separate. N15 fourth query record needs exact model verification"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI query P2 batch 2 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Variant/config mapping and full numeric params pending"
+      ],
+      "quality_flags": [
+        "Multiple UDI configs separated; no cross-config inference"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-024",
+      "brand": "Mindray",
+      "model": "BeneVision N12",
+      "category": "patient_monitor",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "variant": "BeneVision N12",
+            "udi_di": "06944904095592",
+            "mri": "MR Unsafe"
+          },
+          {
+            "variant": "BeneVision N12 Neo",
+            "udi_di": "06936415975883",
+            "mri": "MR Unsafe"
+          },
+          {
+            "variant": "BeneVision N12 OR",
+            "udi_di": "06936415985462",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 3,
+        "udi_di": "06944904095592",
+        "status": "exact_udi_found_multi_config",
+        "note": "Exact UDI matches; OR/ICU/Neo/base variants must remain separate. N15 fourth query record needs exact model verification"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI query P2 batch 2 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Variant/config mapping and full numeric params pending"
+      ],
+      "quality_flags": [
+        "Multiple UDI configs separated; no cross-config inference"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-025",
+      "brand": "Mindray",
+      "model": "BeneVision N1",
+      "category": "patient_monitor",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "variant": "BeneVision N1",
+            "udi_di": "06944904094922",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 1,
+        "udi_di": "06944904094922",
+        "status": "exact_udi_found_multi_config",
+        "note": "Exact UDI matches; OR/ICU/Neo/base variants must remain separate. N15 fourth query record needs exact model verification"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI query P2 batch 2 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified in this batch",
+        "Variant/config mapping and full numeric params pending"
+      ],
+      "quality_flags": [
+        "Multiple UDI configs separated; no cross-config inference"
+      ]
+    }
+  ]
+}
