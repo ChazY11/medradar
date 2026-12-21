@@ -16603,7 +16603,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
     def answer_view(q: str = Query("", max_length=200),
                     alias: str = Query("", max_length=40)) -> Any:
         """Every lane's answer on one page, instead of a redirect to whichever lane guessed first."""
-        from .answer import search
+        from .answer import cache_key as _answer_cache_key, search
 
         text = " ".join(str(q or "").split())
         if not text:
@@ -16628,7 +16628,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 pass
             return page
 
-        return HTMLResponse(render())
+        return HTMLResponse(cached(_answer_cache_key(text, alias), PAGE_TTL, render))
 
     # Round 726 (EVOLUTION-002 R8). The research records produced by `radar research-run` had nowhere to be
     # read. Two routes, both read-only over `radar.db`; the bodies live in `research_pages.py` so no existing
