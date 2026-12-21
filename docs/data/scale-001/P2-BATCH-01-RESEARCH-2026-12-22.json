@@ -374,7 +374,7 @@
       "product_name": "GE HealthCare CARESCAPE B105",
       "category": "patient_monitor",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -400,13 +400,43 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI query (batch P2 monitor scan 2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K201941.pdf",
+          "title": "FDA K201941 510(k) — Monitor B125/B105 (15 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications/populations (K201941 indications p1)",
+          "value": "Monitor B125/B105 portable multi-parameter unit for monitoring, recording and alarms for multiple physiological parameters of adult, pediatric, neonatal patients in hospital and during intra-hospital transport; intended under direct supervision of licensed healthcare practitioner; not intended for use during MRI; can be stand-alone or interfaced via network",
+          "source": "K201941 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Monitored parameters/alarms (p1)",
+          "value": "ECG (ST segment, arrhythmia detection, ECG diagnostic analysis/measurement), invasive BP, heart/pulse rate, oscillometric NIBP (systolic/diastolic/MAP), functional SpO2 and pulse rate continuous (including motion/low perfusion), temperature (reusable/disposable electronic thermometer; esophageal/nasopharyngeal/tympanic/rectal/bladder/axillary/skin/airway/room/myocardial/core/surface), impedance respiration, respiration rate, airway gases (CO2/O2/N2O/anesthetic agents/agent ID/RR), cardiac output, Entropy; arrhythmia alarms include asystole, VT, VT>2, ventricular bradycardia, accelerated ventricular rhythm, ventricular couplet, bigeminy, trigeminy, R on T, tachycardia/bradycardia, pause, atrial fibrillation, irregular, multifocal PVCs, missing beat, SV tachy, PVC, SVC, VF",
+          "source": "K201941 p1",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "K201941 updates vs K171580 (p3)",
+          "value": "Adds monitored parameters airway gases, Entropy, cardiac output via optional previously cleared modules: CARESCAPE Respiratory module K171028, Airway Gas Option N-CAiO K151063, E-Entropy Module K150298, E-COP module K052976, extension interface rack/second frame B1X5-F2; software enhancements: neonatal impedance respiration, Full Disclosure waveform display up to 36h, NEWS calculation, remote recorder/laser printing via central station, EK-Pro V14 ECG algorithm (K191323), additional irregular/SV Tachy/Supra Ventricular rhythms",
+          "source": "K201941 p3",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Classification/related",
+          "value": "Class II, 21 CFR 870.1025 Arrhythmia detector and alarm, product code MHX; also multiple gas analyzer/monitor/NIBP/oximeter/thermometer codes; predicate K171580 (Monitor B125/B105, 2017-11-01); K201941 is the 2020 update",
+          "source": "K201941 p1-2",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted; numeric parameters pending",
-        "510(k)/regulatory records not individually verified in this batch",
-        "Variant/config-specific mapping pending"
+        "Model-specific B105 vs B125 differences not extracted",
+        "UDI 3 B105 records mapping pending",
+        "Specific numeric performance ranges not extracted from this summary"
       ],
       "quality_flags": [
         "Exact UDI matches found; variants listed separately"
