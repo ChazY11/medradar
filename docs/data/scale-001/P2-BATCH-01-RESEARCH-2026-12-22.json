@@ -155,7 +155,7 @@
       "product_name": "Philips IntelliVue MX100",
       "category": "patient_monitor",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -173,16 +173,37 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI query (batch P2 monitor scan 2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf17/K171801.pdf",
+          "title": "FDA K171801 510(k) — IntelliVue Patient Monitor MX100, Multi-Measurement Module X3, Hemodynamic Extension 867039 (11 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K171801)",
+          "value": "IntelliVue MX100/X3 monitor indicated for use by healthcare professionals for monitoring physiological parameters; intended for monitoring, recording and alarms for multiple physiological parameters of adults, pediatrics and neonates; trained healthcare professionals in hospital environment; also during patient transport inside hospital environment; single patient at a time; not home use; not therapeutic; prescription use only; ECG diagnostic recording of rhythm/morphology of complex cardiac complexes (AAMI EC11); ST segment monitoring adult only, not clinically validated for neonatal/pediatric; Integrated Pulmonary Index (IPI) intended for adult and pediatric 1-12 years only as adjunct, not to replace vital sign monitoring",
+          "source": "K171801 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/family boundary",
+          "value": "Arrhythmia detector and alarm 21 CFR 870.1025, Class II, product codes MHX, DSI, MLD, DQA, DXN, FLL, DRT, DSJ; K171801 (Dated 2017-09-04, received 2017-09-06, decision 2017-10-06) covers MX100 + X3 + Hemodynamic Extension 867039; later K181314/K230604/K252726 separate; MX450/MX750 separate; X3 module not merged",
+          "source": "K171801 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted; numeric parameters pending",
         "510(k)/regulatory records not individually verified in this batch",
-        "Variant/config-specific mapping pending"
+        "Variant/config-specific mapping pending",
+        "Some PDF text encoded; key indications lines readable; numeric parameters not extracted",
+        "UDI mapping pending; MX450/MX750/X3 separate"
       ],
       "quality_flags": [
-        "Exact UDI matches found; variants listed separately"
+        "Exact UDI matches found; variants listed separately",
+        "Upgraded C->B with K171801 official 510k"
       ]
     },
     {
