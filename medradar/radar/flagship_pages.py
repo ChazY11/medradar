@@ -641,6 +641,18 @@ def _evidence_target(item: dict, data) -> dict[str, Any]:
             "page": page_num, "source_type": source_type}
 
 
+def _public_telemetry_html(html: str) -> str:
+    """Turn public collector-status logs (HTTP 200 / Fetched ...) into readable Chinese."""
+    import re as _re
+    s = _re.sub(r"（HTTP\s*200）", "（可正常访问）", html)
+    s = _re.sub(r"\bFetched\s+(20\d\d-\d\d-\d\d)\s+HTTP\s*200\s*;?", r"核实于 \1，可正常访问；", s, flags=_re.I)
+    s = _re.sub(r"(20\d\d-\d\d-\d\d)\s+link probe:\s*HTTP\s*200\.?", r"\1 链接核实可正常访问。", s, flags=_re.I)
+    s = _re.sub(r"\d{4}-\d{2}-\d{2}\s+official page fetch\s+HTTP\s*200;?", "官方页面核实可正常访问；", s, flags=_re.I)
+    s = _re.sub(r"fetch\s+HTTP\s*200", "可正常访问", s, flags=_re.I)
+    s = _re.sub(r"HTTP\s*200", "可正常访问", s, flags=_re.I)
+    return s
+
+
 def _public_condition_text(value) -> str:
     """Public condition text: remove collector logs and translate common English source labels."""
     import re as _re
@@ -2000,9 +2012,9 @@ def generic_product_html(name: str) -> str:
     except Exception:
         pass
     content = _mr_follow + content
-    return layout(title=title + " · 已核实基础档案 · MedRadar", body=content, active="flagship",
+    return _public_telemetry_html(layout(title=title + " · 已核实基础档案 · MedRadar", body=content, active="flagship",
                   meta='<meta name="medradar-page" content="flagship-product">' + share_meta,
-                  scripts=_mr_script)
+                  scripts=_mr_script))
 
 
 def product_html(data) -> str:
@@ -2084,7 +2096,7 @@ def product_html(data) -> str:
             share_meta += '<script type="application/ld+json">' + json.dumps(_ld, ensure_ascii=False).replace("</", "<\\/") + '</script>'
     preload = '<link rel="preload" as="image" href="/flagship/assets/farawave-31mm-flower.jpg" fetchpriority="high">' if is_fara else ''
     body += '<button type="button" id="fp-back-top" class="fp-back-top" aria-label="返回页面顶部">↑ 顶部</button>'
-    return layout(title=str(title) + " · 旗舰技术档案 · MedRadar", body=body, active="flagship", meta='<meta name="medradar-page" content="flagship-product">' + share_meta + preload, scripts=(_my_radar.PRODUCT_FOLLOW_SCRIPT if _mr_follow else ""))
+    return _public_telemetry_html(layout(title=str(title) + " · 旗舰技术档案 · MedRadar", body=body, active="flagship", meta='<meta name="medradar-page" content="flagship-product">' + share_meta + preload, scripts=(_my_radar.PRODUCT_FOLLOW_SCRIPT if _mr_follow else "")))
 
 def index_html(q: str = "", cat: str = "") -> str:
     from .pages import layout
