@@ -249,3 +249,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:24px 0 36px;colo
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 """
+
+
+# Round 32/200: flagship filter chips and card CTA links get 36px touch targets.
+CSS = CSS + "\n.fp-chip{min-height:36px;display:inline-flex;align-items:center}\n.fp-card-link{min-height:36px;display:inline-flex;align-items:center}\n"
