@@ -475,14 +475,23 @@
           "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Regulatory boundary — no dedicated Evo O2 clearance located",
+          "value": "No openFDA 510(k) record specific to Trilogy Evo O2 located; Trilogy Evo (K181166) and Trilogy Evo Universal (K181170) are separate and cannot serve as O2-specific evidence. Remain C pending official O2-specific regulatory/manual evidence.",
+          "source": "openFDA query",
+          "status": "not_upgraded_boundary"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified in this batch",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "openFDA search for 'Trilogy Evo O2 AND applicant:Respironics' returned only unrelated OMNI 5 O2 delivery K091028; no dedicated Evo O2 clearance located. Do not merge K181166 Trilogy Evo or K181170 Universal into O2. Remain C."
       ],
       "quality_flags": [
-        "UDI matches isolated by exact brand/model; multi-config preserved"
+        "UDI matches isolated by exact brand/model; multi-config preserved",
+        "Kept C: no dedicated Evo O2 510k found; Evo/Universal boundary noted"
       ]
     },
     {
