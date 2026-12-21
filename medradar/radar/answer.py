@@ -53,6 +53,11 @@ def _q(text: str) -> str:
     return quote(str(text or "").strip())
 
 
+def cache_key(text: str, alias: str = "") -> str:
+    """Stable cache key for /answer: exact normalized query text + alias."""
+    return "answer:" + " ".join(str(text or "").split()) + ":" + str(alias or "").strip()
+
+
 def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
     """Counts and a few examples per lane. Every number comes from a query that was actually run."""
     text = " ".join(str(query or "").split())
