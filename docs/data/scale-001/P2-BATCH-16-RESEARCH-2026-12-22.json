@@ -460,7 +460,7 @@
       "model": "LUX-Dx",
       "category": "cardiovascular_ep",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -492,16 +492,42 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 16 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf19/K193473.pdf",
+          "title": "FDA K193473 510(k) — LUX-Dx Insertable Cardiac Monitor (6 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K193473)",
+          "value": "LUX-Dx Insertable Cardiac Monitor (ICM) intended to monitor and record subcutaneous ECG (S-ECG) for clinical evaluation and diagnosis of cardiac arrhythmias; indicated for patients with known heart condition, at risk of developing abnormal heart rhythm, or symptoms suggesting heart condition such as dizziness, palpitations, syncope, chest pain and/or shortness of breath; not tested specifically for pediatric use; prescription use",
+          "source": "K193473 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "System description (K193473)",
+          "value": "LUX-Dx ICM sensor Model M301 evaluates S-ECG waveform for cardiac arrhythmias and marks S-ECG for clinical presentation/evaluation when algorithm criteria met; inserted into subcutaneous layer of fourth intercostal space of left chest wall; integrated battery; electrodes at each end (header and base of battery); system components: LUX-Dx sensor, Mobile Monitor (myLUX Patient app and LUX-Dx Clinic Assistant app on off-the-shelf mobile device communicating with sensor via BLE and LATITUDE server via cellular/Wi-Fi), LATITUDE Clarity server with web access for clinicians remote monitoring",
+          "source": "K193473 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Arrhythmia Detector and Alarm (including ST-segment measurement and alarm), 21 CFR 870.1025, Class II, product code MXD; K193473 (Dated 2020-06-10, received 2020-06-12, decision 2020-06-26); later K210608 (2021), K231328 (2023 LUX-Dx II/II+ M302/M312), K252593 (2025) separate",
+          "source": "K193473 p1 + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/PMA records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "UDI mapping pending; K210608/K231328/K252593 variants separate; battery longevity not extracted"
       ],
       "quality_flags": [
-        "Exact UDI matches; system components/configs separated"
+        "Exact UDI matches; system components/configs separated",
+        "Upgraded C->B with K193473 official 510k"
       ]
     },
     {
