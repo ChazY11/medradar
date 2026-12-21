@@ -86,7 +86,7 @@
       "model": "HAMILTON-C1",
       "category": "ventilator",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -110,16 +110,44 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 4 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf11/K112006.pdf",
+          "title": "FDA K112006 510(k) — HAMILTON-C1, model Ti (9 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Device description (K112006 summary)",
+          "value": "HAMILTON-C1 (model Ti) continuous ventilator; designed for adults and pediatrics requiring invasive or noninvasive ventilation support; compact fully loaded weight 6.5 kg (14.3 lb), twin-battery supply, built-in turbine; can accompany ventilated patient within/outside hospital; runs AC or DC power; does not need compressed air or O2 to drive pneumatics; tested/evaluated for flight and high-altitude environments; use during transfer by emergency rescue vehicles, fixed-wing aircraft, helicopter (aeromedical evacuation/Medevac); touchscreen Ventilation Cockpit GUI shared with HAMILTON-C2; includes ASV ventilation mode; microprocessor gas delivery/monitoring cross-checked by alarm controller",
+          "source": "K112006 summary p2-3",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Intended use/options (K112006)",
+          "value": "Intended to provide positive pressure ventilatory support to adults and pediatrics; intended areas include intensive care ward/recovery room and emergency medical services (remainder not extracted); options NIV, NIV-ST, APRV, DuoPAP (optional on C1 versus standard on C2); Neonatal Ventilation and nCPAP-PS not available on C1; DC power inlet; rugged enclosure; automatic altitude compensation; lock button",
+          "source": "K112006 Intended Use + p2-3",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/predicate",
+          "value": "Class II continuous ventilator, 21 CFR 868.5895, product code CBK; decision 2012-04-03; primary predicate HAMILTON-C2 K102775; secondary predicate Draeger Oxylog 3000 K062267; later K140939/K181216 separate T1/C1 updates",
+          "source": "K112006 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified in this batch",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Exact intended-use full list/ventilation numeric ranges not fully extracted (PDF OCR scan quality)",
+        "UDI multi-config mapping pending; Hamilton T1/C6 values not merged",
+        "No neonatal ventilation on C1 per source; nCPAP-PS not available"
       ],
       "quality_flags": [
-        "UDI matches isolated by exact brand/model; multi-config preserved"
+        "UDI matches isolated by exact brand/model; multi-config preserved",
+        "Upgraded C->B with K112006 scanned 510k; ranges/full intended-use pending"
       ]
     },
     {
