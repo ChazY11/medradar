@@ -35,7 +35,7 @@ NAV_MORE = (
 def nav_html(active: str = "") -> str:
     def link(path: str, label: str, key: str) -> str:
         on = (key == active) or (key == "directory" and active in ("directory", "device"))
-        return f'<a href="{_e(path)}"' + (' class="on"' if on else "") + f">{_e(label)}</a>"
+        return f'<a href="{_e(path)}"' + (' class="on" aria-current="page"' if on else "") + f">{_e(label)}</a>"
 
     parts = [link(path, label, key) for path, label, key in NAV_MAIN]
     more_on = any(key == active for _, _, key in NAV_MORE)
