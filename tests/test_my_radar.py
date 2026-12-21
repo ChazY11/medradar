@@ -988,3 +988,10 @@ def test_history_payload_dedupes_across_days_and_reports_coverage(tmp_path):
     assert by_id["hist-e2"]["status"] == "first" and by_id["hist-e2"]["fresh"] is True
     h30 = mr.build_history_payload(days=30, end="2026-12-20", root=tmp_path)
     assert h30["requested_days"] == 30 and h30["truncated"] is True
+
+
+def test_my_radar_mobile_banner_buttons_are_44px_and_external_links_use_noreferrer():
+    from medradar.radar import my_radar_assets as assets
+    assert ".mr-banner .mr-btn{min-height:44px}" in assets.STYLE
+    assert "noopener noreferrer nofollow" in assets.SCRIPT
+    assert "noopener nofollow" not in assets.SCRIPT
