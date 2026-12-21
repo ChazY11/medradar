@@ -236,7 +236,7 @@
       "model": "Logiq P9",
       "category": "ultrasound_imaging",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -249,16 +249,43 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 11 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf14/K143452.pdf",
+          "title": "FDA K143452 510(k) — GE LOGIQ P9 and LOGIQ P7 Diagnostic Ultrasound Systems (23 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K143452)",
+          "value": "LOGIQ P9/P7 intended for qualified physician for ultrasound evaluation of Fetal; Abdominal; Pediatric; Small Organ (breast, testes, thyroid); Neonatal Cephalic; Adult Cephalic; Cardiac (adult and pediatric); Peripheral Vascular; Musculoskeletal Conventional and Superficial; Urology (including prostate); Transrectal; Transvaginal; Intraoperative (abdominal, thoracic, vascular)",
+          "source": "K143452 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K143452)",
+          "value": "LOGIQ P9 and P7 full-featured general purpose diagnostic ultrasound; mobile console approximately 53 cm wide, 69 cm deep, 157 cm high; digital acquisition/processing/display; computer keyboard, specialized controls, 10.4-inch LCD touch screen and color 21.5-inch LCD image display",
+          "source": "K143452 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Ultrasonic pulsed doppler imaging system, 21 CFR 892.1550, Class II, product codes IYN, IYO, ITX; K143452 (Dated 2014-12-01; received 2014-12-02; decision 2015-01-29); covers LOGIQ P9/P7 family; later K161047/K163596/K181783/K203114/K214039 separate; LOGIQ E10/E10s separate",
+          "source": "K143452 p1 + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Probe frequencies/numeric performance not extracted",
+        "UDI mapping pending; P7/other updates not merged"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K143452 official 510k"
       ]
     },
     {
