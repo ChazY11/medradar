@@ -3,8 +3,8 @@
 ## 覆盖与等级
 - P2 目标总数：170（200清单中 research_priority=P2）
 - P2 身份/UDI 覆盖：170/170（P2-BATCH-01..17 + P2-BENEVISION-N17 单卡；覆盖审计见 P2-COVERAGE-AUDIT-2026-12-22.md）
-- P2 B 级卡：99 个（96 个通过 FDA 510(k)/PMA 官方 PDF、官方产品页或制造商官方手册升级 + N17、Hamilton C6、Avalon FM30 从盲测官方抽取升级）
-- P2 C 级卡：其余71个（身份/UDI/多配置/配件排除与缺口；官方规格/IFU 待补）
+- P2 B 级卡：100 个（97 个通过 FDA 510(k)/PMA 官方 PDF、官方产品页或制造商官方手册升级 + N17、Hamilton C6、Avalon FM30 从盲测官方抽取升级）
+- P2 C 级卡：其余70个（身份/UDI/多配置/配件排除与缺口；官方规格/IFU 待补）
 
 ## 20个C→B升级清单（可按PR追溯）
 1. Philips HeartStart FRx（K050004）
@@ -104,13 +104,14 @@
 94. Boston Scientific EMBLEM S-ICD（P110042 SSED，原始S-ICD/家族边界）
 95. Natus NeoBLUE（K160305）
 96. GE Panda iRes Warmer（K201628）
+97. GE Giraffe OmniBed（K152814）
 
 ## 盲测升级的P2 B卡
 - Mindray BeneVision N17（B；source official PDFs）
 - Hamilton C6（B；SW1.2.x official 12-page tech spec）
 - Philips Avalon FM30（B；official product page）
 
-## 仍需补强（C级71个）
+## 仍需补强（C级70个）
 - 品牌纠错：SCALE-001-144 Infusomat Space 与 SCALE-001-145 Perfusor Space 均为 B. Braun，不是 Baxter（已修正目标清单与 P2 卡）。
 - 多数为UDI/身份卡；需要官方页/510(k)/IFU的数值参数；例如Masimo Rad-97已通过OCR K170168升B（示例移除；保留OCR限制说明）、GE MAC 5500 HD已通过K110266专属HD许可升B（示例移除）、GE CARESCAPE B105已升级而B125/B105差异待补等。
 
