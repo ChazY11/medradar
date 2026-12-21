@@ -236,7 +236,7 @@
       "model": "A8",
       "category": "anesthesia_machine",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -249,16 +249,31 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 6 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K201957.pdf",
+          "title": "FDA K201957 510(k) — Mindray A8/A9 Anesthesia System (family clearance)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Family clearance (K201957, shared with A9)",
+          "value": "K201957 cleared A8 and A9 Anesthesia System (2021-03-26); family regulatory evidence is used for A8 grade B, while A8-specific configuration/numeric differences must come from A8 official specs/IFU; A9 numeric ranges must not be transferred to A8",
+          "source": "K201957 + A9 card",
+          "status": "verified_regulatory_family_only"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "A8-specific indications/configuration/numeric ranges not extracted from K201957 in this round; only shared family clearance verified",
+        "A9-specific values not merged; UDI 069449040xxxxx mapping pending"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with shared K201957 family evidence; A8-specific details pending"
       ]
     },
     {
