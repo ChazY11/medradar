@@ -153,3 +153,17 @@ confirmed 之一），空台账上是 `0/10` 与 `0/5`。样本日期被一手�
 2022-01-22 首次观测的召回与 2025-06-03 的召回）：`同事件时延·一手见证日期命中的行 2.0 天（1 条可计）`
 ——头条的 `同事件时延中位数 —（0 条可计）` **不变**，因为手填 date 把 2025 那条判成另一件事；两条线互不代答。
 这两行是同一个台账上分别跑出来的，本轮重跑 CLI 逐字核对。
+
+**命中行现在写出是哪几个词让它命中的（2026-12-21）**：`命中` 一直只说是「命中」，没说是样本行的哪个词决定了它，
+§五 第 2 条于是只能手写「见证记录的器械是 Rad-G，`product_words_matched` 只命中通用词 `pulse oximeter`」。
+现在每个候选行带 `company_words_matched` / `product_words_matched`，结果行带 `company_words_offered` /
+`product_words_offered`，CLI 在 `✓` 主行与 `↑ 一手见证日期` 行都印
+`命中词 公司 Masimo（1/1） · 产品 pulse oximeter（1/3）`——括号是「样本行提供了几个词 · 这一行命中了几个」，
+所以三个产品词里只命中一个家族词会写成 `1/3`，与型号名 `1/1` 在纸上就分得开；`↑` 行带的是**它自己那一行**的
+命中词。工具不新增判断：哪个词算「通用」仍由读者定，工具只把命中了的词印在声称命中的那一行上。
+实测（合成台账 2026-12-21：`masimo-rad97-2024` 提供公司词 `Masimo` 1 个、产品词 `Rad-97` / `Radical` /
+`pulse oximeter` 3 个，标题 `Masimo Rad-G Pulse Oximeter recall`）：`同事件发现 1/1` 的 `✓` 行印
+`命中词 公司 Masimo（1/1） · 产品 pulse oximeter（1/3）`；见证行（HawkOne 样本 date 2024-09-01、见证日期
+2022-01-19，标题 `Medtronic HawkOne Directional Atherectomy catheter recall`）印
+`命中词 公司 Medtronic（1/1） · 产品 HawkOne / Directional Atherectomy / catheter（3/3）`。未命中的行仍在 JSON
+里带 `company_words_offered` / `product_words_offered`，所以漏报仍可与命中按同一分母比较。

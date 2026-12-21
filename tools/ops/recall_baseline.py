@@ -239,6 +239,41 @@ def _matched(title: str, company_any: list[str], product_any: list[str]) -> bool
     return company and product
 
 
+def _words_hit(title: str, words: list[str]) -> list[str]:
+    """Which of the sample row's own words are in **this** title.
+
+    A hit is `company ∩ product` on one title, and until now the report only said 「命中」 - never which word
+    made it a hit. Measured on the shipped sample (`docs/radar/RECALL_BASELINE_V0_VERIFICATION.json`, 2026-12-20):
+    `masimo-rad97-2024` declares three product words (`Rad-97`, `Radical`, `pulse oximeter`), the 2024 primary
+    recall is about a **Rad-G**, and the only one of the three in that record's description is the family word
+    `pulse oximeter`. The run counted it in the discovery-rate numerator as 「同一件事」 with nothing on the line
+    saying the model name never matched - the one fact §五 of the result document had to say by hand.
+
+    No new judgement is added here: **which** words are "generic" is the reader's call, not the tool's. The
+    words that matched are printed with how many words the sample offered, so a hit on one family word out of
+    three is visible on the line that claims it.
+    """
+    lowered = (title or "").lower()
+    return [word for word in words if word.lower() in lowered]
+
+
+def _matched_words_text(row: dict, item: dict | None = None) -> str:
+    """`命中词 公司 Masimo（1/1） · 产品 pulse oximeter（1/3）` - the words that made a hit a hit.
+
+    Printed on the hit line and on the witness `↑` line, each with **how many** words the sample row offered,
+    so `1/3` says at a glance that only a family word matched. `item` is the candidate row when it is not the
+    result row itself (the witness hit), so the `↑` line names the words of the row it prints.
+    """
+    source = row if item is None else item
+
+    def _side(words: list[str], offered) -> str:
+        joined = " / ".join(str(word) for word in words)
+        return joined if offered is None else f"{joined}（{len(words)}/{offered}）"
+
+    return (f"命中词 公司 {_side(source.get('company_words_matched') or [], row.get('company_words_offered'))}"
+            f" · 产品 {_side(source.get('product_words_matched') or [], row.get('product_words_offered'))}")
+
+
 def _word_lists(event: dict) -> tuple[list[str], list[str], dict | None]:
     """The sample row's two word lists, or **why they cannot be used to search**.
 
@@ -407,6 +442,8 @@ def search(connection: sqlite3.Connection, event: dict, witness_date: str | None
         # instead of turning the latency into a blank.
         candidates.append({"kind": "observation", "source": hit["source"], "title": hit["title"][:120],
                            "seen_at": hit["first_observed_at"], "id": hit["observation_id"],
+                           "company_words_matched": _words_hit(hit["title"], company_any),
+                           "product_words_matched": _words_hit(hit["title"], product_any),
                            "world_date": _first_dated(hit.get("event_at"), hit.get("published_at")),
                            "disclosed": (("published_at", hit.get("published_at")),
                                          ("event_at", hit.get("event_at"))),
@@ -414,6 +451,8 @@ def search(connection: sqlite3.Connection, event: dict, witness_date: str | None
     for hit in event_hits:
         candidates.append({"kind": "event", "source": hit["event_type"], "title": hit["title"][:120],
                            "seen_at": hit["first_detected_at"], "id": hit["event_id"],
+                           "company_words_matched": _words_hit(hit["title"], company_any),
+                           "product_words_matched": _words_hit(hit["title"], product_any),
                            "world_date": _first_dated(hit.get("event_date")),
                            "disclosed": (("source_published_at", hit.get("source_published_at")),
                                          ("event_date", hit.get("event_date"))),
@@ -440,6 +479,7 @@ def search(connection: sqlite3.Connection, event: dict, witness_date: str | None
                 # to see the shape that failed to join.
                 "company_only_example": company_example,
                 "product_only_example": product_example,
+                "company_words_offered": len(company_any), "product_words_offered": len(product_any),
                 "reason": "no observation or event title matched company ∩ product anywhere in the corpus"}
 
     def _world(item: dict) -> datetime | None:
@@ -556,6 +596,10 @@ def search(connection: sqlite3.Connection, event: dict, witness_date: str | None
         witness_best = {"id": picked.get("id"), "kind": picked.get("kind"), "source": picked.get("source"),
                         "title": picked.get("title"),
                         "world_date": picked_world.strftime("%Y-%m-%d") if picked_world is not None else None,
+                        # The words that made it a hit belong to the row being printed, so the `↑` line carries
+                        # its own - a witness hit on a family word is the same kind of statement as a headline one.
+                        "company_words_matched": picked.get("company_words_matched") or [],
+                        "product_words_matched": picked.get("product_words_matched") or [],
                         **_latency_of(picked)}
 
     # `world_date` is the *parsed* date (or None): a malformed `event_at` must read as "not verified",
@@ -569,6 +613,10 @@ def search(connection: sqlite3.Connection, event: dict, witness_date: str | None
             "latency_conflict": latency["latency_conflict"],
             "latency_basis": latency["latency_basis"],
             "observations": len(hits), "events": len(event_hits),
+            # How many words the sample row offered, so the matched-word column can say `3 个里命中 1 个`
+            # instead of an unreadable single word: a family word out of three is not the same evidence as a
+            # model name out of one.
+            "company_words_offered": len(company_any), "product_words_offered": len(product_any),
             "same_event": same_event,
             "date_agrees_with_world": same_event,
             # Judged on the primary-source witness record's own date, by the same ±SAME_EVENT_DAYS rule. `None`
@@ -990,7 +1038,8 @@ def main(argv: list[str] | None = None) -> int:
                 agrees = "世界日期未核"
             world = item.get("world_date") or "—"
             print(f"  ✓ {item['id']:<26} {best['kind']:<11} {best['source']:<20} "
-                  f"世界日期 {world:<10} {_latency_text(item)} · {agrees} · {best['title'][:36]}")
+                  f"世界日期 {world:<10} {_latency_text(item)} · {agrees} · "
+                  f"{_matched_words_text(item, best)} · {best['title'][:36]}")
             # The row the witness-date numerator rests on. Without it a drifted row printed the sample-date
             # nearest row (`另一件事`) and nothing behind 「只算一手来源见证记录的日期 1/1」.
             witness_best = item.get("witness_best")
@@ -1000,6 +1049,7 @@ def main(argv: list[str] | None = None) -> int:
                       f"{str(witness_best.get('source') or ''):<20} "
                       f"世界日期 {str(witness_best.get('world_date') or '—'):<10} "
                       f"{_latency_text(witness_best)} · "
+                      f"{_matched_words_text(item, witness_best)} · "
                       f"{str(witness_best.get('title') or '')[:36]}")
         elif item.get("sample_date_invalid"):
             print(f"  ✗ {item['id']:<26} 未发现 · 样本日期不可用（这条未计入发现率分母）"
