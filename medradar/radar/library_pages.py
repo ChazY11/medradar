@@ -437,6 +437,27 @@ def _wrap_table(table_html: str) -> str:
     return '<div class="mr-library__table-wrap" role="region" aria-label="数据表格，可横向滚动" tabindex="0">' + table_html + "</div>"
 
 
+_SOURCE_KIND_LABELS = {
+    "fda_510k": "FDA 510(k) 注册", "fda_pma": "FDA PMA 批准", "fda_recall": "FDA 召回",
+    "ifu": "使用说明书（IFU）", "fda_ifu": "FDA 使用说明书", "openfda_udi": "FDA UDI", "openfda_maude": "FDA MAUDE",
+    "vendor_technical": "厂商技术资料", "vendor_release": "厂商发布", "vendor_product_page": "厂商产品页",
+    "official_product_page": "官方产品页", "pubmed": "PubMed 论文", "doi": "DOI 论文", "patent": "专利",
+    "web": "网页", "news": "新闻", "press_release": "新闻稿", "conference": "学术会议",
+    "government": "政府 / 监管文件", "clinical_trial": "临床试验",
+}
+
+
+def _source_kind_label(kind: Any) -> str:
+    s = str(kind or "").strip()
+    if not s:
+        return "未标注"
+    if s.lower() in _SOURCE_KIND_LABELS:
+        return _SOURCE_KIND_LABELS[s.lower()]
+    if all(c.isascii() and (c.isalnum() or c in "_-/") for c in s) and any(c.isalpha() for c in s):
+        return "参考资料"
+    return s
+
+
 def _source_table(sources: list[Any]) -> str:
     if not sources:
         return '<p class="mr-library__meta">本报告未附结构化来源表。</p>'
@@ -448,11 +469,12 @@ def _source_table(sources: list[Any]) -> str:
         url = str(source.get("url") or "")
         org = str(source.get("publisher") or source.get("issuer") or source.get("organization") or "")
         kind = str(source.get("source_type") or source.get("evidence_type") or source.get("origin") or "")
+        kind_label = _source_kind_label(kind)
         date = str(source.get("published_at") or source.get("date") or source.get("accessed_at") or "")
         supports = str(source.get("supports") or source.get("note") or "")
         rows.append(
             '<tr><td class="num">' + str(index) + "</td><td>" + _link(url, title) + "</td><td>" + _esc(org)
-            + "</td><td>" + _esc(kind) + '</td><td class="small">' + _esc(date[:10]) + '</td><td class="small">'
+            + "</td><td>" + _esc(kind_label) + '</td><td class="small">' + _esc(date[:10]) + '</td><td class="small">'
             + _esc(supports[:160]) + "</td></tr>"
         )
     rows.append("</tbody></table>")
