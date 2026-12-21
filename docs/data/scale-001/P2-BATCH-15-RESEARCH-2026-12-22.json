@@ -273,7 +273,7 @@
       "model": "LigaSure Exact Dissector",
       "category": "surgical_energy_robotics",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -286,16 +286,42 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 15 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf17/K173281.pdf",
+          "title": "FDA K173281 510(k) — LigaSure Exact Dissector, Nano-coated (LF2019) (6 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications/limitations (K173281)",
+          "value": "LigaSure Sealer/Divider bipolar electrosurgical instrument for open surgical procedures where ligation/division of vessels, tissue bundles and lymphatics desired; vessels (arteries/veins) up to and including 7 mm; general surgery and specialties urologic, thoracic, plastic and reconstructive; procedures include bowel resections, gallbladder procedures, Nissen fundoplication, adhesiolysis; also indicated for open ENT procedures in adults (thyroidectomy, radical neck dissection, parotidectomy, tonsillectomy) for ligation/division of vessels, lymphatics, tissue bundles 2-3 mm away from unintended thermally-sensitive structures such as nerves and parathyroid glands; not shown effective for tubal sterilization or tubal coagulation; do not use for these procedures",
+          "source": "K173281 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K173281)",
+          "value": "LigaSure Exact Dissector Nano-coated (LF2019): sterile, single-use, coated, hand-held bipolar vessel sealing device for use with compatible Covidien electrosurgical generators with vessel sealing capability; ligate (seal) and divide (cut) vessels, tissue bundles, lymphatics clamped between jaws, grasp tissue, blunt dissection during general surgical procedures using RF energy; hemostat-style body opens/closes jaws with single activation button incorporated in body",
+          "source": "K173281 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Electrosurgical Cutting and Coagulation Device and Accessories, 21 CFR 878.4400, Class II, product code GEI; K173281 (Dated 2018-02-02, received 2018-02-05); K162047 prior LigaSure Exact Dissector; K230255 remanufactured LigaSure Exact etc separate; Covidien/Medtronic brand",
+          "source": "K173281 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "UDI mapping pending; exact decision date not extracted from header; K230255 remanufactured not merged"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K173281 official 510k"
       ]
     },
     {
