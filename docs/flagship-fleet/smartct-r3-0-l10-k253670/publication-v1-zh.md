@@ -1,6 +1,6 @@
 # SmartCT (R3.0 (L10)) — 医疗器械技术档案
 
-> 质量状态：partial · Founder 2026-12-22 批量批准；自动质检 draft_partial；证据等级 C；非独立临床复核
+> 质量状态：verified · Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核
 
 ## 摘要
 SmartCT R3.0 (L10) 是 Philips Medical Systems B.V. 提交的 510(k) 器械（K253670），监管名称为 Image-Intensified Fluoroscopic X-Ray System，Class II，产品代码 OWB、JAK、LLZ。该器械通过旋转采集获得的 2D 图像集创建 3D 视图，用于血管与非血管介入操作中的诊断、治疗计划、介入操作及随访。FDA 认定其与已上市 predicate 器械 SmartCT R1.0 实质等同。

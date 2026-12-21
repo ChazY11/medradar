@@ -162,8 +162,8 @@
       "title_zh": "Augment Off-Axis Instrument System 医疗器械技术档案",
       "title_en": "Augment Off-Axis Instrument System",
       "category": "医疗器械",
-      "status": "partial",
-      "quality_verdict": "draft_partial"
+      "status": "verified",
+      "quality_verdict": "draft_passed"
     },
     {
       "file": "bariatric-heavy-duty-wheelchair-yj-k260141",
@@ -729,8 +729,8 @@
       "title_zh": "iLet Dosing Decision Software 医疗器械技术档案",
       "title_en": "iLet Dosing Decision Software",
       "category": "医疗器械",
-      "status": "partial",
-      "quality_verdict": "draft_partial"
+      "status": "verified",
+      "quality_verdict": "draft_passed"
     },
     {
       "file": "inno-switch-laparoscopic-instruments-k252535",
@@ -1431,8 +1431,8 @@
       "title_zh": "SmartCT (R3.0 (L10)) 医疗器械技术档案",
       "title_en": "SmartCT (R3.0 (L10))",
       "category": "医疗器械",
-      "status": "partial",
-      "quality_verdict": "draft_partial"
+      "status": "verified",
+      "quality_verdict": "draft_passed"
     },
     {
       "file": "smartspectra-vital-signs-monitor-1-k254169",

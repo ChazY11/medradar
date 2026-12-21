@@ -2,7 +2,7 @@
   "schema": "flagship-fleet-research-package-v1",
   "product_id": "ilet-dosing-decision-software-k262763",
   "slug": "ilet-dosing-decision-software-k262763",
-  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "generated_at": "2026-12-21T19:19:04Z",
   "title_zh": "iLet Dosing Decision Software 医疗器械技术档案",
   "title_en": "iLet Dosing Decision Software",
   "executive_summary_zh": "iLet Dosing Decision Software 是 Beta Bionics 的互操作自动血糖控制器（iAGC，21 CFR 862.1356，Class II，产品代码 QJI），本次为针对已上市 predicate（K232224）的器械修改型 Traditional 510(k)（K262763）。修改内容包括兼容新的用户界面，并新增单个餐次重置功能，可将某一餐次（早餐、午餐或晚餐）的学习结果重置为基于体重的默认值。软件与兼容的 iCGM 和 ACE 泵配合使用，自主决定并指令基础胰岛素、校正剂量和餐时剂量的增减、维持或暂停。",

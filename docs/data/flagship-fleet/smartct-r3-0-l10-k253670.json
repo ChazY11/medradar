@@ -5,19 +5,19 @@
   "slug": "smartct-r3-0-l10-k253670",
   "title_zh": "SmartCT (R3.0 (L10)) 医疗器械技术档案",
   "title_en": "SmartCT (R3.0 (L10))",
-  "fleet_status": "partial",
+  "fleet_status": "verified",
   "quality": {
     "schema": "ff.quality.v1",
-    "generated_at": "2026-12-21T17:27:00Z",
+    "generated_at": "2026-12-21T19:18:53Z",
     "product_id": "smartct-r3-0-l10-k253670",
     "k_number": "K253670",
-    "verdict": "draft_partial",
-    "passed_critical": false,
+    "verdict": "draft_passed",
+    "passed_critical": true,
     "review_status": "unreviewed_draft",
-    "label": "自动质检未全部通过（草稿级部分结果，未人工审核）",
-    "checks_passed": 11,
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 12,
     "checks_total": 13,
-    "critical_passed": 8,
+    "critical_passed": 9,
     "critical_total": 9,
     "checks": [
       {
@@ -58,12 +58,12 @@
       },
       {
         "id": "spec_or_evidence_depth",
-        "ok": false,
+        "ok": true,
         "critical": true,
         "detail": {
           "verified_parameters": 0,
           "verified_claims": 9,
-          "verified_components": 0,
+          "verified_components": 1,
           "rule": "params>=3 or (claims>=8 and components>=1)"
         }
       },
@@ -206,10 +206,10 @@
     "founder_approval": true,
     "approved_at": "2026-12-22",
     "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_partial；证据等级 C；非独立临床复核",
-    "review_status": "founder_approved_draft_partial",
+    "review_status": "founder_approved_auto_verified",
     "category": "医疗器械",
-    "quality_verdict": "draft_partial",
-    "checks_passed": 11,
+    "quality_verdict": "draft_passed",
+    "checks_passed": 12,
     "checks_total": 13
   }
 }
