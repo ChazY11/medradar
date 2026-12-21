@@ -1584,8 +1584,8 @@
       "title_zh": "Tetric plus Fill;Tetric plus Flow 医疗器械技术档案",
       "title_en": "Tetric plus Fill;Tetric plus Flow",
       "category": "医疗器械",
-      "status": "partial",
-      "quality_verdict": "draft_partial"
+      "status": "verified",
+      "quality_verdict": "draft_passed"
     },
     {
       "file": "thermeo-i-msi-k260031",
