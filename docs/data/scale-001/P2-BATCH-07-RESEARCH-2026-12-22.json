@@ -229,7 +229,7 @@
       "model": "Rad-67",
       "category": "sensors_oximetry",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -259,16 +259,44 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 7 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf18/K182887.pdf",
+          "title": "FDA K182887 510(k) — Masimo Rad-67 Pulse CO-Oximeter and Accessories (10 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications — Rad-67 (K182887)",
+          "value": "Masimo Rad-67 Pulse CO-Oximeter and Accessories intended for clinical and non-clinical settings; indicated for non-invasive spot-check monitoring of functional SpO2 and pulse rate (PR) for adult and pediatric patients who are well or poorly perfused during motion and no-motion conditions; indicated for non-invasive spot-check monitoring of total hemoglobin concentration (SpHb) for adult patients",
+          "source": "K182887 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K182887)",
+          "value": "Handheld pulse CO-oximeter incorporating Masimo Rainbow SET measurement technology: noninvasive spot-check SpO2, pulse rate, Perfusion Index (Pi), total hemoglobin concentration (SpHb); wired or wireless connection to transfer data to external applications/devices; rainbow DCI-mini reusable sensor compatible with rainbow SET, for spot-check SpO2/PR/SpHb; DCI-mini indicated for adult, pediatric and infant populations >=3 kg for SpO2 and PR, and adult for SpHb; smaller for great toe/thumb (infant) and finger (adult/pediatric)",
+          "source": "K182887 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/predicates",
+          "value": "Oximeter, 21 CFR 870.2700, Class II, product code DQA; K182887 decision 2019-03-22; predicate Pronto K091057; DCI-mini sensor technology same as rainbow DCI sensor K080238; Rad-97/Radical-7/Radius-7 separate",
+          "source": "K182887 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "UDI 4 configurations mapping pending",
+        "Accuracy tables/continuous SpHb details not extracted; DCI-mini pop >=3kg preserved",
+        "Rad-97/Radical-7 values not merged"
       ],
       "quality_flags": [
-        "Exact UDI match; config variants separated"
+        "Exact UDI match; config variants separated",
+        "Upgraded C->B with K182887 official 510k"
       ]
     },
     {
