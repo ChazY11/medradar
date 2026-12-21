@@ -187,7 +187,7 @@ def layout(*, title: str, body: str, active: str = "", meta: str = "", scripts: 
     everywhere the behaviour is not needed.
     """
     def link(path: str, label: str, key: str) -> str:
-        cls = ' class="on"' if key == active else ""
+        cls = ' class="on" aria-current="page"' if key == active else ""
         return f'<a href="{esc(path)}"{cls}>{esc(label)}</a>'
 
     _html = (
@@ -3312,7 +3312,7 @@ def answer_page(result: Mapping[str, Any], *, alias_from: str = "") -> str:
         verdict_html = (
             f'<p class="small muted">你输入的是中文类别词「{esc(str(alias_from)[:30])}」，'
             f'这里按英文 <b>{esc(query)}</b> 查四路。中文类别对照是<b>手写的 {_size} 条</b>，不是词典——'
-            '表外的词仍会落到「注册表是英文名」那一页，不会瞎猜。</p>') + verdict_html
+            '表外的词仍会落到「��册表是英文名」那一页，不会瞎猜。</p>') + verdict_html
     body = (_crumbs([("首页", "/"), ("检索", "")])
                 + f'<h1>「{esc(query)}」在四条线上</h1>'
             f'{verdict_html}'
@@ -5173,7 +5173,7 @@ def _device_one_liner(head: Any, timeline: Any = None, *, failures: Any = None, 
     if patents_count:
         patent_note = "公司级"
         if getattr(patents, "method", "") == "epo_publication_server":
-            patent_note += " · 欧洲公开"
+            patent_note += " · 欧洲���开"
         elif getattr(patents, "variants", None):
             patent_note += " · 含其他写法"
     research = (f"<b>{n(trials_count)}</b> 条在研试验" + (f"（{esc(trial_note)}）" if trial_note else "")
@@ -15563,7 +15563,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                       '<li><code>/download?kind=preprints&amp;format=json</code> —— 全部论文索引（约 0.6 MB）</li>'
                       '<li><code>/download?kind=map&amp;format=csv</code> —— 科技地图</li>'
                       '</ul>'
-                      '<p><a href="/">回设备查询</a> · <a href="/preprints">论文索引</a> · '
+                      '<p><a href="/">回设���查询</a> · <a href="/preprints">论文索引</a> · '
                       '<a href="/trials">在研试验</a></p>'
                       '<p class="small muted">这里原来只回一句「没有数据」并带 400——把「你没给对象」说成了「库里没有」。</p>'),
                 active="device"), status_code=400)
@@ -16071,7 +16071,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                         terms = paper_terms(store, id, limit=60)
                     except Exception as second:  # noqa: BLE001 - the reason is the payload
                         quiet.note("render@4217", error)
-                        # "没有索引词" is a claim about the paper; a broken join is a claim about us.
+                        # "没���索引词" is a claim about the paper; a broken join is a claim about us.
                         terms = []
                         terms_error = str(second) or type(second).__name__
                 # Only words that can name a product: a paper is indexed under "with" and "the" too,
