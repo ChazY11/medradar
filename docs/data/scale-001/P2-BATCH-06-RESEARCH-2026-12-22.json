@@ -1,0 +1,335 @@
+{
+  "schema": "medradar.scale-001.p2-batch.v1",
+  "batch": "P2-BATCH-06",
+  "generated_at": "2026-12-22",
+  "target_count": 10,
+  "exact_udi_targets": 1,
+  "products": [
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-061",
+      "brand": "GE HealthCare",
+      "model": "Aisys CS2",
+      "category": "anesthesia_machine",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact brand/version queries returned no exact match; no UDI confirmed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 6 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-062",
+      "brand": "GE HealthCare",
+      "model": "Avance CS2",
+      "category": "anesthesia_machine",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact brand/version queries returned no exact match; no UDI confirmed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 6 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-063",
+      "brand": "GE HealthCare",
+      "model": "Carestation 650",
+      "category": "anesthesia_machine",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact brand/version queries returned no exact match; no UDI confirmed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 6 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-064",
+      "brand": "GE HealthCare",
+      "model": "Carestation 750",
+      "category": "anesthesia_machine",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact brand/version queries returned no exact match; no UDI confirmed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 6 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-065",
+      "brand": "Getinge",
+      "model": "Flow-e",
+      "category": "anesthesia_machine",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact brand/version queries returned no exact match; no UDI confirmed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 6 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-066",
+      "brand": "Getinge",
+      "model": "Flow-c",
+      "category": "anesthesia_machine",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact brand/version queries returned no exact match; no UDI confirmed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 6 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-067",
+      "brand": "Getinge",
+      "model": "Flow-i",
+      "category": "anesthesia_machine",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact brand/version queries returned no exact match; no UDI confirmed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 6 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-069",
+      "brand": "Mindray",
+      "model": "A8",
+      "category": "anesthesia_machine",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact brand/version queries returned no exact match; no UDI confirmed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 6 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-070",
+      "brand": "Mindray",
+      "model": "A7",
+      "category": "anesthesia_machine",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "A7",
+            "udi_di": "06944904039695",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 1,
+        "udi_di": "06944904039695",
+        "status": "exact_udi_found",
+        "note": "Exact A7 Anesthesia System UDI; A7 Multi Gas Module accessory (06944904084251) excluded"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 6 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact machine UDI found; accessory excluded"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-071",
+      "brand": "Mindray",
+      "model": "WATO EX-65",
+      "category": "anesthesia_machine",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact brand/version queries returned no exact match; no UDI confirmed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 6 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    }
+  ]
+}
