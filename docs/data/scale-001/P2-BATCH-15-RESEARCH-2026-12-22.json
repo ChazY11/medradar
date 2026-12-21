@@ -402,7 +402,7 @@
       "model": "ForceTriad",
       "category": "surgical_energy_robotics",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -428,16 +428,42 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 15 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf11/K110268.pdf",
+          "title": "FDA K110268 510(k) — ForceTriad Electrosurgical Generator (6 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K110268)",
+          "value": "ForceTriad full-featured electrosurgical generator intended for open and laparoscopic surgical procedures where surgeon requires electrosurgical cutting (resecting, dividing, separating), coagulation (hemostasis, coagulating, desiccating), or vessel sealing (sealing/fusing); intended for general, laparoscopic, and gynecologic surgical procedures where ligation of vessels, pulmonary vasculature, or lymph vessels is desired; creates vessel ligation (seal) via bipolar electrosurgical RF energy to vessels between jaws; can be used with standard bipolar devices or compatible resectoscopes for endoscopically controlled removal/coagulation using 0.9% NaCl saline irrigation; indications include general (urologic, thoracic, plastic, reconstructive), laparoscopic, gynecologic",
+          "source": "K110268 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K110268)",
+          "value": "ForceTriad Electrosurgical Generator: monopolar, bipolar, and LigaSure vessel sealing output modes; electrically isolated microcontroller-based device with closed-loop control; Instant Response technology measures tissue impedance and adjusts output; used with ForceTriad/LigaSure vessel sealing instruments; LigaSure instruments capable of sealing vessels up to and including 7 mm and tissue bundles fitting jaws; RF heat/pressure reforms collagen/elastin to fuse vessel walls; microprocessor monitors tissue, stops energy, cool period before seal complete; K110268 activates bipolar resection feature, compatible with Karl Storz bipolar electrosurgery resectoscope/adaptor cable",
+          "source": "K110268 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Electrosurgical cutting and coagulation device/accessories 21 CFR 878.4400, Class II, product code GEI; additional endoscopic electrosurgical unit 876.4300, KNS; K110268 (2011-05-31) software updates to ForceTriad; predicates ForceTriad K051644/K070162; FT10 separate; K110268 is update not initial clearance",
+          "source": "K110268 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "UDI mapping pending; later updates separate; FT10 not merged"
       ],
       "quality_flags": [
-        "Exact UDI match; variants/accessories separated"
+        "Exact UDI match; variants/accessories separated",
+        "Upgraded C->B with K110268 ForceTriad official 510k"
       ]
     },
     {
