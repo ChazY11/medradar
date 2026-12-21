@@ -727,6 +727,11 @@
           "url": "https://api.fda.gov/device/pma.json?search=trade_name:Ilesto",
           "title": "openFDA PMA query — P050023 ILESTO ICD/CRT-D family",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf5/P050023B.pdf",
+          "title": "FDA P050023B SSED — original Tupos LV/ATx & Kronos LV-T CRT-D (47 pages)",
+          "evidence_grade": "A"
         }
       ],
       "parameters": [
@@ -735,17 +740,25 @@
           "value": "openFDA PMA records list P050023 ILESTO/IFORIA 5 & 7 ICD/CRT-D families including Ilesto 7 DR-T; multiple supplements (decision dates 2013-03-18, 2014-10-10, 2015-03-19/04-09, 2019-04-15, 2020-12-18, 2021-07-21/08-19). FDA PMA detail page was blocked by abuse detection during this round; no official SSED/IFU PDF acquired; remain C.",
           "source": "openFDA PMA",
           "status": "related_identity_only"
+        },
+        {
+          "name": "Boundary — P050023B SSED is NOT Ilesto 7 DR-T",
+          "value": "P050023B SSED (47 pages) describes original 2006 Tupos LV/ATx CRT-D, Kronos LV-T CRT-D, programmer software and Corox OTW steroid LV leads; does NOT describe Ilesto 7 DR-T. Not applied to Ilesto card as indications; Ilesto 7 DR-T remains C with only openFDA P050023 family identity.",
+          "source": "P050023B SSED",
+          "status": "boundary_only"
         }
       ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/PMA records not individually verified",
         "Numeric parameters pending",
-        "Only openFDA PMA family identity verified (P050023); FDA PMA pages returned abuse-detection 404, no official SSED/IFU/indication text extracted; remain C"
+        "Only openFDA PMA family identity verified (P050023); FDA PMA pages returned abuse-detection 404, no official SSED/IFU/indication text extracted; remain C",
+        "P050023B SSED is original Tupos/Kronos CRT-D, not Ilesto 7 DR-T; remains C"
       ],
       "quality_flags": [
         "Exact UDI matches; system components/configs separated",
-        "Partial P050023 identity added; grade remains C"
+        "Partial P050023 identity added; grade remains C",
+        "Rejected wrong-model P050023B SSED for Ilesto; boundary recorded; C"
       ]
     }
   ]
