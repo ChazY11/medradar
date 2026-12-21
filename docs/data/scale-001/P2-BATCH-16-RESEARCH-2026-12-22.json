@@ -130,7 +130,7 @@
       "model": "da Vinci 5",
       "category": "surgical_energy_robotics",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -143,16 +143,42 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 16 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/K232610.pdf",
+          "title": "FDA K232610 510(k) — da Vinci Surgical System Model IS5000 + Insufflator and Tube Set with Smoke Evacuation (12 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K232610)",
+          "value": "Intuitive Surgical Endoscopic Instrument Control System da Vinci Model IS5000 assists accurate control of Intuitive instruments including rigid endoscopes, blunt/sharp dissectors, scissors, scalpels, forceps/pick-ups, needle holders, endoscopic retractors, electrocautery and accessories for grasping, cutting, blunt/sharp dissection, approximation, ligation, electrocautery, suturing, delivery/placement of microwave/cryogenic ablation probes during urologic surgical procedures, general laparoscopic surgical procedures, gynecologic laparoscopic surgical procedures and general thoracoscopic surgical procedures; indicated for adult use; trained physicians in operating room per Professional IFU; contraindication: force feedback needle driver contraindicated in hysterectomy and myomectomy due to risk of vaginal bleeding requiring hospital readmission and/or additional procedures",
+          "source": "K232610 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K232610)",
+          "value": "da Vinci IS5000/Gen5 software-controlled electromechanical system for minimally invasive surgery; Surgeon Side Console, Patient Side Cart (Robot), Vision System Cart (Tower); used with Endoscope, EndoWrist Instruments and accessories; modification of da Vinci Xi IS4000 with same core features; integrates updated electrosurgical generator E-200 and integrated insufflator (pneumatic, connected to CO2 gas); IS4000-compatible instruments also compatible; additional Force Feedback instruments (Large Needle Driver, MegaSutureCut Needle Driver, Cadiere Graspers, Fenestrated Bipolar Forceps, Maryland Bipolar Forceps) with sensor translating directional forces to surgeon hand controls",
+          "source": "K232610 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Endoscope and Accessories, 21 CFR 876.1500, Class II, product code NAY; K232610 (dated 2024-02-09, received 2024-02-12, decision 2024-03-14); later K241284/K243641/K250442/K251213 etc separate; da Vinci Xi/SP separate; prescription use",
+          "source": "K232610 p1 + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/PMA records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "UDI mapping pending; later IS5000 clearances separate; force feedback contraindication details partially truncated; da Vinci Xi/SP not merged"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K232610 official 510k"
       ]
     },
     {
