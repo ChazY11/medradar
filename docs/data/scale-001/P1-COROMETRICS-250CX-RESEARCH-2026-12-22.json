@@ -41,18 +41,52 @@
       "title": "GE Healthcare official Corometrics 250cx Series product page",
       "access": "web_fetch returned HTTP403; search snippet only, not used for numeric params",
       "evidence_grade": "C"
+    },
+    {
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf7/K072976.pdf",
+      "title": "FDA K072976 510(k) — Corometrics 250cx Series Maternal/Fetal Monitor (7 pages)",
+      "evidence_grade": "A"
     }
   ],
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "Indications — fetal surveillance (K072976)",
+      "value": "Corometrics 250 Series Maternal/Fetal Monitoring System used for non-invasive and invasive monitoring of the fetus during antepartum period and throughout labor and delivery: fetal heart rate and uterine activity monitoring; fetal movement detection; fetal heart rate alarm options (user-selectable high/low and poor signal quality alarms)",
+      "source": "K072976 Indications for Use",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Indications — maternal monitoring (K072976)",
+      "value": "Intended for monitoring maternal vital signs to help assess maternal well-being; NBP non-invasive maternal blood pressure (not for neonatal or pediatric BP monitoring); maternal pulse oximetry (functional SpO2); maternal heart/pulse rate with MECG waveform snapshot (only maximum configuration provides both maternal heart rate and pulse rate); maternal temperature; maternal vital signs only an adjunct in patient assessment with clinical signs/symptoms",
+      "source": "K072976 Indications for Use",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Device description/options (K072976)",
+      "value": "Features/options in multiple configurations: fetal heart rate via Doppler ultrasound or FECG; maternal uterine activity via intrauterine pressure catheter or TOCO transducer; fetal movement detection; maternal NBP (clinician-prompted or automatic); maternal pulse oximetry; maternal heart/pulse rate (MECG) and ECG waveform snapshot; maternal temperature. K072976 design modification adds color to primary display, external mirrored display, new serial protocol for central station communications, external maternal temperature probe, additional display languages. Maternal temperature probe cleared under K011291.",
+      "source": "K072976 Device Description/Technological Characteristics",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Regulatory/model boundary",
+      "value": "K072976 covers MODEL 250cx SERIES MATERNAL/FETAL MONITOR; special 510(k) modification of Model 250 Series; exact model 259CX UDI 00840682116367 belongs to 250CX SERIES/MODEL 259CX; 250cx vs 259cx configuration relationships must remain explicit; K072976 is a family/series record, not 259CX-only numeric validation",
+      "source": "K072976 p1 + UDI boundary",
+      "status": "verified_regulatory"
+    }
+  ],
   "not_verified": [
     "Official GE product page 403; numeric specs not extracted",
     "Exact mapping of 259CX configuration to 250cx series not confirmed",
     "Model-specific UDI for base 250cx not confirmed",
-    "Maternal/fetal parameter details from search snippets not used as verified specs"
+    "Maternal/fetal parameter details from search snippets not used as verified specs",
+    "K072976 is a 250cx Series special 510(k); 259CX-specific config differences not fully isolated",
+    "Numeric ranges/alarm limits and full IFU not extracted",
+    "UDI 00840682116367 maps to 250CX SERIES/MODEL 259CX, not generic 250cx"
   ],
-  "grade": "C",
+  "grade": "B",
   "quality_flags": [
     "Earlier precheck said 250cx query matched only 259CX; corrected interpretation: brand is COROMETRICS 250CX SERIES (model 259CX), likely series configuration; still not claimed as 250cx base model UDI",
-    "No numeric parameters fabricated"
+    "No numeric parameters fabricated",
+    "Upgraded C->B with K072976 series official 510k; 250cx/259cx identity boundary retained"
   ]
 }
