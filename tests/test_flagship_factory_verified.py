@@ -18,7 +18,7 @@ def _skip():
 def test_factory_verified_index_and_files():
     _skip()
     rows = fp._factory_verified_index()
-    assert len(rows) == 12
+    assert len(rows) == 13
     root = Path(__file__).resolve().parents[1]
     for row in rows:
         slug = row["slug"]
@@ -41,7 +41,7 @@ def test_factory_verified_page_is_separate_and_real():
     assert "fetched 2026" not in page and "HTTP 200" not in page
     assert "/flagship/millipede88-access-catheter-k253901" in fp.index_html()
     assert "/flagship/northstar-mapping-map01-or-map01-k261119" in fp.index_html()
-    assert fp._factory_verified("uangio-aviva-cx-k253726") is None
+    assert "/flagship/uangio-aviva-cx-k253726" in fp.index_html()
     assert fp._factory_verified("not-a-real-slug") is None
     assert fp.factory_verified_html("not-a-real-slug") is None
 
@@ -52,7 +52,7 @@ def test_factory_section_is_on_flagship_index_alongside_ten_flagships():
     assert 'id="factory-verified"' in html
     assert 'content-visibility:auto' in html and 'contain-intrinsic-size:auto 515px' in html and 'contain-intrinsic-size:auto 630px' in html and '@media (max-width:640px)' in html
     assert 'scroll-margin-top:84px' in html
-    assert "批次核验档案（代理核验 · 12 款）" in html
+    assert "批次核验档案（代理核验 · 13 款）" in html
     assert "/flagship/omnifit-20-series-i-insert-k261624" in html
     assert "/flagship/intellivue-mx850" in html
     assert "/flagship/farawave-31mm" in html
