@@ -1,7 +1,7 @@
 {
   "schema": "medradar.scale-001.blind-test-extracted.v1",
   "generated_at": "2026-12-22",
-  "status": "4/5 products have official-source parameter extraction (N17/C6/A9-brochure/Avalon); Canon Aplio i800 identity confirmed via K252074 but parameters pending; Newhost pipeline not observed",
+  "status": "5/5 blind-test products have identity; 4/5 have numeric official-source extraction (N17/C6/A9 brochure/Avalon); Canon i800 has official vendor page feature extraction (qualitative) + 510k/NMPA identity but numeric full spec still pending; Newhost pipeline not observed",
   "products": [
     {
       "product_id": "BT-N17",
@@ -342,7 +342,9 @@
             "K201972 (Software V5.1, 2020-10-08)"
           ],
           "note": "openFDA 510(k) records verified; device name covers family i900/i800/i700"
-        }
+        },
+        "registration_cn": "国械注进20183060381",
+        "model_cn": "Aplio i800 TUS-AI800"
       },
       "sources": [
         {
@@ -354,13 +356,63 @@
           "url": "https://www.canon-medical.com.cn/article/1177.html",
           "title": "Canon Medical China Aplio family article (not model-specific parameter table)",
           "status": "family-level marketing, not used as primary parameter"
+        },
+        {
+          "url": "https://www.canon-medical.com.cn/article/1177.html",
+          "title": "佳能医疗旗舰系列超声产品 APLIO i800 TUS-AI800（Canon Medical China 官方页）",
+          "verification": "HTTP 200 HTML; model/registration/technical features parsed; page is vendor product article, not full IFU/numeric spec table"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "平台架构",
+          "value": "iBeam平台架构（声束发射、接收与处理）",
+          "source": "Canon China official page",
+          "status": "vendor_claim"
+        },
+        {
+          "name": "三维声束成型",
+          "value": "iDMS Intelligent Dynamic Micro Slice 技术",
+          "source": "Canon China official page",
+          "status": "vendor_claim"
+        },
+        {
+          "name": "高频探头",
+          "value": "硬件22MHz曲棍球杆型探头、24MHz高频探头、33MHz高频探头（页面列出）",
+          "source": "Canon China official page",
+          "status": "vendor_claim",
+          "conditions": "probe options/claims; exact probe model/bandwidth table pending IFU"
+        },
+        {
+          "name": "弹性与衰减成像",
+          "value": "智能剪切波成像（SWE）与ATI衰减成像",
+          "source": "Canon China official page",
+          "status": "vendor_claim"
+        },
+        {
+          "name": "血流成像",
+          "value": "SMI超微血流成像、ADF高级动态血流、高帧频造影与造影向量成像CVI",
+          "source": "Canon China official page",
+          "status": "vendor_claim"
+        },
+        {
+          "name": "融合/导航",
+          "value": "Smart Sensor 3D、Smart Fusion、Smart Navigation、Breast Scan Guide",
+          "source": "Canon China official page",
+          "status": "vendor_claim"
+        },
+        {
+          "name": "多参数报告",
+          "value": "Multi Parametric Report (MPR) 汇总SWE/SWD/ATI与生化/身高体重信息",
+          "source": "Canon China official page",
+          "status": "vendor_claim"
+        }
+      ],
       "quality_audit": {
-        "identity": "510(k) K252074 confirms Aplio i800 within family device name; UDI brand query returned no match",
-        "parameter_extraction": "not complete: Canon global official product page 404, US page 403, Canon China article is family-level; no i800-specific parameter extracted",
-        "model_boundary": "must not use Aplio i700/i900 or family article as i800-specific parameters"
+        "identity": "NMPA注册证号 国械注进20183060381; 型号 Aplio i800 TUS-AI800; 510(k) K252074 family; confirmed",
+        "parameter_extraction": "official Canon China page yields qualitative/feature-level vendor claims (7 grouped technical points); no full numeric ranges/IFU pages; not treated as complete numeric spec extraction",
+        "model_boundary": "Canon China official page explicitly Aplio i800 TUS-AI800; do not use i700/i900 numeric specs or Olympus EUS variant",
+        "labels": "all vendor claims are C-level; numeric/IFU verification pending"
       }
     }
   ],
@@ -374,6 +426,7 @@
     "Mindray A9: brochure A9-specific electronic vaporisers/ACA/VE; A8 mechanical vaporisers; HFNC max 100 L/min applies A8/A9; 5 mL on p5 is transpulmonary monitoring, not minimum ventilator tidal volume.",
     "Avalon FM30 official page: up to 3 FHR, twin standard/triplets optional, 6.5in touchscreen, 5.1/5.3kg with/without battery; waveforms not for diagnostic use.",
     "Mindray A9 510(k) K201957 confirmed; UDI exact not found; brochure only.",
-    "Canon Aplio i800 510(k) K252074 confirms family identity (Aplio i900/i800/i700 Software V9.0); official page/IFU parameter extraction pending; do not use family/i700/i900 parameters."
+    "Canon Aplio i800 510(k) K252074 confirms family identity (Aplio i900/i800/i700 Software V9.0); official page/IFU parameter extraction pending; do not use family/i700/i900 parameters.",
+    "Canon Aplio i800 official China page confirms model TUS-AI800/国械注进20183060381 and vendor feature points (iBeam/iDMS/22-33MHz probes/SWE/ATI/SMI/ADF/CVI/Smart Fusion); numeric specification table and IFU page-level verification pending."
   ]
 }
