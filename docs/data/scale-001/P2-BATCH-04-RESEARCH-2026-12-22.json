@@ -356,14 +356,23 @@
           "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Evidence boundary — no Plus-specific clearance",
+          "value": "V60 Plus distinct from V60; no V60 Plus-specific 510k located; V60 K082660/K102985 cannot be used as Plus-specific evidence; remain C pending official Plus IFU/clearance.",
+          "source": "openFDA + web search",
+          "status": "not_upgraded_boundary"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified in this batch",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "No V60 Plus-specific FDA 510(k) located; openFDA applicant Respironics V60 records only V60 K082660 (2009-01-09) and V60 with PPV/Auto-Trak+ K102985 (2011-04-05); web results mainly V60/V60 Plus recalls; V60 Plus remains C; V60 base not merged."
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Kept C: V60 Plus no dedicated clearance found; V60 base not merged"
       ]
     },
     {
