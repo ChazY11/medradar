@@ -236,7 +236,7 @@
       "model": "Senhance",
       "category": "surgical_energy_robotics",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -262,16 +262,42 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 16 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf17/K171120.pdf",
+          "title": "FDA K171120 510(k) — Senhance Surgical System (13 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K171120)",
+          "value": "Senhance Surgical System intended to assist accurate control of laparoscopic instruments for visualization and endoscopic manipulation of tissue including grasping, cutting, blunt and sharp dissection, approximation, ligation, electrocautery, suturing, mobilization and retraction in laparoscopic colorectal surgery and laparoscopic gynecological surgery; indicated for adult use; trained physicians in operating room per Instructions for Use",
+          "source": "K171120 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K171120)",
+          "value": "Console-based multi-arm surgical system enabling surgeon to remotely control surgical instrumentation during minimally invasive surgery in lower abdomen and pelvis; subsystems: Cockpit (surgeon hand/eye inputs), Manipulator Arms (up to three independent mechanized arms interfacing endoscope/instruments), Node (relay unit converts/transmits video to cockpit 2D/3D monitor); safety features include manipulator arm brakes, indicator lights, audible alerts, trocar fulcrum, hierarchy of control, exceeding force, multiple inputs required at cockpit to initiate motion, emergency stop, surgeon presence",
+          "source": "K171120 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Endoscope and Accessories, 21 CFR 876.1500, Class II, product code NAY; K171120 (dated/received 2017-09-15, decision 2017-10-13); applicant TransEnterix; later K180163/K191482/K211325/K220889/K233866 and Ultrasonic K182421 separate; da Vinci/Versius separate",
+          "source": "K171120 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/PMA records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "UDI mapping pending; later Senhance clearances separate; initial K171120 indications limited to laparoscopic colorectal and gynecological surgery"
       ],
       "quality_flags": [
-        "Exact UDI matches; system components/configs separated"
+        "Exact UDI matches; system components/configs separated",
+        "Upgraded C->B with K171120 official 510k"
       ]
     },
     {
