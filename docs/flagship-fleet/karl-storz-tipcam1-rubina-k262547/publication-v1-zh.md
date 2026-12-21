@@ -1,6 +1,6 @@
 # KARL STORZ TIPCAM1 Rubina — 医疗器械技术档案
 
-> 质量状态：partial · Founder 2026-12-22 批量批准；自动质检 draft_partial；证据等级 C；非独立临床复核
+> 质量状态：verified · Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核
 
 ## 摘要
 KARL STORZ TIPCAM1 Rubina 是一种集成摄像头与硬性内窥镜的视频内窥镜，需与摄像头控制单元配合使用，用于需要内镜视频辅助的诊断和/或外科手术。该器械与已获准的 KARL STORZ ICG Imaging System（K212695）在技术特征上保持一致，本次申请扩展了适应证，纳入部分胸腔镜辅助心脏手术。
