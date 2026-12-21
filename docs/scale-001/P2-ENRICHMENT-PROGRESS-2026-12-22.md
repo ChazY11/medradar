@@ -1,0 +1,41 @@
+# P2 富化进度看板（2026-12-22）
+
+## 覆盖与等级
+- P2 目标总数：170（200清单中 research_priority=P2）
+- P2 身份/UDI 覆盖：170/170（P2-BATCH-01..17 + P2-BENEVISION-N17 单卡；覆盖审计见 P2-COVERAGE-AUDIT-2026-12-22.md）
+- P2 B 级卡：23 个（20 个通过 FDA 510(k)/PMA 官方 PDF 升级 + N17、Hamilton C6、Avalon FM30 从盲测官方抽取升级）
+- P2 C 级卡：其余147个（身份/UDI/多配置/配件排除与缺口；官方规格/IFU 待补）
+
+## 20个C→B升级清单（可按PR追溯）
+1. Philips HeartStart FRx（K050004）
+2. ZOLL AED Plus（K033474）
+3. Philips HeartStart FR3（K111693，图像PDF OCR）
+4. Medtronic LIFEPAK CR2（PMA P170018B SSED）
+5. ZOLL X Series（K112432）
+6. LIFEPAK 15（K103567）
+7. ZOLL R Series（K081574，WiFi option；predicate K060559）
+8. LIFEPAK 20e（K073089）
+9. Philips PageWriter TC70（K113144 family）
+10. Philips PageWriter TC50（K113144 family）
+11. GE CARESCAPE B850（K092027）
+12. GE CARESCAPE B650（K131223）
+13. GE CARESCAPE B450（K132533）
+14. GE CARESCAPE B105（K201941）
+15. Mindray SV800（K220107）
+16. Mindray SV600（K220107 shared family；SV600-specific ranges pending）
+17. ResMed Astral 150（K152068）
+18. Dräger Atlan A350（K230931 family；A350X specific datasheet pending）
+19. Nihon Kohden Cardiofax M（K072217）
+20. GE MAC 2000（K133622）
+
+## 盲测升级的P2 B卡
+- Mindray BeneVision N17（B；source official PDFs）
+- Hamilton C6（B；SW1.2.x official 12-page tech spec）
+- Philips Avalon FM30（B；official product page）
+
+## 仍需补强（C级147个）
+- 多数为UDI/身份卡；需要官方页/510(k)/IFU的数值参数；例如Masimo Rad-97（K170168识别，但适应证PDF字体乱码待OCR/官方手册）、GE MAC 5500 HD（仅基础MAC 5500 K073625证据，HD专属待补）、GE CARESCAPE B105已升级而B125/B105差异待补等。
+
+## 本看板口径
+- B=有官方监管PDF/官方手册页级核实；C=身份/UDI覆盖但规格/IFU待补；A=更完整多源档案（P1/P2中暂无需要滥升级）。
+- 不把家族/基础型号许可当作具体型号性能；不把配件UDI当主机；不把乱码/OCR不确定内容当已验证。
