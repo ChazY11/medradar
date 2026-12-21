@@ -12,7 +12,7 @@
       "model": "PM1000N",
       "category": "sensors_oximetry",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -36,16 +36,44 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 8 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf12/K123581.pdf",
+          "title": "FDA K123581 510(k) — Nellcor OxiMax N-600X/Bedside Respiratory/Bedside SpO2 Patient Monitoring Systems (9 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications — Nellcor Bedside Respiratory Patient Monitoring System (K123581 quoting K121806)",
+          "value": "Portable pulse oximeter intended for prescription use only as continuous non-invasive monitor of arterial oxygen saturation (SpO2) and pulse rate of adult, pediatric and neonatal patients and patients well or poorly perfused; intended for hospitals, hospital-type facilities and intra-hospital transport; OxiMax SPD Alert feature intended only for facility-use care of adults to detect patterns of desaturation indicative of repetitive reductions in airflow through upper airway and into lungs",
+          "source": "K123581 p1",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Motion claims/device description (K123581)",
+          "value": "K123581 expands motion claims for Nellcor pulse oximeter family including N-600X, Nellcor Bedside Respiratory Patient Monitoring System, and Nellcor Bedside SpO2 Patient Monitoring Systems; invasive hypoxia study healthy well-perfused adults, accuracy validated during motion at SpO2 70-100% against lab CO-oximeter and ECG; uses OxiMax sensors; Class II Oximeter 21 CFR 870.2700 product code DQA; decision 2013-05-09",
+          "source": "K123581 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Model boundary",
+          "value": "K123581 names Nellcor Bedside Respiratory Patient Monitoring System family (PM1000N); PM1000N-RR respiration-rate variant separate; N-600X and Bedside SpO2 not merged; UDI 2007N?",
+          "source": "K123581 vs target",
+          "status": "regulatory_boundary"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "K123581 does not print PM1000N text; family link based on Nellcor Bedside Respiratory Patient Monitoring System name",
+        "PM1000N-RR separate; UDI exact 2007N? retained from identity card",
+        "Numeric accuracy table not fully extracted"
       ],
       "quality_flags": [
-        "Exact UDI match; variants separated"
+        "Exact UDI match; variants separated",
+        "Upgraded C->B with K123581 family official 510k; model link caveat recorded"
       ]
     },
     {
