@@ -233,7 +233,7 @@
       "product_name": "GE HealthCare CARESCAPE B650",
       "category": "patient_monitor",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -255,13 +255,38 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI query (batch P2 monitor scan 2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf13/K131223.pdf",
+          "title": "FDA K131223 510(k) Summary — GE CARESCAPE Monitor B650 (8 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Device description (K131223 p2)",
+          "value": "CARESCAPE Monitor B650 multi-parameter patient monitor: monitor itself + CARESCAPE Software Platform (ESP V2) + battery; 15-inch touch-screen display and a frame for parameter measurement modules; options include additional displays, keyboard/mouse/barcode reader/corded remote control and physiological parameter modules; communicates with OEM medical devices; interfaces other patient monitoring systems via cabled or wireless network",
+          "source": "K131223 p2",
+          "status": "verified_regulatory",
+          "note": "PDF text extraction prints 'CARESCAPE Monitor 8650' in description; likely B650 reference; retained as extraction anomaly, do not rename model"
+        },
+        {
+          "name": "Classification (p1)",
+          "value": "Multi-parameter patient monitor; 21 CFR 870.1025 Arrhythmia detector and alarm (ST-segment measurement/alarm), primary product code MHX; multiple secondary product codes (BZK, BZL, BZQ, CAP, CBQ, CBR, CBS, CCK, CCL, DPS, DPZ, DQA, DQK, DRT, DSI, DSJ, DSK, DXG, DXN, ILL, GWJ, GWQ, KOI, KRB, MLD, NHO, NHP, NHQ, OLT, OLW, OMVC, ORT); predicate K102239",
+          "source": "K131223 p1",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Related later clearances",
+          "value": "K213181 (CARESCAPE B650, E-musb, 2022-04-13) separate; do not merge later software/network options into K131223 base",
+          "source": "openFDA 510k query",
+          "status": "regulatory_boundary"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted; numeric parameters pending",
-        "510(k)/regulatory records not individually verified in this batch",
-        "Variant/config-specific mapping pending"
+        "Full intended use/population and detailed parameter list beyond p2 not extracted",
+        "B450/B850/B105 models separate; do not merge",
+        "UDI 2 records (B650-LI, B650) mapping pending"
       ],
       "quality_flags": [
         "Exact UDI matches found; variants listed separately"
