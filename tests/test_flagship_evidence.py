@@ -54,10 +54,10 @@ def test_evidence_provenance_scopes_and_html():
     assert sections["clinical_trials"][0]["nct"] == "NCT04612244"
     assert all(r["scope"] != "variant_exact" or r["number"] == "Z-2278-2025" for r in sections["recalls"])
     html = fe.render_flagship_html(res)
-    for needle in ("FLAGSHIP 深度研究证据", "M004PF41M401", "15", "P230030", "Z-2278-2025", "862", "21", "5665", "NCT04612244"):
+    for needle in ("旗舰深度研究证据", "M004PF41M401", "15", "P230030", "Z-2278-2025", "862", "21", "5665", "NCT04612244"):
         assert needle in html
     summary = fe.render_flagship_summary(res)
-    assert "FLAGSHIP 深度研究证据" in summary and "不是故障率" in summary
+    assert "旗舰深度研究证据" in summary and "不是故障率" in summary
 
 
 def test_k510_anchor_resolution_and_products():
@@ -88,7 +88,7 @@ def test_research_package_and_media_index_are_merged():
     mi = sections.get("media_index")
     assert mi and mi.get("asset_count") == 12
     html = fe.render_flagship_html(res)
-    for needle in ("ROLE01 研究包", "研发问题", "工程验证", "媒体资产索引", "P230030B"):
+    for needle in ("结构化技术档案", "研发问题", "工程验证", "媒体资产索引", "P230030B"):
         assert needle in html
 
 
@@ -159,3 +159,22 @@ def test_payload_etag_and_cache_headers():
     h = fe.cache_headers(a)
     assert h["ETag"].startswith('W/"') and h["Cache-Control"] == "public, max-age=60"
     assert fe.cache_headers(c)["ETag"] != h["ETag"]
+
+
+def test_device_public_labels_are_chinese_and_hide_internal_codes():
+    from medradar.radar.pages import gap_note
+
+    res = _res("MX850")
+    html = fe.render_flagship_html(res) + fe.render_flagship_summary(res)
+    for token in ("FLAGSHIP", "ROLE01", "research-package", "key_parameters", "device_page_ref",
+                  "reported_query_scope", "bench_nonclinical", "vendor", "supported"):
+        assert token not in html, token
+    assert "旗舰深度研究证据" in html
+    assert "关联方式：" in html
+    assert fe._matched_by_zh("device_page_ref") == "产品页精确匹配"
+    assert "统计口径：已报告查询口径" in html
+    assert "统计口径：台架 / 非临床验证" in html
+    gap = gap_note("trial_sponsor_not_searched", where="Zimmer Biomet")
+    assert "<code>" not in gap
+    assert 'data-gap-code="trial_sponsor_not_searched"' in gap
+    assert 'href="/trials?q=Zimmer%20Biomet"' in gap

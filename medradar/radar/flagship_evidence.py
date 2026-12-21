@@ -612,7 +612,7 @@ def _payload_for_product(p: dict[str, Any], query: str, matched_by: str, confide
     if udi21:
         scope_notes.append("MAUDE：21 条为 UDI-DI 精确匹配报告；862 条为 31MM 品牌串；5665 条为 FARAWAVE 宽口径。三者口径不同不可相加，均为报告数非发生率/故障率。")
     elif maude:
-        scope_notes.append("MAUDE：按 JSON 中已报告查询口径分开展示；报告数不是发生率/故障率，非目标型号特异口径已标注 scope。")
+        scope_notes.append("MAUDE：按 JSON 中已报告查询口径分开展示；报告数不是发生率/故障率，非目标型号特异口径已注明统计口径。")
     if patents:
         scope_notes.append("专利：候选专利不代表已确认用于本型号内部实现；需权利要求/原文核实。")
     if rp_out:
@@ -667,12 +667,133 @@ def _link(source_url: Any, source_id: Any = None, label: str = "来源") -> str:
     return f'<span class="muted">{_esc(source_id or label)}</span>'
 
 
+_SCOPE_LABELS = {
+    "variant": "具体型号", "variant_exact": "具体型号精确匹配", "reported_query_scope": "已报告查询口径",
+    "bench_nonclinical": "台架 / 非临床验证", "clinical_evidence": "临床证据", "engineering_verification": "工程验证",
+    "postmarket": "上市后监测", "postmarket_maude": "上市后 MAUDE", "brand_broad_not_device_specific": "宽口径品牌",
+    "brand_string_31mm_catheter_not_udi_specific": "31MM 品牌串", "udi_exact_target": "UDI 精确",
+    "any_udi_not_device_exact": "任意 UDI", "scope:g4_system": "G4 系统", "scope:g4_delivery": "G4 输送",
+    "scope:broad_brand_query": "宽口径品牌", "scope:legacy_delivery": "legacy 输送",
+    "system_family": "系统 / 家族级", "model_specific": "具体型号",
+}
+_VERIFY_LABELS = {"confirmed": "已核实", "verified": "已核实", "supported": "有来源支持", "fact": "已披露事实",
+                  "candidate": "候选（待核实）", "hypothesis": "候选（待核实）", "conflict": "存在来源差异",
+                  "conflicting": "存在来源差异", "unknown": "未公开 / 待核实", "pending": "待核实"}
+_MATCH_LABELS = {"device_page_ref": "产品页精确匹配", "udi_di": "UDI-DI 精确匹配", "udi_exact_target": "UDI 精确匹配",
+                 "ref": "型号 / REF 匹配", "title_zh": "中文标题匹配", "title_zh_fallback": "中文标题匹配",
+                 "k_number": "510(k) 号匹配", "pma": "PMA 号匹配", "slug": "档案标识匹配", "brand": "品牌匹配"}
+_TYPE_LABELS = {"official_product_page": "官方产品页", "ifu": "FDA 使用说明书（IFU）",
+                "premarket_technical_file": "上市前技术文件", "pma_supplement_ssed": "PMA SSED",
+                "pma_supplement_approval_letter": "PMA 批准函", "pma_supplement_ifu": "PMA IFU",
+                "fda_510k": "FDA 510(k)", "fda_pma": "FDA PMA", "openfda_udi": "FDA UDI", "openfda_maude": "FDA MAUDE",
+                "pubmed": "PubMed 论文", "doi": "DOI 论文", "patent": "专利", "clinical_trial": "临床试验", "web": "网页", "vendor": "厂商资料"}
+_RELATION_LABELS = {"direct": "直接相关", "indirect": "间接相关", "related": "相关", "seed": "种子文献",
+                    "same_device": "同型号", "family": "系统 / 家族级", "broad": "宽口径", "none": "—"}
+_EVENT_LABELS = {"injury": "伤害", "malfunction": "故障", "death": "死亡", "other": "其他", "no answer": "未报告", "unknown": "未报告"}
+_IDENTITY_LABELS = {"manufacturer": "制造商", "brand": "品牌", "product_family": "产品族", "specific_model": "具体型号",
+                    "ref": "型号 / REF", "udi_di": "UDI-DI", "pma": "PMA", "product_code": "产品代码",
+                    "recall": "召回", "clinical_trial": "临床试验"}
+
+
+def _is_ascii_code(s: str) -> bool:
+    return bool(s) and all((c.isascii() and (c.isalnum() or c in ":_-./ ")) for c in s) and any(c.isalpha() for c in s)
+
+
+def _scope_zh(value: Any) -> str:
+    s = str(value or "").strip()
+    if not s: return ""
+    if s in _SCOPE_LABELS: return _SCOPE_LABELS[s]
+    if s.startswith("research_package_postmarket:"):
+        tail = s.split(":", 1)[1]
+        return "研究资料 · 上市后" + (("：" + tail) if tail else "")
+    if s.startswith("scope:"):
+        return _SCOPE_LABELS.get(s, "专项统计口径")
+    return s if not _is_ascii_code(s) else "已注明统计口径"
+
+
+def _verify_zh(value: Any) -> str:
+    s = str(value or "").strip()
+    low = s.lower()
+    if low in _VERIFY_LABELS: return _VERIFY_LABELS[low]
+    if "vendor" in low: return "厂商声明（待独立核实）"
+    if "fact" in low: return "已披露事实"
+    if "conflict" in low: return "存在来源差异"
+    if "candidate" in low or "hypothesis" in low: return "候选（待核实）"
+    if "unknown" in low: return "未公开 / 待核实"
+    return "待核实" if _is_ascii_code(s) else s
+
+
+def _matched_by_zh(value: Any) -> str:
+    s = str(value or "").strip()
+    if s in _MATCH_LABELS: return _MATCH_LABELS[s]
+    if s.lower() in _MATCH_LABELS: return _MATCH_LABELS[s.lower()]
+    return "档案匹配" if _is_ascii_code(s) else (s or "—")
+
+
+def _source_type_zh(value: Any) -> str:
+    s = str(value or "").strip()
+    if s.lower() in _TYPE_LABELS: return _TYPE_LABELS[s.lower()]
+    return "已登记来源" if _is_ascii_code(s) else s
+
+
+def _relation_zh(value: Any) -> str:
+    s = str(value or "").strip()
+    return _RELATION_LABELS.get(s.lower(), s if not _is_ascii_code(s) else "相关线索")
+
+
+def _publisher_zh(value: Any) -> str:
+    s = str(value or "")
+    s = (s.replace("vendor operator manual", "厂商操作手册").replace("vendor brochure", "厂商宣传册")
+          .replace("vendor document", "厂商文件").replace("vendor/professional", "厂商 / 专业机构")
+          .replace("(vendor)", "（厂商）").replace("(manufacturer)", "（制造商）").replace("(regulator)", "（监管机构）"))
+    return s.replace("vendor", "厂商")
+
+
+def _event_type_zh(value: Any) -> str:
+    if isinstance(value, dict):
+        return "、".join(f"{_EVENT_LABELS.get(str(k).lower(), str(k))} {v}" for k, v in value.items())
+    return str(value or "")
+
+
+def _status_zh(value: Any) -> str:
+    s = str(value or "").strip()
+    m = {"active": "有效", "approved": "已批准", "cleared": "已批准", "pending": "待核实", "recalled": "已召回",
+         "terminated": "已终止", "completed": "已完成", "withdrawn": "已撤回", "covered": "已覆盖", "missing": "未覆盖",
+         "available": "可用", "unavailable": "不可用", "supported": "有来源支持", "confirmed": "已核实",
+         "candidate": "候选（待核实）", "unknown": "未公开 / 待核实"}
+    low = s.lower()
+    if low in m: return m[low]
+    if "do not use vendor claims" in low: return "未经同等证据等级核实，不采用厂商声明"
+    if "pending" in low and "head-to-head" in low: return "待核实：本轮无经核实的头对头数据"
+    if "vendor" in low: return "厂商声明（待独立核实）"
+    return "已登记" if _is_ascii_code(s) else s
+
+
+def _note_zh(value: Any) -> str:
+    s = str(value or "")
+    s = (s.replace("非目标型号特异口径已标注 scope", "非目标型号特异口径已注明统计口径")
+          .replace("标注 scope", "注明统计口径").replace("research-package-v1", "研究资料")
+          .replace("ROLE01 研究包", "旗舰研究资料").replace("ROLE01", "旗舰研究资料")
+          .replace("compatibility per vendor/product page", "兼容性依据厂商 / 产品页").replace("per vendor/product page", "依据厂商 / 产品页"))
+    return s.replace("vendor", "厂商")
+
+
+def _resolution_zh(value: Any) -> str:
+    s = str(value or "").strip()
+    m = {"use dossier postmarket_maude scoped counts; do not use portfolio placeholder": "以专项档案的上市后分口径计数为准；不采用组合索引占位值",
+         "dossier scoped counts remain authoritative; portfolio is a derived summary": "专项档案分口径计数为准；组合索引仅为派生摘要",
+         "use dossier sources list; portfolio count is derived": "以专项档案来源清单为准；组合索引计数为派生值",
+         "use dossier recalls entity": "以专项档案召回记录为准",
+         "use dossier identity/regulatory anchor": "以专项档案身份 / 监管锚点为准"}
+    return m.get(s, s if not _is_ascii_code(s) else "以专项档案为准")
+
+
 def _prov_html(item: dict[str, Any]) -> str:
     parts = []
-    if item.get("evidence_grade"): parts.append(f'等级 {_esc(item.get("evidence_grade"))}')
-    if item.get("verification_status"): parts.append(_esc(item.get("verification_status")))
-    if item.get("scope"): parts.append(f'范围 {_esc(item.get("scope"))}')
-    if item.get("source_id"): parts.append(_esc(item.get("source_id")))
+    if item.get("evidence_grade"): parts.append("证据等级 " + _esc(str(item.get("evidence_grade")).upper()))
+    if item.get("verification_status"): parts.append("核实状态：" + _esc(_verify_zh(item.get("verification_status"))))
+    if item.get("scope"): parts.append("统计口径：" + _esc(_scope_zh(item.get("scope"))))
+    if item.get("source_id"): parts.append("来源编号：" + _esc(item.get("source_id")))
     return " · ".join(parts)
 
 
@@ -683,13 +804,12 @@ def render_flagship_summary(res: dict[str, Any] | None) -> str:
     m_parts = []
     for m in maude:
         if m.get("count") is not None:
-            label = {"brand_broad_not_device_specific": "宽口径品牌", "brand_string_31mm_catheter_not_udi_specific": "31MM 品牌串",
-                     "udi_exact_target": "UDI 精确", "any_udi_not_device_exact": "任意 UDI", "reported_query_scope": "已报告查询口径", "scope:g4_system": "G4 系统", "scope:g4_delivery": "G4 输送", "scope:broad_brand_query": "宽口径品牌", "scope:legacy_delivery": "legacy 输送"}.get(str(m.get("scope")), str(m.get("scope")))
+            label = _scope_zh(m.get("scope"))
             m_parts.append(f"{_esc(label)} {_esc(m.get('count'))} 条")
     trials = res.get("sections", {}).get("clinical_trials") or []
     trial_txt = f"{len(trials)} 项系统级/研究" if trials else "0 项已录入"
     return ('<div class="flagship-summary" style="border:1px solid #c8d6e5;padding:8px 12px;margin:8px 0;border-radius:6px">'
-            f'<b>FLAGSHIP 深度研究证据</b> · 更新 {_esc(res.get("research_updated_at") or "未知")} · 匹配方式 {_esc(res.get("matched_by"))}'
+            f'<b>旗舰深度研究证据</b> · 更新 {_esc(res.get("research_updated_at") or "未知")} · 关联方式：{_esc(_matched_by_zh(res.get("matched_by")))}'
             f'<ul class="small" style="margin:6px 0 2px 18px">'
             f'<li><b>规格</b> {len(res.get("sections", {}).get("specifications") or [])} 条；'
             f'<b>系统/家族级监管</b> {_esc(ident.get("pma") or "—")}；<b>召回</b> {len(res.get("sections", {}).get("recalls") or [])} 条；'
@@ -706,25 +826,25 @@ def render_flagship_html(res: dict[str, Any] | None, *, compact: bool = False) -
     if status == "ambiguous":
         rows = "".join(f'<li><a href="/device?query={_esc(c.get("udi_di") or c.get("ref") or "")}">{_esc(c.get("title_zh") or c.get("slug"))}</a>'
                        f' {_esc(c.get("ref") or "")} {_esc(c.get("udi_di") or "")}</li>' for c in res.get("candidates") or [])
-        return f'<section class="flagship-evidence" id="flagship-evidence"><h2>FLAGSHIP 深度研究证据</h2><p class="small">{_esc(res.get("note") or "多个候选，请精确选择")}</p><ul>{rows}</ul></section>'
+        return f'<section class="flagship-evidence" id="flagship-evidence"><h2>旗舰深度研究证据</h2><p class="small">{_esc(res.get("note") or "多个候选，请精确选择")}</p><ul>{rows}</ul></section>'
     if status == "variant_excluded":
         rows = "".join(f'<li>{_esc(x.get("ref") or "")} {_esc(x.get("udi_di") or "")} — {_esc(x.get("reason") or "")}</li>' for x in res.get("excluded") or [])
-        return f'<section class="flagship-evidence" id="flagship-evidence"><h2>FLAGSHIP 深度研究证据</h2><p class="small">{_esc(res.get("note") or "")}</p><ul>{rows}</ul></section>'
+        return f'<section class="flagship-evidence" id="flagship-evidence"><h2>旗舰深度研究证据</h2><p class="small">{_esc(res.get("note") or "")}</p><ul>{rows}</ul></section>'
     if status != "resolved": return ""
     s = res.get("sections") or {}; ident = res.get("identity") or {}; counts = res.get("counts") or {}
     if compact:
         return (f'<section class="flagship-evidence" id="flagship-evidence" style="border:1px solid #c8d6e5;padding:8px 12px;margin:8px 0;border-radius:6px">'
-                f'<b>FLAGSHIP 档案候选</b>：{_esc(res.get("title_zh"))} · REF {_esc(ident.get("ref") or "—")} · UDI-DI {_esc(ident.get("udi_di") or "—")}'
+                f'<b>旗舰档案候选</b>：{_esc(res.get("title_zh"))} · REF {_esc(ident.get("ref") or "—")} · UDI-DI {_esc(ident.get("udi_di") or "—")}'
                 f' · <a href="/device?query={_esc(ident.get("udi_di") or ident.get("ref") or "")}">查看精确 31 mm 档案 →</a>'
                 + (f'<div class="small muted">{_esc(res["scope_notes"][0])}</div>' if res.get("scope_notes") else "")
                 + '</section>')
     parts = ['<section class="flagship-evidence" id="flagship-evidence" style="border:1px solid #c8d6e5;padding:10px 14px;margin:12px 0;border-radius:8px">']
-    parts.append(f'<h2 style="margin-top:4px">FLAGSHIP 深度研究证据 · {_esc(res.get("title_zh"))}</h2>')
-    parts.append(f'<p class="small muted">已核验档案 · 更新 {_esc(res.get("research_updated_at") or "未知")} · 文件 {_esc(res.get("source_file"))} · 匹配 {_esc(res.get("matched_by"))} · 来源 {counts.get("sources", 0)} 条</p>')
+    parts.append(f'<h2 style="margin-top:4px">旗舰深度研究证据 · {_esc(res.get("title_zh"))}</h2>')
+    parts.append(f'<p class="small muted">已核验档案 · 更新 {_esc(res.get("research_updated_at") or "未知")} · 关联方式：{_esc(_matched_by_zh(res.get("matched_by")))} · 来源 {counts.get("sources", 0)} 条</p>')
     if res.get("scope_notes"):
-        parts.append('<div class="gap" style="font-size:0.92em"><b>适用范围与口径（先读）</b><ul style="margin:4px 0 4px 18px">' + "".join(f'<li>{_esc(n)}</li>' for n in res["scope_notes"]) + '</ul></div>')
+        parts.append('<div class="gap" style="font-size:0.92em"><b>适用范围与口径（先读）</b><ul style="margin:4px 0 4px 18px">' + "".join(f'<li>{_esc(_note_zh(n))}</li>' for n in res["scope_notes"]) + '</ul></div>')
     if res.get("identity"):
-        parts.append('<p class="small"><b>精确身份</b>：' + " · ".join(f'{_esc(k)}: <code>{_esc(v)}</code>' for k, v in res["identity"].items() if k in ("manufacturer", "brand", "product_family", "specific_model", "ref", "udi_di", "pma", "product_code", "recall", "clinical_trial")) + '</p>')
+        parts.append('<p class="small"><b>精确身份</b>：' + " · ".join(f'{_esc(_IDENTITY_LABELS.get(k, k))}: <code>{_esc(v)}</code>' for k, v in res["identity"].items() if k in ("manufacturer", "brand", "product_family", "specific_model", "ref", "udi_di", "pma", "product_code", "recall", "clinical_trial")) + '</p>')
     rp = s.get("research_package") if isinstance(s.get("research_package"), dict) else None
     mi = s.get("media_index") if isinstance(s.get("media_index"), dict) else None
     if rp:
@@ -744,7 +864,7 @@ def render_flagship_html(res: dict[str, Any] | None, *, compact: bool = False) -
         if rp.get("fda_documents"):
             parts.append('<details><summary class="small">技术档案 · FDA 原始文件（' + str(len(rp.get("fda_documents"))) + '，含页级定位）</summary><table class="small"><thead><tr><th>文件</th><th>类型</th><th>页</th><th>证据</th></tr></thead><tbody>')
             for d in rp.get("fda_documents") or []:
-                parts.append(f'<tr><td>{_link(d.get("source_url") or d.get("url"), d.get("source_id"), label=(d.get("doc_id") or d.get("source_id") or "文件"))}</td><td>{_esc(d.get("type"))}</td><td>{_esc(d.get("page_or_section") or (str(d.get("pages")) + " 页" if d.get("pages") is not None else ""))}</td><td>{_esc(_prov_html(d))}</td></tr>')
+                parts.append(f'<tr><td>{_link(d.get("source_url") or d.get("url"), d.get("source_id"), label=(d.get("doc_id") or d.get("source_id") or "文件"))}</td><td>{_esc(_source_type_zh(d.get("type")))}</td><td>{_esc(d.get("page_or_section") or (str(d.get("pages")) + " 页" if d.get("pages") is not None else ""))}</td><td>{_esc(_prov_html(d))}</td></tr>')
             parts.append('</tbody></table></details>')
         if rp.get("engineering_verification"):
             parts.append('<details><summary class="small">技术档案 · 工程验证（' + str(len(rp.get("engineering_verification"))) + '，含页码）</summary><ul class="small">')
@@ -754,7 +874,7 @@ def render_flagship_html(res: dict[str, Any] | None, *, compact: bool = False) -
         if rp.get("clinical_evidence"):
             parts.append('<details><summary class="small">技术档案 · 临床证据（' + str(len(rp.get("clinical_evidence"))) + '）</summary><ul class="small">')
             for c in rp.get("clinical_evidence") or []:
-                parts.append(f'<li><b>{_esc(c.get("name"))}</b> {_esc(c.get("nct") or "")} — {_esc(c.get("design") or "")} <span class="muted">· 范围：{_esc(c.get("scope") or "")} · {_esc(_prov_html(c))}</span></li>')
+                parts.append(f'<li><b>{_esc(c.get("name"))}</b> {_esc(c.get("nct") or "")} — {_esc(c.get("design") or "")} <span class="muted">· 统计口径：{_esc(_scope_zh(c.get("scope")))} · {_esc(_prov_html(c))}</span></li>')
             parts.append('</ul></details>')
         if mi:
             parts.append(f'<details><summary class="small">媒体资产索引（{mi.get("asset_count", 0)}）</summary><ul class="small">')
@@ -778,18 +898,18 @@ def render_flagship_html(res: dict[str, Any] | None, *, compact: bool = False) -
     # components
     comps = s.get("components") or []
     if comps:
-        parts.append('<h3>产品组件与配套关系</h3><ul class="small">' + "".join(f'<li><b>{_esc(c.get("component"))}</b> — {_esc(c.get("role"))} <span class="muted">({_esc(_prov_html(c))})</span></li>' for c in comps) + '</ul>')
+        parts.append('<h3>产品组件与配套关系</h3><ul class="small">' + "".join(f'<li><b>{_esc(c.get("component"))}</b> — {_esc(_note_zh(c.get("role")))} <span class="muted">({_esc(_prov_html(c))})</span></li>' for c in comps) + '</ul>')
     # FDA docs
     docs = s.get("fda_documents") or []; pdfs = s.get("original_pdfs") or []
     if docs:
         parts.append(f'<h3>FDA 监管文件 / 原始 PDF（{len(pdfs)} 份可打开原件）</h3><ul class="small">')
         for d in docs:
-            parts.append(f'<li>{_esc(d.get("source_id") or "")} · {_link(d.get("url"), d.get("source_id"), label=(d.get("title") or "打开原件"))} <span class="muted">· {_esc(d.get("source_type") or "")} · {_esc(d.get("evidence_grade") or "")}</span></li>')
+            parts.append(f'<li>{_esc(d.get("source_id") or "")} · {_link(d.get("url"), d.get("source_id"), label=(d.get("title") or "打开原件"))} <span class="muted">· {_esc(_source_type_zh(d.get("source_type")))} · 证据等级 {_esc(str(d.get("evidence_grade") or "").upper())}</span></li>')
         parts.append('</ul>')
     # bench
     bench = s.get("bench_tests") or []
     if bench:
-        parts.append('<h3>台架 / 工程 / 临床前验证</h3><ul class="small">' + "".join(f'<li><b>{_esc(b.get("category"))}</b> [{_esc(b.get("grade") or b.get("evidence_grade"))}/{_esc(b.get("status") or b.get("verification_status"))}] {_esc(b.get("evidence"))}</li>' for b in bench) + '</ul>')
+        parts.append('<h3>台架 / 工程 / 临床前验证</h3><ul class="small">' + "".join(f'<li><b>{_esc(b.get("category"))}</b> [证据等级 {_esc(str(b.get("grade") or b.get("evidence_grade") or "").upper())} · {_esc(_status_zh(b.get("status") or b.get("verification_status")))}] {_esc(b.get("evidence"))}</li>' for b in bench) + '</ul>')
     # trials
     trials = s.get("clinical_trials") or []
     if trials:
@@ -797,7 +917,7 @@ def render_flagship_html(res: dict[str, Any] | None, *, compact: bool = False) -
         for tr in trials:
             parts.append(f'<li><b>{_esc(tr.get("nct"))} {_esc(tr.get("acronym") or "")}</b> — {_esc(tr.get("title"))}'
                          f' <span class="muted">[{_esc(tr.get("status"))}; 入组 {_esc(tr.get("enrollment"))}]</span>'
-                         f'<br><span class="muted">范围 {_esc(tr.get("scope"))} · {_esc(tr.get("limitations") or "")} · {_esc(_prov_html(tr))}</span></li>')
+                         f'<br><span class="muted">统计口径：{_esc(_scope_zh(tr.get("scope")))} · {_esc(tr.get("limitations") or "")} · {_esc(_prov_html(tr))}</span></li>')
         parts.append('</ul>')
     # MAUDE
     maude = s.get("maude") or []
@@ -805,17 +925,17 @@ def render_flagship_html(res: dict[str, Any] | None, *, compact: bool = False) -
         parts.append('<h3>MAUDE 上市后报告（分口径，禁止相加；报告数非发生率/故障率）</h3><ul class="small">')
         for m in maude:
             extra = ""
-            if m.get("event_type"): extra += f" · event_type={_esc(json.dumps(m.get('event_type'), ensure_ascii=False))}"
-            if m.get("caveat"): extra += f" · caveat={_esc(m.get('caveat'))}"
-            if m.get("caveats"): extra += f" · caveats={_esc('; '.join(str(x) for x in m.get('caveats') or []))}"
-            parts.append(f'<li><b>{_esc(m.get("label"))}</b>：<b>{_esc(m.get("count"))}</b> 条 <span class="muted">· 范围 {_esc(m.get("scope"))} · {_esc(_prov_html(m))}{extra}</span></li>')
+            if m.get("event_type"): extra += f" · 事件类型：{_esc(_event_type_zh(m.get('event_type')))}"
+            if m.get("caveat"): extra += f" · 口径说明：{_esc(_note_zh(m.get('caveat')))}"
+            if m.get("caveats"): extra += f" · 口径说明：{_esc(_note_zh('; '.join(str(x) for x in m.get('caveats') or [])))}"
+            parts.append(f'<li><b>{_esc(m.get("label"))}</b>：<b>{_esc(m.get("count"))}</b> 条 <span class="muted">· 统计口径：{_esc(_scope_zh(m.get("scope")))} · {_esc(_prov_html(m))}{extra}</span></li>')
         parts.append('</ul>')
     # recalls
     recalls = s.get("recalls") or []
     if recalls:
         parts.append('<h3>召回记录</h3><ul class="small">')
         for r in recalls:
-            parts.append(f'<li><b>{_esc(r.get("number"))}</b> · {_esc(r.get("status"))} · UDI-DI {_esc(r.get("udi_di"))} · 发起 {_esc(r.get("event_date_initiated"))} · {_esc(r.get("reason"))}'
+            parts.append(f'<li><b>{_esc(r.get("number"))}</b> · {_esc(_status_zh(r.get("status")))} · UDI-DI {_esc(r.get("udi_di"))} · 发起 {_esc(r.get("event_date_initiated"))} · {_esc(r.get("reason"))}'
                          f' <span class="muted">（{_esc(r.get("firm"))}；批次 {_esc(", ".join(r.get("batch_numbers") or [])[:120])}；{_esc(_prov_html(r))}）</span></li>')
         parts.append('</ul>')
     # patents
@@ -823,7 +943,7 @@ def render_flagship_html(res: dict[str, Any] | None, *, compact: bool = False) -
     if patents:
         parts.append('<h3>专利（候选，不等于已确认采用）</h3><ul class="small">')
         for p in patents:
-            parts.append(f'<li><b>{_esc(p.get("publication_number"))}</b> — {_esc(p.get("title"))} <span class="muted">· {_esc(p.get("assignee") or "")} · {_esc(p.get("status") or "")} · {_esc(_prov_html(p))}</span></li>')
+            parts.append(f'<li><b>{_esc(p.get("publication_number"))}</b> — {_esc(p.get("title"))} <span class="muted">· {_esc(p.get("assignee") or "")} · {_esc(_status_zh(p.get("status")))} · {_esc(_prov_html(p))}</span></li>')
         parts.append('</ul>')
     # publications
     pubs = s.get("publications") or []
@@ -831,23 +951,23 @@ def render_flagship_html(res: dict[str, Any] | None, *, compact: bool = False) -
         parts.append('<h3>论文</h3><ul class="small">')
         for p in pubs:
             pmid = p.get("pmid"); link = f'<a href="https://pubmed.ncbi.nlm.nih.gov/{_esc(pmid)}/" target="_blank" rel="noopener">PMID {_esc(pmid)}</a>' if pmid else _esc(p.get("source_id") or "来源")
-            parts.append(f'<li>{link} — {_esc(p.get("title"))} <span class="muted">· {_esc(p.get("journal") or "")} · {_esc(p.get("relation") or "")} · {_esc(_prov_html(p))}</span></li>')
+            parts.append(f'<li>{link} — {_esc(p.get("title"))} <span class="muted">· {_esc(p.get("journal") or "")} · {_esc(_relation_zh(p.get("relation")))} · {_esc(_prov_html(p))}</span></li>')
         parts.append('</ul>')
     # competitors
     comp = s.get("competitors") or []
     if comp:
         parts.append('<h3>竞品 / 技术路线（同口径比较线索，非头对头结论）</h3><ul class="small">')
         for c in comp:
-            parts.append(f'<li><b>{_esc(c.get("competitor"))}</b> — {_esc(c.get("status") or "")} <span class="muted">· PMA {_esc(c.get("pma") or "")} · {_esc(_prov_html(c))}</span></li>')
+            parts.append(f'<li><b>{_esc(c.get("competitor"))}</b> — {_esc(_status_zh(c.get("status")))} <span class="muted">· PMA {_esc(c.get("pma") or "")} · {_esc(_prov_html(c))}</span></li>')
         parts.append('</ul>')
     # timeline
     tl = s.get("technology_timeline") or []
     if tl:
-        parts.append('<h3>技术演进时间线</h3><ul class="small">' + "".join(f'<li><b>{_esc(g.get("label"))}</b> — {_esc(g.get("relation"))} <span class="muted">({_esc(g.get("grade") or "")})</span></li>' for g in tl) + '</ul>')
+        parts.append('<h3>技术演进时间线</h3><ul class="small">' + "".join(f'<li><b>{_esc(g.get("label"))}</b> — {_esc(_relation_zh(g.get("relation")))} <span class="muted">(证据等级 {_esc(str(g.get("grade") or "").upper())})</span></li>' for g in tl) + '</ul>')
     # conflicts/unknowns
     dcon = s.get("data_conflicts") or res.get("data_conflicts") or []
     if dcon:
-        parts.append('<h3>组合索引 vs 专项档案对账</h3><ul class="small">' + "".join(f'<li><b>{_esc(c.get("topic"))}</b>：组合索引 {_esc(c.get("portfolio_value"))} → 专项档案 {_esc(c.get("dossier_value"))}（{_esc(c.get("resolution"))}；以 {_esc(c.get("authoritative_source_file"))} 为准）</li>' for c in dcon) + '</ul>')
+        parts.append('<h3>组合索引 vs 专项档案对账</h3><ul class="small">' + "".join(f'<li><b>{_esc(c.get("topic"))}</b>：组合索引 {_esc(c.get("portfolio_value"))} → 专项档案 {_esc(c.get("dossier_value"))}（{_esc(_resolution_zh(c.get("resolution")))}）</li>' for c in dcon) + '</ul>')
     conflicts = s.get("conflicts") or []; unknowns = s.get("unknowns") or []
     if conflicts:
         parts.append('<h3>冲突与口径保留</h3><ul class="small">' + "".join(f'<li><b>{_esc(c.get("topic"))}</b>: {_esc(c.get("detail"))}</li>' for c in conflicts) + '</ul>')
@@ -857,13 +977,13 @@ def render_flagship_html(res: dict[str, Any] | None, *, compact: bool = False) -
     if cov:
         parts.append('<details><summary class="small">研究覆盖矩阵（' + str(len(cov)) + '）</summary><table class="small"><thead><tr><th>来源</th><th>状态</th><th>结果</th></tr></thead><tbody>')
         for c in cov:
-            parts.append(f'<tr><td>{_esc(c.get("source"))}</td><td>{_esc(c.get("status"))}</td><td>{_esc(c.get("result") or c.get("note") or "")}</td></tr>')
+            parts.append(f'<tr><td>{_esc(c.get("source"))}</td><td>{_esc(_status_zh(c.get("status")))}</td><td>{_esc(c.get("result") or c.get("note") or "")}</td></tr>')
         parts.append('</tbody></table></details>')
     srcs = s.get("sources") or []
     if srcs:
         parts.append('<details><summary class="small">来源索引（' + str(len(srcs)) + '）</summary><ul class="small">')
         for x in srcs:
-            parts.append(f'<li>{_esc(x.get("id"))} · {_link(x.get("url"), x.get("id"), label=(x.get("title") or x.get("url") or "来源"))} <span class="muted">· {_esc(x.get("publisher") or "")} · {_esc(x.get("source_type") or "")} · {_esc(x.get("evidence_grade") or "")}</span></li>')
+            parts.append(f'<li>来源编号：{_esc(x.get("id"))} · {_link(x.get("url"), x.get("id"), label=(x.get("title") or x.get("url") or "来源"))} <span class="muted">· {_esc(_publisher_zh(x.get("publisher")))} · {_esc(_source_type_zh(x.get("source_type")))} · 证据等级 {_esc(str(x.get("evidence_grade") or "").upper())}</span></li>')
         parts.append('</ul></details>')
     parts.append('</section>')
     return chr(10).join(parts)
