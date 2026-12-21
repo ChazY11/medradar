@@ -1,7 +1,7 @@
 {
   "schema": "medradar.scale-001.blind-test-extracted.v1",
   "generated_at": "2026-12-22",
-  "status": "Mindray N17, Hamilton C6, Mindray A9 (brochure-level), Philips Avalon FM30 extracted; Canon Aplio i800 pending; Newhost pipeline still not observed",
+  "status": "4/5 products have official-source parameter extraction (N17/C6/A9-brochure/Avalon); Canon Aplio i800 identity confirmed via K252074 but parameters pending; Newhost pipeline not observed",
   "products": [
     {
       "product_id": "BT-N17",
@@ -172,7 +172,13 @@
         "udi_di": null,
         "manufacturer": "Mindray",
         "model": "A9",
-        "identity_note": "No exact Mindray+A9 UDI found; model identity from official Mindray A8/A9 brochure; regulatory/510(k) still pending"
+        "identity_note": "No exact Mindray+A9 UDI found; model identity from official Mindray A8/A9 brochure; regulatory/510(k) still pending",
+        "regulatory": {
+          "k_number": "K201957",
+          "decision_date": "2021-03-26",
+          "device_name": "A8, A9 Anesthesia System",
+          "applicant": "Shenzhen Mindray Bio-Medical Electronics Co., Ltd."
+        }
       },
       "sources": [
         {
@@ -233,7 +239,7 @@
         }
       ],
       "quality_audit": {
-        "identity_warning": "No exact UDI/510(k) yet; brochure is marketing/technical brochure, not full IFU; do not treat as full regulatory identity",
+        "identity_warning": "510(k) K201957 confirms A8/A9 Anesthesia System identity; UDI exact match still absent; brochure-level parameters only, not full IFU",
         "model_boundary": "A9-specific: electronic vaporisers, ACA, VE breathing system; do not map A8 features to A9",
         "parameter_limit": "Brochure does not provide full pressure/volume/alarm ranges; stay pending for full IFU/technical table"
       }
@@ -245,7 +251,12 @@
         "udi_di": "00884838000414",
         "manufacturer": "Philips Medizin Systeme Böblingen GmbH",
         "model": "Avalon FM30 Fetal Monitor",
-        "catalog": "862199"
+        "catalog": "862199",
+        "k_numbers": [
+          "K140535",
+          "K111083",
+          "K092028"
+        ]
       },
       "sources": [
         {
@@ -316,14 +327,44 @@
         "model_boundary": "Avalon FM30 only; do not fill from FM20/FM40/FM50",
         "note": "page says waveforms not for diagnostic use; preserve label boundary"
       }
-    }
-  ],
-  "pending": [
+    },
     {
+      "product_id": "BT-I800",
       "name": "Canon Aplio i800",
-      "status": "UDI brand query 404; official source pending"
+      "identity": {
+        "udi_di": null,
+        "manufacturer": "Canon Medical Systems Corporation",
+        "model": "Aplio i800",
+        "regulatory": {
+          "k_numbers": [
+            "K252074 (Aplio i900/i800/i700 Software V9.0, 2025-10-31)",
+            "K212333 (Software V6.5, 2022-01-24)",
+            "K201972 (Software V5.1, 2020-10-08)"
+          ],
+          "note": "openFDA 510(k) records verified; device name covers family i900/i800/i700"
+        }
+      },
+      "sources": [
+        {
+          "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMN/pmn.cfm?ID=K252074",
+          "title": "FDA K252074 510(k) record — Aplio i900/i800/i700 Software V9.0",
+          "status": "identity only"
+        },
+        {
+          "url": "https://www.canon-medical.com.cn/article/1177.html",
+          "title": "Canon Medical China Aplio family article (not model-specific parameter table)",
+          "status": "family-level marketing, not used as primary parameter"
+        }
+      ],
+      "parameters": [],
+      "quality_audit": {
+        "identity": "510(k) K252074 confirms Aplio i800 within family device name; UDI brand query returned no match",
+        "parameter_extraction": "not complete: Canon global official product page 404, US page 403, Canon China article is family-level; no i800-specific parameter extracted",
+        "model_boundary": "must not use Aplio i700/i900 or family article as i800-specific parameters"
+      }
     }
   ],
+  "pending": [],
   "findings": [
     "N17 multi-model PDF requires column selection; siblings prohibited.",
     "Source unit typo must be flagged, not silently normalized.",
@@ -331,6 +372,8 @@
     "Pending products not filled from sibling models.",
     "Hamilton C6 spec PDF is SW 1.2.x-specific; must not generalize to newer software versions.",
     "Mindray A9: brochure A9-specific electronic vaporisers/ACA/VE; A8 mechanical vaporisers; HFNC max 100 L/min applies A8/A9; 5 mL on p5 is transpulmonary monitoring, not minimum ventilator tidal volume.",
-    "Avalon FM30 official page: up to 3 FHR, twin standard/triplets optional, 6.5in touchscreen, 5.1/5.3kg with/without battery; waveforms not for diagnostic use."
+    "Avalon FM30 official page: up to 3 FHR, twin standard/triplets optional, 6.5in touchscreen, 5.1/5.3kg with/without battery; waveforms not for diagnostic use.",
+    "Mindray A9 510(k) K201957 confirmed; UDI exact not found; brochure only.",
+    "Canon Aplio i800 510(k) K252074 confirms family identity (Aplio i900/i800/i700 Software V9.0); official page/IFU parameter extraction pending; do not use family/i700/i900 parameters."
   ]
 }
