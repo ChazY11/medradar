@@ -360,14 +360,23 @@
           "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Evidence boundary — no dedicated clearance/IFU in this round",
+          "value": "No Plus XL-specific FDA 510(k) found; only related Fabius GS/Tiro/MRI records and MAUDE reports for Fabius Plus XL. Manufacturer IFU URLs 404. Remain C pending official model-specific FDA record or accessible official IFU/datasheet.",
+          "source": "openFDA + web search + Chrome fetch",
+          "status": "not_upgraded_boundary"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "No dedicated Dräger Fabius Plus XL FDA 510(k) located; openFDA returned only Fabius GS/Tiro (K042419/K042086/K041622/K031400/K011404/K030624) and Fabius MRI (K072884), not Plus XL. Official Dräger IFU URLs IfU_Fabius_plus_XL_SW3n_9054717.pdf and IfU_Fabius_plus_XL_9053347.pdf returned HTTP 404 via Chrome. Do not borrow Fabius GS/Tiro/MRI or Primus data; remain C."
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Kept C: no Plus XL-specific 510k; related Fabius family not merged; IFU links 404"
       ]
     },
     {
