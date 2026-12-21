@@ -1,0 +1,102 @@
+{
+  "schema": "medradar.scale-001.new-target-research.v1",
+  "product_id": "SCALE-001-P1-MX750",
+  "brand": "Philips",
+  "manufacturer": "Philips Medizin Systeme Böblingen GmbH",
+  "model": "866471 / HC866471",
+  "product_name": "Philips IntelliVue MX750",
+  "category": "patient_monitor",
+  "existing_flagship": false,
+  "research_priority": "P1",
+  "identity": {
+    "udi_di": "00884838083332",
+    "udi_model": "IntelliVue Patient Monitor MX750",
+    "catalog": "866471",
+    "k_numbers": [
+      "K210906 (2021-10-07, MX750/MX850/FMX-4)",
+      "K251702 (record 2025-11-10, MX750/MX850/FMX-4)"
+    ],
+    "mri_safety": "MR Unsafe"
+  },
+  "sources": [
+    {
+      "url": "https://www.philips.be/fr/healthcare/product/HC866471/moniteur-chevet-intellivue-mx750",
+      "title": "Philips Belgium official IntelliVue MX750 product page (French) — Specifications",
+      "access": "HTTP 200; direct page read via web_fetch 2026-12-22",
+      "evidence_grade": "C"
+    },
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=catalog_number:866471&limit=20",
+      "title": "openFDA UDI catalog_number:866471 (1 exact record)",
+      "evidence_grade": "A"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "Display size",
+      "value": "19 inch widescreen",
+      "source": "Philips BE official page — Caractéristiques physiques",
+      "status": "verified_vendor_page"
+    },
+    {
+      "name": "Display resolution",
+      "value": "1920 × 1080",
+      "source": "official page",
+      "status": "verified_vendor_page"
+    },
+    {
+      "name": "Display type",
+      "value": "Full HD with projected capacitive touch (PCAP)",
+      "source": "official page",
+      "status": "verified_vendor_page"
+    },
+    {
+      "name": "Waveforms per display",
+      "value": "12 waves (max)",
+      "source": "official page",
+      "status": "verified_vendor_page"
+    },
+    {
+      "name": "Module rack slots",
+      "value": "Up to 8 (with 2 FMX-4 racks)",
+      "source": "official page",
+      "status": "verified_vendor_page"
+    },
+    {
+      "name": "Native web app",
+      "value": "Native web app capability",
+      "source": "official page",
+      "status": "verified_vendor_page"
+    },
+    {
+      "name": "Video / alarms remote",
+      "value": "Encrypted video via LAN to Active Display or XDS; remote alarms via encrypted LAN to Active Display or XDS",
+      "source": "official page",
+      "status": "verified_vendor_page"
+    },
+    {
+      "name": "Independent displays",
+      "value": "1 Active Display or 2 XDS sessions supported via encrypted LAN",
+      "source": "official page",
+      "status": "verified_vendor_page"
+    },
+    {
+      "name": "Cybersecurity",
+      "value": "User ID/authentication via integrated RFID; node authentication via certificates; encryption of network data, print reports and file system; native Citrix client",
+      "source": "official page",
+      "status": "verified_vendor_page"
+    }
+  ],
+  "not_verified": [
+    "Weight/dimensions not present on this page; do not borrow MX850 values",
+    "Physical ports/connectors and battery not extracted",
+    "Direct official product page in other regions redirected/notfound; no full IFU/technical datasheet PDF obtained",
+    "Clinical evidence: no product-specific independent clinical validation identified in this extraction"
+  ],
+  "grade": "B",
+  "quality_checks": [
+    "exact UDI/catalog query returned 1 record; MX850 866470/22in parameters not used",
+    "vendor page is C-level; no page numbers (HTML section 'Caractéristiques physiques')"
+  ],
+  "engineering_relevance": "19-inch 1920×1080 PCAP display, 12-wave limit, 8-slot/2×FMX-4, native web app and encrypted LAN/video/alarm architecture are key design inputs distinguishing MX750 from 22-inch MX850 (16 waves, 2-display mix)."
+}
