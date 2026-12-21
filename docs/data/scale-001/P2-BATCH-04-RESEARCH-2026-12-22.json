@@ -157,7 +157,7 @@
       "model": "Servo-u",
       "category": "ventilator",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -170,16 +170,44 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 4 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/K151814.pdf",
+          "title": "FDA K151814 510(k) — SERVO-U/n Ventilator System (12 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications — SERVO-U (K151814)",
+          "value": "SERVO-U ventilator system intended for respiratory support, monitoring and treatment of neonatal, pediatric and adult patients; used only by healthcare providers; only in professional healthcare facilities and for transport within these facilities; for NAVA and Edi monitoring additionally intended to monitor patient's breathing drive, improve synchrony between ventilator and patient when electrical signal from brain to diaphragm is active, and for use on all patients with no contraindication for insertion/exchange of nasogastric tube",
+          "source": "K151814 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K151814)",
+          "value": "SERVO-U/n Ventilator System available in two models SERVO-U and SERVO-n; consists of Patient Unit where gases mixed/administered and User Interface for settings/monitoring; built on same architecture as predicate SERVO-i Ventilator System K123149; ventilation modes identical to Servo-i, though standard/optional mode configurations differ among SERVO-U, SERVO-n, SERVO-i; delivers controlled or supported breaths with constant flow, constant pressure, or pressure proportional to Edi signal",
+          "source": "K151814 Device Description",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Ventilator, continuous, facility use, Class II, 21 CFR 868.5895, product code CBK; predicate SERVO-i v7.0 K123149; K151814 decision in 2016 (May 2016); later K180098 (v2.1) and K201874 (4.1) separate; Servo-n and Servo-u MR separate models",
+          "source": "K151814 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified in this batch",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Numeric modes/ranges and full IFU not extracted",
+        "UDI configuration mapping pending; Servo-n/Servo-air/Servo-i values not merged",
+        "Later K180098/K201874 updates separate"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K151814 official 510k"
       ]
     },
     {
