@@ -83,7 +83,7 @@
       "model": "N-600x",
       "category": "sensors_oximetry",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -96,16 +96,43 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 8 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf8/K083325.pdf",
+          "title": "FDA K083325 510(k) — OxiMax N-600x Pulse Oximeter with SPD (5 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K083325)",
+          "value": "N-600x Pulse Oximeter with OxiMax SPD Alert indicated for continuous non-invasive monitoring of functional SpO2 and pulse rate; intended for neonatal, pediatric, and adult patients, well or poorly perfused, in hospitals, hospital-type facilities, intra-hospital transport, and home environments; SPD feature intended only for facility-use care of adults to detect patterns of desaturation indicative of repetitive reductions in airflow through upper airway and into lungs",
+          "source": "K083325 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description/SPD (K083325)",
+          "value": "N-600x Pulse Oximeter with SPD software and variety of previously cleared OxiMax adult sensors/cables; Saturation Pattern Detection (SPD) software option analyzes SpO2 trend history stored in monitor and alerts caregiver to desaturation patterns associated with airflow reduction; does not affect device hardware; prescription use only",
+          "source": "K083325 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/predicates",
+          "value": "Oximeter 21 CFR 870.2700 product code DQA; Patient Transducer and Electrode Cable 870.2900 DSA; Class II; K083325 decision 2009-03-09; predicates OxiMax Pulse Oximetry System with N-600x K060576 and Lifescreen Apnea K042745; PM1000N family separate",
+          "source": "K083325 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Numeric accuracy/alarm tables not extracted",
+        "UDI mapping pending; PM1000N/PM1000N-RR separate"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K083325 official 510k"
       ]
     },
     {
