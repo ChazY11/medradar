@@ -18,7 +18,7 @@ def _skip():
 def test_factory_verified_index_and_files():
     _skip()
     rows = fp._factory_verified_index()
-    assert len(rows) == 10
+    assert len(rows) == 11
     root = Path(__file__).resolve().parents[1]
     for row in rows:
         slug = row["slug"]
@@ -36,9 +36,10 @@ def test_factory_verified_page_is_separate_and_real():
     page = fp.factory_verified_html(slug)
     assert page is not None
     for needle in ("批次核验档案（代理核验）", "FLAGSHIP FACTORY-001", "K261624", "Howmedica Osteonics", "07613327022827",
-                   "https://www.accessdata.fda.gov/", f"/flagship/{slug}/report.pdf", "核验版报告 PDF", "阅读边界"):
+                   "https://www.accessdata.fda.gov/", f"/flagship/{slug}/report.pdf", "核验版报告 PDF", "阅读边界", "加速老化验证货架期", "p.10"):
         assert needle in page, needle
     assert "fetched 2026" not in page and "HTTP 200" not in page
+    assert "/flagship/millipede88-access-catheter-k253901" in fp.index_html()
     assert fp._factory_verified("not-a-real-slug") is None
     assert fp.factory_verified_html("not-a-real-slug") is None
 
@@ -47,7 +48,7 @@ def test_factory_section_is_on_flagship_index_alongside_ten_flagships():
     _skip()
     html = fp.index_html()
     assert 'id="factory-verified"' in html
-    assert "批次核验档案（代理核验 · 10 款）" in html
+    assert "批次核验档案（代理核验 · 11 款）" in html
     assert "/flagship/omnifit-20-series-i-insert-k261624" in html
     assert "/flagship/intellivue-mx850" in html
     assert "/flagship/farawave-31mm" in html
