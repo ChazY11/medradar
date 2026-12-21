@@ -185,6 +185,11 @@
           "url": "https://www.mindray.com/content/dam/xpace/en_gb/resources/downloads/products/anesthesia/a9/brochures/A8-A9-Brochure-compressed.pdf",
           "title": "Mindray A8/A9 Anaesthesia Workstations Brochure (7 pages)",
           "verification": "download 200, 7 pages, pdftotext verified"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K201957.pdf",
+          "title": "FDA K201957 510(k) Summary — A8, A9 Anesthesia System (19 pages)",
+          "verification": "Chrome fetch HTTP 200, downloaded 789,794 bytes, pdftotext verified p1/5/6/8/16"
         }
       ],
       "parameters": [
@@ -236,10 +241,34 @@
           "source": "A8/A9 Brochure p5",
           "status": "verified",
           "conditions": "shared A8/A9; brochure list"
+        },
+        {
+          "name": "FDA intended use/populations (K201957 p6)",
+          "value": "A8/A9 continuously or intermittently administer general inhalation anesthetic and maintain ventilation by licensed clinicians in health care facility; can be used in adult, pediatric and neonate populations",
+          "source": "K201957 p6",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "HFNC indications (K201957 p6/16)",
+          "value": "HFNC indicated for nasal high-flow oxygen to spontaneously breathing adult patients; pre-oxygenation and short-term supplemental oxygenation up to 10 minutes during intubation in operating rooms; not intended for apneic ventilation; adults only",
+          "source": "K201957 p6/16",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "A9-specific design change (K201957 p16)",
+          "value": "Changes vs A7 include addition of Electronic Vaporizers (A9), change certain ventilator mode parameters, addition of HFNC, change anesthetic gas module/accessories",
+          "source": "K201957 p16",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K201957 p5)",
+          "value": "Continual flow inhalation gas anesthesia system; provides anesthetic vapor and automatic/manual ventilation; incorporates O2, CO2, N2O and agent concentration monitoring (desflurane, isoflurane, halothane, sevoflurane); modified A7",
+          "source": "K201957 p5",
+          "status": "verified_regulatory"
         }
       ],
       "quality_audit": {
-        "identity_warning": "510(k) K201957 confirms A8/A9 Anesthesia System identity; UDI exact match still absent; brochure-level parameters only, not full IFU",
+        "identity_warning": "510(k) K201957 official PDF now downloaded and pages verified; UDI exact still absent; numeric table on p8/9 column mapping requires careful extraction; brochure and 510k pages now available",
         "model_boundary": "A9-specific: electronic vaporisers, ACA, VE breathing system; do not map A8 features to A9",
         "parameter_limit": "Brochure does not provide full pressure/volume/alarm ranges; stay pending for full IFU/technical table"
       }
