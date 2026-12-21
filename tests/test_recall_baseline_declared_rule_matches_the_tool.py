@@ -46,6 +46,10 @@ def test_every_column_the_latency_is_built_from_is_named_in_the_declared_rule():
         assert column in disclosed, f"{column} is read by search() but the file does not say so"
     world = rule["world_date"]
     assert "event_at" in world and "published_at" in world
+    # `search()` judges 「同一件事」 on **either** of the row's own dates, so both pairs have to be declared:
+    # a recall initiated and posted months apart was counted as another event while its latency used the other.
+    assert "source_published_at" in world and "event_date" in world
+    assert "任一" in world, "the file has to say that any own date inside the window is enough"
     latency = rule["latency"]
     assert "first_observed_at" in latency and "first_detected_at" in latency
     assert "null" in latency, "the rule has to say what happens when there is no usable date"

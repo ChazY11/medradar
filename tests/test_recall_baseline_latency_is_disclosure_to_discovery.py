@@ -101,6 +101,44 @@ def test_an_intel_event_measures_event_date_to_first_detected_at(tmp_path: Path)
     assert item["latency_basis"] == "event_date→first_detected_at"
 
 
+
+def test_either_of_a_recalls_two_dates_puts_it_in_the_same_event_window(tmp_path: Path, capsys):
+    """Initiated 2023-11-01, posted 2024-05-01, first observed 2024-05-03, sample date 2024-05-01.
+
+    `docs/DATA_STRATEGY.md` §2d measured the two dates 67 days apart on the live endpoint and wrote
+    「两者可以差几个月」. Judging 「同一件事」 on `event_at` alone printed `same_event False` / `另一件事` on the
+    same line as `时延 2.0 天（published_at→first_observed_at）`: the verdict and the clock disagreed about which
+    date defines the event, and a recall we had discovered was counted as a miss.
+    """
+    db = _ledger(tmp_path, [("obs-1", "openfda_recall", "Masimo Rad-97 recall",
+                             "2024-05-03T00:00:00Z", "2023-11-01T00:00:00Z", "2024-05-01T00:00:00Z")])
+    baseline = _baseline(tmp_path, [_MASIMO])
+    report = run(str(db), str(baseline))
+    item = report["results"][0]
+
+    assert item["same_event"] is True, "published_at 2024-05-01 is the sample date itself"
+    assert item["latency_days"] == 2.0
+    assert item["world_date"] == "2024-05-01", "the nearest of the row's own dates is the one printed"
+    assert item["world_basis"] == "published_at"
+    assert report["discovery_rate"] == 1.0
+
+    assert main(["--db", str(db), "--baseline", str(baseline)]) == 0
+    out = capsys.readouterr().out
+    assert "世界日期 2024-05-01（published_at）" in out
+    assert "同一件事" in out
+    assert "另一件事" not in out
+
+
+def test_two_dates_both_outside_the_window_still_make_it_another_event(tmp_path: Path):
+    """「任一日期在窗口内」 must not turn every same-company row into this event."""
+    db = _ledger(tmp_path, [("obs-1", "openfda_recall", "Masimo Rad-97 recall",
+                             "2026-10-19T00:00:00Z", "2026-10-10T00:00:00Z", "2026-10-19T00:00:00Z")])
+    report = run(str(db), str(_baseline(tmp_path, [_MASIMO])))
+    item = report["results"][0]
+
+    assert item["same_event"] is False
+    assert report["same_event"] == 0
+
 def test_no_public_date_means_no_latency_number(tmp_path: Path, capsys):
     """The row used to print a confident latency while its own line read 「世界日期未核」."""
     db = _ledger(tmp_path, [("obs-undated", "openfda_recall", "Masimo Rad-97 recall",
