@@ -345,7 +345,7 @@
       "model": "Trilogy Evo",
       "category": "ventilator",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -379,16 +379,44 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 4 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf18/K181166.pdf",
+          "title": "FDA K181166 510(k) — Trilogy Evo Ventilator (10 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K181166)",
+          "value": "Trilogy Evo ventilator provides continuous or intermittent positive pressure ventilation for individuals requiring mechanical ventilation; pediatric through adult patients weighing at least 2.5 kg; can measure, display, record, alarm SpO2, FiO2, CO2, and Pulse Rate data when integrated with appropriate accessories; suitable for institutional, home and non-emergency transport settings (e.g., wheelchair or personal vehicle); may be used for invasive and non-invasive ventilation; prescription use",
+          "source": "K181166 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description/modes (K181166 summary)",
+          "value": "Microprocessor-controlled blower-based pressure support, pressure control or volume-controlled ventilator; modes A/C-PC, A/C-VC, CPAP, PSV, S/T, SIMV-PC, SIMV-VC, AVAPS-AE variants (PC Breath enabled/disabled, auto backup/no auto backup); AVAPS-AE intended for noninvasive use in adult and pediatric patients weighing over 10 kg with respiratory insufficiency or failure; therapy features backup ventilation, inspiratory time min/max, sigh; power management AC/internal/DC etc.",
+          "source": "K181166 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/model boundary",
+          "value": "Continuous Ventilator, Class II, 21 CFR 868.5895, product codes CBK and NOU; decision 2019-07-18; Trilogy Evo (K181166) distinct from Trilogy Evo O2 and Trilogy Evo Universal K181170 (also 2019-07-18); Trilogy 100/200/202 separate; no EVO O2/Universal values merged",
+          "source": "K181166 p1 + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified in this batch",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Numeric mode settings/alarm limits not fully extracted",
+        "UDI configuration mapping pending",
+        "Trilogy Evo O2/Universal K181170 not merged"
       ],
       "quality_flags": [
-        "UDI matches isolated by exact brand/model; multi-config preserved"
+        "UDI matches isolated by exact brand/model; multi-config preserved",
+        "Upgraded C->B with K181166 official 510k"
       ]
     },
     {
