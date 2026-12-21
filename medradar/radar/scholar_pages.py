@@ -290,5 +290,6 @@ def unified_paper_html(identifier: str) -> str:
     body = ('<h1>' + _e(title) + '</h1><p class="small muted">信息状态：<b>' + _e(status) + '</b> · 来源：' + _e("本地 Scholar" if origin == "local" else "公开外部来源") + '</p>'
             + '<div class="card">' + table + link_html + '</div>'
             + '<div class="card">' + abstract_block + '</div>' + sim_html
+            + '<p><a href="/scholar/similar?id=' + _e(str(paper.get("paper_id") or identifier)) + '">查看相似研究 →</a></p>'
             + '<p><a href="/scholar">← 返回 Scholar</a></p>')
     return layout(title=title + " · MedRadar", body=body, active="device")
