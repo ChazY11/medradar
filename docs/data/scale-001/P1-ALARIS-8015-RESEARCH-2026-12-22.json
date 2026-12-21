@@ -1,0 +1,66 @@
+{
+  "schema": "medradar.scale-001.new-target-research.v1",
+  "product_id": "SCALE-001-P1-ALARIS-8015",
+  "brand": "BD Alaris",
+  "manufacturer": "CareFusion / BD (CareFusion 303, Inc. / Cardinal Health 303, Inc. historical applicant records)",
+  "model": "8015 (PC Unit)",
+  "product_name": "BD Alaris PC Unit Model 8015",
+  "category": "infusion_pump",
+  "existing_flagship": false,
+  "research_priority": "P1",
+  "identity": {
+    "udi_di": null,
+    "fda_510k": [
+      {
+        "k": "K091308",
+        "device": "ALARIS PC UNIT, MODELS 8000 AND 8015",
+        "applicant": "Cardinal Health 303, Inc.",
+        "decision": "2009-07-09"
+      },
+      {
+        "k": "K211218",
+        "device": "BD Alaris System with Guardrails Suite MX v12.1.2",
+        "applicant": "Carefusion 303, Inc.",
+        "decision": "2023-07-21"
+      },
+      {
+        "k": "K221327",
+        "device": "BD Alaris Pump Infusion Sets",
+        "applicant": "Care Fusion",
+        "decision": "2023-07-21"
+      },
+      {
+        "k": "K250325",
+        "device": "BD Alaris Pump Infusion Set",
+        "applicant": "Carefusion (BD)",
+        "decision": "2025-10-30"
+      }
+    ],
+    "note": "UDI query version_or_model_number:8015 AND company_name:BD returned 404 (no match); exact UDI unresolved. K091308 confirms PC Unit 8015; K211218 is system software clearance, not standalone 8015-specific"
+  },
+  "sources": [
+    {
+      "url": "https://api.fda.gov/device/510k.json?search=device_name%3AAlaris&limit=20",
+      "title": "openFDA 510(k) Alaris query (12 records)",
+      "evidence_grade": "A"
+    },
+    {
+      "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?id=K091308",
+      "title": "FDA 510(k) database K091308 — ALARIS PC UNIT MODELS 8000 AND 8015",
+      "evidence_grade": "A"
+    }
+  ],
+  "parameters": [],
+  "not_verified": [
+    "Exact UDI-DI for BD Alaris PC Unit 8015",
+    "Official BD product page/operator manual numeric specifications (display, weight, battery, pump modules, Guardrails software) not directly extracted",
+    "Channels/syringe pump modules and infusion sets are separate regulated products; do not mix parameters",
+    "No clinical/independent validation extracted"
+  ],
+  "grade": "C",
+  "quality_flags": [
+    "UDI 404 does not prove absence; use official BD page/510(k)/IFU next",
+    "K091308 covers PC Unit 8000/8015; K211218 system software record; do not conflate with pump module or infusion set clearances",
+    "Candidate third-party manual links were not used as primary evidence"
+  ]
+}
