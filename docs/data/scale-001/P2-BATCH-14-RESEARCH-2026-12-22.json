@@ -44,7 +44,7 @@
       "model": "HeartStart FRx",
       "category": "ecg_defibrillation",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -70,13 +70,49 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 14 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf5/K050004.pdf",
+          "title": "FDA K050004 510(k) Summary — Philips HeartStart FRx Defibrillator (6 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Regulatory identity / class (K050004 p1)",
+          "value": "Proprietary name Philips HeartStart FRx Defibrillator; Automated External Defibrillator; Class III; 21 CFR 870.5310; product code MKJ; submitter Philips Medical Systems (Heartstream); predicate HeartStart OnSite M5066A (K020715)",
+          "source": "K050004 510(k) summary p1",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description / waveform (p1-2)",
+          "value": "Automated external defibrillator; self-testing and self-calibration; impedance-compensating biphasic truncated exponential waveform; multi-parameter Patient Analysis System (PAS); pre-connected electrodes; voice instructions; shock-delivery protocol with predefined CPR pauses; ECG validity assessment via common-mode and differential-mode signals",
+          "source": "K050004 p1-2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Energy (p2)",
+          "value": "Delivers 150 J nominal shock after shockable rhythm detected and user presses shock button; 50 J nominal with Infant/Child Key installed; no manual-shock capability",
+          "source": "K050004 p2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Battery (p2)",
+          "value": "Non-rechargeable lithium manganese dioxide battery; minimum capacity 200 shocks or 4 hours operating time",
+          "source": "K050004 p2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Intended use/population (p2)",
+          "value": "Indicated for person suspected in sudden cardiac arrest: unresponsive when shaken, not breathing normally; if infant/child younger than 8 years or weighs less than 25 kg (55 lb), use Infant/Child Key; if older/larger do not use key; do not delay treatment to determine exact age/weight; if in doubt do not use key",
+          "source": "K050004 p2",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Official manufacturer page numeric table not directly extracted (JS/regional 404); K050004 gives key regulatory/performance parameters",
+        "UDI 4 configurations variant mapping still pending",
+        "No independent clinical outcome analysis extracted"
       ],
       "quality_flags": [
         "Exact UDI matches; variant/config boundaries preserved"
