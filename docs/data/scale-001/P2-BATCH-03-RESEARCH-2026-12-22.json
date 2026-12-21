@@ -222,7 +222,7 @@
       "model": "Savina 300 Select",
       "category": "ventilator",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -235,16 +235,42 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI query P2 batch 3 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf18/K180779.pdf",
+          "title": "FDA K180779 510(k) — Savina 300 (Classic/Select) (11 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K180779)",
+          "value": "Savina 300 intensive care ventilator intended for ventilation of adults, adolescents, children, and infants starting from 5 kg (11 lbs) body weight; offers mandatory ventilation modes, ventilation modes supporting spontaneous breathing, and airway monitoring; intended for use in intensive care wards, recovery rooms and generally hospital use, and during transfer of ventilated patients within hospital",
+          "source": "K180779 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Modifications/scope (K180779)",
+          "value": "Savina 300 provides CO2 waveform and end-tidal CO2 measurement; K180779 changes include new patient admission, automatic tube compensation (ATC) option, leakage compensation in tube mode; trade name includes Savina 300 – Classic, Select; adult/adolescent/children/infants >=5 kg; continuous ventilator",
+          "source": "K180779 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/family boundary",
+          "value": "Continuous ventilator, 21 CFR 868.5895, Class II, product code CBK; K180779 (2018-12-11 dated; received 2018-12-17; decision 2019-01-16/17); K121886 country variants and K003068 earlier Sabina separate; Savina 300 Select covered as trade-name variant; specific Select config/numeric settings not isolated",
+          "source": "K180779 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified in this batch",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Select-specific numeric settings/interfaces not isolated; K121886/K003068 separate; UDI mapping pending"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K180779 official 510k; Trade name includes Classic/Select"
       ]
     },
     {
