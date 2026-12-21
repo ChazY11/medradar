@@ -112,6 +112,29 @@ def _factory_verified_index_html():
         '<div class="fp-index-grid fv-grid">' + "".join(cards) + '</div></section>')
 
 
+
+
+def _factory_verified_peers_html(slug, d):
+    pf = d.get("product_family") or {}
+    fam = str(pf.get("family_id") or "")
+    if not fam:
+        return ""
+    try:
+        from .factory_verified_data import PROFILES
+    except Exception:
+        return ""
+    peers = []
+    for other, prof in PROFILES.items():
+        if other == slug or not isinstance(prof, dict):
+            continue
+        other_fam = str((prof.get("product_family") or {}).get("family_id") or "")
+        if other_fam == fam:
+            peers.append('<li><a href="/flagship/' + _e(other) + '">' + _e(str(prof.get("title_zh") or other)) + '</a></li>')
+    if not peers:
+        return ""
+    return ('<section class="fv-peers" aria-labelledby="fv-peers-title"><h2 id="fv-peers-title">同产品族批次档案</h2>'
+            '<ul>' + "".join(peers) + '</ul></section>')
+
 def factory_verified_html(slug):
     d = _factory_verified(slug)
     if not d:
@@ -158,6 +181,8 @@ def factory_verified_html(slug):
              '.fv-meta b{display:block;font-size:11px;color:var(--fp-muted)}'
              '.fp-back-row a{display:inline-flex;align-items:center;min-height:44px;margin-right:12px}'
              '.fv-table-wrap{overflow-x:auto;max-width:100%}'
+             '.fv-peers ul{list-style:none;padding:0;margin:6px 0;display:flex;flex-wrap:wrap;gap:8px 16px}'
+             '.fv-peers a{display:inline-flex;align-items:center;min-height:44px}'
              '</style>')
     body = (style + '<div class="fp fv-detail"><nav class="fp-crumb" aria-label="面包屑"><a href="/flagship">旗舰技术档案</a> <span aria-hidden="true">/</span> '
             '<a href="/flagship#factory-verified">批次核验档案</a> <span aria-hidden="true">/</span> <span>' + title + '</span></nav>'
@@ -176,6 +201,7 @@ def factory_verified_html(slug):
             '<p class="fp-small">核验版 PDF：' + str(pdf.get("pages") or 0) + ' 页（候选 ' + str(pdf.get("candidate_pages") or 0) + ' 页 + FDA 原始附录 '
             + str(pdf.get("source_pages") or 0) + ' 页），SHA256 ' + _e(str(pdf.get("sha256") or "")[:16]) + '…；原始文件：'
             + (('<a href="' + _e(str(pdf.get("source_url") or "")) + '" target="_blank" rel="noopener noreferrer">FDA 510(k) Summary ↗</a>') if pdf.get("source_url") else '—') + '</p>'
+            + _factory_verified_peers_html(slug, d) +
             '<div class="fp-back-row"><a href="/flagship#factory-verified">← 返回批次核验档案目录</a><a href="/flagship">返回旗舰技术档案</a></div></div>')
     return layout(title=str(d.get("title_zh") or slug) + ' · 旗舰技术档案 · MedRadar', body=body, active='flagship', meta='<meta name="medradar-page" content="flagship-factory-verified">')
 
