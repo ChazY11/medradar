@@ -1,0 +1,83 @@
+{
+  "schema": "medradar.scale-001.new-target-research.v1",
+  "product_id": "SCALE-001-P1-RADICAL-7",
+  "brand": "Masimo",
+  "manufacturer": "Masimo Corporation",
+  "model": "Radical-7 (UDI models 9183 / 9500)",
+  "product_name": "Masimo Radical-7 Pulse CO-Oximeter",
+  "category": "sensor_pulse_oximetry",
+  "existing_flagship": false,
+  "research_priority": "P1",
+  "identity": {
+    "udi_models": [
+      {
+        "model": "9183",
+        "udi_di": "00843997005357"
+      },
+      {
+        "model": "9500",
+        "udi_di": "00843997008358"
+      }
+    ],
+    "udi_brand": "Radical-7™ Handheld signal extraction pulse co-oximeter™ / Radical-7®",
+    "manufacturer": "MASIMO CORPORATION",
+    "mri": "Labeling does not contain MRI Safety Information",
+    "note": "Two exact Radical-7 models found; target configuration must be chosen; Radius-7 and Root are separate"
+  },
+  "sources": [
+    {
+      "url": "https://techdocs.masimo.com/globalassets/techdocs/pdf/lab-5475j_master.pdf",
+      "title": "Masimo Operator's Manual Radical-7 Pulse CO-Oximeter (168 pages)",
+      "verification": "HTTP200 7,801,150 bytes; pdftotext p11/p12/p15/p16/p132/p133 verified",
+      "evidence_grade": "C"
+    },
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=brand_name%3ARadical-7%20AND%20company_name%3AMasimo&limit=20",
+      "title": "openFDA UDI Radical-7 + Masimo (exact models 9183/9500 among 26 results)",
+      "evidence_grade": "A"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "Measured parameters (p11)",
+      "value": "SpO2, pulse rate (PR), perfusion index (Pi); optional SpHb, SpCO, SpOC, SpMet, PVi, RRa, RRp; Masimo SET and rainbow technology (7+ wavelengths); 802.11 wireless radio; touchscreen; handheld or standalone monitor",
+      "source": "Operator's Manual p11",
+      "status": "verified_vendor_manual"
+    },
+    {
+      "name": "Indications/populations (p12)",
+      "value": "SpO2/PR continuous noninvasive for adult, pediatric, neonatal in motion/no-motion, well/poorly perfused, hospital-type/mobile/home; SpCO adult/pediatric/infant no-motion; SpMet adult/pediatric/neonatal no-motion; SpHb adult/pediatric no-motion; RRa adult/pediatric/neonatal no-motion incl transport within facilities; RRp adult/pediatric no-motion; not intended as sole basis for CO poisoning diagnosis/treatment; not for use as apnea monitor",
+      "source": "p12",
+      "status": "verified_vendor_manual"
+    },
+    {
+      "name": "Physical dimensions (p133)",
+      "value": "Handheld 22.3 × 8.9 × 4.3 cm (8.8 × 3.5 × 1.7 in); Standalone configuration 26.7 × 8.9 × 19.5 cm (10.5 × 3.5 × 7.7 in)",
+      "source": "p133",
+      "status": "verified_vendor_manual"
+    },
+    {
+      "name": "Battery/environment (p132-133)",
+      "value": "Lithium-ion battery capacity 4 hours; charge time 6 hours (when docked to Docking Station or Root); docking station 100–240 VAC 47–63 Hz, 55 VA; operating 0–50°C; storage -40 to 70°C; humidity 10–95% non-condensing; pressure 500–1060 mbar",
+      "source": "p132-133",
+      "status": "verified_vendor_manual"
+    },
+    {
+      "name": "Warnings/limits (p15)",
+      "value": "Not an apnea monitor; not replacement for ECG arrhythmia analysis; may be used during defibrillation but display may require up to 15 s to recover and accuracy/availability may be affected; electrocautery may affect accuracy; sensor site/perfusion/COHb/MetHb/dyes affect readings",
+      "source": "p15-16",
+      "status": "verified_vendor_manual"
+    }
+  ],
+  "not_verified": [
+    "Exact mapping of UDI models 9183/9500 to configuration/options not verified from manual (manual lists no 9183/9500)",
+    "Accuracy tables/spec range per parameter not extracted in this round; refer to manual Chapter 8 specifications p?",
+    "SpHb/SpOC clinical accuracy and calibration limitations need detailed page extraction",
+    "No independent clinical study reanalysis"
+  ],
+  "grade": "B",
+  "quality_flags": [
+    "UDI models 9183 (00843997005357) and 9500 (00843997008358) are separate; Radius-7/Root not mixed",
+    "Manual is 168 pages and verified pages listed; not full accuracy table extraction"
+  ]
+}
