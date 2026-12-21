@@ -649,6 +649,7 @@ def _public_telemetry_html(html: str) -> str:
     s = _re.sub(r"(20\d\d-\d\d-\d\d)\s+link probe:\s*HTTP\s*200\.?", r"\1 链接核实可正常访问。", s, flags=_re.I)
     s = _re.sub(r"\d{4}-\d{2}-\d{2}\s+official page fetch\s+HTTP\s*200;?", "官方页面核实可正常访问；", s, flags=_re.I)
     s = _re.sub(r"fetch\s+HTTP\s*200", "可正常访问", s, flags=_re.I)
+    s = _re.sub(r"\bfetched\s+(20\d\d-\d\d-\d\d)\b", r"核实于 \1", s, flags=_re.I)
     s = _re.sub(r"HTTP\s*200", "可正常访问", s, flags=_re.I)
     return s
 
