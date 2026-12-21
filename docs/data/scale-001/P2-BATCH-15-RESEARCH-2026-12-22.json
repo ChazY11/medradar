@@ -98,16 +98,35 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 15 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf7/K073625.pdf",
+          "title": "FDA K073625 510(k) — MAC 5500 ECG Analysis System (base, not HD-specific; 5 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Related base MAC 5500 description (K073625 p1-2)",
+          "value": "MAC 5500 ECG Analysis System designed to acquire/analyze/display/record ECG signals from surface electrodes; processing unit + patient acquisition module; rechargeable battery/trolley options; delivers 3, 6, 12, or 15 lead ECGs, interpretive analysis, vector loops; optional high-resolution signal averaging of QRS/P; optional central ECG system transmission; CAM 14 acquisition module",
+          "source": "K073625 p1-2",
+          "status": "related_base_clearance_only"
+        },
+        {
+          "name": "Related base classification (K073625 p1)",
+          "value": "Trade name MAC 5500 ECG Analysis System; 21 CFR 870.2340 Electrocardiograph DPS; 870.1425 Programmable Diagnostic Computer DQK; 870.2920 telephone ECG transmitter/receiver DHX; predicate K042177",
+          "source": "K073625 p1",
+          "status": "related_base_clearance_only"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "K073625 is MAC 5500 base ECG system, NOT specifically MAC 5500 HD; HD-specific clearance/features not confirmed",
+        "Do not treat these base MAC 5500 specs as verified HD performance",
+        "UDI no match, official GE page/IFU pending"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Related base MAC 5500 clearance recorded only; MAC 5500 HD remains C pending HD-specific evidence"
       ]
     },
     {
