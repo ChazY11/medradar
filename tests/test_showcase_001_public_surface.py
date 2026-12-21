@@ -88,10 +88,42 @@ def test_nav_css_is_scoped_to_header_and_never_hijacks_in_page_nav():
 
 
 def test_front_lead_ranks_device_safety_before_procurement_awards():
-    from medradar.radar import front
+    """Read the lead lanes out of `typeRank`, not one spelling of them.
+
+    #1851 (#0a656c40) rewrote `typeRank` from a chain of `if (type === "x") return n;`
+    lines into lane lists (`[...].includes(type)`), keeping every value: product 0,
+    regulatory 0.5, corporate 1, default 1.5, safety 2, patent 3. `procurement_award`
+    used to be an explicit `return 1.5;` line and is now simply not in any lane, so it
+    lands on the same 1.5 default. The assertions here quoted the old literal lines and
+    went red on main with the behaviour unchanged - and CI on main failed six pushes in
+    a row because of it. Parsing the lanes checks the order (and that a procurement
+    award is not promoted out of the default lane) rather than the arrow it is written with.
+    """
+    import re
+
+    from medradar.radar import front  # noqa: F401 - import proves the module still loads
     source = (ROOT / "medradar/radar/front.py").read_text(encoding="utf-8")
-    assert 'if (type === "procurement_award") return 1.5;' in source
-    assert 'if (type === "safety_event") return 2;' in source
+    start = source.index("const typeRank = (it) => {")
+    body = source[start:source.index("};", start)]
+
+    def lane(type_name: str) -> float | None:
+        listed = re.search(r"\[[^\]]*\"" + type_name + r"\"[^\]]*\]\.includes\(type\)\) return ([0-9.]+);", body)
+        if listed:
+            return float(listed.group(1))
+        single = re.search(r'type === "' + type_name + r'"\) return ([0-9.]+);', body)
+        return float(single.group(1)) if single else None
+
+    default = float(re.findall(r"return ([0-9.]+);", body)[-1])
+    procurement = lane("procurement_award")
+    assert procurement in (None, default), "a procurement award must not be promoted into a higher lane"
+    procurement_rank = default if procurement is None else procurement
+    assert default == 1.5 and procurement_rank == 1.5
+    assert lane("product_launch") == 0
+    assert lane("regulatory_approval") == 0.5
+    assert lane("acquisition") == 1
+    assert lane("safety_event") == 2
+    # Safety is below a procurement award in the lead lane order, exactly as before.
+    assert lane("safety_event") > procurement_rank
     assert '.front-search button{white-space:nowrap' in pages.CSS
 
 
