@@ -25,16 +25,30 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 16 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf13/K132612.pdf",
+          "title": "FDA K132612 510(k) — HARMONIC ACE+ Shears with Advanced Hemostasis (5 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Partial evidence — K132612 HARMONIC ACE+ (not literal ACE+7 string)",
+          "value": "HARMONIC ACE+ with Advanced Hemostasis indicated for soft tissue incisions where bleeding control/minimal thermal injury desired; adjunct/substitute for electrosurgery/lasers/scalpels in general, plastic, pediatric, gynecologic, urologic, thoracic, exposure to orthopedic structures, sealing/transection of lymphatic vessels and other open/endoscopic procedures; allows coagulation of vessels up to and including 7 mm using Advanced Hemostasis hand control button; hand-actuated rotatable shaft/effector, hand or footswitch activation; K132612 (2013-10-17) trade name HARMONIC ACE+ Shears with Advanced Hemostasis (no literal 'ACE+7' in title). Target HARMONIC ACE+7 linkage not confirmed; card remains C.",
+          "source": "K132612",
+          "status": "partial_evidence_only"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/PMA records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "K132612 trade name is HARMONIC ACE+ with Advanced Hemostasis (7mm capability) but does not print 'ACE+7'; exact model linkage unconfirmed; remain C"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Partial K132612 evidence added; grade remains C due model-name mismatch"
       ]
     },
     {
