@@ -90,7 +90,7 @@
       "model": "Life Scope G7",
       "category": "patient_monitor",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -103,16 +103,36 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI query P2 batch 2 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K203435.pdf",
+          "title": "FDA K203435 510(k) — Nihon Kohden Life Scope G5/G7 Bedside Monitoring Systems CSM-1501/1502, CSM-1701/1702 (28 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K203435)",
+          "value": "Life Scope G5/G7 (CSM-1701/1702 for G7) intended to monitor, display and record physiological data to provide cardiac and vital signs monitoring within a medical facility; visual record of ECG and ECG monitoring to generate visible/audible alarms when arrhythmia exists; monitors heart rate, pulse rate, SpO2, NIBP, IBP, body temperature, BIS, cardiac output, O2, CO2, EtCO2, respiratory rate, inspired/expired anesthetic agents and gases including N2O, halothane, isoflurane, enflurane, sevoflurane, desflurane; displays data from external devices such as ventilators, TOF modules, CCO/SvO2 monitors, EEG units; alarms when measured rate outside preset limits; trained medical personnel within medical facility; all patient populations adult/neonate/infant/child/adolescent; A-fib detection, ST measurement, QTc/QRSd monitoring intended for adult patients (text partially truncated)",
+          "source": "K203435 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/family boundary",
+          "value": "K203435 (2021-07-16) covers Life Scope G5 CSM-1501/1502 and G7 CSM-1701/1702; Class II; exact regulation/product code list not extracted in this round; G7-specific numeric/display specs not isolated; G5 not merged; G9/K213316 separate; UDI mapping pending",
+          "source": "K203435 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified in this batch",
-        "Variant/config mapping and full numeric params pending"
+        "Variant/config mapping and full numeric params pending",
+        "Exact regulation/product codes not extracted; G7-specific numeric/display specs pending; G5/G9 not merged; UDI mapping pending"
       ],
       "quality_flags": [
-        "No UDI match; identity gap"
+        "No UDI match; identity gap",
+        "Upgraded C->B with K203435 official 510k"
       ]
     },
     {
