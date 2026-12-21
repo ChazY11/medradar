@@ -1,7 +1,7 @@
 {
   "schema": "medradar.scale-001.blind-test-extracted.v1",
   "generated_at": "2026-12-22",
-  "status": "Mindray N17 extraction complete; other four pending; Newhost pipeline not observed",
+  "status": "Mindray N17, Hamilton C6, Mindray A9 (brochure-level), Philips Avalon FM30 extracted; Canon Aplio i800 pending; Newhost pipeline still not observed",
   "products": [
     {
       "product_id": "BT-N17",
@@ -76,21 +76,249 @@
         "source_typo": "cm depth printed as 2.1 cm vs inch 8.3 in; retain inch and flag source typo",
         "cross_brand": "exact UDI 06944904095578; N17 ICU variant separated"
       }
+    },
+    {
+      "product_id": "BT-C6",
+      "name": "Hamilton Medical HAMILTON-C6",
+      "identity": {
+        "udi_di": "07630002808590",
+        "manufacturer": "Hamilton Medical AG",
+        "model": "160021",
+        "variant_note": "technical specification PDF covers SW version 1.2.x; newer SW versions must be checked separately"
+      },
+      "sources": [
+        {
+          "url": "https://www.hamilton-medical.com/dam/jcr:0d8ebdcc-55d5-4604-86cc-e98d3ade7ead/HAMILTON-C6_tech-specs_en_689596.04.pdf",
+          "title": "HAMILTON-C6 Technical specification for SW version 1.2.x (12 pages)",
+          "verification": "download 200, PDF 12 pages, pdftotext verified"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "Ventilation modes",
+          "value": "Standard: (S)CMV, SIMV (adult/ped only), APVcmv/(S)CMV+, APVsimv/SIMV+, PCV+, PSIMV+, DuoPAP, APRV, SPONT; ASV adult/ped; INTELLiVENT-ASV option; NIV, NIV-ST; nCPAP-PS neonatal option; HiFlowO2 option",
+          "source": "c6_spec p1",
+          "status": "verified",
+          "conditions": "per mode adult/ped vs neonatal and option flags as stated; SW 1.2.x"
+        },
+        {
+          "name": "Tidal volume",
+          "value": "Adult/Ped 20–2000 mL; Neonatal 2–300 mL",
+          "source": "c6_spec p3",
+          "status": "verified",
+          "conditions": "VT setting range, SW 1.2.x"
+        },
+        {
+          "name": "Inspiratory pressure",
+          "value": "0–100 cmH2O",
+          "source": "c6_spec p3",
+          "status": "verified",
+          "conditions": "technical performance"
+        },
+        {
+          "name": "Maximum inspiratory flow",
+          "value": "260 L/min",
+          "source": "c6_spec p3",
+          "status": "verified",
+          "conditions": "technical performance"
+        },
+        {
+          "name": "Neonatal weight range",
+          "value": "0.2–30.0 kg",
+          "source": "c6_spec p7",
+          "status": "verified",
+          "conditions": "neonatal only"
+        },
+        {
+          "name": "O2 input pressure and flow",
+          "value": "O2 input pressure 2.8–6 bar / 41–87 psi; O2 input flow 80 L/min at 2.8 bar / 280 kPa / 41 psi",
+          "source": "c6_spec p3–4",
+          "status": "verified",
+          "conditions": "with stated input pressure"
+        },
+        {
+          "name": "Power and battery",
+          "value": "100–240 VAC ±10% 50/60 Hz; consumption 60 VA typ / 210 VA max (510 VA with humidifier); Li-ion 14.4 V 5.0 Ah 72 Wh; normal operating ≥90 min one battery / ≥180 min two batteries",
+          "source": "c6_spec p4",
+          "status": "verified",
+          "conditions": "battery runtime normal operating; max power with humidifier"
+        },
+        {
+          "name": "Communication",
+          "value": "Three COM ports, two USB ports, DVI, nurse call",
+          "source": "c6_spec p2",
+          "status": "verified",
+          "conditions": "standard features"
+        },
+        {
+          "name": "Trolley safe working load",
+          "value": "Maximum safe working load 80 kg (176 lb)",
+          "source": "c6_spec p10",
+          "status": "verified",
+          "conditions": "trolley only"
+        }
+      ],
+      "quality_audit": {
+        "model_boundary": "HAMILTON-C6 exact UDI 07630002808590; model 160021",
+        "version_boundary": "specification explicitly SW 1.2.x; do not apply to other SW versions without checking",
+        "truncated_download": "previously truncated 64,929/653,285 bytes; now full 653,285 bytes downloaded and parsed",
+        "cross_brand": "brand-only HAMILTON-C6 query returned 145 mixed records; exact company/model/UDI used"
+      }
+    },
+    {
+      "product_id": "BT-A9",
+      "name": "Mindray A9",
+      "identity": {
+        "udi_di": null,
+        "manufacturer": "Mindray",
+        "model": "A9",
+        "identity_note": "No exact Mindray+A9 UDI found; model identity from official Mindray A8/A9 brochure; regulatory/510(k) still pending"
+      },
+      "sources": [
+        {
+          "url": "https://www.mindray.com/content/dam/xpace/en_gb/resources/downloads/products/anesthesia/a9/brochures/A8-A9-Brochure-compressed.pdf",
+          "title": "Mindray A8/A9 Anaesthesia Workstations Brochure (7 pages)",
+          "verification": "download 200, 7 pages, pdftotext verified"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "Display",
+          "value": "18.5 inch capacitive touchscreen with flexible rotation for 360° angle of view (A8/A9)",
+          "source": "A8/A9 Brochure p2",
+          "status": "verified",
+          "conditions": "shared A8/A9 feature"
+        },
+        {
+          "name": "Flowmeter",
+          "value": "Electronic flowmeter with traditional knobs supporting multiple setting methods (A8/A9)",
+          "source": "A8/A9 Brochure p2",
+          "status": "verified",
+          "conditions": "shared A8/A9 feature"
+        },
+        {
+          "name": "Vaporisers",
+          "value": "Precise electronic vaporisers on A9; mechanical vaporisers on A8",
+          "source": "A8/A9 Brochure p2",
+          "status": "verified_A9_specific",
+          "conditions": "A9 electronic; A8 mechanical; model-specific"
+        },
+        {
+          "name": "ACA",
+          "value": "Automatic Controlled Anaesthesia available only on A9; automatically adjusts fresh gas and vaporiser output to preset target EtAA and inspiratory O2 concentration",
+          "source": "A8/A9 Brochure p3",
+          "status": "verified_A9_specific",
+          "conditions": "A9 only"
+        },
+        {
+          "name": "HFNC",
+          "value": "HFNC available on both A8 and A9; direct setting of total flow and O2 concentration with maximum flow up to 100 L/min; built-in design, no additional gas or power source",
+          "source": "A8/A9 Brochure p3",
+          "status": "verified",
+          "conditions": "shared A8/A9; max 100 L/min"
+        },
+        {
+          "name": "Breathing system",
+          "value": "A9 volume exchanger (VE) breathing system; ventilation for adults to neonates; transpulmonary pressure monitoring with tidal volume down to 5 mL monitoring",
+          "source": "A8/A9 Brochure p5",
+          "status": "verified",
+          "conditions": "A9-specific VE; 5 mL refers transpulmonary pressure monitoring, not minimum ventilator VT setting"
+        },
+        {
+          "name": "Ventilation modes",
+          "value": "VCV/PCV, PCV-VG, AMV, Spontaneous Assist, CPAP/PS, SIMV-VC/APRV, PC/VG (A8/A9)",
+          "source": "A8/A9 Brochure p5",
+          "status": "verified",
+          "conditions": "shared A8/A9; brochure list"
+        }
+      ],
+      "quality_audit": {
+        "identity_warning": "No exact UDI/510(k) yet; brochure is marketing/technical brochure, not full IFU; do not treat as full regulatory identity",
+        "model_boundary": "A9-specific: electronic vaporisers, ACA, VE breathing system; do not map A8 features to A9",
+        "parameter_limit": "Brochure does not provide full pressure/volume/alarm ranges; stay pending for full IFU/technical table"
+      }
+    },
+    {
+      "product_id": "BT-FM30",
+      "name": "Philips Avalon FM30",
+      "identity": {
+        "udi_di": "00884838000414",
+        "manufacturer": "Philips Medizin Systeme Böblingen GmbH",
+        "model": "Avalon FM30 Fetal Monitor",
+        "catalog": "862199"
+      },
+      "sources": [
+        {
+          "url": "https://acc.philips.com.ph/healthcare/product/HC862199/avalon-fm30-patient-monitor",
+          "title": "Philips Avalon FM30 Fetal Monitor official product page Specifications (Philippines/English)",
+          "verification": "download 200 HTML; parsed specifications section"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "Patient type",
+          "value": "Fetal and maternal",
+          "source": "official page Specifications",
+          "status": "verified"
+        },
+        {
+          "name": "Waveforms/parameters",
+          "value": "Not for diagnostic use; DECG, MECG; external fetal parameters US/Toco; internal fetal parameters DECG, IUP; Smart Pulse standard; cross channel verification standard; fetal movement profile standard",
+          "source": "official page Specifications",
+          "status": "verified"
+        },
+        {
+          "name": "FHR capacity",
+          "value": "Up to three fetal heart rates (FHR)",
+          "source": "official page Specifications",
+          "status": "verified"
+        },
+        {
+          "name": "Twin/triplets",
+          "value": "Twin capability standard; triplets capability optional",
+          "source": "official page Specifications",
+          "status": "verified"
+        },
+        {
+          "name": "Interfaces",
+          "value": "PS/2 interfaces optional; system interface optional Serial, LAN; NST timer standard; NST trace interpretation optional",
+          "source": "official page Specifications",
+          "status": "verified"
+        },
+        {
+          "name": "Data buffer",
+          "value": "Up to one hour",
+          "source": "official page Specifications",
+          "status": "verified"
+        },
+        {
+          "name": "Weight",
+          "value": "11.2 lb /5.1 kg without battery option; 11.7 lb/5.3 kg with battery option",
+          "source": "official page Specifications",
+          "status": "verified"
+        },
+        {
+          "name": "Display",
+          "value": "6.5 in/16.51 cm monitor screen; touchscreen operation standard",
+          "source": "official page Specifications",
+          "status": "verified"
+        },
+        {
+          "name": "Battery",
+          "value": "Operating time optional up to four hours",
+          "source": "official page Specifications",
+          "status": "verified",
+          "conditions": "optional battery, up to 4 hours"
+        }
+      ],
+      "quality_audit": {
+        "identity": "exact UDI 00884838000414 and catalog 862199",
+        "model_boundary": "Avalon FM30 only; do not fill from FM20/FM40/FM50",
+        "note": "page says waveforms not for diagnostic use; preserve label boundary"
+      }
     }
   ],
   "pending": [
-    {
-      "name": "Hamilton C6",
-      "status": "exact UDI 07630002808590; tech-spec PDF download truncated 64929/653285 bytes; no extraction"
-    },
-    {
-      "name": "Mindray A9",
-      "status": "no exact UDI; specifications URL 404"
-    },
-    {
-      "name": "Philips Avalon FM30",
-      "status": "exact UDI 00884838000414; ANVISA IFU 403"
-    },
     {
       "name": "Canon Aplio i800",
       "status": "UDI brand query 404; official source pending"
@@ -100,6 +328,9 @@
     "N17 multi-model PDF requires column selection; siblings prohibited.",
     "Source unit typo must be flagged, not silently normalized.",
     "Partial C6 download must not be parsed as complete coverage.",
-    "Pending products not filled from sibling models."
+    "Pending products not filled from sibling models.",
+    "Hamilton C6 spec PDF is SW 1.2.x-specific; must not generalize to newer software versions.",
+    "Mindray A9: brochure A9-specific electronic vaporisers/ACA/VE; A8 mechanical vaporisers; HFNC max 100 L/min applies A8/A9; 5 mL on p5 is transpulmonary monitoring, not minimum ventilator tidal volume.",
+    "Avalon FM30 official page: up to 3 FHR, twin standard/triplets optional, 6.5in touchscreen, 5.1/5.3kg with/without battery; waveforms not for diagnostic use."
   ]
 }
