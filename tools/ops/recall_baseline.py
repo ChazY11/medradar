@@ -50,6 +50,16 @@ date 与一手记录相差 ≤ ±`SAME_EVENT_DAYS` 天），drifted / unverifiab
 `masimo-rad97-2024`，drift −19 天，正好是 5 条 confirmed 之一）。样本日期被一手来源否掉的行，连 id 与带符号
 的天数一起印出来（JSON 里是 `sample_date_drifted`），让读者看见哪些行的 date 只是「样本这么写」。
 
+**第三个分母：一手来源见证记录自己的日期（`witness.date`）。** 上面两行判的都是「样本手填的 date」（一个是全
+样本，一个只留 confirmed），而 drifted 那 3 行的日期在一手记录里根本不存在。所以核验产物里每条见证记录自己
+的日期（`witness.date`，一手来源真的印过的那天）再算一次：`同事件发现·只算一手来源见证记录的日期 X/8`，
+判据不变（命中行世界日期与该日期相差 ≤ ±`SAME_EVENT_DAYS` 天），分母是**可检索且核验带日期见证的行**
+（出厂样本 8/10；两条并购 `unverifiable`，没有见证记录）。drifted 的行**留在**这个分母里——它们的见证日期
+一手记录里真的有；`discovery_rate_witness_dates` 为 `null` 当核验产物不可用/过期或没有一行带日期的见证。
+三个分数**不能互换**：`1/10`（全样本手填 date）· `1/5`（confirmed 的 date）· `X/8`（见证记录 date）。
+注意见证记录是「该查询最近的一手记录」，对 HawkOne 是 2022 年那条召回、不是样本描述的那次——所以这一行量
+的是「一手来源当天打印的那条记录，我们看到了没有」，不是「样本描述的那次事件我们看到了没有」。
+
 **同一件事有多行时，时延取最早被观测到的那一行。** 时延是**披露 → 发现**，发现时刻是语料第一次见到它的
 时间。同一件事在库里常有多行（原公告 + 转载/再版/不同来源），按世界日期离样本 date 最近来选会报到哪一行的
 观测时间取决于重复行的世界日期：合成台账（样本 date 2024-02-05）实测，一条 2024-02-04 披露、2024-02-07
@@ -145,9 +155,17 @@ def _date_verification(baseline_path: str) -> dict:
         event_id = event.get("id")
         if not event_id:
             continue
-        state["verdicts"][event_id] = {"verdict": event.get("verdict"),
-                                       "drift_days": event.get("drift_days"),
-                                       "sample_date": event.get("sample_date")}
+        witness = event.get("witness")
+        state["verdicts"][event_id] = {
+            "verdict": event.get("verdict"),
+            "drift_days": event.get("drift_days"),
+            "sample_date": event.get("sample_date"),
+            # The **witness record's own date** (`witness.date`): the primary-source date this row's hand-typed
+            # `date` was checked against. Carried so the run can judge hits against a date a primary source
+            # actually printed (`discovery_rate_witness_dates`) instead of only excluding unconfirmed rows.
+            # A witness that is not an object (hand-edited artifact) has no date - never a traceback.
+            "witness_date": witness.get("date") if isinstance(witness, dict) else None,
+        }
     return state
 
 
@@ -268,7 +286,7 @@ def _miss_reason(company_only: int, product_only: int) -> str:
     return "absent_from_corpus"
 
 
-def search(connection: sqlite3.Connection, event: dict) -> dict:
+def search(connection: sqlite3.Connection, event: dict, witness_date: str | None = None) -> dict:
     """Was it ever seen, when did the world say it happened, and how late did we see it.
 
     Corpus-wide match, because `first_observed_at` is our ingestion clock: a backfilled 2021 recall has a 2021
@@ -300,6 +318,13 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
     # (`same_event: None`) rather than silently counted as **another** event, and it leaves the discovery-rate
     # denominator instead of being hidden inside it.
     date = _parse_or_none(event.get("date"))
+    # The primary-source **witness record's** own date, when the verification product gave one. Hits are judged
+    # against it exactly as they are against `date` (same ±`SAME_EVENT_DAYS` rule), so the run can answer
+    # 「那条一手记录我们看到了没有」 on a date a primary source printed rather than on the sample's hand-typed
+    # date. `None` when there is no usable witness date: the row then carries `witness_same_event: null` and
+    # leaves that denominator, exactly as an unparseable `date` leaves the sample-date one.
+    witness = _parse_or_none(witness_date)
+    witness_iso = witness.strftime("%Y-%m-%d") if witness is not None else None
     # The sample row's two word lists are the search input. An unusable one is the **sample row** being broken,
     # not a finding about the corpus (see `_word_lists`), so it is checked **before** the scan: a bare string is
     # not iterated character by character, `["", ...]` is not a word that is in every title, an int never
@@ -310,6 +335,7 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
     if words_problem is not None:
         return {"id": event.get("id"), "found": False, "sample_date_invalid": date is None,
                 "sample_words_invalid": True, "sample_words_problem": words_problem,
+                "witness_date": None, "witness_same_event": None,
                 "reason": (f"sample row's word lists cannot be used to search: "
                            f"{words_problem['field']} is {words_problem['problem']}")}
     # Corpus-wide means **every** row. Both scans used to read `ORDER BY <observed> LIMIT 400000` into
@@ -386,6 +412,10 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
     if not candidates:
         return {"id": event["id"], "found": False, "sample_date_invalid": date is None,
                 "sample_words_invalid": False, "sample_words_problem": None,
+                # The witness date is still reported, and `witness_same_event` is **False** (a real miss on that
+                # record's date) rather than null - null is for "no witness date to judge against".
+                "witness_date": witness_iso,
+                "witness_same_event": False if witness is not None else None,
                 # Why it is missing, not just that it is. `company_only_rows` / `product_only_rows` count whole
                 # rows in the corpus that satisfy **one** word list; both nonzero means the words are in
                 # different titles (a shape problem, fixable); both zero means the pair is not in the corpus
@@ -425,10 +455,12 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
         """When the corpus first observed this row (`first_observed_at` / `first_detected_at`), or None."""
         return _parse_or_none(item.get("seen_at"))
 
-    def _is_same_event(item: dict) -> bool:
-        """The row's own world date is within ±SAME_EVENT_DAYS of the sample date: the same thing happened."""
+    def _is_same_event(item: dict, reference: datetime | None = None) -> bool:
+        """The row's own world date is within ±SAME_EVENT_DAYS of `reference` (default: the sample date)."""
         row_world = _world(item)
-        return row_world is not None and abs((row_world - date).total_seconds()) <= SAME_EVENT_DAYS * 86400
+        ref = date if reference is None else reference
+        return (row_world is not None and ref is not None
+                and abs((row_world - ref).total_seconds()) <= SAME_EVENT_DAYS * 86400)
 
     if date is not None and any(_is_same_event(item) for item in candidates):
         # **Earliest observation wins**, not the row nearest the sample date. `时延` is disclosure → discovery,
@@ -492,14 +524,27 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
                               if latency is not None else None),
             "observations": len(hits), "events": len(event_hits),
             "same_event": same_event,
-            "date_agrees_with_world": same_event}
+            "date_agrees_with_world": same_event,
+            # Judged on the primary-source witness record's own date, by the same ±SAME_EVENT_DAYS rule. `None`
+            # when there is no witness date (no artifact, stale artifact, unverifiable row, unparseable date).
+            "witness_date": witness_iso,
+            "witness_same_event": (any(_is_same_event(item, witness) for item in candidates)
+                                   if witness is not None else None)}
 
 
 def run(db: str, baseline_path: str) -> dict:
     baseline = json.loads(Path(baseline_path).read_text(encoding="utf-8"))
+    # The date verification is read **before** the scan so each row can be judged against the primary-source
+    # witness record's own date (`witness.date`) as well as the sample's hand-typed `date`. Verdicts about a
+    # **different** sample file say nothing about this run, so a stale artifact carries no witness dates either.
+    verification = _date_verification(baseline_path)
+    verdicts_apply = verification["available"] and not verification["stale"]
     connection = _ro(db)
     try:
-        results = [search(connection, event) for event in baseline["events"]]
+        results = [search(connection, event,
+                          witness_date=(((verification["verdicts"].get(event.get("id")) or {})
+                                         .get("witness_date")) if verdicts_apply else None))
+                   for event in baseline["events"]]
     finally:
         connection.close()
     found = [item for item in results if item["found"]]
@@ -523,10 +568,8 @@ def run(db: str, baseline_path: str) -> dict:
     # The denominator of the founder's metric is the sample's own `date`, which is C-grade evidence until a
     # primary source confirms it. Carry that grade into the report so 「同事件发现 1/10」 cannot be quoted
     # without the sentence that says how many of the ten dates were checked (and how many drifted).
-    verification = _date_verification(baseline_path)
-    # Verdicts about a **different** sample file say nothing about this run's denominator: a stale artifact
-    # leaves every row unverified rather than applying verdicts that were not about these rows.
-    verdicts_apply = verification["available"] and not verification["stale"]
+    # (`verification` and `verdicts_apply` were resolved before the scan: a stale artifact leaves every row
+    # unverified rather than applying verdicts - and witness dates - that were not about these rows.)
     rated_items = [item for item in results
                    if not (item.get("sample_date_invalid") or item.get("sample_words_invalid"))]
     rated_ids = [item.get("id") for item in rated_items]
@@ -553,6 +596,15 @@ def run(db: str, baseline_path: str) -> dict:
                        if verdicts_apply and item.get("sample_date_verdict") == "confirmed"]
     confirmed_same = [item for item in confirmed_items if item.get("same_event")]
     confirmed_rate = round(len(confirmed_same) / len(confirmed_items), 3) if confirmed_items else None
+    # 第三个分母：**一手来源见证记录自己的日期**（`witness.date`），不是样本手填的 date，也不是「只留 confirmed」。
+    # 它回答的是一个比前两个都更靠近事实的问题：「一手来源当天打印的那条记录，我们看到了没有」。判据与发现率
+    # 相同（命中行世界日期与该日期相差 ≤ `SAME_EVENT_DAYS` 天），但分母不同：可检索、且核验产物给了一条带日期的
+    # 见证记录的行（出厂样本 8/10 —— 两条并购是 unverifiable，没有见证记录）。drifted 的行**留在**这个分母里：
+    # 它们的见证日期是一手来源真的印过的日期，而不是手填的那个。核验产物缺失/过期时没有见证日期（rate 为 null）。
+    witness_items = [item for item in results
+                     if item.get("witness_date") and not item.get("sample_words_invalid")]
+    witness_same = [item for item in witness_items if item.get("witness_same_event")]
+    witness_rate = round(len(witness_same) / len(witness_items), 3) if witness_items else None
     # The rows whose hand-typed date a primary source **contradicts** by more than the tolerance, named with
     # their signed drift - so the reader can see which rows the headline denominator rests on a date that a
     # primary record does not carry. Counted, not hidden: 3 of the shipped 10 are drifted.
@@ -587,6 +639,12 @@ def run(db: str, baseline_path: str) -> dict:
             "discovery_rate_confirmed_dates": confirmed_rate,
             "confirmed_dates_rated": len(confirmed_items),
             "confirmed_dates_same_event": len(confirmed_same),
+            # The same question again, judged against the witness record's **own** date (`witness.date`) - the
+            # date a primary source actually printed - with its own denominator. Drifted rows stay in this one:
+            # their witness date exists in the primary record even when the sample's hand-typed date does not.
+            "discovery_rate_witness_dates": witness_rate,
+            "witness_dates_rated": len(witness_items),
+            "witness_dates_same_event": len(witness_same),
             # Sample rows a primary source contradicts (|drift| > SAME_EVENT_DAYS), with the signed drift.
             "sample_date_drifted": drifted_dates,
             "latency_median_days": round(statistics.median(latencies), 1) if latencies else None,
@@ -740,6 +798,20 @@ def main(argv: list[str] | None = None) -> int:
             print(f"样本日期与一手来源不符 {len(report['sample_date_drifted'])} 条（{parts}）"
                   f"   ← 这些行的 date 一手记录里没有；它们仍留在上面全样本的分母里，"
                   f"只在「confirmed 的日期」那一行剔除")
+        # The third fraction: judged on the **witness record's own date** (`witness.date`), the date a primary
+        # source actually printed. Its own denominator again - drifted rows are **in** this one (their witness
+        # date exists in the primary record), unverifiable rows (no witness) are out. Never presented as a
+        # replacement for the headline rate; the three fractions answer three different questions.
+        if report["witness_dates_rated"]:
+            rate = (report["discovery_rate_witness_dates"] or 0) * 100
+            print(f"同事件发现·只算一手来源见证记录的日期 "
+                  f"{report['witness_dates_same_event']}/{report['witness_dates_rated']} ({rate:.1f}%)"
+                  f"   ← 分母 {report['witness_dates_rated']} = {report['events_searchable']} 条可检索里"
+                  f"一手核验带 witness.date 的行；命中行世界日期与该日期相差 ≤{SAME_EVENT_DAYS} 天即算同一件事；"
+                  f"没有见证记录（unverifiable）的行不计入")
+        else:
+            print(f"同事件发现·只算一手来源见证记录的日期 —"
+                  f"（核验产物里没有一行带日期的见证记录，这个分母是空的）")
     else:
         state = "已过期" if date_check["stale"] else "不可用"
         print(f"日期核验（一手来源）{state}：{date_check['reason']}"
