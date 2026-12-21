@@ -167,7 +167,7 @@
       "product_name": "GE HealthCare CARESCAPE B850",
       "category": "patient_monitor",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -189,13 +189,37 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI query (batch P2 monitor scan 2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf9/K092027.pdf",
+          "title": "FDA K092027 510(k) Summary — GE CARESCAPE Monitor B850 (6 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Device description (K092027 p1-2)",
+          "value": "High acuity multi-parameter patient monitoring system; host processing unit (CPU) with CARESCAPE Monitoring platform software; 15-inch LCD display with integrated keypad and 19-inch LCD display with integrated keypad and touch panel interface; five-slot and seven-slot parameter module frames; cabled remote control/keypad; interfaces to existing parameter modules and OEM devices via network; stand-alone or connected for bed-to-bed viewing/data management",
+          "source": "K092027 p1-2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Intended use/populations (p2)",
+          "value": "Multi-parameter high acuity patient monitor for multiple areas in professional healthcare facility; adult, pediatric, and neonatal patients; one patient at a time; hemodynamic monitoring (ECG, ST segment, arrhythmia detection, ECG diagnostic analysis/measurement, invasive pressure, NIBP, pulse oximetry, cardiac output, temperature, impedance respiration, SvO2); airway gases (Fi/Et CO2, O2, N2O, anesthetic agent), spirometry, gas exchange (VO2/VCO2/EE/RQ); neurophysiological (EEG, Entropy, BIS, NMT); alarms, trends, snapshots, events, calculations; connects to displays/printers/recorders and network",
+          "source": "K092027 p2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Classification/predicates (p1)",
+          "value": "Trade name CARESCAPE Monitor B850; common multi-parameter patient monitor; 21 CFR 870.1025 Arrhythmia detector and alarm (ST-segment measurement/alarm), product code MHX; predicates K071073 Solar 8000 and Transport Pro with Patient Data Module, K051400 Datex Ohmeda S/5 Anesthesia Monitor",
+          "source": "K092027 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted; numeric parameters pending",
-        "510(k)/regulatory records not individually verified in this batch",
-        "Variant/config-specific mapping pending"
+        "Specific module lists/display measured specs not fully extracted",
+        "B650/B450/B105 separate models not merged",
+        "UDI 2 records (B850-LI, B850 CPU-C1) mapping pending"
       ],
       "quality_flags": [
         "Exact UDI matches found; variants listed separately"
