@@ -12,7 +12,7 @@
       "model": "Puritan Bennett 840",
       "category": "ventilator",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -25,16 +25,44 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 5 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf9/K092847.pdf",
+          "title": "FDA K092847 510(k) — 840 Ventilator System with Expanded NeoMode Option (6 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Device description (K092847)",
+          "value": "PB 840 Ventilator: dual-microprocessor-based, touchscreen-controlled critical care ventilator; continuous ventilation for neonate to adult patients with Expanded NeoMode Option (or infant to adult with no option), requiring invasive or non-invasive ventilation; Expanded NeoMode software lowers ideal body weight from 0.5 kg to 0.3 kg and offers tidal volume down to 2 mL; determines operational variables/allowed settings based on breathing circuit type and IBW, prevents size/circuit mismatch; available as integrated part of 840 Ventilator or separate software upgrade kit",
+          "source": "K092847 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Indications (K092847)",
+          "value": "840 Ventilator System with Expanded NeoMode Option provides continuous ventilation to patients requiring respiratory support; intended for patients with Ideal Body Weight as low as 0.3 kg and for use in a wide variety of clinical conditions; intended for use in hospitals and hospital-type facilities; may be used during hospital and hospital-type facility transport provided electrical power and compressed gas are supplied; prescription use",
+          "source": "K092847 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/predicates",
+          "value": "Continuous Ventilator, Class II, 21 CFR 868.5895, product code CBK; K092847 decision 2010-02-26; predicates PB 840 Ventilator with NeoMode K001646 and Cardinal Health/Viasys AVEA Comprehensive Ventilator K081837; PB980 separate",
+          "source": "K092847 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Full mode/numeric range table not extracted",
+        "UDI configuration mapping pending",
+        "PB980 not merged"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K092847 official 510k"
       ]
     },
     {
