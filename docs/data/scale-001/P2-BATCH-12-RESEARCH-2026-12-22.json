@@ -384,34 +384,54 @@
     {
       "schema": "medradar.scale-001.p2-research-card.v1",
       "product_id": "SCALE-001-144",
-      "brand": "Baxter",
+      "brand": "B. Braun",
       "model": "Infusomat Space",
       "category": "infusion",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
         "udi_di": null,
         "status": "no_exact_udi",
-        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated",
+        "brand_correction": "Baxter -> B. Braun per FDA 510(k) applicants B.Braun Medical"
       },
       "sources": [
         {
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 12 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf14/K142596.pdf",
+          "title": "FDA K142596 510(k) — Infusomat Space Volumetric Infusion Pump System (8 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K142596 enclosure)",
+          "value": "Infusomat Space Volumetric Infusion Pump System intended for adults, pediatrics and neonates for intermittent or continuous delivery of parenteral fluids, medications, blood and blood products through clinically accepted routes: intravenous, intra-arterial, subcutaneous, epidural; intended for trained healthcare professionals in healthcare facilities; prescription use",
+          "source": "K142596 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/brand correction",
+          "value": "21 CFR 880.5725 Infusion Pump, Class II, product code FRN; decision 2015-06-18; applicant B.Braun Medical, Inc.; brand Infusomat (B. Braun), not Baxter; related K062700/K083689/K142036 separate",
+          "source": "K142596 p1 + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Flow rate/occlusion/battery details not extracted",
+        "UDI no match; do not fabricate UDI",
+        "K260628 Spaceplus and K243392 sets later separate"
       ],
       "quality_flags": [
         "No exact UDI; C-level gap"
-      ]
+      ],
+      "manufacturer": "B. Braun Medical Inc."
     }
   ]
 }
