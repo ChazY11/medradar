@@ -144,7 +144,7 @@
       "model": "SV600",
       "category": "ventilator",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -163,13 +163,43 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 5 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf22/K220107.pdf",
+          "title": "FDA K220107 510(k) — Mindray SV600/SV800 Ventilators (14 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Intended use (K220107)",
+          "value": "SV600 and SV800 intended for intensive care for long-term use or transport within a professional healthcare facility; adult and pediatric patients minimum body weight 10 kg (all pediatric subgroups except newborns/neonates); operated by trained authorized personnel; not suitable for MRI",
+          "source": "K220107 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K220107 p5)",
+          "value": "SV600/SV800 pneumatically-driven electronically-controlled ventilators; main unit includes pneumatic circuit, electronic system, mechanical structure, display, CO2 module, SpO2 module; trolley and support arm",
+          "source": "K220107 p5",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Predicate/integrated modules",
+          "value": "Primary predicate Evita XL K083050; incorporates BeneVision N Series modules (N12/N15/N17/N19/N22/N1) cleared under K202405 with no changes; supports CO2/SpO2 modules/accessories",
+          "source": "K220107 p5-6",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/model boundary",
+          "value": "21 CFR 868.5895 Continuous Ventilator, Class II, Product Code CBK; K220107 covers both SV600 and SV800; this card uses the shared family regulatory/indication evidence, but SV600-specific modes/numeric ranges must come from SV600 official specs/IFU; no cross-model numeric borrowing",
+          "source": "K220107 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "SV600-specific modes/numeric ranges/tidal volume/pressure limits not extracted; do not copy SV800 values",
+        "UDI 06944904096674 exact",
+        "K243767 later update separate"
       ],
       "quality_flags": [
         "Exact UDI found"
