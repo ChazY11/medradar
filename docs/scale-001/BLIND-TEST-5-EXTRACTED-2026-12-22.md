@@ -7,7 +7,8 @@
 - Philips Avalon FM30：官方页Specifications，胎儿/母体、最多3 FHR、双胎标准/三胞胎选配、PS/2/Serial/LAN、6.5寸触屏、5.1/5.3kg、电池4h；波形不用于诊断。
 
 ## 仍待完成（1/5）
-- Canon Aplio i800：openFDA UDI无匹配，官方页/PDF URL本次返回404；继续查Canon官方站/510(k)，不使用同系列其他型号参数。
+- Canon Aplio i800：510(k) K252074（Aplio i900/i800/i700 Software V9.0，2025-10-31）确认家族身份；UDI无匹配；Canon全球页404/美国页403/中国家族文章非i800单型号规格，参数仍未抽取，不使用i700/i900或家族文章补值。
+- Mindray A9：510(k) K201957（A8/A9 Anesthesia System，2021-03-26）确认身份；UDI精确记录仍缺，当前仅Brochure级参数。
 
 ## 质量审核
 - 精确UDI/品牌/型号优先；跨品牌/配置变体拆分；源文印刷错误显式标注；截断PDF不解析；不把brochure等同于完整IFU/监管身份；Newhost流水线尚未运行，本抽取为独立人工/脚本核查。
