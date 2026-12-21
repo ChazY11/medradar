@@ -15,14 +15,84 @@ def _e(value) -> str:
     return html.escape(str(value or ""), quote=True)
 
 
+_SCH_SCOPE_ZH = {"local": "本地索引", "external": "公开外部来源", "both": "本地 + 外部"}
+_SCH_SORT_ZH = {"relevance": "相关性", "date": "时间最新", "citations": "引用次数"}
+_SCH_STATUS_ZH = {"ok": "正常", "partial": "部分可用", "partial_error": "部分可用", "error": "不可用",
+                  "failed": "不可用", "unavailable": "不可用", "timeout": "超时", "skipped": "未查询"}
+_SCH_SOURCE_ZH = {"local": "本地索引", "pubmed": "PubMed", "europepmc": "Europe PMC", "openalex": "OpenAlex",
+                  "crossref": "Crossref", "pubmed_elink": "PubMed ELink", "semantic_scholar": "Semantic Scholar"}
+
+
+def _sch_scope_label(value) -> str:
+    s = str(value or "").strip()
+    return _SCH_SCOPE_ZH.get(s, "本地索引" if not s else s)
+
+
+def _sch_sort_label(value) -> str:
+    s = str(value or "").strip()
+    return _SCH_SORT_ZH.get(s, "相关性" if not s else s)
+
+
+def _sch_status_label(value) -> str:
+    s = str(value or "").strip().lower()
+    if s in _SCH_STATUS_ZH:
+        return _SCH_STATUS_ZH[s]
+    return "状态未标注" if s and all(c.isascii() for c in s) else (s or "—")
+
+
+def _sch_source_label(value) -> str:
+    s = str(value or "").strip()
+    return _SCH_SOURCE_ZH.get(s.lower(), "公开来源" if s and all(c.isascii() for c in s) else (s or "—"))
+
+
+def _sch_reason_zh(value) -> str:
+    s = str(value or "")
+    for a, b in (("abstract matched:", "摘要匹配："), ("fulltext matched:", "全文匹配："), ("title matched:", "标题匹配："),
+                 ("linked product/company metadata present", "已关联产品 / 公司信息"),
+                 ("pubmed_elink:pubmed_pubmed:neighbor_score", "PubMed 主题 / 引用相似推荐"),
+                 ("pubmed_elink:", "PubMed ELink："), ("neighbor_score", "主题 / 引用相似度"),
+                 ("local_record", "本地索引记录")):
+        s = s.replace(a, b)
+    s = s.replace("摘要匹配： ", "摘要匹配：").replace("全文匹配： ", "全文匹配：").replace("标题匹配： ", "标题匹配：")
+    if s.strip() in ("local", "external"):
+        return _sch_source_label(s.strip())
+    return s
+
+
+def _sch_paper_original_target(r: dict):
+    pmcid = str(r.get("pmcid") or "").strip().upper()
+    if pmcid:
+        return ("查看论文原文（PMC） ↗", "https://pmc.ncbi.nlm.nih.gov/articles/" + pmcid + "/")
+    pmid = str(r.get("pmid") or "").strip()
+    if pmid.isdigit():
+        return ("查看 PubMed 原文 ↗", "https://pubmed.ncbi.nlm.nih.gov/" + pmid + "/")
+    doi = str(r.get("doi") or "").strip()
+    if doi:
+        from urllib.parse import quote as _quote
+        return ("查看 DOI 原文 ↗", "https://doi.org/" + _quote(doi, safe="/()"))
+    url = str(r.get("url") or "").strip()
+    if url.startswith(("http://", "https://")):
+        return ("查看论文原文 ↗", url)
+    return None
+
+
+def _sch_primary_link(r: dict) -> str:
+    target = _sch_paper_original_target(r)
+    if not target:
+        return ""
+    label, url = target
+    return ('<p class="small" style="margin:6px 0">'
+            f'<a class="paper-primary-link" href="{_e(url)}" target="_blank" rel="noopener noreferrer"'
+            f' aria-label="打开论文原始资料" style="display:inline-flex;align-items:center;min-height:44px;'
+            'padding:6px 10px;border:1px solid #1a5fb4;border-radius:6px;font-weight:700;text-decoration:none">'
+            f'{_e(label)}</a></p>')
+
+
 def _status_badges(status: dict) -> str:
     bits = []
     for name, value in (status or {}).items():
-        cls = "ok" if value == "ok" else "warn"
-        label = "正常" if value == "ok" else ("部分/不可用" if value else "未知")
-        bits.append(f'<span class="small" style="display:inline-block;margin:2px 6px 2px 0;padding:2px 7px;border:1px solid #cbd5e1;border-radius:999px">{_e(name)}: {_e(label)}</span>')
+        bits.append(f'<span class="small" style="display:inline-block;margin:2px 6px 2px 0;padding:2px 7px;border:1px solid #cbd5e1;border-radius:999px">{_e(_sch_source_label(name))}: {_e(_sch_status_label(value))}</span>')
     return " ".join(bits)
-
 
 @router.get("/scholar", response_class=HTMLResponse)
 def scholar_page(q: str = Query("", max_length=500), scope: str = Query("local", pattern="^(local|external|both)$"),
@@ -54,7 +124,7 @@ def scholar_page(q: str = Query("", max_length=500), scope: str = Query("local",
     head = f'<h1>Scholar 检索：{_e(q)}</h1>{form}'
     head += f'<div class="card"><p class="small"><b>实际查询扩展：</b>{_e(terms)}</p>'
     if notes: head += f'<p class="small muted">{_e(notes)}</p>'
-    head += f'<p class="small muted">范围：{_e(scope)} · 排序：{_e(sort)} · 命中 {int(result.get("total") or 0):,} 篇 · 本地 {int(result.get("local_total", result.get("total") or 0) or 0):,} 篇 · 耗时约 {result.get("timing_ms", "—")} ms · 状态：{_e(overall)}</p>'
+    head += f'<p class="small muted">范围：{_e(_sch_scope_label(scope))} · 排序：{_e(_sch_sort_label(sort))} · 命中 {int(result.get("total") or 0):,} 篇 · 本地 {int(result.get("local_total", result.get("total") or 0) or 0):,} 篇 · 耗时约 {result.get("timing_ms", "—")} ms · 状态：{_e(_sch_status_label(overall))}</p>'
     head += f'<p class="small muted">{_status_badges(status)}</p>'
     if result.get("note"): head += f'<p class="small muted">{_e(result.get("note"))}</p>'
     if result.get("external_fallback"): head += '<p class="small muted">本地未收录该标识符；已使用公开 PubMed/Europe PMC 解析，结果已标注外部来源。</p>'
@@ -67,11 +137,13 @@ def scholar_page(q: str = Query("", max_length=500), scope: str = Query("local",
         if r.get("pmid"): ids.append("PMID " + str(r["pmid"]))
         if r.get("pmcid"): ids.append(str(r["pmcid"]))
         if r.get("doi"): ids.append("DOI " + str(r["doi"]))
-        reasons = "；".join(str(x) for x in (r.get("match_reasons") or [])[:4])
+        reasons = _sch_reason_zh("；".join(str(x) for x in (r.get("match_reasons") or [])[:4]))
         ext_link = (' · <a href="' + _e(r.get("url")) + '">外部记录</a>') if r.get("url") else ""
+        orig_html = _sch_primary_link(r)
         cards.append(f'''<div class="card" style="margin:12px 0">
 <div><a href="{_e(link)}"><b>{_e(r.get("title") or "(无标题)")}</b></a></div>
-<p class="small muted">{_e(r.get("journal"))} · {_e(str(r.get("published_at") or "")[:10])} · 来源: {_e(r.get("origin"))} {_e(" ".join(ids))}</p>
+<p class="small muted">{_e(r.get("journal"))} · {_e(str(r.get("published_at") or "")[:10])} · 来源：{_e(_sch_source_label(r.get("origin")))} {_e(" ".join(ids))}</p>
+{orig_html}
 <p class="small">摘要可用: {"是" if r.get("abstract_available") else "否"} · 全文可用: {"是" if r.get("fulltext_available") else "否"}{(" · 开放获取: 是" if r.get("open_access") else "")}</p>
 <p class="small">{_e((r.get("snippet") or r.get("abstract") or "")[:360])}</p>
 <p class="small muted">匹配原因：{_e(reasons or "—")}</p>
@@ -91,20 +163,21 @@ def scholar_similar_page(id: str = Query(..., min_length=1, max_length=200), lim
     paper = result.get("paper")
     _st = result.get("status") or {}
     _overall = result.get("overall_status") or ("ok" if _st and all(_v == "ok" for _v in _st.values()) else "partial")
-    head = f'<h1>相似论文：{_e(id)}</h1><p class="small muted">状态：{_e(_overall)} · 耗时约 {result.get("timing_ms", "—")} ms</p>'
+    _sim_title = _e((paper or {}).get("title") or "相关论文")
+    head = f'<h1>相似论文：{_sim_title}</h1><p class="small muted">状态：{_e(_sch_status_label(_overall))} · 耗时约 {result.get("timing_ms", "—")} ms</p>'
     if paper:
-        head += f'<div class="card"><p><b>{_e(paper.get("title"))}</b></p><p class="small muted">{_e(paper.get("journal"))} · {_e(str(paper.get("published_at") or "")[:10])} · PMID {_e(paper.get("pmid"))} · DOI {_e(paper.get("doi"))}</p><p class="small"><a href="/paper?id={_e(paper.get("paper_id"))}">打开本地论文页 →</a></p></div>'
+        head += f'<div class="card"><p><b>{_e(paper.get("title"))}</b></p><p class="small muted">{_e(paper.get("journal"))} · {_e(str(paper.get("published_at") or "")[:10])} · PMID {_e(paper.get("pmid"))} · DOI {_e(paper.get("doi"))}</p>{_sch_primary_link(paper)}<p class="small"><a href="/paper?id={_e(paper.get("paper_id"))}">打开本地论文页 →</a></p></div>'
     ext = (result.get("external") or {}).get("pubmed_elink") or {}
-    body = head + f'<div class="card"><p class="small"><b>PubMed ELink 相似论文：</b>状态 {_e(ext.get("status"))} · 去重候选 {int(ext.get("total") or 0):,} 篇 · 下方显示 {len(ext.get("results") or [])} 篇（neighbor_score 主题/引用相似，不等于产品直接证据）</p>'
+    body = head + f'<div class="card"><p class="small"><b>PubMed ELink 相似论文：</b>状态：{_e(_sch_status_label(ext.get("status")))} · 去重候选 {int(ext.get("total") or 0):,} 篇 · 下方显示 {len(ext.get("results") or [])} 篇（按主题 / 引用相似度推荐，不等于产品直接证据）</p>'
     if ext.get("error"): body += f'<p class="small muted">错误：{_e(ext.get("error"))}</p>'
     body += '</div>'
     for r in ext.get("results") or []:
-        body += f'<div class="card" style="margin:10px 0"><p><a href="https://pubmed.ncbi.nlm.nih.gov/{_e(r.get("pmid"))}/" target="_blank" rel="noopener"><b>{_e(r.get("title") or r.get("pmid"))}</b></a></p><p class="small muted">PMID {_e(r.get("pmid"))} · {_e(r.get("journal"))} · {_e(str(r.get("published_at") or "")[:10])} · {_e(r.get("reason"))}</p><p class="small"><a href="/paper?id={_e(r.get("pmid"))}">本地反查</a></p></div>'
+        body += f'<div class="card" style="margin:10px 0"><p><a href="https://pubmed.ncbi.nlm.nih.gov/{_e(r.get("pmid"))}/" target="_blank" rel="noopener noreferrer"><b>{_e(r.get("title") or r.get("pmid"))}</b></a></p><p class="small muted">PMID {_e(r.get("pmid"))} · {_e(r.get("journal"))} · {_e(str(r.get("published_at") or "")[:10])} · {_e(_sch_reason_zh(r.get("reason")))}</p><p class="small"><a href="/paper?id={_e(r.get("pmid"))}">本地反查</a></p></div>'
     local = result.get("local") or []
     if local:
         body += f'<h2>本地相似（标题/摘要）</h2>'
         for r in local[:12]:
-            body += f'<div class="card" style="margin:10px 0"><p><a href="/paper?id={_e(r.get("paper_id"))}"><b>{_e(r.get("title"))}</b></a></p><p class="small muted">{_e(r.get("journal"))} · {_e(str(r.get("published_at") or "")[:10])} · {_e(r.get("reason"))}</p></div>'
+            body += f'<div class="card" style="margin:10px 0"><p><a href="/paper?id={_e(r.get("paper_id"))}"><b>{_e(r.get("title"))}</b></a></p><p class="small muted">{_e(r.get("journal"))} · {_e(str(r.get("published_at") or "")[:10])} · {_e(_sch_reason_zh(r.get("reason")))}</p>{_sch_primary_link(r)}</div>'
     body += '<p class="small muted"><a href="/scholar">← 返回 Scholar 检索</a></p>'
     return HTMLResponse(layout(title=f"Scholar 相似论文 · {id[:40]} · MedRadar", body=body, active="device"))
 
@@ -125,14 +198,14 @@ def scholar_relations_page(id: str = Query(..., min_length=1, max_length=200), l
         body += f'<h2>{title}（{int(sec.get("total") or 0):,}）</h2><p class="small muted">来源：Europe PMC {_e(sec.get("status"))}；这是 {reason} 关系，不等于同产品证据。</p>'
         if sec.get("error"): body += f'<p class="small muted">错误：{_e(sec.get("error"))}</p>'
         for x in (sec.get("results") or [])[:limit]:
-            body += f'<div class="card" style="margin:8px 0"><p><a href="{_e(x.get("url"))}" target="_blank" rel="noopener">{_e(x.get("title"))}</a></p><p class="small muted">{_e(x.get("journal"))} · {_e(x.get("published_at"))} · {_e(x.get("authors"))}</p></div>'
+            body += f'<div class="card" style="margin:8px 0"><p><a href="{_e(x.get("url"))}" target="_blank" rel="noopener noreferrer">{_e(x.get("title"))}</a></p><p class="small muted">{_e(x.get("journal"))} · {_e(x.get("published_at"))} · {_e(x.get("authors"))}</p></div>'
     for key, title in (("patents", "相关专利（本地覆盖，不等于完整专利检索）"), ("trials", "相关临床试验（本地覆盖）")):
         sec = r.get(key) or {}
         _scope = sec.get("matched_by", "none")
         _scope_zh = "产品级" if _scope == "product" else ("公司级回退" if _scope == "company" else "无匹配")
         body += f'<h2>{title}（{int(sec.get("total") or 0):,}）</h2><p class="small muted">状态：{_e(sec.get("status"))} · 匹配层级：{_e(_scope_zh)}（产品级 {sec.get("product_total", "—")} / 公司级 {sec.get("company_total", "—")}）；{_e(sec.get("note"))}</p>'
         for x in (sec.get("results") or [])[:5]:
-            label = x.get("title") or x.get("nct_id"); body += f'<div class="card" style="margin:8px 0"><p><a href="{_e(x.get("url"))}" target="_blank" rel="noopener">{_e(label)}</a></p><p class="small muted">{_e(x.get("patent_date") or x.get("start_date") or "")} {_e(x.get("lead_sponsor") or x.get("organization") or "")}</p></div>'
+            label = x.get("title") or x.get("nct_id"); body += f'<div class="card" style="margin:8px 0"><p><a href="{_e(x.get("url"))}" target="_blank" rel="noopener noreferrer">{_e(label)}</a></p><p class="small muted">{_e(x.get("patent_date") or x.get("start_date") or "")} {_e(x.get("lead_sponsor") or x.get("organization") or "")}</p></div>'
     body += '<p class="small muted"><a href="/scholar">← 返回 Scholar 检索</a> · <a href="/scholar/similar?id=' + _e(id) + '">查看相似论文 →</a></p>'
     return HTMLResponse(layout(title=f"Scholar 论文关系 · {id[:40]} · MedRadar", body=body, active="device"))
 
