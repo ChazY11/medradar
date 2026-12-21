@@ -44,7 +44,7 @@
       "model": "Sigma Spectrum",
       "category": "infusion",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -64,13 +64,37 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 13 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf13/K133801.pdf",
+          "title": "FDA K133801 510(k) — Baxter SIGMA Spectrum Infusion Pump with Master Drug Library (16 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Device description (K133801 summary p1-2)",
+          "value": "Baxter SIGMA Spectrum Infusion Pump with Master Drug Library (Model 35700) is a large-volume infusion pump system; software-controlled electromechanical device for infusion of pharmaceutical drugs, blood, blood products and mixtures at user-selectable rates/volumes; feedback-controlled motorized linear peristaltic pumping mechanism with inlet/outlet valves; primary and secondary processors; specifically manufactured/calibrated for manufacturer's standard gravity administration sets",
+          "source": "K133801 summary p1-2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Indications/routes (p summary)",
+          "value": "Intended for controlled administration of fluids including pharmaceutical drugs, blood, blood products and mixtures; intended routes: intravenous, arterial, subcutaneous, epidural, or irrigation of fluid space; intended with legally marketed compatible IV administration sets and medications provided by user; used with Master Drug Library",
+          "source": "K133801 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/related",
+          "value": "21 CFR 880.5725 Infusion Pump, Class II, product codes FRN, PHC; decision 2014-05-07; predicate SIGMA Spectrum with Master Drug Library K042121 (2004-08-26); Spectrum IQ is a separate product line (K220417 etc); K230022/K251640 later Sigma Spectrum updates separate",
+          "source": "K133801 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Flow rate range/occlusion/battery specifics not extracted from this summary",
+        "UDI 35700BAX2 exact; configuration mapping pending",
+        "Spectrum IQ and K230022/K251640 updates not merged"
       ],
       "quality_flags": [
         "Exact UDI match; configs separated"
