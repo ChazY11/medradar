@@ -288,7 +288,7 @@
       "model": "X Series",
       "category": "ecg_defibrillation",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -315,13 +315,43 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 14 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf11/K112432.pdf",
+          "title": "FDA K112432 510(k) Summary — ZOLL X Series (12 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Device description (K112432 p1)",
+          "value": "ZOLL Propaq MD revised with additional features/optional modules, marketed as ZOLL X Series; lightweight portable device for trained medical personnel; combines ECG monitor, manual defibrillator, external transcutaneous pacer, pulse oximeter, NIBP, invasive pressure monitor, respiration rate monitor, temperature monitor; functions optional/configurable",
+          "source": "K112432 p1",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Added features (p1)",
+          "value": "Semi-automatic external defibrillation (AED) mode; CPR rate/depth monitoring; See-Thru CPR ECG filtering; Inovise Audicor 12-Lead ECG interpretive algorithm; ECG life-threatening alarms; Masimo Rainbow MX3 option SpO2/SpCO/SpMet; Oridion microMediCO2 module; expanded data logging; wide-format printer option; wireless data transfer",
+          "source": "K112432 p1",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Indications/population (p1-2)",
+          "value": "For trained medical personnel familiar with basic monitoring/vital signs/emergency cardiac care; scene, ambulance, hospital ER/ICU/CCU, transport; primarily cardiac arrest or post-trauma patients; can be used on pediatric patients and adults 21+; pediatric age bands newborn/infant/child/adolescent; when pediatric patient <8 years or <55 lb (25 kg), use ZOLL pedi-padz pediatric defibrillation electrodes; do not delay therapy to determine age/weight",
+          "source": "K112432 p1-2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Classification (p1)",
+          "value": "Class III; multiple product codes: AED MKJ, CPR aid LIX, low-energy defibrillator LDD, cardiac monitor DRT, external transcutaneous pacemaker DRO, NIBP DXN, BP computer DSK, CO2 analyzer CCK, oximeter DQA",
+          "source": "K112432 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Specific energy joule levels/mode menu not extracted from this summary",
+        "UDI 41 configuration codes mapping pending",
+        "K133269/K133484/K141774/K142915 updates not merged into base K112432 claims"
       ],
       "quality_flags": [
         "Exact UDI matches; variant/config boundaries preserved"
