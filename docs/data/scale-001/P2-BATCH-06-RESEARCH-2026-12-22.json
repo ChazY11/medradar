@@ -530,14 +530,23 @@
           "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Evidence boundary — no US clearance/official manual retrieved",
+          "value": "WATO EX-65: no US FDA 510(k) found; search returned ANVISA/third-party manuals and Malaysia registration GC52086 (WATO SERIES). No direct manufacturer official manual/datasheet page-level evidence acquired in this round; remain C.",
+          "source": "openFDA + web search",
+          "status": "not_upgraded_boundary"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "No US FDA 510(k) for WATO EX-65 located (openFDA 404; web results ANVISA/third-party manuals/registration GC52086). Official direct Mindray manual not retrieved; do not borrow A7/A8/A9 evidence. Remain C."
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Kept C: no WATO EX-65 US clearance; no direct manufacturer manual; A7/A8/A9 not merged"
       ]
     }
   ]
