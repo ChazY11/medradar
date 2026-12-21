@@ -1,5 +1,5 @@
 """Showcase chips and card CTAs have 36px touch targets."""
-from medaradar.radar.showcase_theme import CSS
+from medradar.radar.showcase_theme import CSS
 
 
 def test_showcase_touch_targets():
