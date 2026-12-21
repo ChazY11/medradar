@@ -297,7 +297,7 @@
       "model": "Agilia SP MC",
       "category": "infusion",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -317,13 +317,37 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 13 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf21/K210074.pdf",
+          "title": "FDA K210074 510(k) — Agilia SP Infusion System / Agilia SP MC WiFi Syringe Pump (11 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Device description (K210074 p2)",
+          "value": "Agilia SP Infusion System includes Agilia SP MC WiFi Syringe Infusion Pump: programmable electronic medical system dedicated to administering a predetermined volume of infusion product at programmed rate with compatible third-party syringes/extension sets and optional accessories; Agilia Link 4/6/8 stacking racks power/organize 4/6/8 pumps at bedside; Agilia Duo two-channel accessory powers two Agilia pumps; Agilia USB Cable connects pump to PC for serial communication",
+          "source": "K210074 p2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Indications (K210074 enclosure)",
+          "value": "Agilia SP Infusion System for adult and pediatric care: intermittent or continuous delivery of parenteral fluids, medication, blood and blood derivatives via clinically accepted parenteral routes (intravenous, intra-arterial, subcutaneous, intraosseous) using dedicated sets; neonatal care: intermittent/continuous parenteral fluids for hydration and nutrition, medication, blood and blood derivatives via IV, intra-arterial, subcutaneous routes and critical drugs under specific conditions; trained healthcare professionals in healthcare facilities",
+          "source": "K210074 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/model boundary",
+          "value": "21 CFR 880.5725 Infusion Pump, Class II, product codes FRN, MRZ; decision 2022-03-01; predicate Alaris System with Guardrails Suite MX K133532; K210074 covers Agilia SP MC WiFi and accessories; K210073 (Agilia VP) separate product line; K121613 (Agilia Infusion System 2013) separate prior record",
+          "source": "K210074 p1 + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Flow rate/occlusion/battery specs not extracted from summary",
+        "UDI 04086000856058 exact; accessories mapping pending",
+        "K210073 VP/K121613 not merged"
       ],
       "quality_flags": [
         "Exact UDI match; configs separated"
