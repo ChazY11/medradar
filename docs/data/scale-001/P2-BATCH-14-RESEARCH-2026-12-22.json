@@ -593,7 +593,7 @@
       "model": "LIFEPAK 20e",
       "category": "ecg_defibrillation",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -623,13 +623,43 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 14 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf7/K073089.pdf",
+          "title": "FDA K073089 510(k) Summary — LIFEPAK 20e defibrillator/monitor (8 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Device description (K073089 p2)",
+          "value": "LIFEPAK 20e defibrillator/monitor for hospitals/clinics: crash carts and portable emergency response; AC power + backup internal battery; manual and automated external defibrillation, noninvasive pacing, ECG monitoring (3-wire or 5-wire), pulse oximetry, synchronized cardioversion",
+          "source": "K073089 p2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "20e modification (p2)",
+          "value": "Battery chemistry changed from nickel-metal hydride (NiMH) to lithium ion (Li-ion); added battery status indicator showing approximate operating time on battery; devices with new battery technology named LIFEPAK 20e",
+          "source": "K073089 p2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Intended use/indications/contraindications (p2-3)",
+          "value": "Hospital, physician's office, clinic use by physician/medical director-authorized personnel; manual defibrillation for VF and symptomatic VT etc.; synchronized mode for AF/AFL/PSVT/stable VT; biphasic waveform clinically tested only in adults, not tested in pediatric patients; defibrillation contraindicated for PEA (e.g., idioventricular escape) and asystole; AED mode only for cardiopulmonary arrest patients who are unconscious, pulseless, not breathing normally",
+          "source": "K073089 p2-3",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Predicates/related records",
+          "value": "Predicate LIFEPAK 20 (K063119, K033275, K012274); K073089 is 20e; RELI LIFEPAK 20E (94507) in UDI is a reprocessed variant, separate from new 20e; do not merge",
+          "source": "K073089 p1 + openFDA UDI",
+          "status": "regulatory_boundary"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Specific energy joule levels not extracted from this summary",
+        "UDI 50 configuration mapping pending; RELI reprocessed variant separated",
+        "K110361/K120907 etc not merged if different product"
       ],
       "quality_flags": [
         "Exact UDI matches; variant/config boundaries preserved"
