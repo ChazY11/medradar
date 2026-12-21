@@ -1,38 +1,21 @@
 #!/usr/bin/env python3
 """漏报基准 v0：拿 10 条**外部已知**的行业事件，问一个只能回答「有/没有」的问题。
 
-**它不测准确率，只测发现。** 每条事件先用 company 与 product 两组词在**全库**里找，命中就记下
-`first_observed_at` 与该条记录**自己的公开日期**之差（披露 → 发现的时延）；没命中就是「未发现」。
-**未发现不是错误**——它是一条关于覆盖面的陈述，而且是这个产品最该被量的一条：如果外面的世界发生的事
-我们看不见，那么页面多漂亮都没用。
+**它不测准确率，只测发现。** 每条事件先用 company 与 product 两组词在**全库**里找（不按时间窗口过滤），
+命中就记下 `first_observed_at` 与该条记录**自己的公开日期**之差（披露 → 发现的时延）；没命中就是「未发现」，
+并写出是公司词还是产品词没有命中。**未发现不是错误**——它是一条关于覆盖面的陈述。
 
 两个数必须分开念（EVOLUTION-002 R20 实测 8/10 vs 1/10）：
-
   · `discovery_rate` —— 世界日期与样本日期相差 ≤ `SAME_EVENT_DAYS` 天，**是同一件事**；
   · `keyword_coverage` —— 只看「同公司 ∩ 同产品」出现在标题里，**不是**同一件事。
 
-时延只在这一对日期**不自相矛盾**时才报：没有公开日期、没有观测时间，或者**观测时间早于公开日期**，都写
-「时延 未核」并说清是哪一种，`latency_days` 为 `null`（2026-12-19 修：早于公开日期的那一行以前印出
-**-14.0 天**，一个负数进了中位数，读起来像「发现得最快」）；日期不带时间或时区时按 **UTC** 解析，不按本机时区
-（同一轮量到：`published_at="2024-02-20"` 在 TZ=Asia/Shanghai 的机器上变成 2024-02-19T16:00Z，世界日期印成
-2024-02-19，时延 1.0 天印成 1.3 天）。
-
-**「未发现」现在说出缺的是哪一边。** 一条未命中可能是三种完全不同的事：公司词与产品词各自都命中记录，但
-没有一条标题同时含两者（**标题形态**，可修）；只有公司词命中（产品名在库里的写法不同）；两条词表在全库都是
-0 条（**覆盖缺口**，是对来源的陈述）。以前三种都印同一个 `✗ 未发现`，R20 那两条漏报只能由人肉判定为「形态问题
-而不是数据缺失」——现在由工具在**同一次全库扫描**里数出来（`miss_reason`、`company_only_rows`、
-`product_only_rows`，以及一条例子标题）。
-
-**样本自己的一行写坏了不会中断整轮。** `date` 不是日期的那一行判不了「同一件事」：`same_event` 是 `None`
-（既不是同一件事，也不是另一件事），**不计入发现率的分母**（`events_rated` 写出分母是多少），行内标明
-「样本日期不可用」并印出它的 id——位置在 `keyword_coverage` 里照旧，因为关键词检索从来不读样本日期。
-以前 `_moment(event["date"] + "T00:00:00Z")` 直接抛 `ValueError`，10 条样本里 1 条写错，9 条一起没有结果。
+时延只在两个日期不自相矛盾时才报：没有公开日期、没有观测时间，或观测时间早于公开日期，都写「时延 未核」
+并给出原因，`latency_days` 为 `null`（负数不是发现速度）。日期不带时间或时区时按 **UTC** 解析。
+样本自己的一行写坏了（`date` 不是日期、`company_any`/`product_any` 不是可检索词表）不会中断整轮：
+该行从相应分母中剔除并印出 id。
 
 **样本本身是 C 级证据。** `RECALL_BASELINE_V0.json` 里的日期与表述由本会话凭公开知识整理，
-**没有逐条核一手公告**。所以：
-  · 「我们发现了吗」——A 级（可直接查库复现）；
-  · 「这件事确实发生在那个日期」——C 级（待核）。
-两者不能混着引用。任何一条要写进对外材料前，先核一手来源。
+**没有逐条核一手公告**。「我们发现了吗」是 A 级（可查库复现）；「这件事发生在那个日期」是 C 级（待核）。
 
 只读。用法：
 
@@ -64,12 +47,10 @@ def _ro(db: str) -> sqlite3.Connection:
 
 
 def _moment(text: str) -> datetime:
-    """A row's own timestamp, as UTC. A naive value (a date with no time, or no offset) is **UTC**, never local.
+    """A row's own timestamp, as UTC. A naive value (date only, or no offset) is **UTC**, never local.
 
-    Measured on this box (TZ=Asia/Shanghai, 2026-12-19): `published_at = "2024-02-20"` parsed as local midnight
-    and became 2024-02-19T16:00Z, so `world_date` printed **2024-02-19** - a date the row does not carry - and a
-    row first observed 2024-02-21T00:00Z printed a latency of **1.3 天** where disclosure to discovery is 1.0.
-    Whichever machine ran the tool was inside the number, and inside the ±90-day `same_event` decision.
+    Measured 2026-12-19 on TZ=Asia/Shanghai: `published_at="2024-02-20"` became 2024-02-19T16:00Z, so a 1.0-day
+    latency printed 1.3 天. The machine's timezone must not be inside the number.
     """
     moment = datetime.fromisoformat(text.replace("Z", "+00:00"))
     if moment.tzinfo is None:
@@ -90,14 +71,8 @@ def _parse_or_none(text) -> datetime | None:
 def _first_dated(*values) -> str | None:
     """The first of these dates that **parses**, so a malformed one falls through to the next.
 
-    `event_at or published_at` fell back only when `event_at` was empty: a non-empty string that is not a date
-    (e.g. `not-a-date`) was kept as the row's world date, `_parse_or_none` then turned it into None, and the row
-    read `世界日期未核` / `另一件事` **while the same row's latency was computed from `published_at`** - the tool
-    called a date unusable in one column and used it in the next. The declared rule
-    (`RECALL_BASELINE_V0.json` → `match_rule.world_date`) says 「缺失或格式不对时退回 published_at」; measured on
-    a synthetic ledger 2026-12-20: event_at `not-a-date`, published_at `2024-02-20`, sample date `2024-05-01`
-    printed `world_date: null`, `same_event: false`, `discovery_rate 0.0` beside `latency 5.0 天`
-    (`published_at→first_observed_at`).
+    A non-empty non-date string used to be kept as the world date: the row read `世界日期未核` in one column while
+    its latency was computed from `published_at` in the next. The declared rule says 「缺失或格式不对时退回」.
     """
     for value in values:
         if _parse_or_none(value) is not None:
@@ -120,22 +95,10 @@ def _matched(title: str, company_any: list[str], product_any: list[str]) -> bool
 def _word_lists(event: dict) -> tuple[list[str], list[str], dict | None]:
     """The sample row's two word lists, or **why they cannot be used to search**.
 
-    These two lists are the search input, so an unusable one is not a finding about the corpus — it is the
-    sample row being broken, the same shape as a `date` that is not a date. Measured on a synthetic ledger
-    2026-12-21 (one Masimo Rad-97 recall as the corpus, a 2024 sample row):
-
-    * `"product_any": "Axonics"` (a bare string, not a list) was iterated **character by character**, so the
-      word `a` matched the unrelated Masimo title: `found 1 / discovery_rate 1.0`;
-    * `"product_any": ["", "Axonics"]` — the empty string is in **every** title — matched a Medtronic HawkOne
-      recall: `found 1`;
-    * `"product_any": [780]` raised `AttributeError: 'int' object has no attribute 'lower'` and ended the run;
-    * `"product_any": []` came back as `miss_reason: product_words_absent` — the reader was told the corpus
-      spells the product differently, when the row had simply never named a product;
-    * a missing `product_any` key raised `KeyError` and ended **all ten** events.
-
-    So all five are one condition: the row cannot be **searched**, which is neither found nor missed. It leaves
-    both denominators and is counted with its id, and the field and the problem are named so the row can be
-    fixed — the same treatment an unusable sample `date` already gets.
+    A bare string was iterated character by character, a blank word matched every title, an int raised and ended
+    the run, `[]` was reported as `product_words_absent`, and a missing key raised `KeyError` for all ten rows.
+    All five are one condition: the row cannot be **searched** - neither found nor missed. It leaves both
+    denominators, counted with its id and the field/problem, like an unusable sample `date`.
     """
     lists: list[list[str]] = []
     for field in ("company_any", "product_any"):
@@ -156,14 +119,10 @@ def _word_lists(event: dict) -> tuple[list[str], list[str], dict | None]:
 
 
 def _miss_reason(company_only: int, product_only: int) -> str:
-    """Why nothing matched - three different situations 「未发现」 used to print as one word.
+    """Why nothing matched - situations 「未发现」 used to print as one word.
 
-    R20's two misses were written up by hand as 「词表与标题形态对不上，不是覆盖缺口」
-    (`docs/radar/RECALL_BASELINE_V0_RESULT.md` §三) and the tool could not say it: it printed the same
-    `✗ 未发现` for a company that never appears in the corpus at all and for a company that appears in one
-    title while the product appears in another. The founder's number is the discovery rate, so a miss has to
-    say which kind of gap it is - a source we do not cover, or a title whose shape the two word lists cannot
-    join. Counted in the same pass that already reads every row, so the corpus is still scanned once per event.
+    Counted in the same pass that reads every row: a source we do not cover vs a title whose shape the two word
+    lists cannot join (R20's two misses were the latter, `docs/radar/RECALL_BASELINE_V0_RESULT.md` §三).
     """
     if company_only and product_only:
         return "split_across_titles"
@@ -231,8 +190,7 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
     company_example = product_example = None
 
     def _tally(title: str) -> bool:
-        """True when `title` matches both word lists. Otherwise count the side that did match, and keep one
-        example title, so a miss can say **which** word list failed instead of printing 「未发现」 for all three."""
+        """True when `title` matches both word lists; else count the side that matched and keep one example."""
         nonlocal company_only, product_only, company_example, product_example
         company, product = _sides(title, company_any, product_any)
         if company and product:
@@ -252,12 +210,9 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
         if _tally(record["title"]):
             hits.append(record)
 
-    # The disclosure clock for an intel event is the source's **publication** time (`source_published_at`), not
-    # `event_date`: `event_date` is when the thing happened, which can sit well before anyone published it (a
-    # recall initiated 2024-02-15 and posted 2024-02-20). `medradar/radar/latency.py` already reads
-    # `source_published_at or event_date`; this tool read `event_date` alone, so the ledger carried two
-    # definitions of 「披露时刻」. The column is asked for by name because slim test fixtures build an
-    # `intel_event` without it - the same guard `medradar/radar/api.py` uses - and production has it (store.py).
+    # Disclosure for an intel event is `source_published_at`, not `event_date` (which is when it happened);
+    # `medradar/radar/latency.py` already reads `source_published_at or event_date`. The column is asked for by
+    # name because slim fixtures build an `intel_event` without it (same guard as `medradar/radar/api.py`).
     event_columns = {str(row[1]) for row in connection.execute("PRAGMA table_info(intel_event)")}
     published = ("source_published_at" if "source_published_at" in event_columns
                  else "NULL AS source_published_at")
@@ -271,10 +226,8 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
 
     candidates: list[dict] = []
     for hit in hits:
-        # `world_date` = when the thing happened in the world (used to decide "same event");
-        # `disclosed` = candidates for when it became public, in order (used for the disclosure→discovery
-        # latency). A list rather than one value so a malformed `published_at` falls back to `event_at`
-        # instead of turning the latency into a blank.
+        # `world_date` decides "same event"; `disclosed` is an ordered list of candidates for when it became
+        # public, so a malformed `published_at` falls back to `event_at` instead of blanking the latency.
         candidates.append({"kind": "observation", "source": hit["source"], "title": hit["title"][:120],
                            "seen_at": hit["first_observed_at"], "id": hit["observation_id"],
                            "world_date": _first_dated(hit.get("event_at"), hit.get("published_at")),
@@ -292,17 +245,12 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
     if not candidates:
         return {"id": event["id"], "found": False, "sample_date_invalid": date is None,
                 "sample_words_invalid": False, "sample_words_problem": None,
-                # Why it is missing, not just that it is. `company_only_rows` / `product_only_rows` count whole
-                # rows in the corpus that satisfy **one** word list; both nonzero means the words are in
-                # different titles (a shape problem, fixable); both zero means the pair is not in the corpus
-                # at all (a coverage statement about the sources). Measured on a synthetic ledger 2026-12-20:
-                # Boston Scientific in an 8-K title and Axonics in a recall title, no title carrying both,
-                # printed `✗ bsx-axonics-2024 未发现` - identical to a company the corpus never mentions.
+                # `company_only_rows` / `product_only_rows` count rows satisfying **one** word list; both
+                # nonzero means split across titles (a shape problem), both zero means a coverage gap.
                 "miss_reason": _miss_reason(company_only, product_only),
                 "company_only_rows": company_only,
                 "product_only_rows": product_only,
-                # The first such title in scan order (oldest observation first) - one example, for the reader
-                # to see the shape that failed to join.
+                # One example title in scan order, so the reader sees the shape that failed to join.
                 "company_only_example": company_example,
                 "product_only_example": product_example,
                 "reason": "no observation or event title matched company ∩ product anywhere in the corpus"}
@@ -312,18 +260,12 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
         return _parse_or_none(item.get("world_date"))
 
     def _rank(item: dict) -> tuple[int, float]:
-        """A candidate the world dates outranks one it does not.
-
-        An undated row used to borrow the baseline's own date and score distance **0**, so it beat every dated
-        row: the event was reported "world date not verified" while a dated match for the same event sat further
-        down the same list. Nearest dated row first; undated rows only when nothing is dated.
-        """
+        """A candidate the world dates outranks one it does not (an undated row used to score distance 0)."""
         world = _world(item)
         if world is None:
             return (1, 0.0)
         if date is None:
-            # Nothing to measure distance against: take the earliest dated row, i.e. the first time the corpus
-            # met this company ∩ product. Deterministic, and only reachable from a sample row with no usable date.
+            # No sample date to measure against: earliest dated row, deterministic.
             return (0, world.timestamp())
         return (0, abs((world - date).total_seconds()))
 
@@ -348,10 +290,8 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
     elif seen is None:
         missing = "observed"
     elif seen < disclosed:
-        # `first_observed_at` before the row's own publication date: the two dates contradict each other, and a
-        # negative number is a data problem, not a discovery speed. Measured on a synthetic ledger 2026-12-19: a
-        # row read exactly this way printed 「同事件时延中位数 -14.0 天」 and the negative entered the median as if
-        # it were the fastest discovery in the sample. No number, and the line names the two dates that clash.
+        # Observed before its own publication date: the dates contradict each other, and a negative number is a
+        # data problem, not a discovery speed (it once entered the median as the fastest row). No number.
         missing = "observed_before_disclosed"
         conflict = {"disclosed_date": disclosed.strftime("%Y-%m-%d %H:%M UTC"),
                     "seen_date": seen.strftime("%Y-%m-%d %H:%M UTC"),
@@ -386,14 +326,9 @@ def run(db: str, baseline_path: str) -> dict:
     same_event = [item for item in results if item.get("same_event")]
     latencies = [item["latency_days"] for item in same_event if item.get("latency_days") is not None]
     total = len(results)
-    # A sample row whose own `date` is not a date cannot be judged "this event or another", so it is **out of
-    # the discovery-rate denominator** and counted separately with its id - never left in as a silent `False`,
-    # which would report a data problem as a missed detection. Keyword coverage still counts it: the search
-    # never used the sample date, so dropping it there would throw away a real statement about coverage.
-    # A sample row whose word lists cannot be searched is **also** unrated: it is neither a hit nor a miss, and
-    # it is not a coverage statement either - the question was never asked of the corpus. It leaves both
-    # denominators (`events_rated` for discovery rate, `events_searchable` for keyword coverage) and is counted
-    # with its id and the field/problem, the same treatment a broken sample `date` gets.
+    # A row whose `date` is not a date cannot be judged same-event-or-not: out of the discovery-rate denominator
+    # (and counted with its id), but still in keyword coverage because the search never reads the date. A row
+    # whose word lists cannot be searched leaves **both** denominators (`events_rated`, `events_searchable`).
     unsearchable = [item for item in results if item.get("sample_words_invalid")]
     searchable = total - len(unsearchable)
     unrated = [item for item in results
@@ -421,13 +356,8 @@ def run(db: str, baseline_path: str) -> dict:
             # than silently dropped: the exclusion is a data finding, not a formatting choice.
             "latency_inconsistent": sum(1 for item in results
                                         if item.get("latency_missing") == "observed_before_disclosed"),
-            # The 8 above splits into two different kinds of hit, and the reader had to do the subtraction by
-            # hand: `8 found = 1 this event + 7 either another event or a row with no usable date`. R20's
-            # conclusion depends on which of the two the seven are (they were **another, later event**), and an
-            # undated row is not a counter-example - it is an unrated row. Counted separately so neither can be
-            # mistaken for the other.
-            # `is False`, not `not ...`: a row with no usable sample date carries `same_event: None` and is
-            # un-rated, not "another event" - counting it here would put a judging failure in the bin of findings.
+            # `is False` not `not ...`: a row with no usable sample date carries `same_event: None` and is
+            # un-rated, not "another event" - counting it here would put a judging failure among the findings.
             "other_event": sum(1 for item in results
                                if item["found"] and item.get("world_date")
                                and item.get("same_event") is False),
@@ -437,12 +367,10 @@ def run(db: str, baseline_path: str) -> dict:
 
 
 def _miss_note(item: dict) -> str:
-    """The tail of a 「未发现」 line: **which** word list failed, and one example title as the evidence.
+    """The tail of a 「未发现」 line: **which** word list failed, and one example title as evidence.
 
-    Three situations that used to print as the same word (`_miss_reason`): both word lists match rows but never
-    the same title; only the company word list matches; only the product word list matches; neither matches
-    anything in the corpus. The first is a word-form/join problem we can fix; the last is a statement about
-    source coverage, which is the number the founder asks for.
+    `_miss_reason` separates a title-shape problem (fixable) from a source-coverage gap (a statement about the
+    sources, which is the number the founder asks for).
     """
     company_only = item.get("company_only_rows") or 0
     product_only = item.get("product_only_rows") or 0
@@ -488,12 +416,9 @@ def main(argv: list[str] | None = None) -> int:
     if exclude_parts:
         excluded = report["events"] - report["events_rated"]
         if len(exclude_parts) == 1:
-            # One reason: `剔除 1 条样本日期不可用`, the wording the existing report already used. The count
-            # is stated once, not twice (`剔除 1 条1 条样本日期不可用` was the regression this branch shipped).
             why = exclude_parts[0]
         else:
-            # Two reasons, and a row can carry both - the sum of the two counts can be **larger** than the
-            # number of excluded rows. State the row count once and say so when the lists overlap.
+            # A row can carry both reasons: the sum of counts can exceed the number of excluded rows.
             overlap = report["sample_date_invalid"] + report["sample_words_invalid"] - excluded
             why = f"{excluded} 条（" + "、".join(exclude_parts)
             if overlap:
@@ -510,9 +435,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"关键词覆盖 {report['found']}/{report['events_searchable']}"
           f" ({(report['keyword_coverage'] or 0) * 100:.1f}%)"
           f"   ← 只是「同公司 ∩ 同产品」出现在标题里，**不是**发现了同一件事{coverage_note}")
-    # Printed only when the kind occurs. Two existing tests read a one-row ledger and assert the report does
-    # **not** say 「另一件事」/「世界日期未核」 for a row that is neither - a zero count printed on every run would
-    # put those words on the screen for a row the tool does rate, which is the same mistake in reverse.
+    # Printed only when the kind occurs: a zero count would put 「另一件事」/「世界日期未核」 on the screen for a
+    # row the tool does rate.
     kinds = []
     if report["other_event"]:
         kinds.append(f"另一件事 {report['other_event']} 条（有世界日期但不在 ±{SAME_EVENT_DAYS} 天内，"
@@ -523,8 +447,7 @@ def main(argv: list[str] | None = None) -> int:
     if kinds:
         print("其中：" + " · ".join(kinds))
     if report["sample_date_invalid"]:
-        # 「仍计入关键词覆盖」 is true of a broken **date** alone, because the search never reads the date. A row
-        # whose word lists are also unusable leaves that denominator too, so the sentence must not claim it stays.
+        # 「仍计入关键词覆盖」 is true of a broken **date** alone; a row whose word lists are unusable leaves too.
         both_unusable = (report["sample_date_invalid"] + report["sample_words_invalid"]
                          - (report["events"] - report["events_rated"]))
         if both_unusable:
