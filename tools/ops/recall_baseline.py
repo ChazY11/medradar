@@ -62,6 +62,14 @@ date 与一手记录相差 ≤ ±`SAME_EVENT_DAYS` 天），drifted / unverifiab
 
 **见证日期的分子要指得到它数的那一行。** `witness_same_event` 只说「有匹配」，而分行列表印的始终是按样本 date 选的 `best`——合成台账（样本 date 2024-09-01、见证日期 2022-01-19；库里有世界日期 2022-01-20、2022-01-22 首次观测的召回与另一条世界日期 2025-06-03 的召回）实测：主行印「世界日期 2025-06-03 … 另一件事」，上一行却写「只算一手来源见证记录的日期 1/1」——分子的行在列表里找不到，印出来的那条属于另一件事。现在同一条匹配行以 `witness_best` 随结果返回（选取规则与其余同事件行相同：最早观测优先），CLI 在主行下印 `↑ 一手见证日期 …` 一行带它自己的世界日期、时延与依据；`other_event_witness_same` 计数「手填 date 判另一件事、一手见证日期判同一件事」的行，并在「其中：」行里说出来——否则「另一件事」读起来像「库里没有这件事的记录」，而上一行刚刚数到了一条。
 
+**见证日期命中的行也有自己的时延中位数。** 见证日期那一行（`witness_dates_same_event`）数的是另一批行：
+`latency_median_days` 数的是**样本手填 date** 判为同一件事的行，见证命中行各自的时延此前只出现在分行列表的
+`↑` 行里，没有一个汇总——读者要问「一手来源那天打印的那些记录，我们是多久看到的」，只能一条条读。现在 CLI 在
+见证发现率那行之后印 `同事件时延·一手见证日期命中的行 X 天（N 条可计）`，JSON 里是 `witness_latency_median_days`、
+`witness_latency_n`、`witness_latency_inconsistent`。规则与 `latency_median_days` 相同：没有公开日期、没有观测
+时间、或者观测早于公开日期，**不是**一个数，也不是 0（`_latency_of` 写明是哪一种），不进中位数；观测早于公开
+日期的那种条数单独印出（`时延 未核 N 条（一手见证日期命中的行）`），因为排除本身就是一条数据发现。
+
 **同一件事有多行时，时延取最早被观测到的那一行。** 时延是**披露 → 发现**，发现时刻是语料第一次见到它的
 时间。同一件事在库里常有多行（原公告 + 转载/再版/不同来源），按世界日期离样本 date 最近来选会报到哪一行的
 观测时间取决于重复行的世界日期：合成台账（样本 date 2024-02-05）实测，一条 2024-02-04 披露、2024-02-07
@@ -646,6 +654,18 @@ def run(db: str, baseline_path: str) -> dict:
                      if item.get("witness_date") and not item.get("sample_words_invalid")]
     witness_same = [item for item in witness_items if item.get("witness_same_event")]
     witness_rate = round(len(witness_same) / len(witness_items), 3) if witness_items else None
+    # 时延也在这同一个分母上算一次。`latency_median_days` 数的是**样本手填 date** 判为同一件事的行；
+    # 见证日期那一行 (`witness_dates_same_event`) 数的是另一批行，它们各自的时延只出现在分行列表的 `↑` 行里，
+    # 没有一个汇总——读者要问「一手来源那天打印的那些记录，我们是多久看到的」，只能一条条读。
+    # 规则与 `latency_median_days` 相同：没有公开日期、没有观测时间、或者观测早于公开日期，**不是**一个数，
+    # 也不是 0（`_latency_of` 对这三种都返回 `latency_days=None` 并写明是哪一种），因此也不进这个中位数。
+    witness_latencies = [item["witness_best"]["latency_days"] for item in witness_same
+                         if isinstance(item.get("witness_best"), dict)
+                         and item["witness_best"].get("latency_days") is not None]
+    witness_latency_inconsistent = sum(
+        1 for item in witness_same
+        if isinstance(item.get("witness_best"), dict)
+        and item["witness_best"].get("latency_missing") == "observed_before_disclosed")
     # The rows whose hand-typed date a primary source **contradicts** by more than the tolerance, named with
     # their signed drift - so the reader can see which rows the headline denominator rests on a date that a
     # primary record does not carry. Counted, not hidden: 3 of the shipped 10 are drifted.
@@ -686,6 +706,15 @@ def run(db: str, baseline_path: str) -> dict:
             "discovery_rate_witness_dates": witness_rate,
             "witness_dates_rated": len(witness_items),
             "witness_dates_same_event": len(witness_same),
+            # The latency of that numerator on its **own** denominator (`witness_dates_same_event`). The headline
+            # `latency_median_days` is over the rows the hand-typed date called the same event - a different set
+            # (HawkOne is in this one and not in that one), so one cannot answer for the other. Same rules: a row
+            # with no public date, no observation, or an observation before its own public date has no number
+            # (`_latency_of` names which) and leaves the median; the last kind is counted, not silently dropped.
+            "witness_latency_median_days": (round(statistics.median(witness_latencies), 1)
+                                            if witness_latencies else None),
+            "witness_latency_n": len(witness_latencies),
+            "witness_latency_inconsistent": witness_latency_inconsistent,
             # Sample rows a primary source contradicts (|drift| > SAME_EVENT_DAYS), with the signed drift.
             "sample_date_drifted": drifted_dates,
             "latency_median_days": round(statistics.median(latencies), 1) if latencies else None,
@@ -875,6 +904,19 @@ def main(argv: list[str] | None = None) -> int:
                   f"   ← 分母 {report['witness_dates_rated']} = {report['events_searchable']} 条可检索里"
                   f"一手核验带 witness.date 的行；命中行世界日期与该日期相差 ≤{SAME_EVENT_DAYS} 天即算同一件事；"
                   f"没有见证记录（unverifiable）的行不计入")
+            # The number a reader asks for next: 「一手来源那天打印的那些记录，我们是多久看到的」. It sits on
+            # the numerator above (`witness_dates_same_event` rows, each taking the latency of its `↑` row) and
+            # carries its own count, because the headline `同事件时延中位数` is over another set of rows.
+            witness_median = report["witness_latency_median_days"]
+            print(f"同事件时延·一手见证日期命中的行 "
+                  f"{'—' if witness_median is None else f'{witness_median} 天'}"
+                  f"（{report['witness_latency_n']} 条可计）"
+                  f"   ← 只算上一行分子里的 {report['witness_dates_same_event']} 条命中，"
+                  f"各取 ↑ 行的时延；无公开日期 / 观测早于公开日期的行不报时延")
+            if report["witness_latency_inconsistent"]:
+                print(f"时延 未核 {report['witness_latency_inconsistent']} 条（一手见证日期命中的行）："
+                      f"这些行的首次观测时间**早于**它自己的公开日期——两个日期相矛盾，"
+                      f"负时延不是发现速度，也不计入中位数")
         else:
             print(f"同事件发现·只算一手来源见证记录的日期 —"
                   f"（核验产物里没有一行带日期的见证记录，这个分母是空的）")
