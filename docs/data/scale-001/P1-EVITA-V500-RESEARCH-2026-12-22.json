@@ -1,0 +1,73 @@
+{
+  "schema": "medradar.scale-001.new-target-research.v1",
+  "product_id": "SCALE-001-P1-EVITA-V500",
+  "brand": "Dräger",
+  "manufacturer": "Drägerwerk AG & Co. KGaA",
+  "model": "Evita Infinity V500",
+  "product_name": "Dräger Evita Infinity V500 ICU Ventilator",
+  "category": "ventilator",
+  "existing_flagship": false,
+  "research_priority": "P1",
+  "identity": {
+    "udi_di": null,
+    "udi_note": "openFDA UDI brand_name:Evita V500 returned 74 noisy records (Vivosonic, VIVIT, V600, etc); no exact Dräger V500 record confirmed; do not use V600 UDI 04048675548744",
+    "model": "Evita Infinity V500"
+  },
+  "sources": [
+    {
+      "url": "https://www.draeger.com/Content/Documents/Content/V500dataSheetFINAL.pdf",
+      "title": "Dräger Evita Infinity V500 Technical Data (4 pages; 9051753_9066390REV_March25.1)",
+      "verification": "HTTP200 168,016 bytes; pdftotext p1-p4 verified",
+      "evidence_grade": "C"
+    },
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=brand_name%3AEvita%20V500&limit=30",
+      "title": "openFDA UDI Evita V500 query (74 noisy records; no exact Dräger match)",
+      "evidence_grade": "A"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "Patient types/modes (p1)",
+      "value": "Adult, pediatric, neonatal; VC-CMV, VC-SIMV, VC-AC, VC-MMV; PC-CMV, PC-SIMV−/SIMV+, PC-AC, PC-APRV, PC-PSV; SPN-CPAP/PS, SPN-CPAP/VS, SPN-CPAP, SPN-PPS; AutoFlow/Volume Guarantee, Variable Pressure Support, ATC, NIV mask ventilation, SmartCare/PS 2.0, Low Flow PV Loop, O2-therapy",
+      "source": "V500 datasheet p1",
+      "status": "verified_vendor_datasheet"
+    },
+    {
+      "name": "Tidal volume/inspiratory flow (p2)",
+      "value": "VT adult 0.1–3.0 L BTPS; pediatric 0.02–0.3 L BTPS; neonatal 0.002–0.1 L BTPS; inspiratory flow adult 2–120 L/min; pediatric/neonatal 2–30 L/min; Ti adult 0.1–10 s; pediatric/neonatal 0.1–10 s (per p2); measured VT range 0–5500 mL BTPS",
+      "source": "p2",
+      "status": "verified_vendor_datasheet"
+    },
+    {
+      "name": "Pressures/FiO2 (p2)",
+      "value": "Pinsp 1–95 mbar/hPa/cmH2O; Pmax 2–100; PEEP/ΔintPEEP 0–50; Psupp 0–95; slope 0–2 s; FiO2 21–100 Vol.%; flow trigger 0.2–15 L/min; PC-APRV Thigh 0.1–30 s",
+      "source": "p2",
+      "status": "verified_vendor_datasheet"
+    },
+    {
+      "name": "Physical/screen (p4)",
+      "value": "Ventilation unit approx 16 kg (35.27 lb); Infinity C500 approx 7 kg (15.43 lb); C500 17-inch TFT color touch screen; 3 external RS232 connectors etc; dimensions listed p4",
+      "source": "p4",
+      "status": "verified_vendor_datasheet"
+    },
+    {
+      "name": "Power/gas (p3)",
+      "value": "Power consumption approx 100 W ventilation unit with Medical Cockpit; approx 180 W with GS500; O2/air gauge pressure 2.7–6.0 bar (39–87 psi); electrical detail p3",
+      "source": "p3",
+      "status": "verified_vendor_datasheet_partial"
+    }
+  ],
+  "not_verified": [
+    "Exact Dräger V500 UDI not confirmed; 74 UDI results noisy",
+    "Full IFU/software versions/alarm limits not extracted",
+    "Datasheet is 2010-era/historical (REV March 25.1, 2010) — verify current marketing/IFU version",
+    "Do not copy V600/V800 parameters"
+  ],
+  "grade": "B",
+  "quality_flags": [
+    "V500 datasheet 4 pages verified; UDI unresolved",
+    "V500 VT differs from suspicious V600 printed value; cross-model values not mixed",
+    "2010 datasheet age flagged; current device config/software requires confirmation"
+  ]
+}
