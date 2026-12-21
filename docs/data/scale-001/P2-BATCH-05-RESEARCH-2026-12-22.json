@@ -276,7 +276,7 @@
       "model": "Astral 150",
       "category": "ventilator",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -296,13 +296,43 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 5 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/K152068.pdf",
+          "title": "FDA K152068 510(k) — ResMed Astral 100/150 (10 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K152068 enclosure)",
+          "value": "Astral 100/150 provides continuous or intermittent ventilatory support for patients weighing more than 5 kg (11 lb) who require mechanical ventilation; iVAPS mode intended for patients weighing more than 66 lb (30 kg); intended for home, institution/hospital, and portable applications for both invasive and non-invasive ventilation",
+          "source": "K152068 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K152068 summary)",
+          "value": "Microprocessor-controlled blower with valves and pressure/flow sensors; three breathing circuits (double circuit, single circuit with expiratory valve, single circuit with intentional leak); supplemental oxygen entrained at inlet to main turbine; therapeutic and technical alarms; user interface for clinical parameter adjustment/monitored data; external AC or DC power supply and integrated battery",
+          "source": "K152068 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Ventilation modes (summary)",
+          "value": "Assist/Control and SIMV with volume or pressure control; Continuous Spontaneous Ventilation with Pressure Support or CPAP; Volume Assurance; Apnea Ventilation; iVAPS (Volume Assured Pressure Support) added in K152068 vs K133868; iVAPS adjusts pressure support to meet preset ventilation target (analogous to AVAPS on Trilogy 200)",
+          "source": "K152068 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory",
+          "value": "21 CFR 868.5895 Continuous Ventilator, Class II, product codes CBK and NOU; K152068 decision 2016-05-13; predicate K133868 Astral 100/150; K172875 (2018-04-26) later update separate",
+          "source": "K152068 p1 + summary",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Specific numeric ranges/alarm limits not extracted from summary",
+        "Astral 150 vs Astral 100 differences not fully extracted; UDI 27003R exact; do not borrow other Astral versions",
+        "K172875 updates separate"
       ],
       "quality_flags": [
         "Exact UDI found"
