@@ -1,0 +1,65 @@
+{
+  "schema": "medradar.scale-001.new-target-research.v1",
+  "product_id": "SCALE-001-P1-MX700",
+  "brand": "Philips",
+  "manufacturer": "Philips Medizin Systeme Böblingen GmbH",
+  "model": "865241 / HC865241",
+  "product_name": "Philips IntelliVue MX700 Bedside Patient Monitor",
+  "category": "patient_monitor",
+  "existing_flagship": false,
+  "research_priority": "P1",
+  "identity": {
+    "udi_di": "00884838029088",
+    "catalog": "865241",
+    "brand": "IntelliVue Patient Monitor MX700",
+    "mri": "MR Unsafe",
+    "fda_510k": [
+      "K161531 (IntelliVue Patient Monitors includes MX700, MX800; 2016-07-01)",
+      "K141015 (MX400/MX450/MX500 etc family; not MX700-only)"
+    ]
+  },
+  "sources": [
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=catalog_number%3A865241&limit=20",
+      "title": "openFDA UDI catalog 865241 (1 exact record)",
+      "evidence_grade": "A"
+    },
+    {
+      "url": "https://acc.philips.com.cn/healthcare/product/HC865241/intellivue-mx700",
+      "title": "Philips China official IntelliVue MX700 product page",
+      "access": "web_fetch HTTP200",
+      "evidence_grade": "C"
+    },
+    {
+      "url": "https://api.fda.gov/device/510k.json?search=device_name%3AIntelliVue%20AND%20applicant%3APhilips&limit=50",
+      "title": "openFDA 510k IntelliVue Philips (K161531 contains MX700)",
+      "evidence_grade": "A"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "Display/iPC (official page)",
+      "value": "15-inch widescreen; integrated PC (iPC) cloud platform for patient info from IntelliSpace/ICCA, PACS, CVIS and other systems; single display combines monitoring and clinical info; family member of IntelliVue",
+      "source": "Philips China official page",
+      "status": "vendor_page"
+    },
+    {
+      "name": "Identity/UDI (openFDA)",
+      "value": "Model 865241; UDI-DI 00884838029088; brand IntelliVue Patient Monitor MX700; company Philips Medizin Systeme Böblingen GmbH; MR Unsafe",
+      "source": "openFDA UDI",
+      "status": "verified_regulatory"
+    }
+  ],
+  "not_verified": [
+    "Complete numeric specifications (resolution, waveform count, module racks, ports, weight/dimensions, battery, cybersecurity, alarm limits) not extracted",
+    "IFU not obtained",
+    "No independent clinical evidence",
+    "K161531 family includes many models; do not use other model values"
+  ],
+  "grade": "C",
+  "quality_flags": [
+    "Exact UDI via catalog_number:865241; brand query with exact quotes also returned 1",
+    "Official China page only qualitative 15in/iPC; no numeric display resolution/waves extracted",
+    "Do not mix MX750/MX800/MX850"
+  ]
+}
