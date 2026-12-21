@@ -487,7 +487,7 @@
       "model": "LIFEPAK 15",
       "category": "ecg_defibrillation",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -513,13 +513,44 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 14 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf10/K103567.pdf",
+          "title": "FDA K103567 510(k) Summary — LIFEPAK 15 monitor/defibrillator (12 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Device description/features (K103567 p2)",
+          "value": "Complete acute cardiac care response system for BLS/ALS; hospital and pre-hospital settings incl ER, cath lab, EP lab, crash carts, OR, ground ambulances; manual and automated external defibrillation, noninvasive pacing, ECG monitoring (3-lead, 7-lead, interpretive 12-lead), pulse oximetry (SpO2, SpCO, SpMet), synchronized cardioversion, NIBP, end-tidal CO2, invasive pressure; rechargeable lithium-ion batteries",
+          "source": "K103567 p2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "New features vs predicate K082937 (p2)",
+          "value": "This modification adds temperature monitoring (continuous body temp via probes, trend/print/save/transmit to CODE-STAT) and auxiliary power (AC adapter or DC adapter; charges installed batteries). Base LIFEPAK 15 cleared under K082937 on 03/11/2009",
+          "source": "K103567 p2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Classification (p1-2)",
+          "value": "Low energy DC defibrillator 21 CFR 870.5300 LDD; AED (non-wearable) 870.5310 MKJ; cardiac monitor 870.2300 DRT; external transcutaneous pacemaker 870.5550 DRO; oximeter 870.2700 DQA; NIBP 870.1130 DXN; CO2 analyzer 868.1400 CCK; BP computer 870.1110 DSK; clinical electronic thermometer 880.2910 FLL (OCR shows FILL); multiple classes",
+          "source": "K103567 p1-2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Intended use (p2+)",
+          "value": "For trained medical personnel in outdoor and indoor emergency care settings within environmental conditions specified (full intended use passage continues beyond extracted p2; do not paraphrase beyond captured text)",
+          "source": "K103567 p2",
+          "status": "verified_regulatory_partial"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Full intended use paragraph not completely extracted beyond p2",
+        "Energy joule levels/mode menu not extracted",
+        "UDI 50 configuration codes mapping pending",
+        "K103567 modification is supplemental to K082937; other supplements not merged"
       ],
       "quality_flags": [
         "Exact UDI matches; variant/config boundaries preserved"
