@@ -136,7 +136,7 @@
       "model": "MAC 2000",
       "category": "ecg_defibrillation",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -149,13 +149,37 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 15 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf13/K133622.pdf",
+          "title": "FDA K133622 510(k) Summary — GE MAC 2000 ECG Analysis System (7 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Device description (K133622 p1-2)",
+          "value": "MAC 2000 ECG analysis system prints/displays multiple leads of ECG data; capable of acquiring 2 additional ECG leads beyond classic 12-lead acquisition; provides ECG measurement in resting and stress modes; supports arrhythmia mode; Hookup advisor advises poor lead quality based on noise; full-size reports, alphanumeric keyboard, integrated 7-inch color display, integrated thermal writer for real-time continuous waveform/data and non-real-time reports",
+          "source": "K133622 p1-2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Options/connectivity (p2)",
+          "value": "Optional transmission/reception of ECG data and download of orders/patient demographics to/from central ECG cardiovascular information system; PDF export; optional internal memory and removable storage for resting ECG records; optional barcode reader; Clinical Trials Data Guard and audit trail options; can be used as portable unit",
+          "source": "K133622 p2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Classification/predicates",
+          "value": "Electrocardiograph 21 CFR 870.2340 DPS; Programmable Diagnostic Computer 870.1425 DQK; Transmitter/Receiver, Electrocardiograph, Telephone 870.2920 DM1 (OCR shows DM1); Class II; prescription; predicates MAC 1600, MAC 5500, MAC 800",
+          "source": "K133622 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Exact ECG lead count/extra lead derivation not overinterpreted; summary says 2 additional ECG leads beyond classic 12-lead acquisition",
+        "UDI no match; do not fabricate UDI",
+        "No independent clinical evidence extracted"
       ],
       "quality_flags": [
         "No exact UDI; C-level gap"
