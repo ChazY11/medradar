@@ -44,7 +44,7 @@
       "model": "TruSignal SpO2",
       "category": "sensors_oximetry",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -78,16 +78,36 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 9 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf9/K093881.pdf",
+          "title": "FDA K093881 510(k) — TruSignal SpO2 Sensors and Interconnect Cables (9 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K093881)",
+          "value": "TruSignal SpO2 Sensors and Interconnect Cables connect to patient monitors; TS-F-D Finger Sensor reusable, continuous non-invasive arterial SpO2 and pulse rate monitoring, patient weight >20 kg (>44 lb); TS-E-D Ear Sensor reusable, headband single-patient use, >10 kg (>22 lb); TS-W-D Wrap Sensor reusable, tape and foam wrap single-patient use, >3 kg (>6.6 lb); prescription use",
+          "source": "K093881 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device/regulatory boundary",
+          "value": "Pulse oximeter sensors and interconnect cables connecting to patient monitors (sensor accessory, not standalone monitor); Class II 21 CFR 870.2700 DQA and 870.2710 DPZ; K093881 (2010-03-12); predicates K062576, K040831, K021955, K992323; other TruSignal sensors K101871/K103802/K132696 and modules K260656 separate",
+          "source": "K093881 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Sensor cables, not standalone host monitor; accuracy numeric tables not extracted; UDI multi-config mapping pending; K101871/K103802/K132696/K260656 separate"
       ],
       "quality_flags": [
-        "Exact UDI matches; configuration boundaries kept"
+        "Exact UDI matches; configuration boundaries kept",
+        "Upgraded C->B with K093881 sensor official 510k; accessory boundary noted"
       ]
     },
     {
