@@ -122,6 +122,29 @@ User-agent: CCBot
 Disallow: /
 """.encode("utf-8")
 
+def build_sitemap_xml(base_url: str = "https://medradar.icu") -> bytes:
+    """Build sitemap.xml for reader pages, original flagship and factory verified dossiers."""
+    from xml.sax.saxutils import escape
+
+    base = base_url.rstrip("/")
+    paths = ["/", "/flagship", "/daily", "/library", "/directory", "/map", "/areas", "/compare", "/lineage", "/trials", "/sources", "/radar"]
+    try:
+        from .flagship_pages import SLUGS as _FLEET_SLUGS
+
+        paths += ["/flagship/" + str(slug) for slug in _FLEET_SLUGS.values()]
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        from .factory_verified_data import INDEX as _FACTORY_INDEX
+
+        paths += ["/flagship/" + str(row.get("slug")) for row in (_FACTORY_INDEX.get("rows") or []) if row.get("slug")]
+    except Exception:  # noqa: BLE001
+        pass
+    urls = "".join(f"<url><loc>{escape(base + path)}</loc></url>" for path in dict.fromkeys(paths))
+    return ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+            "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">" + urls + "</urlset>").encode("utf-8")
+
+
 EXPORT_REFUSED = """This is an export endpoint, not a page.
 
 Exports are generated per request and cost seconds of CPU each; automated crawlers
@@ -473,6 +496,17 @@ class AlphaGate:
         if path == "/robots.txt":
             await self._plain(send, 200, ROBOTS_TXT, scope,
                               extra_headers=((b"content-type", b"text/plain; charset=utf-8"),
+                                             (b"cache-control", b"public, max-age=3600")))
+            return
+        if path == "/sitemap.xml":
+            host = ""
+            for hk, hv in (scope.get("headers") or []):
+                if bytes(hk).lower() == b"host":
+                    host = bytes(hv).decode("latin-1", "ignore")
+                    break
+            base = "https://" + (host if host and all(c.isalnum() or c in ".-:" for c in host) else "medradar.icu")
+            await self._plain(send, 200, build_sitemap_xml(base), scope,
+                              extra_headers=((b"content-type", b"application/xml; charset=utf-8"),
                                              (b"cache-control", b"public, max-age=3600")))
             return
         if path.startswith("/download") and _crawler_name(scope):
