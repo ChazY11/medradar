@@ -1,0 +1,61 @@
+{
+  "schema": "medradar.scale-001.new-target-research.v1",
+  "product_id": "SCALE-001-P1-HEARTSTART-XLPLUS",
+  "brand": "Philips",
+  "manufacturer": "Philips Medical Systems",
+  "model": "HeartStart XL+ (HCNOCTN88 / M4735A)",
+  "product_name": "Philips HeartStart XL+ Defibrillator/Monitor",
+  "category": "ecg_defibrillator",
+  "existing_flagship": false,
+  "research_priority": "P1",
+  "identity": {
+    "fda_510k": [
+      {
+        "k": "K110825",
+        "device": "PHILIPS HEARTSTART XL+, PHILIPS HEARTSTART EXTERNAL PADDLES, PHILIPS MULTIFUNCTION ELECTRODES",
+        "applicant": "Philips Medical Systems",
+        "decision": "2012-02-16"
+      },
+      {
+        "k": "K133659",
+        "device": "HEARTSTART XL+ DEFIBRILLATOR/MONITOR WITH END-TIDAL CARBON DIOXIDE MONITORING",
+        "applicant": "Philips Medical Systems",
+        "decision": "2015-01-23"
+      }
+    ],
+    "udi_di": null,
+    "product_page_code": "HCNOCTN88",
+    "note": "References to M4735A appear in XL-series IFU; product page HCNOCTN88; exact UDI for XL+ unit not found. UDI query brand HeartStart XL+ + Philips returned only SLA Battery (989803107041, UDI 00884838002760), an accessory, not the unit."
+  },
+  "sources": [
+    {
+      "url": "https://api.fda.gov/device/510k.json?search=device_name%3AHeartStart%20AND%20applicant%3APhilips&limit=30",
+      "title": "openFDA 510(k) HeartStart Philips (K110825/K133659 XL+ records)",
+      "evidence_grade": "A"
+    },
+    {
+      "url": "https://acc.philips.ca/healthcare/product/HCNOCTN88/heartstart-xl-plus-defibrillator-monitor",
+      "title": "Philips Canada HeartStart XL+ official product page",
+      "access": "web_fetch HTTP200 81,681 bytes; specs JS-rendered, terms not found",
+      "evidence_grade": "C"
+    },
+    {
+      "url": "https://www.spitalpsihiatriecavnic.ro/assets/docs/XL_Instructions_for_Use_(IFU)_M4735A_(ROM).pdf",
+      "title": "XL-series IFU M4735A (third-party host; not used as primary)",
+      "access": "search-indexed PDF; not treated as verified official source in this round",
+      "evidence_grade": "C"
+    }
+  ],
+  "parameters": [],
+  "not_verified": [
+    "Official numeric specs (dimensions/weight/battery/defib energy/modes/pacing/SpO2/NBP/EtCO2) not extracted; page JS rendered or PDFs not parsed",
+    "Exact UDI-DI for HeartStart XL+ unit not found (SLA battery accessory UDI excluded)",
+    "Full IFU/clinical/regulatory details pending"
+  ],
+  "grade": "C",
+  "quality_flags": [
+    "K110825 and K133659 confirm HeartStart XL+ 510k; do not mix HeartStart Intrepid/FRx/XL (non-plus) or battery accessory",
+    "UDI result is SLA battery accessory only (989803107041) — not the monitor/defibrillator unit",
+    "No parameters fabricated"
+  ]
+}
