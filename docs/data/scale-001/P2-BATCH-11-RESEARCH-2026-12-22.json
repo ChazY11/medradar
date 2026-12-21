@@ -92,7 +92,7 @@
       "model": "Voluson Expert 22",
       "category": "ultrasound_imaging",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -105,16 +105,37 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 11 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf22/K220358.pdf",
+          "title": "FDA K220358 510(k) — Voluson Expert 22/20/18 Diagnostic Ultrasound Systems (11 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Device description (K220358)",
+          "value": "Voluson Expert 22/20/18: full-featured Track 3 ultrasound systems primarily for general radiology and specialized for OB/GYN with real-time 3D/4D acquisition; mobile console with keyboard control panel, color LCD/TFT touch panel, color video display, optional image storage/printing; comprehensive networking and DICOM; variety of linear, curved linear, matrix phased array transducers including mechanical/electronic scanning; probes include RIC5-9-D, IC5-9-D, RIC6-12-D, 9L-D, 11L-D, ML6-15-D, RAB6-D, C1-6-D, C2-9-D, M5Sc-D, RM7C, eM6CG3, 6S-D/L18-18i-D, RSP6-16-D, new RIC10-D",
+          "source": "K220358 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/family boundary",
+          "value": "Ultrasonic pulsed doppler imaging system, 21 CFR 892.1550, Class II, product codes IYN/IYO/ITX; K220358 (Dated 2022-04-28, received 2022-04-29) covers Voluson Expert 22/20/18 family; full Indications for Use page not successfully extracted (text encoding/position) — do not claim complete clinical application list; later K231965/K242168/K252328/K261933 separate",
+          "source": "K220358 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Full indications/clinical application table not extracted from K220358; device description + family clearance used",
+        "Expert 22-specific numeric/display/probe performance not isolated; UDI mapping pending; later updates separate"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K220358 family official 510k; full indications table pending"
       ]
     },
     {
