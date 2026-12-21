@@ -1,6 +1,6 @@
 # Facial Beauty Device (Facial Mask LED Beauty Device A-901; Facial LED & EMS Beauty Device A-902; Facial Mask LED & EMS Beauty Device A-907) — 医疗器械技术档案
 
-> 质量状态：partial · Founder 2026-12-22 批量批准；自动质检 draft_partial；证据等级 C；非独立临床复核
+> 质量状态：verified · Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核
 
 ## 摘要
 本文件为 K260767 的 FDA 510(k) 许可函及摘要节选，涉及 Kam Yuen Plastic Products, Ltd. 的 Facial Beauty Device，包括 A-901、A-902、A-907 三个型号。该器械按 21 CFR 878.4810 归为 Class II，产品代码为 OHS、OLP、NFO、IRO。FDA 认定其与已上市 predicate 器械实质等同。
@@ -14,6 +14,8 @@
 ## 关键参数
 - 防护眼镜波长覆盖范围：400 nm（用户自备专业防护眼镜需满足的最低光学规格之一）
 - 防护眼镜光密度：≥ 6.0（用户自备专业防护眼镜需满足的最低光学规格之一）
+
+- 蓝光/红光发射波长：415±10 / 630±10 nm
 
 ## 组成部分
 - 当前公开摘要未列明可核验部件。

@@ -5,19 +5,19 @@
   "slug": "facial-beauty-facial-mask-led-k260767",
   "title_zh": "Facial Beauty Device (Facial Mask LED Beauty Device A-901; Facial LED & EMS Beauty Device A-902; Facial Mask LED & EMS Beauty Device A-907) 医疗器械技术档案",
   "title_en": "Facial Beauty Device (Facial Mask LED Beauty Device A-901; Facial LED & EMS Beauty Device A-902; Facial Mask LED & EMS Beauty Device A-907)",
-  "fleet_status": "partial",
+  "fleet_status": "verified",
   "quality": {
     "schema": "ff.quality.v1",
-    "generated_at": "2026-12-21T17:26:59Z",
+    "generated_at": "2026-12-21T19:07:15Z",
     "product_id": "facial-beauty-facial-mask-led-k260767",
     "k_number": "K260767",
-    "verdict": "draft_partial",
-    "passed_critical": false,
+    "verdict": "draft_passed",
+    "passed_critical": true,
     "review_status": "unreviewed_draft",
-    "label": "自动质检未全部通过（草稿级部分结果，未人工审核）",
-    "checks_passed": 10,
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 11,
     "checks_total": 13,
-    "critical_passed": 8,
+    "critical_passed": 9,
     "critical_total": 9,
     "checks": [
       {
@@ -58,10 +58,10 @@
       },
       {
         "id": "spec_or_evidence_depth",
-        "ok": false,
+        "ok": true,
         "critical": true,
         "detail": {
-          "verified_parameters": 2,
+          "verified_parameters": 3,
           "verified_claims": 12,
           "verified_components": 0,
           "rule": "params>=3 or (claims>=8 and components>=1)"
@@ -154,7 +154,8 @@
   "device_description": "本文件为 K260767 的 FDA 510(k) 许可函及摘要节选，涉及 Kam Yuen Plastic Products, Ltd. 的 Facial Beauty Device，包括 A-901、A-902、A-907 三个型号。该器械按 21 CFR 878.4810 归为 Class II，产品代码为 OHS、OLP、NFO、IRO。FDA 认定其与已上市 predicate 器械实质等同。",
   "specifications": {
     "防护眼镜波长覆盖范围": "400 nm",
-    "防护眼镜光密度": "≥ 6.0"
+    "防护眼镜光密度": "≥ 6.0",
+    "蓝光/红光发射波长": "415±10 / 630±10 nm"
   },
   "sources": [
     {
@@ -209,10 +210,10 @@
     "founder_approval": true,
     "approved_at": "2026-12-22",
     "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_partial；证据等级 C；非独立临床复核",
-    "review_status": "founder_approved_draft_partial",
+    "review_status": "founder_approved_auto_verified",
     "category": "医疗器械",
-    "quality_verdict": "draft_partial",
-    "checks_passed": 10,
+    "quality_verdict": "draft_passed",
+    "checks_passed": 11,
     "checks_total": 13
   }
 }

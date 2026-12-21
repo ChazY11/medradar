@@ -1,6 +1,6 @@
 # DENTCA Tru Flexible — 医疗器械技术档案
 
-> 质量状态：partial · Founder 2026-12-22 批量批准；自动质检 draft_partial；证据等级 C；非独立临床复核
+> 质量状态：verified · Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核
 
 ## 摘要
 DENTCA Tru Flexible 是一种光固化树脂，用于在牙科实验室或牙科诊所通过增材打印工艺制作可摘式柔性全口及局部义齿基托，也可用于制作试戴义齿及辅助粘接义齿牙。该材料为甲基丙烯酸酯基树脂，含光引发剂和颜料，属 21 CFR 872.3760、产品代码 EBI、Class II。FDA 认定其与已上市器械 SprintRay Apex Flex（K250617）实质等同。

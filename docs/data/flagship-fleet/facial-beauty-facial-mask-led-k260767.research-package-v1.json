@@ -2,7 +2,7 @@
   "schema": "flagship-fleet-research-package-v1",
   "product_id": "facial-beauty-facial-mask-led-k260767",
   "slug": "facial-beauty-facial-mask-led-k260767",
-  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "generated_at": "2026-12-21T19:07:15Z",
   "title_zh": "Facial Beauty Device (Facial Mask LED Beauty Device A-901; Facial LED & EMS Beauty Device A-902; Facial Mask LED & EMS Beauty Device A-907) 医疗器械技术档案",
   "title_en": "Facial Beauty Device (Facial Mask LED Beauty Device A-901; Facial LED & EMS Beauty Device A-902; Facial Mask LED & EMS Beauty Device A-907)",
   "executive_summary_zh": "本文件为 K260767 的 FDA 510(k) 许可函及摘要节选，涉及 Kam Yuen Plastic Products, Ltd. 的 Facial Beauty Device，包括 A-901、A-902、A-907 三个型号。该器械按 21 CFR 878.4810 归为 Class II，产品代码为 OHS、OLP、NFO、IRO。FDA 认定其与已上市 predicate 器械实质等同。",
@@ -34,6 +34,16 @@
       "parameter": "防护眼镜光密度",
       "value": "≥ 6.0",
       "condition": "用户自备专业防护眼镜需满足的最低光学规格之一",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Facial Beauty Device (Facial Mask LED Beauty Device A-901; Facial LED & EMS Beauty Device A-902; Facial Mask LED & EMS Beauty Device A-907)"
+    },
+    {
+      "parameter": "蓝光/红光发射波长",
+      "value": "415±10 / 630±10 nm",
+      "condition": "公开 510(k) Summary 描述的 LED 发射波长",
       "source_ids": [
         "S01"
       ],
