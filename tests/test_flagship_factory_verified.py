@@ -35,7 +35,7 @@ def test_factory_verified_page_is_separate_and_real():
     slug = "omnifit-20-series-i-insert-k261624"
     page = fp.factory_verified_html(slug)
     assert page is not None
-    for needle in ("批次核验档案（代理核验）", "FLAGSHIP FACTORY-001", "K261624", "Howmedica Osteonics", "07613327022827",
+    for needle in ("批次核验档案（代理核验）", "FLAGSHIP FACTORY-001", "K261624", "scope=\"col\"", "aria-labelledby=\"fv-params\"", "lang=\"en\"", "<time datetime=", "fv-table-wrap", "Howmedica Osteonics", "07613327022827",
                    "https://www.accessdata.fda.gov/", f"/flagship/{slug}/report.pdf", "核验版报告 PDF", "阅读边界", "加速老化验证货架期", "p.10"):
         assert needle in page, needle
     assert "fetched 2026" not in page and "HTTP 200" not in page
@@ -48,6 +48,8 @@ def test_factory_section_is_on_flagship_index_alongside_ten_flagships():
     _skip()
     html = fp.index_html()
     assert 'id="factory-verified"' in html
+    assert 'content-visibility:auto' in html and 'contain-intrinsic-size:auto 260px' in html
+    assert 'scroll-margin-top:84px' in html
     assert "批次核验档案（代理核验 · 11 款）" in html
     assert "/flagship/omnifit-20-series-i-insert-k261624" in html
     assert "/flagship/intellivue-mx850" in html

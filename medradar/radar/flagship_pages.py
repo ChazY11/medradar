@@ -126,7 +126,7 @@ def factory_verified_html(slug):
             '<tr><td>' + _e(str(p.get("parameter") or "参数")) + '</td><td>' + _e(str(p.get("value") or ""))
             + ((' ' + _e(str(p.get("unit"))) ) if p.get("unit") else "")
             + '</td><td>' + _e(str(p.get("source_excerpt") or "—")) + '</td></tr>' for p in specs if isinstance(p, dict))
-        spec_html = '<table class="fv-table"><thead><tr><th>参数</th><th>已核实值</th><th>来源摘录（C 级 / 未人工重核）</th></tr></thead><tbody>' + rows + '</tbody></table>'
+        spec_html = '<div class="fv-table-wrap" role="region" aria-label="已核实关键参数表" tabindex="0"><table class="fv-table" aria-labelledby="fv-params"><thead><tr><th scope="col">参数</th><th scope="col">已核实值</th><th scope="col">来源摘录（C 级 / 未人工重核）</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
     else:
         spec_html = '<p class="fp-small">未提取到可核验的数值参数；具体缺口见下方限制。</p>'
     srcs = []
@@ -157,21 +157,22 @@ def factory_verified_html(slug):
              '.fv-meta div{border:1px solid var(--fp-line);border-radius:8px;padding:8px 10px;background:#fff}'
              '.fv-meta b{display:block;font-size:11px;color:var(--fp-muted)}'
              '.fp-back-row a{display:inline-flex;align-items:center;min-height:44px;margin-right:12px}'
+             '.fv-table-wrap{overflow-x:auto;max-width:100%}'
              '</style>')
     body = (style + '<div class="fp fv-detail"><nav class="fp-crumb" aria-label="面包屑"><a href="/flagship">旗舰技术档案</a> <span aria-hidden="true">/</span> '
             '<a href="/flagship#factory-verified">批次核验档案</a> <span aria-hidden="true">/</span> <span>' + title + '</span></nav>'
             '<div class="fv-badge">FLAGSHIP FACTORY-001 · 批次核验档案（代理核验）</div>'
-            '<h1>' + title + '</h1><p class="fp-sub">' + ten + '</p>'
+            '<h1>' + title + '</h1><p class="fp-sub" lang="en">' + ten + '</p>'
             '<div class="fp-focusbox"><b>阅读边界：</b>本页为 200 款自动化流水线中通过官方契约 QA 零失败与代理核验的批次档案，并非既有十旗舰完整档案；草稿/核验信息与限制逐项列出，不补写未公开或未核实内容。</div>'
             '<div class="fv-meta"><div><b>K 号</b>' + _e(str(idn.get("k_number") or "—")) + '</div><div><b>申请人 / 制造商</b>'
             + _e(str(idn.get("manufacturer") or "—")) + '</div><div><b>产品代码</b>' + _e(str(idn.get("product_code") or "—"))
-            + '</div><div><b>UDI-DI</b>' + _e(str(idn.get("udi_di") or "—")) + '</div><div><b>核验时间</b>'
-            + _e(str(rev.get("reviewed_at") or "—")) + '</div><div><b>核验者</b>' + _e(str(rev.get("reviewer") or "—")) + '</div></div>'
-            '<h2>已核实关键参数</h2>' + spec_html +
+            + '</div><div><b>UDI-DI</b>' + _e(str(idn.get("udi_di") or "—")) + '</div><div><b>核验时间</b><time datetime="'
+            + _e(str(rev.get("reviewed_at") or "")) + '">' + _e(str(rev.get("reviewed_at") or "—")) + '</time></div><div><b>核验者</b>' + _e(str(rev.get("reviewer") or "—")) + '</div></div>'
+            '<h2 id="fv-params">已核实关键参数</h2>' + spec_html +
             '<h2>公开来源与证据</h2><p class="fp-small">证据条目 ' + str(d.get("evidence_count") or 0) + ' 条 · 论文/专利候选：'
             + str(cand.get("publications") or 0) + ' / ' + str(cand.get("patents") or 0) + '（候选，未经人工逐条确认）</p>' + src_html +
             '<h2>核验依据与限制</h2><p class="fp-small">核验依据：' + _e(str(rev.get("basis") or "官方契约 QA 零失败 + 自动质检 draft_passed + 代理核验")) + '</p>' + lim_html +
-            '<p><a class="fp-orig" href="' + _e(str(pdf.get("file") or ("/flagship/" + slug + "/report.pdf"))) + '" rel="noopener">下载核验版报告 PDF（草稿候选 + FDA 原始文件附录）↓</a></p>'
+            '<p><a class="fp-orig" href="' + _e(str(pdf.get("file") or ("/flagship/" + slug + "/report.pdf"))) + '" rel="noopener" aria-label="下载核验版报告 PDF（草稿候选 + FDA 原始文件附录）">下载核验版报告 PDF（草稿候选 + FDA 原始文件附录）↓</a></p>'
             '<p class="fp-small">核验版 PDF：' + str(pdf.get("pages") or 0) + ' 页（候选 ' + str(pdf.get("candidate_pages") or 0) + ' 页 + FDA 原始附录 '
             + str(pdf.get("source_pages") or 0) + ' 页），SHA256 ' + _e(str(pdf.get("sha256") or "")[:16]) + '…；原始文件：'
             + (('<a href="' + _e(str(pdf.get("source_url") or "")) + '" target="_blank" rel="noopener noreferrer">FDA 510(k) Summary ↗</a>') if pdf.get("source_url") else '—') + '</p>'
@@ -1936,7 +1937,8 @@ def generic_product_html(name: str) -> str:
         for k, v in list((data.get("specifications") or {}).items())[:4]:
             fact_cards.append(f'<div class="fp-stat"><b>{_e(_g_clip(k, 20))}</b><span>{_e(_g_clip(v, 90))}</span></div>')
     keygrid = "".join(fact_cards)
-    hero = f'''<style>{PAGE_CSS}</style><div class="fp">
+    hero = f'''<style>{PAGE_CSS}
+</style><div class="fp">
 <div class="fp-hero fp-hero--product">
 <nav class="fp-crumb" aria-label="面包屑"><a href="/flagship">旗舰技术档案</a> <span aria-hidden="true">/</span> <span>{_e(title)}</span></nav>
  <div class="fp-hero-grid">
@@ -2295,7 +2297,10 @@ def index_html(q: str = "", cat: str = "") -> str:
             href += ("&" if "?" in href else "?") + "q=" + quote(focus)
         chips.append('<a class="fp-chip' + (' fp-chip--accent' if active else '') + '" href="' + _e(href) + '">' + _e(c) + '</a>')
     catbar = '<div class="fp-chips" role="group" aria-label="按医疗器械领域筛选" style="margin:14px 0 0">' + "".join(chips) + '</div>'
-    body=f'''<style>{PAGE_CSS}</style><div class="fp">
+    body=f'''<style>{PAGE_CSS}
+.fp-index-grid>.fp-card{{content-visibility:auto;contain-intrinsic-size:auto 260px}}
+#factory-verified{{scroll-margin-top:84px}}
+</style><div class="fp">
 <div class="fp-index-head">
   <div class="fp-eyebrow">MedRadar Intelligence · 旗舰技术档案</div>
   <h1>旗舰技术档案</h1>
