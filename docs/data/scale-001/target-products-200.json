@@ -2633,8 +2633,8 @@
     },
     {
       "product_id": "SCALE-001-144",
-      "brand": "Baxter",
-      "manufacturer": "Baxter",
+      "brand": "B. Braun",
+      "manufacturer": "B. Braun Medical Inc.",
       "model": "Infusomat Space",
       "product_name_zh": "百特 Infusomat Space 输注泵",
       "product_name_en": "Infusomat Space",
@@ -2647,7 +2647,8 @@
       "identity_confidence": "model_seed_pending_registry_verification",
       "expected_source_coverage": "expected_official_page+UDI+regulatory; IFU subject to availability",
       "existing_flagship": false,
-      "source_discovery_hint": "优先厂商官方产品页/IFU/技术数据；以精确型号查询 openFDA UDI/510(k)/PMA 并核对品牌与型号，禁止用同系列其他型号或同UDI跨品牌记录补齐参数。"
+      "source_discovery_hint": "优先厂商官方产品页/IFU/技术数据；以精确型号查询 openFDA UDI/510(k)/PMA 并核对品牌与型号，禁止用同系列其他型号或同UDI跨品牌记录补齐参数。",
+      "brand_correction": "2026-12-22: target seed listed Baxter; corrected to B. Braun per FDA 510(k) K142596/K062700/K083689 applicants B.Braun Medical; product brand Infusomat Space"
     },
     {
       "product_id": "SCALE-001-145",
@@ -2670,7 +2671,7 @@
     {
       "product_id": "SCALE-001-146",
       "brand": "Baxter",
-      "manufacturer": "Baxter",
+      "manufacturer": "Baxter Healthcare Corporation",
       "model": "Sigma Spectrum",
       "product_name_zh": "百特 Sigma Spectrum 输注泵",
       "product_name_en": "Sigma Spectrum",
