@@ -277,7 +277,7 @@
       "model": "Servo-n",
       "category": "ventilator",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -290,16 +290,31 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 4 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/K151814.pdf",
+          "title": "FDA K151814 510(k) — SERVO-U/n Ventilator System (12 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Family clearance (K151814, Servo-U/n)",
+          "value": "K151814 covers SERVO-U/n Ventilator System available in two models SERVO-U and SERVO-n; Servo-n is a distinct model sharing the family clearance; indications page lists Servo-n separately (first line: neonatal and ...; specific full Servo-n text not extracted). Family grade B evidence is used for Servo-n; do not transfer Servo-u numeric specs.",
+          "source": "K151814",
+          "status": "verified_regulatory_family_only"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified in this batch",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Servo-n-specific full indications/population/ventilation modes/numeric ranges not isolated from K151814 in this round; only shared family clearance verified",
+        "UDI configuration mapping pending; Servo-u numeric specs not transferred"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with shared K151814 family evidence; Servo-n-specific details pending"
       ]
     },
     {
