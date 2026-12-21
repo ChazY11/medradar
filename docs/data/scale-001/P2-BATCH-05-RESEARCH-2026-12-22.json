@@ -377,7 +377,7 @@
       "model": "Primus",
       "category": "anesthesia_machine",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -390,17 +390,39 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 5 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf4/K042607.pdf",
+          "title": "FDA K042607 510(k) — PRIMUS US (6 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Device description/indications (K042607)",
+          "value": "Primus US continuous flow anesthesia system delivering anesthetic vapor, automatic and manual ventilation, monitoring of ventilation, inspired/expired gas and agent identification; indicated for manually assisted or automatic ventilation and delivery of gases, anesthetic vapor, monitoring O2/CO2 concentration, breathing pressure, respiratory volume, anesthetic agent identification/concentration; intended as inhalation anesthesia machine for operating, induction and recovery rooms; use with rebreathing systems, semi-closed to virtually closed low-flow/minimal-flow techniques, and non-rebreathing systems; O2/N2O/AIR via medical gas pipeline or externally mounted cylinders; anesthetic agent via vaporizers mounted on machine; integrated electronic monitoring O2/pressure/volume and patient gas; color screen with rotary knob, hard keys/soft keys; federal law restricts sale by/on order of physician",
+          "source": "K042607 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/model boundary",
+          "value": "Gas Machine For Anesthesia, Class II, 21 CFR 868.5160, product code BSZ; K042607 PRIMUS US by Draeger Medical; K081447 fourth gas module with CO2 for PRIMUS US APOLLO separate; Perseus A500/Atlan A350 separate",
+          "source": "K042607 p1 + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Tidal volume/pressure numeric ranges/IFU not extracted",
+        "UDI not confirmed; do not fabricate UDI",
+        "K081447 accessory separate"
       ],
       "quality_flags": [
         "No exact UDI; C-level gap",
-        "Accessory (O2 pressure reducer) excluded from Primus device identity"
+        "Accessory (O2 pressure reducer) excluded from Primus device identity",
+        "Upgraded C->B with K042607 official 510k"
       ]
     },
     {
