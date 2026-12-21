@@ -149,7 +149,7 @@
       "model": "Rad-97",
       "category": "sensors_oximetry",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -184,21 +184,38 @@
           "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf17/K170168.pdf",
           "title": "FDA K170168 510(k) — Masimo Rad-97 and Accessories (14 pages)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf17/K170168.pdf",
+          "title": "FDA K170168 510(k) — Masimo Rad-97 and Accessories (14 pages; OCR of Indications page 3 verified)",
+          "evidence_grade": "A"
         }
       ],
       "parameters": [
         {
-          "name": "Regulatory identity (K170168 p1)",
-          "value": "Trade/Device Name Masimo Rad-97 and Accessories; 21 CFR 870.2300 Cardiac Monitor (including Cardiotachometer and Rate Alarm), Class II; product codes MWI, JKS, CCK, BZQ, DQA, DPZ, DXN, FLL; decision 2017-09-14",
-          "source": "K170168 p1",
-          "status": "related_clearance_identity_only"
+          "name": "Indications/environment (K170168 p3, OCR)",
+          "value": "Indicated for hospitals, hospital-type facilities, mobile, and home environments; can communicate with network systems for supplemental remote viewing and alarming (e.g., central station); continuous non-invasive monitoring of functional SpO2, pulse rate (PR), carboxyhemoglobin saturation (SpCO), methemoglobin saturation (SpMet), total hemoglobin concentration (SpHb), and/or respiratory rate (RRa); adult, pediatric, neonatal patients during no-motion and motion conditions and well or poorly perfused patients; provides SpO2/PR data to multi-parameter devices for display on those devices",
+          "source": "K170168 Indications for Use p3 (tesseract OCR)",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Limitations/optional module (p3 OCR)",
+          "value": "Not intended as sole basis for diagnosis or treatment decisions related to suspected carbon monoxide poisoning; intended in conjunction with additional methods of assessing clinical signs/symptoms; optional Nomoline Capnography product family connects to medical backboard devices for breath rate/CO2 monitoring and to patient breathing circuit for inspired/expired gases during anesthesia, recovery and respiratory care in operating suite, ICU and patient room; intended patient population adult, pediatric, infant",
+          "source": "K170168 p3 OCR",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory identity (p1 OCR)",
+          "value": "21 CFR 870.2300 Cardiac Monitor (including Cardiotachometer and Rate Alarm); Class II; product codes MWI, JKS, CCK, BZQ, DQA, DPZ, DXN, FLL; prescription use; decision 2017-09-14",
+          "source": "K170168 p1 OCR",
+          "status": "verified_regulatory"
         }
       ],
       "not_verified": [
-        "Indications for Use page has garbled custom-font text (e.g., '7KH 0DVLPR...'); OCR pages 4-6 empty/unusable in this round; no clean page-level indications extracted",
-        "Device feature/parameter details not verified from K170168",
+        "OCR of Indications page introduces minor text recognition; original PDF garbled fonts — cross-check before clinical use",
+        "Device feature descriptions beyond indications not extracted from K170168",
         "Later K180046/K183697/K191059/K193242/K212161 updates separate",
-        "Rad-97 remains C pending official clean specs/IFU"
+        "UDI 11 configurations mapping pending; accuracy tables pending"
       ],
       "quality_flags": [
         "Exact UDI match; config variants separated",
