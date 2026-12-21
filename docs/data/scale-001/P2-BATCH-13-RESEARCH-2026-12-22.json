@@ -1,0 +1,381 @@
+{
+  "schema": "medradar.scale-001.p2-batch.v1",
+  "batch": "P2-BATCH-13",
+  "generated_at": "2026-12-22",
+  "target_count": 10,
+  "exact_udi_targets": 4,
+  "products": [
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-145",
+      "brand": "Baxter",
+      "model": "Perfusor Space",
+      "category": "infusion",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 13 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-146",
+      "brand": "Baxter",
+      "model": "Sigma Spectrum",
+      "category": "infusion",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "35700BAX2",
+            "brand": "SIGMA Spectrum Infusion Pump",
+            "udi_di": "00085412498683",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 1,
+        "udi_di": "00085412498683",
+        "status": "exact_udi_found_multi_config",
+        "note": "Exact UDI match; configs/variants separated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 13 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI match; configs separated"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-147",
+      "brand": "ICU Medical",
+      "model": "Plum 360",
+      "category": "infusion",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "300100409",
+            "udi_di": "M3353001004091"
+          },
+          {
+            "model": "1385201",
+            "udi_di": "M33513852011"
+          },
+          {
+            "model": "300100414",
+            "udi_di": "M3353001004141"
+          },
+          {
+            "model": "300100406",
+            "udi_di": "M3353001004061"
+          }
+        ],
+        "exact_udi_count": 4,
+        "udi_di": "M3353001004091",
+        "status": "exact_udi_found_multi_config",
+        "note": "9 UDI results total; 4 representative configs recorded; ICU Medical, Inc."
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 13 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI match; configs separated"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-148",
+      "brand": "ICU Medical",
+      "model": "CADD-Solis",
+      "category": "infusion",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 13 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-149",
+      "brand": "Medtronic",
+      "model": "MiniMed 780G",
+      "category": "infusion",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "MMT-1884",
+            "udi_di": "00199150047000",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "MMT-1894",
+            "udi_di": "00199150047048",
+            "mri": "MR Unsafe"
+          },
+          {
+            "model": "MMT-1884",
+            "udi_di": "00199150047024",
+            "mri": "MR Safe"
+          },
+          {
+            "model": "MMT-1894MD",
+            "udi_di": "00199150047055",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 4,
+        "udi_di": "00199150047000",
+        "status": "exact_udi_found_multi_config",
+        "note": "4 UDI results total; MRI attribute differs by record (one MR Safe, others MR Unsafe) — preserve exactly per UDI record; do not summarize to one MR status"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 13 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI match; configs separated"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-150",
+      "brand": "Medtronic",
+      "model": "MiniMed 770G",
+      "category": "infusion",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 13 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-151",
+      "brand": "Fresenius Kabi",
+      "model": "Agilia SP MC",
+      "category": "infusion",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "Z018735",
+            "brand": "AGILIA SP MC WIFI US",
+            "udi_di": "04086000856058",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 1,
+        "udi_di": "04086000856058",
+        "status": "exact_udi_found_multi_config",
+        "note": "Exact UDI match; configs/variants separated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 13 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI match; configs separated"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-152",
+      "brand": "Fresenius Kabi",
+      "model": "Injectomat MC Agilia",
+      "category": "infusion",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 13 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-153",
+      "brand": "Terumo",
+      "model": "Terufusion TE-SS800",
+      "category": "infusion",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 13 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-154",
+      "brand": "Mindray",
+      "model": "BeneFusion nVP",
+      "category": "infusion",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 13 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    }
+  ]
+}
