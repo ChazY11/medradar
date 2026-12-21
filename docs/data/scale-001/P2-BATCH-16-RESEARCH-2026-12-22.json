@@ -487,7 +487,7 @@
       "model": "EMBLEM S-ICD",
       "category": "cardiovascular_ep",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -500,16 +500,42 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 16 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf11/P110042B.pdf",
+          "title": "FDA P110042 SSED — S-ICD System (41 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (P110042 SSED)",
+          "value": "S-ICD System intended to provide defibrillation therapy for treatment of life-threatening ventricular tachyarrhythmias in patients who do not have symptomatic bradycardia, incessant ventricular tachycardia, or spontaneous frequently recurring ventricular tachycardia that is reliably terminated with anti-tachycardia pacing; unipolar pacemakers contraindicated",
+          "source": "P110042 SSED",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (P110042 SSED)",
+          "value": "Subcutaneous defibrillation system: SQ-RX Model 1010 implantable pulse generator; Q-TRAK Model 3010 subcutaneous electrode; Q-GUIDE Model 4010 electrode insertion tool; Q-TECH Model 2020 programmer; accessories (telemetry wand, magnet, suture sleeve, torque wrench, patient screening tool, SD card); surface ECG-based screening tool to determine sensing adequacy; uses subcutaneously placed electrode and active can for sensing/detecting ventricular arrhythmias and delivering biphasic shocks; post-shock bradycardia demand pacing 50 ppm up to 30 seconds; charges up to 5 maximum energy shocks (80J); defibrillation waveform truncated exponential 50% biphasic between coil and can; shock energy non-programmable except manual/induction testing",
+          "source": "P110042 SSED",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "PMA P110042 (S-ICD System), FDA approval 2012-09-28; later P110042 supplements (EMBLEM, EMBLEM MRI, electrodes, programmer) separate; original EMBLEM-specific model A209/A219 etc not isolated here; UDI mapping pending",
+          "source": "P110042 SSED + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/PMA records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "P110042B SSED describes original S-ICD System; EMBLEM-specific model A209/A219 and later supplements not isolated; UDI mapping pending"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with P110042 SSED; EMBLEM family boundary noted"
       ]
     },
     {
