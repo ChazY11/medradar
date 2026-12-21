@@ -1,0 +1,58 @@
+{
+  "schema": "medradar.scale-001.new-target-research.v1",
+  "product_id": "SCALE-001-P1-COROMETRICS-250CX",
+  "brand": "GE Healthcare",
+  "manufacturer": "GE Healthcare",
+  "model": "Corometrics 250CX Series",
+  "product_name": "GE Corometrics 250cx Series Maternal/Fetal Monitor",
+  "category": "maternal_fetal_monitoring",
+  "existing_flagship": false,
+  "research_priority": "P1",
+  "identity": {
+    "fda_510k": [
+      {
+        "k": "K072976",
+        "device": "MODEL 250CX SERIES MATERNAL/FETAL MONITOR",
+        "applicant": "GE Healthcare",
+        "decision": "2007-12-20"
+      }
+    ],
+    "udi_series_record": {
+      "brand": "COROMETRICS 250CX SERIES",
+      "manufacturer": "WIPRO GE HEALTHCARE PRIVATE LIMITED",
+      "model": "MODEL 259CX",
+      "udi_di": "00840682116367"
+    },
+    "model_note": "UDI record brand is COROMETRICS 250CX SERIES but version/model is 259CX; likely a configuration within 250CX Series. Do not label UDI as exact sole model 250cx; confirm 259CX configuration mapping before use."
+  },
+  "sources": [
+    {
+      "url": "https://api.fda.gov/device/510k.json?search=device_name%3A250cx&limit=30",
+      "title": "openFDA 510(k) K072976 Model 250CX Series (1 record)",
+      "evidence_grade": "A"
+    },
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=brand_name%3A250cx&limit=20",
+      "title": "openFDA UDI COROMETRICS 250CX SERIES / MODEL 259CX (1 record)",
+      "evidence_grade": "A"
+    },
+    {
+      "url": "https://www.gehealthcare.com/middle-east/products/maternal-infant-care/foetal-and-maternal-monitoring/corometrics-250cx-series-maternal-and-foetal-monitor",
+      "title": "GE Healthcare official Corometrics 250cx Series product page",
+      "access": "web_fetch returned HTTP403; search snippet only, not used for numeric params",
+      "evidence_grade": "C"
+    }
+  ],
+  "parameters": [],
+  "not_verified": [
+    "Official GE product page 403; numeric specs not extracted",
+    "Exact mapping of 259CX configuration to 250cx series not confirmed",
+    "Model-specific UDI for base 250cx not confirmed",
+    "Maternal/fetal parameter details from search snippets not used as verified specs"
+  ],
+  "grade": "C",
+  "quality_flags": [
+    "Earlier precheck said 250cx query matched only 259CX; corrected interpretation: brand is COROMETRICS 250CX SERIES (model 259CX), likely series configuration; still not claimed as 250cx base model UDI",
+    "No numeric parameters fabricated"
+  ]
+}
