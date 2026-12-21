@@ -404,16 +404,30 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 16 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://api.fda.gov/device/pma.json?search=trade_name:Aveir AR",
+          "title": "openFDA PMA query — P150035 supplements including AVEIR AR 2 LSP203A",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Partial PMA identity only",
+          "value": "openFDA PMA lists P150035 supplement S029: AVEIR AR 2 LSP203A Leadless Pacemaker (atrial), decision 2025-08-15; supplement S023 Aveir Leadless System 2025-06-17; guessed SSED path P150035S029B.pdf returned 404 HTML; no official indications/specs extracted; grade remains C.",
+          "source": "openFDA PMA",
+          "status": "partial_identity_only"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/PMA records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "P150035 S029 (AVEIR AR 2 LSP203A) listed in openFDA but SSED URL 404; no official indications/specs; remain C"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Partial AVEIR AR PMA identity added; grade remains C"
       ]
     },
     {
