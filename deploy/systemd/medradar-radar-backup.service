@@ -13,7 +13,7 @@ Environment=HOME=/srv/medradar
 Environment=PYTHONUNBUFFERED=1
 Environment=MEDRADAR_RADAR_DIR=/srv/medradar/data/radar
 ExecStart=/srv/medradar/radar-venv/bin/python -m medradar radar backup --destination /srv/medradar/data/radar/backups --keep 14 --json
-TimeoutStartSec=15min
+TimeoutStartSec=45min
 Nice=10
 IOSchedulingClass=idle
 IOSchedulingPriority=7
