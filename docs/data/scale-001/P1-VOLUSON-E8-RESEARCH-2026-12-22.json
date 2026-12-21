@@ -1,0 +1,60 @@
+{
+  "schema": "medradar.scale-001.new-target-research.v1",
+  "product_id": "SCALE-001-P1-VOLUSON-E8",
+  "brand": "GE Healthcare",
+  "manufacturer": "GE Healthcare Austria GmbH & Co OG",
+  "model": "Voluson E8",
+  "product_name": "GE Voluson E8 Diagnostic Ultrasound System",
+  "category": "ultrasound_imaging",
+  "existing_flagship": false,
+  "research_priority": "P1",
+  "identity": {
+    "udi_models": [
+      {
+        "version": "E8 BT16",
+        "udi_di": "00840682100137"
+      },
+      {
+        "version": "E8 BT17",
+        "udi_di": "00840682117944"
+      },
+      {
+        "version": "E8 BT18",
+        "udi_di": "00840682123945"
+      },
+      {
+        "version": "E8 BT21",
+        "udi_di": "00195278016829"
+      }
+    ],
+    "fda_510k": [
+      "K142472 (Voluson E6/E8/E10, 2015-02-10)",
+      "K112213 (Voluson E6/E8/E8 Expert/E10, 2011-09-01)"
+    ]
+  },
+  "sources": [
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=company_name%3A%22GE%20Healthcare%20Austria%20GmbH%20%26%20Co%20OG%22%20AND%20version_or_model_number%3AE8&limit=50",
+      "title": "openFDA UDI exact Voluson E8 4 records",
+      "evidence_grade": "A"
+    },
+    {
+      "url": "https://api.fda.gov/device/510k.json?search=device_name%3AVoluson%20AND%20applicant%3AGE&limit=30",
+      "title": "openFDA 510k Voluson GE (K142472, K112213)",
+      "evidence_grade": "A"
+    }
+  ],
+  "parameters": [],
+  "not_verified": [
+    "Official GE product page/spec table/IFU not extracted",
+    "BT-version-specific performance/display/probe specs pending",
+    "MRI safety not reported in UDI record; do not infer",
+    "Do not mix E10/E8 Expert/Voluson Signature 20"
+  ],
+  "grade": "C",
+  "quality_flags": [
+    "Exact UDI resolved for E8 BT16/BT17/BT18/BT21; only E8 versions accepted",
+    "K142472/K112213 are family clearances including E6/E10/E8 Expert; not E8-only performance claims",
+    "No numeric parameters fabricated"
+  ]
+}
