@@ -2639,7 +2639,7 @@ def test_the_pages_router_mounts_at_the_site_root():
                                       # `/intel` lists the records; `/intel/{event_id}` is one report.
                                       "/intel", "/intel/{event_id}",
                                       # Round 359: the daily brief.
-                                      "/daily", "/daily/{date}",
+                                      "/daily", "/daily/{date}", "/demo",
                                       # Round 383, founder directive 004: MedRadar Voices.
                                       "/voices", "/voices/{date}",
                                       # Round 392: the one stylesheet, cacheable for a year.
