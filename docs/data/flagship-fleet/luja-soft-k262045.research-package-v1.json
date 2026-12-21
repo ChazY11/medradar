@@ -1,0 +1,105 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "luja-soft-k262045",
+  "slug": "luja-soft-k262045",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Luja Soft 医疗器械技术档案",
+  "title_en": "Luja Soft",
+  "executive_summary_zh": "Luja Soft（K262045）是一种间歇性、即用型、无菌、亲水涂层导尿管，带柔性尖端，尖端附近有多个微孔形成引流区，经辐射灭菌。该产品为 Special 510(k)，与 predicate 器械 SpeediCath Soft（K200142）进行实质等同性比较。",
+  "technical_intro_zh": "亲水涂层（PVP 基）导尿管，配盐水加 PEG 的润湿介质；柔性直尖端，尖端附近多个微孔形成引流区；e-beam 灭菌，SAL 10-6。",
+  "identity": {
+    "manufacturer": "Coloplast A.S.",
+    "brand": "Luja Soft",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "EZD",
+    "k_numbers": [
+      "K262045"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "货架期",
+      "value": "18 months",
+      "condition": "提交时为 18 个月，计划 2 年",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Luja Soft"
+    },
+    {
+      "parameter": "无菌保证水平",
+      "value": "10-6 SAL",
+      "condition": "无菌保证水平 SAL 10-6",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Luja Soft"
+    }
+  ],
+  "components": [
+    {
+      "component": "导管本体",
+      "role": "聚氨酯材质导管，带柔性直尖端及微孔引流区",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "微孔引流区",
+      "role": "直尖端附近的多个小孔，形成引流区使尿液流出",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "握持器（Gripper）",
+      "role": "材料为 TPE / SEBS，着色剂为灰色 LLDPE",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "亲水涂层",
+      "role": "聚乙烯吡咯烷酮（PVP）基涂层",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "润湿介质",
+      "role": "含 PEG 的盐水溶液",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "包装",
+      "role": "上下铝箔焊接；内层 PE，外层定向聚酰胺（OPA）与铝，外箔灰色",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供临床研究数据",
+    "未给出流速、抗折稳定性及润湿剂 pH 的具体测试数值或接受标准",
+    "未提供生物相容性测试的具体结果",
+    "未提供各规格（CH10–CH16）的详细尺寸参数",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

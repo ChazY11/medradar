@@ -1,0 +1,127 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "radical-064-reperfusion-catheter-radical-k261089",
+  "slug": "radical-064-reperfusion-catheter-radical-k261089",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Radical 064 Reperfusion Catheter; Radical 076 Reperfusion Catheter; Radical Aspiration Tubing Kit 医疗器械技术档案",
+  "title_en": "Radical 064 Reperfusion Catheter; Radical 076 Reperfusion Catheter; Radical Aspiration Tubing Kit",
+  "executive_summary_zh": "本文件为 Radical 064/076 Reperfusion Catheters 及 Radical Aspiration Tubing Kit 的 510(k) 摘要（K261089），属 21 CFR 870.1250 经皮导管，Class II，产品代码 NRY。导管为无菌一次性血管内导管，配合真空泵和抽吸管路套件用于神经血管内取栓。",
+  "technical_intro_zh": "导管采用聚合物带状和线圈技术以维持稳定性并改变刚度，同时消除沿器械长度的离散过渡；近端粘接鲁尔接头座，远端含亲水涂层、不透射线标记和无创尖端。抽吸管路套件为带开/关流量开关的延长管路组件，连接导管座与真空泵系统收集罐。",
+  "identity": {
+    "manufacturer": "Maduro Medical, Inc.",
+    "brand": "Radical 064 Reperfusion Catheter; Radical 076 Reperfusion Catheter; Radical Aspiration Tubing Kit",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "NRY",
+    "k_numbers": [
+      "K261089"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "Radical 064 内径规格",
+      "value": "0.064 inch",
+      "condition": "Radical 064 Reperfusion Catheter 的内径规格。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Radical 064 Reperfusion Catheter; Radical 076 Reperfusion Catheter; Radical Aspiration Tubing Kit"
+    },
+    {
+      "parameter": "Radical 076 内径规格",
+      "value": "0.076 inch",
+      "condition": "Radical 076 Reperfusion Catheter 的内径规格。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Radical 064 Reperfusion Catheter; Radical 076 Reperfusion Catheter; Radical Aspiration Tubing Kit"
+    },
+    {
+      "parameter": "抽吸管路套件总长度",
+      "value": "112 inch",
+      "condition": "Radical Aspiration Tubing Kit 的总长度。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Radical 064 Reperfusion Catheter; Radical 076 Reperfusion Catheter; Radical Aspiration Tubing Kit"
+    },
+    {
+      "parameter": "抽吸管路套件内径",
+      "value": "0.110 inch",
+      "condition": "Radical Aspiration Tubing Kit 的内径。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Radical 064 Reperfusion Catheter; Radical 076 Reperfusion Catheter; Radical Aspiration Tubing Kit"
+    },
+    {
+      "parameter": "无菌保证水平",
+      "value": "10-6",
+      "condition": "环氧乙烷灭菌的无菌保证水平。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Radical 064 Reperfusion Catheter; Radical 076 Reperfusion Catheter; Radical Aspiration Tubing Kit"
+    }
+  ],
+  "components": [
+    {
+      "component": "Radical 064 Reperfusion Catheter",
+      "role": "无菌一次性血管内导管，可用长度 125–140 cm，内径规格 0.064\"。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Radical 076 Reperfusion Catheter",
+      "role": "无菌一次性血管内导管，可用长度 125–140 cm，内径规格 0.076\"。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Radical Aspiration Tubing Kit",
+      "role": "无菌一次性附件，112\" 长延长管路组件，带开/关流量开关，连接导管座与真空泵系统收集罐。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Luer connector hub",
+      "role": "导管近端粘接的鲁尔接头座。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Distal end features",
+      "role": "远端包括亲水涂层、不透射线标记和无创尖端。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "Radical 064 Reperfusion Catheter 的具体适应证未在文本中给出。",
+    "文本未提供临床研究或人体试验数据。",
+    "文本未提供抽吸泵的具体型号或兼容性清单。",
+    "文本未提供导管爆破压力、拉伸强度等具体数值结果。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

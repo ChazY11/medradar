@@ -1,0 +1,222 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "rx-1-sleep-k253148",
+  "slug": "rx-1-sleep-k253148",
+  "title_zh": "RX-1 Sleep 医疗器械技术档案",
+  "title_en": "RX-1 Sleep",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:43:18Z",
+    "product_id": "rx-1-sleep-k253148",
+    "k_number": "K253148",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 11,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K253148",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "9193d1092756c1d69ff703ad230962f43e3cfbd46a2b16e09031046458fecdc3",
+          "bytes": 3072387
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 14,
+          "chars": 42178,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 5,
+          "verified_claims": 15,
+          "verified_components": 4,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 15
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.75,
+          "rejected": 5
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 6719
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Vivaquant, Inc. Dba Rhythm Express",
+    "brand": "RX-1 Sleep",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "MNR",
+    "k_numbers": [
+      "K253148"
+    ]
+  },
+  "device_description": "RX-1 Sleep 是一种软件即医疗器械（SaMD），为基于云的算法，分析由两款 FDA 已批准设备（Rhythm Express RX-1 mini 与 Viatom 脉搏血氧仪）提供的输入，用于辅助评估成人疑似睡眠呼吸暂停的睡眠相关呼吸障碍。该软件输出生物物理参数并生成综合睡眠报告，供医疗专业人员审阅。",
+  "specifications": {
+    "AHI≥5（3% 血氧下降）灵敏度": "86.63 %",
+    "AHI≥15（4% 血氧下降）灵敏度": "88.54 %",
+    "AHI≥30（4% 血氧下降）特异度": "97.51 %",
+    "姿势检测准确度（ITT）": "94.7 %",
+    "呼吸努力估计准确度（ITT）": "89.1 %"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K253148 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/k253148.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K253148 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K253148%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 RX-1 Sleep",
+      "url": "https://api.fda.gov/device/udi.json?search=RX-1+Sleep",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K253148）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K253148%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K253148）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K253148%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未提供 RX-1 Sleep 算法的具体模型结构、训练数据或版本信息。",
+    "文本未提供软件验证测试的具体结果数值。",
+    "文本未提供姿势与呼吸努力研究的详细人群特征及置信区间说明。",
+    "文本未提供与 NightOwl 参考设备比较的具体数值结果。",
+    "文本未提供网络安全或人因工程测试的具体结果。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 11,
+    "checks_total": 13
+  }
+}

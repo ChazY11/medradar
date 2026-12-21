@@ -1,0 +1,218 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "facial-beauty-facial-mask-led-k260767",
+  "slug": "facial-beauty-facial-mask-led-k260767",
+  "title_zh": "Facial Beauty Device (Facial Mask LED Beauty Device A-901; Facial LED & EMS Beauty Device A-902; Facial Mask LED & EMS Beauty Device A-907) 医疗器械技术档案",
+  "title_en": "Facial Beauty Device (Facial Mask LED Beauty Device A-901; Facial LED & EMS Beauty Device A-902; Facial Mask LED & EMS Beauty Device A-907)",
+  "fleet_status": "partial",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T17:26:59Z",
+    "product_id": "facial-beauty-facial-mask-led-k260767",
+    "k_number": "K260767",
+    "verdict": "draft_partial",
+    "passed_critical": false,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检未全部通过（草稿级部分结果，未人工审核）",
+    "checks_passed": 10,
+    "checks_total": 13,
+    "critical_passed": 8,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K260767",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "deab3eaf100b37359352e1e0312df3e0e01f5e261c9251eebed4468454eb3ae1",
+          "bytes": 731181
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 27,
+          "chars": 69774,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": false,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 2,
+          "verified_claims": 12,
+          "verified_components": 0,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 12
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 1.0,
+          "rejected": 0
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 4999
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 6
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Kam Yuen Plastic Products , Ltd.",
+    "brand": "Facial Beauty Device (Facial Mask LED Beauty Device A-901; Facial LED & EMS Beauty Device A-902; Facial Mask LED & EMS Beauty Device A-907)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "OHS",
+    "k_numbers": [
+      "K260767"
+    ]
+  },
+  "device_description": "本文件为 K260767 的 FDA 510(k) 许可函及摘要节选，涉及 Kam Yuen Plastic Products, Ltd. 的 Facial Beauty Device，包括 A-901、A-902、A-907 三个型号。该器械按 21 CFR 878.4810 归为 Class II，产品代码为 OHS、OLP、NFO、IRO。FDA 认定其与已上市 predicate 器械实质等同。",
+  "specifications": {
+    "防护眼镜波长覆盖范围": "400 nm",
+    "防护眼镜光密度": "≥ 6.0"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K260767 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k260767.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K260767 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K260767%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 Facial Beauty Device (Facial Mask LED Beauty Device A-901; Facial LED & EMS Beauty Device A-902; Facial Mask LED & EMS Beauty Device A-907)",
+      "url": "https://api.fda.gov/device/udi.json?search=Facial+Beauty+Device+(Facial+Mask+LED+Beauty+Device+A-901;+Facial+LED+&+EMS+Beauty+Device+A-902;+Facial+Mask+LED+&+EMS+Beauty+Device+A-907)",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K260767）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K260767%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K260767）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K260767%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未列出器械的具体组件、材料或组成清单。",
+    "文本未提供光输出功率、波长、微电流参数、振动参数等具体规格数值。",
+    "文本未提供临床研究数据。",
+    "文本未说明 A-901 与 A-907 的完整实质等同比较表内容（节选未包含）。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_partial；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_draft_partial",
+    "category": "医疗器械",
+    "quality_verdict": "draft_partial",
+    "checks_passed": 10,
+    "checks_total": 13
+  }
+}

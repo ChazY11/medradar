@@ -1,0 +1,146 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "lungflow-airway-catheter-k254037",
+  "slug": "lungflow-airway-catheter-k254037",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "LungFlow Airway Catheter 医疗器械技术档案",
+  "title_en": "LungFlow Airway Catheter",
+  "executive_summary_zh": "LungFlow™ Airway Catheter 是 Free Flow Medical, Inc. 的一次性无菌支气管镜附件，设计用于与具有 2.8mm 器械通道的常用治疗性支气管镜配合使用，为 2.0mm 兼容的支气管镜附件和超声探头提供通道，以到达典型治疗性支气管镜无法到达的气道。该导管可经导丝引导，提供直头及多种弯曲头端构型，并带有不透射线标记。",
+  "technical_intro_zh": "导管为带编织增强的管状结构，由聚碳酸酯母鲁尔接头、PTFE 内衬、304 不锈钢编织层和 63D Pebax 外护套组成，远端带 90% 铂/10% 铱不透射线标记；可经导丝引导推进，用于反复将附件或超声探头精确送达目标病灶。",
+  "identity": {
+    "manufacturer": "Free Flow Medical, Inc.",
+    "brand": "LungFlow Airway Catheter",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "EOQ",
+    "k_numbers": [
+      "K254037"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "外径",
+      "value": "2.4 mm",
+      "condition": "导管外径，predicate 为 2.7mm。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "LungFlow Airway Catheter"
+    },
+    {
+      "parameter": "内径",
+      "value": "2.0 mm",
+      "condition": "导管内径，predicate 为 2.1mm。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "LungFlow Airway Catheter"
+    },
+    {
+      "parameter": "鞘管工作长度",
+      "value": "900 mm",
+      "condition": "导管工作长度，与 predicate 相同。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "LungFlow Airway Catheter"
+    },
+    {
+      "parameter": "所需最小通道直径",
+      "value": "2.8 mm",
+      "condition": "所需支气管镜最小器械通道直径。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "LungFlow Airway Catheter"
+    },
+    {
+      "parameter": "可重复通过次数",
+      "value": "15 次",
+      "condition": "经支气管镜反复递送而不损坏的次数。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "LungFlow Airway Catheter"
+    },
+    {
+      "parameter": "货架期",
+      "value": "36 months",
+      "condition": "无菌屏障系统货架期研究结果。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "LungFlow Airway Catheter"
+    },
+    {
+      "parameter": "接头拉脱力",
+      "value": "5 lbs",
+      "condition": "接头强度测试中接头超过 5 lbs。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "LungFlow Airway Catheter"
+    }
+  ],
+  "components": [
+    {
+      "component": "Hub, Female Luer",
+      "role": "母鲁尔接头，材料为聚碳酸酯。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Trunk Liner",
+      "role": "管身内衬，材料为 PTFE。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Braid (Trunk Reinforcement)",
+      "role": "管身编织增强层，材料为 304 不锈钢。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Trunk Outer jacket",
+      "role": "管身外护套，材料为 63D Pebax。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Radiopaque Marker",
+      "role": "不透射线标记，材料为 90% 铂/10% 铱。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "predicate 的多种材料（聚合物、金属）在对比表中标注为 Unknown Polymer/Unknown Metal，具体成分未提供。",
+    "文本未提供导管的具体灭菌参数、包装细节或完整的台架测试数值结果。",
+    "文本未提供适应证（indications for use）的单独详细描述，仅给出预期用途。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

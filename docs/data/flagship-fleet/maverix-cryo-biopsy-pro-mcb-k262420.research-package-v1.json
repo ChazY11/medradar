@@ -1,0 +1,103 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "maverix-cryo-biopsy-pro-mcb-k262420",
+  "slug": "maverix-cryo-biopsy-pro-mcb-k262420",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Maverix Cryo Biopsy Pro (MCB Pro) (MCBP-1000); Maverix Cryo Cartridge (CC-1000) 医疗器械技术档案",
+  "title_en": "Maverix Cryo Biopsy Pro (MCB Pro) (MCBP-1000); Maverix Cryo Cartridge (CC-1000)",
+  "executive_summary_zh": "本文件为 Serpex Medical 的 Maverix Cryo Biopsy Pro（MCB Pro）探头（MCBP-1000）及 Maverix Cryo Cartridge（CC-1000）的 510(k) 摘要，监管编号 K262420，分类为 21 CFR 878.4350 冷冻手术单元及附件（Class II，产品代码 GEH）。该探头通过极冷与冷冻黏附在介入操作中实现组织的姑息性灭活（破坏）。FDA 认定其与合法上市的前代器械实质等同。",
+  "technical_intro_zh": "工作原理为焦耳-汤姆逊效应：压缩气体膨胀在探头尖端产生快速冷却，并通过冷冻黏附使组织附着于尖端以便取出或灭活。采用自包含一次性 N2O 药筒供气，通过探头组件上的内联手柄激活；探头为柔性冷冻探头，工作长度可通过外鞘调节，尖端伸出由内联手柄上的深度止挡设定。",
+  "identity": {
+    "manufacturer": "Serpex Medical",
+    "brand": "Maverix Cryo Biopsy Pro (MCB Pro) (MCBP-1000); Maverix Cryo Cartridge (CC-1000)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "GEH",
+    "k_numbers": [
+      "K262420"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "探头最小外径",
+      "value": "0.8 mm",
+      "condition": "MCB Pro 探头尖端几何的最小外径。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Maverix Cryo Biopsy Pro (MCB Pro) (MCBP-1000); Maverix Cryo Cartridge (CC-1000)"
+    },
+    {
+      "parameter": "探头最大外径",
+      "value": "1.2 mm",
+      "condition": "MCB Pro 探头尖端几何的最大外径。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Maverix Cryo Biopsy Pro (MCB Pro) (MCBP-1000); Maverix Cryo Cartridge (CC-1000)"
+    },
+    {
+      "parameter": "患者接触持续时间",
+      "value": "24 hours",
+      "condition": "有限接触时间（<24 小时），与 predicate 相同。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Maverix Cryo Biopsy Pro (MCB Pro) (MCBP-1000); Maverix Cryo Cartridge (CC-1000)"
+    },
+    {
+      "parameter": "MCB Pro 货架期",
+      "value": "6 months",
+      "condition": "MCB Pro 探头货架期为 6 个月，Cryo Cartridge 为 1 年。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Maverix Cryo Biopsy Pro (MCB Pro) (MCBP-1000); Maverix Cryo Cartridge (CC-1000)"
+    },
+    {
+      "parameter": "无菌保证水平",
+      "value": "10⁻⁶",
+      "condition": "电子束辐射灭菌验证达到的 SAL。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Maverix Cryo Biopsy Pro (MCB Pro) (MCBP-1000); Maverix Cryo Cartridge (CC-1000)"
+    }
+  ],
+  "components": [
+    {
+      "component": "Maverix Cryo Biopsy Pro (MCB Pro) Probe (MCBP-1000)",
+      "role": "柔性冷冻探头，无菌、一次性使用，患者接触材料为不锈钢和塑料。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Maverix Cryo Cartridge (CC-1000)",
+      "role": "非无菌、一次性使用、非患者接触组件，无需灭菌。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供临床研究数据（仅提及离体组织与猪体内 GLP 动物测试）。",
+    "未给出冷冻性能的具体定量指标（如降温速率、温度值、冷冻区尺寸）。",
+    "未提供具体性能测试的数值结果或通过标准。",
+    "未说明与 predicate 相比在临床使用中的具体差异影响。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

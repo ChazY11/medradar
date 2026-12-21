@@ -1932,3 +1932,2009 @@ entries:
     status: GREEN
     content: json
     synthetic: false
+
+  - path: docs/data/flagship-fleet/4dm-k260879.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/4dm-k260879.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/4k-camera-head-olympus-ch-k262079.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/4k-camera-head-olympus-ch-k262079.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/INDEX.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/access-nt-probnp-k262109.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/access-nt-probnp-k262109.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/accuro-3s-needle-guide-kit-k261014.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/accuro-3s-needle-guide-kit-k261014.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/acist-pro-diagnostic-019304-processing-k252653.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/acist-pro-diagnostic-019304-processing-k252653.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/ai-contouring-va10a-k261306.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/ai-contouring-va10a-k261306.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/air-compression-massager-hy-1165-k260529.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/air-compression-massager-hy-1165-k260529.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/alians-forearm-k262649.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/alians-forearm-k262649.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/anti-snoring-mouthpiece-l09-bb-k262104.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/anti-snoring-mouthpiece-l09-bb-k262104.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/aperio-gt-450-dx-aperio-k253554.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/aperio-gt-450-dx-aperio-k253554.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/apro-35-swift-catheter-k262392.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/apro-35-swift-catheter-k262392.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/aries-anterior-cervical-plate-systems-k252776.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/aries-anterior-cervical-plate-systems-k252776.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/arm-type-fully-automatic-digital-k253425.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/arm-type-fully-automatic-digital-k253425.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/arthrex-beaming-k262975.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/arthrex-beaming-k262975.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/arthrex-sterile-val-val-kreulock-k260809.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/arthrex-sterile-val-val-kreulock-k260809.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/arthrotak-tendon-anchor-kit-k262809.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/arthrotak-tendon-anchor-kit-k262809.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/atellica-ch-acetaminophen-2-actm-k261364.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/atellica-ch-acetaminophen-2-actm-k261364.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/augment-off-axis-instrument-k261683.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/augment-off-axis-instrument-k261683.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/bariatric-heavy-duty-wheelchair-yj-k260141.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/bariatric-heavy-duty-wheelchair-yj-k260141.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/bau-mer-surgical-gowns-cop01-k260725.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/bau-mer-surgical-gowns-cop01-k260725.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/beddot-g1-k253274.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/beddot-g1-k253274.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/biowave-biowraps-k261522.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/biowave-biowraps-k261522.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/bluex-cervical-expandable-cage-k262489.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/bluex-cervical-expandable-cage-k262489.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/bp-go-bpp-855-k261061.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/bp-go-bpp-855-k261061.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/brain20-brain20-k253301.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/brain20-brain20-k253301.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/briefcase-triage-k261317.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/briefcase-triage-k261317.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/btl-899tt-k252963.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/btl-899tt-k252963.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/careflux-h60-careflux-h70-careflux-k261267.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/careflux-h60-careflux-h70-careflux-k261267.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/cerasmart-forte-k262202.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/cerasmart-forte-k262202.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/ceribell-neurology-review-software-k260998.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/ceribell-neurology-review-software-k260998.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/clearsafe-closed-k261041.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/clearsafe-closed-k261041.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/cobas-ct-ng-use-on-k260917.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/cobas-ct-ng-use-on-k260917.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/cobas-strep-a-nucleic-acid-k260047.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/cobas-strep-a-nucleic-acid-k260047.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/cochlear-osia-3-i-sound-k260902.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/cochlear-osia-3-i-sound-k260902.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/collagen-wound-powder-k260596.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/collagen-wound-powder-k260596.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/concerto-versa-detachable-coil-k261866.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/concerto-versa-detachable-coil-k261866.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/corra-cervical-plating-k262149.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/corra-cervical-plating-k262149.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/corvista-pcwp-add-on-k253576.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/corvista-pcwp-add-on-k253576.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/cranius-plate-k261058.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/cranius-plate-k261058.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/cube-4d-navigation-virtueye-pro-k261540.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/cube-4d-navigation-virtueye-pro-k261540.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/cxrdetectai-k253751.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/cxrdetectai-k253751.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/danumed-stomameter-k262038.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/danumed-stomameter-k262038.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/dentca-tru-flexible-k261474.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/dentca-tru-flexible-k261474.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/depuy-attune-knee-k252887.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/depuy-attune-knee-k252887.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/dess-dental-smart-solutions-k260564.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/dess-dental-smart-solutions-k260564.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/dexcom-g7-continuous-glucose-monitoring-k261402.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/dexcom-g7-continuous-glucose-monitoring-k261402.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/discreetduo-flow-wearable-breast-pump-k260259.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/discreetduo-flow-wearable-breast-pump-k260259.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/drainage-catheter-k254179.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/drainage-catheter-k254179.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/ds-footankle-16ch-1-5t-k262294.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/ds-footankle-16ch-1-5t-k262294.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/dynamis-robotic-surgical-k260369.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/dynamis-robotic-surgical-k260369.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/ecg-analysis-software-aitialvsd-k254302.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/ecg-analysis-software-aitialvsd-k254302.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/elecsys-phospho-tau-217p-plasma-k261686.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/elecsys-phospho-tau-217p-plasma-k261686.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/electric-nasal-aspirator-bc027-bc030-k260473.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/electric-nasal-aspirator-bc027-bc030-k260473.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/electric-wheelchair-d03-k261354.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/electric-wheelchair-d03-k261354.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/electric-wheelchair-xw-ly007-k261164.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/electric-wheelchair-xw-ly007-k261164.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/eleos-nanocept-technology-limb-salvage-k253066.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/eleos-nanocept-technology-limb-salvage-k253066.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/embrace-vision-neonatal-mri-k261758.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/embrace-vision-neonatal-mri-k261758.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/empatica-health-monitoring-platform-parkinso-k260374.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/empatica-health-monitoring-platform-parkinso-k260374.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/enobio-dx-enobio-dx-8-k261604.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/enobio-dx-enobio-dx-8-k261604.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/epiq-inspira-series-diagnostic-ultrasound-k262548.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/epiq-inspira-series-diagnostic-ultrasound-k262548.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/evolution-am-biofoam-tibial-k253728.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/evolution-am-biofoam-tibial-k253728.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/eye-recovery-pro-ph-e03-k261602.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/eye-recovery-pro-ph-e03-k261602.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/facial-beauty-facial-mask-led-k260767.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/facial-beauty-facial-mask-led-k260767.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/fama-male-latex-condoms-aqueous-k262108.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/fama-male-latex-condoms-aqueous-k262108.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/fct-istream-phase-2-k253836.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/fct-istream-phase-2-k253836.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/flexitouch-plus-advanced-pneumatic-compressi-k253555.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/flexitouch-plus-advanced-pneumatic-compressi-k253555.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/freedom-total-knee-e-poly-k261563.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/freedom-total-knee-e-poly-k261563.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/fujifilm-processor-ep-8000-balloon-k261880.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/fujifilm-processor-ep-8000-balloon-k261880.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/fule-vertebroplasty-balloon-catheter-k260203.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/fule-vertebroplasty-balloon-catheter-k260203.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/genesisx-rmn-k262744.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/genesisx-rmn-k262744.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/geniant-cranial-navigated-neurosurgical-posi-k253856.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/geniant-cranial-navigated-neurosurgical-posi-k253856.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/grappler-suture-anchor-k262047.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/grappler-suture-anchor-k262047.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/hand-held-dental-x-ray-k260795.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/hand-held-dental-x-ray-k260795.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/harmony-referral-harmony-oct-viewer-k253893.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/harmony-referral-harmony-oct-viewer-k253893.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/heartfocus-k260780.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/heartfocus-k260780.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/histosonics-planning-tool-k252947.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/histosonics-planning-tool-k252947.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/horizon-8af-integrated-oxy-module-k261438.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/horizon-8af-integrated-oxy-module-k261438.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/hoya-illumina-sorafilcon-a-daily-k261812.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/hoya-illumina-sorafilcon-a-daily-k261812.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/id-now-influenza-a-b-k262747.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/id-now-influenza-a-b-k262747.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/ifuse-granite-onyx-implant-k262067.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/ifuse-granite-onyx-implant-k262067.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/ilet-dosing-decision-software-k262763.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/ilet-dosing-decision-software-k262763.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/inno-switch-laparoscopic-instruments-k252535.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/inno-switch-laparoscopic-instruments-k252535.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/inqwire-amplatz-guide-wire-k254137.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/inqwire-amplatz-guide-wire-k254137.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/instant-view-hcg-combo-ii-k262299.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/instant-view-hcg-combo-ii-k262299.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/intense-pulsed-light-therapy-k261204.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/intense-pulsed-light-therapy-k261204.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/jada-jada-2002-k253642.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/jada-jada-2002-k253642.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/karl-storz-tipcam1-rubina-k262547.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/karl-storz-tipcam1-rubina-k262547.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/kentrospine-viktr-mis-pedicle-screw-k252139.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/kentrospine-viktr-mis-pedicle-screw-k252139.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/lancet-k262211.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/lancet-k262211.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/lancing-k262135.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/lancing-k262135.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/laport-k252985.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/laport-k252985.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/led-light-therapy-masks-led-k261370.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/led-light-therapy-masks-led-k261370.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/led-therapy-qlxy-01-k261673.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/led-therapy-qlxy-01-k261673.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/ligasure-ras-maryland-jaw-vessel-k261070.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/ligasure-ras-maryland-jaw-vessel-k261070.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/lipipor-nlf1a-infusion-filter-lipipor-k261403.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/lipipor-nlf1a-infusion-filter-lipipor-k261403.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/lithovue-elite-digital-flexible-ureteroscope-k261153.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/lithovue-elite-digital-flexible-ureteroscope-k261153.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/lixi-lxosfm1-k253662.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/lixi-lxosfm1-k253662.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/luja-soft-k262045.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/luja-soft-k262045.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/lungflow-airway-catheter-k254037.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/lungflow-airway-catheter-k254037.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/luofucon-wound-matrix-k254256.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/luofucon-wound-matrix-k254256.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/magnetom-free-max-magnetom-free-k260758.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/magnetom-free-max-magnetom-free-k260758.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/maverix-cryo-biopsy-pro-mcb-k262420.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/maverix-cryo-biopsy-pro-mcb-k262420.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/mayumi-thrombectomy-k254035.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/mayumi-thrombectomy-k254035.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/medical-monitor-40ht513d-k261213.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/medical-monitor-40ht513d-k261213.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/megalodon-dynamic-compression-k261121.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/megalodon-dynamic-compression-k261121.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/memo-4d-curve-semirigid-mitral-k261707.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/memo-4d-curve-semirigid-mitral-k261707.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/meticuly-patient-specific-cmf-solution-k253206.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/meticuly-patient-specific-cmf-solution-k253206.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/microlife-digital-peak-flow-meter-k253180.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/microlife-digital-peak-flow-meter-k253180.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/millipede-k262399.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/millipede-k262399.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/millipede88-access-catheter-k253901.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/millipede88-access-catheter-k253901.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/mistral-air-warming-k261437.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/mistral-air-warming-k261437.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/mobilelink-acetabular-cup-40mm-id-k261009.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/mobilelink-acetabular-cup-40mm-id-k261009.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/mowana-auto-duo-k261266.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/mowana-auto-duo-k261266.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/mpa-max-adhesive-k262252.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/mpa-max-adhesive-k262252.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/mpact-3d-metal-foam-k253630.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/mpact-3d-metal-foam-k253630.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/mucover-proposed-name-oral-wound-k253816.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/mucover-proposed-name-oral-wound-k253816.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/multifunctional-wheelchair-yj-059-k261919.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/multifunctional-wheelchair-yj-059-k261919.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/multiple-therapy-aesthetic-treatment-bhs-k243223.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/multiple-therapy-aesthetic-treatment-bhs-k243223.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/myablation-guide-vc10a-k253264.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/myablation-guide-vc10a-k253264.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/natural-cycles-k253694.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/natural-cycles-k253694.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/nd-needle-guidance-k262474.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/nd-needle-guidance-k262474.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/northstar-mapping-map01-or-map01-k261119.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/northstar-mapping-map01-or-map01-k261119.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/noveos-specific-ige-sige-capture-k261027.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/noveos-specific-ige-sige-capture-k261027.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/omni-directional-multi-unit-abutment-k254145.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/omni-directional-multi-unit-abutment-k254145.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/omnifit-20-series-i-insert-k261624.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/omnifit-20-series-i-insert-k261624.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/otocompanion-version-1-0-k261725.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/otocompanion-version-1-0-k261725.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/peak-flow-meter-pf-10-k252802.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/peak-flow-meter-pf-10-k252802.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/pediatric-nailing-platform-femur-k261345.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/pediatric-nailing-platform-femur-k261345.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/peerbridge-cor-mdx-cor-mdx-k253529.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/peerbridge-cor-mdx-cor-mdx-k253529.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/pegavision-toufilcon-b-daily-disposable-k261299.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/pegavision-toufilcon-b-daily-disposable-k261299.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/pen-needle-ordinary-type-i-k262427.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/pen-needle-ordinary-type-i-k262427.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/perfadex-plus-k261644.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/perfadex-plus-k261644.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/permatage-flowable-settable-hemostatic-bone-k261439.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/permatage-flowable-settable-hemostatic-bone-k261439.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/picoremax-picoremax-k254199.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/picoremax-picoremax-k254199.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/pinkslip-water-based-personal-lubricant-k261177.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/pinkslip-water-based-personal-lubricant-k261177.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/ponto-5-mini-ponto-5-k261142.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/ponto-5-mini-ponto-5-k261142.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/powder-free-blue-nitrile-examination-k260703.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/powder-free-blue-nitrile-examination-k260703.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/powder-free-nitrile-examination-gloves-k261793.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/powder-free-nitrile-examination-gloves-k261793.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/power-mobility-scooter-ma03-k262213.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/power-mobility-scooter-ma03-k262213.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/precice-max-precice-ankle-salvage-k261651.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/precice-max-precice-ankle-salvage-k261651.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/profoject-safety-needle-profoject-syringe-k260514.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/profoject-safety-needle-profoject-syringe-k260514.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/prorib-fixation-k261892.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/prorib-fixation-k261892.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/pulmonex-ii-xenon-132-503-k253942.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/pulmonex-ii-xenon-132-503-k253942.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/quickvision-ultimate-rtms-k261228.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/quickvision-ultimate-rtms-k261228.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/radical-064-reperfusion-catheter-radical-k261089.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/radical-064-reperfusion-catheter-radical-k261089.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/radoncai-k253050.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/radoncai-k253050.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/remedy-poly-plus-snap-fit-k262290.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/remedy-poly-plus-snap-fit-k262290.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/reusable-smartpeg-k261987.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/reusable-smartpeg-k261987.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/revision-2-k251417.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/revision-2-k251417.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/rezum-k262460.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/rezum-k262460.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/rx-1-sleep-k253148.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/rx-1-sleep-k253148.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/seismiq-intravascular-lithotripsy-k260246.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/seismiq-intravascular-lithotripsy-k260246.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/septalign-spln001-k260620.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/septalign-spln001-k260620.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/sequential-circulator-sc-4004-dl-k261807.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/sequential-circulator-sc-4004-dl-k261807.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/sine-monitoring-parkinson-s-disease-k253055.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/sine-monitoring-parkinson-s-disease-k253055.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/single-use-digital-hysteroscope-gyut-k254294.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/single-use-digital-hysteroscope-gyut-k254294.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/single-use-video-flexible-ureterorenoscope-k262488.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/single-use-video-flexible-ureterorenoscope-k262488.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/sk-knee-k253961.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/sk-knee-k253961.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/smartct-r3-0-l10-k253670.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/smartct-r3-0-l10-k253670.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/smartspectra-vital-signs-monitor-1-k254169.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/smartspectra-vital-signs-monitor-1-k254169.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/sofjec-single-use-needle-sofjec-k253112.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/sofjec-single-use-needle-sofjec-k253112.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/spectrum-2-k254129.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/spectrum-2-k254129.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/sphincterotome-k260962.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/sphincterotome-k260962.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/spinalogic-bone-growth-stimulator-k262721.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/spinalogic-bone-growth-stimulator-k262721.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/statseal-disc-k254073.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/statseal-disc-k254073.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/stedi-scan-k253840.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/stedi-scan-k253840.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/sterile-latex-powder-free-surgical-k253060.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/sterile-latex-powder-free-surgical-k253060.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/stimelmd-ssmd-k260142.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/stimelmd-ssmd-k260142.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/stratafix-symmetric-pds-plus-knotless-k252047.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/stratafix-symmetric-pds-plus-knotless-k252047.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/surgimage-sim-1000h-fluorescence-imaging-k253181.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/surgimage-sim-1000h-fluorescence-imaging-k253181.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/symbia-pro-specta-q3-11364751-k261315.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/symbia-pro-specta-q3-11364751-k261315.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/symmetrix-l-spinal-k261020.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/symmetrix-l-spinal-k261020.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/syneris-pacs-v-1-0-k261874.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/syneris-pacs-v-1-0-k261874.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/syngo-carbon-space-va4-k263048.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/syngo-carbon-space-va4-k263048.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/taurus-posterior-occipital-cervico-thoracic-k253195.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/taurus-posterior-occipital-cervico-thoracic-k253195.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/tetric-plus-fill-tetric-plus-k261485.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/tetric-plus-fill-tetric-plus-k261485.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/thermeo-i-msi-k260031.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/thermeo-i-msi-k260031.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/thinksono-guidance-k260338.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/thinksono-guidance-k260338.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/tissue-approximation-k261484.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/tissue-approximation-k261484.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/tmini-miniature-robotic-k261024.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/tmini-miniature-robotic-k261024.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/tontarra-punches-rongeurs-k260446.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/tontarra-punches-rongeurs-k260446.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/traumaguard-intra-abdominal-pressure-sensing-k260756.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/traumaguard-intra-abdominal-pressure-sensing-k260756.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/tri-staple-2-0-black-k253527.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/tri-staple-2-0-black-k253527.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/tritanium-c-anterior-cervical-cage-k262061.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/tritanium-c-anterior-cervical-cage-k262061.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/trulift-expandable-k261430.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/trulift-expandable-k261430.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/uangio-aviva-cx-k253726.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/uangio-aviva-cx-k253726.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/unidrive-siii-hopkins-telescope-0o-k254252.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/unidrive-siii-hopkins-telescope-0o-k254252.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/uv-phototherapy-kn-4001a-kn-k261775.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/uv-phototherapy-kn-4001a-kn-k261775.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/vashe-plus-antimicrobial-solution-k253665.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/vashe-plus-antimicrobial-solution-k253665.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/velmeni-dentists-v4d-endo-perio-k252953.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/velmeni-dentists-v4d-endo-perio-k252953.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/verafeye-imaging-catheter-vf-vic-k261849.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/verafeye-imaging-catheter-vf-vic-k261849.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/visby-medical-flu-covid-19-k253971.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/visby-medical-flu-covid-19-k253971.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/vitek-reveal-gn-ast-assay-k260160.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/vitek-reveal-gn-ast-assay-k260160.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/vivid-explorer-vivid-advanced-vivid-k261313.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/vivid-explorer-vivid-advanced-vivid-k261313.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/watchpat-sw-k254042.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/watchpat-sw-k254042.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/wearable-breast-pump-s32a-k261199.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/wearable-breast-pump-s32a-k261199.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/xpert-respiratory-panel-k261336.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/xpert-respiratory-panel-k261336.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/yumizen-h550-k260781.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/yumizen-h550-k260781.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/zoom-4s-catheter-k261176.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/zoom-4s-catheter-k261176.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/zsalign-cervical-interbody-k261451.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship-fleet/zsalign-cervical-interbody-k261451.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false

@@ -1,0 +1,116 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "cxrdetectai-k253751",
+  "slug": "cxrdetectai-k253751",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "CXRDetectAI 医疗器械技术档案",
+  "title_en": "CXRDetectAI",
+  "executive_summary_zh": "CXRDetectAI 是一款仅含软件的放射学计算机辅助分诊与通知软件，使用人工智能算法分析成人正位（AP/PA）胸部X线图像，识别胸腔积液和/或气胸等预设关键发现。软件将结果以“critical”或“routine”标记呈现于医院PACS/工作站，用于工作列表优先级排序，不改变阅读队列顺序或移除病例。",
+  "technical_intro_zh": "基于人工智能的图像分析算法，自动接收医院PACS的胸部X线图像并分析提示胸腔积液和/或气胸的特征，将结果通知PACS/工作站；软件与标准诊疗解读流程并行运行，不提供主动警报，也不标记或突出图像特定区域。",
+  "identity": {
+    "manufacturer": "Neurocareai, Inc. (Dba Savelife.Ai)",
+    "brand": "CXRDetectAI",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "QFM",
+    "k_numbers": [
+      "K253751"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "胸腔积液分类AUC",
+      "value": "0.982",
+      "condition": "CXRDetectAI 胸腔积液分类性能，95% CI [0.975, 0.988]",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "CXRDetectAI"
+    },
+    {
+      "parameter": "胸腔积液敏感度",
+      "value": "96.4 %",
+      "condition": "CXRDetectAI 胸腔积液分类敏感度，95% CI [93.2%, 98.3%]",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "CXRDetectAI"
+    },
+    {
+      "parameter": "胸腔积液特异度",
+      "value": "93.8 %",
+      "condition": "CXRDetectAI 胸腔积液分类特异度，95% CI [91.5%, 95.6%]",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "CXRDetectAI"
+    },
+    {
+      "parameter": "气胸分类AUC",
+      "value": "0.979",
+      "condition": "CXRDetectAI 气胸分类性能，95% CI [0.968, 0.989]",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "CXRDetectAI"
+    },
+    {
+      "parameter": "气胸敏感度",
+      "value": "97.4 %",
+      "condition": "CXRDetectAI 气胸分类敏感度，95% CI [94.0%, 99.1%]",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "CXRDetectAI"
+    },
+    {
+      "parameter": "气胸特异度",
+      "value": "96.8 %",
+      "condition": "CXRDetectAI 气胸分类特异度，95% CI [95.1%, 98.0%]",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "CXRDetectAI"
+    },
+    {
+      "parameter": "边缘设备胸腔积液平均处理时间",
+      "value": "4.86 seconds",
+      "condition": "Edge Pipeline 对胸腔积液的平均性能时间，95% CI 4.80–4.92",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "CXRDetectAI"
+    },
+    {
+      "parameter": "云管道胸腔积液平均处理时间",
+      "value": "9.32 seconds",
+      "condition": "Cloud Pipeline 对胸腔积液的平均性能时间，95% CI 9.20–9.44",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "CXRDetectAI"
+    }
+  ],
+  "components": [],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未列出具体硬件/软件组件清单。",
+    "文本未提供算法架构、训练数据集规模或模型细节。",
+    "文本未提供前瞻性临床研究或临床影响（如诊断时间缩短）数据。",
+    "文本未提供不同部署管道的硬件配置或网络要求。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

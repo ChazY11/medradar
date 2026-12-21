@@ -1,0 +1,219 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "mucover-proposed-name-oral-wound-k253816",
+  "slug": "mucover-proposed-name-oral-wound-k253816",
+  "title_zh": "MuCover (proposed name) Oral Wound Dressing 医疗器械技术档案",
+  "title_en": "MuCover (proposed name) Oral Wound Dressing",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T17:07:03Z",
+    "product_id": "mucover-proposed-name-oral-wound-k253816",
+    "k_number": "K253816",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 12,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K253816",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "b51ee66a62c0c798d5de0f67a6a96fb318c292f1a9a2f20f29c1d410bc79c18b",
+          "bytes": 552291
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 10,
+          "chars": 22635,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 2,
+          "verified_claims": 14,
+          "verified_components": 2,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 14
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.737,
+          "rejected": 5
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 5982
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "publications": 2,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 5
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "MoleculeX Co., Ltd.",
+    "brand": "MuCover (proposed name) Oral Wound Dressing",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "OLR",
+    "k_numbers": [
+      "K253816"
+    ]
+  },
+  "device_description": "MuCover（拟用名）Oral Wound Dressing 是一种非无菌口腔创面敷料，由口腔黏膜粘附侧和保护侧组成。粘附侧为水溶性聚合物，遇口腔湿气变为凝胶状态以粘附创面；保护侧为水不溶性聚合物，覆盖创面以隔离口腔环境。该器械被判定与 predicate 器械 Ora-Aid（K211851）实质等同。",
+  "specifications": {
+    "方形规格 S5015 尺寸": "50mm x 15mm x (0.4-0.5)mm mm",
+    "圆形规格 C0012 尺寸": "12mm x (0.4-0.5)mm mm"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K253816 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/k253816.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K253816 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K253816%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 MuCover (proposed name) Oral Wound Dressing",
+      "url": "https://api.fda.gov/device/udi.json?search=MuCover+(proposed+name)+Oral+Wound+Dressing",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K253816）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K253816%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K253816）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K253816%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未给出具体的台架测试项目、方法、样本量或定量结果。",
+    "文本未提供临床研究数据。",
+    "文本未列出聚合物的具体化学成分或材料牌号。",
+    "文本未提供生物相容性测试的具体结果数值。",
+    "文本未说明灭菌/非无菌状态之外的包装或货架期信息。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 12,
+    "checks_total": 13
+  }
+}

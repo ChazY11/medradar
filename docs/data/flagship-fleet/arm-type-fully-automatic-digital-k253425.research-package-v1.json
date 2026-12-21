@@ -1,0 +1,128 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "arm-type-fully-automatic-digital-k253425",
+  "slug": "arm-type-fully-automatic-digital-k253425",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Arm-type Fully Automatic Digital Blood Pressure Monitor (DBP-6194-P,DBP-6294B-P,DBP-6195P,DBP-6295B-P, DBP-6196P,DBP-6296B-P,DBP-61E1-P, DBP-62E1B-P,DBP-62E3B-P,DBP-61E2-P,DBP-62E2B-P,DBP-61E3-P,DBP-6173-P,DBP-6273B-P,DBP-6179-P,DBP-6279B-P) 医疗器械技术档案",
+  "title_en": "Arm-type Fully Automatic Digital Blood Pressure Monitor (DBP-6194-P,DBP-6294B-P,DBP-6195P,DBP-6295B-P, DBP-6196P,DBP-6296B-P,DBP-61E1-P, DBP-62E1B-P,DBP-62E3B-P,DBP-61E2-P,DBP-62E2B-P,DBP-61E3-P,DBP-6173-P,DBP-6273B-P,DBP-6179-P,DBP-6279B-P)",
+  "executive_summary_zh": "JOYTECH Healthcare 的臂式全自动数字血压计系列（K253425）为自动、无创血压测量系统，用于家庭和临床环境的非处方（OTC）使用。该系列采用示波法测量收缩压、舒张压和脉率，并可通过内置 2.4GHz BLE 模块与 JoyTech APP 连接。FDA 认定其与已上市 predicate 器械实质等同。",
+  "technical_intro_zh": "采用示波法：内置可控压电泵向袖带充气，电动自动快速放气阀放气；微处理器内软件算法分析脉搏波形数据以确定脉率、收缩压和舒张压。通过比较检测到脉搏波的最长与最短时间间隔与平均时间间隔，当差异超过 25% 时显示不规则心跳警告信号。",
+  "identity": {
+    "manufacturer": "Joytech Healthcare Co. , Ltd.",
+    "brand": "Arm-type Fully Automatic Digital Blood Pressure Monitor (DBP-6194-P,DBP-6294B-P,DBP-6195P,DBP-6295B-P, DBP-6196P,DBP-6296B-P,DBP-61E1-P, DBP-62E1B-P,DBP-62E3B-P,DBP-61E2-P,DBP-62E2B-P,DBP-61E3-P,DBP-6173-P,DBP-6273B-P,DBP-6179-P,DBP-6279B-P)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "DXN",
+    "k_numbers": [
+      "K253425"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "袖带压力测量范围",
+      "value": "0 to 299 mmHg",
+      "condition": "袖带可测量压力范围",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Arm-type Fully Automatic Digital Blood Pressure Monitor (DBP-6194-P,DBP-6294B-P,DBP-6195P,DBP-6295B-P, DBP-6196P,DBP-6296B-P,DBP-61E1-P, DBP-62E1B-P,DBP-62E3B-P,DBP-61E2-P,DBP-62E2B-P,DBP-61E3-P,DBP-6173-P,DBP-6273B-P,DBP-6179-P,DBP-6279B-P)"
+    },
+    {
+      "parameter": "脉率测量范围",
+      "value": "30 to 180 beats/min",
+      "condition": "脉率测量范围",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Arm-type Fully Automatic Digital Blood Pressure Monitor (DBP-6194-P,DBP-6294B-P,DBP-6195P,DBP-6295B-P, DBP-6196P,DBP-6296B-P,DBP-61E1-P, DBP-62E1B-P,DBP-62E3B-P,DBP-61E2-P,DBP-62E2B-P,DBP-61E3-P,DBP-6173-P,DBP-6273B-P,DBP-6179-P,DBP-6279B-P)"
+    },
+    {
+      "parameter": "不规则心跳判定阈值",
+      "value": "25 %",
+      "condition": "脉搏波时间间隔差异超过该比例时显示警告",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Arm-type Fully Automatic Digital Blood Pressure Monitor (DBP-6194-P,DBP-6294B-P,DBP-6195P,DBP-6295B-P, DBP-6196P,DBP-6296B-P,DBP-61E1-P, DBP-62E1B-P,DBP-62E3B-P,DBP-61E2-P,DBP-62E2B-P,DBP-61E3-P,DBP-6173-P,DBP-6273B-P,DBP-6179-P,DBP-6279B-P)"
+    },
+    {
+      "parameter": "孕妇临床研究收缩压平均差",
+      "value": "-0.89 mmHg",
+      "condition": "孕妇临床验证结果",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Arm-type Fully Automatic Digital Blood Pressure Monitor (DBP-6194-P,DBP-6294B-P,DBP-6195P,DBP-6295B-P, DBP-6196P,DBP-6296B-P,DBP-61E1-P, DBP-62E1B-P,DBP-62E3B-P,DBP-61E2-P,DBP-62E2B-P,DBP-61E3-P,DBP-6173-P,DBP-6273B-P,DBP-6179-P,DBP-6279B-P)"
+    },
+    {
+      "parameter": "孕妇临床研究舒张压平均差",
+      "value": "-0.17 mmHg",
+      "condition": "孕妇临床验证结果",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Arm-type Fully Automatic Digital Blood Pressure Monitor (DBP-6194-P,DBP-6294B-P,DBP-6195P,DBP-6295B-P, DBP-6196P,DBP-6296B-P,DBP-61E1-P, DBP-62E1B-P,DBP-62E3B-P,DBP-61E2-P,DBP-62E2B-P,DBP-61E3-P,DBP-6173-P,DBP-6273B-P,DBP-6179-P,DBP-6279B-P)"
+    },
+    {
+      "parameter": "脉率验证 RMSE",
+      "value": "less than 3 bpm",
+      "condition": "脉率临床验证结果",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Arm-type Fully Automatic Digital Blood Pressure Monitor (DBP-6194-P,DBP-6294B-P,DBP-6195P,DBP-6295B-P, DBP-6196P,DBP-6296B-P,DBP-61E1-P, DBP-62E1B-P,DBP-62E3B-P,DBP-61E2-P,DBP-62E2B-P,DBP-61E3-P,DBP-6173-P,DBP-6273B-P,DBP-6179-P,DBP-6279B-P)"
+    }
+  ],
+  "components": [
+    {
+      "component": "压电泵",
+      "role": "内置可控压电泵，用于向袖带充气",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "电动自动快速放气阀",
+      "role": "用于袖带放气",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "2.4GHz BLE 模块",
+      "role": "嵌入式蓝牙模块，用于连接附近 BT 接收终端",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "LCD 显示屏",
+      "role": "测量结束后显示结果",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "各型号的完整功能配置表（如记忆容量、蓝牙、语音等）未在节选中完整呈现。",
+    "未提供各型号的具体尺寸、重量等完整规格。",
+    "未提供 predicate 器械的详细技术参数以逐项比较。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

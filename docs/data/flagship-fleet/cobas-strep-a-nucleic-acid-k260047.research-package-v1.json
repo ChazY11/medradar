@@ -1,0 +1,91 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "cobas-strep-a-nucleic-acid-k260047",
+  "slug": "cobas-strep-a-nucleic-acid-k260047",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "cobas Strep A Nucleic acid test for use on the cobas Liat System (07341911190); cobas Strep A Quality Control Kit (07402678190) 医疗器械技术档案",
+  "title_en": "cobas Strep A Nucleic acid test for use on the cobas Liat System (07341911190); cobas Strep A Quality Control Kit (07402678190)",
+  "executive_summary_zh": "本文件为 Roche Molecular Systems 的 cobas Strep A 核酸检测（用于 cobas Liat 系统）及 cobas Strep A 质控试剂盒的 510(k) 摘要，510(k) 编号 K260047。该检测为定性体外诊断检测，用于从有咽炎体征和症状患者的咽拭子标本中检测化脓性链球菌（A 组 β 溶血性链球菌）。本次更新将检测脚本迁移至 SASA 1.40.0 通用 Liat 检测包（gLASP），采用 Roche Kinetic Algorithm v2.X，并配合 cobas Liat 分析仪软件 4.0 版。",
+  "technical_intro_zh": "采用核酸纯化和聚合酶链反应（PCR）技术，通过靶向化脓性链球菌基因组的一个片段进行检测；检测管为自包含式，并包含内部过程控制（IPC）以监控处理过程及抑制剂。",
+  "identity": {
+    "manufacturer": "Roche Molecular Systems, Inc.",
+    "brand": "cobas Strep A Nucleic acid test for use on the cobas Liat System (07341911190); cobas Strep A Quality Control Kit (07402678190)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "PGX",
+    "k_numbers": [
+      "K260047"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "检测脚本版本",
+      "value": "1.40.0",
+      "condition": "更新后的检测脚本为 SASA 1.40.0 通用 Liat 检测包（gLASP）。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "cobas Strep A Nucleic acid test for use on the cobas Liat System (07341911190); cobas Strep A Quality Control Kit (07402678190)"
+    },
+    {
+      "parameter": "分析仪软件版本",
+      "value": "4.0",
+      "condition": "cobas Liat 分析仪软件版本 4.0。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "cobas Strep A Nucleic acid test for use on the cobas Liat System (07341911190); cobas Strep A Quality Control Kit (07402678190)"
+    },
+    {
+      "parameter": "现行检测脚本版本",
+      "value": "1.29",
+      "condition": "现行上市检测脚本 SASA v1.29，用于与更新脚本进行并列等效性比较。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "cobas Strep A Nucleic acid test for use on the cobas Liat System (07341911190); cobas Strep A Quality Control Kit (07402678190)"
+    }
+  ],
+  "components": [
+    {
+      "component": "cobas Strep A 检测管",
+      "role": "自包含式检测管，可降低样本间交叉污染风险。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "内部过程控制（IPC）",
+      "role": "用于控制目标细菌在检测全流程中的充分处理，并监控样本制备和 PCR 中的抑制剂。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "cobas Liat 系统软件",
+      "role": "用于仪器控制、数据管理与处理、引导式工作流管理，并连接 LIS 或数据管理服务器。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供检测的灵敏度、特异性、检出限等具体性能数值。",
+    "未提供临床研究的样本量、研究设计和具体结果。",
+    "未提供质控试剂盒（07402678190）的详细组成和性能信息。",
+    "未提供与 predicate K200065 的详细技术对比表内容。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

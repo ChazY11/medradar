@@ -1,0 +1,124 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "pinkslip-water-based-personal-lubricant-k261177",
+  "slug": "pinkslip-water-based-personal-lubricant-k261177",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "PINKSLIP Water-Based Personal Lubricant and Moisturizer 医疗器械技术档案",
+  "title_en": "PINKSLIP Water-Based Personal Lubricant and Moisturizer",
+  "executive_summary_zh": "PINKSLIP 水基个人润滑剂与保湿剂是一种非无菌、非处方（OTC）水基个人润滑剂，呈微黄色、无气味，包装于 74 ml 预灌装 PET 瓶中。该器械与天然橡胶乳胶及聚异戊二烯男用避孕套兼容，与聚氨酯男用避孕套不兼容。FDA 认定其与已上市 predicate 器械 Desnuda Reflect（K211998）实质等同。",
+  "technical_intro_zh": "水基配方，含 water、sodium benzoate、potassium sorbate、organic aloe barbadensis leaf juice、sorbitol、xanthan gum、hyaluronic acid 和 citric acid；非无菌、OTC，非避孕药亦非杀精剂。",
+  "identity": {
+    "manufacturer": "PINKSLIP, LLC",
+    "brand": "PINKSLIP Water-Based Personal Lubricant and Moisturizer",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "NUC",
+    "k_numbers": [
+      "K261177"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "黏度",
+      "value": "5,000 – 17,800 cPs",
+      "condition": "25°C 下、5 号转子 10 rpm 测得的黏度规格",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "PINKSLIP Water-Based Personal Lubricant and Moisturizer"
+    },
+    {
+      "parameter": "pH",
+      "value": "4.0 - 4.5",
+      "condition": "25°C 下 pH 规格",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "PINKSLIP Water-Based Personal Lubricant and Moisturizer"
+    },
+    {
+      "parameter": "渗透压",
+      "value": "220 – 290 mOSm/kg",
+      "condition": "渗透压规格",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "PINKSLIP Water-Based Personal Lubricant and Moisturizer"
+    },
+    {
+      "parameter": "总需氧微生物计数",
+      "value": "<10 cfu/g",
+      "condition": "按 USP <61> 和 <1111> 的总需氧微生物计数规格",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "PINKSLIP Water-Based Personal Lubricant and Moisturizer"
+    },
+    {
+      "parameter": "总酵母和霉菌计数",
+      "value": "<10 cfu/g",
+      "condition": "按 USP <61> 和 <1111> 的总酵母和霉菌计数规格",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "PINKSLIP Water-Based Personal Lubricant and Moisturizer"
+    },
+    {
+      "parameter": "货架期",
+      "value": "8.5 month",
+      "condition": "基于加速老化研究的货架期",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "PINKSLIP Water-Based Personal Lubricant and Moisturizer"
+    },
+    {
+      "parameter": "包装容量",
+      "value": "74 ml",
+      "condition": "预灌装 PET 瓶容量",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "PINKSLIP Water-Based Personal Lubricant and Moisturizer"
+    }
+  ],
+  "components": [
+    {
+      "component": "预灌装 PET 瓶",
+      "role": "74 ml 预灌装聚对苯二甲酸乙二醇酯（PET）瓶包装",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "配方成分",
+      "role": "水、苯甲酸钠、山梨酸钾、有机库拉索芦荟叶汁、山梨糖醇、黄原胶、透明质酸和柠檬酸",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供临床研究或人体使用数据。",
+    "未提供加速老化研究的具体条件与时间点。",
+    "未提供各配方成分的具体浓度。",
+    "未提供生物相容性测试的具体结果数值。",
+    "未提供与 predicate 器械差异的定量比较数据。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

@@ -1,0 +1,224 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "bau-mer-surgical-gowns-cop01-k260725",
+  "slug": "bau-mer-surgical-gowns-cop01-k260725",
+  "title_zh": "BAÜMER Surgical Gowns (COP01, COP04, COP05, COP10) 医疗器械技术档案",
+  "title_en": "BAÜMER Surgical Gowns (COP01, COP04, COP05, COP10)",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:43:42Z",
+    "product_id": "bau-mer-surgical-gowns-cop01-k260725",
+    "k_number": "K260725",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 10,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K260725",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "448576ac26b1cb60947498043f5539a4d42c5ef636b7b062ae4266103333c753",
+          "bytes": 844106
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 10,
+          "chars": 24471,
+          "needs_ocr_pages": 1
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 6,
+          "verified_claims": 16,
+          "verified_components": 4,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": [
+            4
+          ]
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 16
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.889,
+          "rejected": 2
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 5762
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Hindernis DE Mexico, S.A.P.I. DE C.V.",
+    "brand": "BAÜMER Surgical Gowns (COP01, COP04, COP05, COP10)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "FYA",
+    "k_numbers": [
+      "K260725"
+    ]
+  },
+  "device_description": "BAÜMER 手术衣（COP01、COP04、COP05、COP10）为全长、插肩袖、颈部和腰部系带闭合的一次性无菌手术衣，按 ANSI/AAMI PB70 为 Level 4 防护。四种型号在胸部/袖部关键区域使用不同材料（SMMS Repellent 43 Gram 或 BVB 60 Gram），均经 Co 60 辐射灭菌。",
+  "specifications": {
+    "无菌保证水平": "10-6",
+    "抗张强度（MD 均值）": "10 N",
+    "抗张强度（CD 均值）": "10 N",
+    "撕裂强度（MD 均值）": "30 N",
+    "静水压（关键区域）": "50 cm",
+    "落絮（平均）": "10000"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K260725 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k260725.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K260725 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K260725%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 BAÜMER Surgical Gowns (COP01, COP04, COP05, COP10)",
+      "url": "https://api.fda.gov/device/udi.json?search=BAÜMER+Surgical+Gowns+(COP01,+COP04,+COP05,+COP10)",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K260725）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K260725%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K260725）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K260725%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "未提供各型号的具体尺寸数值或尺寸表。",
+    "未提供材料克重以外的具体材料组成细节（如 PP/PE 加强层结构）。",
+    "未提供灭菌剂量或灭菌验证细节。",
+    "未提供包装与货架期信息。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 10,
+    "checks_total": 13
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "flexitouch-plus-advanced-pneumatic-compressi-k253555",
+  "slug": "flexitouch-plus-advanced-pneumatic-compressi-k253555",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Flexitouch® Plus Advanced Pneumatic Compression System 医疗器械技术档案",
+  "title_en": "Flexitouch® Plus Advanced Pneumatic Compression System",
+  "executive_summary_zh": "Flexitouch® Plus Advanced Pneumatic Compression System 是一种先进的气动压缩装置，用于刺激淋巴系统，将多余液体从受损淋巴区域引导至健康区域。系统由可编程气动压缩机控制器、连接软管和服装组成，通过顺序充气与放气对最多 32 个气腔施加校准梯度压力。设备通过蓝牙将数据传输至 Kylee 移动应用，用于查看使用和会话数据、记录症状并支持固件空中更新。",
+  "technical_intro_zh": "系统采用可编程气动压缩机控制器，具有四个连接器出口，每个连接器有八个流出端口用于连接服装软管；空气通过软管，通过服装中最多 32 个气腔的顺序充气和放气提供治疗，选择适当治疗程序后向气腔输送校准梯度压力。数据通过蓝牙从设备传输至 Kylee 移动应用，应用可查看使用和会话数据、记录症状、生成可与医疗提供者共享的活动报告，并支持通过空中（OTA）功能更新控制器固件。",
+  "identity": {
+    "manufacturer": "Tactile Medical",
+    "brand": "Flexitouch® Plus Advanced Pneumatic Compression System",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "JOW",
+    "k_numbers": [
+      "K253555"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "连接器出口数量",
+      "value": "four",
+      "condition": "控制器单元具有四个连接器出口。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Flexitouch® Plus Advanced Pneumatic Compression System"
+    },
+    {
+      "parameter": "每个连接器的流出端口数量",
+      "value": "eight",
+      "condition": "每个连接器有八个流出端口用于连接服装软管。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Flexitouch® Plus Advanced Pneumatic Compression System"
+    },
+    {
+      "parameter": "气腔数量",
+      "value": "32",
+      "condition": "服装中最多 32 个气腔通过顺序充气和放气提供治疗。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Flexitouch® Plus Advanced Pneumatic Compression System"
+    }
+  ],
+  "components": [
+    {
+      "component": "控制器单元",
+      "role": "可编程气动压缩机，具有四个连接器出口，每个连接器有八个流出端口用于连接服装软管。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "服装",
+      "role": "包含最多 32 个气腔，通过顺序充气和放气接受治疗。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Kylee 移动应用",
+      "role": "通过蓝牙接收设备数据，可查看使用和会话数据、记录症状、显示活动报告，并支持控制器固件空中更新。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供临床研究数据或临床性能结果。",
+    "未提供具体性能测试的定量结果或通过标准。",
+    "未提供气动压力、流量、治疗时长等具体规格参数。",
+    "未提供服装材料、尺寸或具体型号信息。",
+    "未提供与 predicate 的详细技术特征对比表。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

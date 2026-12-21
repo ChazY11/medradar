@@ -1,0 +1,134 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "apro-35-swift-catheter-k262392",
+  "slug": "apro-35-swift-catheter-k262392",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "APRO 35 Swift Catheter 医疗器械技术档案",
+  "title_en": "APRO 35 Swift Catheter",
+  "executive_summary_zh": "本文件为 APRO® 35 Swift Catheter（510(k) 号 K262392）的 510(k) 摘要节选，该导管用于在周围及神经血管系统中辅助介入器械的插入与引导，并可作为取栓器械的通道。申请人 Alembic 以 APRO® 45 Catheter（K251014）为对比器械，基于材料、设计概念和基本工作原理的相似性，以及非临床台架、灭菌、货架期和生物相容性测试，主张实质等同。",
+  "technical_intro_zh": "采用常规导管技术，在透视引导下经合适的神经血管导丝将导管推进至目标血管；材料、设计概念和基本工作原理与对比器械相同。",
+  "identity": {
+    "manufacturer": "Alembic, LLC",
+    "brand": "APRO 35 Swift Catheter",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "DQY",
+    "k_numbers": [
+      "K262392"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "近端外径",
+      "value": "0.049 inch",
+      "condition": "本器械近端外径，对比器械为 0.060 inch。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "APRO 35 Swift Catheter"
+    },
+    {
+      "parameter": "远端外径",
+      "value": "0.047 inch",
+      "condition": "本器械远端外径，对比器械为 0.058 inch。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "APRO 35 Swift Catheter"
+    },
+    {
+      "parameter": "内径",
+      "value": "0.035 inch",
+      "condition": "本器械内径，对比器械为 0.045 inch。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "APRO 35 Swift Catheter"
+    },
+    {
+      "parameter": "有效长度",
+      "value": "125, 146, 160 cm",
+      "condition": "本器械有效长度选项，对比器械为 115, 125, 146, 160 cm。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "APRO 35 Swift Catheter"
+    },
+    {
+      "parameter": "涂层长度",
+      "value": "90 cm",
+      "condition": "本器械涂层长度，对比器械为 60 cm。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "APRO 35 Swift Catheter"
+    }
+  ],
+  "components": [
+    {
+      "component": "Hub（接头）",
+      "role": "对比器械材料为尼龙；本器械与对比器械相同。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Adhesive（粘合剂）",
+      "role": "对比器械材料为氰基丙烯酸酯；本器械与对比器械相同。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Strain Relief（应力释放套）",
+      "role": "对比器械材料为 Santoprene 热塑性弹性体；本器械与对比器械相同。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Liner（内衬）",
+      "role": "对比器械为 PTFE/Pebax 复合材料；本器械与对比器械相同。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Shaft Coil or Braid（管身线圈或编织层）",
+      "role": "对比器械为 304V 不锈钢编织层和 304V 不锈钢线圈；本器械与对比器械相同。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Marker Band（标记环）",
+      "role": "对比器械材料为铂/铱；本器械与对比器械相同。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "本文件未提供具体台架测试的数值结果，仅给出接受标准与结论。",
+    "本文件未提供临床数据。",
+    "本文件未提供对比器械以外的其他已上市器械信息。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "radoncai-k253050",
+  "slug": "radoncai-k253050",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "RadOncAI 医疗器械技术档案",
+  "title_en": "RadOncAI",
+  "executive_summary_zh": "RadOncAI 是一款锁定式监督机器学习设备，用于成人头颈部放疗治疗计划的配置与审阅。软件接收 CT 模拟扫描、临床医生定义的靶区和危及器官数据，生成患者特异性初步剂量分布，并以 DICOM RT Dose 对象导出。AI 生成的剂量分布须由合格专业人员审阅、修改和批准后方可用于临床。",
+  "technical_intro_zh": "锁定式监督机器学习设备，模型训练、内部验证/调优和开发测试在最终 FDA 验证前完成；最终 FDA 验证队列单独组建，仅用于评估锁定模型。软件接受 CT 模拟扫描、临床医生定义的 PTV 和 OAR 数据，生成包含 PTV 估计可达剂量覆盖和周围 OAR 估计可达保护的初步剂量分布。",
+  "identity": {
+    "manufacturer": "Informai",
+    "brand": "RadOncAI",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "MUJ",
+    "k_numbers": [
+      "K253050"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "最终 FDA 验证队列患者数",
+      "value": "500 patients",
+      "condition": "最终 500 例患者 FDA 验证队列，包括 50 例临床 QC 子集，与模型训练/开发数据集在患者层面独立。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "RadOncAI"
+    },
+    {
+      "parameter": "CT 模拟扫描层厚",
+      "value": "5 mm or less",
+      "condition": "设备接受层厚 5 mm 或更小的 DICOM CT 模拟扫描。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "RadOncAI"
+    },
+    {
+      "parameter": "PTV 剂量等效性容差",
+      "value": "+/-300 cGy",
+      "condition": "9/9 预设 PTV 测试在 +/-300 cGy 内达到剂量等效。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "RadOncAI"
+    },
+    {
+      "parameter": "OAR 非劣效性容差",
+      "value": "+300 cGy",
+      "condition": "21/21 预设 OAR 指标在 +300 cGy 内达到非劣效。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "RadOncAI"
+    },
+    {
+      "parameter": "独立审阅评估总数",
+      "value": "150 assessments",
+      "condition": "50 例 AI 生成病例由 3 名委员会认证放射肿瘤科医生独立审阅，共 150 次评估。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "RadOncAI"
+    },
+    {
+      "parameter": "临床可接受性",
+      "value": "100.0 %",
+      "condition": "独立审阅显示 100.0% 临床可接受性。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "RadOncAI"
+    },
+    {
+      "parameter": "OAR 可达性",
+      "value": "98.7 %",
+      "condition": "独立审阅显示 98.7% OAR 可达性。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "RadOncAI"
+    }
+  ],
+  "components": [],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未列出设备的具体软件组件或硬件部件清单。",
+    "文本未提供模型架构、训练数据集规模或算法细节。",
+    "文本未提供 OAR 非劣效性各指标的具体数值结果表。",
+    "文本未提供设备的具体性能阈值或临床终点定义之外的详细统计方法。",
+    "文本未提供除验证队列外的其他临床研究或上市后数据。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

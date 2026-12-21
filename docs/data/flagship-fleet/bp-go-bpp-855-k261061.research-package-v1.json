@@ -1,0 +1,125 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "bp-go-bpp-855-k261061",
+  "slug": "bp-go-bpp-855-k261061",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "BP Go (BPP-855) 医疗器械技术档案",
+  "title_en": "BP Go (BPP-855)",
+  "executive_summary_zh": "BP Go 是 Wellvii Inc. 的非侵入式血压点测设备，采用示波法从手指根部测量血压与脉率。该设备通过 510(k) K261061 获实质等同性认定，与已上市 predicate 设备 MDMouse（K081924）比较。",
+  "technical_intro_zh": "采用示波法：用户将手指插入袖带并收紧绑带，袖带充气至 230 mmHg 后放气至 30 mmHg，通过检测袖带压力中的小搏动幅度变化计算收缩压和舒张压；脉率由示波信号的峰峰值计算。",
+  "identity": {
+    "manufacturer": "Wellvii, Inc.",
+    "brand": "BP Go (BPP-855)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "DXN",
+    "k_numbers": [
+      "K261061"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "袖带充气压力",
+      "value": "230 mmHg",
+      "condition": "袖带充气至该压力。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BP Go (BPP-855)"
+    },
+    {
+      "parameter": "袖带放气压力",
+      "value": "30 mmHg",
+      "condition": "袖带放气至该压力。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BP Go (BPP-855)"
+    },
+    {
+      "parameter": "适用手指周长下限",
+      "value": "5.1 cm",
+      "condition": "左手食指周长适用范围下限。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BP Go (BPP-855)"
+    },
+    {
+      "parameter": "适用手指周长上限",
+      "value": "8.0 cm",
+      "condition": "左手食指周长适用范围上限。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BP Go (BPP-855)"
+    },
+    {
+      "parameter": "脉率测量范围",
+      "value": "40-140 bpm",
+      "condition": "BP Go 的脉率测量范围。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BP Go (BPP-855)"
+    },
+    {
+      "parameter": "脉率准确度",
+      "value": "± 1.23 bpm",
+      "condition": "在 51 至 102 bpm 范围内的准确度。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BP Go (BPP-855)"
+    },
+    {
+      "parameter": "临床验证脉率范围",
+      "value": "51 to 102 bpm",
+      "condition": "临床验证覆盖的脉率范围。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BP Go (BPP-855)"
+    },
+    {
+      "parameter": "脉率 ARMS",
+      "value": "1.23 bpm",
+      "condition": "在 51 至 102 bpm 测试范围内的脉率准确度 ARMS。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BP Go (BPP-855)"
+    }
+  ],
+  "components": [
+    {
+      "component": "手指袖带",
+      "role": "用户将手指插入并收紧绑带以固定手指的袖带。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供设备的具体组件清单、尺寸、重量或电池信息。",
+    "未提供血压测量范围及血压准确度的完整规格表。",
+    "未提供软件版本、网络安全或数据存储/传输相关信息。",
+    "未提供临床研究中血压测量范围的具体数值。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "ifuse-granite-onyx-implant-k262067",
+  "slug": "ifuse-granite-onyx-implant-k262067",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "iFuse Granite Onyx Implant System 医疗器械技术档案",
+  "title_en": "iFuse Granite Onyx Implant System",
+  "executive_summary_zh": "iFuse Granite Onyx™ Implant System 由植入物及相关器械组成，用于胸腰段和骶段脊柱节段的固定与融合。植入物按 ASTM F3001 使用 Ti-6Al-4V ELI 制造，系统还包括两种与市售椎弓根螺钉系统配合使用的紧定螺钉，适配 Ø 5.0mm、Ø 5.5mm 和 Ø 6.0mm 钛合金或钴铬脊柱固定棒。",
+  "technical_intro_zh": "植入物按 ASTM F3001 使用 Ti-6Al-4V ELI 制造；系统包括两种紧定螺钉，通过 Ø 5.0mm、Ø 5.5mm 和 Ø 6.0mm 钛合金或钴铬脊柱固定棒与市售椎弓根螺钉系统连接。导航器械与 Medtronic StealthStation 系统配合，Onyx iGPS 器械与 Globus ExcelsiusGPS® 器械追踪器兼容，用于在 CT、MR、2D 或 3D 透视图像及/或基于图像数据的解剖模型上定位解剖结构。",
+  "identity": {
+    "manufacturer": "SI-BONE, Inc.",
+    "brand": "iFuse Granite Onyx Implant System",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "NKB",
+    "k_numbers": [
+      "K262067"
+    ]
+  },
+  "key_parameters": [],
+  "components": [
+    {
+      "component": "Onyx 植入物",
+      "role": "按 ASTM F3001 使用 Ti-6Al-4V ELI 制造的植入物",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "紧定螺钉（两种）",
+      "role": "与市售椎弓根螺钉系统配合使用，适配 Ø 5.0mm、Ø 5.5mm 和 Ø 6.0mm 钛合金或钴铬脊柱固定棒",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "iFuse Granite Onyx Navigation Instruments",
+      "role": "与 iFuse Granite Onyx Implant System 及 Medtronic StealthStation 系统配合使用的导航器械",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Onyx iGPS instruments",
+      "role": "与 Globus ExcelsiusGPS® 器械追踪器兼容，用于 Globus ExcelsiusGPS® 机器人导航系统",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "本文件未提供临床研究数据。",
+    "本文件未给出具体台架测试数值结果或通过标准。",
+    "本文件未提供植入物尺寸、螺钉规格等详细几何参数。",
+    "本文件未提供灭菌方式、包装或货架期信息。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

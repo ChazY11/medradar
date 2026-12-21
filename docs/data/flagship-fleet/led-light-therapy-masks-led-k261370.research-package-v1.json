@@ -1,0 +1,104 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "led-light-therapy-masks-led-k261370",
+  "slug": "led-light-therapy-masks-led-k261370",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "LED Light Therapy Masks (LED Face Mask Pulse (FAC06NA)) 医疗器械技术档案",
+  "title_en": "LED Light Therapy Masks (LED Face Mask Pulse (FAC06NA))",
+  "executive_summary_zh": "本文件为 FDA 对 K261370 的 510(k) 实质等同性认定函及提交摘要节选，涉及广东新德美生物科技有限公司的 LED Light Therapy Masks（LED Face Mask Pulse，FAC06NA）。该器械按 21 CFR 882.5890 归为 Class II，产品代码为 NFO、OHS、OLP。摘要称其非临床测试支持与已上市 predicate 器械实质等同。",
+  "technical_intro_zh": "文本提及该器械为 LED 光疗面罩，包含红光、近红外光、蓝光、琥珀光、深红光、深近红外光及脉冲模式等光输出模式，并涉及电源、锂电池及软件。",
+  "identity": {
+    "manufacturer": "Guangdong Newdermo Biotech Co., Ltd.",
+    "brand": "LED Light Therapy Masks (LED Face Mask Pulse (FAC06NA))",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "NFO",
+    "k_numbers": [
+      "K261370"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "红光与近红外光功率密度",
+      "value": "29 mW/cm²",
+      "condition": "630+830nm 红光与近红外光，10 分钟，与 Predicate device3 相同。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "LED Light Therapy Masks (LED Face Mask Pulse (FAC06NA))"
+    },
+    {
+      "parameter": "多波长组合功率密度",
+      "value": "21 mW/cm²",
+      "condition": "630 nm + 605 nm + 660 nm + 880 nm，10 分钟，总能量密度 12.6 J/cm²。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "LED Light Therapy Masks (LED Face Mask Pulse (FAC06NA))"
+    },
+    {
+      "parameter": "多波长组合总能量密度",
+      "value": "12.6 J/cm²",
+      "condition": "与 Predicate device2 的 70mW/cm²、3 分钟方案总能量密度相同。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "LED Light Therapy Masks (LED Face Mask Pulse (FAC06NA))"
+    },
+    {
+      "parameter": "红光与近红外光功率密度",
+      "value": "40 mW/cm²",
+      "condition": "660+850nm，10 分钟，接近 Predicate device4。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "LED Light Therapy Masks (LED Face Mask Pulse (FAC06NA))"
+    },
+    {
+      "parameter": "蓝光功率密度",
+      "value": "64 mW/cm²",
+      "condition": "415nm 蓝光，3 分钟，与 Predicate device5 相同。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "LED Light Therapy Masks (LED Face Mask Pulse (FAC06NA))"
+    }
+  ],
+  "components": [
+    {
+      "component": "电源",
+      "role": "受试器械的电源与 predicate/reference 器械不完全相同，但均通过 EMC 与安全合规测试。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "电池",
+      "role": "受试器械的电池与 predicate/reference 器械不完全相同，但均使用锂电池并通过安全与 EMC 测试。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "完整预期用途与适应证声明未在节选中给出。",
+    "器械的具体结构、LED 数量、尺寸、重量等未提供。",
+    "具体性能测试数值结果未提供，仅列出符合的标准。",
+    "软件版本及软件验证确认的具体内容未提供。",
+    "各光疗模式的完整参数表（如全部波长、功率密度、时长）未完整提供。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "power-mobility-scooter-ma03-k262213",
+  "slug": "power-mobility-scooter-ma03-k262213",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Power Mobility Scooter (MA03) 医疗器械技术档案",
+  "title_en": "Power Mobility Scooter (MA03)",
+  "executive_summary_zh": "本文件为南京美久科技有限公司 Power Mobility Scooter（型号 MA03）的 510(k) 摘要，监管分类为 21 CFR 890.3800 电动三轮车，Class II，产品代码 INI。该设备为电池供电、四轮、后轮驱动、带电磁制动和防倾装置的移动代步车，与主要对比器械 K253936（MJMA01）具有相同预期用途和基本科学原理。",
+  "technical_intro_zh": "电池供电、四轮、后轮驱动移动代步车，采用电磁制动系统、用户操作的油门控制、外置电池充电器和防倾装置；车架由碳纤维制造。",
+  "identity": {
+    "manufacturer": "Nanjing Mijo Technology Co., Ltd.",
+    "brand": "Power Mobility Scooter (MA03)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "INI",
+    "k_numbers": [
+      "K262213"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "最大乘员质量",
+      "value": "182 kg",
+      "condition": "本设备最大乘员质量为 182 kg，对比器械为 120 kg。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Power Mobility Scooter (MA03)"
+    },
+    {
+      "parameter": "电机功率",
+      "value": "180 W",
+      "condition": "本设备使用 24 V、180 W 电机。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Power Mobility Scooter (MA03)"
+    },
+    {
+      "parameter": "电池容量",
+      "value": "10.4 Ah",
+      "condition": "本设备使用一块 24 V、10.4 Ah 锂离子电池。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Power Mobility Scooter (MA03)"
+    },
+    {
+      "parameter": "最大前进速度",
+      "value": "6.12 km/h",
+      "condition": "本设备最大前进速度为 6.12 km/h，低于对比器械的 6.84 km/h。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Power Mobility Scooter (MA03)"
+    },
+    {
+      "parameter": "制动距离",
+      "value": "1.0 m",
+      "condition": "在水平面测得最大前进速度 1.7 m/s 时，正常制动操作下制动距离为 1.0 m。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Power Mobility Scooter (MA03)"
+    },
+    {
+      "parameter": "最大安全坡度",
+      "value": "8 °",
+      "condition": "本设备标称最大安全坡度为 8°，对比器械为 10°。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Power Mobility Scooter (MA03)"
+    },
+    {
+      "parameter": "理论行驶里程",
+      "value": "10.1 km",
+      "condition": "本设备理论行驶里程为 10.1 km，对比器械为 16.3 km。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Power Mobility Scooter (MA03)"
+    }
+  ],
+  "components": [
+    {
+      "component": "车架",
+      "role": "由碳纤维制造，对比器械车架为铝合金。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "电机",
+      "role": "24 V、180 W 电机。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "锂离子电池",
+      "role": "一块 24 V、10.4 Ah 锂离子电池。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "外置充电器",
+      "role": "外置电池充电器，输出特性与对比器械不同。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供具体尺寸、轮径、离地间隙和转弯半径数值。",
+    "未提供电池充电时间、充电器输出规格等详细参数。",
+    "未提供具体测试报告数据或接受准则数值。",
+    "未提供标签、说明书全文或具体使用限制细节。",
+    "未提供临床或真实使用数据。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

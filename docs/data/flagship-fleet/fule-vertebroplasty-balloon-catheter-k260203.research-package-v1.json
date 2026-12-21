@@ -1,0 +1,80 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "fule-vertebroplasty-balloon-catheter-k260203",
+  "slug": "fule-vertebroplasty-balloon-catheter-k260203",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Fule Vertebroplasty Balloon Catheter 医疗器械技术档案",
+  "title_en": "Fule Vertebroplasty Balloon Catheter",
+  "executive_summary_zh": "Fule Vertebroplasty Balloon Catheter 是一种无菌、一次性使用的经皮球囊导管系统，用于在椎体内形成受控空腔并辅助椎体压缩性骨折复位。该装置由柔性导管杆、远端可充气球囊和用于透视下显影的不透射线标记组成，通过兼容压力泵注入造影剂使球囊膨胀，随后注入已获许可的 PMMA 骨水泥。",
+  "technical_intro_zh": "球囊导管经椎弓根工作通道插入，使用前先抽真空，再通过兼容压力泵注入造影剂使球囊膨胀；受控膨胀可压实松质骨并形成空腔，随后球囊放气并取出，无部件留置体内。装置仅依靠手动压力驱动，不含电气、热或动力部件。",
+  "identity": {
+    "manufacturer": "Beijing Fule Science & Technology Development Co., Ltd.",
+    "brand": "Fule Vertebroplasty Balloon Catheter",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "HRX",
+    "k_numbers": [
+      "K260203"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "外部接触时限",
+      "value": "<24 h",
+      "condition": "材料适用于有限时间的外部连通骨/组织接触。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Fule Vertebroplasty Balloon Catheter"
+    }
+  ],
+  "components": [
+    {
+      "component": "柔性导管杆",
+      "role": "导管主体，用于经工作通道插入椎体。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "远端可充气球囊",
+      "role": "位于导管远端，注入造影剂后膨胀以形成空腔。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "不透射线标记",
+      "role": "用于在透视下显示球囊位置。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "内芯/杆",
+      "role": "与导管杆和球囊共同构成整体设计。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未给出球囊额定爆破压力、最小爆破体积等具体数值。",
+    "文本未提供球囊工作长度和球囊尺寸的具体规格。",
+    "文本未提供临床研究数据。",
+    "文本未列出具体材料名称或灭菌验证参数。",
+    "文本未提供 predicate 的详细技术参数。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

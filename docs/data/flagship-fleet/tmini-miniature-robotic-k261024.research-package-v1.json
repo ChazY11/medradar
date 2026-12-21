@@ -1,0 +1,64 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "tmini-miniature-robotic-k261024",
+  "slug": "tmini-miniature-robotic-k261024",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "TMINI Miniature Robotic System 医疗器械技术档案",
+  "title_en": "TMINI Miniature Robotic System",
+  "executive_summary_zh": "本文件为 THINK Surgical, Inc. 的 TMINI® Miniature Robotic System（手动清洁）传统 510(k) 提交摘要（K261024）。该提交旨在为系统可重复使用组件增加一种替代手动清洁方法，并因商业原因从系统中移除 THINK Case Manager（TCM）。文件称该器械在预期用途、适应证、设计、材料、技术和操作原理上与已获准的 predicate（K260010）实质等同。",
+  "technical_intro_zh": "系统由三维图形术前规划工作站、光学跟踪导航控制台（TNav）和机器人控制手持工具（TMINI Robot）组成；使用术前 CT 扫描创建骨骼三维模型用于手术规划，手持机器人工具相对于股骨和胫骨上的光学标记进行光学跟踪，并具有两个自由度，允许以平面方式放置骨针，机械导向器夹持于骨针上以引导截骨槽和钻孔。",
+  "identity": {
+    "manufacturer": "THINK Surgical, Inc.",
+    "brand": "TMINI Miniature Robotic System",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "OLO",
+    "k_numbers": [
+      "K261024"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "自由度",
+      "value": "two degrees-of-freedom",
+      "condition": "手持机器人工具相对于股骨和胫骨光学标记进行光学跟踪，并具有两个自由度。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "TMINI Miniature Robotic System"
+    }
+  ],
+  "components": [
+    {
+      "component": "Preoperative Planning Workstation（TPLAN Planning Station）",
+      "role": "三维图形术前规划工作站，使用术前 CT 扫描创建三维表面模型，用于病例模板制作和术中配准，并包含已获 510(k) 许可的膝关节置换植入物库。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "TMINI Robot（机器人控制手持工具）",
+      "role": "机器人控制手持工具，协助外科医生为 TKA 组件植入准备骨骼；相对于股骨和胫骨光学标记进行光学跟踪，具有两个自由度。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供手动清洁方法的具体步骤、清洁剂或验证参数。",
+    "未提供清洁验证测试的具体接受标准、测试项目或定量结果。",
+    "未提供 TMINI Robot 的精度、力或其他性能规格数值。",
+    "未提供临床研究数据。",
+    "未提供移除 TCM 对系统使用流程影响的具体评估细节。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

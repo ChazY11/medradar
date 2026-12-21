@@ -1,0 +1,66 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "microlife-digital-peak-flow-meter-k253180",
+  "slug": "microlife-digital-peak-flow-meter-k253180",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Microlife Digital Peak Flow Meter, Model PF200B (PF200B) 医疗器械技术档案",
+  "title_en": "Microlife Digital Peak Flow Meter, Model PF200B (PF200B)",
+  "executive_summary_zh": "Microlife Digital Peak Flow Meter（型号 PF200B）是一种利用流量涡轮、光学中断检测和数字信号处理来测量呼气峰值流量及其他肺功能参数的医疗器械。该设备用于患者家庭监测 PEF 和 FEV1，适用于 5 岁及以上儿童至成人患者。",
+  "technical_intro_zh": "通过流量涡轮、光学中断检测和数字信号处理的组合确定呼吸流量，并采用涡轮旋转频率计算与经验方法算法进行测量。",
+  "identity": {
+    "manufacturer": "Microlife Corporation",
+    "brand": "Microlife Digital Peak Flow Meter, Model PF200B (PF200B)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "BZH",
+    "k_numbers": [
+      "K253180"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "设备使用寿命",
+      "value": "10,000 measurements",
+      "condition": "对比表中列出的设备使用寿命为 10,000 次测量。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Microlife Digital Peak Flow Meter, Model PF200B (PF200B)"
+    },
+    {
+      "parameter": "有线数据连接接口",
+      "value": "2.0 USB",
+      "condition": "设备具有 USB 2.0 接口，配 USB-C 连接器，用于向计算机软件传输数据。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Microlife Digital Peak Flow Meter, Model PF200B (PF200B)"
+    },
+    {
+      "parameter": "无线数据连接接口",
+      "value": "5.0 Bluetooth",
+      "condition": "设备具有 Bluetooth 5.0 接口，用于向移动设备软件传输数据。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Microlife Digital Peak Flow Meter, Model PF200B (PF200B)"
+    }
+  ],
+  "components": [],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未列出设备的具体组件清单。",
+    "文本未提供 PEF 和 FEV1 的测量范围、准确度或精度数值。",
+    "文本未提供具体性能测试结果数据。",
+    "文本未提供蓝牙或 USB 数据传输的具体性能参数。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

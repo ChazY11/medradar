@@ -1,0 +1,44 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "visby-medical-flu-covid-19-k253971",
+  "slug": "visby-medical-flu-covid-19-k253971",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Visby Medical Flu and COVID-19 Test 医疗器械技术档案",
+  "title_en": "Visby Medical Flu and COVID-19 Test",
+  "executive_summary_zh": "Visby Medical Flu and COVID-19 Test 是一种一次性、全集成、自动化的 RT-PCR 体外诊断检测，用于定性检测并区分前鼻拭子样本中的甲型流感、乙型流感及 SARS-CoV-2 病毒 RNA。该检测供 14 岁及以上人群自行采样检测，或由成人对 2 岁及以上人群采样检测。FDA 认定其与已上市 predicate 器械实质等同。",
+  "technical_intro_zh": "单次使用（一次性）、全集成、自动化的 RT-PCR 体外诊断检测；自包含的检测与仪器系统，并配合 Visby Medical App 使用。",
+  "identity": {
+    "manufacturer": "Visby Medical, Inc.",
+    "brand": "Visby Medical Flu and COVID-19 Test",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "SIA",
+    "k_numbers": [
+      "K253971"
+    ]
+  },
+  "key_parameters": [],
+  "components": [
+    {
+      "component": "Visby Medical Flu and COVID-19 Test 检测装置",
+      "role": "一次性、全集成、自动化的 RT-PCR 检测装置。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供检出限（LoD）数值。",
+    "文本未提供临床研究的敏感性、特异性等具体性能数值。",
+    "文本未提供检测时间等操作参数。",
+    "文本未提供完整的干扰物质表（Table 13）内容。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

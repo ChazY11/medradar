@@ -1,0 +1,226 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "cxrdetectai-k253751",
+  "slug": "cxrdetectai-k253751",
+  "title_zh": "CXRDetectAI 医疗器械技术档案",
+  "title_en": "CXRDetectAI",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:43:09Z",
+    "product_id": "cxrdetectai-k253751",
+    "k_number": "K253751",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 11,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K253751",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "edd8ab84d9a7d90bb7618100fcb066f1fe8b3d70aeedd468fe242373bbacd8ee",
+          "bytes": 767376
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 20,
+          "chars": 53292,
+          "needs_ocr_pages": 1
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 8,
+          "verified_claims": 14,
+          "verified_components": 0,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": [
+            4
+          ]
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 14
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 1.0,
+          "rejected": 0
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 6001
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "publications": 1,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Neurocareai, Inc. (Dba Savelife.Ai)",
+    "brand": "CXRDetectAI",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "QFM",
+    "k_numbers": [
+      "K253751"
+    ]
+  },
+  "device_description": "CXRDetectAI 是一款仅含软件的放射学计算机辅助分诊与通知软件，使用人工智能算法分析成人正位（AP/PA）胸部X线图像，识别胸腔积液和/或气胸等预设关键发现。软件将结果以“critical”或“routine”标记呈现于医院PACS/工作站，用于工作列表优先级排序，不改变阅读队列顺序或移除病例。",
+  "specifications": {
+    "胸腔积液分类AUC": "0.982",
+    "胸腔积液敏感度": "96.4 %",
+    "胸腔积液特异度": "93.8 %",
+    "气胸分类AUC": "0.979",
+    "气胸敏感度": "97.4 %",
+    "气胸特异度": "96.8 %",
+    "边缘设备胸腔积液平均处理时间": "4.86 seconds",
+    "云管道胸腔积液平均处理时间": "9.32 seconds"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K253751 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/k253751.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K253751 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K253751%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 CXRDetectAI",
+      "url": "https://api.fda.gov/device/udi.json?search=CXRDetectAI",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K253751）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K253751%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K253751）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K253751%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未列出具体硬件/软件组件清单。",
+    "文本未提供算法架构、训练数据集规模或模型细节。",
+    "文本未提供前瞻性临床研究或临床影响（如诊断时间缩短）数据。",
+    "文本未提供不同部署管道的硬件配置或网络要求。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 11,
+    "checks_total": 13
+  }
+}

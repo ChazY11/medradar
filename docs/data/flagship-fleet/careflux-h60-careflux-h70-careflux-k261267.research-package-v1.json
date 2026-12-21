@@ -1,0 +1,107 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "careflux-h60-careflux-h70-careflux-k261267",
+  "slug": "careflux-h60-careflux-h70-careflux-k261267",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Careflux H60;Careflux H70;Careflux V500 医疗器械技术档案",
+  "title_en": "Careflux H60;Careflux H70;Careflux V500",
+  "executive_summary_zh": "Careflux H60、H70、V500 为 Fresenius Medical Care 提交的透析器（Dialyzer），按 21 CFR 876.5860 归为 Class II 高通透性血液透析系统，产品代码 KDI。该 510(k)（K261267）声明其与 FX CorAL 系列（K243874）及 Optiflux（K162488）等已上市器械实质等同。",
+  "technical_intro_zh": "文本仅说明其工作原理、设计与配置、技术特性、材料及性能要求与 predicate 器械等同；性能以钠清除率作为尿素清除率的替代标记，因钠与尿素跨膜移动相似。",
+  "identity": {
+    "manufacturer": "Fresenius Medical Care Renal Therapies Group, LLC",
+    "brand": "Careflux H60;Careflux H70;Careflux V500",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "KDI",
+    "k_numbers": [
+      "K261267"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "膜表面积（Careflux H60）",
+      "value": "1.4 m2",
+      "condition": "Careflux H60 产品编号 F00012687 的膜表面积",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Careflux H60;Careflux H70;Careflux V500"
+    },
+    {
+      "parameter": "膜表面积（Careflux H70）",
+      "value": "1.6 m2",
+      "condition": "Careflux H70 产品编号 F00012688 的膜表面积",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Careflux H60;Careflux H70;Careflux V500"
+    },
+    {
+      "parameter": "典型尿素清除率（Careflux H60）",
+      "value": "272 mL/min",
+      "condition": "Qb 300、Qd 500、Qf 0 mL/min 条件下",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Careflux H60;Careflux H70;Careflux V500"
+    },
+    {
+      "parameter": "典型尿素清除率（Careflux H70）",
+      "value": "278 mL/min",
+      "condition": "Qb 300、Qd 500、Qf 0 mL/min 条件下",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Careflux H60;Careflux H70;Careflux V500"
+    },
+    {
+      "parameter": "典型尿素清除率（Careflux V500）",
+      "value": "279 mL/min",
+      "condition": "Qb 300、Qd 500、Qf 75 mL/min 条件下",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Careflux H60;Careflux H70;Careflux V500"
+    },
+    {
+      "parameter": "结构完整性测试正压",
+      "value": "4.5 bar",
+      "condition": "透析器完整性压力衰减测试中施加的正压",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Careflux H60;Careflux H70;Careflux V500"
+    },
+    {
+      "parameter": "结构完整性测试负压",
+      "value": "-700 mmHg",
+      "condition": "透析器完整性压力衰减测试中施加的负压",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Careflux H60;Careflux H70;Careflux V500"
+    }
+  ],
+  "components": [],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未列出透析器的具体组件/部件清单。",
+    "文本未说明膜材料、外壳材料等具体材料信息。",
+    "文本未给出超滤系数（Kuf）、压力降、蛋白筛分系数等具体测试数值。",
+    "文本未提供 Careflux V500 的膜表面积数值。",
+    "文本未说明灭菌方式及货架期具体时长。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

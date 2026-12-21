@@ -1,0 +1,224 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "atellica-ch-acetaminophen-2-actm-k261364",
+  "slug": "atellica-ch-acetaminophen-2-actm-k261364",
+  "title_zh": "Atellica CH Acetaminophen 2 (ACTM) 医疗器械技术档案",
+  "title_en": "Atellica CH Acetaminophen 2 (ACTM)",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:42:55Z",
+    "product_id": "atellica-ch-acetaminophen-2-actm-k261364",
+    "k_number": "K261364",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 11,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K261364",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "b68c298f0f4ee517495bc2c3b9e6ad08ef6204ab532e165afac378353e7cc2e0",
+          "bytes": 2861471
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 18,
+          "chars": 57303,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 7,
+          "verified_claims": 11,
+          "verified_components": 2,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 11
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.846,
+          "rejected": 2
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 5032
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Siemens Healthcare Diagnostics, Inc.",
+    "brand": "Atellica CH Acetaminophen 2 (ACTM)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "LDP",
+    "k_numbers": [
+      "K261364"
+    ]
+  },
+  "device_description": "Atellica CH Acetaminophen 2 (ACTM) 是一种体外诊断检测试剂，用于在 Atellica CH Analyzer 上定量测定人血清和血浆中的对乙酰氨基酚。该检测结果用于对乙酰氨基酚过量的诊断和治疗。FDA 认定其与已上市 predicate 器械 Emit tox Acetaminophen assay (K002974) 实质等同。",
+  "specifications": {
+    "测量范围": "2.0 – 200.0 µg/mL",
+    "R1 高碘酸钠浓度": "1.88 mmol/L",
+    "R2 芳基酰基酰胺酶活性": ">6000 U/L",
+    "室温样本稳定性": "8 hours",
+    "2-8°C 样本稳定性": "14 days",
+    "-20°C 冷冻样本稳定性": "45 days",
+    "治疗范围": "10.0 - 30.0 µg/mL"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K261364 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261364.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K261364 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K261364%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 Atellica CH Acetaminophen 2 (ACTM)",
+      "url": "https://api.fda.gov/device/udi.json?search=Atellica+CH+Acetaminophen+2+(ACTM)",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K261364）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K261364%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K261364）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K261364%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未提供临床研究数据或临床性能结果。",
+    "文本未提供 LoB、LoD、LoQ 的具体数值。",
+    "文本未提供精密度、线性、干扰等具体性能数值。",
+    "文本未提供校准品和试剂的具体货架期数值。",
+    "文本未提供完整的试剂组成清单或校准品详细信息。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 11,
+    "checks_total": 13
+  }
+}

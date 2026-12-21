@@ -1,0 +1,35 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "peak-flow-meter-pf-10-k252802",
+  "slug": "peak-flow-meter-pf-10-k252802",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Peak Flow Meter (PF-10(BR-PEF231)) 医疗器械技术档案",
+  "title_en": "Peak Flow Meter (PF-10(BR-PEF231))",
+  "executive_summary_zh": "ResScan Essentials 是一款离线桌面应用程序，作为患者数据查看器，用于传输并分析兼容 ResMed 治疗设备采集的机器与治疗信息，供临床医生使用。该设备为传统 510(k) 提交（K254104），与已上市 predicate ResScan（K140054）实质等同。",
+  "technical_intro_zh": "该设备为离线桌面应用程序，作为患者数据查看器；数据可通过 SD 卡或 USB 驱动器从受支持的 ResMed 设备传输，导入后供临床医生分析和管理患者信息。",
+  "identity": {
+    "manufacturer": "Shenzhen Bi-Rich Medical Devices Co., Ltd.",
+    "brand": "Peak Flow Meter (PF-10(BR-PEF231))",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "BZH",
+    "k_numbers": [
+      "K252802"
+    ]
+  },
+  "key_parameters": [],
+  "components": [],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未列出具体组件、材料或硬件部件。",
+    "文本未提供任何带数值和单位的规格参数（如尺寸、容量、精度等）。",
+    "文本未提供具体性能测试结果数值或临床数据。",
+    "文本未说明软件版本、兼容设备型号清单或数据格式细节。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

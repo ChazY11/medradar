@@ -1,0 +1,60 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "alians-forearm-k262649",
+  "slug": "alians-forearm-k262649",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Alians Forearm 医疗器械技术档案",
+  "title_en": "Alians Forearm",
+  "executive_summary_zh": "Alians Forearm 是 Newclip Technics 的金属骨固定器械系列，由用于桡骨和尺骨骨折及截骨固定的接骨板与螺钉组成。接骨板和螺钉材料为钛合金 Ti-6Al-4V ELI，可伽马灭菌后无菌提供，或非无菌提供由医护人员使用前灭菌；器械为非无菌提供。",
+  "technical_intro_zh": "接骨板与螺钉由钛合金 Ti-6Al-4V ELI（符合 ASTM F136 和 ISO 5832-3）制成；文本称其与 predicate 在预期用途、设计、制造材料和机械性能方面实质等同。",
+  "identity": {
+    "manufacturer": "Newclip Technics",
+    "brand": "Alians Forearm",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "HRS",
+    "k_numbers": [
+      "K262649"
+    ]
+  },
+  "key_parameters": [],
+  "components": [
+    {
+      "component": "接骨板（plates）",
+      "role": "用于桡骨和尺骨骨折及截骨固定的接骨板，钛合金 Ti-6Al-4V ELI 材质。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "螺钉（screws）",
+      "role": "与接骨板配套的固定螺钉，钛合金 Ti-6Al-4V ELI 材质。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "器械（instruments）",
+      "role": "非无菌提供，由医护人员使用前灭菌。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供接骨板和螺钉的具体尺寸、规格或型号列表。",
+    "未提供静态测试、扭转强度、驱动扭矩和拔出强度的具体数值结果。",
+    "未提供灭菌方法的具体参数或验证信息。",
+    "未提供器械的预期使用人群或手术技术细节。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

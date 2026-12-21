@@ -1,0 +1,223 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "electric-wheelchair-d03-k261354",
+  "slug": "electric-wheelchair-d03-k261354",
+  "title_zh": "Electric wheelchair (D03) 医疗器械技术档案",
+  "title_en": "Electric wheelchair (D03)",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:42:37Z",
+    "product_id": "electric-wheelchair-d03-k261354",
+    "k_number": "K261354",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 10,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K261354",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "a1711995d486374a5b0bcdedf8012b5147e96e0ecf1e183ec78ef616a0fd9a1c",
+          "bytes": 1091660
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 9,
+          "chars": 22004,
+          "needs_ocr_pages": 1
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 4,
+          "verified_claims": 10,
+          "verified_components": 6,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": [
+            4
+          ]
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 10
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.909,
+          "rejected": 1
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 5206
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Foshan Sowell Medical Technology Co., Ltd.",
+    "brand": "Electric wheelchair (D03)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "ITI",
+    "k_numbers": [
+      "K261354"
+    ]
+  },
+  "device_description": "该器械为电动轮椅（型号 D03），由 Foshan Sowell Medical Technology Co., Ltd. 提交 510(k)（K261354），分类为 21 CFR 890.3860 动力轮椅，Class II，产品代码 ITI。器械可展开和折叠，装有自动电磁制动器，仅可在平坦坚硬表面操作。",
+  "specifications": {
+    "车轮数量": "6 wheels",
+    "充电器输入电压": "100-240 V",
+    "充电器输入频率": "50/60 Hz",
+    "充电器输入电流": "2 A"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K261354 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261354.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K261354 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K261354%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 Electric wheelchair (D03)",
+      "url": "https://api.fda.gov/device/udi.json?search=Electric+wheelchair+(D03)",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K261354）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K261354%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K261354）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K261354%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未给出最大速度、续航、载重、尺寸、重量等具体数值规格。",
+    "文本未给出转弯半径和最大安全操作坡度的具体数值。",
+    "文本未说明电池容量、电压或充电时间。",
+    "文本未提供生物相容性具体材料清单或测试结果。",
+    "文本未提供软件验证的具体内容或结果。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 10,
+    "checks_total": 13
+  }
+}

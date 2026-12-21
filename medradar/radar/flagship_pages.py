@@ -25,6 +25,14 @@ SLUGS = {
 _NAME_TO_SLUG = {v: k for k, v in SLUGS.items()}
 _CACHE: dict[str, object] = {}
 
+def _fleet_dir() -> Path:
+    return Path(__file__).resolve().parents[2] / "docs/data/flagship-fleet"
+
+
+_FLEET_DIR = Path(__file__).resolve().parents[2] / "docs/data/flagship-fleet"
+_FLEET_IDS: set[str] = set()
+_FLEET_ROWS: list[dict[str, Any]] = []
+
 def _data_dir() -> Path:
     here = Path(__file__).resolve()
     for p in (here.parents[2] / "docs/data/flagship", here.parents[1] / "library_data/flagship"):
@@ -36,10 +44,15 @@ def _load(name: str):
     key = name
     if key in _CACHE:
         return _CACHE[key]
-    try:
-        value = json.loads((_data_dir() / f"{name}.json").read_text(encoding="utf-8"))
-    except Exception:
-        value = None
+    value = None
+    for base in (_data_dir(), _FLEET_DIR):
+        try:
+            p = base / f"{name}.json"
+            if p.is_file():
+                value = json.loads(p.read_text(encoding="utf-8"))
+                break
+        except Exception:
+            value = None
     _CACHE[key] = value
     return value
 
@@ -104,6 +117,19 @@ _SLUGS={
  "voluson-signature-20":"05-VOLUSON-SIGNATURE-20","intellivue-mx850":"06-INTELLIVUE-MX850",
  "evita-v800":"07-EVITA-V800","hugo-ras":"08-HUGO-RAS","harmonic-1100":"09-HARMONIC-1100","masimo-root":"10-MASIMO-ROOT",
 }
+try:
+    _fleet_index_data = json.loads((_FLEET_DIR / "INDEX.json").read_text(encoding="utf-8"))
+    for _fr in (_fleet_index_data.get("rows") or []):
+        _fid = str(_fr.get("file") or "")
+        _slug = str(_fr.get("slug") or "")
+        if _fid and _slug:
+            SLUGS.setdefault(_fid, _slug)
+            _SLUGS[_slug] = _fid
+            _FLEET_IDS.add(_fid)
+            _FLEET_ROWS.append(dict(_fr))
+except Exception:
+    _FLEET_IDS = set()
+    _FLEET_ROWS = []
 def _quality_gate(data):
     if not isinstance(data, dict): return False, ["data"]
     missing=[]
@@ -121,7 +147,9 @@ def _quality_gate(data):
 
 def _portfolio():
     data = _load("PORTFOLIO") or {}
-    return [r for r in (data.get("rows") or []) if isinstance(r, dict)]
+    rows = [r for r in (data.get("rows") or []) if isinstance(r, dict)]
+    rows.extend(r for r in _FLEET_ROWS if isinstance(r, dict))
+    return rows
 
 def _company(data) -> str:
     ident = _identity(data)
@@ -141,6 +169,10 @@ def _has_full(row) -> bool:
 
 def _status(row):
     fid=str(row.get("file") or "")
+    if fid in _FLEET_IDS:
+        if str(row.get("status") or "") == "partial":
+            return ("批量核验 · 待补证", "fleet_partial")
+        return ("已核实基础档案", "basic")
     if _has_full(row):
         return ("完整技术档案 · 部分核验", "published")
     if _is_published_fid(fid):
@@ -209,7 +241,7 @@ def _index_cards(rows, focus="", cat=""):
         if cat and cat not in ("全部", "all") and category != cat:
             continue
         status, st = _status(r)
-        published = st in ("published", "basic")
+        published = st in ("published", "basic", "fleet_partial")
         if st == "published":
             tag = '<span class="fp-tag fp-tag--live">完整技术档案</span>'
             link = '<a class="fp-card-link" href="/flagship/' + _e(slug) + '">进入完整技术档案 →</a>'
@@ -218,6 +250,10 @@ def _index_cards(rows, focus="", cat=""):
             tag = '<span class="fp-tag fp-tag--basic">已核实基础档案</span>'
             link = '<a class="fp-card-link" href="/flagship/' + _e(slug) + '">进入技术档案 →</a>'
             cls = "fp-card fp-card--featured"
+        elif st == "fleet_partial":
+            tag = '<span class="fp-tag">批量核验 · 待补证</span>'
+            link = '<a class="fp-card-link" href="/flagship/' + _e(slug) + '">进入基础档案 →</a>'
+            cls = "fp-card"
         else:
             tag = '<span class="fp-tag">研究更新中</span>'
             link = '<span class="fp-card-link fp-card-link--muted">尚未发布公开产品页</span>'
@@ -1520,16 +1556,33 @@ def _pkg(name: str):
     if key in _CACHE:
         return _CACHE[key]
     val = _load_rel_json("docs/data/flagship/" + name + ".research-package-v1.json")
+    if val is None:
+        val = _load_rel_json("docs/data/flagship-fleet/" + name + ".research-package-v1.json")
     _CACHE[key] = val
     return val
 
 def _pub_md(name: str) -> str:
-    return _load_rel_text("docs/flagship-001/" + name + "/publication-v1-zh.md")
+    text = _load_rel_text("docs/flagship-001/" + name + "/publication-v1-zh.md")
+    if not text:
+        text = _load_rel_text("docs/flagship-fleet/" + name + "/publication-v1-zh.md")
+    return text
 
 def _basic_gate(name: str, data, pkg, pub=None):
     if not isinstance(data, dict) or not isinstance(pkg, dict):
         return False, ["data/package"]
     missing = []
+    if name in _FLEET_IDS:
+        if not (data.get("title_zh") or pkg.get("title_zh")):
+            missing.append("title")
+        if not (_identity(data) or pkg.get("identity")):
+            missing.append("identity")
+        if not (data.get("sources") or []):
+            missing.append("sources<1")
+        if not (pkg.get("technical_intro_zh") or data.get("device_description") or pkg.get("executive_summary_zh")):
+            missing.append("technical_intro")
+        if not (pub if pub is not None else _pub_md(name)):
+            missing.append("publication")
+        return len(missing) == 0, missing
     if not (data.get("title_zh") or pkg.get("title_zh")):
         missing.append("title")
     if not (_identity(data) or pkg.get("identity")):
@@ -1742,7 +1795,9 @@ def generic_product_html(name: str) -> str:
     title_en = str(data.get("title_en") or pkg.get("title_en") or "")
     company_raw = ident.get("manufacturer") or _company(data)
     company = _company_label(company_raw)
-    category = _PRODUCT_CATEGORY.get(name, "医疗器械")
+    category = _PRODUCT_CATEGORY.get(name, data.get("category") or "医疗器械")
+    is_fleet_partial = name in _FLEET_IDS and str(data.get("fleet_status") or "") == "partial"
+    status_label = "批量核验 · 待补证" if is_fleet_partial else "已核实基础档案"
     sources = [s for s in (data.get("sources") or []) if isinstance(s, dict)]
     kp = [p for p in (pkg.get("key_parameters") or []) if isinstance(p, dict)]
     exec_summary = str(pkg.get("executive_summary_zh") or "")
@@ -1767,7 +1822,7 @@ def generic_product_html(name: str) -> str:
    <p class="fp-hero-company">{_e(company)}</p>
    <h1>{_e(title)}</h1>
    <p class="fp-sub">{_e(title_en)}</p>
-   <p class="fp-small" style="margin:4px 0 0">状态：<b>已核实基础档案</b> · 数据核验 {_e(verified)} · {len(sources)} 条原始来源 · 关键参数 {len(kp)} 项 · 技术档案完整保留证据边界</p>
+   <p class="fp-small" style="margin:4px 0 0">状态：<b>{_e(status_label)}</b> · 数据核验 {_e(verified)} · {len(sources)} 条原始来源 · 关键参数 {len(kp)} 项 · 技术档案完整保留证据边界</p>
    <p class="fp-hero-one">{_e(hero_fact)}</p>
    <div class="fp-keygrid">{keygrid}</div>
    <div class="fp-actions"><a class="fp-btn" href="#fp-specs">查看技术参数</a><a class="fp-btn fp-btn--ghost" href="#fp-principle">工作原理与结构</a><a class="fp-btn fp-btn--ghost" href="#fp-evidence">原始证据中心</a><a class="fp-btn fp-btn--ghost" href="/flagship">返回旗舰中心</a><a class="fp-btn" href="/flagship/{_e(slug)}/report.pdf">下载中文报告 PDF ↓</a><button type="button" class="fp-btn fp-btn--ghost" onclick="window.print()">打印本页</button></div>
@@ -2013,7 +2068,7 @@ def generic_product_html(name: str) -> str:
     except Exception:
         pass
     content = _mr_follow + content
-    return _public_telemetry_html(layout(title=title + " · 已核实基础档案 · MedRadar", body=content, active="flagship",
+    return _public_telemetry_html(layout(title=title + " · " + status_label + " · MedRadar", body=content, active="flagship",
                   meta='<meta name="medradar-page" content="flagship-product">' + share_meta,
                   scripts=_mr_script))
 
@@ -2212,7 +2267,10 @@ def register(router: Any) -> None:
         name = _SLUGS.get(slug)
         if not name:
             raise HTTPException(status_code=404, detail="report not found")
-        pdf = Path(__file__).resolve().parents[2] / "docs/flagship-001" / name / (slug + "-report.pdf")
+        if name in _FLEET_IDS:
+            pdf = Path(__file__).resolve().parents[2] / "docs/flagship-fleet" / name / (slug + "-report.pdf")
+        else:
+            pdf = Path(__file__).resolve().parents[2] / "docs/flagship-001" / name / (slug + "-report.pdf")
         if not pdf.is_file():
             raise HTTPException(status_code=404, detail="report not found")
         return FileResponse(str(pdf), media_type="application/pdf", filename=slug + "-report.pdf")

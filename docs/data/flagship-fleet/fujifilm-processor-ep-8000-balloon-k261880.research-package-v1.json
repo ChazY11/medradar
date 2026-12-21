@@ -1,0 +1,119 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "fujifilm-processor-ep-8000-balloon-k261880",
+  "slug": "fujifilm-processor-ep-8000-balloon-k261880",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "FUJIFILM Processor EP-8000;Balloon Controller PB-30;Endoscopy Support Program EW10-VM01 医疗器械技术档案",
+  "title_en": "FUJIFILM Processor EP-8000;Balloon Controller PB-30;Endoscopy Support Program EW10-VM01",
+  "executive_summary_zh": "本 510(k) 涵盖 FUJIFILM Processor EP-8000（带集成光源的内镜处理器）、Balloon Controller PB-30（球囊泵装置）和 Endoscopy Support Program EW10-VM01（内镜图像尺寸估计软件）。EP-8000 用于提供照明、处理视频内镜电信号并支持图像记录；PB-30 用于充放球囊以辅助内镜及外套管插入；EW10-VM01 提供图像信息以辅助估计内镜视野中物体尺寸，不提供治疗或诊断功能。",
+  "technical_intro_zh": "EP-8000 通过光纤束将四颗 LED 灯（紫、蓝、绿、琥珀）的光传输至体腔，将内镜图像以模拟或数字方式投射至监视器；内镜远端 CMOS 图像传感器产生的电信号经视频处理器转换为视频信号并显示。PB-30 通过电磁阀单元和管路套件控制供气泵与排气泵，切换球囊充气与排气，并由压力传感器监测球囊内气压、按预设压力控制电磁阀。EW10-VM01 与光源、处理器、内镜、监视器、记录设备及外设配合使用，在 EC-760S-A/L 系统内镜下启用 Virtual Scale 显示功能。",
+  "identity": {
+    "manufacturer": "Fujifilm Corporation",
+    "brand": "FUJIFILM Processor EP-8000;Balloon Controller PB-30;Endoscopy Support Program EW10-VM01",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "FET",
+    "k_numbers": [
+      "K261880"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "LED 灯总功率",
+      "value": "79.2 W",
+      "condition": "EP-8000 使用四颗 LED 灯（紫、蓝、绿、琥珀）经光纤束传输光，灯总功率为 79.2W。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "FUJIFILM Processor EP-8000;Balloon Controller PB-30;Endoscopy Support Program EW10-VM01"
+    },
+    {
+      "parameter": "交流电源电压",
+      "value": "100-240 V",
+      "condition": "EP-8000 为交流供电，电源设置为 100-240V/50-60HZz/3.0-1.5A。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "FUJIFILM Processor EP-8000;Balloon Controller PB-30;Endoscopy Support Program EW10-VM01"
+    },
+    {
+      "parameter": "交流电源频率",
+      "value": "50-60 HZz",
+      "condition": "EP-8000 电源设置中的频率范围。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "FUJIFILM Processor EP-8000;Balloon Controller PB-30;Endoscopy Support Program EW10-VM01"
+    },
+    {
+      "parameter": "交流电源电流",
+      "value": "3.0-1.5 A",
+      "condition": "EP-8000 电源设置中的电流范围。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "FUJIFILM Processor EP-8000;Balloon Controller PB-30;Endoscopy Support Program EW10-VM01"
+    },
+    {
+      "parameter": "外壳尺寸",
+      "value": "395x210x515 mm",
+      "condition": "EP-8000 采用钢-聚碳酸酯外壳，尺寸为 395x210x515mm。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "FUJIFILM Processor EP-8000;Balloon Controller PB-30;Endoscopy Support Program EW10-VM01"
+    }
+  ],
+  "components": [
+    {
+      "component": "FUJIFILM Processor EP-8000",
+      "role": "带集成光源的内镜处理器，用于照明、信号处理与图像记录。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Balloon Controller PB-30",
+      "role": "球囊泵装置，用于充放球囊以辅助内镜和外套管插入。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Endoscopy Support Program EW10-VM01",
+      "role": "提供图像信息以辅助估计内镜视野中物体尺寸的软件。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "PB-30 remote switch (RC-30)",
+      "role": "PB-30 遥控开关，其拨动开关和停止开关功能可分配给内镜开关。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "本文件未提供非临床和/或临床测试摘要与结论的具体内容。",
+    "本文件未提供适应证对比和技术对比的具体内容。",
+    "本文件未提供性能测试数据或临床研究数据。",
+    "本文件未提供 EW10-VM01 的尺寸估计精度等性能参数。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

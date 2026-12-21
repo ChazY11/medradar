@@ -1,0 +1,147 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "verafeye-imaging-catheter-vf-vic-k261849",
+  "slug": "verafeye-imaging-catheter-vf-vic-k261849",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "VERAFEYE Imaging Catheter (VF-VIC-002) 医疗器械技术档案",
+  "title_en": "VERAFEYE Imaging Catheter (VF-VIC-002)",
+  "executive_summary_zh": "VERAFEYE Imaging Catheter（VF-VIC-002）是一种11F、无菌、一次性使用的导管，用于心脏介入手术中心脏结构及其他器械的评估与引导。其远端装有换能器阵列，可自动旋转以获取360°图像，并集成电磁传感器与不透射线标记。该器械通过Special 510(k)提交，与主要对比器械K242893（VIC-001）实质等同。",
+  "technical_intro_zh": "导管远端装有换能器阵列，阵列在导管体内自动旋转以获取360°图像；尖端集成电磁传感器，用于定位尖端相对于患者解剖的位置，并带有不透射线标记；导管内的关节机构与手柄上的执行器可使远端向相反方向偏转最多90°。",
+  "identity": {
+    "manufacturer": "Luma Vision Limited",
+    "brand": "VERAFEYE Imaging Catheter (VF-VIC-002)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "OBJ",
+    "k_numbers": [
+      "K261849"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "插入外径",
+      "value": "11 French",
+      "condition": "导管插入外径为11 French（3.7mm）",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "VERAFEYE Imaging Catheter (VF-VIC-002)"
+    },
+    {
+      "parameter": "插入长度",
+      "value": "95 cm",
+      "condition": "总插入长度为95cm",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "VERAFEYE Imaging Catheter (VF-VIC-002)"
+    },
+    {
+      "parameter": "远端尖端长度",
+      "value": "51 mm",
+      "condition": "远端尖端长度为51mm",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "VERAFEYE Imaging Catheter (VF-VIC-002)"
+    },
+    {
+      "parameter": "远端偏转角度",
+      "value": "90 °",
+      "condition": "远端可向相反方向偏转最多90°",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "VERAFEYE Imaging Catheter (VF-VIC-002)"
+    },
+    {
+      "parameter": "换能器阵列通道数",
+      "value": "64 channel",
+      "condition": "64通道（分段孔径）声学阵列",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "VERAFEYE Imaging Catheter (VF-VIC-002)"
+    },
+    {
+      "parameter": "最小导入鞘要求",
+      "value": "12 French",
+      "condition": "需12 French或更大的导入鞘",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "VERAFEYE Imaging Catheter (VF-VIC-002)"
+    },
+    {
+      "parameter": "货架期",
+      "value": "6 months",
+      "condition": "货架期为6个月",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "VERAFEYE Imaging Catheter (VF-VIC-002)"
+    }
+  ],
+  "components": [
+    {
+      "component": "换能器阵列",
+      "role": "位于器械远端，自动旋转以获取360°图像",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "电磁传感器",
+      "role": "集成于器械尖端，用于定位尖端相对于患者解剖的位置",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "不透射线标记",
+      "role": "位于器械尖端",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "关节机构与手柄执行器",
+      "role": "使操作者可将器械远端向相反方向偏转最多90°",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "声学标记",
+      "role": "置于器械内，便于换能器旋转方向与导管体的共配准",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供具体的声输出数值、温度限值或追踪精度等量化性能结果。",
+    "未提供临床研究数据。",
+    "未提供与VERAFEYE Imaging System（K242893）兼容性的具体测试细节。",
+    "未提供灭菌验证或生物相容性测试的具体结果。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

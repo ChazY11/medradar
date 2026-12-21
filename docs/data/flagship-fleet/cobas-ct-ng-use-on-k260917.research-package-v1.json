@@ -1,0 +1,75 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "cobas-ct-ng-use-on-k260917",
+  "slug": "cobas-ct-ng-use-on-k260917",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "cobas CT/NG for use on the cobas 5800/6800/8800 systems; cobas TV/MG for use on the cobas 5800/6800/8800 systems 医疗器械技术档案",
+  "title_en": "cobas CT/NG for use on the cobas 5800/6800/8800 systems; cobas TV/MG for use on the cobas 5800/6800/8800 systems",
+  "executive_summary_zh": "本 510(k) 涵盖 Roche Molecular Systems 的 cobas CT/NG 与 cobas TV/MG（用于 cobas 5800/6800/8800 系统），二者均为自动化、定性的体外核酸诊断检测，采用实时 PCR 直接检测相应病原体 DNA。FDA 认定其与已上市 predicate 器械实质等同，分类为 21 CFR 866.3393、Class II、产品代码 QEP。",
+  "technical_intro_zh": "自动化样本制备、实时 PCR 扩增，采用配对报告基团与淬灭基团荧光标记探针（TaqMan 技术）结合荧光共振能量转移（FRET）进行检测，结果通过 PCR 循环阈值分析判读。TV/MG 检测在样本处理时引入 DNA 内对照以监测整个样本制备与 PCR 扩增过程，并使用外部对照（低滴度阳性对照和阴性对照）。",
+  "identity": {
+    "manufacturer": "Roche Molecular Systems, Inc.",
+    "brand": "cobas CT/NG for use on the cobas 5800/6800/8800 systems; cobas TV/MG for use on the cobas 5800/6800/8800 systems",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "QEP",
+    "k_numbers": [
+      "K260917"
+    ]
+  },
+  "key_parameters": [],
+  "components": [
+    {
+      "component": "cobas CT/NG Positive Control Kit",
+      "role": "CT/NG 检测使用的阳性对照试剂盒",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "cobas Buffer Negative Control Kit",
+      "role": "阴性对照缓冲液试剂盒",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "cobas PCR Urine Sample Kit",
+      "role": "尿液样本采集试剂盒",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "cobas PCR Media Uni Swab Sample Kit",
+      "role": "单拭子样本采集试剂盒",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "cobas PCR Media Dual Swab Sample Kit",
+      "role": "双拭子样本采集试剂盒",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "具体分析性能（如灵敏度、特异性、检出限）数值未在本文件中给出。",
+    "具体临床研究设计与结果未在本文件中给出。",
+    "本文件未列出带数值与单位的规格参数。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

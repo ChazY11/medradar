@@ -1,0 +1,141 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "fama-male-latex-condoms-aqueous-k262108",
+  "slug": "fama-male-latex-condoms-aqueous-k262108",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "FAMA Male Latex Condoms  Aqueous Lubricant (Ultra-thin);FAMA Male Latex Condoms  Aqueous Lubricant (Plain);FAMA Male Latex Condoms  Aqueous Lubricant (Ribbed);FAMA Male Latex Condoms  Aqueous Lubricant (Dotted);FAMA Male Latex Condoms  Aqueous Lubricant (Non-regular Shaped);MO Male Latex Condoms  Aqueous Lubricant (Ultra-thin);MO Male Latex Condoms  Aqueous Lubricant (Plain);MO Male Latex Condoms  Aqueous Lubricant (Ribbed);MO Male Latex Condoms  Aqueous Lubricant (Dotted);MO 医疗器械技术档案",
+  "title_en": "FAMA Male Latex Condoms  Aqueous Lubricant (Ultra-thin);FAMA Male Latex Condoms  Aqueous Lubricant (Plain);FAMA Male Latex Condoms  Aqueous Lubricant (Ribbed);FAMA Male Latex Condoms  Aqueous Lubricant (Dotted);FAMA Male Latex Condoms  Aqueous Lubricant (Non-regular Shaped);MO Male Latex Condoms  Aqueous Lubricant (Ultra-thin);MO Male Latex Condoms  Aqueous Lubricant (Plain);MO Male Latex Condoms  Aqueous Lubricant (Ribbed);MO Male Latex Condoms  Aqueous Lubricant (Dotted);MO",
+  "executive_summary_zh": "该文件为 K262108 的 510(k) 实质等同性认定函及摘要，涉及 FAMA/MO/Mingliu 男性天然橡胶乳胶避孕套（水性润滑剂）。产品为一次性、非无菌男性避孕套，由天然橡胶乳胶套体构成，提供光滑、点状或螺纹表面及直壁或轮廓外形。文本称其符合 ISO 4074:2015 与 ASTM D3492-16，并基于性能测试与 predicate K220576 判定实质等同。",
+  "technical_intro_zh": "天然橡胶乳胶套体形成贴合阴茎的薄膜；提供光滑、点状或螺纹表面，直壁或轮廓外形，带乳头端几何结构；水性润滑剂，二氧化硅撒粉，泡罩包装。",
+  "identity": {
+    "manufacturer": "Shanghai Personage Hygiene Products Co., Ltd.",
+    "brand": "FAMA Male Latex Condoms  Aqueous Lubricant (Ultra-thin);FAMA Male Latex Condoms  Aqueous Lubricant (Plain);FAMA Male Latex Condoms  Aqueous Lubricant (Ribbed);FAMA Male Latex Condoms  Aqueous Lubricant (Dotted);FAMA Male Latex Condoms  Aqueous Lubricant (Non-regular Shaped);MO Male Latex Condoms  Aqueous Lubricant (Ultra-thin);MO Male Latex Condoms  Aqueous Lubricant (Plain);MO Male Latex Condoms  Aqueous Lubricant (Ribbed);MO Male Latex Condoms  Aqueous Lubricant (Dotted);MO",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "HIS",
+    "k_numbers": [
+      "K262108"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "标称长度",
+      "value": "185 ± 10 mm",
+      "condition": "产品标称长度规格",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "FAMA Male Latex Condoms  Aqueous Lubricant (Ultra-thin);FAMA Male Latex Condoms  Aqueous Lubricant (Plain);FAMA Male Latex Condoms  Aqueous Lubricant (Ribbed);FAMA Male Latex Condoms  Aqueous Lubricant (Dotted);FAMA Male Latex Condoms  Aqueous Lubricant (Non-regular Shaped);MO Male Latex Condoms  Aqueous Lubricant (Ultra-thin);MO Male Latex Condoms  Aqueous Lubricant (Plain);MO Male Latex Condoms  Aqueous Lubricant (Ribbed);MO Male Latex Condoms  Aqueous Lubricant (Dotted);MO"
+    },
+    {
+      "parameter": "标称宽度（超薄）",
+      "value": "49 ± 2 mm",
+      "condition": "超薄型标称宽度",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "FAMA Male Latex Condoms  Aqueous Lubricant (Ultra-thin);FAMA Male Latex Condoms  Aqueous Lubricant (Plain);FAMA Male Latex Condoms  Aqueous Lubricant (Ribbed);FAMA Male Latex Condoms  Aqueous Lubricant (Dotted);FAMA Male Latex Condoms  Aqueous Lubricant (Non-regular Shaped);MO Male Latex Condoms  Aqueous Lubricant (Ultra-thin);MO Male Latex Condoms  Aqueous Lubricant (Plain);MO Male Latex Condoms  Aqueous Lubricant (Ribbed);MO Male Latex Condoms  Aqueous Lubricant (Dotted);MO"
+    },
+    {
+      "parameter": "标称宽度（超薄/光滑/点状/螺纹/非规则形状）",
+      "value": "53 ± 2 mm",
+      "condition": "多种表面/形状的标称宽度",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "FAMA Male Latex Condoms  Aqueous Lubricant (Ultra-thin);FAMA Male Latex Condoms  Aqueous Lubricant (Plain);FAMA Male Latex Condoms  Aqueous Lubricant (Ribbed);FAMA Male Latex Condoms  Aqueous Lubricant (Dotted);FAMA Male Latex Condoms  Aqueous Lubricant (Non-regular Shaped);MO Male Latex Condoms  Aqueous Lubricant (Ultra-thin);MO Male Latex Condoms  Aqueous Lubricant (Plain);MO Male Latex Condoms  Aqueous Lubricant (Ribbed);MO Male Latex Condoms  Aqueous Lubricant (Dotted);MO"
+    },
+    {
+      "parameter": "标称宽度（超薄/光滑/非规则形状）",
+      "value": "56 ± 2 mm",
+      "condition": "超薄、光滑及非规则形状的标称宽度",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "FAMA Male Latex Condoms  Aqueous Lubricant (Ultra-thin);FAMA Male Latex Condoms  Aqueous Lubricant (Plain);FAMA Male Latex Condoms  Aqueous Lubricant (Ribbed);FAMA Male Latex Condoms  Aqueous Lubricant (Dotted);FAMA Male Latex Condoms  Aqueous Lubricant (Non-regular Shaped);MO Male Latex Condoms  Aqueous Lubricant (Ultra-thin);MO Male Latex Condoms  Aqueous Lubricant (Plain);MO Male Latex Condoms  Aqueous Lubricant (Ribbed);MO Male Latex Condoms  Aqueous Lubricant (Dotted);MO"
+    },
+    {
+      "parameter": "标称厚度（超薄）",
+      "value": "0.045 - 0.055 mm",
+      "condition": "超薄型标称厚度范围",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "FAMA Male Latex Condoms  Aqueous Lubricant (Ultra-thin);FAMA Male Latex Condoms  Aqueous Lubricant (Plain);FAMA Male Latex Condoms  Aqueous Lubricant (Ribbed);FAMA Male Latex Condoms  Aqueous Lubricant (Dotted);FAMA Male Latex Condoms  Aqueous Lubricant (Non-regular Shaped);MO Male Latex Condoms  Aqueous Lubricant (Ultra-thin);MO Male Latex Condoms  Aqueous Lubricant (Plain);MO Male Latex Condoms  Aqueous Lubricant (Ribbed);MO Male Latex Condoms  Aqueous Lubricant (Dotted);MO"
+    },
+    {
+      "parameter": "标称厚度（光滑）",
+      "value": "0.055 – 0.075 mm",
+      "condition": "光滑型标称厚度范围",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "FAMA Male Latex Condoms  Aqueous Lubricant (Ultra-thin);FAMA Male Latex Condoms  Aqueous Lubricant (Plain);FAMA Male Latex Condoms  Aqueous Lubricant (Ribbed);FAMA Male Latex Condoms  Aqueous Lubricant (Dotted);FAMA Male Latex Condoms  Aqueous Lubricant (Non-regular Shaped);MO Male Latex Condoms  Aqueous Lubricant (Ultra-thin);MO Male Latex Condoms  Aqueous Lubricant (Plain);MO Male Latex Condoms  Aqueous Lubricant (Ribbed);MO Male Latex Condoms  Aqueous Lubricant (Dotted);MO"
+    },
+    {
+      "parameter": "标称厚度（点状）",
+      "value": "0.060 – 0.080 mm",
+      "condition": "点状型标称厚度范围",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "FAMA Male Latex Condoms  Aqueous Lubricant (Ultra-thin);FAMA Male Latex Condoms  Aqueous Lubricant (Plain);FAMA Male Latex Condoms  Aqueous Lubricant (Ribbed);FAMA Male Latex Condoms  Aqueous Lubricant (Dotted);FAMA Male Latex Condoms  Aqueous Lubricant (Non-regular Shaped);MO Male Latex Condoms  Aqueous Lubricant (Ultra-thin);MO Male Latex Condoms  Aqueous Lubricant (Plain);MO Male Latex Condoms  Aqueous Lubricant (Ribbed);MO Male Latex Condoms  Aqueous Lubricant (Dotted);MO"
+    },
+    {
+      "parameter": "标称厚度（螺纹）",
+      "value": "0.055 – 0.075 mm",
+      "condition": "螺纹型标称厚度范围",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "FAMA Male Latex Condoms  Aqueous Lubricant (Ultra-thin);FAMA Male Latex Condoms  Aqueous Lubricant (Plain);FAMA Male Latex Condoms  Aqueous Lubricant (Ribbed);FAMA Male Latex Condoms  Aqueous Lubricant (Dotted);FAMA Male Latex Condoms  Aqueous Lubricant (Non-regular Shaped);MO Male Latex Condoms  Aqueous Lubricant (Ultra-thin);MO Male Latex Condoms  Aqueous Lubricant (Plain);MO Male Latex Condoms  Aqueous Lubricant (Ribbed);MO Male Latex Condoms  Aqueous Lubricant (Dotted);MO"
+    }
+  ],
+  "components": [
+    {
+      "component": "天然橡胶乳胶套体",
+      "role": "避孕套主体，形成贴合阴茎的薄膜",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "水性润滑剂",
+      "role": "润滑剂类型为水性，规格 1600±100mg / 1200±100mg (HA+) 或 800±100mg (HA)",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "二氧化硅撒粉",
+      "role": "撒粉材料为二氧化硅",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供具体性能测试数值结果（如爆破体积/压力、针孔测试数据）。",
+    "文本未提供临床研究数据。",
+    "文本未说明润滑剂中 HA 的具体含义。",
+    "文本未提供生物相容性测试的具体数值结果。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

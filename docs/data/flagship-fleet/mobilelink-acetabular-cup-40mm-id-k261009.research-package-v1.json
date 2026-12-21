@@ -1,0 +1,81 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "mobilelink-acetabular-cup-40mm-id-k261009",
+  "slug": "mobilelink-acetabular-cup-40mm-id-k261009",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "MobileLink Acetabular Cup System  40mm ID Inserts (various) 医疗器械技术档案",
+  "title_en": "MobileLink Acetabular Cup System  40mm ID Inserts (various)",
+  "executive_summary_zh": "本文件为 K261009 的 510(k) 许可函及摘要，涉及 Waldemar Link GmbH & Co. KG 的 MobileLink Acetabular Cup System – 40mm ID Inserts（多种）。该 510(k) 为已获许可的 MobileLink 髋臼杯系统新增可容纳 40mm 球头的髋臼内衬组件，内衬由含维生素 E 的高交联聚乙烯（E-Dur）和不含维生素 E 的高交联聚乙烯（X-LINKed）制成。FDA 认定其与已上市 predicate 器械实质等同。",
+  "technical_intro_zh": "40mm 内衬由含维生素 E 的高交联聚乙烯（E-Dur）和不含维生素 E 的高交联聚乙烯（X-LINKed）制成，设计包括标准型和 5mm 肩部变体；内衬通过卡扣机制与锥形夹紧组合的夹持系统固定，边缘的缺口（凸片/凹槽）进一步增强聚乙烯内衬的旋转稳定性。",
+  "identity": {
+    "manufacturer": "Waldemar Link GmbH & Co. KG",
+    "brand": "MobileLink Acetabular Cup System",
+    "model_510k": "183-356/40",
+    "udi_di": "04026575448784",
+    "udi_brand": "MobileLink Acetabular Cup System",
+    "udi_model_string": "183-356/40",
+    "product_code": "LZO",
+    "k_numbers": [
+      "K261009"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "髋臼杯壳外径范围",
+      "value": "54-80 mm",
+      "condition": "40mm 内衬仅适用于较大尺寸的髋臼杯壳。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "MobileLink Acetabular Cup System  40mm ID Inserts (various)"
+    },
+    {
+      "parameter": "肩部变体尺寸",
+      "value": "5 mm",
+      "condition": "内衬设计包括标准型和 5mm 肩部变体。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "MobileLink Acetabular Cup System  40mm ID Inserts (various)"
+    }
+  ],
+  "components": [
+    {
+      "component": "40mm Inserts",
+      "role": "由含维生素 E 的高交联聚乙烯（E-Dur）和不含维生素 E 的高交联聚乙烯（X-LINKed）制成的髋臼内衬，含标准型和 5mm 肩部变体。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "MobileLink Acetabular Shells",
+      "role": "髋臼杯壳，预期用于非骨水泥固定。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "TrabecuLink Augments",
+      "role": "增补块，预期用于与骨的非骨水泥固定及与配合杯壳的骨水泥固定。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供具体的磨损量、拆解力或活动度等测试数值结果。",
+    "文本未提供内衬的具体厚度、公差或材料牌号等详细规格。",
+    "文本未提供灭菌方式、包装或货架期的具体细节。",
+    "文本未提供临床数据或上市后监测数据。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

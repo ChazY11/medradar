@@ -1,0 +1,97 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "vitek-reveal-gn-ast-assay-k260160",
+  "slug": "vitek-reveal-gn-ast-assay-k260160",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "VITEK REVEAL GN AST Assay and VITEK REVEAL AST System 医疗器械技术档案",
+  "title_en": "VITEK REVEAL GN AST Assay and VITEK REVEAL AST System",
+  "executive_summary_zh": "VITEK REVEAL GN AST Assay 与 VITEK REVEAL AST System 是一种自动化系统，利用传感器阵列检测生长细菌释放的挥发性有机化合物，用于体外定量和定性测定抗菌药物敏感性。该检测适用于经连续监测血培养系统报警为阳性并经革兰染色确认为革兰阴性杆菌的阳性血培养样本直接进行药敏检测。",
+  "technical_intro_zh": "系统为自动化系统，使用传感器阵列检测生长细菌释放的挥发性有机化合物，以进行体外定量和定性抗菌药物敏感性测定，并提供特定药物/菌种组合的解释性结果（Susceptible/Intermediate/Susceptible-dose dependent/Resistant）。",
+  "identity": {
+    "manufacturer": "bioMerieux, Inc.",
+    "brand": "VITEK REVEAL GN AST Assay and VITEK REVEAL AST System",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "SAN",
+    "k_numbers": [
+      "K260160"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "P. aeruginosa/头孢他啶基本一致性",
+      "value": "95.0 %",
+      "condition": "P. aeruginosa/ceftazidime 与参考方法的基本一致性",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "VITEK REVEAL GN AST Assay and VITEK REVEAL AST System"
+    },
+    {
+      "parameter": "P. aeruginosa/头孢他啶分类一致性",
+      "value": "95.0 %",
+      "condition": "P. aeruginosa/ceftazidime 与参考方法的分类一致性",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "VITEK REVEAL GN AST Assay and VITEK REVEAL AST System"
+    },
+    {
+      "parameter": "Enterobacterales 头孢他啶基本一致性",
+      "value": "95.3 %",
+      "condition": "Table 2 中 Enterobacterales 的头孢他啶临床与挑战性能数据",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "VITEK REVEAL GN AST Assay and VITEK REVEAL AST System"
+    },
+    {
+      "parameter": "Enterobacterales 头孢他啶分类一致性",
+      "value": "97.1 %",
+      "condition": "Table 2 中 Enterobacterales 的头孢他啶临床与挑战性能数据",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "VITEK REVEAL GN AST Assay and VITEK REVEAL AST System"
+    },
+    {
+      "parameter": "E. coli ATCC 25922 质控在范围内比例",
+      "value": "97.6 %",
+      "condition": "Table 2 中 E. coli ATCC 25922 的质控结果",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "VITEK REVEAL GN AST Assay and VITEK REVEAL AST System"
+    },
+    {
+      "parameter": "P. aeruginosa ATCC 27853 质控在范围内比例",
+      "value": "99.1 %",
+      "condition": "Table 2 中 P. aeruginosa ATCC 27853 的质控结果",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "VITEK REVEAL GN AST Assay and VITEK REVEAL AST System"
+    }
+  ],
+  "components": [],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未列出系统或检测试剂的具体组件/部件清单。",
+    "文本未提供除头孢他啶相关数据外的完整性能数据。",
+    "文本未提供临床研究设计、样本来源或统计方法的详细信息。",
+    "文本未提供器械的物理规格、尺寸、重量或操作参数。",
+    "文本未提供除已列药物/菌种组合外的其他组合性能数据。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

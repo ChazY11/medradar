@@ -1,0 +1,88 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "omnifit-20-series-i-insert-k261624",
+  "slug": "omnifit-20-series-i-insert-k261624",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Omnifit® 20° Series I Insert;Omnifit® Crossfire® 10° Series II Insert; Constrained Acetabular Insert; Trident® Crossfire® 0° Polyethylene Insert; Trident ® Crossfire ® 10° Polyethylene Insert;System 12 Crossfire® 10° Insert; Trident® 0° Constrained Acetabular Insert; Trident® Constrained Acetabular Liner;Trident® All Poly Constrained Acetabular Insert; Crossfire® Eccentric Insert 10°; Artisan® Bone Plug;UHR® Universal Head Bipolar Component 医疗器械技术档案",
+  "title_en": "Omnifit® 20° Series I Insert;Omnifit® Crossfire® 10° Series II Insert; Constrained Acetabular Insert; Trident® Crossfire® 0° Polyethylene Insert; Trident ® Crossfire ® 10° Polyethylene Insert;System 12 Crossfire® 10° Insert; Trident® 0° Constrained Acetabular Insert; Trident® Constrained Acetabular Liner;Trident® All Poly Constrained Acetabular Insert; Crossfire® Eccentric Insert 10°; Artisan® Bone Plug;UHR® Universal Head Bipolar Component",
+  "executive_summary_zh": "本 510(k)（K261624）涉及 Stryker Orthopaedics 的多种髋关节假体组件，包括 Omnifit、Trident、System 12、Crossfire 系列髋臼内衬/插入件、Artisan 骨塞及 UHR 双极头组件。文本称这些器械在预期用途、适应证、设计、材料和工作原理上与对应 predicate 器械等同，唯一差异是包装配置。",
+  "technical_intro_zh": "文本称受试器械在预期用途、适应证、产品设计、产品材料和操作原理上与对应 predicate 等同；唯一差异是包装配置：predicate 包装含 Barex 改性丙烯腈共聚物内外泡罩并以内外箔盖密封、交替真空和氮气（N2Vac）吹扫；受试器械包装为不透性箔袋置于 PETG 泡罩中，以 Tyvek 盖密封，随后真空和氮气（N2Vac）吹扫。",
+  "identity": {
+    "manufacturer": "Howmedica Osteonics Corp., Dba Stryker Orthopaedics",
+    "brand": "Omnifit",
+    "model_510k": "S-2301C-2854",
+    "udi_di": "07613327022827",
+    "udi_brand": "Omnifit",
+    "udi_model_string": "S-2301C-2854",
+    "product_code": "LPH",
+    "k_numbers": [
+      "K261624"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "加速老化验证货架期",
+      "value": "five (5) years",
+      "condition": "按 ISO 11607-1、ISO 11607-2 和 ASTM F1980 完成加速老化研究，验证以无菌形式销售的受试器械货架期为五年（含最后一个月）。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Omnifit® 20° Series I Insert;Omnifit® Crossfire® 10° Series II Insert; Constrained Acetabular Insert; Trident® Crossfire® 0° Polyethylene Insert; Trident ® Crossfire ® 10° Polyethylene Insert;System 12 Crossfire® 10° Insert; Trident® 0° Constrained Acetabular Insert; Trident® Constrained Acetabular Liner;Trident® All Poly Constrained Acetabular Insert; Crossfire® Eccentric Insert 10°; Artisan® Bone Plug;UHR® Universal Head Bipolar Component"
+    }
+  ],
+  "components": [
+    {
+      "component": "Omnifit® 20° Series I Insert",
+      "role": "文本列为受试器械商品名之一。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Trident® Crossfire® 0° Polyethylene Insert",
+      "role": "文本列为受试器械商品名之一。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Constrained Acetabular Insert",
+      "role": "文本列为受试器械商品名之一，并作为全髋假体组件用于脱位高风险患者。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Artisan® Bone Plug",
+      "role": "文本称其用于骨水泥型髋关节手术中置于股骨髓腔、股骨柄远端。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "UHR® Universal Head Bipolar Component",
+      "role": "文本列为受试器械商品名之一。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未列出具体 predicate 器械名称或 K 号。",
+    "文本未提供非临床测试的具体结果数值或通过/失败结论。",
+    "文本未提供灭菌方法的具体细节。",
+    "文本未提供各器械的尺寸、材料牌号或力学性能规格。",
+    "文本未提供临床数据或上市后性能数据。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

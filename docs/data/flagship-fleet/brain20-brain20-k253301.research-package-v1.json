@@ -1,0 +1,114 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "brain20-brain20-k253301",
+  "slug": "brain20-brain20-k253301",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "BraiN20® (BraiN20) 医疗器械技术档案",
+  "title_en": "BraiN20® (BraiN20)",
+  "executive_summary_zh": "BraiN20® 是一种有源、便携、非侵入式医疗器械，通过采集和分析体感诱发电位（SSEP）的 N20 皮层反应来监测神经状态。系统由含嵌入式软件、可充电电池、刺激与信号采集电子元件及集成触摸屏显示器的中央单元组成，患者接触通过一次性刺激和记录电极实现。",
+  "technical_intro_zh": "设备以同步方式提供受控电刺激并采集电生理信号；嵌入式软件实时分析记录信号，识别 N20 反应的存在与否，并在检测到时确定其潜伏期和振幅，结果直接显示在设备上。",
+  "identity": {
+    "manufacturer": "Time IS Brain, S.L.",
+    "brand": "BraiN20® (BraiN20)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "GWF",
+    "k_numbers": [
+      "K253301"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "脉冲宽度",
+      "value": "100-500 us",
+      "condition": "BraiN20® 的脉冲宽度规格。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BraiN20® (BraiN20)"
+    },
+    {
+      "parameter": "低频滤波器",
+      "value": "30 Hz",
+      "condition": "BraiN20® 的低频滤波设置。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BraiN20® (BraiN20)"
+    },
+    {
+      "parameter": "高频滤波器",
+      "value": "230 Hz",
+      "condition": "BraiN20® 的高频滤波设置。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BraiN20® (BraiN20)"
+    },
+    {
+      "parameter": "EEG 连接器",
+      "value": "1.5 mm",
+      "condition": "BraiN20® 使用 1.5mm DIN 连接器。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BraiN20® (BraiN20)"
+    },
+    {
+      "parameter": "患者接触电极使用时长",
+      "value": "<24 hours",
+      "condition": "一次性电极贴附于完整皮肤，用于瞬时使用。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BraiN20® (BraiN20)"
+    },
+    {
+      "parameter": "货架期",
+      "value": "24 month",
+      "condition": "加速老化评估支持适用组件的 24 个月货架期。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "BraiN20® (BraiN20)"
+    }
+  ],
+  "components": [
+    {
+      "component": "中央单元",
+      "role": "包含嵌入式软件、可充电电池、刺激与信号采集电子元件及集成触摸屏显示器。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "一次性刺激和记录电极",
+      "role": "贴附于完整皮肤，用于瞬时使用（<24 小时）。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供适应证（indications for use）的具体表述。",
+    "文本未提供电流密度（Current Density）数值，标注为 Not stated。",
+    "文本未提供刺激电流、振幅等具体刺激参数数值。",
+    "文本未提供临床研究数据。",
+    "文本未提供具体的台架测试结果数值。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

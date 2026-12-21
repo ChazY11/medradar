@@ -1,0 +1,123 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "luofucon-wound-matrix-k254256",
+  "slug": "luofucon-wound-matrix-k254256",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "LUOFUCON® Wound Matrix 医疗器械技术档案",
+  "title_en": "LUOFUCON® Wound Matrix",
+  "executive_summary_zh": "LUOFUCON® Wound Matrix 是一种无菌、一次性使用的单层可降解伤口基质，由 PLGA 和 PEG 两种合成生物相容性聚合物制成，具有高孔隙率的纤维结构。该器械用于覆盖和保护伤口，并已通过 510(k) 认定与 Restrata™ Wound Matrix（K170300）实质等同。",
+  "technical_intro_zh": "由聚乳酸-羟基乙酸共聚物（PLGA）和聚乙二醇（PEG）制成的多孔、非织造纤维基质，通过在伤口床形成物理屏障并维持湿润环境来保护伤口，同时提供类似细胞外基质的支架以促进细胞浸润和血管化。",
+  "identity": {
+    "manufacturer": "Huizhou Foryou Medical Devices Co., Ltd.",
+    "brand": "LUOFUCON® Wound Matrix",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "QSZ",
+    "k_numbers": [
+      "K254256"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "内毒素",
+      "value": "<20 EU/Device",
+      "condition": "受试器械与对照器械的内毒素限值相同。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "LUOFUCON® Wound Matrix"
+    },
+    {
+      "parameter": "尺寸（3.0 cm × 3.0 cm）",
+      "value": "3.0 cm × 3.0 cm cm",
+      "condition": "受试器械提供的规格之一。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "LUOFUCON® Wound Matrix"
+    },
+    {
+      "parameter": "尺寸（5.0 cm × 5.0 cm）",
+      "value": "5.0 cm × 5.0 cm cm",
+      "condition": "受试器械提供的规格之一。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "LUOFUCON® Wound Matrix"
+    },
+    {
+      "parameter": "尺寸（7.0 cm × 7.0 cm）",
+      "value": "7.0 cm × 7.0 cm cm",
+      "condition": "受试器械提供的规格之一。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "LUOFUCON® Wound Matrix"
+    },
+    {
+      "parameter": "尺寸（10.0 cm × 10.0 cm）",
+      "value": "10.0 cm × 10.0 cm cm",
+      "condition": "受试器械提供的规格之一。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "LUOFUCON® Wound Matrix"
+    },
+    {
+      "parameter": "尺寸（12.5 cm × 17.5 cm）",
+      "value": "12.5 cm × 17.5 cm cm",
+      "condition": "受试器械提供的规格之一。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "LUOFUCON® Wound Matrix"
+    },
+    {
+      "parameter": "无菌保证水平",
+      "value": "10-6",
+      "condition": "采用电子束辐射灭菌达到的无菌保证水平。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "LUOFUCON® Wound Matrix"
+    }
+  ],
+  "components": [
+    {
+      "component": "PLGA（聚乳酸-羟基乙酸共聚物）",
+      "role": "合成生物相容性聚合物之一，构成基质纤维。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "PEG（聚乙二醇）",
+      "role": "合成生物相容性聚合物之一，构成基质纤维。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供货架期具体时长数值。",
+    "未提供台架测试的具体数值结果。",
+    "未提供临床研究数据。",
+    "未提供厚度、拉伸强度等具体规格数值。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

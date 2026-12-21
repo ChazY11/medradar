@@ -1,0 +1,74 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "cerasmart-forte-k262202",
+  "slug": "cerasmart-forte-k262202",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Cerasmart Forte 医疗器械技术档案",
+  "title_en": "Cerasmart Forte",
+  "executive_summary_zh": "本文件为 FDA 对 GC America, Inc. 提交的 K262202 的 510(k) 实质等同性认定函，器械商品名为 Cerasmart Forte，法规名称为 Tooth shade resin material（21 CFR 872.3690），属 Class II，产品代码 EBF。文本称 CERASMART FORTE 是一种用于固定全瓷牙科修复体的混合陶瓷（hybrid ceramic），为预固化复合块。",
+  "technical_intro_zh": "文本称其为混合陶瓷（hybrid ceramic），材料为预固化复合块（pre-cured composite block），成分包括钡玻璃、甲基丙烯酸酯聚合物、二氧化硅和颜料。",
+  "identity": {
+    "manufacturer": "GC America, Inc.",
+    "brand": "Cerasmart Forte",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "EBF",
+    "k_numbers": [
+      "K262202"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "色号（LT）",
+      "value": "B1, A1, A2, A3, A3.5, A4",
+      "condition": "LT 系列色号",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Cerasmart Forte"
+    },
+    {
+      "parameter": "色号（HT）",
+      "value": "B1, A1, A2, A3, A3.5",
+      "condition": "HT 系列色号",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Cerasmart Forte"
+    }
+  ],
+  "components": [
+    {
+      "component": "预固化复合块",
+      "role": "器械以预固化块形式提供",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "材料成分",
+      "role": "钡玻璃、甲基丙烯酸酯聚合物、二氧化硅、颜料",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供完整的预期用途与适应证声明文本。",
+    "未提供性能/台架测试数据。",
+    "未提供临床研究数据。",
+    "未指明具体的 predicate 器械名称或编号。",
+    "第 10 页出现的数字“4 25”含义不明，无法核实其对应参数。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

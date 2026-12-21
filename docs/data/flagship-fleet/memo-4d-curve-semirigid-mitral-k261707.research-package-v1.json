@@ -1,0 +1,137 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "memo-4d-curve-semirigid-mitral-k261707",
+  "slug": "memo-4d-curve-semirigid-mitral-k261707",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "MEMO 4D Curve Semirigid mitral annuloplasty ring 医疗器械技术档案",
+  "title_en": "MEMO 4D Curve Semirigid mitral annuloplasty ring",
+  "executive_summary_zh": "MEMO 4D Curve™ 是一种半刚性开放式二尖瓣成形环，用于通过重塑二尖瓣环恢复瓣叶对合与瓣膜功能。该器械由超弹性镍钛合金核心、包覆核心的硅胶弹性体及覆有 Carbofilm™ 的针织聚酯织物构成，提供 24 至 42 号共 10 种尺寸，经蒸汽灭菌、无热原、一次性使用。",
+  "technical_intro_zh": "半刚性开放式二尖瓣成形环，具有开放式三维形状和模块化柔韧性以顺应二尖瓣环的三维运动：对应后瓣叶的部分较硬，向两端逐渐变柔；环在主动脉-二尖瓣连续处开放。环刚度主要来自镍钛合金核心，硅胶与织物的刚度可忽略；核心刚度通过有限元法计算，并随尺寸略有增加。",
+  "identity": {
+    "manufacturer": "Corcym S.r.l.",
+    "brand": "Memo 4D Curve",
+    "model_510k": "4DC32",
+    "udi_di": "08022057015990",
+    "udi_brand": "Memo 4D Curve",
+    "udi_model_string": "4DC32",
+    "product_code": "KRH",
+    "k_numbers": [
+      "K261707"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "尺寸步进",
+      "value": "2 mm",
+      "condition": "尺寸递增步进为 2 mm。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "MEMO 4D Curve Semirigid mitral annuloplasty ring"
+    },
+    {
+      "parameter": "三维形状起始尺寸",
+      "value": "34 to 42 size",
+      "condition": "34 至 42 号较大尺寸呈三维（面外）形状，24 至 32 号为平面。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "MEMO 4D Curve Semirigid mitral annuloplasty ring"
+    },
+    {
+      "parameter": "预期寿命循环次数",
+      "value": "400 million cycles",
+      "condition": "持续功能下预期寿命至少 4 亿次循环，对应 10 年植入寿命。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "MEMO 4D Curve Semirigid mitral annuloplasty ring"
+    },
+    {
+      "parameter": "对应植入寿命",
+      "value": "10 years",
+      "condition": "4 亿次循环对应 10 年植入寿命。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "MEMO 4D Curve Semirigid mitral annuloplasty ring"
+    },
+    {
+      "parameter": "机械强度安全倍数",
+      "value": "3 times",
+      "condition": "面内/面外机械强度及缝线拉出测试保证可承受高于体内条件 3 倍的载荷。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "MEMO 4D Curve Semirigid mitral annuloplasty ring"
+    },
+    {
+      "parameter": "货架期",
+      "value": "5 years",
+      "condition": "与 predicate 器械相同，具有 5 年货架期。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "MEMO 4D Curve Semirigid mitral annuloplasty ring"
+    }
+  ],
+  "components": [
+    {
+      "component": "镍钛合金核心",
+      "role": "超弹性镍钛合金制成的半刚性金属核心，是环刚度的主要来源。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "硅胶弹性体",
+      "role": "包覆核心的硅胶弹性体。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "针织聚酯织物",
+      "role": "覆有 Carbofilm™ 的针织聚酯织物，以覆有 Carbofilm™ 的 PET 线缝合。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "白色缝合导向标记",
+      "role": "位于环一侧，用于标识可缝合部分。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "交界标记与后中线标记",
+      "role": "两个交界标记和一个后中线标记，用于与瓣环对齐。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "本文件未提供临床研究数据。",
+    "本文件未给出具体的机械强度、缝线拉出或疲劳测试数值结果。",
+    "本文件未提供各尺寸对应的具体尺寸数值（仅给出尺寸编号与步进）。",
+    "本文件未提供 Carbofilm™ 涂层或 PET 织物的具体材料参数。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

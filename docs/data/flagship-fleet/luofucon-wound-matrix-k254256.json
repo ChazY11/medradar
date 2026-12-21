@@ -1,0 +1,223 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "luofucon-wound-matrix-k254256",
+  "slug": "luofucon-wound-matrix-k254256",
+  "title_zh": "LUOFUCON® Wound Matrix 医疗器械技术档案",
+  "title_en": "LUOFUCON® Wound Matrix",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:42:40Z",
+    "product_id": "luofucon-wound-matrix-k254256",
+    "k_number": "K254256",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 11,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K254256",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "1c48298c873e91648bd97a42fccb91538d4e5bb3660ba169591d59787344591b",
+          "bytes": 2895794
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 9,
+          "chars": 22641,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 7,
+          "verified_claims": 12,
+          "verified_components": 2,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 12
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.923,
+          "rejected": 1
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 4985
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Huizhou Foryou Medical Devices Co., Ltd.",
+    "brand": "LUOFUCON® Wound Matrix",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "QSZ",
+    "k_numbers": [
+      "K254256"
+    ]
+  },
+  "device_description": "LUOFUCON® Wound Matrix 是一种无菌、一次性使用的单层可降解伤口基质，由 PLGA 和 PEG 两种合成生物相容性聚合物制成，具有高孔隙率的纤维结构。该器械用于覆盖和保护伤口，并已通过 510(k) 认定与 Restrata™ Wound Matrix（K170300）实质等同。",
+  "specifications": {
+    "内毒素": "<20 EU/Device",
+    "尺寸（3.0 cm × 3.0 cm）": "3.0 cm × 3.0 cm cm",
+    "尺寸（5.0 cm × 5.0 cm）": "5.0 cm × 5.0 cm cm",
+    "尺寸（7.0 cm × 7.0 cm）": "7.0 cm × 7.0 cm cm",
+    "尺寸（10.0 cm × 10.0 cm）": "10.0 cm × 10.0 cm cm",
+    "尺寸（12.5 cm × 17.5 cm）": "12.5 cm × 17.5 cm cm",
+    "无菌保证水平": "10-6"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K254256 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/k254256.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K254256 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K254256%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 LUOFUCON® Wound Matrix",
+      "url": "https://api.fda.gov/device/udi.json?search=LUOFUCON®+Wound+Matrix",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K254256）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K254256%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K254256）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K254256%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "未提供货架期具体时长数值。",
+    "未提供台架测试的具体数值结果。",
+    "未提供临床研究数据。",
+    "未提供厚度、拉伸强度等具体规格数值。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 11,
+    "checks_total": 13
+  }
+}

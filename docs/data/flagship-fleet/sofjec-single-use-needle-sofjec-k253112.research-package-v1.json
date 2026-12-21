@@ -1,0 +1,118 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "sofjec-single-use-needle-sofjec-k253112",
+  "slug": "sofjec-single-use-needle-sofjec-k253112",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Sofjec (Single use Needle); Sofjec (Single use Syringe with or without Needle); Sofjec (Membrane Filter Syringe) 医疗器械技术档案",
+  "title_en": "Sofjec (Single use Needle); Sofjec (Single use Syringe with or without Needle); Sofjec (Membrane Filter Syringe)",
+  "executive_summary_zh": "本文件为 K253112 的 510(k) 摘要节选，涉及 Sofjec 系列一次性使用针头、一次性使用注射器（带或不带针头）及膜过滤注射器。器械由医护人员在医院、诊所等临床环境中用于药液注射或体液抽吸，并以环氧乙烷灭菌、泡罩纸包装维持无菌。本次修改新增 1 mL 低死腔（LDS）注射器变体、14G 针头规格，以及带色素的针帽和推杆。",
+  "technical_intro_zh": "器械为无菌一次性医疗器械，由针头、针座、保护帽及注射器（针筒、垫圈、推杆等）组成，经环氧乙烷灭菌并以泡罩纸包装维持无菌。低死腔（LDS）注射器通过改变垫圈几何形状减少注射后残留在针座和注射器尖端的药液量；膜过滤注射器在注射时通过过滤器去除药液中的异物。",
+  "identity": {
+    "manufacturer": "Hlb Lifescience Co., Ltd.",
+    "brand": "Sofjec (Single use Needle); Sofjec (Single use Syringe with or without Needle); Sofjec (Membrane Filter Syringe)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "FMF",
+    "k_numbers": [
+      "K253112"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "标准型注射器死腔容积",
+      "value": "0.070 mL",
+      "condition": "标准型注射器死腔容积上限。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Sofjec (Single use Needle); Sofjec (Single use Syringe with or without Needle); Sofjec (Membrane Filter Syringe)"
+    },
+    {
+      "parameter": "低死腔型注射器死腔容积",
+      "value": "0.035 mL",
+      "condition": "低死腔（LDS）型注射器死腔容积上限。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Sofjec (Single use Needle); Sofjec (Single use Syringe with or without Needle); Sofjec (Membrane Filter Syringe)"
+    },
+    {
+      "parameter": "针头长度范围",
+      "value": "4, 5, 6, 10, 13, 16, 19, 25, 32, 38 mm",
+      "condition": "针头长度规格，与 predicate 器械相同。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Sofjec (Single use Needle); Sofjec (Single use Syringe with or without Needle); Sofjec (Membrane Filter Syringe)"
+    },
+    {
+      "parameter": "LDS 注射器残余容积验收标准",
+      "value": "0.035 mL",
+      "condition": "按 ISO 7886-1 Annex D 的残余容积验收标准。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Sofjec (Single use Needle); Sofjec (Single use Syringe with or without Needle); Sofjec (Membrane Filter Syringe)"
+    }
+  ],
+  "components": [
+    {
+      "component": "针头（Needle）",
+      "role": "不锈钢（SUS 304L）针头，与针座连接。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "针座（Hub）",
+      "role": "聚丙烯（PP）加色素制成。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "保护帽（Protective cap）",
+      "role": "聚丙烯（PP）制成。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "垫圈（Gasket）",
+      "role": "热塑性弹性体（Thermoplastic elastomer）制成。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "推杆（Plunger）",
+      "role": "聚丙烯（PP）加色素制成。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "膜过滤注射器的过滤器材料、孔径及过滤性能数据未在文本中提供。",
+    "未提供生物相容性测试的具体结果数据。",
+    "未提供灭菌验证的具体参数（如 EO 浓度、暴露时间）。",
+    "未提供临床或人体使用数据。",
+    "未提供各型号代码的完整清单。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

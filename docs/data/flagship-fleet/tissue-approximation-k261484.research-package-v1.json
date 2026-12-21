@@ -1,0 +1,117 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "tissue-approximation-k261484",
+  "slug": "tissue-approximation-k261484",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Tissue Approximation System 医疗器械技术档案",
+  "title_en": "Tissue Approximation System",
+  "executive_summary_zh": "Tissue Approximation System（TAS）由聚酰胺（尼龙）扎带与编织聚对苯二甲酸乙二醇酯（PET/Dacron）引导线组成，单向卡扣可在不打结的情况下固定组织对合。商业包装为四个带一体化缝线引导线的扎带，并附可选用的手持插入器械，以聚乙烯/铝箔袋无菌提供。该 Special 510(k) 与 K220980 已批准器械基本相同，仅包装材料及新增两个套件型号有差异。",
+  "technical_intro_zh": "聚酰胺（尼龙）扎带连接编织PET（Dacron）引导线以辅助插入，单向卡扣实现组织对合固定而无需打外科结。",
+  "identity": {
+    "manufacturer": "Tas Medical, Inc.",
+    "brand": "Tissue Approximation System",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "GAR",
+    "k_numbers": [
+      "K261484"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "腹壁闭合尺寸上限",
+      "value": "10 cm",
+      "condition": "适应证中腹壁闭合小于10cm",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Tissue Approximation System"
+    },
+    {
+      "parameter": "货架期",
+      "value": "12 months",
+      "condition": "验证的货架期",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Tissue Approximation System"
+    },
+    {
+      "parameter": "无菌保证水平",
+      "value": "10-6 SAL",
+      "condition": "灭菌验证达到的无菌保证水平",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Tissue Approximation System"
+    },
+    {
+      "parameter": "灭菌剂量",
+      "value": "25 kGy",
+      "condition": "VDmax25方法验证的灭菌剂量",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Tissue Approximation System"
+    }
+  ],
+  "components": [
+    {
+      "component": "聚酰胺扎带",
+      "role": "尼龙“zip-tie”，带单向卡扣用于固定组织对合",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "编织PET引导线",
+      "role": "编织聚对苯二甲酸乙二醇酯（Dacron）引导线，用于辅助插入",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "单向卡扣",
+      "role": "允许固定组织对合而无需打外科结",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "手持插入器械",
+      "role": "可选用作插入的手持器械",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "聚乙烯/铝箔袋",
+      "role": "套件以聚乙烯/铝箔袋无菌包装",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供具体性能测试数值（如拉伸强度数值）。",
+    "未提供临床研究数据。",
+    "未提供各套件型号的详细组成清单与器械数量。",
+    "未提供包装变更的具体验证数据。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

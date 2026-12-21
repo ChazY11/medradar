@@ -1,0 +1,106 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "taurus-posterior-occipital-cervico-thoracic-k253195",
+  "slug": "taurus-posterior-occipital-cervico-thoracic-k253195",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "TAURUS Posterior Occipital-Cervico-Thoracic Spinal Systems 医疗器械技术档案",
+  "title_en": "TAURUS Posterior Occipital-Cervico-Thoracic Spinal Systems",
+  "executive_summary_zh": "TAURUS 后路枕颈胸脊柱系统是一种后路颈椎固定系统，由棒、螺钉、连接件、横连、枕颈骨螺钉、枕骨板、椎板钩和紧定螺钉组成，用于枕颈、颈椎和胸椎的后路固定与融合。植入物由 Ti-6Al-4V 制成，以非无菌状态提供，植入物为一次性使用，器械可重复使用。",
+  "technical_intro_zh": "后路颈椎固定系统，可在多种构型下牢固锁定，并可针对每种结构进行定制；植入部分可实现两个或更多椎体节段的稳定固定，并在稳定功能不再需要时取出。植入物按 ISO 5832-3 由 Ti-6Al-4V 制成。",
+  "identity": {
+    "manufacturer": "ZheJiang Decans Medical Devices Co., Ltd.",
+    "brand": "TAURUS Posterior Occipital-Cervico-Thoracic Spinal Systems",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "NKG",
+    "k_numbers": [
+      "K253195"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "无菌保证水平（SAL）",
+      "value": "10-6",
+      "condition": "湿热灭菌验证中已证明的无菌保证水平。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "TAURUS Posterior Occipital-Cervico-Thoracic Spinal Systems"
+    },
+    {
+      "parameter": "接触持续时间",
+      "value": ">30 days",
+      "condition": "患者接触持续时间为永久性，超过 30 天。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "TAURUS Posterior Occipital-Cervico-Thoracic Spinal Systems"
+    }
+  ],
+  "components": [
+    {
+      "component": "棒（rods）",
+      "role": "系统组成部件之一。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "螺钉（screws）",
+      "role": "系统组成部件之一。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "连接件（connectors）",
+      "role": "系统组成部件之一。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "横连（crosslink）",
+      "role": "系统组成部件之一。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "枕颈骨螺钉（occipitocervical bone screws）",
+      "role": "系统组成部件之一。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "枕骨板（occipital plates）",
+      "role": "系统组成部件之一。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供具体的尺寸规格、螺钉直径/长度或棒直径等数值参数。",
+    "文本未提供机械测试的具体结果数值或通过/失败判定。",
+    "文本未提供临床或动物研究数据。",
+    "文本未提供灭菌验证的具体参数（如温度、时间）。",
+    "文本未提供器械的具体型号或组件数量。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

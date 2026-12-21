@@ -1,0 +1,89 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "laport-k252985",
+  "slug": "laport-k252985",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Laport 医疗器械技术档案",
+  "title_en": "Laport",
+  "executive_summary_zh": "Laport 为 Sejong Medical 生产的无菌一次性使用套管针（Trocar），由套管与针芯组成，直径 5 至 12 mm，针芯分为 Blade、Optical 与 Bladeless 三种类型。该器械用于内镜微创手术中建立内镜器械的进入通道，或进入潜在腔隙。510(k) 结论认为其与 predicate（Laport，K171741）实质等同。",
+  "technical_intro_zh": "由套管与针芯组成；Blade 型具锐利平刃尖端及可覆盖尖端的护盾，Optical 型具透明尖端可配合内镜提供插入可视化，Bladeless 型具塑料尖端以降低穿刺风险；Hassan 钝头套管针带锥形结构及集成锁定机构，可精确调节套管插入深度，套管组件含专用缝线固定柱。",
+  "identity": {
+    "manufacturer": "Sejong Medical Co., Ltd.",
+    "brand": "Laport",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "GCJ",
+    "k_numbers": [
+      "K252985"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "套管针直径范围",
+      "value": "5 to 12 mm",
+      "condition": "套管与针芯的直径规格范围",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Laport"
+    },
+    {
+      "parameter": "货架期",
+      "value": "Five years",
+      "condition": "自灭菌之日起的货架期",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Laport"
+    }
+  ],
+  "components": [
+    {
+      "component": "Sleeve（套管）",
+      "role": "套管针的主要组件之一",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Needle（针芯）",
+      "role": "与套管配套的针芯，分 Blade、Optical、Bladeless 三型",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Shield（护盾）",
+      "role": "Blade 型针芯上的护盾，进入腹腔或胸腔后覆盖平刃尖端以防刺伤内部结构",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Suture stay posts（缝线固定柱）",
+      "role": "套管组件上的专用固定柱，用于将器械锚定于患者皮肤组织",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供各型号的具体尺寸明细与型号清单。",
+    "未提供性能测试的具体数值结果或通过/失败判据。",
+    "未提供生物相容性测试的具体结果数据。",
+    "未提供 Hassan 钝头套管针的详细规格参数。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "sphincterotome-k260962",
+  "slug": "sphincterotome-k260962",
+  "title_zh": "Sphincterotome 医疗器械技术档案",
+  "title_en": "Sphincterotome",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:43:36Z",
+    "product_id": "sphincterotome-k260962",
+    "k_number": "K260962",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 12,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K260962",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "udi_di": "08809909424557"
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "8e73caf251be195496626bf74d2239aa63f3ca328e24762dd04f1bc2836d9afc",
+          "bytes": 619016
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 11,
+          "chars": 19470,
+          "needs_ocr_pages": 1
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 5,
+          "verified_claims": 12,
+          "verified_components": 3,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": [
+            4
+          ]
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 12
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.75,
+          "rejected": 4
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 5669
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "publications": 1,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Taewoong Medical Co., Ltd.",
+    "brand": "Sphincterotome",
+    "model_510k": "OST0730S",
+    "udi_di": "08809909424557",
+    "udi_brand": "Sphincterotome",
+    "udi_model_string": "OST0730S",
+    "product_code": "KNS",
+    "k_numbers": [
+      "K260962"
+    ]
+  },
+  "device_description": "Sphincterotome 是 Taewoong Medical 的内镜电外科附件，由切割丝、鞘管和手柄三部分组成。该器械用于胆总管选择性插管及乳头/括约肌切开，并可注射造影剂。FDA 认定其与已上市 predicate 器械实质等同。",
+  "specifications": {
+    "远端尖端外径": "1.6 mm",
+    "尖端长度": "7 mm",
+    "切割丝长度": "20/25/30 mm",
+    "器械长度": "1950 mm",
+    "货架期": "3 years"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K260962 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k260962.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K260962 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K260962%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 Sphincterotome",
+      "url": "https://api.fda.gov/device/udi.json?search=Sphincterotome",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K260962）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K260962%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K260962）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K260962%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "未提供临床研究或临床数据。",
+    "未提供各项性能测试的具体结果数值。",
+    "未提供与 predicate 器械差异的详细分析。",
+    "未提供软件相关信息（文本说明不适用）。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 12,
+    "checks_total": 13
+  }
+}

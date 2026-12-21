@@ -1,0 +1,217 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "dynamis-robotic-surgical-k260369",
+  "slug": "dynamis-robotic-surgical-k260369",
+  "title_zh": "Dynamis Robotic Surgical System 医疗器械技术档案",
+  "title_en": "Dynamis Robotic Surgical System",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:43:19Z",
+    "product_id": "dynamis-robotic-surgical-k260369",
+    "k_number": "K260369",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 11,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K260369",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "udi_di": "07649998256704"
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "0a9dd68a86787d315b868fe96a369ba81d328bb8c636db4bf2facce76bcd1b8d",
+          "bytes": 539370
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 9,
+          "chars": 21130,
+          "needs_ocr_pages": 1
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 0,
+          "verified_claims": 10,
+          "verified_components": 4,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": [
+            4
+          ]
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 10
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 1.0,
+          "rejected": 0
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 5620
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "LEM Surgical AG",
+    "brand": "Dynamis Robotic Surgical System",
+    "model_510k": "TPL0001-04",
+    "udi_di": "07649998256704",
+    "udi_brand": "Dynamis Robotic Surgical System",
+    "udi_model_string": "TPL0001-04",
+    "product_code": "OLO",
+    "k_numbers": [
+      "K260369"
+    ]
+  },
+  "device_description": "Dynamis Robotic Surgical System 是 LEM Surgical AG 的集成导航式机器人平台，具备实时追踪能力，用于颈椎、胸椎、腰椎和骶椎入路的脊柱手术。该系统此前已通过 K243326 获准，本次提交旨在扩展导航能力、增强椎体追踪并增加工作流程改进，同时保持相同的预期用途和基本科学技术。",
+  "specifications": {},
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K260369 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k260369.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K260369 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K260369%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 Dynamis Robotic Surgical System",
+      "url": "https://api.fda.gov/device/udi.json?search=Dynamis+Robotic+Surgical+System",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K260369）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K260369%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K260369）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K260369%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "本文件未提供具体的导航精度数值或系统级精度测试结果。",
+    "本文件未提供临床研究数据。",
+    "本文件未列出具体的性能参数数值（如精度、范围等）。",
+    "本文件未提供与 predicate 器械的详细技术对比表或具体差异量化数据。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 11,
+    "checks_total": 13
+  }
+}

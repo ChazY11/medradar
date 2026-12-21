@@ -1,0 +1,215 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "enobio-dx-enobio-dx-8-k261604",
+  "slug": "enobio-dx-enobio-dx-8-k261604",
+  "title_zh": "Enobio Dx (Enobio Dx 8);Enobio Dx (Enobio Dx 20);Enobio Dx (Enobio Dx 32) 医疗器械技术档案",
+  "title_en": "Enobio Dx (Enobio Dx 8);Enobio Dx (Enobio Dx 20);Enobio Dx (Enobio Dx 32)",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:43:23Z",
+    "product_id": "enobio-dx-enobio-dx-8-k261604",
+    "k_number": "K261604",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 11,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K261604",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "1be25a61a54201018ade5e4760f3958ae469543af47c91ad61577cbba402a89c",
+          "bytes": 2789642
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 13,
+          "chars": 34397,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 0,
+          "verified_claims": 10,
+          "verified_components": 4,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 10
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.909,
+          "rejected": 1
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 5406
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Neuroelectrics Barcelona S.L.U.",
+    "brand": "Enobio Dx (Enobio Dx 8);Enobio Dx (Enobio Dx 20);Enobio Dx (Enobio Dx 32)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "GWQ",
+    "k_numbers": [
+      "K261604"
+    ]
+  },
+  "device_description": "Enobio Dx 是 Neuroelectrics Barcelona S.L.U. 的便携式无线电池供电脑电图（EEG）系统，提供 8、20、32 通道三种型号，用于医院及其他医疗环境中的临床患者监测，作为诊断辅助。系统通过带电极的帽采集头皮电生理信号，经数字化后以 WiFi 传输至装有专用软件 NIC-EnobioDx 的主机。本次为 Special 510(k)（K261604），相对已上市 predicate K162681 增加了 Holter 模式自主记录、双电池配置和 TCP/TLS 安全通信。",
+  "specifications": {},
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K261604 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261604.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K261604 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K261604%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 Enobio Dx (Enobio Dx 8);Enobio Dx (Enobio Dx 20);Enobio Dx (Enobio Dx 32)",
+      "url": "https://api.fda.gov/device/udi.json?search=Enobio+Dx+(Enobio+Dx+8);Enobio+Dx+(Enobio+Dx+20);Enobio+Dx+(Enobio+Dx+32)",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K261604）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K261604%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K261604）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K261604%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未给出具体性能测试数值结果或接受标准数值。",
+    "文本未提供临床研究数据。",
+    "文本未列出电池容量、工作时长、通道采样率等具体规格数值。",
+    "文本未提供 TCP/TLS 通信的具体安全参数或版本信息。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 11,
+    "checks_total": 13
+  }
+}

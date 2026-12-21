@@ -1,0 +1,62 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "cranius-plate-k261058",
+  "slug": "cranius-plate-k261058",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "CraniUS Plate 医疗器械技术档案",
+  "title_en": "CraniUS Plate",
+  "executive_summary_zh": "CraniUS Plate 是一种由 PEEK 材料加工而成的定制颅骨修补板，用于填充患者特定颅骨骨架的骨缺损或骨空洞区域。该器械以非无菌状态提供，为处方器械，通过 FDA 已批准的颅骨固定螺钉和板固定于骨上。FDA 认定其与 predicate 器械 K182711（Kelyniam Global Inc. 的 Customized Skull Implant）实质等同。",
+  "technical_intro_zh": "器械由聚醚醚酮（PEEK）材料加工而成，可根据外科医生要求包含灌注/缝合孔、切角、通孔和/或可植入储液囊开口等便利特征；可植入储液囊不包含在内。",
+  "identity": {
+    "manufacturer": "CraniUS, LLC",
+    "brand": "CraniUS Plate",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "GWO",
+    "k_numbers": [
+      "K261058"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "植入物长期接触分类",
+      "value": "> 30 days",
+      "condition": "生物相容性测试中将该器械归类为长期（>30 天）植入物。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "CraniUS Plate"
+    }
+  ],
+  "components": [
+    {
+      "component": "CraniUS Plate 主体",
+      "role": "由 PEEK 材料加工而成的定制颅骨修补板，用于填充骨缺损。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "可选便利特征（灌注/缝合孔、切角、通孔、储液囊开口）",
+      "role": "外科医生可要求的可选特征；可植入储液囊本身不包含在内。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未给出具体的尺寸范围、厚度数值或机械测试的具体数值结果。",
+    "文本未提供具体的灭菌方法或再处理说明。",
+    "文本未提供临床数据或上市后性能数据。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

@@ -1,0 +1,221 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "uv-phototherapy-kn-4001a-kn-k261775",
+  "slug": "uv-phototherapy-kn-4001a-kn-k261775",
+  "title_zh": "Uv Phototherapy (KN-4001A,KN-4001B,KN-4001AB) 医疗器械技术档案",
+  "title_en": "Uv Phototherapy (KN-4001A,KN-4001B,KN-4001AB)",
+  "fleet_status": "partial",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T17:27:00Z",
+    "product_id": "uv-phototherapy-kn-4001a-kn-k261775",
+    "k_number": "K261775",
+    "verdict": "draft_partial",
+    "passed_critical": false,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检未全部通过（草稿级部分结果，未人工审核）",
+    "checks_passed": 11,
+    "checks_total": 13,
+    "critical_passed": 8,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": false,
+        "critical": true,
+        "detail": {
+          "k_number": "K261775",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "57c134122848d9ef48cf676ee4d2dc95e0bc58da3f70d69fe3c24a215192c9eb",
+          "bytes": 2849295
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 10,
+          "chars": 25709,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 4,
+          "verified_claims": 11,
+          "verified_components": 3,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 11
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 1.0,
+          "rejected": 0
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 5721
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "publications": 5,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 5
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Xuzhou Kernel Medical Equipment Co., Ltd.",
+    "brand": "Uv Phototherapy (KN-4001A,KN-4001B,KN-4001AB)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "",
+    "k_numbers": [
+      "K261775"
+    ]
+  },
+  "device_description": "本文件为 Xuzhou Kernel Medical Equipment Co., Ltd. 的 Uv Phototherapy（型号 KN-4001A、KN-4001B、KN-4001AB）510(k) 摘要，产品代码 FTC，分类为 Class II，法规编号 21 CFR 878.4630。该器械由照射器、控制电路和 UV 光疗软件组成，用于在医生指导下治疗已确诊的皮肤疾病。FDA 认定其与 predicate 器械 K230382（3 Series NeoLux，Daavlin Distributing Company）实质等同。",
+  "specifications": {
+    "UVA 光谱范围": "320 nm",
+    "UVA 峰值波长": "368 nm",
+    "UVB 光谱范围": "305 nm",
+    "UVB 峰值波长": "311 nm"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K261775 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261775.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K261775 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K261775%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 Uv Phototherapy (KN-4001A,KN-4001B,KN-4001AB)",
+      "url": "https://api.fda.gov/device/udi.json?search=Uv+Phototherapy+(KN-4001A,KN-4001B,KN-4001AB)",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K261775）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K261775%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K261775）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K261775%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "未提供临床研究数据。",
+    "未提供具体性能测试数值（如辐照度、治疗时间、功率输出）。",
+    "未提供器械尺寸、重量、灯管数量等规格。",
+    "未提供患者接触材料的具体信息。",
+    "未提供与 predicate 在 UV 辐射光谱方面的具体对比数据（predicate 光谱标注为 Unknown）。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_partial；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_draft_partial",
+    "category": "医疗器械",
+    "quality_verdict": "draft_partial",
+    "checks_passed": 11,
+    "checks_total": 13
+  }
+}

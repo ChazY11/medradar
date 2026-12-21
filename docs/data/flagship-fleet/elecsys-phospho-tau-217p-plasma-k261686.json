@@ -1,0 +1,224 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "elecsys-phospho-tau-217p-plasma-k261686",
+  "slug": "elecsys-phospho-tau-217p-plasma-k261686",
+  "title_zh": "Elecsys Phospho-Tau (217P) Plasma 医疗器械技术档案",
+  "title_en": "Elecsys Phospho-Tau (217P) Plasma",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:42:38Z",
+    "product_id": "elecsys-phospho-tau-217p-plasma-k261686",
+    "k_number": "K261686",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 11,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K261686",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "21281851ca9665efbbd6490b4475addb385c151d2bbfc6e4cb325a1b3c2fa7ac",
+          "bytes": 864334
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 30,
+          "chars": 90417,
+          "needs_ocr_pages": 1
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 6,
+          "verified_claims": 16,
+          "verified_components": 4,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": [
+            4
+          ]
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 16
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.941,
+          "rejected": 1
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 7310
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "publications": 5,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Roche Diagnostics",
+    "brand": "Elecsys Phospho-Tau (217P) Plasma",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "SET",
+    "k_numbers": [
+      "K261686"
+    ]
+  },
+  "device_description": "Elecsys Phospho-Tau (217P) Plasma 是一种体外电化学发光免疫分析（ECLIA），用于测量人血浆中的磷酸化 Tau 217 蛋白。该检测采用夹心法原理，总检测时间为 18 分钟，需在 cobas e 免疫分析仪上使用。FDA 认定其与 predicate 器械 Lumipulse G pTau217/ß-Amyloid 1-42 Plasma Ratio 实质等同。",
+  "specifications": {
+    "样本体积": "60 µL",
+    "总检测时间": "18 minutes",
+    "适用年龄下限": "55 years",
+    "参考范围总体中位数": "0.176 pg/mL",
+    "参考范围总体 2.5 百分位": "0.0832 pg/mL",
+    "参考范围总体 97.5 百分位": "0.628 pg/mL"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K261686 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261686.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K261686 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K261686%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 Elecsys Phospho-Tau (217P) Plasma",
+      "url": "https://api.fda.gov/device/udi.json?search=Elecsys+Phospho-Tau+(217P)+Plasma",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K261686）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K261686%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K261686）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K261686%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未提供分析灵敏度、特异性、线性范围等具体分析性能数值。",
+    "文本未提供临床研究的完整样本量、敏感性和特异性等详细结果。",
+    "文本未列出试剂盒的全部组件清单及储存条件。",
+    "文本未提供参考范围分层的完整方法学细节。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 11,
+    "checks_total": 13
+  }
+}

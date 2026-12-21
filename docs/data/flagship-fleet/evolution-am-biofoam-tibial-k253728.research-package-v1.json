@@ -1,0 +1,62 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "evolution-am-biofoam-tibial-k253728",
+  "slug": "evolution-am-biofoam-tibial-k253728",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "EVOLUTION® AM BIOFOAM® Tibial System 医疗器械技术档案",
+  "title_en": "EVOLUTION® AM BIOFOAM® Tibial System",
+  "executive_summary_zh": "EVOLUTION® AM BIOFOAM® Tibial System 是用于全膝关节置换术的近端胫骨植入组件，为 EVOLUTION® 产品系列的线扩展。该器械采用单件式设计（胫骨托与一体式龙骨），由钛合金（Ti6Al4V）制成，并采用增材制造方法生产。",
+  "technical_intro_zh": "单件式设计，包含胫骨托与一体式龙骨，一体式龙骨的几何形状与对照器械组装后的胫骨基座和模块化龙骨相同；采用增材制造方法生产，材料为钛合金（Ti6Al4V）。",
+  "identity": {
+    "manufacturer": "Microport Orthopedics, Inc.",
+    "brand": "EVOLUTION® AM BIOFOAM® Tibial System",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "MBH",
+    "k_numbers": [
+      "K253728"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "规格数量",
+      "value": "11 sizes",
+      "condition": "提供带或不带螺钉孔的 11 种规格，分左右版本。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "EVOLUTION® AM BIOFOAM® Tibial System"
+    }
+  ],
+  "components": [
+    {
+      "component": "胫骨托（tibial tray）",
+      "role": "单件式设计中的胫骨托部分。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "一体式龙骨（integrated keel）",
+      "role": "与胫骨托一体成型，几何形状与对照器械组装后的胫骨基座和模块化龙骨相同。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供具体的尺寸数值、孔径或空隙体积百分比等测量结果。",
+    "文本未提供疲劳测试、拉伸、剪切、压缩等测试的具体数值结果。",
+    "文本未列出对照器械的完整清单。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

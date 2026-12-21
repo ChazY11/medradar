@@ -1,0 +1,137 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "clearsafe-closed-k261041",
+  "slug": "clearsafe-closed-k261041",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "ClearSafe Closed System 医疗器械技术档案",
+  "title_en": "ClearSafe Closed System",
+  "executive_summary_zh": "ClearSafe Closed System 是一种带主动式锐器伤防护机制的血管内导管，由针、针座、导管座和 PVC 管组成，针可经激活滑块撤回导管体内并发出可闻咔嗒声确认锁定。产品提供 18G、20G、22G、24G 四种规格及单端口/双端口共八种型号，经环氧乙烷灭菌，无菌、无热原、一次性使用。",
+  "technical_intro_zh": "针连接针座并置于导管座内，导管座中空，初始插入后可通过激活滑块将针撤回导管体内，完全撤回后发出可闻咔嗒声确认安全锁定，导管留在患者体内继续血管通路。安全机制为主动式（用户激活），不使用弹簧或弹性部件。",
+  "identity": {
+    "manufacturer": "MedSource Labs, LLC",
+    "brand": "ClearSafe Closed System",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "FOZ",
+    "k_numbers": [
+      "K261041"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "导管长度（18G/20G）",
+      "value": "1.25 in (32 mm)",
+      "condition": "18G 与 20G 型号的导管长度。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "ClearSafe Closed System"
+    },
+    {
+      "parameter": "导管长度（22G）",
+      "value": "1.00 in (25 mm)",
+      "condition": "22G 型号的导管长度。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "ClearSafe Closed System"
+    },
+    {
+      "parameter": "导管长度（24G）",
+      "value": "0.75 in (19 mm)",
+      "condition": "24G 型号的导管长度。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "ClearSafe Closed System"
+    },
+    {
+      "parameter": "动力注射最大压力",
+      "value": "325 psi",
+      "condition": "仅限 Luer lock 连接时配合动力注射器使用的最大压力。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "ClearSafe Closed System"
+    },
+    {
+      "parameter": "无菌保证水平",
+      "value": "10⁻⁶",
+      "condition": "环氧乙烷灭菌达到的无菌保证水平。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "ClearSafe Closed System"
+    },
+    {
+      "parameter": "短期使用期限",
+      "value": "30 days",
+      "condition": "适应证中短期使用定义为少于30天。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "ClearSafe Closed System"
+    }
+  ],
+  "components": [
+    {
+      "component": "针（Needle）",
+      "role": "不锈钢材质，连接针座并置于导管座内。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "导管座（Catheter hub）",
+      "role": "聚碳酸酯材质，中空以允许针撤回。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "导管管体（Catheter tube）",
+      "role": "聚氨酯材质，带硫酸钡不透射线条纹。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "锐器伤防护机制（Sharps injury protection mechanism）",
+      "role": "主动式、用户激活的滑动针护罩，带可闻锁定确认，无弹簧或弹性部件。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Y 型连接器与无针 Luer 激活阀（Y-connector and needleless LAV）",
+      "role": "仅双端口型号在第二近端端口增加 Y 型连接器和可移除无针 Luer 激活阀。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供临床研究数据。",
+    "文本未提供 predicate 器械的导管尖端几何信息。",
+    "文本未提供 MR 兼容性评估信息。",
+    "文本未提供具体性能测试的数值结果或接受标准细节。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

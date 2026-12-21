@@ -1,0 +1,59 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "mpact-3d-metal-foam-k253630",
+  "slug": "mpact-3d-metal-foam-k253630",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Mpact 3D Metal Foam 医疗器械技术档案",
+  "title_en": "Mpact 3D Metal Foam",
+  "executive_summary_zh": "Mpact 3D Metal Foam 是 Medacta Mpact 3D Metal 髋臼系统产品组合的延伸，用于髋关节置换手术，包含单独包装、无菌、一次性使用的植入物。提交的器械包括 Mpact 3D Metal Foam Cup、Apricot Cup 和 F-Cage。",
+  "technical_intro_zh": "Mpact 3D Metal Foam Cup 由 Ti-6Al-4V 按 ASTM F2924 通过增材制造制成；Apricot Cup 为高交联 UHMWPE 骨水泥型杯；F-Cage 为按 ASTM F67 的 Titanium Grade 1 制成的加强笼。",
+  "identity": {
+    "manufacturer": "Medacta International S.A.",
+    "brand": "Mpact 3D Metal Foam",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "LPH",
+    "k_numbers": [
+      "K253630"
+    ]
+  },
+  "key_parameters": [],
+  "components": [
+    {
+      "component": "Mpact 3D Metal Foam Cup",
+      "role": "由 Ti-6Al-4V 按 ASTM F2924 通过增材制造制成，提供 18 个尺寸，从 ø46 mm 到 ø80 mm，以 2 mm 递增。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Apricot Cup",
+      "role": "高交联 UHMWPE 骨水泥型杯，尺寸从 36 mm 到 64 mm，以 2 mm 递增，内径随尺寸变化。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "F-Cage",
+      "role": "由 Titanium Grade 1 按 ASTM F67 制成的加强笼，有 Long 和 Short 两个版本、10 个尺寸（5 个左侧和 5 个右侧），从 ø46 mm 到 ø66 mm。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "本文件未提供性能测试的具体数值结果。",
+    "本文件未提供货架期和灭菌的具体参数。",
+    "本文件未提供生物相容性评估的具体内容。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

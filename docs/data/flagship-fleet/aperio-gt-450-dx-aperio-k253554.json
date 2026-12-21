@@ -1,0 +1,221 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "aperio-gt-450-dx-aperio-k253554",
+  "slug": "aperio-gt-450-dx-aperio-k253554",
+  "title_zh": "Aperio GT 450 DX; Aperio GT 180 DX 医疗器械技术档案",
+  "title_en": "Aperio GT 450 DX; Aperio GT 180 DX",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:42:46Z",
+    "product_id": "aperio-gt-450-dx-aperio-k253554",
+    "k_number": "K253554",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 12,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K253554",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "94889d5242b30c7935c27f3cd00db25788bcbea368e9aef207bb6e004a28717a",
+          "bytes": 3076839
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 22,
+          "chars": 66652,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 5,
+          "verified_claims": 11,
+          "verified_components": 5,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 11
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 1.0,
+          "rejected": 0
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 6492
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "publications": 4,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Leica Biosystems Imaging, Inc.",
+    "brand": "Aperio GT 450 DX; Aperio GT 180 DX",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "PSY",
+    "k_numbers": [
+      "K253554"
+    ]
+  },
+  "device_description": "本文件为 Leica Biosystems Imaging, Inc. 的 Aperio GT 450 DX 与 Aperio GT 180 DX 全切片成像系统的 510(k) 通知（K253554），监管分类为 21 CFR 864.3700、Class II、产品代码 PSY。两款设备均为自动化数字切片创建与查看系统，用于体外诊断，辅助病理医师审阅和解读 FFPE 组织外科病理切片的数字图像。与 predicate（K232202）相比，Aperio GT 450 DX 仅包含软件修改，Aperio GT 180 DX 基于 GT 450 DX 设计但体积更小、容量更低。",
+  "specifications": {
+    "设备重量": "63.5 kg",
+    "转盘槽位数（GT 180 DX）": "6 slots",
+    "最大切片容量（GT 180 DX）": "180 slides",
+    "转盘槽位数（GT 450 DX）": "15 slots",
+    "最大切片容量（GT 450 DX）": "450 slides"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K253554 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/k253554.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K253554 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K253554%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 Aperio GT 450 DX; Aperio GT 180 DX",
+      "url": "https://api.fda.gov/device/udi.json?search=Aperio+GT+450+DX;+Aperio+GT+180+DX",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K253554）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K253554%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K253554）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K253554%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "本文件未提供临床研究数据。",
+    "本文件未给出具体的性能测试数值结果（如分辨率、扫描速度、压缩比等）。",
+    "本文件未列出完整的预期用户与操作原理细节。",
+    "本文件未提供 Aperio GT 180 DX 的完整组件清单。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 12,
+    "checks_total": 13
+  }
+}

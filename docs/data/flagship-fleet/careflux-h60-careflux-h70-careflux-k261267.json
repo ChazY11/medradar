@@ -1,0 +1,226 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "careflux-h60-careflux-h70-careflux-k261267",
+  "slug": "careflux-h60-careflux-h70-careflux-k261267",
+  "title_zh": "Careflux H60;Careflux H70;Careflux V500 医疗器械技术档案",
+  "title_en": "Careflux H60;Careflux H70;Careflux V500",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:42:55Z",
+    "product_id": "careflux-h60-careflux-h70-careflux-k261267",
+    "k_number": "K261267",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 10,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K261267",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "8c31f6fedc47557724ea81034bf36535c30e17961a18afd8c43f0441c33a940f",
+          "bytes": 631808
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 10,
+          "chars": 21932,
+          "needs_ocr_pages": 1
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 7,
+          "verified_claims": 14,
+          "verified_components": 0,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": [
+            4
+          ]
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 14
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 1.0,
+          "rejected": 0
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 5358
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Fresenius Medical Care Renal Therapies Group, LLC",
+    "brand": "Careflux H60;Careflux H70;Careflux V500",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "KDI",
+    "k_numbers": [
+      "K261267"
+    ]
+  },
+  "device_description": "Careflux H60、H70、V500 为 Fresenius Medical Care 提交的透析器（Dialyzer），按 21 CFR 876.5860 归为 Class II 高通透性血液透析系统，产品代码 KDI。该 510(k)（K261267）声明其与 FX CorAL 系列（K243874）及 Optiflux（K162488）等已上市器械实质等同。",
+  "specifications": {
+    "膜表面积（Careflux H60）": "1.4 m2",
+    "膜表面积（Careflux H70）": "1.6 m2",
+    "典型尿素清除率（Careflux H60）": "272 mL/min",
+    "典型尿素清除率（Careflux H70）": "278 mL/min",
+    "典型尿素清除率（Careflux V500）": "279 mL/min",
+    "结构完整性测试正压": "4.5 bar",
+    "结构完整性测试负压": "-700 mmHg"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K261267 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261267.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K261267 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K261267%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 Careflux H60;Careflux H70;Careflux V500",
+      "url": "https://api.fda.gov/device/udi.json?search=Careflux+H60;Careflux+H70;Careflux+V500",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K261267）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K261267%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K261267）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K261267%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未列出透析器的具体组件/部件清单。",
+    "文本未说明膜材料、外壳材料等具体材料信息。",
+    "文本未给出超滤系数（Kuf）、压力降、蛋白筛分系数等具体测试数值。",
+    "文本未提供 Careflux V500 的膜表面积数值。",
+    "文本未说明灭菌方式及货架期具体时长。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 10,
+    "checks_total": 13
+  }
+}

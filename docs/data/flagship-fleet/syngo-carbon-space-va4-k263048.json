@@ -1,0 +1,220 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "syngo-carbon-space-va4-k263048",
+  "slug": "syngo-carbon-space-va4-k263048",
+  "title_zh": "Syngo Carbon Space (VA4) 医疗器械技术档案",
+  "title_en": "Syngo Carbon Space (VA4)",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T14:51:21Z",
+    "product_id": "syngo-carbon-space-va4-k263048",
+    "k_number": "K263048",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 11,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K263048",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "19610180e195a2d892f5a3370c810ea50b77f0668a2944e22af1941546d3363c",
+          "bytes": 609758
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 19,
+          "chars": 44134,
+          "needs_ocr_pages": 1
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 0,
+          "verified_claims": 27,
+          "verified_components": 4,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": [
+            4
+          ]
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 27
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 1.0,
+          "rejected": 0
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 9844
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 0,
+          "patents": 5
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 3
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Siemens Healthineers AG",
+    "brand": "Syngo Carbon Space (VA4)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "LLZ",
+    "k_numbers": [
+      "K263048"
+    ]
+  },
+  "device_description": "本文件为 K263048 的 510(k) 许可函及摘要节选，涉及器械为 Siemens Healthineers AG 的 Syngo Carbon Space（VA4），属于 21 CFR 892.2050 项下的医用图像管理与处理系统（Class II，产品代码 LLZ）。该器械为纯软件医疗器械，安装于经验证的通用 IT 硬件上，用于在医疗机构内（如放射学、核医学、心脏病学）显示、渲染和/或后处理医疗数据。该软件基于客户端-服务器架构，服务器负责处理与渲染来自连接模态设备的数据，客户端提供交互式图像查看与处理的用户界面。FDA 认为该器械与已上市 predicate（Syngo Carbon Space VA30A，K230561）实质等同。",
+  "specifications": {},
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K263048 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k263048.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K263048 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K263048%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 Syngo Carbon Space (VA4)",
+      "url": "https://api.fda.gov/device/udi.json?search=Syngo+Carbon+Space+(VA4)",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K263048）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K263048%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K263048）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K263048%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "节选中未给出任何带数值与单位的定量器械规格（如分辨率、显示器规格、数据容量、处理速度等），故 key_parameters 为空。",
+    "具体的“最低硬件与软件要求”内容未在节选中列出。",
+    "Predicate 设备上体模与阅片者研究的样本量、结果数值及所述“ drawbacks/limitations”具体内容未提供。",
+    "未提供软件验证与确认测试项目清单、接受准则及具体测试结果数值。",
+    "网络安全考虑均在提交文件的 Section B 中，节选未包含其内容。",
+    "文本中第 4 页为空白，第 3 页仅为许可函结尾与签署信息，未提供器械技术信息。",
+    "适应证书（Indications for Use enclosure）本身未在节选中完整出现，仅在第 6 页以“Indications for Use”条目给出表述。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 11,
+    "checks_total": 13
+  }
+}

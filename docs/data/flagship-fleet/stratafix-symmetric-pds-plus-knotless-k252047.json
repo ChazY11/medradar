@@ -1,0 +1,218 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "stratafix-symmetric-pds-plus-knotless-k252047",
+  "slug": "stratafix-symmetric-pds-plus-knotless-k252047",
+  "title_zh": "STRATAFIX Symmetric PDS Plus Knotless Tissue Control Devices 医疗器械技术档案",
+  "title_en": "STRATAFIX Symmetric PDS Plus Knotless Tissue Control Devices",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:43:40Z",
+    "product_id": "stratafix-symmetric-pds-plus-knotless-k252047",
+    "k_number": "K252047",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 12,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K252047",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "d6fa6d6c077e269b8c73e0a05a3f0c8a6c565e23048718ab8895256e7148eb70",
+          "bytes": 2801278
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 7,
+          "chars": 16369,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 2,
+          "verified_claims": 12,
+          "verified_components": 5,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 12
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 1.0,
+          "rejected": 0
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 7525
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "publications": 5,
+          "trials": 5,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "ETHICON, Inc.",
+    "brand": "STRATAFIX Symmetric PDS Plus Knotless Tissue Control Devices",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "NEW",
+    "k_numbers": [
+      "K252047"
+    ]
+  },
+  "device_description": "STRATAFIX™ Symmetric PDS™ Plus 无结组织控制装置是一种抗菌型聚二氧六环酮单丝合成可吸收缝线，含不超过 2360 μg/m 的三氯生，并染有 D&C Violet No. 2。该装置由带单向锚的缝线、一端手术针和另一端固定片组成，可在不结扎的情况下实现组织对合。本次 510(k) 与已上市 predicate 相比仅更新了说明书，增加高张力闭合的标签内使用说明。",
+  "specifications": {
+    "三氯生含量上限": "2360 μg/m",
+    "无菌保证水平": "10-6"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K252047 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/k252047.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K252047 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K252047%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 STRATAFIX Symmetric PDS Plus Knotless Tissue Control Devices",
+      "url": "https://api.fda.gov/device/udi.json?search=STRATAFIX+Symmetric+PDS+Plus+Knotless+Tissue+Control+Devices",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K252047）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K252047%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K252047）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K252047%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "本文件未提供缝线规格（如线径、长度）及锚数量等具体参数。",
+    "本文件未提供两项回顾性研究的具体样本量、效应量或统计结果。",
+    "本文件未提供台架性能测试数据。",
+    "本文件未提供吸收时间或抗张强度保持等性能指标。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 12,
+    "checks_total": 13
+  }
+}

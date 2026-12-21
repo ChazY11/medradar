@@ -1,0 +1,65 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "lixi-lxosfm1-k253662",
+  "slug": "lixi-lxosfm1-k253662",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "LIXI (LXOSFM1) 医疗器械技术档案",
+  "title_en": "LIXI (LXOSFM1)",
+  "executive_summary_zh": "LIXI (lxosfm1) 是一种可穿戴、一次性聚氨酯口腔屏障（oral dam），设计类似内裤，覆盖生殖器区域并配有腰带固定。其预期用途是在口交/阴道及口交/肛门性行为中作为屏障，帮助减少体液、有害病原体和性传播感染的传播。该器械通过传统 510(k) 途径与 predicate 器械 Lorals (K212928) 比较，被判定为实质等同。",
+  "technical_intro_zh": "可穿戴、一次性聚氨酯口腔屏障，设计类似内裤，包含覆盖生殖器区域的护片和腰带，全部由同一种聚氨酯材料制成。",
+  "identity": {
+    "manufacturer": "Luwi, LLC",
+    "brand": "LIXI (LXOSFM1)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "MSC",
+    "k_numbers": [
+      "K253662"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "厚度",
+      "value": "0.0575 mm",
+      "condition": "器械材料厚度。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "LIXI (LXOSFM1)"
+    },
+    {
+      "parameter": "货架期",
+      "value": "1 year",
+      "condition": "器械货架期，台架测试支持该 1 年货架期。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "LIXI (LXOSFM1)"
+    }
+  ],
+  "components": [
+    {
+      "component": "聚氨酯护片（gusset）",
+      "role": "覆盖生殖器区域的中心护片，尺寸为 155 mm x 255 mm。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供临床研究数据。",
+    "文本未提供具体的性能测试数值结果，仅说明测试项目及结果可接受。",
+    "文本未提供聚氨酯材料的具体牌号或配方信息。",
+    "文本未提供包装形式或灭菌/清洁工艺细节。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

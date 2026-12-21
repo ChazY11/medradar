@@ -1,0 +1,107 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "histosonics-planning-tool-k252947",
+  "slug": "histosonics-planning-tool-k252947",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "HistoSonics® Planning Tool 医疗器械技术档案",
+  "title_en": "HistoSonics® Planning Tool",
+  "executive_summary_zh": "HistoSonics® Planning Tool 是一款独立软件（SaMD），为 DICOM 图像查看器，可导入并显示 CT/MR 影像，叠加模拟治疗规划元素，用于辅助 HistoSonics 组织碎化（histotripsy）手术的术前规划。软件可模拟患者体位、治疗头与储液槽放置，定位靶区、定义计划治疗体积并评估声学路径。该软件不用于诊断，且与组织碎化系统不交互、不共享数据。",
+  "technical_intro_zh": "独立软件（SaMD），DICOM 图像查看器，可安装于 Windows 笔记本电脑或通过安全的云端平台访问；可导入多个 DICOM 兼容 CT/MR 图像集，以轴位、冠状位、矢状位显示并渲染为 3-D 视图进行比较，提供标记和测量解剖结构的工具，并叠加由 HistoSonics Edison® System 定义的预期组织碎化声学路径。软件包含对肝脏、肾脏、肺、肋骨和皮肤进行分割的算法，除皮肤外均采用机器学习开发，模型在软件中为静态，不含自适应机器学习。",
+  "identity": {
+    "manufacturer": "HistoSonics, Inc.",
+    "brand": "HistoSonics® Planning Tool",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "QTZ",
+    "k_numbers": [
+      "K252947"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "肝脏分割模型平均 Dice 分数",
+      "value": "93 %",
+      "condition": "肝脏分割模型在 70% 病例中超过 70% 的接受标准，平均值为 93%。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "HistoSonics® Planning Tool"
+    },
+    {
+      "parameter": "肾脏分割模型平均 Dice 分数",
+      "value": "89 %",
+      "condition": "肾脏分割模型在 70% 病例中超过 70% 的接受标准，平均值为 89%。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "HistoSonics® Planning Tool"
+    },
+    {
+      "parameter": "肺分割模型平均 Dice 分数",
+      "value": "92 %",
+      "condition": "肺分割模型在 70% 病例中超过 70% 的接受标准，平均值为 92%。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "HistoSonics® Planning Tool"
+    },
+    {
+      "parameter": "肋骨分割模型平均表面距离",
+      "value": "92 %",
+      "condition": "肋骨分割模型超过“在标注者平均表面距离 5mm 以内”的接受标准，平均为 92%。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "HistoSonics® Planning Tool"
+    },
+    {
+      "parameter": "训练数据集公开扫描总数",
+      "value": "3000 scans",
+      "condition": "六个公开数据集合计超过 3000 次扫描，CT 与 MR 比例约 6:1。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "HistoSonics® Planning Tool"
+    },
+    {
+      "parameter": "MR 场强",
+      "value": "1.5T and 3.0T T",
+      "condition": "扫描参数包括 MR 采集的 1.5T 和 3.0T 场强。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "HistoSonics® Planning Tool"
+    },
+    {
+      "parameter": "CT 管电压",
+      "value": "120 kVp",
+      "condition": "扫描参数包括 CT 采集的 120 kVp 管电压。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "HistoSonics® Planning Tool"
+    }
+  ],
+  "components": [],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未列出具体组件/部件清单。",
+    "文本未提供软件版本号、硬件最低配置或云端平台的具体安全要求。",
+    "文本未提供除 Dice 分数和表面距离外的其他定量性能指标或置信区间。",
+    "文本未提供临床研究数据（明确说明未要求）。",
+    "文本未提供皮肤分割模型的性能数据。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

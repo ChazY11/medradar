@@ -1,0 +1,220 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "acist-pro-diagnostic-019304-processing-k252653",
+  "slug": "acist-pro-diagnostic-019304-processing-k252653",
+  "title_zh": "ACIST Pro Diagnostic System (019304); Processing Unit Bed Mount; AngioTouch Module; ACIST Pro Cart; Single Transducer Cable; Triple Transducer Cable 医疗器械技术档案",
+  "title_en": "ACIST Pro Diagnostic System (019304); Processing Unit Bed Mount; AngioTouch Module; ACIST Pro Cart; Single Transducer Cable; Triple Transducer Cable",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:43:42Z",
+    "product_id": "acist-pro-diagnostic-019304-processing-k252653",
+    "k_number": "K252653",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 13,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K252653",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "udi_di": "10841716104296"
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "77bdef2583229b5bf76169fb2fb0146aa14e86be68c3519a3a785ef2ecc9b440",
+          "bytes": 834661
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 17,
+          "chars": 51896,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 3,
+          "verified_claims": 11,
+          "verified_components": 5,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 11
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 1.0,
+          "rejected": 0
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 5190
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "publications": 1,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Acist Medical Systems, Inc.",
+    "brand": "ACIST Pro Diagnostic System",
+    "model_510k": "019304",
+    "udi_di": "10841716104296",
+    "udi_brand": "ACIST Pro Diagnostic System",
+    "udi_model_string": "019304",
+    "product_code": "DXT",
+    "k_numbers": [
+      "K252653"
+    ]
+  },
+  "device_description": "ACIST Pro™ 诊断系统（K252653）为 Class II 血管造影注射器与注射器类器械，与已上市 predicate 器械具有相同的基本技术和工作原理：两台电机驱动泵经导管向患者输送造影剂和生理盐水。受试器械在注射预设、安全功能、血流动力学兼容性及操作系统方面有所更新，并新增 TAVR 注射组、RFID 识别 VeraPro 患者管路及 ECG Sync 功能。FDA 认定其与 predicate 器械实质等同。",
+  "specifications": {
+    "使用寿命": "7 years",
+    "默认注射参数示例（Pigtail 导管流量）": "0.0 mL/s",
+    "默认注射参数示例（Pigtail 导管体积）": "0.0 mL"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K252653 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/k252653.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K252653 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K252653%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 ACIST Pro Diagnostic System (019304); Processing Unit Bed Mount; AngioTouch Module; ACIST Pro Cart; Single Transducer Cable; Triple Transducer Cable",
+      "url": "https://api.fda.gov/device/udi.json?search=ACIST+Pro+Diagnostic+System+(019304);+Processing+Unit+Bed+Mount;+AngioTouch+Module;+ACIST+Pro+Cart;+Single+Transducer+Cable;+Triple+Transducer+Cable",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K252653）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K252653%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K252653）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K252653%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "预期用途与适应证的完整表述未在本节选中提供。",
+    "各组件（如 Processing Unit Bed Mount、AngioTouch Module、ACIST Pro Cart、传感器电缆）的具体描述未提供。",
+    "具体 predicate 器械的名称与型号未在本节选中列出。",
+    "注射参数的具体数值范围（最大流量、体积、压力、上升时间等）未在本节选中给出。",
+    "性能测试的具体定量结果未在本节选中给出。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 13,
+    "checks_total": 13
+  }
+}

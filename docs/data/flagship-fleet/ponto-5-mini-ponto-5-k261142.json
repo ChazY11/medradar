@@ -1,0 +1,227 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "ponto-5-mini-ponto-5-k261142",
+  "slug": "ponto-5-mini-ponto-5-k261142",
+  "title_zh": "Ponto 5 Mini; Ponto 5 Superpower 医疗器械技术档案",
+  "title_en": "Ponto 5 Mini; Ponto 5 Superpower",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:42:35Z",
+    "product_id": "ponto-5-mini-ponto-5-k261142",
+    "k_number": "K261142",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 11,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K261142",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "aeb1902ed55324614412ba3072366c283b5e901426db2730d36bd77957eb6e5a",
+          "bytes": 3338774
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 7,
+          "chars": 11247,
+          "needs_ocr_pages": 3
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 6,
+          "verified_claims": 12,
+          "verified_components": 2,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": [
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 12
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 1.0,
+          "rejected": 0
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 5722
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 1,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Oticon Medical AB",
+    "brand": "Ponto 5 Mini; Ponto 5 Superpower",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "MAH",
+    "k_numbers": [
+      "K261142"
+    ]
+  },
+  "device_description": "本文件为 FDA 对 Oticon Medical AB 提交的 K261142 的 510(k) 实质等同性认定函，涉及器械 Ponto 5 Mini 与 Ponto 5 Superpower，归类为骨传导助听器（21 CFR 874.3302，Class II，产品代码 MAH、LXB）。文件包含适应症说明，指出 Ponto 植入系统及 Ponto 声音处理器适用于传导性或混合性听力损失、单侧聋等患者。",
+  "specifications": {
+    "Ponto 5 Mini 骨导纯音平均阈值上限": "45 dB HL",
+    "Ponto 5 SuperPower 骨导纯音平均阈值上限": "65 dB HL",
+    "双侧骨导阈值平均差异上限": "10 dB",
+    "双侧骨导阈值单频率差异上限": "15 dB",
+    "单侧聋健耳气导纯音平均阈值上限": "20 dB HL",
+    "骨锚式植入物最低年龄": "5 years"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K261142 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261142.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K261142 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K261142%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 Ponto 5 Mini; Ponto 5 Superpower",
+      "url": "https://api.fda.gov/device/udi.json?search=Ponto+5+Mini;+Ponto+5+Superpower",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K261142）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K261142%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K261142）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K261142%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "本文件未提供器械的技术/工作原理描述。",
+    "本文件未提供性能或台架测试数据。",
+    "本文件未提供临床研究数据。",
+    "本文件未列出具体 predicate 器械名称或编号。",
+    "本文件未提供具体兼容的 Cochlear Baha 型号清单。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 11,
+    "checks_total": 13
+  }
+}

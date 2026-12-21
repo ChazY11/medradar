@@ -1,0 +1,222 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "horizon-8af-integrated-oxy-module-k261438",
+  "slug": "horizon-8af-integrated-oxy-module-k261438",
+  "title_zh": "HORIZON 8AF (Integrated OXY MODULE 8AF and Horizon CVR) (US5305) 医疗器械技术档案",
+  "title_en": "HORIZON 8AF (Integrated OXY MODULE 8AF and Horizon CVR) (US5305)",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:42:17Z",
+    "product_id": "horizon-8af-integrated-oxy-module-k261438",
+    "k_number": "K261438",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 11,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K261438",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "78ec9300d07bccfe35c9b208926237abaef951513d9caceae099fb598a4fc26e",
+          "bytes": 1009949
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 10,
+          "chars": 22964,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 6,
+          "verified_claims": 13,
+          "verified_components": 4,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 13
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 1.0,
+          "rejected": 0
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 6365
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Eurosets S.R.L",
+    "brand": "HORIZON 8AF (Integrated OXY MODULE 8AF and Horizon CVR) (US5305)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "DTZ",
+    "k_numbers": [
+      "K261438"
+    ]
+  },
+  "device_description": "HORIZON 8AF（Integrated OXY MODULE 8AF 与 Horizon CVR，US5305）是 Eurosets S.R.L 的一次性使用体外循环装置，由带集成热交换器和 38 μm 动脉过滤器的氧合器与硬壳心内吸引/静脉储血器组成。该装置用于需要体外循环的成人外科手术，提供气体交换与血液温度控制，并收集、过滤静脉血与吸引血。",
+  "specifications": {
+    "动脉过滤器标称孔径": "38 μm",
+    "动脉过滤器表面积": "330 cm2",
+    "静态预充量": "268 mL",
+    "膜表面积": "1.98 m2",
+    "额定最大血流量": "8 L/min",
+    "预期使用时长": "6 hours"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K261438 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k261438.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K261438 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K261438%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 HORIZON 8AF (Integrated OXY MODULE 8AF and Horizon CVR) (US5305)",
+      "url": "https://api.fda.gov/device/udi.json?search=HORIZON+8AF+(Integrated+OXY+MODULE+8AF+and+Horizon+CVR)+(US5305)",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K261438）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K261438%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K261438）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K261438%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未提供具体台架测试的数值结果或接受标准数值。",
+    "文本未提供灭菌验证、生物相容性等具体数据。",
+    "文本未提供涂层材料的具体成分信息。",
+    "文本未提供储血器容积等详细尺寸规格。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 11,
+    "checks_total": 13
+  }
+}

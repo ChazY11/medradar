@@ -1,0 +1,227 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "epiq-inspira-series-diagnostic-ultrasound-k262548",
+  "slug": "epiq-inspira-series-diagnostic-ultrasound-k262548",
+  "title_zh": "EPIQ Inspira Series Diagnostic Ultrasound System; Affiniti Series Diagnostic Ultrasound System 医疗器械技术档案",
+  "title_en": "EPIQ Inspira Series Diagnostic Ultrasound System; Affiniti Series Diagnostic Ultrasound System",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T14:55:24Z",
+    "product_id": "epiq-inspira-series-diagnostic-ultrasound-k262548",
+    "k_number": "K262548",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 10,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K262548",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "ed0a2c9b007f1be7b933cabe5d12fee66290e4df8e39faeb5e54d424f1b63284",
+          "bytes": 715820
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 11,
+          "chars": 33265,
+          "needs_ocr_pages": 2
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 8,
+          "verified_claims": 13,
+          "verified_components": 3,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": [
+            4,
+            5
+          ]
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 13
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.929,
+          "rejected": 1
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 6419
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Philips Ultrasound, LLC",
+    "brand": "EPIQ Inspira Series Diagnostic Ultrasound System; Affiniti Series Diagnostic Ultrasound System",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "IYN",
+    "k_numbers": [
+      "K262548"
+    ]
+  },
+  "device_description": "本文件为 EPIQ Inspira 系列与 Affiniti 系列诊断超声系统的传统 510(k) 摘要，新增仅软件功能 2D Auto LA，用于成人经胸超声心动图中左心房容积与应变的自动/半自动量化。系统在硬件平台、软件架构、成像模式与基本工作原理上与 predicate 相同，2D Auto LA 整合了 AutoMeasure 与 AutoStrain LA 的功能。",
+  "specifications": {
+    "LA ESV 预设接受标准": "±46 %",
+    "LASr ED 预设接受标准": "±28 %",
+    "双平面 LA ESV 一致性下限": "−11.10 %",
+    "双平面 LA ESV 一致性上限": "21.97 %",
+    "双平面 LASr ED 一致性下限": "−5.99 %",
+    "双平面 LASr ED 一致性上限": "11.05 %",
+    "研究纳入的 TTE 检查数": "217 examinations",
+    "LA ESV 分析子集例数": "170 examinations"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K262548 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/k262548.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K262548 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K262548%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 EPIQ Inspira Series Diagnostic Ultrasound System; Affiniti Series Diagnostic Ultrasound System",
+      "url": "https://api.fda.gov/device/udi.json?search=EPIQ+Inspira+Series+Diagnostic+Ultrasound+System;+Affiniti+Series+Diagnostic+Ultrasound+System",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K262548）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K262548%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K262548）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K262548%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未提供 2D Auto LA 的具体算法细节或训练数据信息。",
+    "文本未提供临床研究中各亚组的具体样本量或统计结果。",
+    "文本未提供换能器型号清单或声输出具体数值。",
+    "文本未提供软件版本号或上市后监测计划。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 10,
+    "checks_total": 13
+  }
+}

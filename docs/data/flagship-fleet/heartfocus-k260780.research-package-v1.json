@@ -1,0 +1,122 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "heartfocus-k260780",
+  "slug": "heartfocus-k260780",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "HeartFocus 医疗器械技术档案",
+  "title_en": "HeartFocus",
+  "executive_summary_zh": "HeartFocus 是一款放射学计算机辅助采集引导软件，在超声心动图检查中提供实时用户引导，帮助获取解剖学标准的诊断质量二维超声心动图切面。该软件作为兼容通用诊断超声系统的附件，由受过培训的医疗专业人员使用，支持 10 个标准切面的采集。软件完全离线运行，使用人工智能模拟超声技师在患者胸部定位探头及识别、记录诊断质量片段的能力。",
+  "technical_intro_zh": "HeartFocus 使用人工智能（AI）模拟超声技师在患者胸部定位探头以及识别和记录诊断质量片段的能力。软件可连接超声系统以接收超声图像流，提供四项主要功能：实时引导（Live Guidance）、诊断质量切面检测（Diagnostic-Quality View Detection）、自动记录（Auto Record）和尽力记录（Best-Effort Record）。软件完全离线运行，无需云服务器，所有采集的医疗数据存储在移动设备本地。",
+  "identity": {
+    "manufacturer": "Deski",
+    "brand": "HeartFocus",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "QJU",
+    "k_numbers": [
+      "K260780"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "支持的超声心动图切面数量",
+      "value": "10 views",
+      "condition": "HeartFocus 支持采集 10 个超声心动图切面。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "HeartFocus"
+    },
+    {
+      "parameter": "最低 iPhone 硬件要求 - 操作系统",
+      "value": "17 iOS version",
+      "condition": "iPhone 硬件最低要求包括 iOS 17。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "HeartFocus"
+    },
+    {
+      "parameter": "最低 iPhone 硬件要求 - 处理器",
+      "value": "A12 Bionic CPU",
+      "condition": "iPhone 硬件最低要求包括 Apple A12 Bionic CPU。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "HeartFocus"
+    },
+    {
+      "parameter": "可用性评估参与者数量",
+      "value": "8 participants",
+      "condition": "总结性可用性评估纳入 8 名代表性新手参与者。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "HeartFocus"
+    },
+    {
+      "parameter": "AI/ML 性能测试帧数",
+      "value": "270,000 frames",
+      "condition": "AI/ML 性能测试使用约 270,000 帧。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "HeartFocus"
+    },
+    {
+      "parameter": "软件测试行覆盖率",
+      "value": "76.19 %",
+      "condition": "软件和网络安全测试结果行覆盖率为 76.19%。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "HeartFocus"
+    }
+  ],
+  "components": [
+    {
+      "component": "HeartFocus 软件",
+      "role": "放射学计算机辅助采集引导系统，作为兼容通用诊断超声系统的附件。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "兼容的通用诊断超声系统",
+      "role": "HeartFocus 软件作为其附件，软件可连接以接收超声图像流。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "移动设备（iPhone/iPad）",
+      "role": "软件运行的硬件平台，所有采集的医疗数据存储在移动设备本地。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供 HeartFocus 软件的具体版本号以外的详细软件架构信息。",
+    "文本未提供 AI/ML 模型的训练数据集规模、来源或具体算法细节。",
+    "文本未提供与兼容超声系统连接的具体接口协议或兼容性列表（除 Butterfly iQ+ 和 iQ3 探头外）。",
+    "文本未提供 DICOM 传输的具体实现细节或兼容性验证结果。",
+    "文本未提供安全补丁 HEAF-1578 的具体加密算法或实现细节。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

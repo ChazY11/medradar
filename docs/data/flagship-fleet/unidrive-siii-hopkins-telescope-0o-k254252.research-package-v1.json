@@ -1,0 +1,101 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "unidrive-siii-hopkins-telescope-0o-k254252",
+  "slug": "unidrive-siii-hopkins-telescope-0o-k254252",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "UNIDRIVE SIII System; HOPKINS Telescope 0º (26205AMA) Operating Sheath (26205CD) Obturator (26205OC) Shaver Blade (26205SA) Shaver Blade (26205SB) Shaver Blade (091133-01/-10) Shaver Blade (091134-01/-10) 医疗器械技术档案",
+  "title_en": "UNIDRIVE SIII System; HOPKINS Telescope 0º (26205AMA) Operating Sheath (26205CD) Obturator (26205OC) Shaver Blade (26205SA) Shaver Blade (26205SB) Shaver Blade (091133-01/-10) Shaver Blade (091134-01/-10)",
+  "executive_summary_zh": "本文件为 KARL STORZ 的 UNIDRIVE SIII System 及 HOPKINS 0º 望远镜、操作鞘、闭孔器、刨削刀片等附件的 510(k) 摘要（K254252）。该器械按 21 CFR 884.1690 归为 II 类宫腔镜及附件（产品代码 HIH），FDA 认定其与已上市 predicate 器械实质等同。",
+  "technical_intro_zh": "文本称受试器械与 predicate 在预期用途和工作原理上相同；受试器械包含控制单元、脚踏开关、刨削手柄、刨削刀片、内窥镜、闭孔器及操作鞘等组件。",
+  "identity": {
+    "manufacturer": "Karl Storz SE & CO. KG",
+    "brand": "UNIDRIVE SIII System; HOPKINS Telescope 0º (26205AMA) Operating Sheath (26205CD) Obturator (26205OC) Shaver Blade (26205SA) Shaver Blade (26205SB) Shaver Blade (091133-01/-10) Shaver Blade (091134-01/-10)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "HIH",
+    "k_numbers": [
+      "K254252"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "刨削刀片外径",
+      "value": "3 mm",
+      "condition": "受试器械刨削刀片外径之一（另一为 4mm）。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "UNIDRIVE SIII System; HOPKINS Telescope 0º (26205AMA) Operating Sheath (26205CD) Obturator (26205OC) Shaver Blade (26205SA) Shaver Blade (26205SB) Shaver Blade (091133-01/-10) Shaver Blade (091134-01/-10)"
+    },
+    {
+      "parameter": "内窥镜视向",
+      "value": "0 °",
+      "condition": "受试器械内窥镜视向（predicate 为 6°）。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "UNIDRIVE SIII System; HOPKINS Telescope 0º (26205AMA) Operating Sheath (26205CD) Obturator (26205OC) Shaver Blade (26205SA) Shaver Blade (26205SB) Shaver Blade (091133-01/-10) Shaver Blade (091134-01/-10)"
+    },
+    {
+      "parameter": "内窥镜外径",
+      "value": "5.3 mm",
+      "condition": "受试器械内窥镜外径（predicate 为 7.3mm）。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "UNIDRIVE SIII System; HOPKINS Telescope 0º (26205AMA) Operating Sheath (26205CD) Obturator (26205OC) Shaver Blade (26205SA) Shaver Blade (26205SB) Shaver Blade (091133-01/-10) Shaver Blade (091134-01/-10)"
+    },
+    {
+      "parameter": "内窥镜工作通道直径",
+      "value": "3.1 mm",
+      "condition": "受试器械内窥镜工作通道直径（predicate 为 4.3mm）。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "UNIDRIVE SIII System; HOPKINS Telescope 0º (26205AMA) Operating Sheath (26205CD) Obturator (26205OC) Shaver Blade (26205SA) Shaver Blade (26205SB) Shaver Blade (091133-01/-10) Shaver Blade (091134-01/-10)"
+    }
+  ],
+  "components": [
+    {
+      "component": "Operating sheath（操作鞘）",
+      "role": "受试器械新增的组件，predicate 不含操作鞘。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Shaver blades（刨削刀片）",
+      "role": "受试器械含外径 3mm 和 4mm 的刨削刀片，predicate 仅含 4mm。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Endoscope（内窥镜）",
+      "role": "受试器械内窥镜视向 0°、外径 5.3mm、工作通道 3.1mm。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "本文件未给出预期用途与适应证的完整表述。",
+    "未提供具体台架测试数据或数值结果。",
+    "未提供器械材料、尺寸以外的详细技术规格。",
+    "未提供再处理/灭菌验证的具体结果。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

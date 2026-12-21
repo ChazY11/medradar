@@ -1,0 +1,146 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "wearable-breast-pump-s32a-k261199",
+  "slug": "wearable-breast-pump-s32a-k261199",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Wearable Breast Pump (Model S32A) 医疗器械技术档案",
+  "title_en": "Wearable Breast Pump (Model S32A)",
+  "executive_summary_zh": "本文件为 Shenzhen TPH Technology Co., Ltd. 的 Wearable Breast Pump（型号 S32A）的 510(k) 摘要，监管分类为 II 类，法规编号 21 CFR 884.5160，产品代码 HGX。该设备为电动可穿戴单侧吸乳器，由法兰、泵电机、硅胶隔膜、集乳器、文胸调节扣和阀门等组件构成，内置可充电锂离子聚合物电池，可在文胸内免手持使用。",
+  "technical_intro_zh": "设备通过法兰在乳头周围形成密封并施加和释放吸力来吸出乳汁，乳汁收集于集乳容器中；防回流膜将接触乳汁的路径与真空系统物理隔开。电机单元运行嵌入式软件，不支持终端用户软件更新；设备由 5 V DC 适配器充电，充电时不工作。",
+  "identity": {
+    "manufacturer": "Shenzhen TPH Technology Co., Ltd.",
+    "brand": "Wearable Breast Pump (Model S32A)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "HGX",
+    "k_numbers": [
+      "K261199"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "刺激模式真空度",
+      "value": "40-160 mmHg",
+      "condition": "刺激模式下的真空度范围。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Wearable Breast Pump (Model S32A)"
+    },
+    {
+      "parameter": "按摩模式真空度",
+      "value": "40-120 mmHg",
+      "condition": "按摩模式下的真空度范围。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Wearable Breast Pump (Model S32A)"
+    },
+    {
+      "parameter": "自动模式真空度",
+      "value": "40-245 mmHg",
+      "condition": "自动模式下的真空度范围。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Wearable Breast Pump (Model S32A)"
+    },
+    {
+      "parameter": "刺激模式循环速率",
+      "value": "86-110 cycles per minute",
+      "condition": "刺激模式下的循环速率。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Wearable Breast Pump (Model S32A)"
+    },
+    {
+      "parameter": "按摩模式循环速率",
+      "value": "90-120 cycles per minute",
+      "condition": "按摩模式下的循环速率。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Wearable Breast Pump (Model S32A)"
+    },
+    {
+      "parameter": "自动模式循环速率",
+      "value": "33-120 cycles per minute",
+      "condition": "自动模式下的循环速率。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Wearable Breast Pump (Model S32A)"
+    }
+  ],
+  "components": [
+    {
+      "component": "法兰（flange）",
+      "role": "用于在乳头周围形成密封的组件。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "泵电机（pump motor）",
+      "role": "电机单元包含按键用户界面、泵体和 LED 显示屏。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "硅胶隔膜（silicone diaphragm）",
+      "role": "列为关键组件之一。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "集乳器（milk collector）",
+      "role": "用于收集乳汁，并可用于储存。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "文胸调节扣（bra adjustment buckle）",
+      "role": "列为关键组件之一。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "阀门（valve）",
+      "role": "列为关键组件之一。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供临床研究数据。",
+    "文本未提供具体电池容量、续航时间或充电时间数值。",
+    "文本未提供使用寿命的具体时长数值。",
+    "文本未提供防回流测试、真空度验证等性能测试的具体结果数值。",
+    "文本未提供设备尺寸、重量等物理规格。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

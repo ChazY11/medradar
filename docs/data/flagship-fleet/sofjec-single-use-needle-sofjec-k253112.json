@@ -1,0 +1,221 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "sofjec-single-use-needle-sofjec-k253112",
+  "slug": "sofjec-single-use-needle-sofjec-k253112",
+  "title_zh": "Sofjec (Single use Needle); Sofjec (Single use Syringe with or without Needle); Sofjec (Membrane Filter Syringe) 医疗器械技术档案",
+  "title_en": "Sofjec (Single use Needle); Sofjec (Single use Syringe with or without Needle); Sofjec (Membrane Filter Syringe)",
+  "fleet_status": "verified",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T15:43:38Z",
+    "product_id": "sofjec-single-use-needle-sofjec-k253112",
+    "k_number": "K253112",
+    "verdict": "draft_passed",
+    "passed_critical": true,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检通过（草稿级，未人工审核）",
+    "checks_passed": 12,
+    "checks_total": 13,
+    "critical_passed": 9,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K253112",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "8e7de2ac992d102d7818d85b47f8313b9a2404a8b3b4cfa0b583535a34925589",
+          "bytes": 2853505
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 9,
+          "chars": 31782,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 4,
+          "verified_claims": 17,
+          "verified_components": 5,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 17
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 0.895,
+          "rejected": 2
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 6975
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "publications": 5,
+          "trials": 0,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 1
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Hlb Lifescience Co., Ltd.",
+    "brand": "Sofjec (Single use Needle); Sofjec (Single use Syringe with or without Needle); Sofjec (Membrane Filter Syringe)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "FMF",
+    "k_numbers": [
+      "K253112"
+    ]
+  },
+  "device_description": "本文件为 K253112 的 510(k) 摘要节选，涉及 Sofjec 系列一次性使用针头、一次性使用注射器（带或不带针头）及膜过滤注射器。器械由医护人员在医院、诊所等临床环境中用于药液注射或体液抽吸，并以环氧乙烷灭菌、泡罩纸包装维持无菌。本次修改新增 1 mL 低死腔（LDS）注射器变体、14G 针头规格，以及带色素的针帽和推杆。",
+  "specifications": {
+    "标准型注射器死腔容积": "0.070 mL",
+    "低死腔型注射器死腔容积": "0.035 mL",
+    "针头长度范围": "4, 5, 6, 10, 13, 16, 19, 25, 32, 38 mm",
+    "LDS 注射器残余容积验收标准": "0.035 mL"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K253112 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/k253112.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K253112 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K253112%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 Sofjec (Single use Needle); Sofjec (Single use Syringe with or without Needle); Sofjec (Membrane Filter Syringe)",
+      "url": "https://api.fda.gov/device/udi.json?search=Sofjec+(Single+use+Needle);+Sofjec+(Single+use+Syringe+with+or+without+Needle);+Sofjec+(Membrane+Filter+Syringe)",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K253112）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K253112%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K253112）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K253112%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "膜过滤注射器的过滤器材料、孔径及过滤性能数据未在文本中提供。",
+    "未提供生物相容性测试的具体结果数据。",
+    "未提供灭菌验证的具体参数（如 EO 浓度、暴露时间）。",
+    "未提供临床或人体使用数据。",
+    "未提供各型号代码的完整清单。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_auto_verified",
+    "category": "医疗器械",
+    "quality_verdict": "draft_passed",
+    "checks_passed": 12,
+    "checks_total": 13
+  }
+}

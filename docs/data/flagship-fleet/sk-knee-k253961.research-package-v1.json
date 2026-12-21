@@ -1,0 +1,89 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "sk-knee-k253961",
+  "slug": "sk-knee-k253961",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "SK Knee System 医疗器械技术档案",
+  "title_en": "SK Knee System",
+  "executive_summary_zh": "SK Knee System 是一种用于骨水泥固定的全膝关节置换系统，包含后稳定型（PS）和交叉韧带保留型（CR）两种选择。系统包括左右不对称的 CR/PS 股骨组件、带中央柄的对称胫骨底板、模块化 UHMWPE 胫骨衬垫以及对称单半径穹顶 UHMWPE 髌骨组件。股骨和胫骨底板组件由铸造 CoCrMo 合金制成，髌骨和胫骨衬垫由 UHMWPE 制成。",
+  "technical_intro_zh": "通过手术植入可重复使用器械（包括通用手术器械和器械专用器械）进行全膝关节重建置换；股骨和胫骨底板组件为铸造 CoCrMo 合金，髌骨和胫骨衬垫为 UHMWPE。",
+  "identity": {
+    "manufacturer": "Just Medical Devices (Tianjin) Co., Ltd.",
+    "brand": "SK Knee System",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "JWH",
+    "k_numbers": [
+      "K253961"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "髌骨组件厚度选项",
+      "value": "8 or 9 mm",
+      "condition": "受试器械髌骨组件提供 8 或 9 mm 厚度，而主要 predicate 范围为 6.2 至 10.0 mm。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "SK Knee System"
+    },
+    {
+      "parameter": "胫骨组件尺寸数量",
+      "value": "seven sizes",
+      "condition": "主要 predicate 提供九种胫骨组件尺寸，受试器械提供七种尺寸（尺寸范围相似）。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "SK Knee System"
+    }
+  ],
+  "components": [
+    {
+      "component": "股骨髁组件（CR 型左右、PS 型左右）",
+      "role": "交叉韧带保留型（CR）和后稳定型（PS）股骨组件，提供左右不对称选项。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "胫骨托（两种柄/龙骨类型）",
+      "role": "带中央柄的对称胫骨底板，提供两种柄/龙骨类型。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "胫骨衬垫（CR、AS 和 PS 型）",
+      "role": "模块化 UHMWPE 胫骨衬垫，包括两种 CR 衬垫和一种 PS 衬垫，另含前稳定型（AS）胫骨衬垫。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "髌骨组件",
+      "role": "对称、单半径穹顶的 UHMWPE 髌骨组件。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "本文件未提供临床研究数据。",
+    "本文件未提供具体的尺寸范围数值（仅说明尺寸数量）。",
+    "本文件未提供器械的具体性能测试数值结果，仅说明满足验收标准。",
+    "本文件未提供可重复使用器械的详细清单或具体设计参数。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

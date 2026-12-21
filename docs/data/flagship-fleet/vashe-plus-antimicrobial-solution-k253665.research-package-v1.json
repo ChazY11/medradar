@@ -1,0 +1,84 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "vashe-plus-antimicrobial-solution-k253665",
+  "slug": "vashe-plus-antimicrobial-solution-k253665",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Vashe Plus Antimicrobial Solution 医疗器械技术档案",
+  "title_en": "Vashe Plus Antimicrobial Solution",
+  "executive_summary_zh": "Vashe Plus Antimicrobial Solution 是一种以生理盐水为基础的伤口清洁液，含次氯酸作为防腐剂，用于抑制溶液在货架期内的微生物污染。该产品通过液体在伤口床上的机械作用去除污物、碎屑和微生物，并保持伤口湿润。FDA 认定其与已上市 predicate 器械 Vashe Wound Solution（K131848）实质等同。",
+  "technical_intro_zh": "以生理盐水为基础，含次氯酸（HOCl）作为防腐剂，防止溶液在货架期内微生物生长；通过液体在伤口床上移动的机械作用进行清洁，浸泡伤口以湿润组织并松动渗出物。",
+  "identity": {
+    "manufacturer": "Urgo Medical North America, LLC",
+    "brand": "Vashe Plus Antimicrobial Solution",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "FRO",
+    "k_numbers": [
+      "K253665"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "包装容量",
+      "value": "250ml, 475ml, 1000ml ml",
+      "condition": "受试器械的包装容量规格",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Vashe Plus Antimicrobial Solution"
+    },
+    {
+      "parameter": "防腐效力挑战试验微生物减少量",
+      "value": ">4.5 log",
+      "condition": "USP <51> 防腐效力测试对五种挑战微生物的减少量",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Vashe Plus Antimicrobial Solution"
+    },
+    {
+      "parameter": "加速老化样品时间",
+      "value": "9 month",
+      "condition": "防腐效力测试使用代表货架期末的 9 个月老化样品",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Vashe Plus Antimicrobial Solution"
+    }
+  ],
+  "components": [
+    {
+      "component": "次氯酸（Hypochlorous Acid）",
+      "role": "作为防腐剂，防止溶液内微生物生长",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "聚对苯二甲酸乙二醇酯（PET）瓶",
+      "role": "包装容器材料",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供次氯酸的具体浓度或有效游离氯（AFC）的数值规格。",
+    "文本未提供 pH 的具体规格范围。",
+    "文本未提供货架期具体时长（仅提及 9 个月老化样品和 3 个月储存测试）。",
+    "文本未提供灭菌方式或无菌状态信息。",
+    "文本未提供包装容量 118ml 是否适用于本产品（predicate 列出 118ml，受试器械未列出）。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

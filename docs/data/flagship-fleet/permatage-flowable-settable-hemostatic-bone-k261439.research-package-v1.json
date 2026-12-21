@@ -1,0 +1,105 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "permatage-flowable-settable-hemostatic-bone-k261439",
+  "slug": "permatage-flowable-settable-hemostatic-bone-k261439",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Permatage Flowable, Settable Hemostatic Bone Paste 医疗器械技术档案",
+  "title_en": "Permatage Flowable, Settable Hemostatic Bone Paste",
+  "executive_summary_zh": "Permatage Flowable, Settable Hemostatic Bone Paste 是一种无菌、生物相容、不可吸收的糊状材料，用于通过机械屏障或填塞控制切骨或损伤骨的出血。该单次使用装置含两个糊状组分，混合后形成可粘附骨面并保持位置的不可吸收粘合糊状材料，最终硬化材料主要为磷酸钙和不可吸收聚合物。",
+  "technical_intro_zh": "装置为双组分糊状材料，含颗粒状磷酸钙、石蜡油、维生素E醋酸酯、甘油三酯及不可吸收聚醚基聚合物混合物；使用前即刻混合，形成可粘附骨面的不可吸收粘合糊状材料，并在应用后10分钟内固化。",
+  "identity": {
+    "manufacturer": "Orthocon, Inc.",
+    "brand": "Permatage Flowable, Settable Hemostatic Bone Paste",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "MTJ",
+    "k_numbers": [
+      "K261439"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "固化时间",
+      "value": "10 minutes",
+      "condition": "材料在应用后10分钟内可固化。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Permatage Flowable, Settable Hemostatic Bone Paste"
+    },
+    {
+      "parameter": "工作时间",
+      "value": "2 minutes",
+      "condition": "材料提供2分钟工作时间。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "Permatage Flowable, Settable Hemostatic Bone Paste"
+    }
+  ],
+  "components": [
+    {
+      "component": "颗粒状磷酸钙",
+      "role": "糊状组分中的颗粒状磷酸钙。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "石蜡油",
+      "role": "糊状组分中的石蜡油。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "维生素E醋酸酯",
+      "role": "糊状组分中的维生素E醋酸酯。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "甘油三酯",
+      "role": "糊状组分中的甘油三酯。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "不可吸收聚醚基聚合物混合物",
+      "role": "糊状组分中的不可吸收聚醚基聚合物混合物。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "双筒 cartridge",
+      "role": "糊状物置于单个外箔袋内的双筒 cartridge 中。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供具体止血时间数值。",
+    "文本未提供温度敏感性测试的具体温升数值。",
+    "文本未提供吸水、膨胀和溶解测试的具体数值结果。",
+    "文本未提供各规格的完整尺寸列表或包装数量。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

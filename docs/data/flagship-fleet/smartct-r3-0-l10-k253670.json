@@ -1,0 +1,215 @@
+{
+  "schema_version": "flagship-fleet-v1",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "product_id": "smartct-r3-0-l10-k253670",
+  "slug": "smartct-r3-0-l10-k253670",
+  "title_zh": "SmartCT (R3.0 (L10)) 医疗器械技术档案",
+  "title_en": "SmartCT (R3.0 (L10))",
+  "fleet_status": "partial",
+  "quality": {
+    "schema": "ff.quality.v1",
+    "generated_at": "2026-12-21T17:27:00Z",
+    "product_id": "smartct-r3-0-l10-k253670",
+    "k_number": "K253670",
+    "verdict": "draft_partial",
+    "passed_critical": false,
+    "review_status": "unreviewed_draft",
+    "label": "自动质检未全部通过（草稿级部分结果，未人工审核）",
+    "checks_passed": 11,
+    "checks_total": 13,
+    "critical_passed": 8,
+    "critical_total": 9,
+    "checks": [
+      {
+        "id": "identity_core",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "k_number": "K253670",
+          "has_applicant": true
+        }
+      },
+      {
+        "id": "udi_matched",
+        "ok": false,
+        "critical": false,
+        "detail": {
+          "udi_di": null
+        }
+      },
+      {
+        "id": "pdf_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "sha256": "8f39bc6ea4e5cbd828119c1b6c0481ef5fe916f0dc92fe8d4790574665f43e4f",
+          "bytes": 663419
+        }
+      },
+      {
+        "id": "text_extracted",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "pages": 13,
+          "chars": 31368,
+          "needs_ocr_pages": 0
+        }
+      },
+      {
+        "id": "spec_or_evidence_depth",
+        "ok": false,
+        "critical": true,
+        "detail": {
+          "verified_parameters": 0,
+          "verified_claims": 9,
+          "verified_components": 0,
+          "rule": "params>=3 or (claims>=8 and components>=1)"
+        }
+      },
+      {
+        "id": "ocr_fully_extracted",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "needs_ocr_pages": []
+        }
+      },
+      {
+        "id": "evidence_claims_min2",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "claims_verified": 9
+        }
+      },
+      {
+        "id": "evidence_verification_rate",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "verification_rate": 1.0,
+          "rejected": 0
+        }
+      },
+      {
+        "id": "draft_present",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "chars": 4383
+        }
+      },
+      {
+        "id": "draft_has_no_placeholder",
+        "ok": true,
+        "critical": true,
+        "detail": {}
+      },
+      {
+        "id": "pdf_candidate_generated",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "status": "generated"
+        }
+      },
+      {
+        "id": "candidates_any",
+        "ok": true,
+        "critical": false,
+        "detail": {
+          "publications": 0,
+          "trials": 1,
+          "patents": 0
+        }
+      },
+      {
+        "id": "model_usage_recorded",
+        "ok": true,
+        "critical": true,
+        "detail": {
+          "model_calls": 6
+        }
+      }
+    ],
+    "boundaries": [
+      "这是自动质检门禁结果，不等于人工审核，也不代表完整旗舰档案。",
+      "叙述性摘要未逐句核验；参数/组件/引文仅核对逐字存在性与页码。",
+      "证据等级统一为 C（公开 510(k) Summary 自动抽取，未审核）。"
+    ]
+  },
+  "identity": {
+    "manufacturer": "Philips Medical Systems B.V.",
+    "brand": "SmartCT (R3.0 (L10))",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "OWB",
+    "k_numbers": [
+      "K253670"
+    ]
+  },
+  "device_description": "SmartCT R3.0 (L10) 是 Philips Medical Systems B.V. 提交的 510(k) 器械（K253670），监管名称为 Image-Intensified Fluoroscopic X-Ray System，Class II，产品代码 OWB、JAK、LLZ。该器械通过旋转采集获得的 2D 图像集创建 3D 视图，用于血管与非血管介入操作中的诊断、治疗计划、介入操作及随访。FDA 认定其与已上市 predicate 器械 SmartCT R1.0 实质等同。",
+  "specifications": {},
+  "sources": [
+    {
+      "id": "S01",
+      "title": "K253670 510(k) Summary (FDA public PDF)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/k253670.pdf",
+      "publisher": "FDA",
+      "grade": "C",
+      "note": "公开 510(k) Summary PDF；逐字引文程序核验；Founder 2026-12-22 批量批准"
+    },
+    {
+      "id": "S02",
+      "title": "openFDA 510(k) K253670 监管记录",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K253670%22&limit=1",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "身份/监管字段来源"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA UDI 查询 SmartCT (R3.0 (L10))",
+      "url": "https://api.fda.gov/device/udi.json?search=SmartCT+(R3.0+(L10))",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "UDI 查询层；未匹配时不代表产品不存在 UDI"
+    },
+    {
+      "id": "S04",
+      "title": "openFDA 召回查询层（K253670）",
+      "url": "https://api.fda.gov/device/recall.json?search=k_numbers%3A%22K253670%22&limit=5",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    },
+    {
+      "id": "S05",
+      "title": "openFDA MAUDE查询层（K253670）",
+      "url": "https://api.fda.gov/device/event.json?search=device.k_number%3A%22K253670%22&limit=3",
+      "publisher": "openFDA",
+      "grade": "C",
+      "note": "查询层 total=0；未做品牌/型号去重，不代表安全性结论"
+    }
+  ],
+  "unknowns": [
+    "文本未列出器械的具体组件、部件或材料清单。",
+    "文本未给出任何带数值与单位的规格参数（如尺寸、重量、分辨率数值、剂量等）。",
+    "文本未提供台架测试的具体定量结果或接受标准数值。",
+    "文本未说明软件版本 R3.0 (L10) 的具体功能变更细节。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "fleet": {
+    "founder_approval": true,
+    "approved_at": "2026-12-22",
+    "approval_note": "Founder 2026-12-22 批量批准；自动质检 draft_partial；证据等级 C；非独立临床复核",
+    "review_status": "founder_approved_draft_partial",
+    "category": "医疗器械",
+    "quality_verdict": "draft_partial",
+    "checks_passed": 11,
+    "checks_total": 13
+  }
+}

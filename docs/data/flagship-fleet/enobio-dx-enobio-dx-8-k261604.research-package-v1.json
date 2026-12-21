@@ -1,0 +1,68 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "enobio-dx-enobio-dx-8-k261604",
+  "slug": "enobio-dx-enobio-dx-8-k261604",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "Enobio Dx (Enobio Dx 8);Enobio Dx (Enobio Dx 20);Enobio Dx (Enobio Dx 32) 医疗器械技术档案",
+  "title_en": "Enobio Dx (Enobio Dx 8);Enobio Dx (Enobio Dx 20);Enobio Dx (Enobio Dx 32)",
+  "executive_summary_zh": "Enobio Dx 是 Neuroelectrics Barcelona S.L.U. 的便携式无线电池供电脑电图（EEG）系统，提供 8、20、32 通道三种型号，用于医院及其他医疗环境中的临床患者监测，作为诊断辅助。系统通过带电极的帽采集头皮电生理信号，经数字化后以 WiFi 传输至装有专用软件 NIC-EnobioDx 的主机。本次为 Special 510(k)（K261604），相对已上市 predicate K162681 增加了 Holter 模式自主记录、双电池配置和 TCP/TLS 安全通信。",
+  "technical_intro_zh": "系统通过带电极的帽采集模拟 EEG 信号并数字化，使用 WiFi 将数据传输至专用主机软件 NIC-EnobioDx；本次修改增加 Holter 模式（由嵌入式固件管理协议执行，数据直接存于 Necbox 的 SD 卡，无需持续连接主机）、双电池配置（仅增加工作时长）以及 TCP/TLS 安全通信（向网络内授权的第三方软件流式传输数据）。设备本身不独立连接外部网络，未引入新的诊断或分析功能，也无算法或数据处理修改。",
+  "identity": {
+    "manufacturer": "Neuroelectrics Barcelona S.L.U.",
+    "brand": "Enobio Dx (Enobio Dx 8);Enobio Dx (Enobio Dx 20);Enobio Dx (Enobio Dx 32)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "GWQ",
+    "k_numbers": [
+      "K261604"
+    ]
+  },
+  "key_parameters": [],
+  "components": [
+    {
+      "component": "NIC-EnobioDx 主机软件",
+      "role": "提供配置、控制、可视化和数据管理功能。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "带电极的帽",
+      "role": "用于采集模拟 EEG 信号。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Necbox SD 卡",
+      "role": "Holter 模式下 EEG 数据可直接采集并存储于 Necbox 的 SD 卡。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "双电池配置",
+      "role": "双电池配置仅增加工作时长。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未给出具体性能测试数值结果或接受标准数值。",
+    "文本未提供临床研究数据。",
+    "文本未列出电池容量、工作时长、通道采样率等具体规格数值。",
+    "文本未提供 TCP/TLS 通信的具体安全参数或版本信息。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

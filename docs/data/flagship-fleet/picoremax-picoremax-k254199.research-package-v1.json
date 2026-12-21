@@ -1,0 +1,141 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "picoremax-picoremax-k254199",
+  "slug": "picoremax-picoremax-k254199",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "PicoreMax (PicoreMax) 医疗器械技术档案",
+  "title_en": "PicoreMax (PicoreMax)",
+  "executive_summary_zh": "PicoreMax 是一种皮秒 Nd:YAG 激光系统，使用 Nd:YAG 作为激光介质，产生 532 nm 和 1064 nm 波长的激光束。用户可选择多种手具，并由特定软件通过触摸屏显示控制设备功能。该系统预期用于医院、医生办公室和医疗美容机构等场所，主要组件包括主机控制台单元、脚踏开关和各独立模块。",
+  "technical_intro_zh": "使用 Nd:YAG 作为激光介质，产生 532 nm 和 1064 nm 波长的激光束；用户可选择多种手具，特定软件控制设备功能并允许通过触摸屏显示进行选择。",
+  "identity": {
+    "manufacturer": "BLUECORE COMPANY Co., Ltd.",
+    "brand": "PicoreMax (PicoreMax)",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "GEX",
+    "k_numbers": [
+      "K254199"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "波长",
+      "value": "1064 / 532 nm",
+      "condition": "激光波长",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "PicoreMax (PicoreMax)"
+    },
+    {
+      "parameter": "脉冲能量（1064 nm）",
+      "value": "800 mJ",
+      "condition": "1064 nm 最大脉冲能量",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "PicoreMax (PicoreMax)"
+    },
+    {
+      "parameter": "脉冲能量（532 nm）",
+      "value": "300 mJ",
+      "condition": "532 nm 最大脉冲能量",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "PicoreMax (PicoreMax)"
+    },
+    {
+      "parameter": "脉冲宽度（1064 nm）",
+      "value": "450 ps",
+      "condition": "1064 nm 脉冲宽度",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "PicoreMax (PicoreMax)"
+    },
+    {
+      "parameter": "脉冲宽度（532 nm）",
+      "value": "380 ps",
+      "condition": "532 nm 脉冲宽度",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "PicoreMax (PicoreMax)"
+    },
+    {
+      "parameter": "频率",
+      "value": "10 Hz",
+      "condition": "最大频率",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "PicoreMax (PicoreMax)"
+    },
+    {
+      "parameter": "光斑尺寸（Zoom 手具）",
+      "value": "2 – 10 mm",
+      "condition": "Zoom 手具光斑尺寸范围",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "PicoreMax (PicoreMax)"
+    },
+    {
+      "parameter": "光斑尺寸（Collimated 手具）",
+      "value": "7 mm",
+      "condition": "Collimated 手具光斑尺寸",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "PicoreMax (PicoreMax)"
+    }
+  ],
+  "components": [
+    {
+      "component": "主机控制台单元",
+      "role": "主要组件之一",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "脚踏开关",
+      "role": "主要组件之一",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "独立模块",
+      "role": "主要组件之一",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供具体性能测试结果数值或通过/失败结论。",
+    "未提供各手具的完整技术规格清单。",
+    "未提供清洁/消毒方法的具体细节。",
+    "未提供软件版本或软件功能的具体描述。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

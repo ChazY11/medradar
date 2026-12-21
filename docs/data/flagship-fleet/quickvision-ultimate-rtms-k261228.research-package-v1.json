@@ -1,0 +1,128 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "quickvision-ultimate-rtms-k261228",
+  "slug": "quickvision-ultimate-rtms-k261228",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "QuickVision Ultimate rTMS 医疗器械技术档案",
+  "title_en": "QuickVision Ultimate rTMS",
+  "executive_summary_zh": "QuickVision Ultimate rTMS 是一种计算机化机电医疗器械，产生并递送非侵入性重复脉冲磁场以诱导前额叶皮层神经动作电位，用于治疗成人重度抑郁障碍。该器械在 TMS 系统基础上增加了神经导航系统，用于依据先前获取的 MRI 图像辅助 TMS 线圈在颅骨上的定位。",
+  "technical_intro_zh": "TMS 部分为机电仪器，产生并递送短时、快速交替（脉冲）磁场，在前额叶皮层局部区域诱导电流，使用 figure-of-eight 线圈。神经导航部分基于 MRI 图像和光学立体定向导航，使用红外定位器和 3D 追踪红外相机技术，通过追踪工具对面部和颅骨特征进行标记。",
+  "identity": {
+    "manufacturer": "Brain Ultimate, Inc.",
+    "brand": "QuickVision Ultimate rTMS",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "OBP",
+    "k_numbers": [
+      "K261228"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "治疗时长",
+      "value": "19 minutes",
+      "condition": "与主要 predicate 相同的治疗参数之一。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "QuickVision Ultimate rTMS"
+    },
+    {
+      "parameter": "治疗时长",
+      "value": "37 minutes",
+      "condition": "与主要 predicate 相同的治疗参数之一。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "QuickVision Ultimate rTMS"
+    },
+    {
+      "parameter": "iTBS 爆发内输出最大下降",
+      "value": "1 %",
+      "condition": "iTBS 治疗中三个刺激强度相等，最大输出下降不超过 1%。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "QuickVision Ultimate rTMS"
+    },
+    {
+      "parameter": "患者帽累计接触时间",
+      "value": "24 hours",
+      "condition": "患者帽与完整皮肤接触的累计时长少于 24 小时。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "QuickVision Ultimate rTMS"
+    },
+    {
+      "parameter": "治疗天数",
+      "value": "30 days",
+      "condition": "患者帽接触时间所对应的治疗天数。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "QuickVision Ultimate rTMS"
+    }
+  ],
+  "components": [
+    {
+      "component": "TMS 刺激器（含软件）",
+      "role": "与主要 predicate 类似的组件，包含 TMS 刺激器及软件。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "柔性臂",
+      "role": "用于定位治疗线圈。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Polaris 3D 追踪系统",
+      "role": "来自 Northern Digital, Inc. 的第三方 3D 追踪系统，用于神经导航。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "追踪工具（患者标记、线圈标记、指针工具）",
+      "role": "用于神经导航的追踪工具。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "患者帽",
+      "role": "唯一与患者完整皮肤接触的附件，由常用纺织材料制成。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供临床研究数据或临床性能结果。",
+    "文本未给出具体的磁场强度、频率、脉冲宽度等数值规格。",
+    "文本未提供神经导航追踪精度的具体数值。",
+    "文本未列出完整的组件清单或附件清单。",
+    "文本未提供患者帽的具体材料成分。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

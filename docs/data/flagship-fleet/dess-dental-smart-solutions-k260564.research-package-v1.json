@@ -1,0 +1,120 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "dess-dental-smart-solutions-k260564",
+  "slug": "dess-dental-smart-solutions-k260564",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "DESS Dental Smart Solutions 医疗器械技术档案",
+  "title_en": "DESS Dental Smart Solutions",
+  "executive_summary_zh": "DESS Dental Smart Solutions 是一组牙科种植体基台及相关螺钉，包括愈合/临时基台、Ti Base、C-Base、ELLIPTI Base、AURUM Base、Multi-Unit 基台和预铣削坯料基台。文本称其设计与材料同已获准的 predicate 器械 K170588、K222269、K240208 和 K120954 相似或相同，并提交了非临床测试数据以支持实质等同性。",
+  "technical_intro_zh": "直型 Multi-Unit 基台为非接合式螺纹设计，直接连接种植体；角度型 Multi-Unit 基台为接合式设计，需使用基台螺钉。预铣削坯料基台用于通过 CAD-CAM 工艺制作定制基台，为实心圆柱设计并带预铣削螺钉通道。螺钉用于将基台连接至种植体或将修复体连接至基台。",
+  "identity": {
+    "manufacturer": "Terrats Medical SL",
+    "brand": "DESS Dental Smart Solutions",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "NHA",
+    "k_numbers": [
+      "K260564"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "直型 Multi-Unit 基台修复平台直径",
+      "value": "4.8 mm",
+      "condition": "直型 Multi-Unit 基台的修复平台直径。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "DESS Dental Smart Solutions"
+    },
+    {
+      "parameter": "17° 角度型 Multi-Unit 基台修复平台直径",
+      "value": "4.8 mm",
+      "condition": "17° 角度型 Multi-Unit 基台的修复平台直径。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "DESS Dental Smart Solutions"
+    },
+    {
+      "parameter": "预铣削坯料基台最小壁厚",
+      "value": "0.45 mm",
+      "condition": "预铣削坯料基台设计参数。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "DESS Dental Smart Solutions"
+    },
+    {
+      "parameter": "预铣削坯料基台最小基台柱高度",
+      "value": "4.0 mm",
+      "condition": "基台领圈/龈高度以上的最小长度。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "DESS Dental Smart Solutions"
+    },
+    {
+      "parameter": "预铣削坯料基台最大龈高度",
+      "value": "6.0 mm",
+      "condition": "预铣削坯料基台设计参数。",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "DESS Dental Smart Solutions"
+    }
+  ],
+  "components": [
+    {
+      "component": "Straight Multi-Unit Abutments",
+      "role": "非接合式螺纹设计，直接连接种植体，修复平台直径 4.8 mm，龈高度 3 mm 和 4 mm。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Angled Multi-Unit Abutments",
+      "role": "仅提供接合式设计，需基台螺钉；17° 和 30° 两种角度。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Pre-Milled Blank Abutments",
+      "role": "用于 CAD-CAM 定制基台制作，实心圆柱设计并带预铣削螺钉通道。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "DESS Dental Smart Solutions Screws",
+      "role": "用于将基台连接至种植体或将修复体连接至基台，共八种螺钉。",
+      "source_ids": [
+        "S01"
+      ],
+      "grade": "C"
+    }
+  ],
+  "rd_questions": [],
+  "unknowns": [
+    "文本未提供临床研究数据。",
+    "文本未给出具体的疲劳测试数值结果或通过标准。",
+    "文本未列出全部八种螺钉的具体规格和兼容性清单。",
+    "文本未提供 MRI 评审的具体定量结果（如位移力、扭矩数值）。",
+    "文本未说明愈合/临时基台以外的其他基台的具体灭菌验证细节。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}

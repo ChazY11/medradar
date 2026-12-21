@@ -1,0 +1,47 @@
+{
+  "schema": "flagship-fleet-research-package-v1",
+  "product_id": "ilet-dosing-decision-software-k262763",
+  "slug": "ilet-dosing-decision-software-k262763",
+  "generated_at": "2026-12-21T18:22:04.225181+00:00",
+  "title_zh": "iLet Dosing Decision Software 医疗器械技术档案",
+  "title_en": "iLet Dosing Decision Software",
+  "executive_summary_zh": "iLet Dosing Decision Software 是 Beta Bionics 的互操作自动血糖控制器（iAGC，21 CFR 862.1356，Class II，产品代码 QJI），本次为针对已上市 predicate（K232224）的器械修改型 Traditional 510(k)（K262763）。修改内容包括兼容新的用户界面，并新增单个餐次重置功能，可将某一餐次（早餐、午餐或晚餐）的学习结果重置为基于体重的默认值。软件与兼容的 iCGM 和 ACE 泵配合使用，自主决定并指令基础胰岛素、校正剂量和餐时剂量的增减、维持或暂停。",
+  "technical_intro_zh": "软件包含自适应控制算法，可自主并持续适应个体不断变化的胰岛素需求，实现终身自适应学习；仅需以用户体重（body mass）进行初始化，不要求用户进行碳水化合物计数或使用碳水-胰岛素比值，但需要用户宣告餐食。",
+  "identity": {
+    "manufacturer": "Beta Bionics, Inc.",
+    "brand": "iLet Dosing Decision Software",
+    "model_510k": "",
+    "udi_di": "",
+    "udi_brand": "",
+    "udi_model_string": "",
+    "product_code": "QJI",
+    "k_numbers": [
+      "K262763"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "适用年龄下限",
+      "value": "6 years of age",
+      "condition": "适应证中规定的适用人群年龄下限",
+      "source_ids": [
+        "S01"
+      ],
+      "evidence_grade": "C",
+      "applies_to": "iLet Dosing Decision Software"
+    }
+  ],
+  "components": [],
+  "rd_questions": [],
+  "unknowns": [
+    "未提供软件版本号、算法细节或具体剂量计算参数。",
+    "未提供兼容 iCGM 与 ACE 泵的具体型号清单。",
+    "未提供任何数值化的性能测试指标（如精度、误差范围、测试样本量）。",
+    "未提供人因验证的具体受试者数量或任务结果数据。",
+    "未提供单个餐次重置功能的具体操作流程或验证数据。",
+    "未进行独立临床/工程复核；本案为公开 510(k) Summary 自动抽取 + Founder 批量人工批准（C 级证据）"
+  ],
+  "boundaries": [
+    "公开 510(k) Summary 自动抽取；Founder 批量批准；非临床使用决策依据。"
+  ]
+}
