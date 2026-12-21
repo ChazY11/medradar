@@ -36,7 +36,7 @@ def test_factory_verified_page_is_separate_and_real():
     page = fp.factory_verified_html(slug)
     assert page is not None
     for needle in ("批次核验档案（代理核验）", "FLAGSHIP FACTORY-001", "K261624", "scope=\"col\"", "aria-labelledby=\"fv-params\"", "lang=\"en\"", "<time datetime=", "fv-table-wrap", "Howmedica Osteonics", "07613327022827",
-                   "https://www.accessdata.fda.gov/", f"/flagship/{slug}/report.pdf", "核验版报告 PDF", "阅读边界", "加速老化验证货架期", "p.10"):
+                   "https://www.accessdata.fda.gov/", f"/flagship/{slug}/report.pdf", "核验版报告 PDF", "阅读边界", "产品族 / 领域", "关节假体与骨修复材料", "多孔非骨水泥型金属/高分子髋关节假体", "加速老化验证货架期", "p.10"):
         assert needle in page, needle
     assert "fetched 2026" not in page and "HTTP 200" not in page
     assert "/flagship/millipede88-access-catheter-k253901" in fp.index_html()
