@@ -217,7 +217,7 @@
       "model": "Servo-air",
       "category": "ventilator",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -230,16 +230,44 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 4 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf19/K192604.pdf",
+          "title": "FDA K192604 510(k) — Servo-air 4.0 Ventilator System (11 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K192604)",
+          "value": "Servo-air ventilator system intended for respiratory support, monitoring and treatment of pediatric and adult patients; used only by healthcare providers; used only in professional healthcare facilities and for transport within these facilities; prescription use",
+          "source": "K192604 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K192604)",
+          "value": "Servo-air 4.0 Ventilator System consists of Patient Unit (gases mixed/administered) and User Interface (settings/monitoring); based on predicate Servo-U/n 2.1 Ventilator System K180098 with modifications; ventilation modes same as predicate but standard/optional mode configurations differ; delivers controlled/supported breaths with constant flow, constant pressure, using set oxygen concentration; contains dedicated controller circuit for Aerogen Solo nebulizer (included standard); visual/audible alarms when parameter varies beyond pre-set/default limits and logs alarms; battery modules for mains power failure or intra-hospital transport",
+          "source": "K192604 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/model boundary",
+          "value": "Continuous Ventilator, Class II, 21 CFR 868.5895, product code CBK; K192604 (Dated May 15, 2020, Received May 18, 2020); predicate Servo-U/n 2.1 K180098; Servo-u/Servo-n/Servo-air Lite (K230173) separate",
+          "source": "K192604 p1 + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified in this batch",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Exact numeric modes/settings and alarm limits not extracted",
+        "UDI configuration mapping pending",
+        "K230173 Servo-air Lite separate; Servo-u/n values not merged"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K192604 official 510k"
       ]
     },
     {
