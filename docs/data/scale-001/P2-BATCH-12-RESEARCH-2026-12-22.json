@@ -332,7 +332,7 @@
       "model": "Spectrum IQ",
       "category": "infusion",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -345,13 +345,37 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 12 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf22/K220417.pdf",
+          "title": "FDA K220417 510(k) — Baxter Spectrum IQ Infusion System with Dose IQ Safety Software (6 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K220417 enclosure)",
+          "value": "SIGMA Spectrum Infusion Pump with Master Drug Library intended for controlled administration of fluids including pharmaceutical drugs, blood, blood products; routes intravenous, arterial, subcutaneous, epidural or irrigation of fluid space; with legally marketed compatible IV administration sets and user-provided medications; Spectrum IQ Infusion System with Dose IQ Safety Software suitable for hospitals and outpatient care areas; guided programming automates infusion parameter programming and documentation to reduce pump programming errors and increase infusion documentation accuracy; intended for trained healthcare professionals; prescription use",
+          "source": "K220417 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/device identity",
+          "value": "Spectrum IQ Infusion System with Dose IQ Safety Software; 21 CFR 880.5725 Infusion Pump, Class II, product code FRN; decision 2022-04-29; K220417; earlier K173084 (2018-05-11), K222048/K230041/K251636 later updates separate",
+          "source": "K220417 p1 + openFDA",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Relationship to Sigma Spectrum",
+          "value": "Spectrum IQ (Baxter) is distinct from SIGMA Spectrum Infusion Pump with Master Drug Library (K133801); shared SIGMA Spectrum indications but Spectrum IQ adds Dose IQ Safety Software and guided programming; do not merge UDI/configurations",
+          "source": "K220417 vs K133801",
+          "status": "regulatory_boundary"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Flow rate/occlusion/battery specs not extracted",
+        "UDI query returned no match; do not fabricate UDI; UDI configurations pending",
+        "Later K173084/K222048/K230041/K251636 updates not merged"
       ],
       "quality_flags": [
         "No exact UDI; C-level gap"
