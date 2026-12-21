@@ -168,7 +168,7 @@
       "model": "Cardiofax M",
       "category": "ecg_defibrillation",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -192,13 +192,37 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 15 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf7/K072217.pdf",
+          "title": "FDA K072217 510(k) — Nihon Kohden ECG-1250A Cardiofax S / ECG-1350A Cardiofax M (6 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Intended use (K072217)",
+          "value": "ECG-1250A (Cardiofax S) and ECG-1350A (Cardiofax M) intended to process electrical signals through two or more ECG electrodes and produce visual display and/or record; portable ECG acquisition terminal measures up to 12-lead ECG waveforms; automatic or manual resting ECG recording; automatic mode performs ECG analysis and prints result after recording",
+          "source": "K072217 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Features (K072217 summary)",
+          "value": "Color LCD screen previewing 2.8 seconds of 12-lead ECG waveforms; data transmission via wired LAN or wireless LAN to PCs or other electrocardiographs; ECG-1350A records full-page up to 12 channels on 210 mm recording paper; ECG-1250A up to 6 channels on 110 mm paper; compact/lightweight; ECG-1350A A4 notebook weighs 3.9 kg without battery/recording paper; ECG-1250A 2.0 kg without battery/recording paper",
+          "source": "K072217 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Classification/predicates",
+          "value": "Class II, 21 CFR 870.2340 Electrocardiograph; predicates ECG-1500A (K052511) and ECG-9130K (K984504); K072217 covers ECG-1250A/1350A series",
+          "source": "K072217 summary",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Model-specific UDI mapping: two UDI records (NIHON KOHDEN CORPORATION 04931921110713; NIHON KOHDEN AMERICA 00841983102394) need mapping to ECG-1350A units",
+        "Full IFU/analysis algorithm details not extracted",
+        "Do not merge Cardiofax S (ECG-1250A) values into M (ECG-1350A)"
       ],
       "quality_flags": [
         "Exact UDI match; variants/accessories separated"
