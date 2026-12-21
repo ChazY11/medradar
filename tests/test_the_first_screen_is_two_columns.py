@@ -26,7 +26,7 @@ def _page() -> str:
 
 def test_the_shell_is_served_without_javascript():
     page = _page()
-    assert '<h1 id="front-title">今天，哪些变化值得<span class="front-nowrap">研发关注？</span></h1>' in page
+    assert '<h1 id="front-title">把一个器械问题，<span>变成可核对的研究结论。</span></h1>' in page
     assert 'action="/search"' in page and 'name="q"' in page
     # The reading order and the two clocks are markup, not script output.
     assert "先读产品与企业变化" in page

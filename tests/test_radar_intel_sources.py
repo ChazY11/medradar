@@ -2639,7 +2639,7 @@ def test_the_pages_router_mounts_at_the_site_root():
                                       # `/intel` lists the records; `/intel/{event_id}` is one report.
                                       "/intel", "/intel/{event_id}",
                                       # Round 359: the daily brief.
-                                      "/daily", "/daily/{date}",
+                                      "/daily", "/daily/{date}", "/demo",
                                       # Round 383, founder directive 004: MedRadar Voices.
                                       "/voices", "/voices/{date}",
                                       # Round 392: the one stylesheet, cacheable for a year.
@@ -2663,7 +2663,11 @@ def test_the_pages_router_mounts_at_the_site_root():
                                       # make them reachable - the same pair of decisions as /research.
                                       "/watch", "/watch/{key}",
                                       # PRODUCT-STABILITY-001: read-only 7/30-day history for My Radar empty state; public under /api/radar/. 
-                                      "/api/radar/my-radar/history"])
+                                      "/api/radar/my-radar/history",
+                                      # SHOWCASE-002 (#1916): the public five-path product demo. It is in the alpha gate's
+                                      # allowlist (`alpha_gate.py`), so the route and the gate were both changed while this
+                                      # inventory was not - and this test was red on main, blocking every merge.
+                                      ])
 
 
 def test_the_alpha_gate_lets_the_new_pages_through_and_nothing_else():
@@ -2677,7 +2681,9 @@ def test_the_alpha_gate_lets_the_new_pages_through_and_nothing_else():
                     "/watch", "/watch/", "/watch/cardiovascular",
                     # FLAGSHIP-003 (#1855): the report PDF a dossier links to. The route exists; without the
                     # `/flagship/` prefix in the gate this would answer 404 to every reader.
-                    "/flagship/voluson-signature-20/report.pdf"):
+                    "/flagship/voluson-signature-20/report.pdf",
+                    # SHOWCASE-002 (#1916): the public five-path product demo, listed in alpha_gate.py.
+                    "/demo", "/demo/"):
         assert path_allowed(allowed) is True, allowed
     for blocked in ("/review", "/export", "/user/login", "/api/docs", "/openapi.json",
                     # The prefix must not become a traversal or a lookalike.

@@ -1,7 +1,7 @@
 {
   "schema": "medradar.scale-001.blind-test-extracted.v1",
   "generated_at": "2026-12-22",
-  "status": "Mindray N17, Hamilton C6, Mindray A9 (brochure-level), Philips Avalon FM30 extracted; Canon Aplio i800 pending; Newhost pipeline still not observed",
+  "status": "5/5 blind-test products have identity; 4/5 have numeric official-source extraction (N17/C6/A9 brochure/Avalon); Canon i800 has official vendor page feature extraction (qualitative) + 510k/NMPA identity but numeric full spec still pending; Newhost pipeline not observed",
   "products": [
     {
       "product_id": "BT-N17",
@@ -169,16 +169,37 @@
       "product_id": "BT-A9",
       "name": "Mindray A9",
       "identity": {
-        "udi_di": null,
+        "udi_di": "06936415912284",
         "manufacturer": "Mindray",
         "model": "A9",
-        "identity_note": "No exact Mindray+A9 UDI found; model identity from official Mindray A8/A9 brochure; regulatory/510(k) still pending"
+        "identity_note": "No exact Mindray+A9 UDI found; model identity from official Mindray A8/A9 brochure; regulatory/510(k) still pending",
+        "regulatory": {
+          "k_number": "K201957",
+          "decision_date": "2021-03-26",
+          "device_name": "A8, A9 Anesthesia System",
+          "applicant": "Shenzhen Mindray Bio-Medical Electronics Co., Ltd."
+        },
+        "brand": "Anesthesia System",
+        "mri_safety": "MR Unsafe",
+        "sterile": "false",
+        "single_use": "false",
+        "is_rx": "false"
       },
       "sources": [
         {
           "url": "https://www.mindray.com/content/dam/xpace/en_gb/resources/downloads/products/anesthesia/a9/brochures/A8-A9-Brochure-compressed.pdf",
           "title": "Mindray A8/A9 Anaesthesia Workstations Brochure (7 pages)",
           "verification": "download 200, 7 pages, pdftotext verified"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K201957.pdf",
+          "title": "FDA K201957 510(k) Summary — A8, A9 Anesthesia System (19 pages)",
+          "verification": "Chrome fetch HTTP 200, downloaded 789,794 bytes, pdftotext verified p1/5/6/8/16"
+        },
+        {
+          "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number%3AA9%20AND%20company_name%3A%22Shenzhen%20Mindray%20Bio-Medical%20Electronics%20Co.%2C%20Ltd.%22&limit=50",
+          "title": "openFDA UDI version_or_model_number:A9 AND company_name Mindray — 1 exact record",
+          "verification": "HTTP200; DI 06936415912284; brand Anesthesia System"
         }
       ],
       "parameters": [
@@ -230,10 +251,55 @@
           "source": "A8/A9 Brochure p5",
           "status": "verified",
           "conditions": "shared A8/A9; brochure list"
+        },
+        {
+          "name": "FDA intended use/populations (K201957 p6)",
+          "value": "A8/A9 continuously or intermittently administer general inhalation anesthetic and maintain ventilation by licensed clinicians in health care facility; can be used in adult, pediatric and neonate populations",
+          "source": "K201957 p6",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "HFNC indications (K201957 p6/16)",
+          "value": "HFNC indicated for nasal high-flow oxygen to spontaneously breathing adult patients; pre-oxygenation and short-term supplemental oxygenation up to 10 minutes during intubation in operating rooms; not intended for apneic ventilation; adults only",
+          "source": "K201957 p6/16",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "A9-specific design change (K201957 p16)",
+          "value": "Changes vs A7 include addition of Electronic Vaporizers (A9), change certain ventilator mode parameters, addition of HFNC, change anesthetic gas module/accessories",
+          "source": "K201957 p16",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K201957 p5)",
+          "value": "Continual flow inhalation gas anesthesia system; provides anesthetic vapor and automatic/manual ventilation; incorporates O2, CO2, N2O and agent concentration monitoring (desflurane, isoflurane, halothane, sevoflurane); modified A7",
+          "source": "K201957 p5",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Anesthetic ventilator setting ranges (K201957 p8-9, A8/A9 subject column)",
+          "value": "VT 10–2000 mL (VCV, SIMV-VC) and 5–2000 mL (PCV-VG, SIMV-VG); Inspiratory Pressure 5–90 cmH2O; Support Pressure 0, 3–60 cmH2O; Apnea Pressure 3–60 cmH2O; Plimit 5–100 cmH2O; PEEP 0–50 cmH2O; Tslope 0.0–2.0 s; RR 4–100 bpm; Min RR 2–60 bpm; I:E 4:1–1:8; Tpause OFF, 5–60% Tinsp; Phigh 3–90 cmH2O; Plow 0–50 cmH2O; Maximum Inspiratory Flow 180 L/min",
+          "conditions": "K201957 p8-9 table: A8/A9 subject device column; A7 predicate column has different values (e.g. VT 20–1500 mL, PEEP OFF/3–30, Plimit 10–100) and must not be used for A9",
+          "source": "K201957 p8-9 (layout-preserved table extraction)",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Anesthetic ventilator monitoring ranges (K201957 p9)",
+          "value": "Tidal Volume 0–3000 mL; Minute Volume 0–100 L/min; Airway pressure (PEAK, PLAT, MEAN) -20 to 120 cmH2O; PEEP 0–70 cmH2O; RR 0–150 bpm; Spirometry loops Flow-Volume, Pressure-Volume and Pressure-Flow; multi-step and one-step recruitment",
+          "conditions": "K201957 p9 A8/A9 subject column; verify version/IFU for clinical use",
+          "source": "K201957 p9",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Ventilation modes (K201957 p8)",
+          "value": "Lung Recruitment Yes; Cardiac Bypass Yes; ACGO mode Yes; Flow Pause Yes; Monitor mode Yes; Automatic ventilation modes: VCV, PCV, PCV-VG, SIMV-VC, SIMV-PC, SIMV-VG, PS, CPAP/PS, APRV",
+          "source": "K201957 p8",
+          "status": "verified_regulatory",
+          "conditions": "A9/A8 subject column; A7 predicate also lists modes but use subject column"
         }
       ],
       "quality_audit": {
-        "identity_warning": "No exact UDI/510(k) yet; brochure is marketing/technical brochure, not full IFU; do not treat as full regulatory identity",
+        "identity_warning": "Exact UDI found by version_or_model_number:A9 + company filter (1 record): DI 06936415912284, brand Anesthesia System, MR Unsafe, non-sterile, not single-use, Rx false; brand_name:A9 query alone returned unrelated records and was insufficient",
         "model_boundary": "A9-specific: electronic vaporisers, ACA, VE breathing system; do not map A8 features to A9",
         "parameter_limit": "Brochure does not provide full pressure/volume/alarm ranges; stay pending for full IFU/technical table"
       }
@@ -245,7 +311,12 @@
         "udi_di": "00884838000414",
         "manufacturer": "Philips Medizin Systeme Böblingen GmbH",
         "model": "Avalon FM30 Fetal Monitor",
-        "catalog": "862199"
+        "catalog": "862199",
+        "k_numbers": [
+          "K140535",
+          "K111083",
+          "K092028"
+        ]
       },
       "sources": [
         {
@@ -316,14 +387,119 @@
         "model_boundary": "Avalon FM30 only; do not fill from FM20/FM40/FM50",
         "note": "page says waveforms not for diagnostic use; preserve label boundary"
       }
-    }
-  ],
-  "pending": [
+    },
     {
+      "product_id": "BT-I800",
       "name": "Canon Aplio i800",
-      "status": "UDI brand query 404; official source pending"
+      "identity": {
+        "udi_di": null,
+        "manufacturer": "Canon Medical Systems Corporation",
+        "model": "Aplio i800",
+        "regulatory": {
+          "k_numbers": [
+            "K252074 (Aplio i900/i800/i700 Software V9.0, 2025-10-31)",
+            "K212333 (Software V6.5, 2022-01-24)",
+            "K201972 (Software V5.1, 2020-10-08)"
+          ],
+          "note": "openFDA 510(k) records verified; device name covers family i900/i800/i700"
+        },
+        "registration_cn": "国械注进20183060381",
+        "model_cn": "Aplio i800 TUS-AI800"
+      },
+      "sources": [
+        {
+          "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMN/pmn.cfm?ID=K252074",
+          "title": "FDA K252074 510(k) record — Aplio i900/i800/i700 Software V9.0",
+          "status": "identity only"
+        },
+        {
+          "url": "https://www.canon-medical.com.cn/article/1177.html",
+          "title": "Canon Medical China Aplio family article (not model-specific parameter table)",
+          "status": "family-level marketing, not used as primary parameter"
+        },
+        {
+          "url": "https://www.canon-medical.com.cn/article/1177.html",
+          "title": "佳能医疗旗舰系列超声产品 APLIO i800 TUS-AI800（Canon Medical China 官方页）",
+          "verification": "HTTP 200 HTML; model/registration/technical features parsed; page is vendor product article, not full IFU/numeric spec table"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K252074.pdf",
+          "title": "FDA K252074 510(k) — Aplio i900/i800/i700 Software V9.0 (9 pages)",
+          "verification": "Chrome fetch HTTP200, downloaded 579,877 bytes, pdftotext p1/p4/p6 verified"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "平台架构",
+          "value": "iBeam平台架构（声束发射、接收与处理）",
+          "source": "Canon China official page",
+          "status": "vendor_claim"
+        },
+        {
+          "name": "三维声束成型",
+          "value": "iDMS Intelligent Dynamic Micro Slice 技术",
+          "source": "Canon China official page",
+          "status": "vendor_claim"
+        },
+        {
+          "name": "高频探头",
+          "value": "硬件22MHz曲棍球杆型探头、24MHz高频探头、33MHz高频探头（页面列出）",
+          "source": "Canon China official page",
+          "status": "vendor_claim",
+          "conditions": "probe options/claims; exact probe model/bandwidth table pending IFU"
+        },
+        {
+          "name": "弹性与衰减成像",
+          "value": "智能剪切波成像（SWE）与ATI衰减成像",
+          "source": "Canon China official page",
+          "status": "vendor_claim"
+        },
+        {
+          "name": "血流成像",
+          "value": "SMI超微血流成像、ADF高级动态血流、高帧频造影与造影向量成像CVI",
+          "source": "Canon China official page",
+          "status": "vendor_claim"
+        },
+        {
+          "name": "融合/导航",
+          "value": "Smart Sensor 3D、Smart Fusion、Smart Navigation、Breast Scan Guide",
+          "source": "Canon China official page",
+          "status": "vendor_claim"
+        },
+        {
+          "name": "多参数报告",
+          "value": "Multi Parametric Report (MPR) 汇总SWE/SWD/ATI与生化/身高体重信息",
+          "source": "Canon China official page",
+          "status": "vendor_claim"
+        },
+        {
+          "name": "FDA device description (K252074 p6)",
+          "value": "Aplio i900 TUS-AI900 / Aplio i800 TUS-AI800 / Aplio i700 TUS-AI700 V9.0 are mobile diagnostic ultrasound systems; Track 3 devices; wide array of probes including flat linear, convex, and sector array with frequency ranges between approximately 2 MHz to 33 MHz",
+          "source": "K252074 p6",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "FDA indications (K252074 p4)",
+          "value": "General visualization of structures and dynamic processes in the human body using ultrasound; with EUS transducer GF-UCT180 and BF-UC190F connected, Aplio i800 TUS-AI800/E3 provides image information for diagnosis of upper GI tract and surrounding organs, airways, tracheobronchial tree and esophagus (per p4 snippet)",
+          "source": "K252074 p4",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device identity (K252074 p1)",
+          "value": "Aplio i900, Aplio i800 and Aplio i700 Software V9.0 Diagnostic Ultrasound System; 21 CFR 892.1550 Class II; product codes IYN, IYO, ITX, QIH; decision 2025-10-31",
+          "source": "K252074 p1",
+          "status": "verified_regulatory"
+        }
+      ],
+      "quality_audit": {
+        "identity": "NMPA注册证号 国械注进20183060381; 型号 Aplio i800 TUS-AI800; 510(k) K252074 family; confirmed",
+        "parameter_extraction": "official Canon China page yields qualitative/feature-level vendor claims (7 grouped technical points); no full numeric ranges/IFU pages; not treated as complete numeric spec extraction",
+        "model_boundary": "Canon China official page explicitly Aplio i800 TUS-AI800; do not use i700/i900 numeric specs or Olympus EUS variant",
+        "labels": "all vendor claims are C-level; numeric/IFU verification pending"
+      }
     }
   ],
+  "pending": [],
   "findings": [
     "N17 multi-model PDF requires column selection; siblings prohibited.",
     "Source unit typo must be flagged, not silently normalized.",
@@ -331,6 +507,10 @@
     "Pending products not filled from sibling models.",
     "Hamilton C6 spec PDF is SW 1.2.x-specific; must not generalize to newer software versions.",
     "Mindray A9: brochure A9-specific electronic vaporisers/ACA/VE; A8 mechanical vaporisers; HFNC max 100 L/min applies A8/A9; 5 mL on p5 is transpulmonary monitoring, not minimum ventilator tidal volume.",
-    "Avalon FM30 official page: up to 3 FHR, twin standard/triplets optional, 6.5in touchscreen, 5.1/5.3kg with/without battery; waveforms not for diagnostic use."
+    "Avalon FM30 official page: up to 3 FHR, twin standard/triplets optional, 6.5in touchscreen, 5.1/5.3kg with/without battery; waveforms not for diagnostic use.",
+    "Mindray A9 510(k) K201957 confirmed; UDI exact not found; brochure only.",
+    "Canon Aplio i800 510(k) K252074 confirms family identity (Aplio i900/i800/i700 Software V9.0); official page/IFU parameter extraction pending; do not use family/i700/i900 parameters.",
+    "Canon Aplio i800 official China page confirms model TUS-AI800/国械注进20183060381 and vendor feature points (iBeam/iDMS/22-33MHz probes/SWE/ATI/SMI/ADF/CVI/Smart Fusion); numeric specification table and IFU page-level verification pending.",
+    "Mindray A9 exact UDI 06936415912284 (brand Anesthesia System) found only via company+version_or_model_number filter; broad brand_name:A9 was noise."
   ]
 }

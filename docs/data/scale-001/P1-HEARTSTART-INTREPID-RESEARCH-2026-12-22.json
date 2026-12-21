@@ -1,0 +1,58 @@
+{
+  "schema": "medradar.scale-001.new-target-research.v1",
+  "product_id": "SCALE-001-P1-HEARTSTART-INTREPID",
+  "brand": "Philips",
+  "manufacturer": "Philips (official page © Koninklijke Philips N.V.)",
+  "model": "HeartStart Intrepid (HC867172)",
+  "product_name": "Philips HeartStart Intrepid Monitor/Defibrillator",
+  "category": "ecg_defibrillator",
+  "existing_flagship": false,
+  "research_priority": "P1",
+  "identity": {
+    "udi_di": null,
+    "fda_510k": null,
+    "fda_note": "openFDA 510(k) device_name:Intrepid returned only Medtronic spinal systems; device_name:HeartStart AND applicant:Philips returned 16 records (MRx/XL+/FRx/FR3 etc), none Intrepid; no FDA 510(k) verified. Philips official page states 'Not available for sale in the USA' in specs snippet.",
+    "official_product_code": "HC867172",
+    "availability": "Not available for sale in the USA (per Philips official page)"
+  },
+  "sources": [
+    {
+      "url": "https://www.philips.se/healthcare/product/HC867172",
+      "title": "Philips HeartStart Intrepid official product page (Sweden) — Specifications",
+      "access": "HTTP200; web_fetch 2026-12-22; official Philips domain",
+      "evidence_grade": "C"
+    },
+    {
+      "url": "https://api.fda.gov/device/510k.json?search=device_name%3AIntrepid&limit=30",
+      "title": "openFDA 510(k) Intrepid query (only Medtronic spinal results)",
+      "evidence_grade": "A"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "Display (official page)",
+      "value": "21.3 cm (8.4 in) diagonal; resolution 1024×768 pixels; brightness 32 levels; contrast normal or high-contrast",
+      "source": "Philips SE official page Specifications",
+      "status": "verified_vendor_page"
+    },
+    {
+      "name": "Battery/physical/environment (official page)",
+      "value": "Battery life 5 hours; size 24.6 × 29 × 21 cm (9.7×11.4×8.3 in); weight ≤7.0 kg (15.4 lb); operating temperature 0–45°C; operating humidity 15–95% RH",
+      "source": "Philips SE official page Specifications",
+      "status": "verified_vendor_page",
+      "conditions": "Battery statement footnote references monitoring with New battery fully charged at 20°C; not verified full footnote"
+    }
+  ],
+  "not_verified": [
+    "No FDA 510(k) clearance found; official page says not for sale in USA; do not claim US regulatory clearance",
+    "Exact UDI/DI for Intrepid not found (openFDA brand query returned 191 noisy results; exact Intrepid record not confirmed)",
+    "Defibrillation energy levels/modes (manual/AED/pacing), SpO2/NBP/EtCO2 options and clinical validation not extracted",
+    "Full IFU/regional certifications not obtained"
+  ],
+  "grade": "C",
+  "quality_flags": [
+    "Official page states Not available for sale in the USA; openFDA US 510(k) has no Intrepid record — mark non-US/regional product, do not assume FDA clearance",
+    "UDI 191 noisy results (FRx/Alcon/HeartStart accessories) require exact filter; no fabricated DI",
+    "Display/battery/dimensions from official Philips SE page only"
+  ]
+}

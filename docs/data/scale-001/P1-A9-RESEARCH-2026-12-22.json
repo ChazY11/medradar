@@ -1,0 +1,151 @@
+{
+  "schema": "medradar.scale-001.new-target-research.v1",
+  "product_id": "SCALE-001-P1-A9",
+  "brand": "Mindray",
+  "manufacturer": "Shenzhen Mindray Bio-Medical Electronics Co., Ltd.",
+  "model": "A9",
+  "product_name": "Mindray A9 Anesthesia System",
+  "category": "anesthesia_machine",
+  "existing_flagship": false,
+  "research_priority": "P1",
+  "identity": {
+    "udi_di": "06936415912284",
+    "manufacturer_identity": "Shenzhen Mindray Bio-Medical Electronics Co., Ltd.",
+    "k_number": "K201957",
+    "decision_date": "2021-03-26",
+    "device_name": "A8, A9 Anesthesia System",
+    "regulation": "21 CFR 868.5160 Class II",
+    "note": "Exact A9 UDI not found in openFDA UDI brand/company/model filters; A8/A9 510(k) summary verified; do not invent UDI",
+    "brand": "Anesthesia System",
+    "mri_safety": "MR Unsafe",
+    "sterile": "false",
+    "single_use": "false",
+    "is_rx": "false"
+  },
+  "grade": "B",
+  "sources": [
+    {
+      "url": "https://www.mindray.com/content/dam/xpace/en_gb/resources/downloads/products/anesthesia/a9/brochures/A8-A9-Brochure-compressed.pdf",
+      "title": "Mindray A8/A9 Anaesthesia Workstations Brochure (7 pages)",
+      "verification": "download 200, 7 pages, pdftotext verified"
+    },
+    {
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K201957.pdf",
+      "title": "FDA K201957 510(k) Summary — A8, A9 Anesthesia System (19 pages)",
+      "verification": "Chrome fetch HTTP 200, downloaded 789,794 bytes, pdftotext verified p1/5/6/8/16"
+    },
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number%3AA9%20AND%20company_name%3A%22Shenzhen%20Mindray%20Bio-Medical%20Electronics%20Co.%2C%20Ltd.%22&limit=50",
+      "title": "openFDA UDI exact record (A9 + Shenzhen Mindray) — DI 06936415912284",
+      "evidence_grade": "A"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "Display",
+      "value": "18.5 inch capacitive touchscreen with flexible rotation for 360° angle of view (A8/A9)",
+      "source": "A8/A9 Brochure p2",
+      "status": "verified",
+      "conditions": "shared A8/A9 feature"
+    },
+    {
+      "name": "Flowmeter",
+      "value": "Electronic flowmeter with traditional knobs supporting multiple setting methods (A8/A9)",
+      "source": "A8/A9 Brochure p2",
+      "status": "verified",
+      "conditions": "shared A8/A9 feature"
+    },
+    {
+      "name": "Vaporisers",
+      "value": "Precise electronic vaporisers on A9; mechanical vaporisers on A8",
+      "source": "A8/A9 Brochure p2",
+      "status": "verified_A9_specific",
+      "conditions": "A9 electronic; A8 mechanical; model-specific"
+    },
+    {
+      "name": "ACA",
+      "value": "Automatic Controlled Anaesthesia available only on A9; automatically adjusts fresh gas and vaporiser output to preset target EtAA and inspiratory O2 concentration",
+      "source": "A8/A9 Brochure p3",
+      "status": "verified_A9_specific",
+      "conditions": "A9 only"
+    },
+    {
+      "name": "HFNC",
+      "value": "HFNC available on both A8 and A9; direct setting of total flow and O2 concentration with maximum flow up to 100 L/min; built-in design, no additional gas or power source",
+      "source": "A8/A9 Brochure p3",
+      "status": "verified",
+      "conditions": "shared A8/A9; max 100 L/min"
+    },
+    {
+      "name": "Breathing system",
+      "value": "A9 volume exchanger (VE) breathing system; ventilation for adults to neonates; transpulmonary pressure monitoring with tidal volume down to 5 mL monitoring",
+      "source": "A8/A9 Brochure p5",
+      "status": "verified",
+      "conditions": "A9-specific VE; 5 mL refers transpulmonary pressure monitoring, not minimum ventilator VT setting"
+    },
+    {
+      "name": "Ventilation modes",
+      "value": "VCV/PCV, PCV-VG, AMV, Spontaneous Assist, CPAP/PS, SIMV-VC/APRV, PC/VG (A8/A9)",
+      "source": "A8/A9 Brochure p5",
+      "status": "verified",
+      "conditions": "shared A8/A9; brochure list"
+    },
+    {
+      "name": "FDA intended use/populations (K201957 p6)",
+      "value": "A8/A9 continuously or intermittently administer general inhalation anesthetic and maintain ventilation by licensed clinicians in health care facility; can be used in adult, pediatric and neonate populations",
+      "source": "K201957 p6",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "HFNC indications (K201957 p6/16)",
+      "value": "HFNC indicated for nasal high-flow oxygen to spontaneously breathing adult patients; pre-oxygenation and short-term supplemental oxygenation up to 10 minutes during intubation in operating rooms; not intended for apneic ventilation; adults only",
+      "source": "K201957 p6/16",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "A9-specific design change (K201957 p16)",
+      "value": "Changes vs A7 include addition of Electronic Vaporizers (A9), change certain ventilator mode parameters, addition of HFNC, change anesthetic gas module/accessories",
+      "source": "K201957 p16",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Device description (K201957 p5)",
+      "value": "Continual flow inhalation gas anesthesia system; provides anesthetic vapor and automatic/manual ventilation; incorporates O2, CO2, N2O and agent concentration monitoring (desflurane, isoflurane, halothane, sevoflurane); modified A7",
+      "source": "K201957 p5",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Anesthetic ventilator setting ranges (K201957 p8-9, A8/A9 subject column)",
+      "value": "VT 10–2000 mL (VCV, SIMV-VC) and 5–2000 mL (PCV-VG, SIMV-VG); Inspiratory Pressure 5–90 cmH2O; Support Pressure 0, 3–60 cmH2O; Apnea Pressure 3–60 cmH2O; Plimit 5–100 cmH2O; PEEP 0–50 cmH2O; Tslope 0.0–2.0 s; RR 4–100 bpm; Min RR 2–60 bpm; I:E 4:1–1:8; Tpause OFF, 5–60% Tinsp; Phigh 3–90 cmH2O; Plow 0–50 cmH2O; Maximum Inspiratory Flow 180 L/min",
+      "conditions": "K201957 p8-9 table: A8/A9 subject device column; A7 predicate column has different values (e.g. VT 20–1500 mL, PEEP OFF/3–30, Plimit 10–100) and must not be used for A9",
+      "source": "K201957 p8-9 (layout-preserved table extraction)",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Anesthetic ventilator monitoring ranges (K201957 p9)",
+      "value": "Tidal Volume 0–3000 mL; Minute Volume 0–100 L/min; Airway pressure (PEAK, PLAT, MEAN) -20 to 120 cmH2O; PEEP 0–70 cmH2O; RR 0–150 bpm; Spirometry loops Flow-Volume, Pressure-Volume and Pressure-Flow; multi-step and one-step recruitment",
+      "conditions": "K201957 p9 A8/A9 subject column; verify version/IFU for clinical use",
+      "source": "K201957 p9",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Ventilation modes (K201957 p8)",
+      "value": "Lung Recruitment Yes; Cardiac Bypass Yes; ACGO mode Yes; Flow Pause Yes; Monitor mode Yes; Automatic ventilation modes: VCV, PCV, PCV-VG, SIMV-VC, SIMV-PC, SIMV-VG, PS, CPAP/PS, APRV",
+      "source": "K201957 p8",
+      "status": "verified_regulatory",
+      "conditions": "A9/A8 subject column; A7 predicate also lists modes but use subject column"
+    }
+  ],
+  "quality_audit": {
+    "identity_warning": "510(k) K201957 official PDF now downloaded and pages verified; UDI exact still absent; numeric table on p8/9 column mapping requires careful extraction; brochure and 510k pages now available",
+    "model_boundary": "A9-specific: electronic vaporisers, ACA, VE breathing system; do not map A8 features to A9",
+    "parameter_limit": "Brochure does not provide full pressure/volume/alarm ranges; stay pending for full IFU/technical table"
+  },
+  "not_verified": [
+    "Full IFU/manual still pending (ANVISA 403); UDI confirms identity only, not performance",
+    "Full Instructions for Use / operator manual not obtained (ANVISA manual URL returned HTTP403 in curl and Chrome context)",
+    "Software version and alarm/ventilator mode interlock details not fully extracted",
+    "Clinical validation details beyond K201957 summary not obtained"
+  ],
+  "engineering_relevance": "A9 electronic vaporizer/ACA, VE breathing system, HFNC adult spontaneously breathing up to 10 min, numeric ventilation ranges and ventilation modes are direct inputs for anesthesia machine architecture and control validation; A8 mechanical vaporizer and A9 electronic vaporizer must be kept distinct."
+}

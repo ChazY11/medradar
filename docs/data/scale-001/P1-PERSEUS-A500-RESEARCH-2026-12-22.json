@@ -1,0 +1,73 @@
+{
+  "schema": "medradar.scale-001.new-target-research.v1",
+  "product_id": "SCALE-001-P1-PERSEUS-A500",
+  "brand": "Dräger",
+  "manufacturer": "Drägerwerk AG & Co. KGaA",
+  "model": "MK06000",
+  "product_name": "Dräger Perseus A500 Anaesthesia Machine",
+  "category": "anesthesia_machine",
+  "existing_flagship": false,
+  "research_priority": "P1",
+  "identity": {
+    "udi_di": "04048675253600",
+    "brand": "Perseus A500",
+    "model": "MK06000",
+    "manufacturer": "Drägerwerk AG & Co. KGaA",
+    "mri": "MR Unsafe"
+  },
+  "sources": [
+    {
+      "url": "https://www.draeger.com/Content/Documents/Products/perseus-a500-pi-9067211-en.pdf",
+      "title": "Dräger Perseus A500 Technical Data (2 pages; D-8990-2011 / ST-6168-2007)",
+      "verification": "download HTTP200 187,871 bytes; pdftotext p1-p2 verified",
+      "evidence_grade": "C"
+    },
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=brand_name%3APerseus%20A500&limit=20",
+      "title": "openFDA UDI Perseus A500 (26 noisy results; exact Dräger model MK06000 selected)",
+      "evidence_grade": "A"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "Weight/dimensions/power/battery (p1)",
+      "value": "Weight 150 kg (335 lb) basic equipment; dimensions H×W×D 148×115×79 cm; power 70 W typical, max 2.2 kW with aux sockets; mains 100–240 V~ 50/60 Hz (w/o isolation transformer); max current 12 A; integrated battery backup minimum 30 min, typical 150 min (new fully charged)",
+      "source": "Perseus A500 Technical Data p1",
+      "status": "verified_vendor_datasheet"
+    },
+    {
+      "name": "Fresh-gas delivery (p1)",
+      "value": "Electronic mixer; fresh-gas flow Off/0.2–15 L/min; O2 concentration 21–100% in Air, 25–100% in N2O; O2-flush 25–75 L/min at 2.7–6.9 bar supply; auxiliary/additional O2 flow Off/2–10 L/min",
+      "source": "p1",
+      "status": "verified_vendor_datasheet"
+    },
+    {
+      "name": "Interfaces/environment (p1)",
+      "value": "2×RS232 (MEDIBUS), 1×USB, 1×LAN; ambient 10–40°C; air pressure 620–1060 hPa; 3 drawers (1 standard lockable, 2 optional); no latex-containing components; 4 integrated power sockets",
+      "source": "p1",
+      "status": "verified_vendor_datasheet"
+    },
+    {
+      "name": "Ventilation parameters (p2)",
+      "value": "Demographics neonates, pediatric, adults; tidal volume 20–2000 mL; Pinsp 3–80 hPa/mbar/cmH2O; Pmax 7–80; pressure support over PEEP 0–78; RR 3–100/min; inspiratory time 0.2–10 s; inspiratory flow 0–180 L/min",
+      "source": "p2",
+      "status": "verified_vendor_datasheet"
+    },
+    {
+      "name": "Design notes (p2)",
+      "value": "Integrated anesthesia platform; optional illuminated vaporizers; heated breathing system with tool-free exchangeability; autoclaveable ventilator; central brake; smooth running castors",
+      "source": "p2",
+      "status": "vendor_descriptive"
+    }
+  ],
+  "not_verified": [
+    "Full IFU/software version and alarm limits not extracted",
+    "Ventilation mode list on p2 not fully captured in this round; add after page-level re-read",
+    "EBUS? not applicable"
+  ],
+  "grade": "B",
+  "quality_flags": [
+    "UDI exact selected from 26 noisy results by manufacturer/model MK06000; excluded Orthokey Perseus and other brands",
+    "Perseus A500 ventilator parameters differ from Evita V800; do not copy"
+  ]
+}

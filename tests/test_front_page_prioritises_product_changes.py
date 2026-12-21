@@ -64,10 +64,17 @@ assert.match(nodes.get('[data-front-event-summary]').textContent,/产品动态 1
 
 def test_research_paths_and_date_semantics_are_in_the_server_shell():
     page = first_screen()
-    assert '<h1 id="front-title">今天，哪些变化值得<span class="front-nowrap">研发关注？</span></h1>' in page
-    for href in ("/daily", "/research", "/device", "/compare", "/map"):
+    assert '<h1 id="front-title">把一个器械问题，<span>变成可核对的研究结论。</span></h1>' in page
+    for href in ("/daily", "/research", "/device", "/compare", "/map", "/flagship", "/demo"):
         assert f'href="{href}' in page
     assert "按首次发现归栏" in page
     assert "来源日期可能更早" in page
     assert 'data-front-lead' in page
     assert "limit=200" in page
+    assert page.count('class="home-product-card"') == 3
+    assert '/flagship/assets/intellivue-mx850-official.jpg' in page
+    assert '/flagship/assets/farawave-31mm-flower.jpg' in page
+    assert '/flagship/assets/evita-v800-official.jpg' in page
+    assert "进入产品档案" in page and "下载技术报告 PDF" in page
+    assert page.count('class="home-task"') == 6
+    assert 'class="home-stat"' in first_screen(counters=[("设备注册", 1)])
