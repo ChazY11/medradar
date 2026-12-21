@@ -116,7 +116,7 @@
       "product_name": "Philips IntelliVue X3",
       "category": "patient_monitor",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -135,16 +135,31 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI query (batch P2 monitor scan 2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf17/K171801.pdf",
+          "title": "FDA K171801 510(k) — IntelliVue Patient Monitor MX100, Multi-Measurement Module X3, Hemodynamic Extension 867039",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Family clearance — X3 Multi-Measurement Module",
+          "value": "K171801 includes Multi-Measurement Module X3; indications for MX100 and X3: used by healthcare professionals for monitoring physiological parameters; monitoring/recording/alarms for multiple parameters of adults, pediatrics and neonates; trained professionals in hospital and during intra-hospital transport; single patient; not home use; not therapeutic; prescription; ECG diagnostic recording; ST adult only; IPI adult and pediatric 1-12 years adjunct. X3 is a multi-measurement module (not a standalone full monitor); module numeric limits not isolated",
+          "source": "K171801",
+          "status": "verified_regulatory_family_only"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted; numeric parameters pending",
         "510(k)/regulatory records not individually verified in this batch",
-        "Variant/config-specific mapping pending"
+        "Variant/config-specific mapping pending",
+        "X3 is a Multi-Measurement Module in K171801 (not standalone monitor); module performance specs not isolated",
+        "UDI mapping pending; MX100/MX450 not merged"
       ],
       "quality_flags": [
-        "Exact UDI matches found; variants listed separately"
+        "Exact UDI matches found; variants listed separately",
+        "Upgraded C->B with K171801 family module clearance; module boundary noted"
       ]
     },
     {
