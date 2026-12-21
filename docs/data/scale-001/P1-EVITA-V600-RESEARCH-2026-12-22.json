@@ -1,0 +1,79 @@
+{
+  "schema": "medradar.scale-001.new-target-research.v1",
+  "product_id": "SCALE-001-P1-EVITA-V600",
+  "brand": "Dräger",
+  "manufacturer": "Drägerwerk AG & Co. KGaA",
+  "model": "8422300",
+  "product_name": "Dräger Evita V600 ICU Ventilator",
+  "category": "ventilator",
+  "existing_flagship": false,
+  "research_priority": "P1",
+  "identity": {
+    "udi_di": "04048675548744",
+    "brand": "Evita V600",
+    "model": "8422300",
+    "manufacturer": "Drägerwerk AG & Co. KGaA",
+    "mri": "MR Unsafe"
+  },
+  "sources": [
+    {
+      "url": "https://www.draeger.com/Content/Documents/Products/evita-v600-ds-dmc-111234-en-2606-1.pdf",
+      "title": "Dräger Evita V600 ICU Ventilation Technical Data (8 pages)",
+      "verification": "download HTTP200 377,444 bytes; pdftotext p2/p3/p6/p7 verified",
+      "evidence_grade": "C"
+    },
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=brand_name%3AEvita%20V600&limit=20",
+      "title": "openFDA UDI Evita V600 (28 noisy results; exact Dräger model 8422300 selected)",
+      "evidence_grade": "A"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "Patient type / ventilation modes (p2)",
+      "value": "Adults, pediatric patients, neonates; VC-CMV, VC-SIMV, VC-AC, VC-MMV; PC-CMV, PC-SIMV+, PC-SIMV, PC-AC, PC-APRV, PC-PSV; SPN-CPAP/PS, SPN-CPAP/VS, SPN-CPAP, SPN-PPS; therapy types invasive, NIV, O2-therapy",
+      "source": "V600 datasheet p2",
+      "status": "verified_vendor_datasheet"
+    },
+    {
+      "name": "Tidal volume (p2)",
+      "value": "Printed: Adults 100 to 300 ml; Pediatric patients 20 to 300 ml; Neonates 2 to 100 ml",
+      "source": "V600 datasheet p2",
+      "status": "verified_as_printed_but_suspicious"
+    },
+    {
+      "name": "Respiratory rate / inspiratory flow (p2)",
+      "value": "RR adult 0.5–98/min; pediatric/neonates 0.5–150/min; inspiratory flow adults 2–120 L/min; pediatric/neonates 2–30 L/min; neonatal NIV max flow 6–30 L/min",
+      "source": "V600 datasheet p2",
+      "status": "verified_vendor_datasheet"
+    },
+    {
+      "name": "Pressure / FiO2 (p3)",
+      "value": "Pinsp 3–95 cmH2O; Pmax 4–100 cmH2O; PEEP 0–50 cmH2O; additional sigh dPEEP 0–20; Psupp 0–95; FiO2 21–100%; flow trigger 0.2–15 L/min",
+      "source": "V600 datasheet p3",
+      "status": "verified_vendor_datasheet"
+    },
+    {
+      "name": "Screen / dimensions / weights (p7)",
+      "value": "15.6 inch diagonal screen; 16:9 1366×768; capacitive glass touchscreen; trolley 22.8×55.1×30.5 in; ventilation unit approx 16.5 kg; display approx 5 kg; trolley approx 34 kg; PS500 8–14 kg; GS500 10.5 kg; nominal 56.5 kg; max 150 kg",
+      "source": "V600 datasheet p7",
+      "status": "verified_vendor_datasheet"
+    },
+    {
+      "name": "Power/battery (p6)",
+      "value": "Maximum 300 W; approx 100 W ventilation unit with display; approx 180 W with GS500; gas supply O2/air operating pressure 39–87 psi; battery details same structure as datasheet p6 (verify full page separately)",
+      "source": "V600 datasheet p6",
+      "status": "verified_vendor_datasheet_partial"
+    }
+  ],
+  "not_verified": [
+    "Adult VT value printed as 100–300 mL is suspicious (V800 datasheet says 100–3000 mL); must verify typo/actual limit with Dräger IFU before design use",
+    "Full IFU and software version/alarm details not obtained"
+  ],
+  "grade": "B",
+  "quality_flags": [
+    "Source anomaly: V600 adult tidal volume printed 100–300 ml; retained exactly and flagged, not silently changed to 3000",
+    "V600 differs from V800: 15.6in screen, display approx 5 kg, nominal weight 56.5kg; do not copy V800 values",
+    "Exact UDI 04048675548744 selected from 28 noisy UDI results by Dräger manufacturer/model 8422300"
+  ]
+}
