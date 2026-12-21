@@ -204,7 +204,7 @@
       "model": "BeneVision N22",
       "category": "patient_monitor",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -233,16 +233,30 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI query P2 batch 2 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf18/K182075.pdf",
+          "title": "FDA K182075 510(k) Portfolio — BeneVision N Series Patient Monitors",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Family intended use (K182075 summary)",
+          "value": "BeneVision N12/N15/N17/N19/N22 patient monitors intended for monitoring, displaying, reviewing, storing, alarming, and transferring multiple physiological parameters including ECG (3/5/6/12-lead selectable, Arrhythmia Detection, ST Segment Analysis, QT Analysis, HR), Resp, Temp, SpO2, PR, NIBP, IBP, PAWP, C.O., CCO, SvO2/ScvO2, CO2, O2, Anesthetic Gas, ICG, Respiration Mechanics, NMT, EEG, rSO2; provides interpretation of resting 12-lead ECG; all parameters can be monitored on single adult, pediatric and neonatal patients except specified exceptions (not fully extracted); K182075 title includes N1; N1-specific details not isolated",
+          "source": "K182075 510k Summary",
+          "status": "verified_regulatory_family_only"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified in this batch",
-        "Variant/config mapping and full numeric params pending"
+        "Variant/config mapping and full numeric params pending",
+        "K182075 family record; model-specific config/numeric values not isolated; exceptions list/population caveats not fully extracted; UDI mapping pending; K202405 later update separate"
       ],
       "quality_flags": [
-        "Multiple UDI configs separated; no cross-config inference"
+        "Multiple UDI configs separated; no cross-config inference",
+        "Upgraded C->B with K182075 family official 510k (reapplied after PR 2088 did not persist)"
       ]
     },
     {
@@ -252,7 +266,7 @@
       "model": "BeneVision N15",
       "category": "patient_monitor",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -281,16 +295,30 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI query P2 batch 2 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf18/K182075.pdf",
+          "title": "FDA K182075 510(k) Portfolio — BeneVision N Series Patient Monitors",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Family intended use (K182075 summary)",
+          "value": "BeneVision N12/N15/N17/N19/N22 patient monitors intended for monitoring, displaying, reviewing, storing, alarming, and transferring multiple physiological parameters including ECG (3/5/6/12-lead selectable, Arrhythmia Detection, ST Segment Analysis, QT Analysis, HR), Resp, Temp, SpO2, PR, NIBP, IBP, PAWP, C.O., CCO, SvO2/ScvO2, CO2, O2, Anesthetic Gas, ICG, Respiration Mechanics, NMT, EEG, rSO2; provides interpretation of resting 12-lead ECG; all parameters can be monitored on single adult, pediatric and neonatal patients except specified exceptions (not fully extracted); K182075 title includes N1; N1-specific details not isolated",
+          "source": "K182075 510k Summary",
+          "status": "verified_regulatory_family_only"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified in this batch",
-        "Variant/config mapping and full numeric params pending"
+        "Variant/config mapping and full numeric params pending",
+        "K182075 family record; model-specific config/numeric values not isolated; exceptions list/population caveats not fully extracted; UDI mapping pending; K202405 later update separate"
       ],
       "quality_flags": [
-        "Multiple UDI configs separated; no cross-config inference"
+        "Multiple UDI configs separated; no cross-config inference",
+        "Upgraded C->B with K182075 family official 510k (reapplied after PR 2088 did not persist)"
       ]
     },
     {
@@ -300,7 +328,7 @@
       "model": "BeneVision N12",
       "category": "patient_monitor",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -329,16 +357,30 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI query P2 batch 2 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf18/K182075.pdf",
+          "title": "FDA K182075 510(k) Portfolio — BeneVision N Series Patient Monitors",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Family intended use (K182075 summary)",
+          "value": "BeneVision N12/N15/N17/N19/N22 patient monitors intended for monitoring, displaying, reviewing, storing, alarming, and transferring multiple physiological parameters including ECG (3/5/6/12-lead selectable, Arrhythmia Detection, ST Segment Analysis, QT Analysis, HR), Resp, Temp, SpO2, PR, NIBP, IBP, PAWP, C.O., CCO, SvO2/ScvO2, CO2, O2, Anesthetic Gas, ICG, Respiration Mechanics, NMT, EEG, rSO2; provides interpretation of resting 12-lead ECG; all parameters can be monitored on single adult, pediatric and neonatal patients except specified exceptions (not fully extracted); K182075 title includes N1; N1-specific details not isolated",
+          "source": "K182075 510k Summary",
+          "status": "verified_regulatory_family_only"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified in this batch",
-        "Variant/config mapping and full numeric params pending"
+        "Variant/config mapping and full numeric params pending",
+        "K182075 family record; model-specific config/numeric values not isolated; exceptions list/population caveats not fully extracted; UDI mapping pending; K202405 later update separate"
       ],
       "quality_flags": [
-        "Multiple UDI configs separated; no cross-config inference"
+        "Multiple UDI configs separated; no cross-config inference",
+        "Upgraded C->B with K182075 family official 510k (reapplied after PR 2088 did not persist)"
       ]
     },
     {
@@ -348,7 +390,7 @@
       "model": "BeneVision N1",
       "category": "patient_monitor",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -367,16 +409,30 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI query P2 batch 2 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf18/K182075.pdf",
+          "title": "FDA K182075 510(k) Portfolio — BeneVision N Series Patient Monitors",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Family intended use (K182075 summary)",
+          "value": "BeneVision N12/N15/N17/N19/N22 patient monitors intended for monitoring, displaying, reviewing, storing, alarming, and transferring multiple physiological parameters including ECG (3/5/6/12-lead selectable, Arrhythmia Detection, ST Segment Analysis, QT Analysis, HR), Resp, Temp, SpO2, PR, NIBP, IBP, PAWP, C.O., CCO, SvO2/ScvO2, CO2, O2, Anesthetic Gas, ICG, Respiration Mechanics, NMT, EEG, rSO2; provides interpretation of resting 12-lead ECG; all parameters can be monitored on single adult, pediatric and neonatal patients except specified exceptions (not fully extracted); K182075 title includes N1; N1-specific details not isolated",
+          "source": "K182075 510k Summary",
+          "status": "verified_regulatory_family_only"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified in this batch",
-        "Variant/config mapping and full numeric params pending"
+        "Variant/config mapping and full numeric params pending",
+        "K182075 family record; model-specific config/numeric values not isolated; exceptions list/population caveats not fully extracted; UDI mapping pending; K202405 later update separate"
       ],
       "quality_flags": [
-        "Multiple UDI configs separated; no cross-config inference"
+        "Multiple UDI configs separated; no cross-config inference",
+        "Upgraded C->B with K182075 family official 510k (reapplied after PR 2088 did not persist)"
       ]
     }
   ]
