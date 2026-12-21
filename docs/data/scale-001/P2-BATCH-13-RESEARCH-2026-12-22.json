@@ -83,7 +83,7 @@
       "model": "Plum 360",
       "category": "infusion",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -113,13 +113,37 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 13 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf14/K141789.pdf",
+          "title": "FDA K141789 510(k) — Plum 360 Infusion System with Hospira MedNet + Plum A+ upgrade + Plum sets (6 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K141789 enclosure)",
+          "value": "Plum 360 Infusion System with Hospira MedNet and Plum A+ (360 Enabled) Infusion System indicated for parenteral, enteral and epidural therapies and administration of whole blood and blood products",
+          "source": "K141789 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (summary)",
+          "value": "Volumetric infusion system with Hospira MedNet; dedicated administration sets deliver infusion therapy; user interface includes LCD display, front panel numeric keypads/keys, audible and visual indicators, audible volume control, nurse call interface, network interface connectors, drug library, and software with predefined therapy programming screens; Hospira MedNet software enables communication between pump, MedNet server, and facility communication systems",
+          "source": "K141789 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/scope",
+          "value": "21 CFR 880.5725 Infusion Pump, Class II, product codes FRN, PHC, FPA; decision 2015-01-16; K141789 covers Plum 360 with Hospira MedNet, Smart Card Plug 'N Play CE 3.0 upgrade module for Plum A+ and Plum administration sets; K161469 (2017-03-28, Plum 360 MedNet/Smart Card) separate; Plum 360 UDI 9 configurations need mapping",
+          "source": "K141789 p1 + search",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Flow rate ranges/occlusion pressures/battery specs not extracted from this summary",
+        "K161469 later update separate; Plum A+ not merged",
+        "UDI 9 configuration records mapping pending"
       ],
       "quality_flags": [
         "Exact UDI match; configs separated"
