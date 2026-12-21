@@ -177,7 +177,7 @@
       "model": "BIS Advance",
       "category": "sensors_oximetry",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -190,16 +190,36 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 9 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/K230693.pdf",
+          "title": "FDA K230693 510(k) — BIS Advance Monitoring System (16 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K230693)",
+          "value": "BIS Advance Monitoring System intended for monitoring state of the brain by EEG data acquisition under direct supervision of licensed healthcare practitioner or personnel trained in proper use; intended for adults and pediatric patients 4 years old and above within hospital or medical facility; adult BIS Index may be used to guide anesthetic administration of desflurane, isoflurane, propofol and sevoflurane with balanced anesthetic techniques to monitor anesthetic effects on brain; with propofol anesthesia may be associated with reduction in primary anesthetic use, reduction in emergence/recovery time, reduction in incidence of awareness with recall; pediatric age 4+ BIS Index may be used to guide sevoflurane administration with balanced techniques",
+          "source": "K230693 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Electroencephalograph, 21 CFR 882.1400, Class II, product codes OLW, OMC, OLT, ORT; K230693 decision 2024-02-26 (administrative correction letter dated 2024-03-04); K260907 BIS Advance pEEG Module (2026-08-13) later separate; K150835 is unrelated LigaSure Advance",
+          "source": "K230693 p1 + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Exact numeric BIS index ranges/sensor specs not extracted; K260907 later module separate; UDI mapping pending"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K230693 official 510k"
       ]
     },
     {
