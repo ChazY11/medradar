@@ -16892,48 +16892,9 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
     @router.get("/demo", response_class=HTMLResponse)
     def demo_view() -> Any:
-        """Guided five-path product demo; real production pages only."""
-        cards = [
-            ("路径一 · MX850 监护仪", [
-                ("IntelliVue MX850 旗舰档案", "/flagship/intellivue-mx850"),
-                ("显示屏/技术参数", "/flagship/intellivue-mx850#fp-specs"),
-                ("菲利普官方证据与监管文件", "/flagship/intellivue-mx850#fp-evidence"),
-                ("关联论文 PMID 39995316", "/paper?id=39995316"),
-                ("下载中文报告 PDF", "/flagship/intellivue-mx850/report.pdf"),
-            ]),
-            ("路径二 · FARAWAVE 脉冲电场消融导管", [
-                ("FARAWAVE 旗舰档案", "/flagship/farawave-31mm"),
-                ("产品结构与工作原理", "/flagship/farawave-31mm#fp-principle"),
-                ("工程参数与证据", "/flagship/farawave-31mm#fp-specs"),
-                ("FDA 原始文件与页码", "/flagship/farawave-31mm#fp-origdocs"),
-                ("关联论文 PMID 40412875", "/paper?id=40412875"),
-                ("下载中文报告 PDF", "/flagship/farawave-31mm/report.pdf"),
-            ]),
-            ("路径三 · Evita V800 呼吸机", [
-                ("Evita V800 旗舰档案", "/flagship/evita-v800"),
-                ("通气参数", "/flagship/evita-v800#fp-specs"),
-                ("官方规格与原始证据", "/flagship/evita-v800#fp-evidence"),
-                ("下载中文报告 PDF", "/flagship/evita-v800/report.pdf"),
-            ]),
-            ("路径四 · 脉冲电场消融论文", [
-                ("Scholar 检索：脉冲电场消融", "/scholar?q=%E8%84%89%E5%86%B2%E7%94%B5%E5%9C%BA%E6%B6%88%E8%9E%8D"),
-                ("论文详情 PMID 40412875", "/paper?id=40412875"),
-                ("PubMed 原文", "https://pubmed.ncbi.nlm.nih.gov/40412875/"),
-                ("相似研究", "/scholar/similar?id=40412875"),
-            ]),
-            ("路径五 · 每日情报与关注", [
-                ("每日情报", "/daily"),
-                ("关注企业与我的情报（在每日情报页操作）", "/daily#daily-list"),
-                ("旗舰目录", "/flagship"),
-                ("搜索：飞利浦", "/search?q=%E9%A3%9E%E5%88%A9%E6%B5%A6"),
-            ]),
-        ]
-        blocks = []
-        for title, links in cards:
-            rows = "".join('<li><a href="' + esc(href) + '">' + esc(label) + '</a></li>' for label, href in links)
-            blocks.append('<div class="card"><h2>' + esc(title) + '</h2><ul>' + rows + '</ul></div>')
-        body = ('<h1>MedRadar 产品演示</h1><p class="lede">以下五条路径均指向真实生产页面；所有数字与证据来自当前生产数据库和公开来源。</p>' + "".join(blocks))
-        return HTMLResponse(layout(title="产品演示 · MedRadar", body=body, active=""))
+        """Guided SHOWCASE-002 demo page; real products and production pages only."""
+        from .front import demo_screen
+        return HTMLResponse(demo_screen())
 
     return router
 

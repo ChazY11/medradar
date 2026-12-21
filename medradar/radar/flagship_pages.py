@@ -641,6 +641,32 @@ def _evidence_target(item: dict, data) -> dict[str, Any]:
             "page": page_num, "source_type": source_type}
 
 
+def _public_condition_text(value) -> str:
+    """Public condition text: remove collector logs and translate common English source labels."""
+    import re as _re
+    s = " ".join(str(value or "").split())
+    if not s:
+        return ""
+    s = _re.sub(r"[;；,，]?\s*(?:fetched|retrieved|checked|crawled)\b[^;；]*?(?:HTTP\s*\d{3})?(?:\s*\d{4}-\d{2}-\d{2})?[;；]?$", "", s, flags=_re.I).strip(" ;；,，")
+    pairs = (
+        ("UDI description + official product page", "UDI 登记描述与官方产品页"),
+        ("UDI description", "UDI 登记描述"),
+        ("UDI record", "UDI 登记记录"),
+        ("Official product page", "官方产品页"),
+        ("official product page", "官方产品页"),
+        ("Specifications section", "规格区"),
+        ("specifications section", "规格区"),
+        ("manufacturer official page", "厂商官方页"),
+        ("FDA official record", "FDA 官方记录"),
+    )
+    for a, b in pairs:
+        s = s.replace(a, b)
+    s = s.replace(". ", "；").replace("; ", "；").replace(" ,", "，")
+    s = _re.sub(r"(?:；|;|,)?\s*(?:fetched|HTTP)\s*\d*[;；]?$", "", s, flags=_re.I)
+    s = _re.sub(r"\s+", " ", s).strip(" ;；,，")
+    return s
+
+
 def _primary_evidence_link(item: dict, data, param_name: str = "") -> str:
     target = _evidence_target(item, data)
     if not target:
@@ -696,7 +722,7 @@ def _evidence_details(item: dict, data, param_name: str = "", *, extra_html: str
     if meta:
         body.append('<p class="fp-ev-meta">' + " · ".join(_e(x) for x in meta) + "</p>")
     model = item.get("applicable_model") or item.get("applies_to")
-    cond = item.get("applicable_conditions") or item.get("condition")
+    cond = _public_condition_text(item.get("applicable_conditions") or item.get("condition") or "")
     if model:
         body.append(f"<p><b>适用型号</b>：{_e(model)}</p>")
     if cond:
@@ -782,7 +808,7 @@ def _specs_table(data):
         cat = _spec_category(pn)
         enline = (f'<br><span class="fp-small">English: {_e(en)}</span>') if en else ''
         model = s.get("applicable_model") or s.get("applies_to") or "—"
-        cond = s.get("applicable_conditions") or s.get("condition") or ""
+        cond = _public_condition_text(s.get("applicable_conditions") or s.get("condition") or "")
         jumps = _page_jumps(s.get("source") or "", data)
         extra = (f'<p><b>PDF 页级定位</b>：{jumps}</p>' if jumps else '')
         ev_cell = _evidence_cell(s, data, pn, extra_html=extra)
@@ -1762,7 +1788,7 @@ def generic_product_html(name: str) -> str:
     spec_rows = []
     for p in kp:
         pname = str(p.get("parameter") or "")
-        cond = _clean(p.get("condition") or p.get("applicable_conditions") or "")
+        cond = _public_condition_text(_clean(p.get("condition") or p.get("applicable_conditions") or ""))
         model = _clean(p.get("applicable_model") or p.get("applies_to") or "—")
         ev_cell = _evidence_cell(p, data, pname)
         spec_rows.append([

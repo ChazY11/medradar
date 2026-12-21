@@ -28,6 +28,7 @@ from pathlib import Path
 
 #: Pages that are expensive cold, with the query shape a reader actually uses.
 DEFAULT_PAGES: tuple[tuple[str, str], ...] = (
+    ("demo", "/demo"),
     ("ops", "/ops"),
     ("sources", "/sources"),
     ("company", "/company?" + urllib.parse.urlencode({"q": "BIOMET"})),

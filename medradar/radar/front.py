@@ -122,6 +122,100 @@ form.search.front-search{display:flex;gap:8px;margin:0 0 14px;flex-wrap:nowrap}
   .front-search input{flex-basis:100%}
   .front-search button{width:100%}
 }
+/* SHOWCASE-002: homepage & demo */
+.home-hero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(380px,.92fr);gap:26px;align-items:stretch;padding:28px 30px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,#f5f9ff 0%,#ffffff 60%);box-shadow:0 8px 26px rgba(11,37,69,.06)}
+.home-hero-copy{min-width:0;display:flex;flex-direction:column;justify-content:center}
+.home-brand{margin:0 0 4px;font:800 30px/1.1 var(--sans);color:#0b2545;letter-spacing:-.02em}
+.home-eyebrow{margin:0 0 12px;font-size:14px;font-weight:700;color:#0b5fd1;letter-spacing:.04em}
+.home-hero h1{font-size:36px;line-height:1.25;margin:0 0 10px;letter-spacing:-.02em;max-width:18ch}
+.home-hero h1 span{display:block;color:#0b5fd1}
+.home-value{font-size:15px;line-height:1.7;margin:0 0 16px;max-width:54ch;color:var(--muted)}
+.home-search{display:flex;gap:8px;margin:0 0 12px;max-width:660px}
+.home-search input{flex:1 1 auto;min-width:0;min-height:48px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;font:inherit;font-size:15px;background:#fff}
+.home-search button{min-height:48px;padding:10px 20px;border:0;border-radius:10px;background:#0b5fd1;color:#fff;font:700 15px/1 inherit;cursor:pointer;white-space:nowrap}
+.home-quick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;font-size:12px;color:var(--muted)}
+.home-quick span{font-weight:700;color:var(--muted)}
+.home-quick a{display:inline-flex;align-items:center;min-height:36px;padding:4px 10px;border:1px solid #cbd9ea;border-radius:999px;color:#0b4aa6;text-decoration:none;background:#fff;font-size:12px}
+.home-quick a:hover{background:#eef5ff}
+.home-hero-actions{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;font-weight:700}
+.home-hero-actions a{display:inline-flex;align-items:center;min-height:44px;color:#0b4aa6;text-decoration:none}
+.home-flagships{min-width:0;border-left:1px solid var(--line);padding-left:24px}
+.home-flagships-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;font-size:12px;font-weight:700;color:var(--muted)}
+.home-flagships-head a{color:#0b4aa6;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.home-products{display:flex;flex-direction:column;gap:8px}
+.home-product-card{display:flex;gap:12px;align-items:stretch;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px;min-width:0}
+.home-product-media{flex:0 0 124px;display:flex;align-items:center;justify-content:center;background:#f7f9fc;border:1px solid #edf1f5;border-radius:9px;overflow:hidden;text-decoration:none}
+.home-product-media img{width:100%;height:92px;object-fit:contain;display:block}
+.home-product-body{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:2px}
+.home-product-tag{font-size:11px;font-weight:700;color:#0b5fd1;letter-spacing:.04em}
+.home-product-body h3{margin:0;font-size:15px;line-height:1.35}
+.home-product-body h3 a{color:#0b2545;text-decoration:none}
+.home-product-fact{margin:0;font-size:12px;font-weight:600;color:#29415f;line-height:1.45;overflow-wrap:anywhere}
+.home-product-desc{margin:0;font-size:12px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+.home-product-links{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:2px;font-size:12px;font-weight:700}
+.home-product-links a{display:inline-flex;align-items:center;min-height:36px;color:#0b4aa6;text-decoration:none}
+.home-product-open{color:#0b5fd1!important}
+.home-block{margin-top:18px}
+.home-section-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 14px;margin:0 0 10px}
+.home-section-head h2{font-size:22px;margin:2px 0 0;line-height:1.3}
+.home-kicker{margin:0;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0b5fd1}
+.home-scope{font-size:12px;color:var(--muted);max-width:62ch;line-height:1.5}
+.home-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.home-stat{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px 12px;min-width:0}
+.home-stat b{font-size:23px;line-height:1.15;color:#0b2545}
+.home-stat span{font-size:13px;font-weight:700;color:#29415f}
+.home-stat small{font-size:11px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.home-task-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.home-task{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px 14px;min-width:0}
+.home-task h3{margin:0;font-size:16px}
+.home-task p{margin:0;font-size:13px;line-height:1.55;color:var(--muted)}
+.home-task a.home-task-link{display:inline-flex;align-items:center;min-height:44px;margin-top:2px;color:#0b4aa6;font-weight:700;font-size:13px;text-decoration:none}
+.home-updates{padding-top:4px}
+.home-updates-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:4px 0 6px;font-size:13px}
+.demo-page{padding-top:24px;max-width:1180px;margin:0 auto}
+.demo-hero{border:1px solid var(--line);border-radius:18px;padding:24px 28px;background:linear-gradient(135deg,#f5f9ff,#fff);margin-bottom:16px}
+.demo-hero h1{font-size:32px;line-height:1.3;margin:4px 0 8px}
+.demo-hero p{margin:0;font-size:15px;line-height:1.7;color:var(--muted);max-width:80ch}
+.demo-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.demo-nav a,.demo-card-actions a,.demo-back a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid #bfd4ee;border-radius:9px;color:#0b4aa6;background:#fff;text-decoration:none;font-weight:700;font-size:13px}
+.demo-nav a.demo-primary,.demo-card-actions a.demo-primary{background:#0b5fd1;border-color:#0b5fd1;color:#fff}
+.demo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.demo-card{border:1px solid var(--line);border-radius:16px;background:#fff;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0;scroll-margin-top:20px}
+.demo-card--wide{grid-column:1/-1}
+.demo-card-top{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.demo-card-media{flex:0 0 132px;border:1px solid #e7edf4;border-radius:10px;background:#f7f9fc;padding:4px;display:flex;align-items:center;justify-content:center}
+.demo-card-media img{width:100%;height:98px;object-fit:contain;display:block}
+.demo-card h2{font-size:20px;line-height:1.35;margin:0 0 2px}
+.demo-q{margin:0;font-size:13px;color:#0b5fd1;font-weight:700;line-height:1.5}
+.demo-card h3{font-size:13px;margin:4px 0 0;color:#29415f}
+.demo-data{margin:0;padding-left:18px;font-size:13px;line-height:1.75;color:#243b53}
+.demo-card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.demo-back{margin:16px 0 8px;display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:900px){.home-hero{grid-template-columns:1fr;padding:20px 18px;gap:16px}.home-flagships{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:14px}.home-task-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.home-brand{font-size:24px}.home-hero h1{font-size:26px}.home-hero{padding:16px 14px;border-radius:14px}.home-value{font-size:13px;margin-bottom:10px}.home-search{flex-direction:column}.home-search button{width:100%}.home-products{gap:6px}.home-product-card{padding:6px;gap:9px}.home-product-media{flex-basis:88px}.home-product-media img{height:76px}.home-product-desc{display:none}.home-product-body h3{font-size:14px}.home-product-fact{font-size:11px}.home-quick a{min-height:44px}.home-product-links a{min-height:44px}.home-section-head h2{font-size:19px}.home-task-grid{grid-template-columns:1fr}.home-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-page{padding-top:14px}.demo-hero{padding:16px 14px;border-radius:14px}.demo-hero h1{font-size:24px}.demo-grid{grid-template-columns:1fr}.demo-card{padding:12px;border-radius:12px}.demo-card-media{flex-basis:92px}.demo-card-media img{height:78px}.demo-card h2{font-size:17px}.demo-nav a,.demo-card-actions a,.demo-back a{flex:1 1 auto}}
+@media(max-width:600px){
+.home-hero{padding:12px 12px;gap:10px}
+.home-brand{font-size:22px;margin-bottom:1px}
+.home-eyebrow{font-size:12px;margin-bottom:5px}
+.home-hero h1{font-size:22px;line-height:1.25;margin-bottom:6px;max-width:none}
+.home-value{font-size:12px;line-height:1.5;margin-bottom:7px}
+.home-search{flex-direction:row;gap:6px;margin-bottom:7px}
+.home-search input{min-height:44px;font-size:12px;padding:8px 9px}
+.home-search button{width:auto;min-height:44px;padding:8px 12px;font-size:13px}
+.home-quick{margin-bottom:5px;gap:4px}
+.home-quick a{min-height:44px;padding:4px 9px;font-size:12px}
+.home-quick a:nth-of-type(n+4){display:none}
+.home-hero-actions a{min-height:44px;font-size:12px}
+.home-hero-actions a[href="/sources"]{display:none}
+.home-flagships{padding-top:6px}
+.home-flagships-head{margin-bottom:3px}
+.home-product-body h3 a{display:inline-flex;align-items:center;min-height:44px}
+.home-product-media{flex-basis:82px}
+.home-product-media img{height:72px}
+.home-product-card{padding:6px;gap:8px}
+.demo-card p.small{margin:2px 0 0;line-height:1.5}
+.demo-card p.small a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-weight:700;color:#0b4aa6}
+}
 </style>
 """
 
@@ -223,6 +317,8 @@ _SCRIPT = """
     if (["corporate_change", "acquisition", "investment", "licensing", "financing", "partnership", "clinical_result", "clinical_trial_started", "clinical_trial_results", "clinical_trial_status_change"].includes(type)) return 1;
     if (["safety_event", "product_recall", "safety_alert", "adverse_event_signal", "recall"].includes(type)) return 2;
     if (type === "patent") return 3;
+    if (type === "procurement_award") return 1.5;
+    if (type === "safety_event") return 2;
     return 1.5;
   };
   const isOffTopic = (it) => it.focus === "off_topic";
@@ -493,120 +589,258 @@ def first_screen(*, counters: Sequence[tuple[str, int]] = (),
     else:
         _papers_slot = '<p class="legend">近 1 天没有新收录的高相关文献。</p>'
         _papers_count = "0 条"
-    body = f"""
-<div class="front-page">
-<section class="front-masthead" aria-labelledby="front-title">
-  <div>
-    <p class="front-kicker">MEDICAL DEVICE INTELLIGENCE · 医疗器械技术情报平台</p>
-    <h1 id="front-title">今天，哪些变化值得<span class="front-nowrap">研发关注？</span></h1>
-    <p class="front-deck">MedRadar 连接 FDA 批文、现场失效、在研试验、专利、论文与深度研究，为医疗器械企业的研发、产品、战略与竞争情报团队提供可追溯的技术情报。</p>
-    <p class="front-deck" style="margin-top:-4px">先读产品与企业变化，再看安全、专利和新文献。所有条目按首次发现归栏，来源日期可能更早；需要深入时直接沿产品、企业与原始证据继续研究；每个数字与结论都标明来源，没有数据时会说明缺口。</p>
-    <form class="showcase-search front-mast-search" method="get" action="/search" role="search" style="margin-top:14px;max-width:680px">
-      <input type="search" name="q" placeholder="搜索产品、企业、K 号或技术方向，例如：美敦力 吻合器 / Voluson / K 号或产品名" aria-label="搜索 MedRadar" autocomplete="off">
-      <button type="submit">开始检索</button>
-    </form>
-  </div>
-  <aside class="front-edition" aria-label="今日版本">
-    <p class="front-day" id="front-day">今日技术情报</p>
-    <p>不是数据库首页，而是一张研发工作台。<br>重要内容先出现，未知与缺口不隐藏。</p>
-    <a href="/daily">读今日完整简报 →</a>
-  </aside>
-</section>
-<section aria-label="旗舰技术档案" style="margin:10px 0 8px;border:1px solid var(--line,#c9d2cc);background:var(--card,#fbfaf7);padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
-  <div><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#5d6d67);font-weight:700">MedRadar Intelligence · Flagship Device Intelligence</div>
-  <div style="font-size:19px;font-weight:700;margin-top:4px">旗舰技术档案：FARAWAVE 1.0 31 mm 脉冲电场消融导管</div>
-  <div style="font-size:13px;color:var(--muted,#5d6d67);margin-top:4px">从精确身份到原始证据：参数、五瓣式结构、ADVENT、FDA 审评与召回 Z-2278-2025。</div></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><a href="/flagship/farawave-31mm" style="display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;background:#0d5b50;color:#fff;text-decoration:none;font-weight:700;font-size:13px">进入 FARAWAVE 旗舰档案 →</a><a href="/flagship" style="display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border:1px solid #10231f;color:#10231f;text-decoration:none;font-size:13px">全部旗舰档案</a></div>
-</section>
-<section class="showcase-routes front-routes" aria-label="三条旗舰演示路线" style="margin-top:6px">
-  <a class="showcase-route" href="/library/D01">
-    <div class="num">ROUTE 01 · 技术演进</div>
-    <div class="rt">研究中心 → 原始证据</div>
-    <h3>GE HealthCare 高端超声平台与 Voluson 技术演进</h3>
-    <p>沿多代产品、探头与工作流的变化，进入报告来源与 FDA 原始批文。</p>
-    <div class="arrow">阅读 D01 研究报告 →</div>
-  </a>
-  <a class="showcase-route" href="/discover?q=%E7%BE%8E%E6%95%A6%E5%8A%9B%20%E5%90%BB%E5%90%88%E5%99%A8">
-    <div class="num">ROUTE 02 · 产品与企业</div>
-    <div class="rt">搜索 → 企业 / 品类 → 产品与证据</div>
-    <h3>美敦力 × 吻合器：企业上下文与产品品类同时保留</h3>
-    <p>从查询进入美敦力企业档案、吻合器产品码页面与真实器械记录。</p>
-    <div class="arrow">打开检索路由 →</div>
-  </a>
-  <a class="showcase-route" href="/compare?q=Mindray,Philips">
-    <div class="num">ROUTE 03 · 企业竞争</div>
-    <div class="rt">企业研究 → 同口径对比</div>
-    <h3>迈瑞 / 飞利浦：同一口径看研发与产品变化</h3>
-    <p>把企业放回相同的公开证据坐标：批文、失效、试验与专利。</p>
-    <div class="arrow">进入企业对比 →</div>
-  </a>
-</section>
-<section class="front-lead-grid" aria-label="今日首条与产品研究">
-  <div data-front-lead aria-live="polite">
-    <p class="front-lead-label">今日首条 · 正在读取</p>
-    <div class="skel" style="width:92%"></div><div class="skel" style="width:68%"></div>
-  </div>
-  <aside class="front-research" aria-labelledby="research-entry">
-    <p class="front-section-label">Research desk</p>
-    <h2 id="research-entry">研究一个产品或竞争对手</h2>
-    <p class="front-search-note">输入 K 号、PMA、DI、公司、产品名或技术问题。</p>
-    <form class="search front-search" method="get" action="{search_action}" role="search">
-      <input type="search" name="q" placeholder="例如 美敦力 吻合器 / Voluson / K 号 / PMA 号"
-             aria-label="搜索产品、企业或技术" autocomplete="off">
-      <button type="submit">研究</button>
-    </form>
-    <ul class="front-research-links">
-      <li><a href="/library"><span>进入研究中心<small>可筛选、可下载的深度研究报告</small></span><span class="arrow">→</span></a></li>
-      <li><a href="/directory"><span>产品与企业<small>按 FDA 产品码与公司档案进入</small></span><span class="arrow">→</span></a></li>
-      <li><a href="/device?query=K213799&amp;from=search"><span>查器械<small>批文、规格、失效与相关研究</small></span><span class="arrow">↗</span></a></li>
-      <li><a href="/research"><span>读主动研究档案<small>技术事实、未知问题与证据</small></span><span class="arrow">→</span></a></li>
-      <li><a href="/compare"><span>对比企业<small>沿同一口径看竞争活动</small></span><span class="arrow">→</span></a></li>
-    </ul>
-  </aside>
-</section>
-<div class="front-briefbar">
-  <a href="/daily">今天的编辑判断与完整日报 →</a>
-  <span class="front-summary" data-front-event-summary>正在读取近 24 小时的事件分布</span>
-</div>
-<div class="front-jump"><a href="#front-events">行业变化 ↓</a><a href="#front-papers">研究文献 ↓</a></div>
-<div class="twocol">
-  <section class="col" id="front-events" data-col="events" aria-labelledby="col-events">
-    <div class="colhead">
-      <h2 id="col-events">行业变化 · 近 24 小时</h2>
-      <span class="why">产品与企业优先，安全和专利分栏</span>
-      <span class="count">{_events_count}</span>
-    </div>
-    <div class="slot" aria-busy="true" aria-live="polite">
-      {_events_slot}
-    </div>
-  </section>
-  <section class="col" id="front-papers" data-col="papers" aria-labelledby="col-papers">
-    <div class="colhead">
-      <h2 id="col-papers">研究文献 · 近 24 小时</h2>
-      <span class="why">新发现的高相关作品与主题关联</span>
-      <span class="count">{_papers_count}</span>
-    </div>
-    <div class="slot" aria-busy="true" aria-live="polite">
-      {_papers_slot}
-    </div>
-  </section>
-</div>
-<details class="front-method legend"><summary>这份首页怎样排序，时间又该怎么读</summary>
-<p>产品、企业、临床事件先于批量安全通告与专利；同一组内使用系统已有重要性，同分时专业行业媒体先于通稿聚合，
-  再按首次发现时间排序。这是编辑呈现规则，不是新的技术判断。两栏各自取数、各自失败，任一栏暂时不可用时另一栏仍可阅读。</p>
-<p>「来源日期」来自原始记录；「首次发现」是 MedRadar 第一次看到它的时间。今天发现的旧文件不会被写成今天发生。
-  文献按作品合并，事件按记录展示；完整口径与覆盖边界见 <a href="/sources">数据覆盖</a>。</p>
-</details>
-<p class="front-inventory">{numbers + " · " if numbers else ""}<span id="two-col-stamp"></span>
-  · <a href="/sources">数据口径与已知缺口</a></p>
-</div>
-"""
+    _asset_meta = {
+        "设备注册": "FDA UDI 注册设备", "批文语料": "公开批文语料", "失效记录": "MAUDE 失效记录",
+        "在研试验": "在研临床试验", "专利": "专利记录", "论文索引": "已索引论文",
+        "观测": "情报观测", "事件": "情报事件", "研究记录": "主动研究记录",
+    }
+    _asset_cards = []
+    for _label, _value in counters:
+        if _label in _asset_meta and int(_value or 0) > 0:
+            _asset_cards.append(
+                f'<div class="home-stat"><b>{int(_value):,}</b><span>{esc(_label)}</span>'
+                f'<small>{esc(_asset_meta[_label])}</small></div>')
+    _stats_html = "".join(_asset_cards) or '<p class="legend">正在读取实时数据资产统计。</p>'
+    _home_products = [
+        {"slug": "intellivue-mx850", "name": "Philips IntelliVue MX850",
+         "img": "/flagship/assets/intellivue-mx850-official.jpg",
+         "alt": "Philips IntelliVue MX850 床旁患者监护仪官方产品图", "tag": "患者监护",
+         "fact": "22 英寸 Full HD pCAP · 11 项核心参数 · 9 条原始来源",
+         "desc": "床旁监护仪：规格、报警安全与召回证据可逐条核对。",
+         "report": "/flagship/intellivue-mx850/report.pdf"},
+        {"slug": "farawave-31mm", "name": "Boston Scientific FARAWAVE 31 mm",
+         "img": "/flagship/assets/farawave-31mm-flower.jpg",
+         "alt": "Boston Scientific FARAWAVE 31 mm 脉冲电场消融导管官方产品图（flower 形态）", "tag": "脉冲电场消融",
+         "fact": "31 mm · 12F · 5 瓣 20 电极 · 29 条原始来源",
+         "desc": "PFA 导管结构、ADVENT 临床证据、FDA 审评与召回。",
+         "report": "/flagship/farawave-31mm/report.pdf"},
+        {"slug": "evita-v800", "name": "Dräger Evita V800",
+         "img": "/flagship/assets/evita-v800-official.jpg",
+         "alt": "Dräger Evita V800 重症监护呼吸机官方产品图", "tag": "呼吸麻醉",
+         "fact": "有创 / 无创通气 · 容量与压力控制模式 · FDA K253647",
+         "desc": "重症呼吸机工程参数、监管批文与原始证据。",
+         "report": "/flagship/evita-v800/report.pdf"},
+    ]
+    _product_parts = []
+    for _prod in _home_products:
+        _product_parts.append(
+            f'<article class="home-product-card"><a class="home-product-media" href="/flagship/{_prod["slug"]}" aria-label="打开 {esc(_prod["name"])} 旗舰档案">'
+            f'<img src="{_prod["img"]}" alt="{esc(_prod["alt"])}" width="124" height="92" loading="lazy"></a>'
+            f'<div class="home-product-body"><span class="home-product-tag">{esc(_prod["tag"])}</span>'
+            f'<h3><a href="/flagship/{_prod["slug"]}">{esc(_prod["name"])}</a></h3>'
+            f'<p class="home-product-fact">{esc(_prod["fact"])}</p>'
+            f'<p class="home-product-desc">{esc(_prod["desc"])}</p>'
+            f'<div class="home-product-links"><a class="home-product-open" href="/flagship/{_prod["slug"]}">进入产品档案 →</a>'
+            f'<a href="{_prod["report"]}">下载技术报告 PDF ↓</a></div></div></article>')
+    _products_html = "".join(_product_parts)
+    _home_tasks = [
+        ("研究竞争产品", "从企业 + 品类双入口拆解竞争格局与在研方向。", "/discover?q=美敦力%20吻合器", "打开检索路由 →"),
+        ("检索技术论文", "用中英文、DOI/PMID 或技术方向检索论文与相似研究。", "/scholar?q=脉冲电场消融", "检索论文 →"),
+        ("查找相关专利", "统一检索覆盖专利线，并查看公司专利线索与来源。", "/search?q=FARAWAVE", "查看专利线索 →"),
+        ("企业竞争对比", "同口径对照企业批文、失效、试验与专利活动。", "/compare?q=Mindray,Philips", "对比企业 →"),
+        ("安全风险研究", "查看器械上市后安全、召回与可核查的原始记录。", "/device?q=MX850", "查看安全档案 →"),
+        ("追踪企业和产品", "在「我的雷达」关注企业/产品，查看可解释推荐理由。", "/daily", "打开我的雷达 →"),
+    ]
+    _task_parts = []
+    for _title, _desc, _href, _cta in _home_tasks:
+        _task_parts.append(
+            f'<article class="home-task"><h3>{esc(_title)}</h3><p>{esc(_desc)}</p>'
+            f'<a class="home-task-link" href="{_href}">{esc(_cta)}</a></article>')
+    _tasks_html = "".join(_task_parts)
+    body = f"""
+<div class="front-page home2">
+<section class="home-hero" aria-labelledby="front-title">
+  <div class="home-hero-copy">
+    <p class="home-brand">MedRadar</p>
+    <p class="home-eyebrow">全球医疗器械研发情报平台</p>
+    <h1 id="front-title">把一个器械问题，<span>变成可核对的研究结论。</span></h1>
+    <p class="home-value">连接 FDA 批文、临床证据、原始说明书与论文专利，一次检索直达产品档案、竞争格局与可下载报告。</p>
+    <form class="home-search" method="get" action="{esc(search_action)}" role="search">
+      <input type="search" name="q" placeholder="搜索产品、企业、K 号、PMA、DI 或技术问题" aria-label="搜索 MedRadar" autocomplete="off">
+      <button type="submit">检索</button>
+    </form>
+    <div class="home-quick" aria-label="中文快捷技术关键词">
+      <span>快捷检索</span>
+      <a href="/scholar?q=脉冲电场消融">脉冲电场消融</a>
+      <a href="/search?q=患者监护">患者监护</a>
+      <a href="/search?q=手术机器人">手术机器人</a>
+      <a href="/search?q=ECMO">ECMO</a>
+      <a href="/search?q=吻合器">吻合器</a>
+    </div>
+    <div class="home-hero-actions">
+      <a href="/flagship">查看全部旗舰档案 →</a>
+      <a href="/demo">查看展示路线 →</a>
+      <a href="/sources">数据覆盖与口径</a>
+    </div>
+  </div>
+  <aside class="home-flagships" aria-label="重点旗舰产品档案">
+    <div class="home-flagships-head"><span>真实产品档案 · 旗舰直达</span><a href="/flagship">全部 →</a></div>
+    <div class="home-products">{_products_html}</div>
+  </aside>
+</section>
+<section class="home-block home-assets" aria-labelledby="home-assets-title">
+  <div class="home-section-head">
+    <div><p class="home-kicker">真实数据资产</p><h2 id="home-assets-title">平台里的数据，实时计数</h2></div>
+    <p class="home-scope">统计范围：当前部署数据库实时读取；不同数据源口径不同，不可相加，详见数据覆盖页。</p>
+  </div>
+  <div class="home-stat-grid">{_stats_html}</div>
+</section>
+<section class="home-block" aria-labelledby="home-tasks-title">
+  <div class="home-section-head">
+    <div><p class="home-kicker">直接开始一项真实研发任务</p><h2 id="home-tasks-title">六类入口，点开就能用</h2></div>
+  </div>
+  <div class="home-task-grid">{_tasks_html}</div>
+</section>
+<section class="home-block home-updates" id="home-updates" aria-labelledby="home-updates-title">
+  <div class="home-section-head">
+    <div><p class="home-kicker">近期情报与研究更新</p><h2 id="home-updates-title">今天新增了什么</h2></div>
+    <span class="front-day" id="front-day">今日技术情报</span>
+  </div>
+<section class="front-lead-grid" aria-label="今日首条与数据更新">
+  <div data-front-lead aria-live="polite">
+    <p class="front-lead-label">今日首条 · 正在读取</p>
+    <div class="skel" style="width:92%"></div><div class="skel" style="width:68%"></div>
+  </div>
+  <aside class="front-research" aria-label="深入阅读入口">
+    <p class="front-section-label">继续深入</p>
+    <h2>从首页进入研究与证据</h2>
+    <ul class="front-research-links">
+      <li><a href="/daily"><span>每日情报<small>今天的编辑判断与完整日报</small></span><span class="arrow">→</span></a></li>
+      <li><a href="/library"><span>研究中心<small>可筛选、可下载的深度研究报告</small></span><span class="arrow">→</span></a></li>
+      <li><a href="/flagship"><span>旗舰技术档案<small>产品参数、证据与原始文件</small></span><span class="arrow">→</span></a></li>
+      <li><a href="/research"><span>研究记录<small>设备、事件与证据缺口</small></span><span class="arrow">→</span></a></li>
+      <li><a href="/sources"><span>数据覆盖<small>当前口径、缺口与更新时间</small></span><span class="arrow">→</span></a></li>
+      <li><a href="/map"><span>科技地图<small>按技术领域查看产品与企业分布</small></span><span class="arrow">→</span></a></li>
+    </ul>
+  </aside>
+</section>
+<div class="front-briefbar">
+  <a href="/daily">今天的编辑判断与完整日报 →</a>
+  <span class="front-summary" data-front-event-summary>正在读取近 24 小时的事件分布</span>
+</div>
+<div class="front-jump"><a href="#front-events">行业变化 ↓</a><a href="#front-papers">研究文献 ↓</a></div>
+<div class="twocol">
+  <section class="col" id="front-events" data-col="events" aria-labelledby="col-events">
+    <div class="colhead">
+      <h2 id="col-events">行业变化 · 近 24 小时</h2>
+      <span class="why">产品与企业优先，安全和专利分栏</span>
+      <span class="count">{_events_count}</span>
+    </div>
+    <div class="slot" aria-busy="true" aria-live="polite">{_events_slot}</div>
+  </section>
+  <section class="col" id="front-papers" data-col="papers" aria-labelledby="col-papers">
+    <div class="colhead">
+      <h2 id="col-papers">研究文献 · 近 24 小时</h2>
+      <span class="why">新发现的高相关作品与主题关联</span>
+      <span class="count">{_papers_count}</span>
+    </div>
+    <div class="slot" aria-busy="true" aria-live="polite">{_papers_slot}</div>
+  </section>
+</div>
+<details class="front-method legend"><summary>这份首页怎样排序，时间又该怎么读</summary>
+<p>先读产品与企业变化，再看安全、专利和新文献。产品、企业、临床事件先于批量安全通告与专利；同一组内使用系统已有重要性，同分时专业行业媒体先于通稿聚合，再按首次发现时间排序。这是编辑呈现规则，不是新的技术判断。两栏各自取数、各自失败，任一栏暂时不可用时另一栏仍可阅读。</p>
+<p>所有条目按首次发现归栏，来源日期可能更早。「来源日期」来自原始记录；「首次发现」是 MedRadar 第一次看到它的时间。今天发现的旧文件不会被写成今天发生。完整口径与覆盖边界见 <a href="/sources">数据覆盖</a>。</p>
+</details>
+<p class="front-inventory">{numbers + " · " if numbers else ""}<span id="two-col-stamp"></span> · <a href="/sources">数据口径与已知缺口</a></p>
+</section>
+</div>
+"""
     # layout(scripts=...) adds its own script element; the module therefore stays in the body as one complete tag.
     return layout(title="MedRadar · Medical Device Intelligence · 医疗器械技术情报平台",
                   body=body + _STYLE + '<script type="module">' + _SCRIPT + "</script>",
                   active="home")
 
 
+def demo_screen() -> str:
+    """SHOWCASE-002 demonstration routes using only real products, data and links."""
+    scenes = [
+        {
+            "id": "scene-mx850", "title": "飞利浦 MX850 竞争产品研究", "media": "/flagship/assets/intellivue-mx850-official.jpg",
+            "alt": "Philips IntelliVue MX850 床旁患者监护仪官方产品图",
+            "question": "MX850 的核心监护参数、监管路径与上市后安全风险是什么？与同类床旁监护产品相比差异在哪里？",
+            "points": ["22 英寸光学贴合 LCD，1920×1080 Full HD pCAP", "11 项核心参数 · 9 条原始来源",
+                       "召回 Z-0870-2026：未报警风险，涉及 1,913,441 台", "监管编号：K210906 / K231671 / K221348 / K251702"],
+            "evidence": ("打开飞利浦官方规格原文 ↗", "https://acc.philips.no/healthcare/product/HC866470"),
+            "links": [("打开 MX850 旗舰档案 →", "/flagship/intellivue-mx850"), ("企业竞争对比 →", "/compare?q=Philips,GE%20HealthCare"),
+                      ("上市后安全与召回 →", "/flagship/intellivue-mx850#fp-safety")],
+            "report": ("/flagship/intellivue-mx850/report.pdf", "下载 MX850 技术报告 PDF ↓"),
+        },
+        {
+            "id": "scene-farawave", "title": "FARAWAVE 前沿技术深度研究", "media": "/flagship/assets/farawave-31mm-flower.jpg",
+            "alt": "Boston Scientific FARAWAVE 31 mm 脉冲电场消融导管官方产品图（flower 形态）",
+            "question": "FARAWAVE 的导管结构、PFA 技术路线、临床证据与监管风险有哪些可核对事实？",
+            "points": ["31 mm · 12F · 5 瓣 20 电极 · 115 cm", "PMA P230030 · 29 条原始来源",
+                       "ADVENT / ADVANTAGE AF 系统级临床证据", "召回 Z-2278-2025；参数与来源逐项可核对"],
+            "evidence": ("打开 FDA PMA 原始文件（第1页） ↗", "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf#page=1"),
+            "links": [("打开 FARAWAVE 旗舰档案 →", "/flagship/farawave-31mm"), ("检索 FARAWAVE 论文 →", "/scholar?q=FARAWAVE"),
+                      ("查看核心参数与证据 →", "/flagship/farawave-31mm#fp-specs")],
+            "report": ("/flagship/farawave-31mm/report.pdf", "下载 FARAWAVE 技术报告 PDF ↓"),
+        },
+        {
+            "id": "scene-evita", "title": "Evita V800 呼吸机工程研究", "media": "/flagship/assets/evita-v800-official.jpg",
+            "alt": "Dräger Evita V800 重症监护呼吸机官方产品图",
+            "question": "Evita V800 的通气模式、适用人群与工程 / 监管证据如何对应？",
+            "points": ["适用人群：成人、儿童、新生儿（FDA K253647）", "容量控制模式：VC-CMV、VC-SIMV、VC-AC、VC-MMV",
+                       "压力控制模式：PC-CMV、PC-BIPAP/SIMV+、PC-SIMV、PC-AC、PC-APRV、PC-PSV", "治疗类型：有创通气、无创通气（NIV）、氧疗"],
+            "evidence": ("打开 FDA K253647 原始文件（第4页） ↗", "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253647.pdf#page=4"),
+            "links": [("打开 Evita V800 旗舰档案 →", "/flagship/evita-v800"), ("检索 Evita V800 →", "/search?q=Evita%20V800"),
+                      ("查看原始文件与证据 →", "/flagship/evita-v800#fp-evidence")],
+            "report": ("/flagship/evita-v800/report.pdf", "下载 Evita V800 技术报告 PDF ↓"),
+        },
+        {
+            "id": "scene-pfa", "title": "脉冲电场消融学术检索", "media": "/flagship/assets/farawave-31mm-flower.jpg",
+            "alt": "FARAWAVE 官方产品图（脉冲电场消融学术检索相关技术资料）",
+            "question": "PFA 在房颤消融中的临床研究、并发症与证据边界有哪些？",
+            "points": ["Scholar 本地索引：查询「脉冲电场消融」命中 85 篇", "支持中英文、DOI / PMID / PMCID 与相似论文检索",
+                       "示例论文：PFA 后高负荷溶血相关急性肾损伤病例报告（PMC13741229）", "原始论文页面可一键直达，不把本地索引当论文原文"],
+            "evidence": ("打开 PMC13741229 论文原文 ↗", "https://pmc.ncbi.nlm.nih.gov/articles/PMC13741229/"),
+            "links": [("在 Scholar 检索脉冲电场消融 →", "/scholar?q=脉冲电场消融"), ("查看 FARAWAVE 临床证据 →", "/flagship/farawave-31mm#fp-clinical"),
+                      ("查看论文详情（反查品牌线索） →", "/paper?id=PMC13741229")],
+            "report": ("/flagship/farawave-31mm/report.pdf", "下载相关产品报告 PDF ↓"),
+        },
+        {
+            "id": "scene-myradar", "title": "企业关注及个性化行业情报", "media": "/flagship/assets/intellivue-mx850-official.jpg",
+            "alt": "Philips IntelliVue MX850 官方产品图（企业关注与产品追踪示例）",
+            "question": "如何只跟踪我关注的企业与产品，并理解每条推荐为什么与我相关？",
+            "points": ["在「我的雷达」关注企业 / 产品，每日情报按关注筛选", "支持 001A 技术标签与产品族匹配，元数据直接展示在情报条", 
+                       "推荐理由显示关联依据（例如：你关注了美敦力（Medtronic）。）", "个性化保存在当前浏览器；不影响完整日报阅读"],
+            "evidence": ("打开每日情报与我的雷达 →", "/daily"),
+            "links": [("关注飞利浦企业 →", "/company?q=Philips"), ("关注 FARAWAVE 产品 →", "/flagship/farawave-31mm"),
+                      ("返回每日情报 →", "/daily")],
+            "report": ("/flagship/intellivue-mx850/report.pdf", "下载相关产品报告 PDF ↓"),
+        },
+    ]
+    parts = []
+    for sc in scenes:
+        _pts = "".join(f"<li>{esc(x)}</li>" for x in sc["points"])
+        _ev_label, _ev_href = sc["evidence"]
+        _ev_attr = ' target="_blank" rel="noopener noreferrer"' if _ev_href.startswith("http") else ""
+        _links = "".join(f'<a href="{esc(href)}">{esc(label)}</a>' for label, href in sc["links"])
+        _rep_href, _rep_label = sc["report"]
+        parts.append(
+            f'<article class="demo-card" id="{sc["id"]}"><div class="demo-card-top">'
+            f'<div class="demo-card-media"><img src="{sc["media"]}" alt="{esc(sc["alt"])}" loading="lazy"></div>'
+            f'<div><p class="home-kicker">真实场景</p><h2>{esc(sc["title"])}</h2><p class="demo-q">研发问题：{esc(sc["question"])}</p></div></div>'
+            f'<h3>核心数据</h3><ul class="demo-data">{_pts}</ul>'
+            f'<div class="demo-card-actions"><a class="demo-primary" href="{esc(_ev_href)}"{_ev_attr}>{esc(_ev_label)}</a>{_links}'
+            f'<a href="{_rep_href}">{esc(_rep_label)}</a></div>'
+            f'<p class="small"><a href="#demo-scenarios">↑ 返回演示目录</a> · <a href="/">返回首页</a> · <a href="/flagship">返回旗舰目录</a></p></article>')
+    grid = "".join(parts)
+    body = (
+        '<div class="demo-page">'
+        '<header class="demo-hero"><p class="home-kicker">MEDRADAR SHOWCASE-002</p>'
+        '<h1>五个真实研究场景，点击即可走通</h1>'
+        '<p>页面只使用真实数据库、真实产品档案、真实图片与现有功能：每一项都有研发问题、核心数据、原始证据入口、可下载报告和返回路径。离线备份仅作截图与 PDF 保存，不伪装实时数据。</p>'
+        '<nav class="demo-nav" aria-label="演示导航"><a class="demo-primary" href="#demo-scenarios">进入五个场景 ↓</a>'
+        '<a href="/">返回首页</a><a href="/flagship">旗舰目录</a><a href="/daily">每日情报</a><a href="/sources">数据覆盖</a></nav></header>'
+        '<h2 id="demo-scenarios" style="scroll-margin-top:16px">演示场景目录</h2>'
+        '<div class="demo-grid">' + grid + '</div>'
+        '<div class="demo-back"><a href="/">← 返回 MedRadar 首页</a><a href="/flagship">返回旗舰目录</a><a href="/daily">返回每日情报</a></div>'
+        '</div>'
+    )
+    return layout(title="MedRadar 展示路线 · 真实研究场景", body=body + _STYLE, active="home")
+
+
 def radar_counters(ledger_path) -> list[tuple[str, int]]:
     """Read the small set of inventory counts shown below the editorial content."""
     import sqlite3
