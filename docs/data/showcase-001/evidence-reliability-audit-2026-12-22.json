@@ -1,0 +1,500 @@
+{
+  "schema": "medradar.showcase-001.evidence-reliability-audit.v1",
+  "generated_at": "2026-12-22",
+  "method": "2026-12-21/22 对证据主链接执行无代理curl -I -L（必要时range GET 2KB）探测；记录HTTP状态、content-type、最终URL；claims来自main evidence-claims-v1.json",
+  "summary": {
+    "unique_primary_urls": 27,
+    "rows_with_primary_url": 104,
+    "classification_counts": {
+      "fda_automated_abuse_detection_false_404": 8,
+      "accessible_200": 18,
+      "automated_bot_access_limited_403": 1
+    },
+    "rows_by_classification": {
+      "fda_automated_abuse_detection_false_404": 41,
+      "accessible_200": 60,
+      "automated_bot_access_limited_403": 3
+    },
+    "true_dead_404_documents": 0,
+    "http_503_addresses": 0,
+    "notes": [
+      "自动探测未发现真实失效原始文件；FDA PDF的404来自abuse-detection apology页（自动访问/频率限制）；J&J 403来自自动化反爬；两者此前均通过合法浏览器或官方PDF完成原文核实。",
+      "Voluson第11行工作深度仅采购线索：未纳入主来源URL；未用西班牙政府采购首页冒充证据，保持unverified。",
+      "流水线遇403/503应记录状态并保留已验证原文/缓存；不得绕过访问限制或伪造链接。"
+    ]
+  },
+  "special_products": [
+    {
+      "product_id": "02-MICRA-AV2",
+      "findings": [
+        "官方产品页、性能页与UDI自动探测均200；体积存在官方产品页0.8mL vs 性能页1cc冲突，保留conflict。",
+        "规格PDF自动请求返回HTML反爬，未作为主来源。"
+      ]
+    },
+    {
+      "product_id": "07-EVITA-V800",
+      "findings": [
+        "官方8页datasheet无代理200；K253647/K222024自动探测触发FDA abuse-detection页，但PDF此前已成功下载并核实p4/5/16-17等；非真实失效。",
+        "官方页概述18.3in与Specifications/datasheet18.5in冲突，已标corrected并保留说明。"
+      ]
+    },
+    {
+      "product_id": "08-HUGO-RAS",
+      "findings": [
+        "K250725自动探测为FDA abuse-detection页；此前已成功下载并核实p5/8/9/10/20；非真实404。",
+        "官方用户指南PDF返回HTML，物理尺寸保持unverified。"
+      ]
+    },
+    {
+      "product_id": "09-HARMONIC-1100",
+      "findings": [
+        "J&J官方页自动HEAD返回403，但可见Chrome（无代理）可读取Device Specifications并核实5mm/钳头尺寸/360°；属于自动化访问受限。",
+        "K254196自动探测FDA abuse-detection页；此前已下载核实p5/7/8。IFU镜像403/超时，轴连续旋转保持unverified。"
+      ]
+    },
+    {
+      "product_id": "10-MASIMO-ROOT",
+      "findings": [
+        "手册/宣传册/UDI自动探测200；K151644自动探测abuse-detection页，此前已下载核实p3/5/7-9/11-13；无真实失效。",
+        "宣传册3.63kg/65W与K1516443.37kg/手册180VA冲突保留conflict。"
+      ]
+    },
+    {
+      "product_id": "05-VOLUSON-SIGNATURE-20",
+      "findings": [
+        "K233692与官方宣传册为有效官方来源；K233692自动探测abuse-detection页、宣传册自动200。",
+        "采购资料行G04未绑定主来源URL，未用首页代替证据，工作深度保持unverified。"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf",
+      "http_status": 404,
+      "content_type": "text/html",
+      "effective_url": "https://www.accessdata.fda.gov/apology_objects/abuse-detection-apology.html",
+      "claim_count": 9,
+      "claim_ids": [
+        "FARAWAVE-01-C001",
+        "FARAWAVE-01-C003",
+        "FARAWAVE-01-C004",
+        "FARAWAVE-01-C009",
+        "FARAWAVE-01-C010",
+        "FARAWAVE-01-C011",
+        "FARAWAVE-01-C012",
+        "FARAWAVE-01-C013",
+        "FARAWAVE-01-C014"
+      ],
+      "classification": "fda_automated_abuse_detection_false_404",
+      "severity": "warn",
+      "note": "FDA accessdata自动请求被重定向到abuse-detection apology页（HTTP404 HTML），不是PDF真实404；该PDF此前已成功下载并按页核实。属于自动化访问/频率限制，需退避、缓存与已保存原文；不得把apology页当证据或绕过限制。"
+    },
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00191506043148&limit=5",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "effective_url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00191506043148&limit=5",
+      "claim_count": 1,
+      "claim_ids": [
+        "FARAWAVE-01-C002"
+      ],
+      "classification": "accessible_200",
+      "severity": "ok",
+      "note": "自动无代理探测返回200，可用于主来源引用"
+    },
+    {
+      "url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+      "http_status": 200,
+      "content_type": "text/html;charset=utf-8",
+      "effective_url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+      "claim_count": 4,
+      "claim_ids": [
+        "FARAWAVE-01-C005",
+        "FARAWAVE-01-C006",
+        "FARAWAVE-01-C007",
+        "FARAWAVE-01-C008"
+      ],
+      "classification": "accessible_200",
+      "severity": "ok",
+      "note": "自动无代理探测返回200，可用于主来源引用"
+    },
+    {
+      "url": "https://acc.philips.no/healthcare/product/HC866470",
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "effective_url": "https://acc.philips.no/healthcare/product/HC866470",
+      "claim_count": 5,
+      "claim_ids": [
+        "MX850-C001",
+        "MX850-C002",
+        "MX850-C003",
+        "MX850-C010",
+        "MX850-C011"
+      ],
+      "classification": "accessible_200",
+      "severity": "ok",
+      "note": "自动无代理探测返回200，可用于主来源引用"
+    },
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00884838070790&limit=1",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "effective_url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00884838070790&limit=1",
+      "claim_count": 4,
+      "claim_ids": [
+        "MX850-C005",
+        "MX850-C006",
+        "MX850-C007",
+        "MX850-C008"
+      ],
+      "classification": "accessible_200",
+      "severity": "ok",
+      "note": "自动无代理探测返回200，可用于主来源引用"
+    },
+    {
+      "url": "https://www.documents.philips.com/assets/20220725/946406b871af493ab3ffaedd00de2907.pdf",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "effective_url": "https://www.documents.philips.com/assets/20220725/946406b871af493ab3ffaedd00de2907.pdf",
+      "claim_count": 1,
+      "claim_ids": [
+        "MX850-C009"
+      ],
+      "classification": "accessible_200",
+      "severity": "ok",
+      "note": "自动无代理探测返回200，可用于主来源引用"
+    },
+    {
+      "url": "https://www.medtronic.com/en-ae/healthcare-professionals/products/cardiac-rhythm/pacing-systems/pacemakers/micra-av2-leadless-pacemaker.html",
+      "http_status": 200,
+      "content_type": "text/html",
+      "effective_url": "https://www.medtronic.com/en-ae/healthcare-professionals/products/cardiac-rhythm/pacing-systems/pacemakers/micra-av2-leadless-pacemaker.html",
+      "claim_count": 4,
+      "claim_ids": [
+        "MICRA-AV2-C001",
+        "MICRA-AV2-C003",
+        "MICRA-AV2-C004",
+        "MICRA-AV2-C005"
+      ],
+      "classification": "accessible_200",
+      "severity": "ok",
+      "note": "自动无代理探测返回200，可用于主来源引用"
+    },
+    {
+      "url": "https://productperformance.production.argo-prd.eks.mdtcloud.io/productperformance/model/MC2AVR1-micra-av2.html",
+      "http_status": 200,
+      "content_type": "text/html;charset=UTF-8",
+      "effective_url": "https://productperformance.production.argo-prd.eks.mdtcloud.io/productperformance/model/MC2AVR1-micra-av2.html",
+      "claim_count": 2,
+      "claim_ids": [
+        "MICRA-AV2-C002",
+        "MICRA-AV2-C007"
+      ],
+      "classification": "accessible_200",
+      "severity": "ok",
+      "note": "自动无代理探测返回200，可用于主来源引用"
+    },
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:MC2AVR1&limit=5",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "effective_url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:MC2AVR1&limit=5",
+      "claim_count": 2,
+      "claim_ids": [
+        "MICRA-AV2-C006",
+        "MICRA-AV2-C008"
+      ],
+      "classification": "accessible_200",
+      "severity": "ok",
+      "note": "自动无代理探测返回200，可用于主来源引用"
+    },
+    {
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007B.pdf",
+      "http_status": 404,
+      "content_type": "text/html",
+      "effective_url": "https://www.accessdata.fda.gov/apology_objects/abuse-detection-apology.html",
+      "claim_count": 5,
+      "claim_ids": [
+        "TRICLIP-G4-C001",
+        "TRICLIP-G4-C004",
+        "TRICLIP-G4-C005",
+        "TRICLIP-G4-C006",
+        "TRICLIP-G4-C007"
+      ],
+      "classification": "fda_automated_abuse_detection_false_404",
+      "severity": "warn",
+      "note": "FDA accessdata自动请求被重定向到abuse-detection apology页（HTTP404 HTML），不是PDF真实404；该PDF此前已成功下载并按页核实。属于自动化访问/频率限制，需退避、缓存与已保存原文；不得把apology页当证据或绕过限制。"
+    },
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=brand_name:TriClip&limit=50",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "effective_url": "https://api.fda.gov/device/udi.json?search=brand_name:TriClip&limit=50",
+      "claim_count": 3,
+      "claim_ids": [
+        "TRICLIP-G4-C002",
+        "TRICLIP-G4-C003",
+        "TRICLIP-G4-C008"
+      ],
+      "classification": "accessible_200",
+      "severity": "ok",
+      "note": "自动无代理探测返回200，可用于主来源引用"
+    },
+    {
+      "url": "https://eifu.edwards.com/eifu/tmtt-production-eifus/DOC-0255961C.pdf",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "effective_url": "https://eifu.edwards.com/eifu/tmtt-production-eifus/DOC-0255961C.pdf",
+      "claim_count": 5,
+      "claim_ids": [
+        "EVOQUE-C001",
+        "EVOQUE-C002",
+        "EVOQUE-C003",
+        "EVOQUE-C004",
+        "EVOQUE-C005"
+      ],
+      "classification": "accessible_200",
+      "severity": "ok",
+      "note": "自动无代理探测返回200，可用于主来源引用"
+    },
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=brand_name:EVOQUE&limit=50",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "effective_url": "https://api.fda.gov/device/udi.json?search=brand_name:EVOQUE&limit=50",
+      "claim_count": 1,
+      "claim_ids": [
+        "EVOQUE-C006"
+      ],
+      "classification": "accessible_200",
+      "severity": "ok",
+      "note": "自动无代理探测返回200，可用于主来源引用"
+    },
+    {
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230013B.pdf",
+      "http_status": 404,
+      "content_type": "text/html",
+      "effective_url": "https://www.accessdata.fda.gov/apology_objects/abuse-detection-apology.html",
+      "claim_count": 1,
+      "claim_ids": [
+        "EVOQUE-C007"
+      ],
+      "classification": "fda_automated_abuse_detection_false_404",
+      "severity": "warn",
+      "note": "FDA accessdata自动请求被重定向到abuse-detection apology页（HTTP404 HTML），不是PDF真实404；该PDF此前已成功下载并按页核实。属于自动化访问/频率限制，需退避、缓存与已保存原文；不得把apology页当证据或绕过限制。"
+    },
+    {
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K250725.pdf",
+      "http_status": 404,
+      "content_type": "text/html",
+      "effective_url": "https://www.accessdata.fda.gov/apology_objects/abuse-detection-apology.html",
+      "claim_count": 5,
+      "claim_ids": [
+        "HUGO-RAS-C001",
+        "HUGO-RAS-C002",
+        "HUGO-RAS-C003",
+        "HUGO-RAS-C005",
+        "HUGO-RAS-C006"
+      ],
+      "classification": "fda_automated_abuse_detection_false_404",
+      "severity": "warn",
+      "note": "FDA accessdata自动请求被重定向到abuse-detection apology页（HTTP404 HTML），不是PDF真实404；该PDF此前已成功下载并按页核实。属于自动化访问/频率限制，需退避、缓存与已保存原文；不得把apology页当证据或绕过限制。"
+    },
+    {
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/K233692.pdf",
+      "http_status": 404,
+      "content_type": "text/html",
+      "effective_url": "https://www.accessdata.fda.gov/apology_objects/abuse-detection-apology.html",
+      "claim_count": 3,
+      "claim_ids": [
+        "VOLUSON-C001",
+        "VOLUSON-C002",
+        "VOLUSON-C003"
+      ],
+      "classification": "fda_automated_abuse_detection_false_404",
+      "severity": "warn",
+      "note": "FDA accessdata自动请求被重定向到abuse-detection apology页（HTTP404 HTML），不是PDF真实404；该PDF此前已成功下载并按页核实。属于自动化访问/频率限制，需退避、缓存与已保存原文；不得把apology页当证据或绕过限制。"
+    },
+    {
+      "url": "https://landing1.gehealthcare.com/rs/005-SHS-767/images/1756_1598_Signature-20_Brochure_JB27580XX_297x210mm_20pg.pdf?version=0",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "effective_url": "https://landing1.gehealthcare.com/rs/005-SHS-767/images/1756_1598_Signature-20_Brochure_JB27580XX_297x210mm_20pg.pdf?version=0",
+      "claim_count": 6,
+      "claim_ids": [
+        "VOLUSON-C004",
+        "VOLUSON-C005",
+        "VOLUSON-C006",
+        "VOLUSON-C007",
+        "VOLUSON-C008",
+        "VOLUSON-C010"
+      ],
+      "classification": "accessible_200",
+      "severity": "ok",
+      "note": "自动无代理探测返回200，可用于主来源引用"
+    },
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=brand_name:Voluson+AND+device_description:Signature&limit=10",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "effective_url": "https://api.fda.gov/device/udi.json?search=brand_name:Voluson+AND+device_description:Signature&limit=10",
+      "claim_count": 1,
+      "claim_ids": [
+        "VOLUSON-C009"
+      ],
+      "classification": "accessible_200",
+      "severity": "ok",
+      "note": "自动无代理探测返回200，可用于主来源引用"
+    },
+    {
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/K151644.pdf",
+      "http_status": 404,
+      "content_type": "text/html",
+      "effective_url": "https://www.accessdata.fda.gov/apology_objects/abuse-detection-apology.html",
+      "claim_count": 6,
+      "claim_ids": [
+        "ROOT-C001",
+        "ROOT-C002",
+        "ROOT-C003",
+        "ROOT-C004",
+        "ROOT-C005",
+        "ROOT-C006"
+      ],
+      "classification": "fda_automated_abuse_detection_false_404",
+      "severity": "warn",
+      "note": "FDA accessdata自动请求被重定向到abuse-detection apology页（HTTP404 HTML），不是PDF真实404；该PDF此前已成功下载并按页核实。属于自动化访问/频率限制，需退避、缓存与已保存原文；不得把apology页当证据或绕过限制。"
+    },
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=brand_name:Root+AND+company_name:Masimo&limit=20",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "effective_url": "https://api.fda.gov/device/udi.json?search=brand_name:Root+AND+company_name:Masimo&limit=20",
+      "claim_count": 1,
+      "claim_ids": [
+        "ROOT-C007"
+      ],
+      "classification": "accessible_200",
+      "severity": "ok",
+      "note": "自动无代理探测返回200，可用于主来源引用"
+    },
+    {
+      "url": "https://techdocs.masimo.com/globalassets/techdocs/pdf/lab-9274g_master.pdf",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "effective_url": "https://techdocs.masimo.com/globalassets/techdocs/pdf/lab-9274g_master.pdf",
+      "claim_count": 5,
+      "claim_ids": [
+        "ROOT-C008",
+        "ROOT-C009",
+        "ROOT-C010",
+        "ROOT-C011",
+        "ROOT-C013"
+      ],
+      "classification": "accessible_200",
+      "severity": "ok",
+      "note": "自动无代理探测返回200，可用于主来源引用"
+    },
+    {
+      "url": "https://www.masimo.de/siteassets/uk/documents/pdf/plm-11662d-brochure-o3-series-somatic-ous.pdf",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "effective_url": "https://www.masimo.de/siteassets/uk/documents/pdf/plm-11662d-brochure-o3-series-somatic-ous.pdf",
+      "claim_count": 1,
+      "claim_ids": [
+        "ROOT-C012"
+      ],
+      "classification": "accessible_200",
+      "severity": "ok",
+      "note": "自动无代理探测返回200，可用于主来源引用"
+    },
+    {
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253647.pdf",
+      "http_status": 404,
+      "content_type": "text/html",
+      "effective_url": "https://www.accessdata.fda.gov/apology_objects/abuse-detection-apology.html",
+      "claim_count": 6,
+      "claim_ids": [
+        "EVITA-C001",
+        "EVITA-C002",
+        "EVITA-C003",
+        "EVITA-C014",
+        "EVITA-C015",
+        "EVITA-C016"
+      ],
+      "classification": "fda_automated_abuse_detection_false_404",
+      "severity": "warn",
+      "note": "FDA accessdata自动请求被重定向到abuse-detection apology页（HTTP404 HTML），不是PDF真实404；该PDF此前已成功下载并按页核实。属于自动化访问/频率限制，需退避、缓存与已保存原文；不得把apology页当证据或绕过限制。"
+    },
+    {
+      "url": "https://www.draeger.com/Content/Documents/Products/evita-v800-ds-dmc-111230-en-2606-1.pdf",
+      "http_status": 200,
+      "content_type": "application/pdf",
+      "effective_url": "https://www.draeger.com/Content/Documents/Products/evita-v800-ds-dmc-111230-en-2606-1.pdf",
+      "claim_count": 13,
+      "claim_ids": [
+        "EVITA-C004",
+        "EVITA-C005",
+        "EVITA-C006",
+        "EVITA-C007",
+        "EVITA-C008",
+        "EVITA-C009",
+        "EVITA-C010",
+        "EVITA-C011",
+        "EVITA-C012",
+        "EVITA-C017",
+        "EVITA-C018",
+        "EVITA-C019",
+        "EVITA-C020"
+      ],
+      "classification": "accessible_200",
+      "severity": "ok",
+      "note": "自动无代理探测返回200，可用于主来源引用"
+    },
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:8422500&limit=5",
+      "http_status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "effective_url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:8422500&limit=5",
+      "claim_count": 1,
+      "claim_ids": [
+        "EVITA-C013"
+      ],
+      "classification": "accessible_200",
+      "severity": "ok",
+      "note": "自动无代理探测返回200，可用于主来源引用"
+    },
+    {
+      "url": "https://www.jnjmedtech.com/en-EMEA/product/harmonic-1100-shears",
+      "http_status": 403,
+      "content_type": "text/html; charset=UTF-8",
+      "effective_url": "https://www.jnjmedtech.com/en-EMEA/product/harmonic-1100-shears",
+      "claim_count": 3,
+      "claim_ids": [
+        "HARMONIC-C001",
+        "HARMONIC-C003",
+        "HARMONIC-C009"
+      ],
+      "classification": "automated_bot_access_limited_403",
+      "severity": "warn",
+      "note": "自动HEAD/GET返回403；此前通过可见Chrome（无代理）可读取官方页并核实规格。属于自动化访问受限，不是文件失效；流水线需记录403并允许人工浏览器核验，不绕过访问控制。"
+    },
+    {
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K254196.pdf",
+      "http_status": 404,
+      "content_type": "text/html",
+      "effective_url": "https://www.accessdata.fda.gov/apology_objects/abuse-detection-apology.html",
+      "claim_count": 6,
+      "claim_ids": [
+        "HARMONIC-C002",
+        "HARMONIC-C004",
+        "HARMONIC-C005",
+        "HARMONIC-C006",
+        "HARMONIC-C007",
+        "HARMONIC-C008"
+      ],
+      "classification": "fda_automated_abuse_detection_false_404",
+      "severity": "warn",
+      "note": "FDA accessdata自动请求被重定向到abuse-detection apology页（HTTP404 HTML），不是PDF真实404；该PDF此前已成功下载并按页核实。属于自动化访问/频率限制，需退避、缓存与已保存原文；不得把apology页当证据或绕过限制。"
+    }
+  ]
+}
