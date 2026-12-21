@@ -179,16 +179,30 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 7 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf17/K170168.pdf",
+          "title": "FDA K170168 510(k) — Masimo Rad-97 and Accessories (14 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Regulatory identity (K170168 p1)",
+          "value": "Trade/Device Name Masimo Rad-97 and Accessories; 21 CFR 870.2300 Cardiac Monitor (including Cardiotachometer and Rate Alarm), Class II; product codes MWI, JKS, CCK, BZQ, DQA, DPZ, DXN, FLL; decision 2017-09-14",
+          "source": "K170168 p1",
+          "status": "related_clearance_identity_only"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Indications for Use page has garbled custom-font text (e.g., '7KH 0DVLPR...'); OCR pages 4-6 empty/unusable in this round; no clean page-level indications extracted",
+        "Device feature/parameter details not verified from K170168",
+        "Later K180046/K183697/K191059/K193242/K212161 updates separate",
+        "Rad-97 remains C pending official clean specs/IFU"
       ],
       "quality_flags": [
-        "Exact UDI match; config variants separated"
+        "Exact UDI match; config variants separated",
+        "K170168 regulatory identity added only; garbled PDF text not decoded/guessed; grade remains C"
       ]
     },
     {
