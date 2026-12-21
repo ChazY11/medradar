@@ -1,0 +1,175 @@
+{
+  "schema": "medradar.scale-001.new-target-research.v1",
+  "product_id": "SCALE-001-P1-HAMILTON-C6",
+  "brand": "Hamilton Medical",
+  "manufacturer": "Hamilton Medical AG",
+  "model": "HAMILTON-C6 (model 160021)",
+  "product_name": "Hamilton Medical HAMILTON-C6 Critical Care Ventilator",
+  "category": "critical_care_ventilation",
+  "existing_flagship": false,
+  "research_priority": "P1",
+  "identity": {
+    "udi_di": "07630002808590",
+    "udi_source": "openFDA UDI, identifiers.id=07630002808590 (GS1 Primary), 1 result; brand HAMILTON-C6, company Hamilton Medical AG, version_or_model_number 160021",
+    "gmdn": "42411 Neonatal/adult intensive-care ventilator",
+    "fda_510k": [
+      "K201658 (Hamilton-C6, decision 2020-12-11, Substantially Equivalent / SESE, Traditional, product code CBK, 21 CFR 868.5895 Class II)"
+    ],
+    "fda_product_code": "CBK (subsequent: DQA)",
+    "fda_predicate": "HAMILTON-C3 (K161450); reference device HAMILTON-G5 (K193228)",
+    "ce_class": "Class IIb, continuously operating according to EC directive 93/42/EEC (tech spec p3)"
+  },
+  "sources": [
+    {
+      "url": "https://www.hamilton-medical.com/dam/jcr:0d8ebdcc-55d5-4604-86cc-e98d3ade7ead/HAMILTON-C6_tech-specs_en_689596.04.pdf",
+      "title": "HAMILTON-C6 Technical specification for SW version 1.2.x (12 pages, doc 689596/04)",
+      "verification": "HTTP 200, 653,285 bytes, pdfinfo 12 pages, pdftotext -layout p1/p2/p3/p4/p5/p6/p7/p10 read"
+    },
+    {
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K201658.pdf",
+      "title": "FDA K201658 510(k) Summary — Hamilton-C6 (8 PDF pages; printed summary pages 1-3)",
+      "verification": "HTTP 200, 514,819 bytes, pdfinfo 8 pages, pdftotext -layout PDF p1/p4/p5/p6 read"
+    },
+    {
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:%22K201658%22",
+      "title": "openFDA 510(k) record K201658",
+      "verification": "HTTP 200, 1 result; fields read: applicant, device_name, decision_date, decision_code, product_code, regulation_number"
+    },
+    {
+      "url": "https://api.fda.gov/device/udi.json?search=identifiers.id:%2207630002808590%22",
+      "title": "openFDA UDI record for UDI-DI 07630002808590",
+      "verification": "HTTP 200, 1 result; fields read: brand_name, company_name, version_or_model_number, gmdn_terms, product_codes"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "Ventilation modes (standard/option)",
+      "value": "Standard: (S)CMV (adult/ped only), SIMV (adult/ped only), APVcmv/(S)CMV+, APVsimv/SIMV+, PCV+, PSIMV+, DuoPAP, APRV, SPONT, ASV (adult/ped only), NIV, NIV-ST; option: INTELLiVENT-ASV (adult/ped), nCPAP-PS (neonatal), HiFlowO2",
+      "source": "tech spec p1",
+      "status": "verified",
+      "conditions": "Adult/Ped vs Neonatal columns as printed; SW version 1.2.x"
+    },
+    {
+      "name": "Tidal volume Vt setting range",
+      "value": "Adult/Ped 20–2000 ml; Neonatal 2–300 ml",
+      "source": "tech spec p3 and p7",
+      "status": "verified",
+      "conditions": "setting range, SW 1.2.x"
+    },
+    {
+      "name": "Inspiratory pressure",
+      "value": "0 to 100 cmH2O",
+      "source": "tech spec p3",
+      "status": "verified"
+    },
+    {
+      "name": "Maximum inspiratory flow",
+      "value": "260 l/min",
+      "source": "tech spec p3",
+      "status": "verified"
+    },
+    {
+      "name": "O2 input",
+      "value": "Input pressure 2.8–6 bar / 41–87 psi; O2 input flow 80 l/min at 2.8 bar / 280 kPa / 41 psi",
+      "source": "tech spec p3 and p4",
+      "status": "verified",
+      "conditions": "flow value stated at the lowest specified input pressure"
+    },
+    {
+      "name": "Gas supply",
+      "value": "Integrated turbine with lifetime warranty; O2 connector DISS (CGA 1240) or NIST",
+      "source": "tech spec p4",
+      "status": "vendor_claim",
+      "conditions": "lifetime warranty is a manufacturer statement, not a measured specification"
+    },
+    {
+      "name": "Power and battery",
+      "value": "100–240 VAC ±10% 50/60 Hz; consumption 60 VA typical, 210 VA maximum (510 VA with humidifier); Li-ion 14.4 V 5.0 Ah 72 Wh (48 W typical, 288 W max); normal operating time ≥90 min with one battery, ≥180 min with two",
+      "source": "tech spec p4",
+      "status": "verified",
+      "conditions": "battery runtime = normal operating time"
+    },
+    {
+      "name": "Control setting ranges (adult/ped vs neonatal)",
+      "value": "%MinVol 25–350 (adult/ped only); Oxygen 21–100%; Rate 1–80 b/min adult/ped, 1–150 b/min neonatal; I:E 1:9 to 4:1; PEEP/CPAP 0–50 adult/ped, 0–25 neonatal; P high 0–100 adult/ped, 0–60 neonatal (only in DuoPAP and APRV); P low 0–50 adult/ped, 0–25 neonatal (only in APRV); Peak flow 1–195 l/min and Plimit 5–100 cmH2O (adult/ped only; printed '--' for neonatal); Tpause 0–30 s; TI 0.1–12 s; T high 0.1–40 s; T low 0.2–40 s",
+      "source": "tech spec p6 and p7",
+      "status": "verified",
+      "conditions": "'--' means not applicable, not zero"
+    },
+    {
+      "name": "Neonatal weight range",
+      "value": "0.2–30.0 kg",
+      "source": "tech spec p7",
+      "status": "verified",
+      "conditions": "neonatal column only"
+    },
+    {
+      "name": "Communication and interfaces",
+      "value": "Three COM ports, two USB ports, DVI, nurse call (standard); DAS (distributed alarm system) compatible; HAMILTON-H900 humidifier integration and IntelliCuff cuff controller are options",
+      "source": "tech spec p2",
+      "status": "verified"
+    },
+    {
+      "name": "Monitor",
+      "value": "Colour TFT, 1920 x 1200 pixels, 17 in (431.8 mm) diagonal; mounting VESA / pole / rail / handle",
+      "source": "tech spec p10",
+      "status": "verified"
+    },
+    {
+      "name": "Weights and trolley load",
+      "value": "Monitor without shelf mount 7.8 kg (17.2 lb); monitor with shelf mount 10 kg (22 lb); ventilation unit with shelf mount 10.5 kg (23.2 lb); ventilation unit + monitor + trolley 46 kg (101 lb); trolley maximum safe working load 80 kg (176 lb)",
+      "source": "tech spec p10",
+      "status": "verified",
+      "conditions": "working load applies to a stationary, properly load-balanced trolley (footnote 12)"
+    },
+    {
+      "name": "Trends and loops",
+      "value": "1-, 6-, 12-, 24- or 72-h trend data; loops Pressure/Volume, Pressure/Flow, Volume/Flow, Volume/PCO2, Volume/FCO2, Pes/Volume, Ptranspulm/Volume",
+      "source": "tech spec p4",
+      "status": "verified",
+      "conditions": "CO2/SpO2-dependent loops require the CO2 + SpO2 option (footnote 1)"
+    },
+    {
+      "name": "Alarm priorities",
+      "value": "Three priority levels (high / medium / low); high priority includes apnea, check for blockage, minute volume high/low, oxygen high/low, pressure high/low, blower fault, battery power loss, no ventilation after power failure",
+      "source": "tech spec p5",
+      "status": "verified",
+      "conditions": "list quoted from the printed alarm table; not a complete transcription of all 3 levels"
+    },
+    {
+      "name": "FDA intended use (K201658)",
+      "value": "Provide positive pressure ventilatory support to adults and pediatrics and optionally infants and neonates; areas of use: intensive care ward, intermediate care ward, emergency ward, long term acute care hospital or recovery room, and during transfer of ventilated patients within the hospital; for use by qualified, trained personnel under the direction of a physician",
+      "source": "K201658 510(k) Summary p1 (= PDF page 4)",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "FDA device description (K201658)",
+      "value": "Designed for adult, pediatric, infant and neonatal patients requiring invasive or noninvasive ventilation support; covers invasive ventilation, automated ventilation with Adaptive Support Ventilation (ASV) and noninvasive ventilation; HAMILTON-H900 and IntelliCuff options allow remote control through the HAMILTON-C6",
+      "source": "K201658 510(k) Summary p1 (= PDF page 4)",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "FDA regulatory identity (K201658)",
+      "value": "Hamilton-C6, Hamilton Medical AG (Bonaduz, CH); 21 CFR 868.5895 Continuous Ventilator, Class II, product code CBK (subsequent: DQA); decision 2020-12-11, decision code SESE (Substantially Equivalent), Traditional clearance, third-party review No",
+      "source": "K201658 letter p1 (PDF page 1) and openFDA 510(k) record",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "FDA mode comparison (K201658)",
+      "value": "Summary p3 lists: (S)CMV and SIMV adult/pediatric only; APVcmv/(S)CMV+; APVsimv/SIMV+; PCV+; PSIMV+; DuoPAP; APRV; SPONT; ASV adult/pediatric only; NIV; NIV-ST; nCPAP-PS neonatal only; therapy types invasive, non-invasive, HiFlowO2",
+      "source": "K201658 510(k) Summary p3 (= PDF page 6)",
+      "status": "verified_regulatory",
+      "conditions": "subject-device column; predicate HAMILTON-C3 column not used"
+    }
+  ],
+  "grade": "B",
+  "not_verified": [
+    "Software versions newer than 1.2.x: the technical specification PDF is explicitly written for SW version 1.2.x and its values must not be carried to other versions without re-checking",
+    "Full operator's manual / IFU not obtained: alarm-handling procedures, ventilation mode parameter interactions and clinical performance remain out of scope",
+    "Neonatal Plimit, Peak flow and %MinVol are printed '--' (not applicable) in the source; they must not be filled from the adult/pediatric column or from HAMILTON-C3/G5",
+    "K201658 date_received disagreement, not resolved: openFDA 510(k) record says 2020-06-18, the FDA letter (PDF p1) says 'Dated: November 10, 2020 / Received: November 13, 2020'",
+    "NMPA / other non-US registrations not checked in this round; CE Class IIb comes from tech spec p3, not from a notified-body certificate"
+  ],
+  "engineering_relevance": "Turbine-driven ICU ventilator (integrated air supply, no wall air required) with a 0–100 cmH2O pressure range, 260 l/min peak inspiratory flow, adaptive pressure modes (APVcmv/APVsimv) and closed-loop ASV/INTELLiVENT-ASV; relevant to turbine/blower, flow-sensor and closed-loop control architecture. All numeric limits are SW 1.2.x and page-cited.",
+  "quality_note": "Independent re-verification this round: the tech-spec PDF (653,285 bytes, 12 pages) was re-downloaded and pdftotext pages 1/2/3/4/5/6/7/10 read directly; the K201658 summary PDF (514,819 bytes, 8 pages) and the openFDA 510(k) + UDI endpoints were fetched fresh. No value in this card is copied from a sibling model (C3/G5) or from a predicate column."
+}

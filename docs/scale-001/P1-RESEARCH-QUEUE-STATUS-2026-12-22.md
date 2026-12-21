@@ -18,6 +18,7 @@
 | Ethicon ENSEAL X1 Curved Jaw | K201066（25/37/45cm，2021-01-22）；UDI NSLX137C/NSLX145C/NSLX120L | UDI精确型号（Ethicon Endo-Surgery）：NSLX137C 20705036015465/10705036015468；NSLX145C 20705036015496/10705036015499；NSLX120L 10705036015024/20705036015021 | J&J/Ethicon官方页/fact sheet 403；jaw尺寸/轴径/闭合时间/发生器兼容/IFU | C |
 
 ## 盲测/额外目标
+- **Hamilton HAMILTON-C6**（B，盲测目标研究卡 `docs/data/scale-001/P1-C6-RESEARCH-2026-12-22.json`）：UDI-DI 07630002808590 / model 160021 / GMDN 42411；FDA K201658（2020-12-11，SESE，CBK，21 CFR 868.5895 Class II，predicate HAMILTON-C3 K161450）；官方技术规格 PDF 12页（**仅 SW 1.2.x**）：模式全表、Vt 20–2000/2–300 mL、Pinsp 0–100 cmH2O、峰值吸气流 260 L/min、电池 90/180 min；缺口：完整操作手册/IFU、SW 1.2.x 以外版本、NMPA/CE 证书原件；K201658 date_received（openFDA 2020-06-18 vs FDA letter 2020-11-13）未解。
 - **Canon Aplio i800**（B）：NMPA国械注进20183060381；FDA K252074（Aplio i900/i800/i700 V9.0，9页）；官方中国页定性技术点（iBeam/iDMS/22–33MHz探头/SWE/ATI/SMI/ADF/CVI/Smart Fusion）；完整数值规格/IFU/UDI仍待补（Canon全球404/美国空白/ANVISA 403）。
 
 ## 外部阻塞记录
