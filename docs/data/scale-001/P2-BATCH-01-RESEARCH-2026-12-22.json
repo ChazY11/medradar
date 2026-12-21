@@ -32,16 +32,29 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI query (batch P2 monitor scan 2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf14/K141015.pdf",
+          "title": "FDA K141015 510(k) Summary — IntelliVue MX400/MX450/MX500/MX550 family (8 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Family clearance/classification (K141015 p1)",
+          "value": "Trade name IntelliVue Patient Monitors MX400, MX450, MX500, MX550; common name Multiparameter Patient Monitor; Class II with multiple product codes (e.g., MHX, DSI, MLD, DSJ, DSK, DXN, DXG, KRB, DRT, DPS, DQA, DSB etc.); K141015 is a family/classification record",
+          "source": "K141015 p1",
+          "status": "related_family_clearance_only"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted; numeric parameters pending",
-        "510(k)/regulatory records not individually verified in this batch",
-        "Variant/config-specific mapping pending"
+        "K141015 text extraction did not yield clear MX450-specific device description/intended use/feature section; no B upgrade",
+        "Need MX450-specific specs/IFU; do not borrow MX750/MX850 values",
+        "UDI 00884838038769 exact; MRI MR Unsafe"
       ],
       "quality_flags": [
-        "Exact UDI matches found; variants listed separately"
+        "Exact UDI matches found; variants listed separately",
+        "K141015 family clearance added as related evidence only; MX450 remains C pending MX450-specific specs"
       ]
     },
     {
