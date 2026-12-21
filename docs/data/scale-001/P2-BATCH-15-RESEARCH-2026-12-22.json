@@ -331,7 +331,7 @@
       "model": "Valleylab FT10",
       "category": "surgical_energy_robotics",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -357,16 +357,42 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 15 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/K151649.pdf",
+          "title": "FDA K151649 510(k) — Valleylab FT10 Electrosurgical Platform (6 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K151649)",
+          "value": "Valleylab FT10 high-frequency electrosurgical generator intended for use with monopolar and bipolar accessories for cutting and coagulating tissue; with compatible sealing devices indicated for sealing vessels up to and including 7 mm, tissue bundles, and lymphatics; can be used with compatible resectoscopes for endoscopically controlled removal or coagulation of tissue using 0.9% NaCl solution as irrigation medium; tissue fusion not shown effective for tubal sterilization or tubal coagulation; do not use for these procedures; prescription use",
+          "source": "K151649 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K151649)",
+          "value": "Valleylab FT10 Electrosurgical Platform (VLFT10) provides RF energy for monopolar and bipolar surgical applications, and tissue-fusion/vessel-sealing applications (LigaSure function); combination of full-featured general-surgery electrosurgical unit and LigaSure vessel sealing system; monopolar/bipolar/advanced bipolar/LigaSure sections are isolated outputs for cutting, desiccating, fulgurating tissue and vessel sealing; used in hospitals/healthcare facilities; compatible legally marketed accessories (monopolar/bipolar instruments, footswitches, return electrode pads); connects to mains 47-63 Hz",
+          "source": "K151649 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Electrosurgical cutting and coagulation device and accessories, 21 CFR 878.4400, Class II, product code GEI; K151649 (Dated 2015-06-17, received 2015-06-18, decision 2015-09-10); predicate ForceTriad K110268; later K170170/K181389/K191601/K241085 separate; ForceTriad is earlier platform, not merged",
+          "source": "K151649 p1 + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "UDI mapping pending; later K170170/K181389/K191601/K241085 separate; ForceTriad separate"
       ],
       "quality_flags": [
-        "Exact UDI match; variants/accessories separated"
+        "Exact UDI match; variants/accessories separated",
+        "Upgraded C->B with K151649 official 510k"
       ]
     },
     {
