@@ -72,7 +72,7 @@
       "model": "Puritan Bennett 560",
       "category": "ventilator",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -85,16 +85,44 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 5 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.medtronic.com/content/dam/covidien/library/us/no/product/portable-ventilation/PB560_UsersManual_NO_10071249D00.pdf",
+          "title": "Medtronic/Covidien PB560 Official User Manual (Norwegian, 182 pages, 2017 copyright)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Device description/modes (official manual)",
+          "value": "Puritan Bennett 560 ventilator uses a microturbine for ventilatory support; clinicians can use a range of patient interfaces (mouthpiece, nasal mask, full-face mask, endotracheal/tracheostomy tubes) for continuous or intermittent ventilatory support; user-selectable modes: Volume Assist/Control (V A/C), Pressure Assist/Control (P A/C), Volume SIMV (V SIMV), Pressure SIMV (P SIMV), CPAP, pressure support with apnea ventilation (PSV/ST); built-in alarm system monitors patient and device; settings lock key separates clinician/patient use; external low-pressure oxygen can be added but flow must be limited to 15 L/min (50 kPa, 500 psi); device compensates automatically for extra external oxygen flow",
+          "source": "PB560 User Manual sections 2.3 and settings",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Contraindications/operators (manual)",
+          "value": "Do not use with anesthesia gases; not intended as an ambulance ventilator; operators include respiratory therapists, physicians, nurses, home-care nurses, patients and patient family; must be used under physician responsibility and by physician prescription",
+          "source": "PB560 User Manual sections 2.1-2.2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/evidence boundary",
+          "value": "No PB560-specific US FDA 510(k) found in openFDA/web search (results were recalls/manuals/other 560 products); B-level evidence here is manufacturer official user manual (Norwegian, 182 pages, Covidien 2017) page-level extraction, not a US clearance. PB840/PB980 separate; UDI mapping pending",
+          "source": "openFDA + official manual",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "No PB560-specific US FDA 510k located; B based on official manufacturer manual (Norwegian)",
+        "Full numeric specification appendix not extracted; English manual not fetched",
+        "UDI configuration mapping pending; PB840/PB980 not merged"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with official Medtronic/Covidien PB560 user manual (non-US clearance caveat)"
       ]
     },
     {
