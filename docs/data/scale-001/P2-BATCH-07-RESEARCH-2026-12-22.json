@@ -428,7 +428,7 @@
       "model": "SenSmart X-100",
       "category": "sensors_oximetry",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -441,16 +441,42 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 7 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf13/K132402.pdf",
+          "title": "FDA K132402 510(k) — Nonin SenSmart X-100 Universal Oximetry System (12 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K132402)",
+          "value": "SenSmart Model X-100 Universal Oximetry System modular, indicated for simultaneously measuring, displaying, monitoring, recording up to 6 channels of functional SpO2 and pulse rate or cerebral/somatic hemoglobin oxygen saturation (rSO2) of blood underneath sensor; patient populations adult, pediatric, infant, neonate with SenSmart-compatible sensors; intended for hospitals, long-term care, medical facilities, sleep laboratories, sub-acute environments, Emergency Medical Services including patient transport; may be used for spot-checking and continuous monitoring with patient alarms; SpO2 functionality suitable for motion and non-motion conditions, well or poorly perfused patients",
+          "source": "K132402 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "System description (K132402)",
+          "value": "Performs pulse oximetry and regional oximetry; works with Nonin Equanox regional oximetry sensors S004CA, S003CA, S004CB, S004CB-NA and compatible pulse oximetry Soft Sensor S100S(x) (8100S(x) reusable soft sensor); components include sensor, X-100SP signal processor (up to 6), extension cables, X-100H hub for multiple channels, X-100M SenSmart Monitor with display/alarms/memory; SenSmart Download software included for data storage review/reporting on Windows PC (optional accessory)",
+          "source": "K132402 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Oximeter 21 CFR 870.2700, Class II, product codes MUD, DQA; K132402 (2014-02-21); predicates K113215, K102715, K080255, K092101, K092678; later sensor K151305/K190560 separate; Rad-97/Rad-67 separate",
+          "source": "K132402 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "UDI configuration mapping pending; sensor variants separate; alarm limits not extracted"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K132402 official 510k"
       ]
     }
   ]
