@@ -70,7 +70,7 @@
       "model": "NeoBLUE",
       "category": "neonatal_maternal",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -106,14 +106,40 @@
           "url": "https://api.fda.gov/device/udi.json?search=brand_name%3ANeoBLUE&limit=30",
           "title": "openFDA UDI NeoBLUE (26 records)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf16/K160305.pdf",
+          "title": "FDA K160305 510(k) — neoBLUE LED Phototherapy System (6 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K160305)",
+          "value": "neoBLUE LED Phototherapy System indicated for treatment of hyperbilirubinemia for neonates and infants in a hospital environment, administered by trained professional medical staff on order of a licensed medical practitioner; light can be used with bassinet, incubator, open bed, or radiant warmer",
+          "source": "K160305 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K160305)",
+          "value": "System consists of neoBLUE LED Phototherapy light source and neoBLUE LED Phototherapy roll stand; floor-standing mobile phototherapy light delivering narrow band high-intensity blue light via blue LEDs for neonatal hyperbilirubinemia; light can be used independently of roll stand and placed directly on incubator with flat-topped surface; intensity settings; predicate K022196 Natus Blue Light Phototherapy Unit; subject emits blue and yellow light (not only blue)",
+          "source": "K160305 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Neonatal Phototherapy Unit, 21 CFR 880.5700, Class II, product code LBI; K160305 (dated 2016-04-14, received 2016-04-18, decision 2016-05-27); neoBLUE cozy K051869, blanket K103589/K182178, compact K160745 separate; UDI mapping pending",
+          "source": "K160305 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
-        "Official specs/IFU pending; configuration mapping pending; other NeoBLUE variants not yet enumerated"
+        "Official specs/IFU pending; configuration mapping pending; other NeoBLUE variants not yet enumerated",
+        "Irradiance numeric settings/wavelength not extracted; compact/blanket/cozy variants separate; UDI mapping pending"
       ],
       "quality_flags": [
-        "Multi-config UDI preserved; not one model"
+        "Multi-config UDI preserved; not one model",
+        "Upgraded C->B with K160305 official 510k"
       ]
     },
     {
