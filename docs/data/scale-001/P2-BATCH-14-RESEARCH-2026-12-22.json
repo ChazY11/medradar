@@ -343,7 +343,7 @@
       "model": "AED Plus",
       "category": "ecg_defibrillation",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -372,13 +372,43 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 14 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf3/K033474.pdf",
+          "title": "FDA K033474 510(k) Summary — ZOLL AED Plus (6 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Device description (K033474 p1)",
+          "value": "Lightweight, portable, battery-powered semi-automatic external defibrillator using voice prompts and visual icons; ZOLL Rectilinear Bi-Phasic waveform; analyzes ECG and advises shock; periodic self-test and readiness indication; intended for trained emergency responders",
+          "source": "K033474 p1",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Indications (p2)",
+          "value": "For personnel qualified by training in BLS/ALS or other physician-authorized emergency response to defibrillate victims of cardiac arrest; use when suspected cardiac arrest lacks circulation: unconsciousness, absence of normal breathing, absence of pulse or signs of circulation; children/infants <8 years or <55 lb (25 kg) should use ZOLL AED Plus Pediatric Electrodes; do not delay therapy to determine exact age/weight",
+          "source": "K033474 p2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory classification discrepancy",
+          "value": "K033474 summary p1 lists 21 CFR 870.1025 (AED) and 870.2360 (multifunction ECG electrodes), Class III, product codes MKJ/MLN; FDA clearance letter lists 21 CFR 870.5310; both values retained from the PDF — do not silently reconcile",
+          "source": "K033474 p1 & clearance letter",
+          "status": "documented_source_discrepancy"
+        },
+        {
+          "name": "Variant/software boundaries",
+          "value": "K033474 = ZOLL AED Plus (semi-automatic; 2004); K120406 = ZOLL Fully Automatic AED Plus (2012); K091561 = V5.32 software; K110154 = 2010 AHA guidelines software update. These are separate records and must not be merged into one variant",
+          "source": "openFDA 510k query + K033474",
+          "status": "regulatory_boundary"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Energy joule levels not stated in K033474 summary; do not infer",
+        "Official ZOLL product page numeric specs not extracted",
+        "UDI 49 variants mapping pending"
       ],
       "quality_flags": [
         "Exact UDI matches; variant/config boundaries preserved"
