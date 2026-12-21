@@ -60,6 +60,8 @@ date 与一手记录相差 ≤ ±`SAME_EVENT_DAYS` 天），drifted / unverifiab
 注意见证记录是「该查询最近的一手记录」，对 HawkOne 是 2022 年那条召回、不是样本描述的那次——所以这一行量
 的是「一手来源当天打印的那条记录，我们看到了没有」，不是「样本描述的那次事件我们看到了没有」。
 
+**见证日期的分子要指得到它数的那一行。** `witness_same_event` 只说「有匹配」，而分行列表印的始终是按样本 date 选的 `best`——合成台账（样本 date 2024-09-01、见证日期 2022-01-19；库里有世界日期 2022-01-20、2022-01-22 首次观测的召回与另一条世界日期 2025-06-03 的召回）实测：主行印「世界日期 2025-06-03 … 另一件事」，上一行却写「只算一手来源见证记录的日期 1/1」——分子的行在列表里找不到，印出来的那条属于另一件事。现在同一条匹配行以 `witness_best` 随结果返回（选取规则与其余同事件行相同：最早观测优先），CLI 在主行下印 `↑ 一手见证日期 …` 一行带它自己的世界日期、时延与依据；`other_event_witness_same` 计数「手填 date 判另一件事、一手见证日期判同一件事」的行，并在「其中：」行里说出来——否则「另一件事」读起来像「库里没有这件事的记录」，而上一行刚刚数到了一条。
+
 **同一件事有多行时，时延取最早被观测到的那一行。** 时延是**披露 → 发现**，发现时刻是语料第一次见到它的
 时间。同一件事在库里常有多行（原公告 + 转载/再版/不同来源），按世界日期离样本 date 最近来选会报到哪一行的
 观测时间取决于重复行的世界日期：合成台账（样本 date 2024-02-05）实测，一条 2024-02-04 披露、2024-02-07
@@ -67,7 +69,7 @@ date 与一手记录相差 ≤ ±`SAME_EVENT_DAYS` 天），drifted / unverifiab
 把时延印成 **696.0 天**（`git show HEAD:tools/ops/recall_baseline.py` 跑同一台账复现）。现在
 只在**同一件事**（世界日期在样本 date ± `SAME_EVENT_DAYS` 内）的行之间比较，取 `first_observed_at` /
 `first_detected_at` 最早的一行；没有观测时间的同一件事行不能排在带观测时间的行前面；观测时间并列时按
-世界日期距离、再按 id 定序。另一件事的行（世界日期在 ±90 天之外）即使观测得更早也不参与比较。
+世界日期距离、再按 id 定序。另一件事的行（世界日期在 ±90 天之外）即使观测得更早也不参与比较。见证日期匹配的行（`witness_best`）用同一规则选取。
 
 只读。用法：
 
@@ -416,6 +418,7 @@ def search(connection: sqlite3.Connection, event: dict, witness_date: str | None
                 # record's date) rather than null - null is for "no witness date to judge against".
                 "witness_date": witness_iso,
                 "witness_same_event": False if witness is not None else None,
+                "witness_best": None,
                 # Why it is missing, not just that it is. `company_only_rows` / `product_only_rows` count whole
                 # rows in the corpus that satisfy **one** word list; both nonzero means the words are in
                 # different titles (a shape problem, fixable); both zero means the pair is not in the corpus
@@ -462,74 +465,112 @@ def search(connection: sqlite3.Connection, event: dict, witness_date: str | None
         return (row_world is not None and ref is not None
                 and abs((row_world - ref).total_seconds()) <= SAME_EVENT_DAYS * 86400)
 
-    if date is not None and any(_is_same_event(item) for item in candidates):
-        # **Earliest observation wins**, not the row nearest the sample date. `时延` is disclosure → discovery,
-        # so when several rows are the same event the number is the first time the corpus met it. Ranking by
-        # world-date proximity reported the latency of whichever duplicate sat nearest the sample date:
-        # measured on a synthetic ledger (sample date 2024-02-05) holding a 2024-02-04 disclosure first
-        # observed 2024-02-07 (3.0 天) beside a later duplicate of the same recall, world date 2024-02-05,
-        # first observed 2026-01-01: the HEAD ranking printed **696.0 天**. A row with no observation time
-        # cannot be the discovery while another same-event row
-        # carries one; ties break on world-date distance, then id, so the choice is deterministic.
-        same_event = True
-        with_clock = [item for item in candidates if _is_same_event(item) and _seen(item) is not None]
+    def _best_same_event(items: list[dict], reference: datetime) -> dict:
+        """**Earliest observation wins**, not the row nearest the reference date.
+
+        `时延` is disclosure → discovery, so when several rows are the same event the number is the first
+        time the corpus met it. Ranking by world-date proximity reported the latency of whichever duplicate
+        sat nearest the reference date: measured on a synthetic ledger (sample date 2024-02-05) holding a
+        2024-02-04 disclosure first observed 2024-02-07 (3.0 天) beside a later duplicate of the same recall,
+        world date 2024-02-05, first observed 2026-01-01: the old ranking printed **696.0 天**. A row with no
+        observation time cannot be the discovery while another same-event row carries one; ties break on
+        world-date distance, then id, so the choice is deterministic. Used for the sample's own date and for
+        the primary-source witness date, so both denominators pick rows by the same rule.
+        """
+        with_clock = [item for item in items if _seen(item) is not None]
         if with_clock:
-            best = min(with_clock, key=lambda item: (_seen(item).timestamp(),
-                                                     abs((_world(item) - date).total_seconds()),
+            return min(with_clock, key=lambda item: (_seen(item).timestamp(),
+                                                     abs((_world(item) - reference).total_seconds()),
                                                      str(item.get("id"))))
+        return min(items, key=lambda item: abs((_world(item) - reference).total_seconds()))
+
+    def _latency_of(item: dict) -> dict:
+        """Disclosure → discovery for **one** candidate row, from that row's own public date.
+
+        No public date, no latency: printing one against the sample's date is how a row labelled
+        「世界日期未核」 carried a confident number. Used for the row the report shows and for the row the
+        witness date matched, so both print the column under the same rules.
+        """
+        disclosed = disclosed_basis = None
+        for basis_name, raw in item.get("disclosed", ()):
+            disclosed = _parse_or_none(raw)
+            if disclosed is not None:
+                disclosed_basis = basis_name
+                break
+        seen = _parse_or_none(item.get("seen_at"))
+        latency = conflict = None
+        if disclosed is None:
+            missing = "disclosed"
+        elif seen is None:
+            missing = "observed"
+        elif seen < disclosed:
+            # `first_observed_at` before the row's own publication date: the two dates contradict each other,
+            # and a negative number is a data problem, not a discovery speed. Measured on a synthetic ledger
+            # 2026-12-19: a row read exactly this way printed 「同事件时延中位数 -14.0 天」 and the negative
+            # entered the median as if it were the fastest discovery in the sample. No number, and the line
+            # names the two dates that clash.
+            missing = "observed_before_disclosed"
+            conflict = {"disclosed_date": disclosed.strftime("%Y-%m-%d %H:%M UTC"),
+                        "seen_date": seen.strftime("%Y-%m-%d %H:%M UTC"),
+                        "disclosed_basis": disclosed_basis, "seen_basis": item.get("seen_basis")}
         else:
-            best = min((item for item in candidates if _is_same_event(item)), key=_rank)
+            missing = None
+            latency = round((seen - disclosed).total_seconds() / 86400, 1)
+        return {"latency_days": latency, "latency_missing": missing, "latency_conflict": conflict,
+                "latency_basis": (f"{disclosed_basis}→{item.get('seen_basis')}"
+                                  if latency is not None else None)}
+
+    same_candidates = [item for item in candidates if _is_same_event(item)] if date is not None else []
+    if same_candidates:
+        same_event = True
+        best = _best_same_event(same_candidates, date)
     else:
         # `None` when the sample's own date is unusable: not judged, which is neither "this event" nor "another".
         same_event = None if date is None else False
         best = min(candidates, key=_rank)
     world = _world(best)
+    latency = _latency_of(best)
 
-    # Disclosure → discovery, from this row's own public date. No public date, no latency: printing one against
-    # the sample's date is how a row labelled 「世界日期未核」 carried a confident number.
-    disclosed = disclosed_basis = None
-    for basis_name, raw in best.get("disclosed", ()):
-        disclosed = _parse_or_none(raw)
-        if disclosed is not None:
-            disclosed_basis = basis_name
-            break
-    seen = _parse_or_none(best.get("seen_at"))
-    latency = conflict = None
-    if disclosed is None:
-        missing = "disclosed"
-    elif seen is None:
-        missing = "observed"
-    elif seen < disclosed:
-        # `first_observed_at` before the row's own publication date: the two dates contradict each other, and a
-        # negative number is a data problem, not a discovery speed. Measured on a synthetic ledger 2026-12-19: a
-        # row read exactly this way printed 「同事件时延中位数 -14.0 天」 and the negative entered the median as if
-        # it were the fastest discovery in the sample. No number, and the line names the two dates that clash.
-        missing = "observed_before_disclosed"
-        conflict = {"disclosed_date": disclosed.strftime("%Y-%m-%d %H:%M UTC"),
-                    "seen_date": seen.strftime("%Y-%m-%d %H:%M UTC"),
-                    "disclosed_basis": disclosed_basis, "seen_basis": best.get("seen_basis")}
-    else:
-        missing = None
-        latency = round((seen - disclosed).total_seconds() / 86400, 1)
+    # **Which row the witness-date denominator counted.** `witness_same_event` says a row within ±90 天 of the
+    # witness date exists, but the line printed for the event showed `best` - the row nearest the **sample's**
+    # date - so a drifted row read `世界日期 2025-06-03 ... · 另一件事` while the witness line above it said
+    # `同事件发现·只算一手来源见证记录的日期 1/1 (100.0%)`. Measured on a synthetic ledger 2026-12-21
+    # (HawkOne sample 2024-09-01, witness 2022-01-19; ledger holds a 2022-01-20 recall observed 2022-01-22
+    # and a 2025-06-03 recall): the witness numerator had no row behind it the reader could see, and the row
+    # it did show belonged to another event. The matching row is now picked by the same earliest-observation
+    # rule and carried as `witness_best`, with its own latency, so the numerator is traceable to a record.
+    witness_same_items = ([item for item in candidates if _is_same_event(item, witness)]
+                          if witness is not None else [])
+    witness_best = None
+    if witness_same_items:
+        picked = _best_same_event(witness_same_items, witness)
+        picked_world = _world(picked)
+        witness_best = {"id": picked.get("id"), "kind": picked.get("kind"), "source": picked.get("source"),
+                        "title": picked.get("title"),
+                        "world_date": picked_world.strftime("%Y-%m-%d") if picked_world is not None else None,
+                        **_latency_of(picked)}
+
     # `world_date` is the *parsed* date (or None): a malformed `event_at` must read as "not verified",
     # not be passed to the report as a raw string that then prints as 「另一件事」.
     return {"id": event["id"], "found": True, "best": best,
             "sample_date_invalid": date is None,
             "sample_words_invalid": False, "sample_words_problem": None,
             "world_date": world.strftime("%Y-%m-%d") if world is not None else None,
-            "latency_days": latency,
-            "latency_missing": missing,
-            "latency_conflict": conflict,
-            "latency_basis": (f"{disclosed_basis}→{best.get('seen_basis')}"
-                              if latency is not None else None),
+            "latency_days": latency["latency_days"],
+            "latency_missing": latency["latency_missing"],
+            "latency_conflict": latency["latency_conflict"],
+            "latency_basis": latency["latency_basis"],
             "observations": len(hits), "events": len(event_hits),
             "same_event": same_event,
             "date_agrees_with_world": same_event,
             # Judged on the primary-source witness record's own date, by the same ±SAME_EVENT_DAYS rule. `None`
             # when there is no witness date (no artifact, stale artifact, unverifiable row, unparseable date).
             "witness_date": witness_iso,
-            "witness_same_event": (any(_is_same_event(item, witness) for item in candidates)
-                                   if witness is not None else None)}
+            "witness_same_event": bool(witness_same_items) if witness is not None else None,
+            # The corpus row that judgment rests on (earliest observation among the witness-date matches), or
+            # None when this row is not a witness-date hit. `witness_same_event` alone named a numerator no
+            # row in the listing could be matched to.
+            "witness_best": witness_best}
 
 
 def run(db: str, baseline_path: str) -> dict:
@@ -663,6 +704,13 @@ def run(db: str, baseline_path: str) -> dict:
             "other_event": sum(1 for item in results
                                if item["found"] and item.get("world_date")
                                and item.get("same_event") is False),
+            # Rows the hand-typed date calls another event and the primary-source witness date calls the same
+            # one. Both judgments are true of different dates; counted so the 「另一件事」 line cannot read as
+            # "no record of this event was found" while the witness line above it counted one.
+            "other_event_witness_same": sum(1 for item in results
+                                            if item["found"] and item.get("world_date")
+                                            and item.get("same_event") is False
+                                            and item.get("witness_same_event") is True),
             "world_date_unverified": sum(1 for item in results
                                          if item["found"] and not item.get("world_date")),
             "results": results}
@@ -677,6 +725,24 @@ def _drift_text(days) -> str:
     if not isinstance(days, int) or isinstance(days, bool):
         return "天数未记"
     return "0 天" if days == 0 else f"{days:+d} 天"
+
+
+def _latency_text(item: dict) -> str:
+    """The latency cell of a listing row: a number, or **which** clock is missing.
+
+    Shared by the row the report shows and the `↑` line printing the row the witness date matched, so the
+    witness line cannot print a latency under rules the main line does not use.
+    """
+    if item.get("latency_days") is None:
+        reason = item.get("latency_missing")
+        clash = item.get("latency_conflict")
+        if reason == "observed_before_disclosed" and clash:
+            return (f"时延 未核（观测 {clash['seen_date'][:10]} 早于公开日期"
+                    f" {clash['disclosed_date'][:10]}）")
+        if reason == "observed":
+            return "时延 未核（无观测时间）"
+        return "时延 未核（无公开日期）"
+    return f"时延 {item['latency_days']:>8.1f} 天（{item['latency_basis']}）"
 
 
 def _miss_note(item: dict) -> str:
@@ -833,6 +899,11 @@ def main(argv: list[str] | None = None) -> int:
     if report["world_date_unverified"]:
         kinds.append(f"世界日期未核 {report['world_date_unverified']} 条"
                      f"（行里没有可用日期，判不了是不是同一件事——不是没发现）")
+    if report.get("other_event_witness_same"):
+        # Not a fourth judgement: the same rows, read against the date a primary source printed. Without this
+        # note 「另一件事」 reads as "the corpus has no record of this event" while the witness line counts one.
+        kinds.append(f"其中 {report['other_event_witness_same']} 条按一手见证记录的日期是同一件事"
+                     f"（样本手填的 date 把他们算成另一件事；命中行走见下方 ↑ 行）")
     if kinds:
         print("其中：" + " · ".join(kinds))
     if report["sample_date_invalid"]:
@@ -876,20 +947,18 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 agrees = "世界日期未核"
             world = item.get("world_date") or "—"
-            if item.get("latency_days") is None:
-                reason = item.get("latency_missing")
-                clash = item.get("latency_conflict")
-                if reason == "observed_before_disclosed" and clash:
-                    late = (f"时延 未核（观测 {clash['seen_date'][:10]} 早于公开日期"
-                            f" {clash['disclosed_date'][:10]}）")
-                elif reason == "observed":
-                    late = "时延 未核（无观测时间）"
-                else:
-                    late = "时延 未核（无公开日期）"
-            else:
-                late = f"时延 {item['latency_days']:>8.1f} 天（{item['latency_basis']}）"
             print(f"  ✓ {item['id']:<26} {best['kind']:<11} {best['source']:<20} "
-                  f"世界日期 {world:<10} {late} · {agrees} · {best['title'][:36]}")
+                  f"世界日期 {world:<10} {_latency_text(item)} · {agrees} · {best['title'][:36]}")
+            # The row the witness-date numerator rests on. Without it a drifted row printed the sample-date
+            # nearest row (`另一件事`) and nothing behind 「只算一手来源见证记录的日期 1/1」.
+            witness_best = item.get("witness_best")
+            if witness_best:
+                print(f"    ↑ 一手见证日期 {item.get('witness_date')}：同一件事 · "
+                      f"{str(witness_best.get('kind') or ''):<11} "
+                      f"{str(witness_best.get('source') or ''):<20} "
+                      f"世界日期 {str(witness_best.get('world_date') or '—'):<10} "
+                      f"{_latency_text(witness_best)} · "
+                      f"{str(witness_best.get('title') or '')[:36]}")
         elif item.get("sample_date_invalid"):
             print(f"  ✗ {item['id']:<26} 未发现 · 样本日期不可用（这条未计入发现率分母）"
                   f"{_miss_note(item)}")
