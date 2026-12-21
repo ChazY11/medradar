@@ -1,0 +1,410 @@
+{
+  "schema": "medradar.scale-001.p2-batch.v1",
+  "batch": "P2-BATCH-10",
+  "generated_at": "2026-12-22",
+  "target_count": 10,
+  "exact_udi_targets": 2,
+  "products": [
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-107",
+      "brand": "Edan",
+      "model": "F6",
+      "category": "neonatal_maternal",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "Brand query returned 22 records but no exact Edan F6 match confirmed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 10 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-108",
+      "brand": "Sunray",
+      "model": "F30",
+      "category": "neonatal_maternal",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "Brand query returned 18 records but no exact Sunray F30 match confirmed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 10 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-109",
+      "brand": "Contec",
+      "model": "CMS800G",
+      "category": "neonatal_maternal",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 10 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-110",
+      "brand": "Toitu",
+      "model": "MT-610",
+      "category": "neonatal_maternal",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 10 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-111",
+      "brand": "GE HealthCare",
+      "model": "Panda iRes Warmer",
+      "category": "neonatal_maternal",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "openFDA UDI exact query returned no confirmed match; no UDI fabricated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 10 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-112",
+      "brand": "GE HealthCare",
+      "model": "Giraffe OmniBed",
+      "category": "neonatal_maternal",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "Brand query returned 1 record but no exact Giraffe OmniBed match confirmed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 10 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-113",
+      "brand": "Dräger",
+      "model": "Babytherm 8004",
+      "category": "neonatal_maternal",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "2M22370",
+            "udi_di": "04048675419228/04048675041382",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 1,
+        "udi_di": "04048675419228/04048675041382",
+        "status": "exact_udi_found",
+        "note": "Exact UDI match; variants separated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 10 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI match"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-114",
+      "brand": "Dräger",
+      "model": "Isolette 8000",
+      "category": "neonatal_maternal",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [
+          {
+            "model": "MU20602 (Isolette 8000 plus)",
+            "udi_di": "04048675020530",
+            "mri": "Labeling does not contain MRI Safety Information"
+          },
+          {
+            "model": "MU20600 (Isolette 8000 Infant Incubator)",
+            "udi_di": "04049098000178",
+            "mri": "MR Unsafe"
+          }
+        ],
+        "exact_udi_count": 2,
+        "udi_di": "04048675020530",
+        "status": "exact_udi_found",
+        "note": "Exact UDI match; variants separated"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 10 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "Exact UDI match"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-115",
+      "brand": "Atom Medical",
+      "model": "Incu i",
+      "category": "neonatal_maternal",
+      "research_priority": "P2",
+      "grade": "C",
+      "identity": {
+        "udi_matches": [],
+        "exact_udi_count": 0,
+        "udi_di": null,
+        "status": "no_exact_udi",
+        "note": "Only oxygen sensor accessory for Dual Incu i (60859, UDI 04942962608596/14942962608593) matched; accessory excluded; no Incu i machine UDI confirmed"
+      },
+      "sources": [
+        {
+          "url": "https://api.fda.gov/device/udi.json",
+          "title": "openFDA UDI P2 batch 10 (2026-12-22)",
+          "evidence_grade": "A"
+        }
+      ],
+      "parameters": [],
+      "not_verified": [
+        "Official product page/spec/IFU not extracted",
+        "510(k)/regulatory records not individually verified",
+        "Numeric parameters pending"
+      ],
+      "quality_flags": [
+        "No exact UDI; C-level gap"
+      ]
+    },
+    {
+      "schema": "medradar.scale-001.p2-research-card.v1",
+      "product_id": "SCALE-001-104",
+      "brand": "Philips",
+      "model": "Avalon FM30",
+      "category": "neonatal_maternal",
+      "research_priority": "P2",
+      "grade": "B",
+      "identity": {
+        "udi_di": "00884838000414",
+        "manufacturer": "Philips Medizin Systeme Böblingen GmbH",
+        "model": "Avalon FM30 Fetal Monitor",
+        "catalog": "862199",
+        "k_numbers": [
+          "K140535",
+          "K111083",
+          "K092028"
+        ]
+      },
+      "sources": [
+        {
+          "url": "https://acc.philips.com.ph/healthcare/product/HC862199/avalon-fm30-patient-monitor",
+          "title": "Philips Avalon FM30 Fetal Monitor official product page Specifications (Philippines/English)",
+          "verification": "download 200 HTML; parsed specifications section"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "Patient type",
+          "value": "Fetal and maternal",
+          "source": "official page Specifications",
+          "status": "verified"
+        },
+        {
+          "name": "Waveforms/parameters",
+          "value": "Not for diagnostic use; DECG, MECG; external fetal parameters US/Toco; internal fetal parameters DECG, IUP; Smart Pulse standard; cross channel verification standard; fetal movement profile standard",
+          "source": "official page Specifications",
+          "status": "verified"
+        },
+        {
+          "name": "FHR capacity",
+          "value": "Up to three fetal heart rates (FHR)",
+          "source": "official page Specifications",
+          "status": "verified"
+        },
+        {
+          "name": "Twin/triplets",
+          "value": "Twin capability standard; triplets capability optional",
+          "source": "official page Specifications",
+          "status": "verified"
+        },
+        {
+          "name": "Interfaces",
+          "value": "PS/2 interfaces optional; system interface optional Serial, LAN; NST timer standard; NST trace interpretation optional",
+          "source": "official page Specifications",
+          "status": "verified"
+        },
+        {
+          "name": "Data buffer",
+          "value": "Up to one hour",
+          "source": "official page Specifications",
+          "status": "verified"
+        },
+        {
+          "name": "Weight",
+          "value": "11.2 lb /5.1 kg without battery option; 11.7 lb/5.3 kg with battery option",
+          "source": "official page Specifications",
+          "status": "verified"
+        },
+        {
+          "name": "Display",
+          "value": "6.5 in/16.51 cm monitor screen; touchscreen operation standard",
+          "source": "official page Specifications",
+          "status": "verified"
+        },
+        {
+          "name": "Battery",
+          "value": "Operating time optional up to four hours",
+          "source": "official page Specifications",
+          "status": "verified",
+          "conditions": "optional battery, up to 4 hours"
+        }
+      ],
+      "quality_audit": {
+        "identity": "exact UDI 00884838000414 and catalog 862199",
+        "model_boundary": "Avalon FM30 only; do not fill from FM20/FM40/FM50",
+        "note": "page says waveforms not for diagnostic use; preserve label boundary"
+      },
+      "not_verified": [
+        "Official product page specs extracted; full IFU not obtained",
+        "No independent clinical validation"
+      ],
+      "quality_flags": [
+        "Promoted from blind-test independent extraction; all model boundaries preserved"
+      ]
+    }
+  ]
+}
