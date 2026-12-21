@@ -473,7 +473,7 @@
       "model": "ESG-400",
       "category": "surgical_energy_robotics",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -486,16 +486,36 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 15 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K203682.pdf",
+          "title": "FDA K203682 510(k) — Olympus Electrosurgical Generator ESG-400 and Accessories (19 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K203682)",
+          "value": "ESG-400 is an electrosurgical generator intended for tissue cutting and coagulation in open, laparoscopic and endoscopic surgery in conjunction with electrosurgical accessories and ancillary equipment; prescription use",
+          "source": "K203682 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/scope boundary",
+          "value": "Electrosurgical Cutting and Coagulation Device and Accessories, 21 CFR 878.4400, Class II, product code GEI; K203682 decision 2021-05-17; applicant Olympus Winter & Ibe GmbH; K203682 also covers POWERSEAL Curved Jaw Sealer and Divider, Double Action (PS-0523CJDA/PS-0537CJDA/PS-0544CJDA), treated as accessories not merged into ESG-400 host; UDI not found/no fabrication; other Olympus generators separate",
+          "source": "K203682 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Host generator numeric output specs not extracted; POWERSEAL accessories kept separate; UDI not found; K203682 is 2021 clearance so earlier generator records not merged"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K203682 official 510k; accessory boundary retained"
       ]
     },
     {
