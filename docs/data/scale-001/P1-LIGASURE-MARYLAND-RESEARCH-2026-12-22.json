@@ -56,19 +56,47 @@
       "title": "LigaSure Maryland family technical sheet (official Medtronic PDF; referenced)",
       "access": "search result; not parsed this round",
       "evidence_grade": "C"
+    },
+    {
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf17/K170869.pdf",
+      "title": "FDA K170869 510(k) — LigaSure Maryland Jaw Sealer/Divider One-step Sealing, Nano-coated (6 pages)",
+      "evidence_grade": "A"
     }
   ],
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "Device description (K170869 p2)",
+      "value": "LigaSure Maryland Jaw Sealer/Divider One-step Sealing, Nano-coated (LF19XX): sterile, single-use, coated, hand-held bipolar vessel sealing devices for use with Covidien electrosurgical generators with vessel sealing capabilities; ligate (seal) and divide (cut) vessels, tissue bundles and lymphatics clamped between jaws, grasp tissue, blunt dissection during general surgical procedures using radiofrequency (RF) energy; hand-actuated lever opens/closes jaws; single activation button in handle; three shaft lengths 23, 37, 44 cm; no software",
+      "source": "K170869 p2",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Indications/limitations (K170869)",
+      "value": "Bipolar electrosurgical instrument for minimally invasive or open surgical procedures where ligation/division of vessels, tissue bundles and lymphatics is desired; vessels (arteries and veins) up to and including 7 mm; general surgery and specialties urologic, vascular, thoracic, gynecologic; procedures include Nissen fundoplication, colectomy, cholecystectomy, adhesiolysis, hysterectomy, oophorectomy etc.; not shown effective for tubal sterilization or tubal coagulation; do not use for these procedures",
+      "source": "K170869 Indications for Use",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Regulatory/brand",
+      "value": "21 CFR 878.4400 Electrosurgical cutting and coagulation device and accessories; Class II; product code GEI; applicant Covidien LP (Medtronic); brand corrected from Ethicon to Covidien/Medtronic in SCALE-001-174 (PR 1958); K181085/K223158/K261070 later records separate; UDI NSLX137C/145C/120L mapping pending",
+      "source": "K170869 p1",
+      "status": "verified_regulatory"
+    }
+  ],
   "not_verified": [
     "Exact UDI for LigaSure Maryland under Covidien/Medtronic not queried successfully yet",
     "Official numeric specs (seal plate width 4.8 mm? shaft lengths, vessel diameter) not parsed; search snippets only",
     "Do not mix Maryland thoracic, XP, RAS, remanufactured Stryker variants",
-    "Target list brand/manufacturer correction must be applied to target-products-200.json row SCALE-001-174"
+    "Target list brand/manufacturer correction must be applied to target-products-200.json row SCALE-001-174",
+    "K170869 covers LF19XX 23/37/44 cm; exact UDI model mapping to shaft lengths not confirmed",
+    "Decision date not extracted from PDF header",
+    "K181085/K223158/K261070 later variants separate"
   ],
-  "grade": "C",
+  "grade": "B",
   "quality_flags": [
     "Critical brand correctness finding: LigaSure Maryland is Covidien/Medtronic, not Ethicon; target seed brand attribution wrong",
     "Ethicon+LigaSure UDI 404 confirms mismatch",
-    "Different LigaSure Maryland variants (standard/thoracic/XP/RAS/reprocessed) are separate clearances; do not combine"
+    "Different LigaSure Maryland variants (standard/thoracic/XP/RAS/reprocessed) are separate clearances; do not combine",
+    "Upgraded C->B with K170869 510k; brand Covidien/Medtronic preserved"
   ]
 }
