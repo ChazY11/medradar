@@ -17,3 +17,14 @@
 2. 查 P230017 SSED/IFU 取得适应证、临床终点与安全性数据；
 3. 将 PSCC100 与发生器/配件型号边界分开，不把配件或其他 PFA 产品参数归到目标导管；
 4. 完成后升级为 A/B 级标准产品档案，未核实项保持 unverified。
+
+
+## 2026-12-22 官方产品页补充（Chrome/CDP 读取）
+- 型号/订货：PSCC100 = PulseSelect PFA catheter；PSG100 = PulseSelect PFA generator。
+- 导管：9 电极（sense/ablate/pace）、25 mm 环路、9 Fr over-the-wire 双向可调弯轴、固定电极间距、20° 前倾。
+- 接触反馈：发生器显示实时组织接触；阻抗型 proximity indicator，单电极灵敏度、可配置阈值、自动基线阻抗、内置消融计数器。
+- 发生器：自动过流检测、可选 R 波门控、膈神经测试脉冲。
+- 兼容：FlexCath Contour 10 Fr 可调弯鞘；FlexCath Cross 经房间隔方案。
+- 页面适应证：药物难治、复发性、症状性阵发性 AF 及持续性 AF（厂商页面 FAQ）。
+- 页面临床摘要（C级厂商声明，不是独立复核）：PULSED AF 每队列主要安全事件率 0.7%；急性 PVI 1200/1200（100%）；全部 PV 在 <30 秒总能量应用内隔离。
+- 限制：FDA P230017B PDF 本次404；官方规格PDF未成功解析；完整 IFU/禁忌/MRI 条件未提取；临床数据为厂商页面摘要，不能当作头对头或独立证据。
