@@ -1,6 +1,6 @@
 # 首批新增目标研究看板（2026-12-22 更新）
 
-说明：首批20款中的10个新增目标均已建立独立研究卡；另有盲测/额外目标 Canon Aplio i800 单列。等级按证据深度，不按页数/字数；未取得IFU/数值规格者保持待补，不编造。
+说明：200清单中全部20个P1新增目标均已建立独立研究卡（第一梯队10 + 第二梯队10）；另有盲测/额外目标 Canon Aplio i800 单列。等级按证据深度，不按页数/字数；未取得IFU/数值规格者保持待补，不编造。
 
 ## 首批10个新增目标
 | 目标 | 身份/UDI | 已核实资料 | 剩余缺口 | 等级 |
@@ -24,3 +24,17 @@
 - Newhost工程仓库仍为旧提交 a7e453e1，未见实际scale-001自动抽取流水线产物；交接文件通过Newhost exec从GitHub raw下载同步。
 - ANVISA操作手册（A9/Aplio）在tc、本地Chrome、Newhost均返回403；Canon全球页404/美国页空白；不绕过访问控制。
 - 所有未取得项保持unverified；不填造UDI/页码/参数。
+
+## 第二梯队P1（10个新增目标，全部已建卡）
+| 目标 | 等级 | 已核实 | 剩余缺口 |
+|---|---|---|---|
+| Abbott Volt PFA | C | PMA P250022（13条openFDA记录）；官方页8-spline balloon-in-basket、AutoMark/eField、Current PFA Generator集成接触显示；适应证PAF/持续<1年 | UDI、官方完整规格/SSED/IFU |
+| Masimo Radius-7 | B | UDI 9903/9916/9664；120页官方手册：可穿戴连续SpO2/PR/Pi/PVi+可选SpHb/SpCO/SpOC/SpMet、Bluetooth to Root、802.11 a/b/g、126.2×63.2×27.2mm、电池93g/仪表67g、5–35°C | accuracy表、UDI型号映射、报警限制 |
+| Dräger Evita V500 | B | UDI未确认；4页2010官方datasheet：成人/儿童/新生儿；VT成人0.1–3.0L/儿童0.02–0.3L/新生儿0.002–0.1L；Pinsp1–95/Pmax2–100/PEEP0–50/FiO2 21–100%；V500约16kg、C500 17"触屏约7kg | 精确UDI、当前IFU/软件、2010资料时效 |
+| Dräger Apollo | B | UDI未确认；4页SW V4.5官方资料：165kg、59.1×31.5×31.5in、100–127VAC/12.8A、电池30min最短/90max、新鲜气体0–12L/min、VT20–1400mL（高级5–1400）、PEEP0–20、Pinsp/Pmax≤70、RR3–100、I:E max5:1、Tinsp0.2–6.7s、吸气流150L/min | 精确UDI、当前IFU/软件版本、报警 |
+| Philips HeartStart XL+ | C | K110825（2012-02-16）、K133659（2015-01-23 ETCO2）；官方页HCNOCTN88 HTTP200但规格JS；UDI查询仅SLA电池附件（已排除） | 整机UDI、官方数值规格、IFU |
+| GE Voluson E8 | C | UDI 4版本：BT16 00840682100137、BT17 00840682117944、BT18 00840682123945、BT21 00195278016829；K142472/K112213家族 | 官方数值规格/IFU、BT版本性能、不得混用E10/Signature |
+| Covidien/Medtronic LigaSure Maryland | C | 品牌纠错落地（非Ethicon）；K170869/K181085/K223158/K261070；官方Medtronic页/技术表线索 | UDI（需Covidien/Medtronic字段）、官方数值规格；区分标准/Thoracic/XP/RAS |
+| Philips IntelliVue MX700 | C | UDI 00884838029088（catalog865241）；MR Unsafe；K161531；官方中国页：15"宽屏、iPC集成平台 | 数值规格/IFU；与MX750/850分开 |
+| GE Corometrics 259cx | C | UDI 00840682116367（brand COROMETRICS 250CX SERIES/model259CX）；K072976；与250cx基础分列 | GE官方页403；数值规格/IFU、259CX配置差异 |
+| BD Alaris 8100 Pump Module | C | 8100是Pump Module非PC Unit；K243855系统级（2025-04-24）；FDA 2025召回记录id214407(Class1)/216847(Class2)作为安全信号 | 精确UDI、BD官方规格/手册、召回归因/纠正、模块独立许可 |
