@@ -12,7 +12,7 @@
       "model": "LIFEPAK CR2",
       "category": "ecg_defibrillation",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -36,13 +36,43 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 15 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf17/P170018B.pdf",
+          "title": "FDA P170018B SSED — LIFEPAK CR2 Defibrillator (16 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "PMA/device identity (p1)",
+          "value": "PMA P170018; trade name LIFEPAK CR2 Defibrillator; generic Automated External Defibrillator; product code MKJ; applicant Physio-Control, Inc.; FDA notice of approval December 21, 2018; small lightweight battery-powered AED for minimally trained responders",
+          "source": "P170018B SSED p1",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Indications/contraindications (p1)",
+          "value": "Indicated for patients 1 year of age and older in cardiopulmonary arrest who are unresponsive (unconscious), not breathing normally and show no signs of circulation (e.g., no pulse/cough/movement); cprCOACH feedback technology indicated for cardiopulmonary arrest patients with CPR guidance per AHA Guidelines for age 1+; for personnel trained in operation; use with QUIK-STEP Pacing/ECG Defibrillation Electrodes and LIFEPAK CR2 Lithium Battery; contraindicated for conscious or responsive patients",
+          "source": "P170018B p1",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device features/energy (p2-3)",
+          "value": "Semiautomatic and fully automatic device models; Biphasic Truncated Exponential (BTE) waveform; Shock Advisory System (SAS); adult shock energy configurable 150–360 joules; child mode configurable 35–90 joules; cprINSIGHT Analysis Technology; cprCOACH Feedback Technology; dual language; pre-connected electrodes usable for adults and children; voice/graphics/tones/buttons",
+          "source": "P170018B p2-3",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Battery (p2)",
+          "value": "Non-rechargeable lithium manganese dioxide battery; typical capacity 166 shocks at 200 joules or 800 minutes of operation when power is on",
+          "source": "P170018B p2",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Official manufacturer page numeric table not extracted",
+        "UDI 11 configurations mapping pending (CR2 AED Lithium Battery accessory excluded)",
+        "No independent post-market clinical outcome analysis extracted"
       ],
       "quality_flags": [
         "Exact UDI match; variants/accessories separated"
