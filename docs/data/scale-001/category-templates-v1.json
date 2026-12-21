@@ -1,0 +1,1443 @@
+{
+  "schema": "medradar.scale-001.category-research-templates.v1",
+  "generated_at": "2026-12-21",
+  "principles": [
+    "每项数值必须绑定型号、单位、适用患者/配置条件与原始来源",
+    "不同来源数值不一致时拆分事实并标冲突",
+    "不以厂商首页、FDA身份、专利设想的未量产方案或同系列其他型号补值",
+    "页面/章节/摘录需真实核实；自动访问受限与真实404分开记录",
+    "每品类重点参数不同，禁止一套通用模板套所有设备"
+  ],
+  "categories": [
+    {
+      "category": "patient_monitor",
+      "category_zh": "患者监护仪",
+      "engineering_relevance": "显示/参数/报警/模块/接口/电池与报警安全",
+      "parameter_dictionary": [
+        {
+          "parameter_zh": "显示屏",
+          "parameter_en": "Display",
+          "unit_expected": "inch / px / touch",
+          "conditions_required": "尺寸/分辨率/触控/旋转，需注明型号与软件",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "监测参数",
+          "parameter_en": "Monitored parameters",
+          "unit_expected": "parameter list",
+          "conditions_required": "标明模块/软件版本/适用患者",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "采样及信号处理",
+          "parameter_en": "Sampling and signal processing",
+          "unit_expected": "Hz / algorithm",
+          "conditions_required": "滤波带宽/算法名称/验证方法，未公开写明",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "报警",
+          "parameter_en": "Alarms",
+          "unit_expected": "priority/response",
+          "conditions_required": "IEC 60601-1-8/报警关闭状态/优先级",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "模块扩展",
+          "parameter_en": "Module expansion",
+          "unit_expected": "slots/racks",
+          "conditions_required": "主机+模块架配置与兼容模块",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "数据接口",
+          "parameter_en": "Data interfaces",
+          "unit_expected": "port count/type",
+          "conditions_required": "LAN/USB/RS232/MSL/ECG sync等，按配置",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "网络连接",
+          "parameter_en": "Network connectivity",
+          "unit_expected": "protocol/security",
+          "conditions_required": "加密/证书/远程显示，需版本条件",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "电池",
+          "parameter_en": "Battery",
+          "unit_expected": "V / Ah / hours",
+          "conditions_required": "配置/亮度/负载条件",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "尺寸与重量",
+          "parameter_en": "Dimensions and weight",
+          "unit_expected": "mm/kg",
+          "conditions_required": "含/不含台车、附件，注明条件",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "性能验证",
+          "parameter_en": "Performance verification",
+          "unit_expected": "test result",
+          "conditions_required": "标准/测试条件/页码，不把SE等同临床优效",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        }
+      ],
+      "required_identity_fields": [
+        "product_id",
+        "brand",
+        "manufacturer",
+        "model",
+        "category",
+        "regulatory_identifiers",
+        "official_source_candidates",
+        "identity_confidence"
+      ],
+      "model_boundary_rules": [
+        "精确型号、地区型号/别名需映射到同一产品；禁止重复计数",
+        "同一UDI/型号字符串跨品牌必须核对brand/manufacturer",
+        "同系列其他型号参数不得填补缺失值",
+        "未公开字段写not_public；未核实写unverified"
+      ]
+    },
+    {
+      "category": "ventilator",
+      "category_zh": "呼吸机",
+      "engineering_relevance": "通气模式/潮气量/压力/流量/触发/报警/气源/患者范围/屏幕电池",
+      "parameter_dictionary": [
+        {
+          "parameter_zh": "患者范围",
+          "parameter_en": "Patient population",
+          "unit_expected": "weight/age",
+          "conditions_required": "成人/儿童/新生儿及最小体重",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "通气模式",
+          "parameter_en": "Ventilation modes",
+          "unit_expected": "mode list",
+          "conditions_required": "容量/压力/自主/无创/O2治疗，注明软件版本",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "潮气量",
+          "parameter_en": "Tidal volume",
+          "unit_expected": "mL",
+          "conditions_required": "分患者类型，注明BTPS/测量条件",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "压力范围",
+          "parameter_en": "Pressure ranges",
+          "unit_expected": "cmH2O",
+          "conditions_required": "Pinsp/PEEP/Pmax/Psupp，注明模式",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "流量",
+          "parameter_en": "Flow",
+          "unit_expected": "L/min",
+          "conditions_required": "吸气/呼气/测量量程分开，勿把波形量程当设置上限",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "氧浓度",
+          "parameter_en": "FiO2",
+          "unit_expected": "%",
+          "conditions_required": "范围与传感器类型/校准",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "触发机制",
+          "parameter_en": "Trigger",
+          "unit_expected": "L/min or flow",
+          "conditions_required": "流量触发/压力触发/灵敏度",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "监测与报警",
+          "parameter_en": "Monitoring and alarms",
+          "unit_expected": "unit",
+          "conditions_required": "分钟通气量/报警阈值/优先级",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "气源",
+          "parameter_en": "Gas supply",
+          "unit_expected": "psi/bar/L/min",
+          "conditions_required": "O2/Air压力与峰值流量，注明接口",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "屏幕与电池",
+          "parameter_en": "Display and battery",
+          "unit_expected": "inch/hour",
+          "conditions_required": "屏幕/分辨率；电池类型/配置/续航条件",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        }
+      ],
+      "required_identity_fields": [
+        "product_id",
+        "brand",
+        "manufacturer",
+        "model",
+        "category",
+        "regulatory_identifiers",
+        "official_source_candidates",
+        "identity_confidence"
+      ],
+      "model_boundary_rules": [
+        "精确型号、地区型号/别名需映射到同一产品；禁止重复计数",
+        "同一UDI/型号字符串跨品牌必须核对brand/manufacturer",
+        "同系列其他型号参数不得填补缺失值",
+        "未公开字段写not_public；未核实写unverified"
+      ]
+    },
+    {
+      "category": "anesthesia_machine",
+      "category_zh": "麻醉机",
+      "engineering_relevance": "麻醉通气模式/新鲜气体/蒸发器/气体监测/报警/废气/患者范围",
+      "parameter_dictionary": [
+        {
+          "parameter_zh": "适用患者",
+          "parameter_en": "Patient population",
+          "unit_expected": "age/weight",
+          "conditions_required": "成人/儿童/新生儿",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "通气模式",
+          "parameter_en": "Ventilation modes",
+          "unit_expected": "mode list",
+          "conditions_required": "VC/PC/SIMV/PSV/手动等",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "新鲜气体流量",
+          "parameter_en": "Fresh gas flow",
+          "unit_expected": "L/min",
+          "conditions_required": "O2/N2O/Air分别与总流量",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "蒸发器",
+          "parameter_en": "Vaporizer",
+          "unit_expected": "agent/concentration",
+          "conditions_required": "型号/互锁/温度补偿",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "呼吸回路",
+          "parameter_en": "Breathing system",
+          "unit_expected": "type",
+          "conditions_required": "循环/半开放/泄漏/阻力",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "气体监测",
+          "parameter_en": "Gas monitoring",
+          "unit_expected": "% / mmHg",
+          "conditions_required": "O2/CO2/麻醉剂识别/采样",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "潮气量/压力",
+          "parameter_en": "VT and pressure",
+          "unit_expected": "mL/cmH2O",
+          "conditions_required": "患者范围与条件",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "报警与安全",
+          "parameter_en": "Alarms and safety",
+          "unit_expected": "priority",
+          "conditions_required": "缺氧/窒息/回路脱落/报警优先级",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "废气处理",
+          "parameter_en": "Scavenging",
+          "unit_expected": "L/min",
+          "conditions_required": "接口/流量要求",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "电源与电池",
+          "parameter_en": "Power/battery",
+          "unit_expected": "W/min",
+          "conditions_required": "供电与备用时间条件",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        }
+      ],
+      "required_identity_fields": [
+        "product_id",
+        "brand",
+        "manufacturer",
+        "model",
+        "category",
+        "regulatory_identifiers",
+        "official_source_candidates",
+        "identity_confidence"
+      ],
+      "model_boundary_rules": [
+        "精确型号、地区型号/别名需映射到同一产品；禁止重复计数",
+        "同一UDI/型号字符串跨品牌必须核对brand/manufacturer",
+        "同系列其他型号参数不得填补缺失值",
+        "未公开字段写not_public；未核实写unverified"
+      ]
+    },
+    {
+      "category": "sensors_oximetry",
+      "category_zh": "医疗传感器及血氧",
+      "engineering_relevance": "测量原理/探头波长/SpO2精度/抗运动/灌注/信号处理/接口/兼容性",
+      "parameter_dictionary": [
+        {
+          "parameter_zh": "测量原理",
+          "parameter_en": "Measurement principle",
+          "unit_expected": "technology",
+          "conditions_required": "吸收光谱/算法/探头一代",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "血氧准确度",
+          "parameter_en": "SpO2 accuracy",
+          "unit_expected": "% arms",
+          "conditions_required": "范围/运动/低灌注条件",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "探头与兼容性",
+          "parameter_en": "Sensor compatibility",
+          "unit_expected": "model list",
+          "conditions_required": "兼容主机/探头型号/电缆",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "采样率",
+          "parameter_en": "Sampling rate",
+          "unit_expected": "Hz",
+          "conditions_required": "更新周期/滤波",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "运动伪影",
+          "parameter_en": "Motion performance",
+          "unit_expected": "% arms",
+          "conditions_required": "运动条件与测试方法",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "低灌注",
+          "parameter_en": "Low perfusion performance",
+          "unit_expected": "% arms",
+          "conditions_required": "灌注指数/条件",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "接口",
+          "parameter_en": "Interfaces",
+          "unit_expected": "type",
+          "conditions_required": "串口/网络/模拟输出",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "患者范围",
+          "parameter_en": "Patient population",
+          "unit_expected": "age/weight",
+          "conditions_required": "成人/儿童/新生儿",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "报警",
+          "parameter_en": "Alarms",
+          "unit_expected": "priority",
+          "conditions_required": "低氧/低脉率/探头脱落",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "验证",
+          "parameter_en": "Verification",
+          "unit_expected": "standard",
+          "conditions_required": "临床/台架/IEC标准与页码",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        }
+      ],
+      "required_identity_fields": [
+        "product_id",
+        "brand",
+        "manufacturer",
+        "model",
+        "category",
+        "regulatory_identifiers",
+        "official_source_candidates",
+        "identity_confidence"
+      ],
+      "model_boundary_rules": [
+        "精确型号、地区型号/别名需映射到同一产品；禁止重复计数",
+        "同一UDI/型号字符串跨品牌必须核对brand/manufacturer",
+        "同系列其他型号参数不得填补缺失值",
+        "未公开字段写not_public；未核实写unverified"
+      ]
+    },
+    {
+      "category": "neonatal_maternal",
+      "category_zh": "新生儿与母婴",
+      "engineering_relevance": "胎儿心率/宫缩/新生儿监护/暖箱/蓝光/安全与报警",
+      "parameter_dictionary": [
+        {
+          "parameter_zh": "适用患者",
+          "parameter_en": "Patient population",
+          "unit_expected": "age/weight",
+          "conditions_required": "胎儿/新生儿/母亲适用范围",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "胎心率",
+          "parameter_en": "Fetal heart rate",
+          "unit_expected": "bpm",
+          "conditions_required": "超声/ECG来源/测量范围",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "宫缩监测",
+          "parameter_en": "Uterine activity",
+          "unit_expected": "mmHg/relative",
+          "conditions_required": "TOCO/IUPC/测量条件",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "新生儿监护",
+          "parameter_en": "Neonatal monitoring",
+          "unit_expected": "parameters",
+          "conditions_required": "SpO2/呼吸/体温/报警",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "蓝光/暖箱",
+          "parameter_en": "Phototherapy/incubator",
+          "unit_expected": "nm/°C",
+          "conditions_required": "剂量/温度控制/均匀性",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "报警与安全",
+          "parameter_en": "Alarms and safety",
+          "unit_expected": "priority",
+          "conditions_required": "胎儿/新生儿报警与失效安全",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "探头与耗材",
+          "parameter_en": "Probe/consumables",
+          "unit_expected": "model",
+          "conditions_required": "兼容型号/使用寿命",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "数据接口",
+          "parameter_en": "Data interfaces",
+          "unit_expected": "type",
+          "conditions_required": "网络/记录/打印",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "临床验证",
+          "parameter_en": "Clinical validation",
+          "unit_expected": "standard",
+          "conditions_required": "临床/台架/页码",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "尺寸与电源",
+          "parameter_en": "Dimensions/power",
+          "unit_expected": "mm/W",
+          "conditions_required": "安装/备用电源",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        }
+      ],
+      "required_identity_fields": [
+        "product_id",
+        "brand",
+        "manufacturer",
+        "model",
+        "category",
+        "regulatory_identifiers",
+        "official_source_candidates",
+        "identity_confidence"
+      ],
+      "model_boundary_rules": [
+        "精确型号、地区型号/别名需映射到同一产品；禁止重复计数",
+        "同一UDI/型号字符串跨品牌必须核对brand/manufacturer",
+        "同系列其他型号参数不得填补缺失值",
+        "未公开字段写not_public；未核实写unverified"
+      ]
+    },
+    {
+      "category": "ultrasound_imaging",
+      "category_zh": "超声影像",
+      "engineering_relevance": "探头频段/成像模式/声输出/图像处理/屏幕/DICOM/临床适用",
+      "parameter_dictionary": [
+        {
+          "parameter_zh": "探头",
+          "parameter_en": "Transducers",
+          "unit_expected": "MHz/elements",
+          "conditions_required": "型号/频段/阵元/曲率半径/深度",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "成像模式",
+          "parameter_en": "Imaging modes",
+          "unit_expected": "mode list",
+          "conditions_required": "B/M/多普勒/弹性/3D/4D/造影",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "声输出",
+          "parameter_en": "Acoustic output",
+          "unit_expected": "MI/TI",
+          "conditions_required": "标准/IEC/条件",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "发射与波束形成",
+          "parameter_en": "Beamforming",
+          "unit_expected": "channels/frequency",
+          "conditions_required": "通道数/频率/焦点，未公开写明",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "图像处理",
+          "parameter_en": "Image processing",
+          "unit_expected": "feature",
+          "conditions_required": "厂商算法/未公开模型",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "显示屏/触控",
+          "parameter_en": "Display/touch",
+          "unit_expected": "inch/px",
+          "conditions_required": "主屏/触控/旋转",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "探头接口",
+          "parameter_en": "Probe ports",
+          "unit_expected": "count",
+          "conditions_required": "active ports/兼容探头",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "DICOM/网络",
+          "parameter_en": "DICOM/network",
+          "unit_expected": "version",
+          "conditions_required": "存储/传输/安全",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "尺寸/重量",
+          "parameter_en": "Dimensions/weight",
+          "unit_expected": "mm/kg",
+          "conditions_required": "主机/台车条件",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "临床与验证",
+          "parameter_en": "Clinical/verification",
+          "unit_expected": "standard",
+          "conditions_required": "510(k)/临床/台架，不把SE当优效",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        }
+      ],
+      "required_identity_fields": [
+        "product_id",
+        "brand",
+        "manufacturer",
+        "model",
+        "category",
+        "regulatory_identifiers",
+        "official_source_candidates",
+        "identity_confidence"
+      ],
+      "model_boundary_rules": [
+        "精确型号、地区型号/别名需映射到同一产品；禁止重复计数",
+        "同一UDI/型号字符串跨品牌必须核对brand/manufacturer",
+        "同系列其他型号参数不得填补缺失值",
+        "未公开字段写not_public；未核实写unverified"
+      ]
+    },
+    {
+      "category": "infusion",
+      "category_zh": "输注设备",
+      "engineering_relevance": "泵送机制/流速范围/精度/阻塞报警/药物库/多通道/电池/网络",
+      "parameter_dictionary": [
+        {
+          "parameter_zh": "泵送机制",
+          "parameter_en": "Pumping mechanism",
+          "unit_expected": "type",
+          "conditions_required": "蠕动/注射/胰岛素泵",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "流速范围",
+          "parameter_en": "Flow rate range",
+          "unit_expected": "mL/h",
+          "conditions_required": "按药物/管路/配置",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "流速精度",
+          "parameter_en": "Flow accuracy",
+          "unit_expected": "%",
+          "conditions_required": "测试条件/管路/背压",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "阻塞报警",
+          "parameter_en": "Occlusion alarm",
+          "unit_expected": "kPa/psi",
+          "conditions_required": "触发阈值/时间/延迟",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "药物库",
+          "parameter_en": "Drug library",
+          "unit_expected": "version",
+          "conditions_required": "DERS/剂量误差减少系统",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "多通道",
+          "parameter_en": "Channels",
+          "unit_expected": "count",
+          "conditions_required": "模块/组合/独立电源",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "电池",
+          "parameter_en": "Battery",
+          "unit_expected": "hours",
+          "conditions_required": "流量/亮度/条件",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "网络与接口",
+          "parameter_en": "Network/interfaces",
+          "unit_expected": "type",
+          "conditions_required": "WiFi/Ethernet/HL7/POC",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "安全与报警",
+          "parameter_en": "Safety/alarms",
+          "unit_expected": "priority",
+          "conditions_required": "气泡/空管/门开/报警优先级",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "适用人群/环境",
+          "parameter_en": "Population/environment",
+          "unit_expected": "condition",
+          "conditions_required": "新生儿/成人/家用/院内",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        }
+      ],
+      "required_identity_fields": [
+        "product_id",
+        "brand",
+        "manufacturer",
+        "model",
+        "category",
+        "regulatory_identifiers",
+        "official_source_candidates",
+        "identity_confidence"
+      ],
+      "model_boundary_rules": [
+        "精确型号、地区型号/别名需映射到同一产品；禁止重复计数",
+        "同一UDI/型号字符串跨品牌必须核对brand/manufacturer",
+        "同系列其他型号参数不得填补缺失值",
+        "未公开字段写not_public；未核实写unverified"
+      ]
+    },
+    {
+      "category": "ecg_defibrillation",
+      "category_zh": "心电与除颤",
+      "engineering_relevance": "除颤能量/波形/阻抗/ECG采样/报警/起搏/转运/电池/自检",
+      "parameter_dictionary": [
+        {
+          "parameter_zh": "除颤能量",
+          "parameter_en": "Defibrillation energy",
+          "unit_expected": "J",
+          "conditions_required": "成人/儿童/配置/波形",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "波形",
+          "parameter_en": "Waveform",
+          "unit_expected": "biphasic type",
+          "conditions_required": "厂商算法/阻抗补偿",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "ECG采样",
+          "parameter_en": "ECG sampling",
+          "unit_expected": "Hz/leads",
+          "conditions_required": "导联/带宽/起搏检测",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "阻抗补偿",
+          "parameter_en": "Impedance compensation",
+          "unit_expected": "ohm",
+          "conditions_required": "范围/测试条件",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "起搏",
+          "parameter_en": "Pacing",
+          "unit_expected": "mode/rate/mA",
+          "conditions_required": "按型号/可选",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "报警",
+          "parameter_en": "Alarms",
+          "unit_expected": "priority",
+          "conditions_required": "心律/导联脱落/设备自检",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "电池",
+          "parameter_en": "Battery",
+          "unit_expected": "hours/energy shocks",
+          "conditions_required": "条件/满电",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "自检",
+          "parameter_en": "Self-test",
+          "unit_expected": "interval",
+          "conditions_required": "每日/开机/自动",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "数据接口",
+          "parameter_en": "Data interfaces",
+          "unit_expected": "type",
+          "conditions_required": "WiFi/蓝牙/LAN/串口",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "临床/标准验证",
+          "parameter_en": "Verification",
+          "unit_expected": "standard",
+          "conditions_required": "IEC 60601/AHA/临床数据",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        }
+      ],
+      "required_identity_fields": [
+        "product_id",
+        "brand",
+        "manufacturer",
+        "model",
+        "category",
+        "regulatory_identifiers",
+        "official_source_candidates",
+        "identity_confidence"
+      ],
+      "model_boundary_rules": [
+        "精确型号、地区型号/别名需映射到同一产品；禁止重复计数",
+        "同一UDI/型号字符串跨品牌必须核对brand/manufacturer",
+        "同系列其他型号参数不得填补缺失值",
+        "未公开字段写not_public；未核实写unverified"
+      ]
+    },
+    {
+      "category": "surgical_energy_robotics",
+      "category_zh": "手术能量器械与机器人",
+      "engineering_relevance": "能量频率/功率/血管闭合/热扩散/器械轴/机器人自由度/控制架构",
+      "parameter_dictionary": [
+        {
+          "parameter_zh": "能量类型",
+          "parameter_en": "Energy modality",
+          "unit_expected": "ultrasonic/RF",
+          "conditions_required": "工作频率/功率/组织效应",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "血管闭合",
+          "parameter_en": "Vessel sealing",
+          "unit_expected": "mm",
+          "conditions_required": "按钮/血管条件/测试方法",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "热扩散",
+          "parameter_en": "Thermal spread",
+          "unit_expected": "mm",
+          "conditions_required": "ENT/神经邻近条件",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "器械轴径/长度",
+          "parameter_en": "Shaft diameter/length",
+          "unit_expected": "mm/cm",
+          "conditions_required": "型号与适用术式",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "钳头几何",
+          "parameter_en": "Jaw geometry",
+          "unit_expected": "mm",
+          "conditions_required": "长度/宽度/开口/弯曲",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "自由度/关节",
+          "parameter_en": "DOF/articulation",
+          "unit_expected": "DOF/deg",
+          "conditions_required": "机器人自由度/器械关节",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "控制架构",
+          "parameter_en": "Control architecture",
+          "unit_expected": "type",
+          "conditions_required": "open/closed console/软件/总线",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "人机交互",
+          "parameter_en": "Human factors",
+          "unit_expected": "feature",
+          "conditions_required": "手柄/按钮/反馈/报警",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "灭菌/一次性",
+          "parameter_en": "Sterility/use",
+          "unit_expected": "sterile/single-use",
+          "conditions_required": "灭菌方式/再处理",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "工程验证",
+          "parameter_en": "Verification",
+          "unit_expected": "test",
+          "conditions_required": "台架/动物/临床/标准与页码",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        }
+      ],
+      "required_identity_fields": [
+        "product_id",
+        "brand",
+        "manufacturer",
+        "model",
+        "category",
+        "regulatory_identifiers",
+        "official_source_candidates",
+        "identity_confidence"
+      ],
+      "model_boundary_rules": [
+        "精确型号、地区型号/别名需映射到同一产品；禁止重复计数",
+        "同一UDI/型号字符串跨品牌必须核对brand/manufacturer",
+        "同系列其他型号参数不得填补缺失值",
+        "未公开字段写not_public；未核实写unverified"
+      ]
+    },
+    {
+      "category": "cardiovascular_ep",
+      "category_zh": "心血管与电生理",
+      "engineering_relevance": "能量/导管尺寸/电极/血管闭合/瓣膜/心律失常/临床证据/监管",
+      "parameter_dictionary": [
+        {
+          "parameter_zh": "能量/机制",
+          "parameter_en": "Energy/mechanism",
+          "unit_expected": "PFA/RF/cryo",
+          "conditions_required": "脉冲/射频/冷冻/参数",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "导管/器械尺寸",
+          "parameter_en": "Catheter/device size",
+          "unit_expected": "F",
+          "conditions_required": "轴外径/长度/适用鞘",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "电极/瓣膜规格",
+          "parameter_en": "Electrodes/valve size",
+          "unit_expected": "count/mm",
+          "conditions_required": "电极数/尺寸/构型",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "输送/兼容",
+          "parameter_en": "Delivery/compatibility",
+          "unit_expected": "model",
+          "conditions_required": "鞘/导丝/输送系统",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "适应证/人群",
+          "parameter_en": "Indications/population",
+          "unit_expected": "condition",
+          "conditions_required": "FDA标签限定人群/术式",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "临床证据",
+          "parameter_en": "Clinical evidence",
+          "unit_expected": "trial/endpoint",
+          "conditions_required": "RCT/单臂/终点与随访",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "安全性",
+          "parameter_en": "Safety",
+          "unit_expected": "%",
+          "conditions_required": "主要安全终点/并发/条件",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "MRI/兼容",
+          "parameter_en": "MRI",
+          "unit_expected": "T/条件",
+          "conditions_required": "MR Conditional/Unsafe/条件",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "灭菌/货架期",
+          "parameter_en": "Sterility/shelf life",
+          "unit_expected": "condition",
+          "conditions_required": "EO/谷二醛/月数",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        },
+        {
+          "parameter_zh": "监管与召回",
+          "parameter_en": "Regulatory/recall",
+          "unit_expected": "PMA/K/recall",
+          "conditions_required": "PMA/510(k)/UDI/召回",
+          "source_priority": [
+            "FDA/监管原始文件",
+            "官方IFU/技术数据/产品页",
+            "同行评审论文/临床记录",
+            "专利（仅区分已实施与设想）"
+          ]
+        }
+      ],
+      "required_identity_fields": [
+        "product_id",
+        "brand",
+        "manufacturer",
+        "model",
+        "category",
+        "regulatory_identifiers",
+        "official_source_candidates",
+        "identity_confidence"
+      ],
+      "model_boundary_rules": [
+        "精确型号、地区型号/别名需映射到同一产品；禁止重复计数",
+        "同一UDI/型号字符串跨品牌必须核对brand/manufacturer",
+        "同系列其他型号参数不得填补缺失值",
+        "未公开字段写not_public；未核实写unverified"
+      ]
+    }
+  ]
+}
