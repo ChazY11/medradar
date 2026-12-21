@@ -3181,8 +3181,8 @@
     },
     {
       "product_id": "SCALE-001-174",
-      "brand": "Ethicon",
-      "manufacturer": "Ethicon Endo-Surgery",
+      "brand": "Covidien (Medtronic)",
+      "manufacturer": "Covidien, LLC / Medtronic",
       "model": "LigaSure Maryland",
       "product_name_zh": "爱惜康 LigaSure Maryland 血管闭合器",
       "product_name_en": "LigaSure Maryland",
@@ -3195,7 +3195,8 @@
       "identity_confidence": "model_seed_pending_registry_verification",
       "expected_source_coverage": "expected_official_page+UDI+regulatory; IFU subject to availability",
       "existing_flagship": false,
-      "source_discovery_hint": "优先厂商官方产品页/IFU/技术数据；以精确型号查询 openFDA UDI/510(k)/PMA 并核对品牌与型号，禁止用同系列其他型号或同UDI跨品牌记录补齐参数。"
+      "source_discovery_hint": "优先厂商官方产品页/IFU/技术数据；以精确型号查询 openFDA UDI/510(k)/PMA 并核对品牌与型号，禁止用同系列其他型号或同UDI跨品牌记录补齐参数。",
+      "brand_correction": "2026-12-22: corrected from Ethicon to Covidien/Medtronic per FDA 510(k) K170869/K181085/K223158/K261070 and official Medtronic pages; see P1-LIGASURE-MARYLAND-RESEARCH"
     },
     {
       "product_id": "SCALE-001-175",
