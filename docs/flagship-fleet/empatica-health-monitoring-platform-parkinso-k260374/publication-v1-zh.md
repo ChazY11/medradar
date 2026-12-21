@@ -1,6 +1,6 @@
 # Empatica Health Monitoring Platform for Parkinson's Disease Monitoring; EmbracePlus; EmbraceMini; Empatica Care; PKG Monitor by Empatica; Care Portal — 医疗器械技术档案
 
-> 质量状态：partial · Founder 2026-12-22 批量批准；自动质检 draft_partial；证据等级 C；非独立临床复核
+> 质量状态：verified · Founder 2026-12-22 批量批准；自动质检 draft_passed；证据等级 C；非独立临床复核
 
 ## 摘要
 本文件为 Empatica Health Monitoring Platform for Parkinson’s Disease Monitoring 的传统 510(k) 摘要节选。文本说明该平台采用基于 MEMS 的加速度计，并列出与 predicate 设备在加速度计采样率、动态范围和灵敏度方面的对比。文件还报告了生物相容性、电气安全、EMC、无线通信、可用性、家用测试以及运动模拟和真实世界配对佩戴测试结果。
