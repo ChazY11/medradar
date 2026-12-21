@@ -14,7 +14,7 @@
       "product_name": "Philips IntelliVue MX450",
       "category": "patient_monitor",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -37,6 +37,11 @@
           "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf14/K141015.pdf",
           "title": "FDA K141015 510(k) Summary — IntelliVue MX400/MX450/MX500/MX550 family (8 pages)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.usa.philips.com/healthcare/product/HC866062/intellivue-mx450-patient-monitor",
+          "title": "Philips official product page — IntelliVue MX450 Portable/bedside patient monitor",
+          "evidence_grade": "B"
         }
       ],
       "parameters": [
@@ -45,16 +50,24 @@
           "value": "Trade name IntelliVue Patient Monitors MX400, MX450, MX500, MX550; common name Multiparameter Patient Monitor; Class II with multiple product codes (e.g., MHX, DSI, MLD, DSJ, DSK, DXN, DXG, KRB, DRT, DPS, DQA, DSB etc.); K141015 is a family/classification record",
           "source": "K141015 p1",
           "status": "related_family_clearance_only"
+        },
+        {
+          "name": "Official page features (MX450)",
+          "value": "Philips IntelliVue MX450 portable/bedside patient monitor; compact unit; display with ambient light sensor automatically adjusts screen brightness for readability in varying lighting; works with existing IntelliVue monitors; connectivity options share data with clinical information systems / EMR; optional Philips IntelliBridge device interfacing; exact numeric display/spec not extracted from page text",
+          "source": "Philips official product page",
+          "status": "verified_official_page"
         }
       ],
       "not_verified": [
         "K141015 text extraction did not yield clear MX450-specific device description/intended use/feature section; no B upgrade",
         "Need MX450-specific specs/IFU; do not borrow MX750/MX850 values",
-        "UDI 00884838038769 exact; MRI MR Unsafe"
+        "UDI 00884838038769 exact; MRI MR Unsafe",
+        "No numeric display size/resolution/battery specs extracted from page text; K141015 family classification only; do not borrow MX750/MX850 values; UDI 00884838038769 retained"
       ],
       "quality_flags": [
         "Exact UDI matches found; variants listed separately",
-        "K141015 family clearance added as related evidence only; MX450 remains C pending MX450-specific specs"
+        "K141015 family clearance added as related evidence only; MX450 remains C pending MX450-specific specs",
+        "Upgraded C->B using Philips official product page + K141015 family classification; numeric specs pending"
       ]
     },
     {
