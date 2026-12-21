@@ -1,0 +1,74 @@
+{
+  "schema": "medradar.scale-001.new-target-research.v1",
+  "product_id": "SCALE-001-P1-LIGASURE-MARYLAND",
+  "brand": "Covidien (Medtronic)",
+  "manufacturer": "Covidien, LLC / Medtronic",
+  "model": "LigaSure Maryland Jaw Sealer/Divider (Nano-coated)",
+  "product_name": "LigaSure Maryland Jaw Vessel Sealer/Divider",
+  "category": "surgical_energy_robot",
+  "existing_flagship": false,
+  "research_priority": "P1",
+  "identity": {
+    "brand_correction": "Target seed listed brand Ethicon; FDA 510(k) records show applicant Covidien/Medtronic and official product pages are Medtronic. Correct target brand/manufacturer to Covidien/Medtronic; Ethicon UDI/LigaSure query 404.",
+    "fda_510k": [
+      {
+        "k": "K170869",
+        "device": "LigaSure Maryland Jaw Sealer/Divider One-step Sealing, Nano-coated",
+        "applicant": "Covidien",
+        "decision": "2017-04-21"
+      },
+      {
+        "k": "K181085",
+        "device": "LigaSure Maryland Jaw Thoracic Sealer/Divider One-step Sealing, Nano-coated",
+        "applicant": "Covidien",
+        "decision": "2018-06-21"
+      },
+      {
+        "k": "K223158",
+        "device": "LigaSure XP Maryland Jaw Sealer/Divider",
+        "applicant": "Covidien, LLC",
+        "decision": "2023-01-23"
+      },
+      {
+        "k": "K261070",
+        "device": "LigaSure RAS Maryland Jaw Vessel Sealer/Divider, Nano-coated",
+        "applicant": "Covidien, LLC",
+        "decision": "2026-09-15"
+      }
+    ],
+    "udi_di": null,
+    "udi_note": "openFDA UDI company_name:Ethicon + LigaSure returned 404; need Covidien/Medtronic company filter"
+  },
+  "sources": [
+    {
+      "url": "https://api.fda.gov/device/510k.json?search=device_name%3AMaryland&limit=40",
+      "title": "openFDA 510(k) Maryland query (Covidien LigaSure records)",
+      "evidence_grade": "A"
+    },
+    {
+      "url": "https://www.medtronic.com/en-us/healthcare-professionals/products/surgical-energy/vessel-sealing/laparoscopic-instruments/ligasure-maryland-jaw-sealer-divider-nano-coating.html",
+      "title": "Medtronic official LigaSure Maryland Jaw product page",
+      "access": "search-indexed official page; not direct fetched in this round",
+      "evidence_grade": "C"
+    },
+    {
+      "url": "https://www.medtronic.com/content/dam/medtronic-wide/public/western-europe/products/surgical-energy/vessel-sealing/ligasure-maryland-family-lf19xx-technical-sheet-en-gb.pdf",
+      "title": "LigaSure Maryland family technical sheet (official Medtronic PDF; referenced)",
+      "access": "search result; not parsed this round",
+      "evidence_grade": "C"
+    }
+  ],
+  "parameters": [],
+  "not_verified": [
+    "Exact UDI for LigaSure Maryland under Covidien/Medtronic not queried successfully yet",
+    "Official numeric specs (seal plate width 4.8 mm? shaft lengths, vessel diameter) not parsed; search snippets only",
+    "Do not mix Maryland thoracic, XP, RAS, remanufactured Stryker variants",
+    "Target list brand/manufacturer correction must be applied to target-products-200.json row SCALE-001-174"
+  ],
+  "grade": "C",
+  "quality_flags": [
+    "Critical brand correctness finding: LigaSure Maryland is Covidien/Medtronic, not Ethicon; target seed brand attribution wrong",
+    "Ethicon+LigaSure UDI 404 confirms mismatch",
+    "Different LigaSure Maryland variants (standard/thoracic/XP/RAS/reprocessed) are separate clearances; do not combine"
+  ]
+}
