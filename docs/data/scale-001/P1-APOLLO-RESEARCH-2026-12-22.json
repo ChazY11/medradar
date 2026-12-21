@@ -1,0 +1,67 @@
+{
+  "schema": "medradar.scale-001.new-target-research.v1",
+  "product_id": "SCALE-001-P1-APOLLO",
+  "brand": "Dräger",
+  "manufacturer": "Drägerwerk AG & Co. KGaA",
+  "model": "Apollo (Software V4.5)",
+  "product_name": "Dräger Apollo Anesthesia Machine",
+  "category": "anesthesia_machine",
+  "existing_flagship": false,
+  "research_priority": "P1",
+  "identity": {
+    "udi_di": null,
+    "udi_note": "openFDA UDI queries company_name Drägerwerk + brand/version Apollo returned 0 records (HTTP400/empty); exact UDI unresolved; do not fabricate",
+    "software": "Apollo Software V4.5 (documented datasheet)"
+  },
+  "sources": [
+    {
+      "url": "https://www.draeger.com/Content/Documents/Products/apollo-sw4-pi-en-us.pdf",
+      "title": "Dräger Apollo Software V4.5 product information / technical data (4 pages)",
+      "verification": "HTTP200 349,850 bytes; pdftotext p1-p3 verified",
+      "evidence_grade": "C"
+    },
+    {
+      "url": "https://www.draeger.com/Content/Documents/Products/IfU_Apollo_SW_4.5n_9053586.pdf",
+      "title": "Dräger Apollo Software 4.5n Instructions for Use (referenced; not fully parsed)",
+      "evidence_grade": "C"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "Base unit physical/power (p3)",
+      "value": "Weight 165 kg (363 lb) without vaporizers/gas cylinders; dimensions H×W×D 59.1×31.5×31.5 in; power input 200 W typical; operating voltage 100–127 VAC 50–60 Hz 12.8 A max; integrated emergency power at least 30 min, up to 90 min depending on ventilation settings",
+      "source": "Apollo SW4 product info p3",
+      "status": "verified_vendor_datasheet"
+    },
+    {
+      "name": "Gas supply (p3)",
+      "value": "Fresh gas flow 0 to min 12 L/min per gas (O2, N2O, Air); O2 flush >35 L/min; external fresh gas outlet optional; vaporizer options Dräger AutoExclusion 2/3 vap, Dräger Interlock 2 vap, Selectatec 2 vap",
+      "source": "p3",
+      "status": "verified_vendor_datasheet"
+    },
+    {
+      "name": "Ventilator modes/limits (p3)",
+      "value": "E-Vent plus electrically operated/electronically controlled; modes Manual, spontaneous, Volume mode (IPPV), Pressure mode (PCV), optional PS, optional Volume AutoFlow, SIMV volume/pressure, volume-guaranteed SIMV; Pmax (PEEP+10) up to 70 cmH2O; Pinsp (PEEP+5) up to 70; PEEP volume/pressure 0–20; VT volume 20–1400 mL, 5–1400 mL with advanced ventilation option; pressure mode VT 5–1400 mL (advanced option); trigger off/0.3–15 L/min; RR 3–100/min; apnea min frequency off/3–20/min; I:E max 5:1; Tinsp 0.2–6.7 s; pause 0–60%; insp flow max 150 L/min; Tslope 0–2 s",
+      "source": "p3",
+      "status": "verified_vendor_datasheet"
+    },
+    {
+      "name": "Humidifier?/integrated safety (p3)",
+      "value": "System leak tightness <150 mL/min at 30 cmH2O automatic leakage test; sensitive ORC function minimum O2 supply 21 vol.% or 200 mL/min in N2O mixtures",
+      "source": "p3",
+      "status": "verified_vendor_datasheet"
+    }
+  ],
+  "not_verified": [
+    "Exact UDI-DI not found (openFDA Dräger Apollo queries empty)",
+    "Full IFU 4.5n not parsed; alarm limits/software options need IFU review",
+    "Datasheet is Software V4.5; current software/config must be verified",
+    "No independent clinical evidence extracted"
+  ],
+  "grade": "B",
+  "quality_flags": [
+    "Official datasheet is software V4.5 specific; don't assume current software",
+    "UDI unresolved; don't copy Perseus A500 UDI",
+    "Perseus A500 and Apollo values kept separate"
+  ]
+}
