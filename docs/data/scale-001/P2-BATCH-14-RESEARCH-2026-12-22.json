@@ -125,7 +125,7 @@
       "model": "HeartStart FR3",
       "category": "ecg_defibrillation",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -157,13 +157,49 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 14 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf11/K111693.pdf",
+          "title": "FDA K111693 — HeartStart FR3 AED 510(k) summary + correction letter (6 pages, image PDF OCR verified)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Models/description (OCR p1-3)",
+          "value": "Models 861388 (text and graphics only) and 861389 (ECG) AEDs; SMART biphasic impedance-compensating exponential waveform; multi-parameter Patient Analysis System (PAS); periodic/self tests and runtime operation checks; voice/text prompts, graphics, tones, LEDs and buttons; accessories Smart Pads III, Infant/Child Key, training battery, optional Bluetooth transceiver/data card/language card, carry cases",
+          "source": "K111693 summary OCR p2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Energy (p2)",
+          "value": "Nominal 150 J to adults; nominal 50 J to infants/children when optional Infant/Child Key mode used",
+          "source": "K111693 p2",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Indications/population (p2/p6)",
+          "value": "Trained responders treat ventricular fibrillation (VF) and certain ventricular tachycardias (VTs) with disposable pads on victims with unresponsiveness and absence of normal breathing; for adults and children over 55 lb (25 kg) or 8 years; under 55 lb/8 years with optional Infant/Child Key; if key unavailable or uncertain age/weight, do not delay treatment; warning: SMART CPR AUTO1/AUTO2 CPR feature performance not established under 55 lb/8 yr",
+          "source": "K111693 p2/p6",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory class discrepancy",
+          "value": "K111693 summary p1 states Class II pre-amendment (primary)/Class II (secondary), 21 CFR 870.5310 primary and 870.5300 secondary, product codes MKJ/LDD; FDA correction letter dated Dec 12 2011 states Class III, 21 CFR 870.5310, product codes MKJ/LDD. Both retained; do not silently reconcile",
+          "source": "K111693 p1 and correction letter p4",
+          "status": "documented_source_discrepancy"
+        },
+        {
+          "name": "Related clearances",
+          "value": "K130684 (HeartStart FR3, 2013-10-18) exists in openFDA; K111693 is the base 2011 record; software/configuration variants kept separate",
+          "source": "openFDA 510k query",
+          "status": "regulatory_boundary"
+        }
+      ],
       "not_verified": [
-        "Official product page/spec/IFU not extracted",
-        "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Official manufacturer page numeric table not extracted",
+        "UDI 8 configurations mapping pending",
+        "Energy joule values are nominal per K111693; do not infer pediatric defib energy beyond 50J nominal"
       ],
       "quality_flags": [
         "Exact UDI matches; variant/config boundaries preserved"
