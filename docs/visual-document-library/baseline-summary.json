@@ -1,0 +1,21 @@
+{
+  "schema": "medradar.visual-document-library.summary.v1",
+  "generated_at": "2026-12-22T17:53:10.548999+00:00",
+  "products": 210,
+  "original_10": 10,
+  "fleet_200": 200,
+  "identity_verified_main_image_available": 34,
+  "official_or_regulatory_image_entry_including_needs_review": 49,
+  "multi_image_products_identity_verified": 7,
+  "full_ifu_lower_bound_original_10": 6,
+  "datasheet_lower_bound_original_10": 8,
+  "regulatory_original_documents_lower_bound_original_10": 10,
+  "fleet_document_records_unassessed": 200,
+  "confirmed_image_identity_errors": 2,
+  "confirmed_dead_links_from_existing_audit": 2,
+  "local_image_assets_rights_review_lower_bound": 62,
+  "fleet_needs_review": 14,
+  "fleet_no_official_image": 161,
+  "rights_clearance": "No manufacturer-image asset is counted as redistribution-cleared merely because it is public or locally mirrored.",
+  "important_boundary": "Document totals are lower bounds for the original ten plus 200 explicitly unassessed fleet records; they are not portfolio-wide absence claims."
+}
