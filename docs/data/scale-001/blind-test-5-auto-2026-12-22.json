@@ -1,0 +1,626 @@
+{
+  "schema": "medradar.scale-001.blind-pipeline.v1",
+  "generated_by": "tools/scale_001_blind_pipeline.py",
+  "date": "2026-12-22",
+  "db_path": "/srv/medradar/reference_slim.db",
+  "db_mode": "read_only_uri",
+  "total_runtime_ms": 923.79,
+  "case_definitions": [
+    {
+      "product_id": "SCALE-001-022",
+      "label": "Mindray BeneVision N17",
+      "query": "K182075"
+    },
+    {
+      "product_id": "SCALE-001-037",
+      "label": "Hamilton C6",
+      "query": "K201658"
+    },
+    {
+      "product_id": "SCALE-001-068",
+      "label": "Mindray A9",
+      "query": "K201957"
+    },
+    {
+      "product_id": "SCALE-001-104",
+      "label": "Philips Avalon FM30",
+      "query": "K111083"
+    },
+    {
+      "product_id": "SCALE-001-132",
+      "label": "Canon Aplio i800",
+      "query": "K252074"
+    }
+  ],
+  "summary": {
+    "cases": 5,
+    "probe_identity_resolved": 0,
+    "openfda_identity_resolved": 5,
+    "cases_with_documents": 0,
+    "total_documents": 0,
+    "total_spec_candidates": 0,
+    "cases_with_errors": 0
+  },
+  "cases": [
+    {
+      "product_id": "SCALE-001-022",
+      "label": "Mindray BeneVision N17",
+      "query": "K182075",
+      "query_basis": "public FDA 510(k) number (pre-registered)",
+      "error": null,
+      "runtime_ms": 252.54,
+      "identity": {
+        "resolved": false,
+        "method": null,
+        "names": [],
+        "pma_number": null,
+        "applicant": null,
+        "product_codes": [],
+        "pma_rows": 0,
+        "k_rows": 0,
+        "udi_rows": 0,
+        "udi_brands": {},
+        "udi_sample": [],
+        "udi_candidate_quality": {
+          "broad_total": 0,
+          "related_by_applicant_or_name_token": 0,
+          "cross_brand_suspect": 0,
+          "cross_brand_ratio": 0.0,
+          "matched_tokens": [],
+          "cross_brand_examples": [],
+          "rule": "token_match_only_for_screening_not_identity_confirmation"
+        },
+        "decision_dates": []
+      },
+      "openfda_510k": {
+        "source_url": "https://api.fda.gov/device/510k.json?search=k_number:K182075&limit=5",
+        "resolved": true,
+        "rows": 1,
+        "record": {
+          "k_number": "K182075",
+          "device_name": "BeneVision N Series Patient Monitors (Including BeneVision N12, BeneVision N15, BeneVision N17, BeneVision N19. BeneVision N22, BeneVision N1)",
+          "applicant": "Shenzhen Mindray Bio-Medical Electronics Co., Ltd.",
+          "product_code": "MHX",
+          "regulation_number": null,
+          "decision_date": "2018-12-10",
+          "advisory_committee": "CV"
+        },
+        "error": null,
+        "document_candidate_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf18/K182075.pdf"
+      },
+      "documents": {
+        "count": 0,
+        "document_ids": [],
+        "pages": [],
+        "text_chars": [],
+        "sections": [],
+        "spec_candidates": [],
+        "spec_extraction": "heuristic_auto_unreviewed"
+      },
+      "maude": {
+        "count": 0,
+        "event_types": [],
+        "scope": "product_code_broad_not_device_specific"
+      },
+      "trials": {
+        "count_text_match": 0,
+        "examples": [],
+        "scope": "text_match_broad"
+      },
+      "source_coverage": [
+        {
+          "source": "pma_approval",
+          "status": "absent",
+          "records": 0,
+          "scope": "regulatory_submission(family/system)"
+        },
+        {
+          "source": "fda_510k_page",
+          "status": "absent_for_query_or_not_in_slim_subset",
+          "records": 0,
+          "scope": "submission"
+        },
+        {
+          "source": "udi_device",
+          "status": "absent",
+          "records": 0,
+          "scope": "product_code_or_brand_broad"
+        },
+        {
+          "source": "fda_document",
+          "status": "absent",
+          "records": 0,
+          "scope": "submission"
+        },
+        {
+          "source": "fda_document_section",
+          "status": "absent",
+          "records": 0,
+          "scope": "document_section_chars_not_page"
+        },
+        {
+          "source": "maude_failure_index",
+          "status": "absent",
+          "records": 0,
+          "scope": "product_code_broad_not_device_specific"
+        },
+        {
+          "source": "trial",
+          "status": "absent",
+          "records": 0,
+          "scope": "title_condition_intervention_text_broad"
+        }
+      ],
+      "warnings_mismatch_limits": [
+        "No FDA document stored for this query in reference_slim; absence here is a coverage limit, not proof of no FDA document."
+      ],
+      "manual_interventions": [
+        "identity_not_resolved_requires_manual_query"
+      ]
+    },
+    {
+      "product_id": "SCALE-001-037",
+      "label": "Hamilton C6",
+      "query": "K201658",
+      "query_basis": "public FDA 510(k) number (pre-registered)",
+      "error": null,
+      "runtime_ms": 165.86,
+      "identity": {
+        "resolved": false,
+        "method": null,
+        "names": [],
+        "pma_number": null,
+        "applicant": null,
+        "product_codes": [],
+        "pma_rows": 0,
+        "k_rows": 0,
+        "udi_rows": 0,
+        "udi_brands": {},
+        "udi_sample": [],
+        "udi_candidate_quality": {
+          "broad_total": 0,
+          "related_by_applicant_or_name_token": 0,
+          "cross_brand_suspect": 0,
+          "cross_brand_ratio": 0.0,
+          "matched_tokens": [],
+          "cross_brand_examples": [],
+          "rule": "token_match_only_for_screening_not_identity_confirmation"
+        },
+        "decision_dates": []
+      },
+      "openfda_510k": {
+        "source_url": "https://api.fda.gov/device/510k.json?search=k_number:K201658&limit=5",
+        "resolved": true,
+        "rows": 1,
+        "record": {
+          "k_number": "K201658",
+          "device_name": "Hamilton-C6",
+          "applicant": "Hamilton Medical AG",
+          "product_code": "CBK",
+          "regulation_number": null,
+          "decision_date": "2020-12-11",
+          "advisory_committee": "AN"
+        },
+        "error": null,
+        "document_candidate_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K201658.pdf"
+      },
+      "documents": {
+        "count": 0,
+        "document_ids": [],
+        "pages": [],
+        "text_chars": [],
+        "sections": [],
+        "spec_candidates": [],
+        "spec_extraction": "heuristic_auto_unreviewed"
+      },
+      "maude": {
+        "count": 0,
+        "event_types": [],
+        "scope": "product_code_broad_not_device_specific"
+      },
+      "trials": {
+        "count_text_match": 0,
+        "examples": [],
+        "scope": "text_match_broad"
+      },
+      "source_coverage": [
+        {
+          "source": "pma_approval",
+          "status": "absent",
+          "records": 0,
+          "scope": "regulatory_submission(family/system)"
+        },
+        {
+          "source": "fda_510k_page",
+          "status": "absent_for_query_or_not_in_slim_subset",
+          "records": 0,
+          "scope": "submission"
+        },
+        {
+          "source": "udi_device",
+          "status": "absent",
+          "records": 0,
+          "scope": "product_code_or_brand_broad"
+        },
+        {
+          "source": "fda_document",
+          "status": "absent",
+          "records": 0,
+          "scope": "submission"
+        },
+        {
+          "source": "fda_document_section",
+          "status": "absent",
+          "records": 0,
+          "scope": "document_section_chars_not_page"
+        },
+        {
+          "source": "maude_failure_index",
+          "status": "absent",
+          "records": 0,
+          "scope": "product_code_broad_not_device_specific"
+        },
+        {
+          "source": "trial",
+          "status": "absent",
+          "records": 0,
+          "scope": "title_condition_intervention_text_broad"
+        }
+      ],
+      "warnings_mismatch_limits": [
+        "No FDA document stored for this query in reference_slim; absence here is a coverage limit, not proof of no FDA document."
+      ],
+      "manual_interventions": [
+        "identity_not_resolved_requires_manual_query"
+      ]
+    },
+    {
+      "product_id": "SCALE-001-068",
+      "label": "Mindray A9",
+      "query": "K201957",
+      "query_basis": "public FDA 510(k) number (pre-registered)",
+      "error": null,
+      "runtime_ms": 169.11,
+      "identity": {
+        "resolved": false,
+        "method": null,
+        "names": [],
+        "pma_number": null,
+        "applicant": null,
+        "product_codes": [],
+        "pma_rows": 0,
+        "k_rows": 0,
+        "udi_rows": 0,
+        "udi_brands": {},
+        "udi_sample": [],
+        "udi_candidate_quality": {
+          "broad_total": 0,
+          "related_by_applicant_or_name_token": 0,
+          "cross_brand_suspect": 0,
+          "cross_brand_ratio": 0.0,
+          "matched_tokens": [],
+          "cross_brand_examples": [],
+          "rule": "token_match_only_for_screening_not_identity_confirmation"
+        },
+        "decision_dates": []
+      },
+      "openfda_510k": {
+        "source_url": "https://api.fda.gov/device/510k.json?search=k_number:K201957&limit=5",
+        "resolved": true,
+        "rows": 1,
+        "record": {
+          "k_number": "K201957",
+          "device_name": "A8, A9 Anesthesia System",
+          "applicant": "Shenzhen Mindray Bio-Medical Electronics Co., Ltd.",
+          "product_code": "BSZ",
+          "regulation_number": null,
+          "decision_date": "2021-03-26",
+          "advisory_committee": "AN"
+        },
+        "error": null,
+        "document_candidate_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K201957.pdf"
+      },
+      "documents": {
+        "count": 0,
+        "document_ids": [],
+        "pages": [],
+        "text_chars": [],
+        "sections": [],
+        "spec_candidates": [],
+        "spec_extraction": "heuristic_auto_unreviewed"
+      },
+      "maude": {
+        "count": 0,
+        "event_types": [],
+        "scope": "product_code_broad_not_device_specific"
+      },
+      "trials": {
+        "count_text_match": 0,
+        "examples": [],
+        "scope": "text_match_broad"
+      },
+      "source_coverage": [
+        {
+          "source": "pma_approval",
+          "status": "absent",
+          "records": 0,
+          "scope": "regulatory_submission(family/system)"
+        },
+        {
+          "source": "fda_510k_page",
+          "status": "absent_for_query_or_not_in_slim_subset",
+          "records": 0,
+          "scope": "submission"
+        },
+        {
+          "source": "udi_device",
+          "status": "absent",
+          "records": 0,
+          "scope": "product_code_or_brand_broad"
+        },
+        {
+          "source": "fda_document",
+          "status": "absent",
+          "records": 0,
+          "scope": "submission"
+        },
+        {
+          "source": "fda_document_section",
+          "status": "absent",
+          "records": 0,
+          "scope": "document_section_chars_not_page"
+        },
+        {
+          "source": "maude_failure_index",
+          "status": "absent",
+          "records": 0,
+          "scope": "product_code_broad_not_device_specific"
+        },
+        {
+          "source": "trial",
+          "status": "absent",
+          "records": 0,
+          "scope": "title_condition_intervention_text_broad"
+        }
+      ],
+      "warnings_mismatch_limits": [
+        "No FDA document stored for this query in reference_slim; absence here is a coverage limit, not proof of no FDA document."
+      ],
+      "manual_interventions": [
+        "identity_not_resolved_requires_manual_query"
+      ]
+    },
+    {
+      "product_id": "SCALE-001-104",
+      "label": "Philips Avalon FM30",
+      "query": "K111083",
+      "query_basis": "public FDA 510(k) number (pre-registered)",
+      "error": null,
+      "runtime_ms": 165.48,
+      "identity": {
+        "resolved": false,
+        "method": null,
+        "names": [],
+        "pma_number": null,
+        "applicant": null,
+        "product_codes": [],
+        "pma_rows": 0,
+        "k_rows": 0,
+        "udi_rows": 0,
+        "udi_brands": {},
+        "udi_sample": [],
+        "udi_candidate_quality": {
+          "broad_total": 0,
+          "related_by_applicant_or_name_token": 0,
+          "cross_brand_suspect": 0,
+          "cross_brand_ratio": 0.0,
+          "matched_tokens": [],
+          "cross_brand_examples": [],
+          "rule": "token_match_only_for_screening_not_identity_confirmation"
+        },
+        "decision_dates": []
+      },
+      "openfda_510k": {
+        "source_url": "https://api.fda.gov/device/510k.json?search=k_number:K111083&limit=5",
+        "resolved": true,
+        "rows": 1,
+        "record": {
+          "k_number": "K111083",
+          "device_name": "PHILIPS AVALON FETAL/MATERNAL MONITORS FM20, FM30, FM40 AND FM50",
+          "applicant": "Philips Medizinsysteme Boeblingen GmbH, Cardiac AN",
+          "product_code": "HGM",
+          "regulation_number": null,
+          "decision_date": "2011-08-17",
+          "advisory_committee": "OB"
+        },
+        "error": null,
+        "document_candidate_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf11/K111083.pdf"
+      },
+      "documents": {
+        "count": 0,
+        "document_ids": [],
+        "pages": [],
+        "text_chars": [],
+        "sections": [],
+        "spec_candidates": [],
+        "spec_extraction": "heuristic_auto_unreviewed"
+      },
+      "maude": {
+        "count": 0,
+        "event_types": [],
+        "scope": "product_code_broad_not_device_specific"
+      },
+      "trials": {
+        "count_text_match": 0,
+        "examples": [],
+        "scope": "text_match_broad"
+      },
+      "source_coverage": [
+        {
+          "source": "pma_approval",
+          "status": "absent",
+          "records": 0,
+          "scope": "regulatory_submission(family/system)"
+        },
+        {
+          "source": "fda_510k_page",
+          "status": "absent_for_query_or_not_in_slim_subset",
+          "records": 0,
+          "scope": "submission"
+        },
+        {
+          "source": "udi_device",
+          "status": "absent",
+          "records": 0,
+          "scope": "product_code_or_brand_broad"
+        },
+        {
+          "source": "fda_document",
+          "status": "absent",
+          "records": 0,
+          "scope": "submission"
+        },
+        {
+          "source": "fda_document_section",
+          "status": "absent",
+          "records": 0,
+          "scope": "document_section_chars_not_page"
+        },
+        {
+          "source": "maude_failure_index",
+          "status": "absent",
+          "records": 0,
+          "scope": "product_code_broad_not_device_specific"
+        },
+        {
+          "source": "trial",
+          "status": "absent",
+          "records": 0,
+          "scope": "title_condition_intervention_text_broad"
+        }
+      ],
+      "warnings_mismatch_limits": [
+        "No FDA document stored for this query in reference_slim; absence here is a coverage limit, not proof of no FDA document."
+      ],
+      "manual_interventions": [
+        "identity_not_resolved_requires_manual_query"
+      ]
+    },
+    {
+      "product_id": "SCALE-001-132",
+      "label": "Canon Aplio i800",
+      "query": "K252074",
+      "query_basis": "public FDA 510(k) number (pre-registered)",
+      "error": null,
+      "runtime_ms": 170.7,
+      "identity": {
+        "resolved": false,
+        "method": null,
+        "names": [],
+        "pma_number": null,
+        "applicant": null,
+        "product_codes": [],
+        "pma_rows": 0,
+        "k_rows": 0,
+        "udi_rows": 0,
+        "udi_brands": {},
+        "udi_sample": [],
+        "udi_candidate_quality": {
+          "broad_total": 0,
+          "related_by_applicant_or_name_token": 0,
+          "cross_brand_suspect": 0,
+          "cross_brand_ratio": 0.0,
+          "matched_tokens": [],
+          "cross_brand_examples": [],
+          "rule": "token_match_only_for_screening_not_identity_confirmation"
+        },
+        "decision_dates": []
+      },
+      "openfda_510k": {
+        "source_url": "https://api.fda.gov/device/510k.json?search=k_number:K252074&limit=5",
+        "resolved": true,
+        "rows": 1,
+        "record": {
+          "k_number": "K252074",
+          "device_name": "Aplio i900, Aplio i800 and Aplio i700 Software V9.0 Diagnostic Ultrasound System",
+          "applicant": "Canon Medical Systems Corporation",
+          "product_code": "IYN",
+          "regulation_number": null,
+          "decision_date": "2025-10-31",
+          "advisory_committee": "RA"
+        },
+        "error": null,
+        "document_candidate_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K252074.pdf"
+      },
+      "documents": {
+        "count": 0,
+        "document_ids": [],
+        "pages": [],
+        "text_chars": [],
+        "sections": [],
+        "spec_candidates": [],
+        "spec_extraction": "heuristic_auto_unreviewed"
+      },
+      "maude": {
+        "count": 0,
+        "event_types": [],
+        "scope": "product_code_broad_not_device_specific"
+      },
+      "trials": {
+        "count_text_match": 0,
+        "examples": [],
+        "scope": "text_match_broad"
+      },
+      "source_coverage": [
+        {
+          "source": "pma_approval",
+          "status": "absent",
+          "records": 0,
+          "scope": "regulatory_submission(family/system)"
+        },
+        {
+          "source": "fda_510k_page",
+          "status": "absent_for_query_or_not_in_slim_subset",
+          "records": 0,
+          "scope": "submission"
+        },
+        {
+          "source": "udi_device",
+          "status": "absent",
+          "records": 0,
+          "scope": "product_code_or_brand_broad"
+        },
+        {
+          "source": "fda_document",
+          "status": "absent",
+          "records": 0,
+          "scope": "submission"
+        },
+        {
+          "source": "fda_document_section",
+          "status": "absent",
+          "records": 0,
+          "scope": "document_section_chars_not_page"
+        },
+        {
+          "source": "maude_failure_index",
+          "status": "absent",
+          "records": 0,
+          "scope": "product_code_broad_not_device_specific"
+        },
+        {
+          "source": "trial",
+          "status": "absent",
+          "records": 0,
+          "scope": "title_condition_intervention_text_broad"
+        }
+      ],
+      "warnings_mismatch_limits": [
+        "No FDA document stored for this query in reference_slim; absence here is a coverage limit, not proof of no FDA document."
+      ],
+      "manual_interventions": [
+        "identity_not_resolved_requires_manual_query"
+      ]
+    }
+  ]
+}
