@@ -69,14 +69,19 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     started = time.perf_counter()
     cases = []
+    db_available = Path(args.db).exists()
     for product_id, label, query in CASE_DEFS:
         t0 = time.perf_counter()
-        try:
-            result = run_probe(query, args.db)
-            error = None
-        except Exception as exc:  # record failure honestly; never synthesize identity
+        if db_available:
+            try:
+                result = run_probe(query, args.db)
+                error = None
+            except Exception as exc:  # record failure honestly; never synthesize identity
+                result = None
+                error = f'{type(exc).__name__}: {exc}'
+        else:
             result = None
-            error = f'{type(exc).__name__}: {exc}'
+            error = None
         openfda = openfda_lookup(query)
         ident = (result or {}).get('identity', {})
         docs = (result or {}).get('documents', {})
@@ -110,7 +115,7 @@ def main() -> int:
         'generated_by': 'tools/scale_001_blind_pipeline.py',
         'date': args.date,
         'db_path': args.db,
-        'db_mode': 'read_only_uri',
+        'db_mode': 'read_only_uri' if db_available else 'db_not_present_probe_skipped',
         'total_runtime_ms': round((time.perf_counter() - started) * 1000, 2),
         'case_definitions': [{'product_id': p, 'label': l, 'query': q} for p, l, q in CASE_DEFS],
         'summary': summary,
@@ -122,7 +127,7 @@ def main() -> int:
         f'# SCALE-001 五款盲测自动流水线运行（{args.date}）',
         '',
         '- 运行方式：`tools/scale_001_blind_pipeline.py` 调用通用只读探针 `tools/flagship_blind_probe.py`；输入为 5 个公开 FDA 510(k) 编号。',
-        f'- 数据源：只读 reference DB（`{args.db}`）；不使用旗舰 JSON 或人工预填结论。',
+        f'- 数据源：只读 reference DB（`{args.db}`）；{"已加载" if db_available else "本机不存在，已跳过本地探针，仅执行 openFDA 回退"}；不使用旗舰 JSON 或人工预填结论。',
         f'- 汇总：本地探针身份解析 {summary["probe_identity_resolved"]}/{summary["cases"]}；openFDA 510(k) 身份解析 {summary["openfda_identity_resolved"]}/{summary["cases"]}；有文档 {summary["cases_with_documents"]}/{summary["cases"]}；文档总数 {summary["total_documents"]}；启发式参数候选 {summary["total_spec_candidates"]}（未审核，不作发布值）；错误 {summary["cases_with_errors"]}。',
         '',
         '| 编号 | 产品 | 查询 | 本地身份 | openFDA身份 | 文档数 | 参数候选 | 错误/人工干预 |',
