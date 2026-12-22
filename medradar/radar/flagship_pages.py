@@ -477,6 +477,20 @@ def _cover_img(name, title="", *, css="fp-cover-img", loading="lazy"):
     return '<img class="' + _escape_cover(css) + '" src="/flagship/assets/cover/' + _escape_cover(name) + '.svg" alt="' + _escape_cover(alt) + '" loading="' + _escape_cover(loading) + '" decoding="async">'
 
 _VERIFIED_OFFICIAL_IMAGES = {
+    "uangio-aviva-cx-k253726": {
+        "src": "/flagship/assets/uangio-aviva-cx-official.png",
+        "alt": "uAngio AVIVA CX 官方产品图",
+        "caption": "官方产品图：uAngio AVIVA CX。来源：United Imaging 官方产品页（原图未修改）。",
+        "page": "https://global.united-imaging.com/en/product-service/products/dsa/uangio-aviva",
+        "file": "docs/flagship-factory/uangio-aviva-cx-k253726/assets/uangio-aviva-cx-official.png",
+    },
+    "symbia-pro-specta-q3-11364751-k261315": {
+        "src": "/flagship/assets/symbia-pro-specta-official.jpg",
+        "alt": "Siemens Healthineers Symbia Pro.specta SPECT/CT 官方产品图",
+        "caption": "官方产品图：Siemens Healthineers Symbia Pro.specta SPECT/CT。来源：Siemens Healthineers 官方产品页（原图未修改）。",
+        "page": "https://www.siemens-healthineers.com/molecular-imaging/spect-ct-scanners/symbia-prospecta",
+        "file": "docs/flagship-factory/symbia-pro-specta-q3-11364751-k261315/assets/symbia-pro-specta-official.jpg",
+    },
     "cochlear-osia-3-i-sound-k260902": {
         "src": "/flagship/assets/cochlear-osia-3-sound-processor-official.png",
         "alt": "Cochlear Osia 3 Sound Processor 官方产品图",
@@ -2574,6 +2588,8 @@ def register(router: Any) -> None:
             "evita-v800-official.jpg": "docs/flagship-001/07-EVITA-V800/assets/evita-v800-official.jpg",
             "harmonic-1100-official.jpg": "docs/flagship-001/09-HARMONIC-1100/assets/harmonic-1100-official.jpg",
             "cochlear-osia-3-sound-processor-official.png": "docs/flagship-factory/cochlear-osia-3-i-sound-k260902/assets/cochlear-osia-3-sound-processor-official.png",
+            "uangio-aviva-cx-official.png": "docs/flagship-factory/uangio-aviva-cx-k253726/assets/uangio-aviva-cx-official.png",
+            "symbia-pro-specta-official.jpg": "docs/flagship-factory/symbia-pro-specta-q3-11364751-k261315/assets/symbia-pro-specta-official.jpg",
         }
         rel = allowed.get(name)
         if not rel:
