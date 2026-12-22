@@ -87,6 +87,9 @@ PUBLIC_PAGES = frozenset({"/", "/device", "/device/", "/map", "/map/",
                   # Round 731 (R12): the R&D-direction briefs. Same trap as /research one round earlier: the
                   # routes exist, the gate does not list them, and every reader gets a 404.
                   "/watch", "/watch/",
+                  # PHASE II (2026-12-23): the product-line page. Without this entry its route exists and every
+                  # reader gets 404 — the gate 404s unlisted paths on purpose.
+                  "/line", "/line/",
                   "/flagship", "/flagship/", "/scholar", "/scholar/", "/scholar/similar", "/scholar/relations", "/demo", "/demo/"})
 #: Exact non-page paths that the app itself needs.
 PUBLIC_EXACT = frozenset({
@@ -750,4 +753,5 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
 
