@@ -553,8 +553,23 @@ def resolve_paper_detail(identifier: str, db_path: str | None = None) -> dict[st
     local = paper_detail(identifier, db_path=db_path)
     if local:
         return {"status": "ok", "paper": local, "origin": "local", "source_error": ""}
+    # PHASE II (2026-12-23): an identifier page must not answer a different paper. Measured on
+    # production: /paper?id=zzz-not-a-paper fell through to the external full-text search and
+    # returned the first hit (a cancer phase-separation review). Only a recognised identifier
+    # (PMCID / DOI / PMID) may go to the external resolver; free text stops as not_found here.
+    _ident = None
     try:
-        external = external_paper(identifier, db_path=db_path)
+        from .scholar_terms import detect_identifier as _detect_identifier
+        _ident = _detect_identifier(identifier)
+    except Exception:  # noqa: BLE001 - absent detector keeps the old behaviour
+        _ident = True
+    if not _ident:
+        return {"status": "not_found", "paper": None, "origin": "local", "source_error": "not_found"}
+    try:
+        try:
+            external = external_paper(identifier, db_path=db_path)
+        except TypeError:  # callers/tests may stub external_paper(identifier) with one argument
+            external = external_paper(identifier)
     except Exception as error:  # noqa: BLE001 - carry the failure, preserve the identifier
         return {"status": "error", "paper": None, "origin": "external", "source_error": type(error).__name__ + ": " + str(error)[:160]}
     paper = (external or {}).get("paper")

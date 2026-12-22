@@ -26,6 +26,9 @@ NAV_MORE = (
     ("/areas", "技术领域", "areas"),
     ("/compare", "公司对比", "compare"),
     ("/lineage", "器械血缘", "lineage"),
+    ("/surgery", "外科频道", "surgery"),
+    ("/claims", "声明核查", "claims"),
+    ("/pricing", "价格记录", "pricing"),
     ("/trials", "在研试验", "trials"),
     ("/sources", "数据覆盖", "sources"),
     ("/radar", "实时雷达", "feed"),
@@ -159,6 +162,11 @@ def directory_body() -> str:
         f'<a class="dir-row" href="/company?q={quote(en)}"><span><b>{_e(cn)}</b><span class="en">{_e(en)}</span></span><span class="go">企业档案 →</span></a>'
         for cn, en in companies
     )
+    try:
+        from .product_lines import lines_directory_html as _lines_directory_html
+        lines_html = _lines_directory_html()
+    except Exception:  # noqa: BLE001 - a missing product-line map leaves the other sections
+        lines_html = ""
     return f"""
 <div class="dir-head">
   <div class="kicker">Products & Companies · 产品与企业</div>
@@ -169,6 +177,8 @@ def directory_body() -> str:
     <button type="submit">检索</button>
   </form>
 </div>
+<div class="showcase-section-kicker">按产品线浏览 · 中文研发导航</div>
+{lines_html}
 <div class="showcase-section-kicker">按产品品类 · FDA 产品码</div>
 <div class="dir-grid">{cat_html}</div>
 <div class="showcase-section-kicker">按企业 · 集团与法人档案</div>

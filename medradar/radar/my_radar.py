@@ -77,6 +77,34 @@ COMPANY_CATALOG: list[dict[str, Any]] = [
 
 COMPANY_CATALOG.extend(EXTRA_COMPANY_CATALOG)
 
+# PHASE II (2026-12-23): the daily/my-radar company catalog now shares the unified entity registry
+# with /search, /company, /compare and /discover, so 科曼/德尔格/GE医疗 resolve the same way everywhere.
+try:
+    from .entity_registry import entities as _registry_entities
+    _known_ids = {str(item.get("id") or "") for item in COMPANY_CATALOG}
+    def _norm_alias(v: str) -> str:
+        return "".join(ch for ch in str(v or "").lower() if ch.isalnum())
+    _known_alias = {_norm_alias(a) for item in COMPANY_CATALOG
+                    for a in ([item.get("zh"), item.get("en")] + list(item.get("aliases") or [])) if a}
+    for _record in _registry_entities():
+        if _record["id"] in _known_ids:
+            continue
+        _aliases = list(_record["zh"]) + list(_record["en"])
+        # A registry record whose name already belongs to a catalog company (e.g. 贝朗 / B. Braun →
+        # b_braun) must not become a second company: map_company_ids would answer two ids for one name.
+        if any(_norm_alias(a) in _known_alias for a in _aliases):
+            continue
+        _known_alias.update(_norm_alias(a) for a in _aliases)
+        COMPANY_CATALOG.append({
+            "id": _record["id"],
+            "zh": _record["zh"][0],
+            "en": _record["en"][0],
+            "aliases": list(dict.fromkeys(list(_record["zh"]) + list(_record["en"]))),
+            "sector": _record.get("sector") or "其他领域",
+        })
+except Exception:  # noqa: BLE001 - a missing registry must not take the catalog down
+    pass
+
 # First-version user-facing technology taxonomy. Domain IDs are stable; keywords are matched against
 # the daily item text (title/summary/analysis/unknown) and are intentionally transparent to explain.
 TECH_DOMAINS: list[dict[str, Any]] = [

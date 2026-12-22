@@ -1096,7 +1096,7 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
      away, so the first thing on the page is one field. -->
 <details class="second" style="margin:12px 0">
   <summary class="hint">或者只查一条线（器械编号/型号，或论文编号反查产品）</summary>
-  <form class="search" method="get" action="/search" style="margin-top:8px">
+  <form class="search" method="get" action="/device" style="margin-top:8px">
     <input type="search" name="query" placeholder="例如 X1209255、K213506、830350380、Medtronic"
            aria-label="器械查询">
     <button type="submit">查器械</button>
@@ -6081,7 +6081,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
                 + gap_note("device_not_in_udi_register")
                 + research_hint
                 + '<form class="search" method="get" action="/search">'
-                  '<input type="search" name="query" value="" aria-label="查询">'
+                  '<input type="search" name="q" value="" aria-label="查询">'
                   '<button type="submit">再查一次</button></form>'
                 + '<p class="small muted">例如：'
                   '<a href="/device?query=X1209255">X1209255</a> · '
@@ -6597,9 +6597,9 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 {_official_and_direct_html(timeline)}
 <h2 id="s1">1 · 批文与规格</h2>
 {_legacy_scope_note}
-<p class="small muted">导出：<a href="/download?kind=device&format=md&q={esc(query)}">Markdown</a>
- · <a href="/download?kind=device&format=csv&q={esc(query)}">CSV</a>
- · <a href="/download?kind=device&format=json&q={esc(query)}">JSON</a>
+<p class="small muted">导出：<a href="/download?kind=device&format=md&q={esc(quote(str(query)))}">Markdown</a>
+ · <a href="/download?kind=device&format=csv&q={esc(quote(str(query)))}">CSV</a>
+ · <a href="/download?kind=device&format=json&q={esc(quote(str(query)))}">JSON</a>
  —— 每个空缺都带原因码，可直接发给同事核对。</p>
 <p class="muted small">来源：FDA 510(k) 数据库与已归档的摘要正文。<b>规格是厂家在文件里自己写的</b>，
 不是第三方测得，引用前请对照原件——每张批文卡片上的<b>原件 PDF</b> 直接打开 FDA 的公开文件。</p>
@@ -10043,9 +10043,9 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
 <h1>{esc(name)}</h1>{_company_verdict(data)}<p class="lede">{esc(data.get("matched_by") or "")} · DUNS {esc(data.get("labeler_duns") or "—")}
  · <a href="/compare?q={esc(quote(name))}">与其他公司对比</a></p>
 {_same_name_family_block(data.get("query") or name, data.get("same_name_family") or [])}
-<p class="small muted">导出：<a href="/download?kind=company&format=md&q={esc(name)}">Markdown</a>
- · <a href="/download?kind=company&format=csv&q={esc(name)}">CSV</a>
- · <a href="/download?kind=company&format=json&q={esc(name)}">JSON</a></p>
+<p class="small muted">导出：<a href="/download?kind=company&format=md&q={esc(quote(str(name)))}">Markdown</a>
+ · <a href="/download?kind=company&format=csv&q={esc(quote(str(name)))}">CSV</a>
+ · <a href="/download?kind=company&format=json&q={esc(quote(str(name)))}">JSON</a></p>
 <div class="grid">{stats}</div>
 
 <h2>1 · 它注册了哪些器械</h2><p class="muted small">来源：FDA UDI 设备注册表。点击品牌进入设备档案。{_brand_cut_note(data.get("brands") or [], data.get("brands_total"))}</p>{brand_html}
@@ -12347,9 +12347,9 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
 <h1>公司对比</h1>
 <p class="lede">{n(len(found))} 家公司并列。数字大的标出来，但"大"不等于"强"——
 注册设备多是铺货广，批文多才是产品线深。</p>
-<p class="small muted">导出：<a href="/download?kind=compare&format=md&q={esc(','.join(str(c.get('company_name') or c.get('query')) for c in found))}">Markdown</a>
- · <a href="/download?kind=compare&format=csv&q={esc(','.join(str(c.get('company_name') or c.get('query')) for c in found))}">CSV</a>
- · <a href="/download?kind=compare&format=json&q={esc(','.join(str(c.get('company_name') or c.get('query')) for c in found))}">JSON</a></p>
+<p class="small muted">导出：<a href="/download?kind=compare&format=md&q={esc(quote(','.join(str(c.get('company_name') or c.get('query')) for c in found)))}">Markdown</a>
+ · <a href="/download?kind=compare&format=csv&q={esc(quote(','.join(str(c.get('company_name') or c.get('query')) for c in found)))}">CSV</a>
+ · <a href="/download?kind=compare&format=json&q={esc(quote(','.join(str(c.get('company_name') or c.get('query')) for c in found)))}">JSON</a></p>
 {swapped_html}
 {missing_html}
 {_compare_verdict(found, metrics)}
@@ -12668,9 +12668,9 @@ def paper_page(*, record: Mapping[str, Any] | None, terms: Sequence[Mapping[str,
 <p class="small muted"><a href="/">← 重新查询</a></p>
 <h1>{esc(record.get("title") or paper_id)}</h1>
 {_paper_primary_evidence(paper_id)}
-<p class="small muted">导出：<a href="/download?kind=paper&format=md&q={esc(paper_id)}">Markdown</a>
- · <a href="/download?kind=paper&format=csv&q={esc(paper_id)}">CSV</a>
- · <a href="/download?kind=paper&format=json&q={esc(paper_id)}">JSON</a>
+<p class="small muted">导出：<a href="/download?kind=paper&format=md&q={esc(quote(str(paper_id)))}">Markdown</a>
+ · <a href="/download?kind=paper&format=csv&q={esc(quote(str(paper_id)))}">CSV</a>
+ · <a href="/download?kind=paper&format=json&q={esc(quote(str(paper_id)))}">JSON</a>
  —— 词表与品牌线索都在里面，带出处和边界说明。</p>
 <p class="lede">{esc(paper_id)}{date_note}</p>
 
@@ -14576,7 +14576,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             # as a hint) and still said 没有找到. The register holds English legal names, so resolve through
             # the alias table and report the substitution, the same way /compare does.
             substituted_from = ""
-            if not timeline.refs and _looks_chinese(query):
+            _alias_ok = _looks_chinese(query) or not any(ch.isdigit() for ch in query)
+            if not timeline.refs and _alias_ok:
                 try:
                     from .aliases import lookup
 
@@ -15320,13 +15321,15 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             return HTMLResponse(cached(f"group:{q}", PAGE_TTL, render_group))
 
         alias_from = ""
-        if _looks_chinese(q):
-            from .aliases import lookup as _alias_lookup
+        from .aliases import lookup as _alias_lookup
 
-            hits = _alias_lookup(q)
-            if hits:
+        hits = _alias_lookup(q)
+        if hits and (_looks_chinese(q) or str(hits[0].get("matched_by") or "") in (
+                "拼音匹配", "拼写近似匹配", "英文名包含匹配")):
+            _target = str(hits[0].get("search_as") or q)
+            if _target and _target.lower() != str(q).lower():
                 alias_from = str(q)
-                q = str(hits[0].get("search_as") or q)
+                q = _target
 
         def render() -> str:
             from . import phases as _phases
@@ -16394,6 +16397,16 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         if not text:
             return RedirectResponse("/", status_code=303)
 
+        # PHASE II (2026-12-23): a Chinese product-line name is a navigation intent of its own —
+        # 患者监护 / 呼吸与麻醉 / 心血管介入 → the /line page (FDA codes + specialties for that line).
+        try:
+            from .product_lines import match_line as _match_product_line
+            _product_line = _match_product_line(text)
+            if _product_line is not None:
+                return RedirectResponse(f"/line?id={quote(str(_product_line['id']))}", status_code=303)
+        except Exception as error:  # noqa: BLE001 - additive routing
+            quiet.note("search_view@product_line", error)
+
         # Unified query understanding: a research / technical question (脉冲电场消融, PFA, 血氧运动伪影,
         # 超声刀热损伤, 飞利浦 监护仪) must not be forced into device-identity search. When the Scholar
         # expander recognises technical concepts and no product-code category owns the whole phrase, send
@@ -16405,7 +16418,9 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             from .aliases import lookup_product_codes as _alias_codes
 
             _exp = _scholar_expand(text)
-            _concepts = list(_exp.get("concepts") or [])
+            # A company-name expansion (company:comen) is not a technical concept: the entity
+            # lanes (/company) must still win for 科曼 / keman / 德尔格.
+            _concepts = [c for c in (_exp.get("concepts") or []) if not str(c).startswith("company:")]
             if _concepts:
                 _alias_hits_s = _alias_lookup_search(text) or []
                 _alias_in = any(str(h.get("chinese") or "") in text for h in _alias_hits_s)
@@ -16432,6 +16447,22 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         # A paper identifier is unambiguous: PMC ids, bare PMIDs, and DOIs.
         if _looks_like_paper_id(text):
             return RedirectResponse(f"/paper?id={quote(text)}", status_code=303)
+
+        # PHASE II (2026-12-23): an exact category word beats a specialty substring — 「麻醉机」 contains 「麻醉」,
+        # and the specialty branch sent it to Anesthesiology instead of anesthesia machines.
+        try:
+            from .aliases import lookup_category as _exact_category, lookup_product_codes as _exact_codes
+            if any(str(_h.get("chinese") or "") == text for _h in _exact_category(text)):
+                _pc = _exact_codes(text)
+                if _pc:
+                    _primary_code = str(_pc[0]["codes"][0])
+                    return RedirectResponse(
+                        f"/code?code={quote(_primary_code)}&from_category={quote(text)}", status_code=303)
+                _first_cat = _exact_category(text)[0]
+                return RedirectResponse(
+                    f"/answer?q={quote(str(_first_cat.get('english') or text))}&alias={quote(text)}", status_code=303)
+        except Exception as error:  # noqa: BLE001 - category routing is additive
+            quiet.note("search_view@exact_category", error)
 
         # A field name goes to the field page, not to the device search - "Dental" sent to /device matched a
         # brand called Ceramill TEMP, which answers a question nobody asked. Two ways to recognise one: the
@@ -16494,10 +16525,22 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 except Exception as error:  # noqa: BLE001 - routing falls through to the ordinary path
                     quiet.note("search_alias@4416", error)
                     _hits = []
-                if _hits and str(_hits[0].get("chinese") or "") in text:
-                    _first = _hits[0]
+                _first = _hits[0] if _hits else None
+                _reason = str(_first.get("matched_by") or "") if _first else ""
+                _cn_in = bool(_first) and (
+                    _reason.startswith("中文名") or str(_first.get("chinese") or "") in text)
+                # Round 2026-12-23 (PHASE II): Chinese aliases were the only keys the box understood.
+                # Pinyin (keman), near-miss spellings and English alias names (Comen Medical) now take
+                # the same lane, and a company the register holds under a single legal name (Comen →
+                # Shenzhen Comen Medical Instruments Co., Ltd.) reaches its company page instead of
+                # an arbitrary device brand page.
+                _alias_route = bool(_first) and (
+                    _cn_in or _reason in ("拼音匹配", "拼写近似匹配", "英文名精确匹配", "英文名包含匹配"))
+                if _alias_route:
                     _english = str(_first.get("search_as") or "")
-                    _rest = " ".join(str(text).replace(str(_first.get("chinese") or ""), " ").split())
+                    _matched_name = str(_first.get("matched_text") or _first.get("chinese") or "")
+                    _rest = (" ".join(str(text).replace(_matched_name, " ").split())
+                             if _cn_in else "")
                     _mixed_hits = []
                     if _rest:
                         try:
@@ -16509,12 +16552,31 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     if _rest and _mixed_hits:
                         return RedirectResponse(f"/discover?q={quote(text)}", status_code=303)
                     if _english and not _looks_chinese(_english):
-                        _alias = quote(str(_first.get("chinese") or ""))
-                        if _company_shaped(store, _english) == "company":
+                        _alias_label = (str(_first.get("chinese") or "") if _cn_in
+                                        else (text if _reason in ("拼音匹配", "拼写近似匹配") else ""))
+                        _alias_q = ("&alias=" + quote(_alias_label)) if _alias_label else ""
+                        _is_group = False
+                        try:
+                            from . import groups as _search_groups
+                            _is_group = _search_groups.by_key(_english) is not None
+                        except Exception as error:  # noqa: BLE001
+                            quiet.note("search_alias_group@phase2", error)
+                        _registered = False
+                        if not _is_group and _company_shaped(store, _english) != "company":
+                            try:
+                                from .aliases import company_registered as _company_registered
+                                _registered = _company_registered(store, _english)
+                            except Exception as error:  # noqa: BLE001
+                                quiet.note("search_alias_registered@phase2", error)
+                        if _is_group or _registered or _company_shaped(store, _english) == "company":
                             return RedirectResponse(
-                                f"/company?q={quote(_english)}&alias={_alias}", status_code=303)
+                                f"/company?q={quote(_english)}{_alias_q}", status_code=303)
+                        # PHASE II (2026-12-23): a brand alias the UDI register does not hold as a company
+                        # (鱼跃 Yuwell, 三诺 Sinocare, 启明医疗 Venus Medtech …) still has devices / papers /
+                        # trials in the four lanes; /answer carries them all, while /device said 「没有找到」
+                        # for brands whose papers and trials exist.
                         return RedirectResponse(
-                            f"/device?query={quote(_english)}&from=search&alias={_alias}", status_code=303)
+                            f"/answer?q={quote(_english)}{_alias_q}", status_code=303)
                 if not _hits:
                     # Round 193: a Chinese **category** word (「起搏器」) is not a company name and no lane can match Chinese against an
                     # English corpus. Translating the word and searching the English term works - measured 14–298 hits per term - so the
@@ -16610,6 +16672,45 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             return layout(title=f"产品码 {text.upper()} · MedRadar", body=body, active="areas")
 
         return HTMLResponse(cached(f"code:{text.upper()}", PAGE_TTL, render))
+
+    @router.get("/line", response_class=HTMLResponse)
+    def line_view(id: str = Query("", max_length=40)) -> Any:
+        """Chinese R&D product-line page (PHASE II): /directory → /line?id=… → verified FDA codes."""
+        from .product_lines import by_id as _line_by_id, line_page_html as _line_page_html
+
+        line = _line_by_id(id)
+        if line is None:
+            return RedirectResponse("/directory", status_code=303)
+
+        def render() -> str:
+            return layout(title=f"{line['zh']} · 产品线 · MedRadar", body=_line_page_html(line), active="directory")
+
+        return HTMLResponse(cached(f"line:{line['id']}", PAGE_TTL, render))
+
+    @router.get("/claims", response_class=HTMLResponse)
+    def claims_view(grade: str = Query("", max_length=80), product: str = Query("", max_length=80)) -> Any:
+        """PHASE II: 厂商声明核查 — vendor wording vs regulatory/literature evidence, filter by grade."""
+        from .phase2_pages import claims_page as _claims_page
+
+        return HTMLResponse(cached(f"claims:{grade}:{product}", PAGE_TTL, lambda: layout(
+            title="厂商声明核查 · MedRadar", body=_claims_page(grade, product), active="claims")))
+
+    @router.get("/pricing", response_class=HTMLResponse)
+    def pricing_view(kind: str = Query("", max_length=8), maker: str = Query("", max_length=80), q: str = Query("", max_length=80)) -> Any:
+        """PHASE II: 公开采购价格记录 — contract totals are never rendered as unit prices."""
+        from .phase2_pages import pricing_page as _pricing_page
+
+        clean = kind if kind in ("", "unit", "total") else ""
+        return HTMLResponse(cached(f"pricing:{clean}:{maker}:{q}", PAGE_TTL, lambda: layout(
+            title="公开采购价格记录 · MedRadar", body=_pricing_page(clean, maker, q), active="pricing")))
+
+    @router.get("/surgery", response_class=HTMLResponse)
+    def surgery_view() -> Any:
+        """PHASE II: 外科频道 — 25 surgical directions + first 10 deep dives from the research batch."""
+        from .phase2_pages import surgery_page as _surgery_page
+
+        return HTMLResponse(cached("surgery", PAGE_TTL, lambda: layout(
+            title="外科频道 · 技术方向 · MedRadar", body=_surgery_page(), active="surgery")))
 
     @router.get("/answer", response_class=HTMLResponse)
     def answer_view(q: str = Query("", max_length=200),
