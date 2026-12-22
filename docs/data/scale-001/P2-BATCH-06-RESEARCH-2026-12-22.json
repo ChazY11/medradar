@@ -515,7 +515,7 @@
       "model": "WATO EX-65",
       "category": "anesthesia_machine",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -528,6 +528,11 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 6 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.mindray.com/cn/products/anesthesia/wato-ex-65",
+          "title": "Mindray official product page — WATO EX-65 麻醉系统",
+          "evidence_grade": "B"
         }
       ],
       "parameters": [
@@ -536,17 +541,25 @@
           "value": "WATO EX-65: no US FDA 510(k) found; search returned ANVISA/third-party manuals and Malaysia registration GC52086 (WATO SERIES). No direct manufacturer official manual/datasheet page-level evidence acquired in this round; remain C.",
           "source": "openFDA + web search",
           "status": "not_upgraded_boundary"
+        },
+        {
+          "name": "Official page — WATO EX-65 features",
+          "value": "WATO EX-65 搭载完善通气模式，满足各年龄段/病症患者不同通气需要；PCV-VG（压力控制容量保证，兼具容量控制与压力控制优点，降低气压伤风险）；SIMV-VG；CPAP/PS（适用于急性肺炎、肺出血、I/II型呼吸衰竭、休克、心力衰竭、低氧血症等包括婴幼儿的各类患者）；肺保护策略/肺复张工具（PEEP递增法、膨肺法、一键启停、PEEP/肺复张效果参数/短趋势）；Optimizer 最优化流量指示（动态实时显示最优新鲜气体流量、降低麻药损耗/手术室污染）；气体模块采用瑞典 Artema 麻醉气体监测，Plug-n-Play 插件式，可与迈瑞监护仪通用；提供吸气/呼气末多种气体浓度监测、MAC值、顺磁氧浓度监测。官方中文页，无数值规格/IFU。",
+          "source": "Mindray official product page",
+          "status": "verified_official_page"
         }
       ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
         "Numeric parameters pending",
-        "No US FDA 510(k) for WATO EX-65 located (openFDA 404; web results ANVISA/third-party manuals/registration GC52086). Official direct Mindray manual not retrieved; do not borrow A7/A8/A9 evidence. Remain C."
+        "No US FDA 510(k) for WATO EX-65 located (openFDA 404; web results ANVISA/third-party manuals/registration GC52086). Official direct Mindray manual not retrieved; do not borrow A7/A8/A9 evidence. Remain C.",
+        "Official product page feature-level evidence only; full IFU/indications/numeric specs not extracted; UDI mapping pending"
       ],
       "quality_flags": [
         "No exact UDI; C-level gap",
-        "Kept C: no WATO EX-65 US clearance; no direct manufacturer manual; A7/A8/A9 not merged"
+        "Kept C: no WATO EX-65 US clearance; no direct manufacturer manual; A7/A8/A9 not merged",
+        "Upgraded C->B with Mindray official product page"
       ]
     }
   ]
