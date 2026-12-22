@@ -495,7 +495,7 @@ class AlphaGate:
         # 实测 2026-12-07：24 小时内 **14,771 次 `/download`** 全部来自同一个 GPTBot UA，单次最长 30 秒；
         # 当时 `/robots.txt` 返回 404，没有任何东西告诉它停。每一次导出都占着一个工作线程，而这台机器的 web 进程
         # 稳态就要 0.49 核（配额 0.60），于是 `/healthz` 连续超时 → watchdog 重启 → 读者拿到 502。
-        # 两件��一起做：给合规爬虫一份 robots.txt，并且**不依赖它守规矩**——导出接口直接对爬虫 UA 说不。
+        # 两件事一起做：给合规爬虫一份 robots.txt，并且**不依赖它守规矩**——导出接口直接对爬虫 UA 说不。
         if path == "/robots.txt":
             await self._plain(send, 200, ROBOTS_TXT, scope,
                               extra_headers=((b"content-type", b"text/plain; charset=utf-8"),
