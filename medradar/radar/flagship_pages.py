@@ -330,7 +330,7 @@ def _status(row):
     return ("研究更新中", "research")
 
 def _mini_visual() -> str:
-    return '<img class="fp-mini-img" src="/flagship/assets/farawave-31mm-flower.jpg" alt="Boston Scientific FARAWAVE 31 mm 官方产品图（flower 形态）" loading="lazy">'
+    return '<img class="fp-mini-img" src="/flagship/assets/farawave-31mm-flower.jpg" alt="Boston Scientific FARAWAVE 31 mm 官方产品图（flower 形态）" loading="lazy" decoding="async">'
 
 _OFFICIAL_CARD_IMAGES = {
     "06-INTELLIVUE-MX850": ("/flagship/assets/intellivue-mx850-official.jpg", "Philips IntelliVue MX850 官方产品图"),
