@@ -1,0 +1,41 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "symbia-pro-specta-q3-11364751-k261315",
+  "product_name": "Symbia Pro.specta X3",
+  "k_number": "K261315",
+  "ref": "11364752",
+  "udi_di": "04056869264752",
+  "status": "needs_review",
+  "images": [
+    {
+      "file": "assets/symbia-pro-specta-q3-11364751-k261315-review-01.png",
+      "source_url": "https://marketing.webassets.siemens-healthineers.com/dfdd5ec8d8fdfe05/000283cd9575/v/168593adbd76/siemens-healthineers_mi_symbia_pro.specta_spect_ct_machine_standard.png",
+      "source_page": "https://www.siemens-healthineers.com/fr-dz/molecular-imaging/spect-ct-scanner/symbia-prospecta",
+      "source_type": "official_product_page",
+      "publisher": "Siemens Medical Solutions USA, Inc.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:28:25+08:00",
+      "original_filename": "siemens-healthineers_mi_symbia_pro.specta_spect_ct_machine_standard.png",
+      "mime": "image/png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1459668,
+      "sha256": "8540f1b7395892adfeb1a0d746df4d08fef9db04fbfa62d89f34ae9055b7140d",
+      "caption_zh": "Siemens Healthineers Symbia Pro.specta SPECT/CT 官方系统图",
+      "alt_zh": "Symbia Pro.specta SPECT/CT 系统",
+      "identity_match": {
+        "model": "Symbia Pro.specta X3",
+        "ref": "11364752",
+        "udi_di": "04056869264752",
+        "k_number": "K261315",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A",
+      "review_note": "官方产品页为 Symbia Pro.specta 通用页面，页面文本未明确标出 K261315 对应的 X3 配置；需确认具体配置。"
+    }
+  ],
+  "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：官方产品页为 Symbia Pro.specta 通用页面，页面文本未明确标出 K261315 对应的 X3 配置；需确认具体配置。",
+  "review_status": "pending_founder_review",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

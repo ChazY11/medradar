@@ -1,0 +1,40 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "pulmonex-ii-xenon-132-503-k253942",
+  "product_name": "Pulmonex II Xenon System (132-503)",
+  "k_number": "K253942",
+  "ref": "",
+  "udi_di": "",
+  "status": "official_image_found",
+  "images": [
+    {
+      "file": "assets/pulmonex-ii-xenon-132-503-k253942-official-01.jpg",
+      "source_url": "https://mirion.imgix.net/cms4_mirion/files/capintec/pulmonex-ii.png?auto=compress%2Cformat&bg=ffffffff&fit=fill&h=1696&q=80&w=2488&s=452786d188e7b5aadcc69b4f44073063",
+      "source_page": "https://www.mirion.com/products/medical/nuclear-medicine-instrumentation/delivery-detection-and-diagnosis/lung-ventilation-systems-accessories/lung-ventilation-systems/pulmonex-ii-xenon-system",
+      "source_type": "official_product_page",
+      "publisher": "Mirion Technologies (Capintec), Inc.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:35:11+08:00",
+      "original_filename": "pulmonex-ii.png",
+      "mime": "image/jpeg",
+      "width": 2488,
+      "height": 1696,
+      "bytes": 141060,
+      "sha256": "ac571925179b1e55272ee46e262656b081c1fe094d605de4ac21c42bb9c6f335",
+      "caption_zh": "Mirion Pulmonex II Xenon System（132-503）官方产品图",
+      "alt_zh": "Pulmonex II Xenon System 肺通气显像系统",
+      "identity_match": {
+        "model": "Pulmonex II Xenon System (132-503)",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K253942",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A"
+    }
+  ],
+  "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。",
+  "review_status": "unreviewed",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

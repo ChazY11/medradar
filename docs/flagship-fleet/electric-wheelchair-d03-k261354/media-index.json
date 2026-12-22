@@ -1,0 +1,42 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "electric-wheelchair-d03-k261354",
+  "product_name": "Electric wheelchair (D03)",
+  "k_number": "K261354",
+  "ref": "",
+  "udi_di": "",
+  "status": "needs_review",
+  "images": [
+    {
+      "file": "assets/electric-wheelchair-d03-k261354-review-01.jpg",
+      "source_url": "https://fssowellmed.com/wp-content/uploads/2025/12/Power-Wheelchair-B-768x768.webp",
+      "source_page": "https://fssowellmed.com/wproduct/a03d-electric-wheelchair/",
+      "source_type": "official_product_page",
+      "publisher": "Foshan Sowell Medical Technology Co., Ltd.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:30:27+08:00",
+      "original_filename": "Power-Wheelchair-B-768x768.webp",
+      "mime": "image/jpeg",
+      "width": 768,
+      "height": 768,
+      "bytes": 90769,
+      "sha256": "3b41ec8c1cab67a2b9120f2bea41e4a08c0a46464e251562517bcb6d15e57342",
+      "caption_zh": "Sowell Medical 电动轮椅官方产品图（候选）",
+      "alt_zh": "Sowell Medical 电动轮椅",
+      "identity_match": {
+        "model": "Electric wheelchair (D03)",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K261354",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A",
+      "conversion_note": "原始 WEBP 已转存为 JPG 以适配仓库二进制门禁与生产页面；原始 URL 保留在 source_url。",
+      "review_note": "官方页面为 A03D Electric Wheelchair，但图片文件名为 Power-Wheelchair-B 且 alt 为空，未确认与 D03 一致。"
+    }
+  ],
+  "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：官方页面为 A03D Electric Wheelchair，但图片文件名为 Power-Wheelchair-B 且 alt 为空，未确认与 D03 一致。",
+  "review_status": "pending_founder_review",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

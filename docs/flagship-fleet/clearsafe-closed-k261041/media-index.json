@@ -1,0 +1,41 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "clearsafe-closed-k261041",
+  "product_name": "ClearSafe Closed System",
+  "k_number": "K261041",
+  "ref": "",
+  "udi_di": "",
+  "status": "official_image_found",
+  "images": [
+    {
+      "file": "assets/clearsafe-closed-k261041-official-01.jpg",
+      "source_url": "https://medsourcelabs.com/wp-content/uploads/Closed_System_four_features_3-scaled.webp",
+      "source_page": "https://medsourcelabs.com/clearsafe-comfort-closed-system/?utm_campaign=50759833-2026%20CS%20Closed%20Launch&utm_content=384315178&utm_medium=social&utm_source=linkedin&hss_channel=lcp-11704798",
+      "source_type": "official_product_page",
+      "publisher": "MedSource Labs, LLC",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:29:57+08:00",
+      "original_filename": "Closed_System_four_features_3-scaled.webp",
+      "mime": "image/jpeg",
+      "width": 2560,
+      "height": 1734,
+      "bytes": 345571,
+      "sha256": "73c9e352685b23f13d0e5cb20bc6be8868791aa3dfda3caadd1fa287fb822301",
+      "caption_zh": "ClearSafe Comfort 封闭式静脉留置系统官方产品图",
+      "alt_zh": "ClearSafe Comfort 封闭式安全静脉留置针系统及组件",
+      "identity_match": {
+        "model": "ClearSafe Closed System",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K261041",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A",
+      "conversion_note": "原始 WEBP 已转存为 JPG 以适配仓库二进制门禁与生产页面；原始 URL 保留在 source_url。"
+    }
+  ],
+  "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。",
+  "review_status": "unreviewed",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

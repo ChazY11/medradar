@@ -1,0 +1,41 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "xpert-respiratory-panel-k261336",
+  "product_name": "Xpert Respiratory Panel",
+  "k_number": "K261336",
+  "ref": "",
+  "udi_di": "",
+  "status": "needs_review",
+  "images": [
+    {
+      "file": "assets/xpert-respiratory-panel-k261336-review-01.jpg",
+      "source_url": "https://mmx.prnewswire.com/media/MS1997992/Cepheid-SmartAnswers-Respiratory-Panel-Pathogen-Press-US-IVD-English-2.jpg?id=OA2975192",
+      "source_page": "https://cepheid.mediaroom.com/2026-09-29-Cepheid-Receives-FDA-Clearance-for-Xpert-R-Respiratory-Panel-to-Aid-in-the-Diagnosis-of-Respiratory-Tract-Infection",
+      "source_type": "official_product_page",
+      "publisher": "Cepheid",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:35:41+08:00",
+      "original_filename": "Cepheid-SmartAnswers-Respiratory-Panel-Pathogen-Press-US-IVD-English-2.jpg",
+      "mime": "image/jpeg",
+      "width": 400,
+      "height": 400,
+      "bytes": 252070,
+      "sha256": "0863250aa764efffca3dd2cf395d36b46f0ba02911cd6734f01cbb856b6f3845",
+      "caption_zh": "Cepheid Xpert Respiratory Panel 官方新闻资料图（低分辨率）",
+      "alt_zh": "Xpert Respiratory Panel 病原体组合宣传图",
+      "identity_match": {
+        "model": "Xpert Respiratory Panel",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K261336",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A",
+      "review_note": "图片来自 Cepheid 官方新闻资料，含宣传排版和病原体列表，分辨率 400×400，且未展示单一试剂盒型号；需复核。"
+    }
+  ],
+  "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：图片来自 Cepheid 官方新闻资料，含宣传排版和病原体列表，分辨率 400×400，且未展示单一试剂盒型号；需复核。",
+  "review_status": "pending_founder_review",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

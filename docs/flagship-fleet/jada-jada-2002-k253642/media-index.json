@@ -1,0 +1,41 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "jada-jada-2002-k253642",
+  "product_name": "JADA System",
+  "k_number": "K253642",
+  "ref": "8000126/500061",
+  "udi_di": "00893029002830",
+  "status": "needs_review",
+  "images": [
+    {
+      "file": "assets/jada-jada-2002-k253642-review-01.png",
+      "source_url": "https://organonpro.com/en-us/wp-content/uploads/sites/6/2024/11/jada-image-media-kit.png",
+      "source_page": "https://organonpro.com/en-us/product/the-jada-system/media-kit-content/",
+      "source_type": "official_product_page",
+      "publisher": "Organon, LLC",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:28:01+08:00",
+      "original_filename": "jada-image-media-kit.png",
+      "mime": "image/png",
+      "width": 359,
+      "height": 202,
+      "bytes": 81598,
+      "sha256": "16e337d0c879366ebe3104d1fbbc03746e08119563e945c44bedb18f85fc391b",
+      "caption_zh": "JADA System 官方媒体资料包示意图",
+      "alt_zh": "JADA System 操作及装置示意组图",
+      "identity_match": {
+        "model": "JADA System",
+        "ref": "8000126/500061",
+        "udi_di": "00893029002830",
+        "k_number": "K253642",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A",
+      "review_note": "图片为 Organon 官方媒体资料包中的操作示意组图，含线稿与示意元素，不是清晰整机产品照；需复核是否适合页面。"
+    }
+  ],
+  "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：图片为 Organon 官方媒体资料包中的操作示意组图，含线稿与示意元素，不是清晰整机产品照；需复核是否适合页面。",
+  "review_status": "pending_founder_review",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

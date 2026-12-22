@@ -1,0 +1,41 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "acist-pro-diagnostic-019304-processing-k252653",
+  "product_name": "ACIST Pro Diagnostic System",
+  "k_number": "K252653",
+  "ref": "019304",
+  "udi_di": "10841716104296",
+  "status": "official_image_found",
+  "images": [
+    {
+      "file": "assets/acist-pro-diagnostic-019304-processing-k252653-official-01.png",
+      "source_url": "https://acist.it/wp-content/uploads/2026/07/machine-section-pic-bigger.png",
+      "source_page": "https://acist.it/acist-pro/",
+      "source_type": "official_product_page",
+      "publisher": "Acist Medical Systems, Inc.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:27:56+08:00",
+      "original_filename": "machine-section-pic-bigger.png",
+      "mime": "image/png",
+      "width": 930,
+      "height": 841,
+      "bytes": 230351,
+      "sha256": "5e194f6caa67ca0119e15d7293e1d1e0101995634dd98a30811491b084209e4f",
+      "caption_zh": "ACIST Pro 诊断系统官方产品图（ACIST 意大利官网产品页）",
+      "alt_zh": "ACIST Pro 血管造影对比剂注射系统",
+      "identity_match": {
+        "model": "ACIST Pro Diagnostic System",
+        "ref": "019304",
+        "udi_di": "10841716104296",
+        "k_number": "K252653",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A",
+      "resolution_note": "930×841"
+    }
+  ],
+  "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。",
+  "review_status": "unreviewed",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

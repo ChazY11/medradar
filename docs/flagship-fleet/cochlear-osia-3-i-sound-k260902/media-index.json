@@ -1,0 +1,41 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "cochlear-osia-3-i-sound-k260902",
+  "product_name": "Cochlear® Osia® 3 Sound Processor Cover Petrol",
+  "k_number": "K260902",
+  "ref": "N/A",
+  "udi_di": "09321502082259",
+  "status": "needs_review",
+  "images": [
+    {
+      "file": "assets/cochlear-osia-3-i-sound-k260902-review-01.jpg",
+      "source_url": "https://www.cochlear.com/dw/image/v2/BGCF_PRD/on/demandware.static/-/Sites-cochlear-master-catalog/default/dwce2df5ce/hi-res/O3-SP-CVR-Lavender.jpg?sw=540&sh=540",
+      "source_page": "https://www.cochlear.com/au/en/shop/accessories/personalise-your-device/cochlear-osia-3-sound-processor-cover/SKU-OSIA3-SP-CVR.html?dwvar_SKU-OSIA3-SP-CVR_color=C0031",
+      "source_type": "official_product_page",
+      "publisher": "Cochlear Americas",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:27:59+08:00",
+      "original_filename": "O3-SP-CVR-Lavender.jpg",
+      "mime": "image/jpeg",
+      "width": 540,
+      "height": 540,
+      "bytes": 7283,
+      "sha256": "4e395dab4a0ba2b3172a615f00c71f4a19ac55e2643f9fabf392f3c953704cad",
+      "caption_zh": "Cochlear Osia 3 声音处理器保护套（Petrol）官方产品图",
+      "alt_zh": "Cochlear Osia 3 声音处理器保护套（Petrol）",
+      "identity_match": {
+        "model": "Cochlear® Osia® 3 Sound Processor Cover Petrol",
+        "ref": "N/A",
+        "udi_di": "09321502082259",
+        "k_number": "K260902",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A",
+      "review_note": "图片为 FDA 记录 brand 字段对应的保护套附件，不是 Osia 3 声音处理器整机；需 Founder 确认页面是否接受附件图。"
+    }
+  ],
+  "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：图片为 FDA 记录 brand 字段对应的保护套附件，不是 Osia 3 声音处理器整机；需 Founder 确认页面是否接受附件图。",
+  "review_status": "pending_founder_review",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

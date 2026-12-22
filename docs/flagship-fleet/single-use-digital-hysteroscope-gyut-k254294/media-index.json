@@ -1,0 +1,42 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "single-use-digital-hysteroscope-gyut-k254294",
+  "product_name": "Single-use Digital Hysteroscope (GYUT-A 12.6- 0,  GYUT-A12.6- 12, GYUT-A 12.6- 22, GYUT-A 12.6- 30,  GYUT-A 14.4- 0, GYUT-A 14.4- 12,GYUT-A 14.4- 22,  GYUT-A 14.4- 30, GYUT-B 15- 0, GYUT-B 15- 12,  GYUT-B 15-22, GYUT-B 15- 30)",
+  "k_number": "K254294",
+  "ref": "",
+  "udi_di": "",
+  "status": "needs_review",
+  "images": [
+    {
+      "file": "assets/single-use-digital-hysteroscope-gyut-k254294-review-01.jpg",
+      "source_url": "https://id.geyi-medical.com/uploads/10322/page/single-use-digital-flexible-hysteroscoped963e.jpg",
+      "source_page": "https://id.geyi-medical.com/disposable-endoscope/gynaecology/single-use-digital-flexible-hysteroscope.html",
+      "source_type": "official_product_page",
+      "publisher": "Zhejiang Geyi Medical Instrument Co., Ltd.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:35:16+08:00",
+      "original_filename": "single-use-digital-flexible-hysteroscoped963e.jpg",
+      "mime": "image/jpeg",
+      "width": 730,
+      "height": 730,
+      "bytes": 31402,
+      "sha256": "a84805fb3d3ec69834b5d90afc67c191152b07e425972d4a69169f839789ccd1",
+      "caption_zh": "Geyi Medical 一次性数字宫腔镜官方区域站产品图（候选）",
+      "alt_zh": "Geyi Medical 一次性数字柔性宫腔镜",
+      "identity_match": {
+        "model": "Single-use Digital Hysteroscope (GYUT-A 12.6- 0,  GYUT-A12.6- 12, GYUT-A 12.6- 22, GYUT-A 12.6- 30,  GYUT-A 14.4- 0, GYUT-A 14.4- 12,GYUT-A 14.4- 22,  GYUT-A 14.4- 30, GYUT-B 15- 0, GYUT-B 15- 12,  GYUT-B 15-22, GYUT-B 15- 30)",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K254294",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A",
+      "conversion_note": "原始 WEBP 已转存为 JPG 以适配仓库二进制门禁与生产页面；原始 URL 保留在 source_url。",
+      "review_note": "图片来自制造商区域站点，alt 仅为 Single-use Hysteroscope，未出现 GYUT 具体型号/REF；需确认型号一致。"
+    }
+  ],
+  "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：图片来自制造商区域站点，alt 仅为 Single-use Hysteroscope，未出现 GYUT 具体型号/REF；需确认型号一致。",
+  "review_status": "pending_founder_review",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

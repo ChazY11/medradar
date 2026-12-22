@@ -1,0 +1,66 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "ponto-5-mini-ponto-5-k261142",
+  "product_name": "Ponto 5 Mini; Ponto 5 Superpower",
+  "k_number": "K261142",
+  "ref": "",
+  "udi_di": "",
+  "status": "official_image_found",
+  "images": [
+    {
+      "file": "assets/ponto-5-mini-ponto-5-k261142-official-01.png",
+      "source_url": "https://damcdn.demant.com/f0809fa8-dc00-439b-8fdc-b40c0099ed92/OM_BAHS_Ponto%205%20Mini%2001_web_Original%20file.png",
+      "source_page": "https://www.oticonmedical.com/it-IT/hearing-solutions/ponto-5-mini",
+      "source_type": "official_product_page",
+      "publisher": "Oticon Medical AB",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:34:58+08:00",
+      "original_filename": "OM_BAHS_Ponto 5 Mini 01_web_Original file.png",
+      "mime": "image/png",
+      "width": 1200,
+      "height": 800,
+      "bytes": 252439,
+      "sha256": "cc3c8db2b46dda92f21fe8ebff4f033479d8c40cacd039d50ad1ea756d54182a",
+      "caption_zh": "Oticon Medical Ponto 5 Mini 官方产品图",
+      "alt_zh": "Ponto 5 Mini 骨传导声音处理器",
+      "identity_match": {
+        "model": "Ponto 5 Mini; Ponto 5 Superpower",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K261142",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A"
+    },
+    {
+      "file": "assets/ponto-5-mini-ponto-5-k261142-official-02.png",
+      "source_url": "https://damcdn.demant.com/544da20e-0ba6-4628-8e10-b40c0099ee46/OM_BAHS_Ponto%205%20Mini%2002_web_Original%20file.png",
+      "source_page": "https://www.oticonmedical.com/it-IT/hearing-solutions/ponto-5-mini",
+      "source_type": "official_product_page",
+      "publisher": "Oticon Medical AB",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:34:58+08:00",
+      "original_filename": "OM_BAHS_Ponto 5 Mini 02_web_Original file.png",
+      "mime": "image/png",
+      "width": 1200,
+      "height": 800,
+      "bytes": 175067,
+      "sha256": "b668cad2169c04c0d7d0dfbf44e49c8c57fc2dbf318db343ce89bf09e18b8b75",
+      "caption_zh": "Oticon Medical Ponto 5 Mini 官方产品图（另一角度）",
+      "alt_zh": "Ponto 5 Mini 骨传导声音处理器背面",
+      "identity_match": {
+        "model": "Ponto 5 Mini; Ponto 5 Superpower",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K261142",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A"
+    }
+  ],
+  "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。",
+  "review_status": "unreviewed",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

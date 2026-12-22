@@ -1,0 +1,41 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "quickvision-ultimate-rtms-k261228",
+  "product_name": "QuickVision Ultimate rTMS",
+  "k_number": "K261228",
+  "ref": "",
+  "udi_di": "",
+  "status": "needs_review",
+  "images": [
+    {
+      "file": "assets/quickvision-ultimate-rtms-k261228-review-01.jpg",
+      "source_url": "https://www.brainultimate.com/wp-content/uploads/2026/08/Neuronavigation-Product-Image.jpg",
+      "source_page": "https://www.brainultimate.com/neuronavigation/",
+      "source_type": "official_product_page",
+      "publisher": "Brain Ultimate, Inc.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:35:14+08:00",
+      "original_filename": "Neuronavigation-Product-Image.jpg",
+      "mime": "image/jpeg",
+      "width": 833,
+      "height": 833,
+      "bytes": 142698,
+      "sha256": "1b4f676fe1e267b994755288597287381a8cd728e68ef5a46acdc12b1f663b33",
+      "caption_zh": "Brain Ultimate 神经导航推车官方产品图（候选）",
+      "alt_zh": "Brain Ultimate 神经导航推车与光学追踪系统",
+      "identity_match": {
+        "model": "QuickVision Ultimate rTMS",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K261228",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A",
+      "review_note": "官方页面未出现 QuickVision 或 rTMS 字样；图片 alt 为 Brain Ultimate Neuronavigation cart；需确认与 QuickVision Ultimate rTMS 的对应关系。"
+    }
+  ],
+  "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：官方页面未出现 QuickVision 或 rTMS 字样；图片 alt 为 Brain Ultimate Neuronavigation cart；需确认与 QuickVision Ultimate rTMS 的对应关系。",
+  "review_status": "pending_founder_review",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

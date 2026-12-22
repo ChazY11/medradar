@@ -1,0 +1,68 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "aperio-gt-450-dx-aperio-k253554",
+  "product_name": "Aperio GT 450 DX; Aperio GT 180 DX",
+  "k_number": "K253554",
+  "ref": "",
+  "udi_di": "",
+  "status": "regulatory_image_found",
+  "images": [
+    {
+      "file": "assets/aperio-gt-450-dx-aperio-k253554-regulatory-01.jpeg",
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/k253554.pdf",
+      "source_page": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/k253554.pdf",
+      "source_type": "regulatory_510k_summary",
+      "publisher": "FDA / Leica Biosystems Imaging, Inc.",
+      "source_grade": "C",
+      "downloaded_at": "2026-12-22T14:49:17+08:00",
+      "original_filename": "p09_x00133_378x430.jpeg",
+      "mime": "image/jpeg",
+      "width": 378,
+      "height": 430,
+      "bytes": 40086,
+      "sha256": "0cda5ad56292ae50a1c20c0d7ff14f4c13a63c25a212fcc48e0e073f842d8199",
+      "caption_zh": "Aperio GT 450 DX 510(k) Summary 第9页 Device Photo（设备正视）",
+      "alt_zh": "Aperio GT 450 DX 数字病理切片扫描仪（FDA 510(k) Summary 第9页 Device Photo）",
+      "identity_match": {
+        "model": "Aperio GT 450 DX; Aperio GT 180 DX",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K253554",
+        "match_basis": "FDA 510(k) Summary 中明确标注 Device Photo 的对应型号页"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "C",
+      "page": 9
+    },
+    {
+      "file": "assets/aperio-gt-450-dx-aperio-k253554-regulatory-02.jpeg",
+      "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/k253554.pdf",
+      "source_page": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/k253554.pdf",
+      "source_type": "regulatory_510k_summary",
+      "publisher": "FDA / Leica Biosystems Imaging, Inc.",
+      "source_grade": "C",
+      "downloaded_at": "2026-12-22T14:49:17+08:00",
+      "original_filename": "p14_x00163_410x342.jpeg",
+      "mime": "image/jpeg",
+      "width": 410,
+      "height": 342,
+      "bytes": 14579,
+      "sha256": "8a5f536249536fa25bfa61ca8225683d82391d4c665082ef57da733dcb5148eb",
+      "caption_zh": "Aperio GT 450 DX 510(k) Summary 第14页 Device Photo（设备斜视）",
+      "alt_zh": "Aperio GT 450 DX 数字病理切片扫描仪（FDA 510(k) Summary 第14页 Device Photo）",
+      "identity_match": {
+        "model": "Aperio GT 450 DX; Aperio GT 180 DX",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K253554",
+        "match_basis": "FDA 510(k) Summary 中明确标注 Device Photo 的对应型号页"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "C",
+      "page": 14
+    }
+  ],
+  "notes": "FDA 510(k) Summary 明确标注 Device Photo 的 Aperio GT 450 DX 整机图（第9、14页）；C 级监管文件图，原图分辨率低于 500px 建议值，保留原始提取尺寸。",
+  "review_status": "unreviewed",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

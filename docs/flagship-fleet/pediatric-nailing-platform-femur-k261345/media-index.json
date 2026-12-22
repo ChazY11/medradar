@@ -1,0 +1,40 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "pediatric-nailing-platform-femur-k261345",
+  "product_name": "Pediatric Nailing Platform  Femur",
+  "k_number": "K261345",
+  "ref": "",
+  "udi_di": "",
+  "status": "official_image_found",
+  "images": [
+    {
+      "file": "assets/pediatric-nailing-platform-femur-k261345-official-01.png",
+      "source_url": "https://www.orthopediatrics.com/wp-content/uploads/2021/05/PNP-Femur-7.png",
+      "source_page": "https://www.orthopediatrics.com/products/pediatric-nailing-platform-femur/?lang=pt-pt",
+      "source_type": "official_product_page",
+      "publisher": "OrthoPediatrics Corp.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:34:20+08:00",
+      "original_filename": "PNP-Femur-7.png",
+      "mime": "image/png",
+      "width": 680,
+      "height": 550,
+      "bytes": 55797,
+      "sha256": "068a77bb93032df47ab9998bfdb8e6d3a9c1de7dbb896e7c91b32ded3dc3afda",
+      "caption_zh": "OrthoPediatrics Pediatric Nailing Platform | Femur 官方产品图",
+      "alt_zh": "OrthoPediatrics 儿童股骨髓内钉系统（多规格髓内钉）",
+      "identity_match": {
+        "model": "Pediatric Nailing Platform  Femur",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K261345",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A"
+    }
+  ],
+  "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。",
+  "review_status": "unreviewed",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

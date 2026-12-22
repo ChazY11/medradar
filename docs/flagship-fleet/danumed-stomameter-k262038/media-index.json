@@ -1,0 +1,69 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "danumed-stomameter-k262038",
+  "product_name": "danumed StomaMeter",
+  "k_number": "K262038",
+  "ref": "",
+  "udi_di": "",
+  "status": "official_image_found",
+  "images": [
+    {
+      "file": "assets/danumed-stomameter-k262038-official-01.jpg",
+      "source_url": "https://www.danumed.com/wp-content/uploads/2024/07/danumed-StomaMeter.jpg.webp",
+      "source_page": "https://www.danumed.com/products/danumed-stomameter/",
+      "source_type": "official_product_page",
+      "publisher": "Danumed Medizintechnik GmbH",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:30:15+08:00",
+      "original_filename": "danumed-StomaMeter.jpg.webp",
+      "mime": "image/jpeg",
+      "width": 1280,
+      "height": 917,
+      "bytes": 51615,
+      "sha256": "6833deb456dd0fddc73ce8e640163391511f38c98747d6033bad6225c4f711d0",
+      "caption_zh": "danumed StomaMeter 官方产品整机图",
+      "alt_zh": "danumed StomaMeter 造口测量装置（带保留球囊、可移动测量板与近端 Luer 阀）",
+      "identity_match": {
+        "model": "danumed StomaMeter",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K262038",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A",
+      "conversion_note": "原始 WEBP 已转存为 JPG 以适配仓库二进制门禁与生产页面；原始 URL 保留在 source_url。"
+    },
+    {
+      "file": "assets/danumed-stomameter-k262038-official-02.jpg",
+      "source_url": "https://www.danumed.com/wp-content/uploads/2024/07/danumed-StomaMeter_balloon2.jpg.webp",
+      "source_page": "https://www.danumed.com/products/danumed-stomameter/",
+      "source_type": "official_product_page",
+      "publisher": "Danumed Medizintechnik GmbH",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:30:15+08:00",
+      "original_filename": "danumed-StomaMeter_balloon2.jpg.webp",
+      "mime": "image/jpeg",
+      "width": 1280,
+      "height": 917,
+      "bytes": 49705,
+      "sha256": "591ac4023d81c5a3009e8abd729e0ee46c3f11c4d770381f36f5c545839163f2",
+      "caption_zh": "danumed StomaMeter 官方产品细节图（球囊端）",
+      "alt_zh": "danumed StomaMeter 球囊端细节",
+      "identity_match": {
+        "model": "danumed StomaMeter",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K262038",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接；附件/界面/示意图已在中文说明中标注。",
+      "evidence_grade": "A",
+      "conversion_note": "原始 WEBP 已转存为 JPG 以适配仓库二进制门禁与生产页面；原始 URL 保留在 source_url。",
+      "asset_role": "component_detail"
+    }
+  ],
+  "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。",
+  "review_status": "unreviewed",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

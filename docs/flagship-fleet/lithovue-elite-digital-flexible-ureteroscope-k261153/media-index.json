@@ -1,0 +1,66 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "lithovue-elite-digital-flexible-ureteroscope-k261153",
+  "product_name": "LithoVue Elite Digital Flexible Ureteroscope System",
+  "k_number": "K261153",
+  "ref": "",
+  "udi_di": "",
+  "status": "official_image_found",
+  "images": [
+    {
+      "file": "assets/lithovue-elite-digital-flexible-ureteroscope-k261153-official-01.jpg",
+      "source_url": "https://p1.aprimocdn.net/bostonscientific/a5c81017-71dd-47a4-8acd-b376008c7181/page-1_PIMProduct1400x1400.jpg",
+      "source_page": "https://www.bostonscientific.com/en-EU/products/Ureteroscopes/lithovue-elite.html",
+      "source_type": "official_product_page",
+      "publisher": "Boston Scientific Corporation",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:49:17+08:00",
+      "original_filename": "page-1_PIMProduct1400x1400.jpg",
+      "mime": "image/jpeg",
+      "width": 1400,
+      "height": 788,
+      "bytes": 21430,
+      "sha256": "2ff9a5bc1ae50d5518cc8b076b672afbf829f864376ded139e5c85713e1cadad",
+      "caption_zh": "LithoVue Elite 一次性数字柔性输尿管镜系统官方产品图",
+      "alt_zh": "LithoVue Elite 数字柔性输尿管镜系统（StoneSmart Connect 控制台与一次性输尿管镜）",
+      "identity_match": {
+        "model": "LithoVue Elite Digital Flexible Ureteroscope System",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K261153",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A"
+    },
+    {
+      "file": "assets/lithovue-elite-digital-flexible-ureteroscope-k261153-official-02.png",
+      "source_url": "https://www.bostonscientific.com/adobe/dynamicmedia/deliver/dm-aid--b6a2286f-2a4b-4ede-b888-f0bf36bc18d6/monitoring-intrarenal-pressure.png?preferwebp=true&width=2560&quality=85",
+      "source_page": "https://www.bostonscientific.com/en-EU/products/Ureteroscopes/lithovue-elite.html",
+      "source_type": "official_product_page",
+      "publisher": "Boston Scientific Corporation",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:28:12+08:00",
+      "original_filename": "monitoring-intrarenal-pressure.png",
+      "mime": "image/png",
+      "width": 700,
+      "height": 525,
+      "bytes": 265122,
+      "sha256": "7a7f93d193a1b02a7e427666074b75bd134c6b29db57f10ba5a46024279059ac",
+      "caption_zh": "LithoVue Elite 官方页面术中肾内压监测界面图",
+      "alt_zh": "LithoVue Elite 肾内压监测功能界面",
+      "identity_match": {
+        "model": "LithoVue Elite Digital Flexible Ureteroscope System",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K261153",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A"
+    }
+  ],
+  "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。",
+  "review_status": "unreviewed",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

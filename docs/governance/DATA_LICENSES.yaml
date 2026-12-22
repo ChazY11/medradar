@@ -185,6 +185,13 @@ sources:
       - medradar/product/attribution/**
       - tools/*.json
     docs: docs/product/DATA_CONTRACT.md
+  - source_id: flagship_product_media
+    status: GREEN
+    may_redistribute: true
+    attribution: "Official manufacturer product pages/brochures and FDA 510(k) Summary figures. Each image is provenance-tagged in docs/flagship-fleet/<slug>/media-index.json with source URL, publisher, source grade, caption and hashes; used for factual MedRadar product dossiers with source links. No AI-generated, stock or marketplace images."
+    tracked_patterns:
+      - docs/flagship-fleet/**
+    docs: docs/flagship-fleet/IMAGE-AGENT-REPORT.md
   - source_id: curated_configuration
     status: GREEN
     may_redistribute: true

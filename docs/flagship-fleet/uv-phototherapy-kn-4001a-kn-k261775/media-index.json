@@ -1,0 +1,70 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "uv-phototherapy-kn-4001a-kn-k261775",
+  "product_name": "Uv Phototherapy (KN-4001A,KN-4001B,KN-4001AB)",
+  "k_number": "K261775",
+  "ref": "",
+  "udi_di": "",
+  "status": "needs_review",
+  "images": [
+    {
+      "file": "assets/uv-phototherapy-kn-4001a-kn-k261775-review-01.jpg",
+      "source_url": "https://img.waimaoniu.net/806/806-201902251054583968.jpg?x-oss-process=image/resize,m_lfit,w_800/format,webp",
+      "source_page": "https://www.kernelmedint.com/product/uvb-phototherapy-cabinet-equipment-for-vitiligo-psoriasis-kn-4001",
+      "source_type": "official_product_page",
+      "publisher": "Xuzhou Kernel Medical Equipment Co., Ltd.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:35:39+08:00",
+      "original_filename": "806-201902251054583968.jpg",
+      "mime": "image/jpeg",
+      "width": 750,
+      "height": 750,
+      "bytes": 39598,
+      "sha256": "0dda1a53bc46d9e9a53c984360d4c21f837a7af6d37d7b05ae9b70b37b38fb0e",
+      "caption_zh": "Kernel Medical KN-4001 紫外线光疗舱官方产品图（候选）",
+      "alt_zh": "KN-4001 紫外线光疗舱（闭合）",
+      "identity_match": {
+        "model": "Uv Phototherapy (KN-4001A,KN-4001B,KN-4001AB)",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K261775",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A",
+      "conversion_note": "原始 WEBP 已转存为 JPG 以适配仓库二进制门禁与生产页面；原始 URL 保留在 source_url。",
+      "review_note": "官方页面与图片标注 KN-4001，而 K261775 品牌字段包含 KN-4001A 等型号；需确认具体变体。"
+    },
+    {
+      "file": "assets/uv-phototherapy-kn-4001a-kn-k261775-review-02.jpg",
+      "source_url": "https://img.waimaoniu.net/806/806-202302061525101381.png?x-oss-process=image/resize,m_lfit,w_800/format,webp",
+      "source_page": "https://www.kernelmedint.com/product/uvb-phototherapy-cabinet-equipment-for-vitiligo-psoriasis-kn-4001",
+      "source_type": "official_product_page",
+      "publisher": "Xuzhou Kernel Medical Equipment Co., Ltd.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:35:40+08:00",
+      "original_filename": "806-202302061525101381.png",
+      "mime": "image/jpeg",
+      "width": 750,
+      "height": 750,
+      "bytes": 76015,
+      "sha256": "ef81467378b531e283b373bac27d883f2650f5e71a1a16581ffe758d5ee857ea",
+      "caption_zh": "Kernel Medical KN-4001 紫外线光疗舱官方产品图（开门状态，候选）",
+      "alt_zh": "KN-4001 紫外线光疗舱（开门）",
+      "identity_match": {
+        "model": "Uv Phototherapy (KN-4001A,KN-4001B,KN-4001AB)",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K261775",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A",
+      "conversion_note": "原始 WEBP 已转存为 JPG 以适配仓库二进制门禁与生产页面；原始 URL 保留在 source_url。",
+      "review_note": "同上，需确认 KN-4001A 变体。"
+    }
+  ],
+  "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：官方页面与图片标注 KN-4001，而 K261775 品牌字段包含 KN-4001A 等型号；需确认具体变体。 同上，需确认 KN-4001A 变体。",
+  "review_status": "pending_founder_review",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

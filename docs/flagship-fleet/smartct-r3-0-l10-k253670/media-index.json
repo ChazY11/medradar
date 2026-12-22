@@ -1,0 +1,41 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "smartct-r3-0-l10-k253670",
+  "product_name": "SmartCT (R3.0 (L10))",
+  "k_number": "K253670",
+  "ref": "",
+  "udi_di": "",
+  "status": "needs_review",
+  "images": [
+    {
+      "file": "assets/smartct-r3-0-l10-k253670-review-01.jpg",
+      "source_url": "https://images.philips.com/is/image/philipsconsumer/b78b3a5af8e74d6eac74ab6800d27bc8?wid=1024&$jpglarge$",
+      "source_page": "https://www.preview.healthcare.philips.com/healthcare/es-ES/product/NCVC853/smartct-angio-imaging-technology",
+      "source_type": "official_product_page",
+      "publisher": "Philips Medical Systems B.V.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:35:23+08:00",
+      "original_filename": "b78b3a5af8e74d6eac74ab6800d27bc8",
+      "mime": "image/jpeg",
+      "width": 1024,
+      "height": 576,
+      "bytes": 51736,
+      "sha256": "9b5701dcaf6c6d2547ae0c0009c174772a13a8cbdb8c24d5b772c34dd6a61989",
+      "caption_zh": "Philips SmartCT Angio 官方软件界面图（候选）",
+      "alt_zh": "Philips SmartCT Angio 三维成像界面",
+      "identity_match": {
+        "model": "SmartCT (R3.0 (L10))",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K253670",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A",
+      "review_note": "页面为 SmartCT Angio 产品页，图片为软件界面；未明确标出 R3.0 L10 版本，需确认版本一致。"
+    }
+  ],
+  "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：页面为 SmartCT Angio 产品页，图片为软件界面；未明确标出 R3.0 L10 版本，需确认版本一致。",
+  "review_status": "pending_founder_review",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

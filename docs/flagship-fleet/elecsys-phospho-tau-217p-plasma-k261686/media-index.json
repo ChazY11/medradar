@@ -1,0 +1,40 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "elecsys-phospho-tau-217p-plasma-k261686",
+  "product_name": "Elecsys Phospho-Tau (217P) Plasma",
+  "k_number": "K261686",
+  "ref": "",
+  "udi_di": "",
+  "status": "official_image_found",
+  "images": [
+    {
+      "file": "assets/elecsys-phospho-tau-217p-plasma-k261686-official-01.jpg",
+      "source_url": "https://pim-media.roche.com/896x504/Images/Product_PID00001120_im_en.jpg",
+      "source_page": "https://diagnostics.roche.com/au/en/products/lab/elecsys-pt217p-pid00001120.html",
+      "source_type": "official_product_page",
+      "publisher": "Roche Diagnostics",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:30:23+08:00",
+      "original_filename": "Product_PID00001120_im_en.jpg",
+      "mime": "image/jpeg",
+      "width": 896,
+      "height": 504,
+      "bytes": 38398,
+      "sha256": "b0952dd53a64abc7afa7077130d6c84132a0654180db5be18518a0290005cf14",
+      "caption_zh": "Elecsys Phospho-Tau (217P) Plasma 官方试剂包装图",
+      "alt_zh": "Elecsys Phospho-Tau (217P) Plasma 检测试剂盒",
+      "identity_match": {
+        "model": "Elecsys Phospho-Tau (217P) Plasma",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K261686",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A"
+    }
+  ],
+  "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。",
+  "review_status": "unreviewed",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

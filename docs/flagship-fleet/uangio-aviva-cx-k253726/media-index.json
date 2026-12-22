@@ -1,0 +1,40 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "uangio-aviva-cx-k253726",
+  "product_name": "uAngio AVIVA CX",
+  "k_number": "K253726",
+  "ref": "",
+  "udi_di": "",
+  "status": "official_image_found",
+  "images": [
+    {
+      "file": "assets/uangio-aviva-cx-k253726-official-01.jpg",
+      "source_url": "https://www.united-imaging.com/-/media/uih/product/ir/uangio-aviva---new/menu-2-big.jpg?h=1080&w=1920&hash=FB40D3D08230BE5B1E249AD6F0972E25",
+      "source_page": "https://eu.united-imaging.com/en/product-service/products/angio/uangio-aviva",
+      "source_type": "official_product_page",
+      "publisher": "Shanghai United Imaging Healthcare Co., Ltd.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:35:38+08:00",
+      "original_filename": "menu-2-big.jpg",
+      "mime": "image/jpeg",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 211967,
+      "sha256": "e413cf57cb4b65dedbe85e1ed06318e80471f8b2965ba7d2bc7cfd3c35bd7334",
+      "caption_zh": "联影 uAngio AVIVA CX 官方产品图",
+      "alt_zh": "uAngio AVIVA CX 血管造影 X 射线系统",
+      "identity_match": {
+        "model": "uAngio AVIVA CX",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K253726",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A"
+    }
+  ],
+  "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。",
+  "review_status": "unreviewed",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

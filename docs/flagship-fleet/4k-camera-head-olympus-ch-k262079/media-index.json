@@ -1,0 +1,40 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "4k-camera-head-olympus-ch-k262079",
+  "product_name": "4K Camera Head OLYMPUS CH-S700-08-LB",
+  "k_number": "K262079",
+  "ref": "",
+  "udi_di": "",
+  "status": "official_image_found",
+  "images": [
+    {
+      "file": "assets/4k-camera-head-olympus-ch-k262079-official-01.jpg",
+      "source_url": "https://www.olympus-medical.jp/sites/default/files/2024-10/1-1_ch-s700-08-lb_1900x1400.jpg",
+      "source_page": "https://www.olympus-medical.jp/product/ch_s700_08_lb",
+      "source_type": "official_product_page",
+      "publisher": "Olympus Medical Systems Corp.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:29:09+08:00",
+      "original_filename": "1-1_ch-s700-08-lb_1900x1400.jpg",
+      "mime": "image/jpeg",
+      "width": 1900,
+      "height": 1400,
+      "bytes": 1276982,
+      "sha256": "237c0f412e75b552a86de0cf6b567c3bf43891d56f27b3f20845d93c5126a104",
+      "caption_zh": "奥林巴斯 4K 摄像头 CH-S700-08-LB 官方产品图",
+      "alt_zh": "奥林巴斯 CH-S700-08-LB 4K 手术摄像头",
+      "identity_match": {
+        "model": "4K Camera Head OLYMPUS CH-S700-08-LB",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K262079",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A"
+    }
+  ],
+  "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。",
+  "review_status": "unreviewed",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

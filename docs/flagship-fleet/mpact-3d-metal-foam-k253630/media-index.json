@@ -1,0 +1,68 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "mpact-3d-metal-foam-k253630",
+  "product_name": "Mpact 3D Metal Foam",
+  "k_number": "K253630",
+  "ref": "",
+  "udi_di": "",
+  "status": "needs_review",
+  "images": [
+    {
+      "file": "assets/mpact-3d-metal-foam-k253630-review-01.jpg",
+      "source_url": "https://www.medacta.jp/handler/media/9604",
+      "source_page": "https://www.medacta.jp/JP/mpact-system-jp?tab=tabPanel3",
+      "source_type": "official_product_page",
+      "publisher": "Medacta International S.A.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:34:03+08:00",
+      "original_filename": "9604",
+      "mime": "image/jpeg",
+      "width": 528,
+      "height": 410,
+      "bytes": 48331,
+      "sha256": "e3df109fb8fea8982a636b548926cbf669d18c821d5f7a54b1ea23b1fa663a3a",
+      "caption_zh": "Medacta Mpact 3D Metal Two-hole 官方产品图（候选）",
+      "alt_zh": "Mpact 3D Metal Two-hole 髋臼杯",
+      "identity_match": {
+        "model": "Mpact 3D Metal Foam",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K253630",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A",
+      "review_note": "官方页面为 MPACT 系统通用页；图片 alt 为 Mpact 3D Metal Two-hole，未明确 Foam 子型号；需确认 K253630 对应 Cup/Apricot/F-Cage。"
+    },
+    {
+      "file": "assets/mpact-3d-metal-foam-k253630-review-02.jpg",
+      "source_url": "https://www.medacta.jp/handler/media/9608",
+      "source_page": "https://www.medacta.jp/JP/mpact-system-jp?tab=tabPanel3",
+      "source_type": "official_product_page",
+      "publisher": "Medacta International S.A.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:34:04+08:00",
+      "original_filename": "9608",
+      "mime": "image/jpeg",
+      "width": 528,
+      "height": 410,
+      "bytes": 44115,
+      "sha256": "701506059818e09d286ba9dff4906cb8beb9bf7b22067510f92af41635c268ec",
+      "caption_zh": "Medacta Mpact 3D Metal Multi-hole 官方产品图（候选）",
+      "alt_zh": "Mpact 3D Metal Multi-hole 髋臼杯",
+      "identity_match": {
+        "model": "Mpact 3D Metal Foam",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K253630",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A",
+      "review_note": "同上，需确认 Foam 子型号。"
+    }
+  ],
+  "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：官方页面为 MPACT 系统通用页；图片 alt 为 Mpact 3D Metal Two-hole，未明确 Foam 子型号；需确认 K253630 对应 Cup/Apricot/F-Cage。 同上，需确认 Foam 子型号。",
+  "review_status": "pending_founder_review",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

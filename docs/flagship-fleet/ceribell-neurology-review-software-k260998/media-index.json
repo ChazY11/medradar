@@ -1,0 +1,41 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "ceribell-neurology-review-software-k260998",
+  "product_name": "Ceribell Neurology Review Software",
+  "k_number": "K260998",
+  "ref": "",
+  "udi_di": "",
+  "status": "needs_review",
+  "images": [
+    {
+      "file": "assets/ceribell-neurology-review-software-k260998-review-01.png",
+      "source_url": "https://ceribell.com/wp-content/uploads/2024/10/Portal-dark-mode-1400x828.png",
+      "source_page": "https://ceribell.com/product/eeg-portal/",
+      "source_type": "official_product_page",
+      "publisher": "Ceribell, Inc.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:29:52+08:00",
+      "original_filename": "Portal-dark-mode-1400x828.png",
+      "mime": "image/png",
+      "width": 1400,
+      "height": 828,
+      "bytes": 458496,
+      "sha256": "73f2ce59939b9ecaab37a21f8f2c0bffd73c07c00306d42dcae698cefe43b506",
+      "caption_zh": "Ceribell EEG Portal 官方软件界面图（候选）",
+      "alt_zh": "Ceribell EEG Portal 神经监护界面",
+      "identity_match": {
+        "model": "Ceribell Neurology Review Software",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K260998",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A",
+      "review_note": "官方页面为 EEG Portal 通用界面，未明确与 K260998 Neurology Review Software 当前版本一致；需复核。"
+    }
+  ],
+  "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：官方页面为 EEG Portal 通用界面，未明确与 K260998 Neurology Review Software 当前版本一致；需复核。",
+  "review_status": "pending_founder_review",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}
