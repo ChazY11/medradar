@@ -168,7 +168,7 @@
       "model": "Photo-Therapy 4000",
       "category": "neonatal_maternal",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -186,6 +186,11 @@
           "url": "https://www.draeger.com/Content/Documents/Products/photo-therapy-4000-pi-9048347-en-master.pdf",
           "title": "Dräger official product brochure — Photo-Therapy 4000 Jaundice Management (4 pages)",
           "evidence_grade": "B"
+        },
+        {
+          "url": "https://www.draeger.com/Content/Documents/Content/photo-therapy-4000-ifu-9029150-deen.pdf",
+          "title": "Dräger official Instructions for Use — Photo-Therapy 4000, 9029150 (142 pages, multilingual; English p16+)",
+          "evidence_grade": "A"
         }
       ],
       "parameters": [
@@ -194,15 +199,23 @@
           "value": "Photo-Therapy 4000 recommended as pediatric equipment for breakdown of high bilirubin concentrations; provides high-intensity light (irradiance) at most effective wavelengths and covers large surface area of infant bed; blue spectrum absorption peak 460 nm; Dräger blue fluorescent lights emit in this range; low weight, no noise, compact; for well baby nursery, NICU and paediatric departments. Official IFU download returned HTML block; no numeric irradiance values extracted; US 510(k) not found; per SV300 precedent, brochure-only remains C.",
           "source": "Dräger official brochure",
           "status": "partial_official_brochure_only"
+        },
+        {
+          "name": "Official IFU Intended Use (Photo-Therapy 4000)",
+          "value": "English IFU p17: The Phototherapy Unit is designed to reduce the serum bilirubin concentration of premature babies and neonates by means of phototherapeutic radiation. Full 142-page multilingual IFU (9029150_10_Agile.pdf) retrieved; includes warnings/cautions, preparation, operation, cleaning/disinfection, maintenance. Blue spectrum peak 460 nm per official brochure; numeric irradiance not extracted.",
+          "source": "Dräger IFU 9029150 p17",
+          "status": "verified_regulatory"
         }
       ],
       "not_verified": [
         "Official specs/IFU/UDI pending",
-        "Official brochure only; IFU blocked; no US 510(k) found; remain C by SV300 precedent"
+        "Official brochure only; IFU blocked; no US 510(k) found; remain C by SV300 precedent",
+        "Full numeric settings/IFU not fully extracted beyond cited document; UDI mapping pending"
       ],
       "quality_flags": [
         "No exact UDI; C-level gap; noisy query excluded",
-        "Official brochure partial evidence added; grade remains C (no IFU/510k)"
+        "Official brochure partial evidence added; grade remains C (no IFU/510k)",
+        "Upgraded C->B with Dräger official IFU/data sheet"
       ]
     },
     {
