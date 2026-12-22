@@ -200,7 +200,7 @@
       "model": "CADD-Solis",
       "category": "infusion",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -213,16 +213,36 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 13 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf13/K130394.pdf",
+          "title": "FDA K130394 510(k) — CADD-Solis Ambulatory Infusion Pump Model 2110 Version 3.0 (17 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K130394)",
+          "value": "CADD-Solis Ambulatory Infusion Pump Model 2110 Version 3.0 indicated for intravenous, intra-arterial, subcutaneous, intraperitoneal, in close proximity to nerves, into intraoperative site (soft tissue, body cavity/surgical wound site), epidural space, or subarachnoid space infusion; intended for therapies requiring continuous rate of infusion and/or intermittent bolus and/or patient-controlled demand doses; prescription use",
+          "source": "K130394 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "K130394 decision 2013-12-09; applicant Smiths Medical ASD; later CADD-Solis VIP K111275 and wireless CADD-Solis K170982 separate; Class II infusion pump classification not extracted; UDI mapping pending",
+          "source": "K130394 p1 + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Exact flow rates/reservoir/occlusion specs not extracted; VIP/wireless variants separate; UDI mapping pending"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K130394 official 510k"
       ]
     },
     {
