@@ -6597,9 +6597,9 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 {_official_and_direct_html(timeline)}
 <h2 id="s1">1 · 批文与规格</h2>
 {_legacy_scope_note}
-<p class="small muted">导出：<a href="/download?kind=device&format=md&q={esc(query)}">Markdown</a>
- · <a href="/download?kind=device&format=csv&q={esc(query)}">CSV</a>
- · <a href="/download?kind=device&format=json&q={esc(query)}">JSON</a>
+<p class="small muted">导出：<a href="/download?kind=device&format=md&q={esc(quote(str(query)))}">Markdown</a>
+ · <a href="/download?kind=device&format=csv&q={esc(quote(str(query)))}">CSV</a>
+ · <a href="/download?kind=device&format=json&q={esc(quote(str(query)))}">JSON</a>
  —— 每个空缺都带原因码，可直接发给同事核对。</p>
 <p class="muted small">来源：FDA 510(k) 数据库与已归档的摘要正文。<b>规格是厂家在文件里自己写的</b>，
 不是第三方测得，引用前请对照原件——每张批文卡片上的<b>原件 PDF</b> 直接打开 FDA 的公开文件。</p>
@@ -10043,9 +10043,9 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
 <h1>{esc(name)}</h1>{_company_verdict(data)}<p class="lede">{esc(data.get("matched_by") or "")} · DUNS {esc(data.get("labeler_duns") or "—")}
  · <a href="/compare?q={esc(quote(name))}">与其他公司对比</a></p>
 {_same_name_family_block(data.get("query") or name, data.get("same_name_family") or [])}
-<p class="small muted">导出：<a href="/download?kind=company&format=md&q={esc(name)}">Markdown</a>
- · <a href="/download?kind=company&format=csv&q={esc(name)}">CSV</a>
- · <a href="/download?kind=company&format=json&q={esc(name)}">JSON</a></p>
+<p class="small muted">导出：<a href="/download?kind=company&format=md&q={esc(quote(str(name)))}">Markdown</a>
+ · <a href="/download?kind=company&format=csv&q={esc(quote(str(name)))}">CSV</a>
+ · <a href="/download?kind=company&format=json&q={esc(quote(str(name)))}">JSON</a></p>
 <div class="grid">{stats}</div>
 
 <h2>1 · 它注册了哪些器械</h2><p class="muted small">来源：FDA UDI 设备注册表。点击品牌进入设备档案。{_brand_cut_note(data.get("brands") or [], data.get("brands_total"))}</p>{brand_html}
@@ -12347,9 +12347,9 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
 <h1>公司对比</h1>
 <p class="lede">{n(len(found))} 家公司并列。数字大的标出来，但"大"不等于"强"——
 注册设备多是铺货广，批文多才是产品线深。</p>
-<p class="small muted">导出：<a href="/download?kind=compare&format=md&q={esc(','.join(str(c.get('company_name') or c.get('query')) for c in found))}">Markdown</a>
- · <a href="/download?kind=compare&format=csv&q={esc(','.join(str(c.get('company_name') or c.get('query')) for c in found))}">CSV</a>
- · <a href="/download?kind=compare&format=json&q={esc(','.join(str(c.get('company_name') or c.get('query')) for c in found))}">JSON</a></p>
+<p class="small muted">导出：<a href="/download?kind=compare&format=md&q={esc(quote(','.join(str(c.get('company_name') or c.get('query')) for c in found)))}">Markdown</a>
+ · <a href="/download?kind=compare&format=csv&q={esc(quote(','.join(str(c.get('company_name') or c.get('query')) for c in found)))}">CSV</a>
+ · <a href="/download?kind=compare&format=json&q={esc(quote(','.join(str(c.get('company_name') or c.get('query')) for c in found)))}">JSON</a></p>
 {swapped_html}
 {missing_html}
 {_compare_verdict(found, metrics)}
@@ -12668,9 +12668,9 @@ def paper_page(*, record: Mapping[str, Any] | None, terms: Sequence[Mapping[str,
 <p class="small muted"><a href="/">← 重新查询</a></p>
 <h1>{esc(record.get("title") or paper_id)}</h1>
 {_paper_primary_evidence(paper_id)}
-<p class="small muted">导出：<a href="/download?kind=paper&format=md&q={esc(paper_id)}">Markdown</a>
- · <a href="/download?kind=paper&format=csv&q={esc(paper_id)}">CSV</a>
- · <a href="/download?kind=paper&format=json&q={esc(paper_id)}">JSON</a>
+<p class="small muted">导出：<a href="/download?kind=paper&format=md&q={esc(quote(str(paper_id)))}">Markdown</a>
+ · <a href="/download?kind=paper&format=csv&q={esc(quote(str(paper_id)))}">CSV</a>
+ · <a href="/download?kind=paper&format=json&q={esc(quote(str(paper_id)))}">JSON</a>
  —— 词表与品牌线索都在里面，带出处和边界说明。</p>
 <p class="lede">{esc(paper_id)}{date_note}</p>
 
