@@ -11,8 +11,8 @@
 - 200目标清单、P1 20/20建卡、P2 覆盖170/170（P2-COVERAGE-AUDIT）。
 - 数据完整性审计（Round 178）：17批次169条+P2-BENEVISION-N17 合并为170唯一 product_id，无重复/缺失 model/product_id，等级仅 B/C；目标清单200条。
 - P2 等级脚本实测（Round 104/107核对）：B 65/C105起；随轮次递增，最新以 P2-ENRICHMENT-PROGRESS 看板为准。
-- 最新看板：P2 B 118 / C 52（Round 2026-12-22 更新；115 官方 PDF/官方页/手册升级 + 3 盲测升级）；脚本核实17批次169条 + 独立N17(B)=118/52。
-- 剩余C按批次分布：02=3, 03=6, 04=3, 05=2, 07=5, 08=8, 09=6, 10=6, 11=1, 12=2, 13=4, 14=1, 16=3, 17=2；完整清单 `docs/scale-001/P2-REMAINING-C-GAP-LIST-2026-12-22.md`。
+- 最新看板：P2 B 121 / C 49（2026-12-22 更新；118 官方 PDF/官方页/手册升级 + 3 盲测升级）；脚本核实17批次169条 + 独立N17(B)=121/49。
+- 剩余C按批次分布：02=3, 03=6, 04=3, 05=1, 07=5, 08=8, 09=6, 10=6, 11=1, 12=2, 13=3, 16=3, 17=2；完整清单 `docs/scale-001/P2-REMAINING-C-GAP-LIST-2026-12-22.md`。
 - 冻结清单不再固定旧计数，最终冻结时以 P2-ENRICHMENT-PROGRESS 为准。
 - 已保留品牌纠错、型号边界、OCR/家族许可、无许可保持C等限制。
 
@@ -30,5 +30,5 @@
 ## 展示前仍待完成
 1) Newhost 交接已修复：`C:\evo\repo` 已快进到最新 main；`tools/scale_001_blind_pipeline.py` 自动盲测流水线已落地并在 Newhost 实际运行（无 reference DB 时跳过本地探针，openFDA 510(k) 身份 5/5 解析，文档 0/参数 0，需人工复核）；Newhost 交接目录 58 项（含 blind-auto 子目录，2 文件）；CI tool-index/licence 与 py 套件已通过。
 2) CI 修复：tools/README.md 重新生成、DATA_INVENTORY 仅追加新 JSON 条目（GREEN/medradar_derived_artifacts）；Newhost 本地 `gen_tool_index --check` 与 `check_licence` 均 PASS。
-3) IFU：Mindray A9 官方 294 页 Operating Instructions 已取得并写入 P1/P2 卡；Canon Aplio i800 仅取得官方 13 页维护节选（2B771-447EN*F），完整 IFU 仍待补；P2 剩余 C 58 项见缺口清单。
+3) IFU：Mindray A9 官方 294 页 Operating Instructions 已取得并写入 P1/P2 卡；Canon Aplio i800 仅取得官方 13 页维护节选（2B771-447EN*F），完整 IFU 仍待补；P2 剩余 C 49 项见缺口清单。
 4) Round 186 复扫：THREE-CORE-ONEPAGER、MEETING-QA、EVIDENCE-RELIABILITY、BRAND-DATA-VERIFIED 均无 PR/Newhost/PROMETHEUS/内部路径引用；清洁通过。最终冻结时再跑一次链接检查；不要在会议材料中放入内部工程文档。
