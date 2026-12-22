@@ -82,9 +82,19 @@ COMPANY_CATALOG.extend(EXTRA_COMPANY_CATALOG)
 try:
     from .entity_registry import entities as _registry_entities
     _known_ids = {str(item.get("id") or "") for item in COMPANY_CATALOG}
+    def _norm_alias(v: str) -> str:
+        return "".join(ch for ch in str(v or "").lower() if ch.isalnum())
+    _known_alias = {_norm_alias(a) for item in COMPANY_CATALOG
+                    for a in ([item.get("zh"), item.get("en")] + list(item.get("aliases") or [])) if a}
     for _record in _registry_entities():
         if _record["id"] in _known_ids:
             continue
+        _aliases = list(_record["zh"]) + list(_record["en"])
+        # A registry record whose name already belongs to a catalog company (e.g. 贝朗 / B. Braun →
+        # b_braun) must not become a second company: map_company_ids would answer two ids for one name.
+        if any(_norm_alias(a) in _known_alias for a in _aliases):
+            continue
+        _known_alias.update(_norm_alias(a) for a in _aliases)
         COMPANY_CATALOG.append({
             "id": _record["id"],
             "zh": _record["zh"][0],

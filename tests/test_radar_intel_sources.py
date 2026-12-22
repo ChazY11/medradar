@@ -2638,6 +2638,8 @@ def test_the_pages_router_mounts_at_the_site_root():
                                       # Round 357: the intelligence desk (founder directive 002).
                                       # `/intel` lists the records; `/intel/{event_id}` is one report.
                                       "/intel", "/intel/{event_id}",
+                                      # PHASE II: product-line navigation, claims verification, price records, surgery channel.
+                                      "/line", "/claims", "/pricing", "/surgery",
                                       # Round 359: the daily brief.
                                       "/daily", "/daily/{date}", "/demo",
                                       # Round 383, founder directive 004: MedRadar Voices.
@@ -15978,8 +15980,11 @@ def test_a_chinese_company_name_is_translated_by_the_search_box_not_by_the_reade
 
     # The alias lookup runs before the company/device routing in /search.
     assert "_alias_lookup(text)" in pages
-    assert "if _hits and str(_hits[0].get(\"chinese\") or \"\") in text:" in pages
-    assert '&alias={_alias}' in pages
+        # PHASE II (2026-12-23): aliases also take pinyin, near-miss spellings and English alias names;
+    # the route sets a stated reason and registered single-legal-name companies go to /company.
+    assert "_alias_route = bool(_first) and (" in pages
+    assert "company_registered as _company_registered" in pages
+    assert "_alias_q = (\"&alias=\" + quote(_alias_label)) if _alias_label else \"\"" in pages
     # Both destinations accept the marker, and the company cache key includes it.
     assert 'alias: str = Query("", max_length=40)' in pages
     # Round 65: the key now carries `alias_from` too, because a warmed English page was answering a Chinese query with its own rendering.
