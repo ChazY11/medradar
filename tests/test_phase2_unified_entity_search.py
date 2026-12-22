@@ -125,3 +125,13 @@ def test_paper_detail_does_not_answer_an_unrelated_paper_for_unknown_text(monkey
     monkeypatch.setattr(scholar, "external_paper", _boom)
     out = scholar.resolve_paper_detail("zzz-not-a-paper")
     assert out["status"] == "not_found" and out["paper"] is None
+
+
+def test_unregistered_brand_alias_lands_on_four_lane_answer(tmp_path, monkeypatch):
+    """鱼跃/三诺/启明医疗 have papers or device brands but no UDI company row — /answer, not 「没有找到」."""
+    client = _client(tmp_path, monkeypatch)
+    r = client.get("/search", params={"q": "鱼跃"})
+    assert r.status_code == 303
+    assert r.headers["location"].startswith("/answer?q=Yuwell&alias="), r.headers["location"]
+    r = client.get("/search", params={"q": "启明医疗"})
+    assert r.headers["location"].startswith("/answer?q=Venus") or r.headers["location"].startswith("/answer?q=Venus%20Medtech")
