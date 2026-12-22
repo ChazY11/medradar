@@ -71,6 +71,19 @@ Evita 主档、研究包和中文文档均为分文件更新；未部署、未�
 - 修正页码：K142394 的 predicate 内容用 FDA 当前文件物理页 7，不用原提交页脚 47 制造假直达链接。
 - `python3 verifier/v21/verify.py`：14/14 通过；既有回归 82/8/6 与基线一致。
 
+## 第四款：Medtronic Micra AV2（2026-12-23）
+
+- 来源 17 → 21；关键参数 8 → 18；精确型号出版物 6 篇，但大型随机/长期对照结局研究仍未建立。
+- M18 补入 FDA P150033/S161 原始网页记录；S161 批准信与 SSED 仍未取得，不用 P150033B 顶替。
+- M19 补入 Medtronic 完整适应证/禁忌证网页：VDD、静息 AV 同步、高活动 VVIR、仅右心室、23 Fr 导入鞘与 12.5 cm 遥测等边界。
+- M20 拆出 AV2 四项算法变化：Auto+ A3、40–70 bpm 模式切换低限、Auto PVAB/135 bpm、自动心房感知设置；多项底层数据为厂商未发表资料，不作为临床优效证据。
+- M21 的 11 人专家共识只适用于旧 MC1AVR1，正文明确未讨论 AV2；旧编程建议不直接迁移。
+- 升级脚本重复执行哈希一致；既有 Micra 边界测试的关键短语保留并单独通过。
+- `python3 verifier/v22/verify.py`：17/17 通过；首次失败及修正后的运行均保留。
+- 本次完整 15 个 flagship 测试文件共 223 项：当前 200 passed / 8 skipped / 15 failed；同环境原始 Micra 对照也是 200/8/15，失败节点一致。该口径与此前 96 项定向轨迹分开保存。
+
+Micra 主档、研究包和中文文档均为分文件更新；未部署、未重生成生产 PDF。
+
 ## 全目录与线上口径
 
 项目有两套不能混算的资产：
@@ -99,7 +112,8 @@ Evita 主档、研究包和中文文档均为分文件更新；未部署、未�
 
 - 最终验收：`python3 verifier/v19/verify.py`，运行轨迹追加到 `verifier/runs/phase-ii-agent02-v19.log`。v18 保留发现 fleet 目录前的首轮标准与记录。
 - 既有全目录 `tools/flagship_evidence_check.py` 基线为 4 fail/21 warn：4 个 fail 都是已有辅助汇总文件的 schema 未被旧检查器识别，并非本轮引入；不修改公共核心检查器，目标产品单独结构验收。
-- 既有旗舰回归在当前结果为 82 passed / 8 skipped / 6 failed。用原始 MX850 数据、相同代码和完整 fleet 目录做受控基线，结果同样是 82/8/6；其中 5 个失败来自旧辅助 schema，另 1 个是测试仍断言 `_SLUGS == 9`，而真实 200 款目录加载后为 209。本轮未新增回归失败。
+- 既有 96 项定向旗舰回归轨迹为 82 passed / 8 skipped / 6 failed；其中 5 个失败来自旧辅助 schema，另 1 个是测试仍断言 `_SLUGS == 9`，而真实 200 款目录加载后为 209。
+- Micra 轮次另跑全部 15 个 `tests/test_flagship_*.py` 文件，共 223 项。当前与同环境原始 Micra 对照均为 200 passed / 8 skipped / 15 failed，失败节点一致；这组本地快照还暴露了渲染、图片和 fleet 等旧问题，不能与 96 项定向轨迹混算。
 - 本轮为自审，没有独立审计 Agent。
 - 无密钥、无生产写入、无部署、无合并。
 
@@ -112,7 +126,7 @@ Evita 主档、研究包和中文文档均为分文件更新；未部署、未�
 
 ## 下一轮任务
 
-第一批已完成 3/5（MX850、Evita V800、Masimo Root 9695）。下一步按 [research-queue-v1.json](research-queue-v1.json) 升级 Micra AV2，严格隔离 legacy Micra 与 AV2 专属证据；随后处理 TriClip G4。五款完成后再评估生产效率，不提前批量制造低证据档案。
+第一批已完成 4/5（MX850、Evita V800、Masimo Root 9695、Micra AV2）。下一步按 [research-queue-v1.json](research-queue-v1.json) 升级 TriClip G4，补精确型号/尺寸、输送系统、临床与召回页级证据。五款完成后再评估生产效率，不提前批量制造低证据档案。
 
 ## 复现
 
@@ -121,9 +135,11 @@ python3 research/phase-ii-agent02/audit_fleet.py
 python3 research/phase-ii-agent02/upgrade_mx850.py
 python3 research/phase-ii-agent02/upgrade_evita.py
 python3 research/phase-ii-agent02/upgrade_masimo_root.py
+python3 research/phase-ii-agent02/upgrade_micra_av2.py
 python3 verifier/v19/verify.py
 python3 verifier/v20/verify.py
 python3 verifier/v21/verify.py
+python3 verifier/v22/verify.py
 ```
 
 `upgrade_mx850.py` 可重复执行，按来源 ID、claim ID、文档 ID 和问题文本幂等更新，不重复追加记录。

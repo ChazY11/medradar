@@ -1,6 +1,6 @@
 {
   "schema": "medradar.phase-ii.portfolio-audit.v1",
-  "generated_at": "2026-12-22T17:44:26Z",
+  "generated_at": "2026-12-22T19:57:04Z",
   "repository_head_at_branch_creation": "6980da1783980ee23e009eae670bcba9dc009f38",
   "summary": {
     "main_product_dossiers": 10,
@@ -24,7 +24,11 @@
     "fleet_parameters_present": 165,
     "fleet_publication_candidates_present": 76,
     "fleet_patent_candidates_present": 3,
-    "fleet_audit_ref": "research/phase-ii-agent02/fleet-audit-summary-v1.json"
+    "fleet_audit_ref": "research/phase-ii-agent02/fleet-audit-summary-v1.json",
+    "micra_av2_sources_after_upgrade": 21,
+    "micra_av2_parameters_after_upgrade": 18,
+    "micra_av2_direct_model_publications": 6,
+    "micra_av2_large_comparative_outcome_studies_established": 0
   },
   "count_clarification": {
     "founder_report": "约200款旗舰",
@@ -65,12 +69,12 @@
       "title_zh": "Medtronic Micra AV2 无导线起搏器",
       "scope": "in_scope",
       "category": "30 心血管介入",
-      "sources": 17,
-      "key_parameters": 8,
+      "sources": 21,
+      "key_parameters": 18,
       "base_specification_fields": 7,
-      "fda_safety_or_premarket_records": 0,
-      "direct_model_papers": 0,
-      "unknowns": 0,
+      "fda_safety_or_premarket_records": 1,
+      "direct_model_papers": 6,
+      "unknowns": 5,
       "live": {
         "slug": "micra-av2",
         "url": "https://medradar.icu/flagship/micra-av2",
@@ -79,7 +83,14 @@
         "title": "Medtronic Micra AV2 无导线起搏器 · 已核实基础档案 · MedRadar",
         "is_holding": false
       },
-      "research_class": "verified_basic_dossier"
+      "research_class": "verified_basic_dossier",
+      "direct_model_publication_types": [
+        "narrative_review",
+        "virtual_patient_modeling",
+        "longevity_modeling",
+        "case_reports"
+      ],
+      "large_comparative_av2_outcome_studies_established": 0
     },
     {
       "file": "03-TRICLIP-G4.json",

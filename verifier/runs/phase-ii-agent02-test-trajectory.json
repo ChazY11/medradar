@@ -65,11 +65,71 @@
       "skipped": 8,
       "failed": 6,
       "note": "same six pre-existing failures as controlled baseline"
+    },
+    {
+      "timestamp": "2026-12-22T19:57:04Z",
+      "command": "python3 -m pytest tests/test_flagship_*.py -q (without recovered PYTHONPATH)",
+      "exit_code": 1,
+      "result": "pytest unavailable; no tests collected",
+      "note": "post-run record; exact start time was not captured"
+    },
+    {
+      "timestamp": "2026-12-22T19:57:04Z",
+      "command": "full flagship file group before restoring legacy Micra boundary phrases",
+      "exit_code": 1,
+      "collected": 223,
+      "passed": 199,
+      "skipped": 8,
+      "failed": 16,
+      "note": "included one Micra wording regression plus the same 15 failures as the controlled baseline; post-run record"
+    },
+    {
+      "timestamp": "2026-12-22T19:57:04Z",
+      "command": "controlled baseline invocation with literal unexpanded glob",
+      "exit_code": 4,
+      "result": "instrument invalid; pytest usage error; no valid test result",
+      "note": "corrected by passing the 15 expanded test paths explicitly"
+    },
+    {
+      "timestamp": "2026-12-22T19:57:04Z",
+      "command": "controlled baseline with original Micra AV2 data: all 15 flagship test files",
+      "exit_code": 1,
+      "collected": 223,
+      "passed": 200,
+      "skipped": 8,
+      "failed": 15,
+      "note": "same 15 failure nodes as final current tree; original files restored afterward"
+    },
+    {
+      "timestamp": "2026-12-22T19:57:04Z",
+      "command": "current worktree with Micra AV2 upgrade: all 15 flagship test files",
+      "exit_code": 1,
+      "collected": 223,
+      "passed": 200,
+      "skipped": 8,
+      "failed": 15,
+      "note": "same 15 failure nodes as the same-environment original-Micra controlled baseline; no new failure node"
     }
   ],
   "failure_groups": [
     "4 auxiliary summary schemas not recognised by the legacy evidence gate",
     "1 test asserts _SLUGS == 9 although loading 200 fleet records yields 209"
   ],
-  "current_equals_final_baseline": true
+  "current_equals_final_baseline": true,
+  "expanded_full_flagship_file_group": {
+    "test_files": 15,
+    "collected": 223,
+    "current": {
+      "passed": 200,
+      "skipped": 8,
+      "failed": 15
+    },
+    "original_micra_controlled_baseline": {
+      "passed": 200,
+      "skipped": 8,
+      "failed": 15
+    },
+    "same_failure_nodes": true,
+    "note": "Separate from the earlier 96-test targeted trajectory; do not mix denominators or local snapshot states."
+  }
 }
