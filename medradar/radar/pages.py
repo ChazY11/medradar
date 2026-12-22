@@ -16684,21 +16684,21 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         return HTMLResponse(cached(f"line:{line['id']}", PAGE_TTL, render))
 
     @router.get("/claims", response_class=HTMLResponse)
-    def claims_view(grade: str = Query("", max_length=80)) -> Any:
+    def claims_view(grade: str = Query("", max_length=80), product: str = Query("", max_length=80)) -> Any:
         """PHASE II: 厂商声明核查 — vendor wording vs regulatory/literature evidence, filter by grade."""
         from .phase2_pages import claims_page as _claims_page
 
-        return HTMLResponse(cached(f"claims:{grade}", PAGE_TTL, lambda: layout(
-            title="厂商声明核查 · MedRadar", body=_claims_page(grade), active="claims")))
+        return HTMLResponse(cached(f"claims:{grade}:{product}", PAGE_TTL, lambda: layout(
+            title="厂商声明核查 · MedRadar", body=_claims_page(grade, product), active="claims")))
 
     @router.get("/pricing", response_class=HTMLResponse)
-    def pricing_view(kind: str = Query("", max_length=8)) -> Any:
+    def pricing_view(kind: str = Query("", max_length=8), maker: str = Query("", max_length=80), q: str = Query("", max_length=80)) -> Any:
         """PHASE II: 公开采购价格记录 — contract totals are never rendered as unit prices."""
         from .phase2_pages import pricing_page as _pricing_page
 
         clean = kind if kind in ("", "unit", "total") else ""
-        return HTMLResponse(cached(f"pricing:{clean}", PAGE_TTL, lambda: layout(
-            title="公开采购价格记录 · MedRadar", body=_pricing_page(clean), active="pricing")))
+        return HTMLResponse(cached(f"pricing:{clean}:{maker}:{q}", PAGE_TTL, lambda: layout(
+            title="公开采购价格记录 · MedRadar", body=_pricing_page(clean, maker, q), active="pricing")))
 
     @router.get("/surgery", response_class=HTMLResponse)
     def surgery_view() -> Any:

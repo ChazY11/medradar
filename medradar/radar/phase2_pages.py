@@ -40,12 +40,16 @@ def _num(v: Any) -> str:
         return str(v if v is not None else "—")
 
 
-def claims_page(grade: str = "") -> str:
+def claims_page(grade: str = "", product: str = "") -> str:
     payload = _load("claims.json", {"claims": []})
     claims = payload.get("claims") or []
     grades = sorted({str(c.get("verify") or "") for c in claims})
+    products = sorted({str(c.get("product") or "") for c in claims})
     grade = " ".join(str(grade or "").split())
-    shown = [c for c in claims if not grade or str(c.get("verify") or "") == grade]
+    product = " ".join(str(product or "").split())
+    shown = [c for c in claims
+             if (not grade or str(c.get("verify") or "") == grade)
+             and (not product or str(c.get("product") or "") == product)]
     chips = ['<a class="chip" href="/claims">全部 ' + str(len(claims)) + '</a>']
     for g in grades:
         cls = " chip--on" if g == grade else ""
@@ -70,20 +74,39 @@ def claims_page(grade: str = "") -> str:
         f'<p class="small muted">数据生成：{gen} · 共 {len(claims)} 条声明 · 分级是对证据强度的判断，不是对产品好坏的评分。</p>'
         '</div>'
         '<div class="chips" style="margin:10px 0">' + "".join(chips) + '</div>'
+        + '<form class="dir-search" method="get" action="/claims" role="search" style="margin:8px 0">'
+          + (f'<input type="hidden" name="grade" value="{_e(grade)}">' if grade else "")
+          + '<select name="product" aria-label="按产品筛选"><option value="">全部产品</option>'
+          + "".join(f'<option value="{_e(p)}"{" selected" if p == product else ""}>{_e(p)}</option>' for p in products)
+          + '</select><button type="submit">按产品筛选</button></form>'
         + "".join(cards) + empty +
         '<div class="dir-note"><a href="/surgery">外科频道</a> · <a href="/pricing">价格记录</a> · <a href="/directory">产品与企业</a></div>'
     )
 
 
-def pricing_page(kind: str = "") -> str:
+def pricing_page(kind: str = "", maker: str = "", q: str = "") -> str:
     recs: list[dict[str, Any]] = []
     for name in ("price-records.json", "price-records-gpo.json"):
         d = _load(name, {})
         recs.extend(d.get("records") or [])
     kind = " ".join(str(kind or "").split())
+    maker = " ".join(str(maker or "").split())
+    q = " ".join(str(q or "").split())
     def is_unit(r: dict[str, Any]) -> bool:
         return str(r.get("is_unit_price")).lower() == "true"
-    shown = [r for r in recs if (not kind) or (kind == "unit" and is_unit(r)) or (kind == "total" and not is_unit(r))]
+    makers = sorted({str(r.get("manufacturer") or "").strip() for r in recs if r.get("manufacturer")})
+    needle = q.lower()
+    def matches(r: dict[str, Any]) -> bool:
+        if kind == "unit" and not is_unit(r):
+            return False
+        if kind == "total" and is_unit(r):
+            return False
+        if maker and str(r.get("manufacturer") or "").strip().lower() != maker.lower():
+            return False
+        if needle and needle not in " ".join(str(r.get(k) or "") for k in ("manufacturer", "brand", "model", "label", "specification")).lower():
+            return False
+        return True
+    shown = [r for r in recs if matches(r)]
     n_unit = sum(1 for r in recs if is_unit(r))
     n_total = len(recs) - n_unit
     chips = (
@@ -122,6 +145,14 @@ def pricing_page(kind: str = "") -> str:
         f'<p class="small muted">共 {len(recs)} 条：单价 {n_unit} 条、合同总额（非单价）{n_total} 条。数量为 null 的记录不显示每台/每件价格。</p>'
         '</div>'
         '<div class="chips" style="margin:10px 0">' + chips + '</div>'
+        + '<form class="dir-search" method="get" action="/pricing" role="search" style="margin:8px 0">'
+          + (f'<input type="hidden" name="kind" value="{_e(kind)}">' if kind else "")
+          + '<select name="maker" aria-label="按厂商筛选"><option value="">全部厂商</option>'
+          + "".join(f'<option value="{_e(x)}"{" selected" if x.lower() == maker.lower() else ""}>{_e(x)}</option>' for x in makers)
+          + '</select>'
+          + f'<input type="search" name="q" value="{_e(q)}" placeholder="型号/品牌/关键词，如 MX850" aria-label="按型号检索">'
+          + '<button type="submit">筛选</button></form>'
+        + f'<p class="small muted">当前筛选结果：{len(shown)} 条（共 {len(recs)} 条）</p>'
         + "".join(cards) + empty +
         '<div class="dir-note"><a href="/claims">声明核查</a> · <a href="/surgery">外科频道</a> · <a href="/directory">产品与企业</a></div>'
     )
