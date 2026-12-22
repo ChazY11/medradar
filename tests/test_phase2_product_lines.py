@@ -30,6 +30,8 @@ def test_directory_and_line_render_real_links():
     directory = directory_body()
     assert "/line?id=patient_monitoring" in directory
     assert "按产品线浏览" in directory
+    assert "按其他维度浏览" in directory and 'href="/areas"' in directory and '监管路径：PMA' in directory
+    assert 'href="/search?q=%E7%A7%91%E6%9B%BC"' in directory  # 科曼 browsable from /directory
     for line in pl.PRODUCT_LINES:
         body = pl.line_page_html(line)
         assert line["zh"] in body
@@ -54,3 +56,10 @@ def test_search_redirects_line_names_before_scholar(tmp_path, monkeypatch):
     r = client.get("/line", params={"id": "patient_monitoring"})
     assert r.status_code == 200 and "MHX" in r.text and "/code?code=MHX" in r.text
     assert client.get("/line", params={"id": "nope"}, follow_redirects=False).status_code == 303
+
+
+def test_fleet_batch_is_marked_as_l1_automatic_draft_not_expert_reviewed():
+    from pathlib import Path
+    src = (Path(__file__).resolve().parents[1] / "medradar" / "radar" / "flagship_pages.py").read_text(encoding="utf-8")
+    assert "L1 · 自动核验草稿（未人工复核）" in src
+    assert "if fid in _FLEET_IDS:" in src and "tag += '<span class=\"fp-tag\">L1" in src

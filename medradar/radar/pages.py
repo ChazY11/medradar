@@ -15105,6 +15105,15 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         stamp = _daily_brief_stamp()
         return HTMLResponse(cached(f"daily:index:{stamp}", DAILY_PAGE_TTL, lambda: _daily.index()))
 
+    @router.get("/daily/window", response_class=HTMLResponse)
+    def daily_window_view(days: int = Query(7)) -> Any:
+        """PHASE II: 近 7 / 30 天聚合视图（合并区间内各日简报，按日期与重要性排列）。"""
+        from . import daily as _daily
+
+        clean = 30 if int(days or 7) == 30 else 7
+        stamp = _daily_brief_stamp()
+        return HTMLResponse(cached(f"daily:window:{clean}:{stamp}", DAILY_PAGE_TTL, lambda: _daily.window_page(clean)))
+
     @router.get("/daily/{date}", response_class=HTMLResponse)
     def daily_date_view(date: str, only: str = Query("", max_length=16)) -> Any:
         """One dated brief. A day we never collected says so instead of printing an empty industry."""

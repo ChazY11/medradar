@@ -2641,7 +2641,9 @@ def test_the_pages_router_mounts_at_the_site_root():
                                       # PHASE II: product-line navigation, claims verification, price records, surgery channel.
                                       "/line", "/claims", "/pricing", "/surgery",
                                       # Round 359: the daily brief.
-                                      "/daily", "/daily/{date}", "/demo",
+                                      "/daily", "/daily/{date}",
+                                      # PHASE II: 近 7 / 30 天聚合视图（注册在 /daily/{date} 之前）. 
+                                      "/daily/window", "/demo",
                                       # Round 383, founder directive 004: MedRadar Voices.
                                       "/voices", "/voices/{date}",
                                       # Round 392: the one stylesheet, cacheable for a year.
