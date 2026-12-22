@@ -70,7 +70,7 @@
       "model": "Aplio i900",
       "category": "ultrasound_imaging",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -83,16 +83,36 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 12 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/K233195.pdf",
+          "title": "FDA K233195 510(k) — Aplio i900/i800/i700 Software V8.1 (7 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K233195)",
+          "value": "Diagnostic Ultrasound System Aplio i900 TUS-AI900, Aplio i800 TUS-AI800, Aplio i700 TUS-AI700 indicated for visualization of structures and dynamic processes within human body using ultrasound and to provide image information for diagnosis in applications: fetal, abdominal, intra-operative (abdominal), pediatric, small organs (thyroid, breast, testicle), trans-vaginal, trans-rectal, neonatal cephalic, adult cephalic, cardiac (adult and pediatric), peripheral vascular, transesophageal, musculo-skeletal (conventional and superficial), laparoscopic and thoracic/pleural; hospital/clinical settings by trained physicians/qualified persons; modes B/M/CW/Color/PW/Power/Combination Doppler, Speckle-tracking, Tissue Harmonic Imaging, Combined Modes, Shear wave, Elastography, Acoustic attenuation mapping; software V8.1 shared across i900/i800/i700",
+          "source": "K233195",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Ultrasonic Pulsed Doppler Imaging System 21 CFR 892.1550, Class II, product codes IYN, IYO, ITX; K233195 (dated/received 2023-12-28, decision 2024-01-24); V9.0 K252074 (2025-10-31) separate; Aplio i800 P1 main card and Aplio i700 B card independent; family software boundary",
+          "source": "K233195 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "i900-specific probe/numeric specs not isolated from family software clearance; V9.0 K252074 separate; UDI mapping pending"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K233195 family software 510k; i800/i700 kept independent"
       ]
     },
     {
