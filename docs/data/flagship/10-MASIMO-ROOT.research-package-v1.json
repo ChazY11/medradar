@@ -7,13 +7,14 @@
   },
   "product_id": "FLAGSHIP-001-10",
   "slug": "masimo-root",
-  "generated_at": "2026-12-19T14:30:00Z",
-  "title_zh": "Masimo Root 多参数患者监护平台",
-  "title_en": "Masimo Root Patient Monitoring Platform",
+  "generated_at": "2026-12-23T03:20:00+08:00",
+  "title_zh": "Masimo Root 9695 多参数患者监护与连接平台",
+  "title_en": "Masimo Root 9695 Patient Monitoring and Connectivity Platform",
   "executive_summary_zh": "Masimo Root是模块化患者监护与连接平台（MWI；K151644/K142394）；Root本体是用户界面/数据通道，NIBP与温度模块整合于本体；K151644无Root本体临床性能测试；MAUDE 245为品牌级，召回查询无匹配；多配置9515/9695/9904/9905。",
   "technical_intro_zh": [
     "Root 是 Masimo 的模块化患者监护与连接平台，可整合多种测量技术、模块和系统，提供多模态监护、连接与数据中转。K151644 p11说明 Root 作为用户界面/显示，访问、控制和监测已连接模块；也可作为连接设备与网络系统之间的 pass-through 数据通道。",
-    "K151644 相对主 predicate K142394 的主要差异是增加了内部温度模块与内部 NIBP 模块，并连接相应患者应用部分；Root 本体仍依赖已清关模块的性能与软件。可选模块包括 ISA CO2/AX+/OR+ 旁流气体分析模块、Radical-7 Pulse CO-Oximeter、Radius-7 穿戴式脉搏血氧仪等。Root 平台通过 Masimo Open Connect (MOC-9) 端口扩展。"
+    "本档案将Root 9695（NIBP+Temperature）作为精确目标配置。NIBP和温度为内置；SpO2/SpCO/SpMet/SpHb/RRa来自Radical-7或Radius-7等外接设备，ISA与SedLine经MOC-9接入。监管链为K140188→K142394（新增Radius-7）→K151644（新增内部温度/NIBP），不再把K142394当作无predicate的起点。",
+    "K151644还给出内部温度模块的Welch Allyn K101680来源与内部NIBP的Zoll R Series K090989来源。ISA CO2模块本身可用于道路救护车，但Root+ISA系统组合不用于该场景。模块、主机、线缆、传感器和软件许可均分层记录。"
   ],
   "identity": {
     "manufacturer": "Masimo Corporation",
@@ -516,6 +517,180 @@
       "secondary_sources": [],
       "uncertainty": "WEP/TKIP 等旧协议安全性有限；实际临床部署需结合医院网络安全策略与固件版本。",
       "engineering_relevance": "用于医疗设备无线连接、网络安全基线与医院网络集成设计对标。"
+    },
+    {
+      "parameter": "Root 9695精确目标配置",
+      "value": "Root with NIBP and Temperature；UDI 00843997011907/00843997013666；内置NIBP和温度；外接Radical-7/Radius-7/MOC-9提供其他测量",
+      "applies_to": "Root 9695",
+      "condition": "Masimo Product Catalog Q3 2019 — Root 9695, modules, sensors and software (manufacturer document mirror)",
+      "source_ids": [
+        "R09"
+      ],
+      "evidence_grade": "C",
+      "status": "fact",
+      "claim_id": "ROOT-C014",
+      "parameter_name_en": "Monitoring Devices — PN 9695",
+      "applicable_model": "Root 9695 with NIBP and Temperature",
+      "applicable_conditions": "R09；Monitoring Devices — PN 9695",
+      "primary_source_id": "R09",
+      "primary_source_url": "https://nda.ru/media/product/catalog/masimo/masimo%20product%20catalog%20q3%202019.pdf",
+      "source_type": "manufacturer_catalog_mirror",
+      "document_title": "Masimo Product Catalog Q3 2019 — Root 9695, modules, sensors and software (manufacturer document mirror)",
+      "document_version": "Q3 2019",
+      "page_number": null,
+      "section": "Monitoring Devices — PN 9695",
+      "original_excerpt": "Root With Noninvasive Blood Pressure and Temperature. For use with Radical-7, Radius-7 and MOC-9 modules. Integrated Blood Pressure Module. Integrated Temperature Module",
+      "chinese_explanation": "以9695作为本档案的精确目标配置；UDI身份由R01、监管变化由R05、操作手册由R07交叉支持。SpO2等不是9695默认内置测量。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "目录为第三方镜像；实际订单、软件、地区与随附物料仍需确认。",
+      "engineering_relevance": "用于精确产品建档、采购配置、模块兼容与证据归集。"
+    },
+    {
+      "parameter": "K142394相对K140188的新增",
+      "value": "直接predicate为K140188；K142394新增可连接Radius-7；保留Radical-7、ISA、SedLine和Patient SafetyNet网络能力",
+      "applies_to": "Root system",
+      "condition": "FDA K142394 original 510(k) clearance and summary — Masimo Root Monitoring System，页7",
+      "source_ids": [
+        "R10"
+      ],
+      "evidence_grade": "A",
+      "status": "fact",
+      "claim_id": "ROOT-C015",
+      "parameter_name_en": "K142394 Summary p3（原提交页脚47）",
+      "applicable_model": "Masimo Root Monitoring System",
+      "applicable_conditions": "R10 p7；K142394 Summary p3（原提交页脚47）",
+      "primary_source_id": "R10",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf14/K142394.pdf#page=7",
+      "source_type": "regulatory_original",
+      "document_title": "FDA K142394 original 510(k) clearance and summary — Masimo Root Monitoring System",
+      "document_version": "K142394 / 2014-11-25",
+      "page_number": 7,
+      "section": "K142394 Summary p3（原提交页脚47）",
+      "original_excerpt": "The predicate device, Masimo Root Monitoring System (Root) was cleared in K140188 ... The main difference is that the subject device includes the addition of the optionally connected Masimo Radius-7 Pulse Oximeter",
+      "chinese_explanation": "K142394不是无起点的基础档案：其直接predicate为K140188，新增Radius-7。后续K151644再增加内部温度/NIBP，形成K140188→K142394→K151644监管链。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于产品代际、模块接入与监管变更链分析。"
+    },
+    {
+      "parameter": "K151644内部模块的技术来源",
+      "value": "内部温度模块技术见Welch Allyn Spot Ultra/LXi（K101680）；内部NIBP模块技术见Zoll R Series（K090989）；均为既有技术整合",
+      "applies_to": "Root system",
+      "condition": "FDA K142394 original 510(k) clearance and summary — Masimo Root Monitoring System",
+      "source_ids": [
+        "R05"
+      ],
+      "evidence_grade": "A",
+      "status": "fact",
+      "claim_id": "ROOT-C016",
+      "parameter_name_en": "K151644 Summary p2 — Module predicates",
+      "applicable_model": "Masimo Root Monitoring System",
+      "applicable_conditions": "R10；K151644 Summary p2 — Module predicates",
+      "primary_source_id": "R05",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/K151644.pdf",
+      "source_type": "regulatory_original",
+      "document_title": "FDA K151644 original 510(k) clearance and summary — Masimo Root",
+      "document_version": "K151644 / 2016-02-12",
+      "page_number": null,
+      "section": "K151644 Summary p2 — Module predicates",
+      "original_excerpt": "Internal temperature module ... Welch Allyn Spot Ultra Vital Signs/Welch Allyn Spot Vital Signs LXi per K101680; Internal non-invasive blood pressure (NIBP) module ... integrated in Zoll R Series per K090989",
+      "chinese_explanation": "K151644明确内部温度和NIBP的既有模块来源：温度对应Welch Allyn K101680，NIBP对应Zoll R Series K090989；这是既有技术整合，不是Root整机获得这些平台的全部功能或临床证据。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "温度与NIBP的既有平台来源不代表Root整机获得这些平台的全部功能或临床证据。",
+      "engineering_relevance": "用于模块级技术血缘、供应商/既有平台整合与等同性研究。"
+    },
+    {
+      "parameter": "外接血氧与模块/传感器边界",
+      "value": "SpO2、SpCO、SpMet、SpHb、RRa由Radical-7或Radius-7等外接设备提供；SedLine使用MOC-9模块与RD SedLine线缆/传感器；9695不默认内置这些测量",
+      "applies_to": "Root system",
+      "condition": "Masimo Product Catalog Q3 2019 — Root 9695, modules, sensors and software (manufacturer document mirror)",
+      "source_ids": [
+        "R09"
+      ],
+      "evidence_grade": "C",
+      "status": "fact",
+      "claim_id": "ROOT-C017",
+      "parameter_name_en": "Root modules and SedLine accessories",
+      "applicable_model": "Masimo Root Monitoring System",
+      "applicable_conditions": "R09；Root modules and SedLine accessories",
+      "primary_source_id": "R09",
+      "primary_source_url": "https://nda.ru/media/product/catalog/masimo/masimo%20product%20catalog%20q3%202019.pdf",
+      "source_type": "manufacturer_catalog_mirror",
+      "document_title": "Masimo Product Catalog Q3 2019 — Root 9695, modules, sensors and software (manufacturer document mirror)",
+      "document_version": "Q3 2019",
+      "page_number": null,
+      "section": "Root modules and SedLine accessories",
+      "original_excerpt": "9695 for use with Radical-7, Radius-7 and MOC-9 modules; 9513 SedLine Kit includes SedLine MOC-9 Module and RD SedLine Patient Cable; 4298 RD SedLine Patient Cable",
+      "chinese_explanation": "把主机、测量模块、线缆和传感器分层。SedLine 9513等只作部件候选，具体传感器需按年龄、地区与最新IFU选择。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "目录镜像不提供2026年最新兼容清单；不把部件号写成当前订单必然随附。",
+      "engineering_relevance": "用于模块BOM、线缆/传感器兼容、备件与配置验证。"
+    },
+    {
+      "parameter": "软件与数据工具",
+      "value": "Masimo Sketch 9899用于网络配置；Masimo Trace 9853用于数据下载/报告且需激活、许可1年；Trace Renewal 4330为续期",
+      "applies_to": "Root system",
+      "condition": "Masimo Product Catalog Q3 2019 — Root 9695, modules, sensors and software (manufacturer document mirror)",
+      "source_ids": [
+        "R09"
+      ],
+      "evidence_grade": "C",
+      "status": "fact",
+      "claim_id": "ROOT-C018",
+      "parameter_name_en": "Software — Sketch and Trace",
+      "applicable_model": "Masimo Root Monitoring System",
+      "applicable_conditions": "R09；Software — Sketch and Trace",
+      "primary_source_id": "R09",
+      "primary_source_url": "https://nda.ru/media/product/catalog/masimo/masimo%20product%20catalog%20q3%202019.pdf",
+      "source_type": "manufacturer_catalog_mirror",
+      "document_title": "Masimo Product Catalog Q3 2019 — Root 9695, modules, sensors and software (manufacturer document mirror)",
+      "document_version": "Q3 2019",
+      "page_number": null,
+      "section": "Software — Sketch and Trace",
+      "original_excerpt": "9899 Masimo Sketch Configuration Software ... Compatible with Root and Root NIBPT; 9853 Masimo Trace Data Analysis and Reporting Tool (USB) ... Licensing: Requires license activation. License duration 1 year; 4330 Masimo Trace Renewal License",
+      "chinese_explanation": "数据下载与报告不是Root本体无限期内置能力；Trace存在激活和一年许可边界，采购和科研数据流程需计入。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "目录只说明工具与许可，不证明数据格式、波形完整性或当前版本兼容。",
+      "engineering_relevance": "用于配置管理、趋势数据导出、软件许可和科研数据管道评估。"
+    },
+    {
+      "parameter": "ISA道路救护车用途的系统边界",
+      "value": "ISA CO2模块本身可用于道路救护车；但Root与可选ISA组合在K151644/Root手册中不用于道路救护车",
+      "applies_to": "Root system",
+      "condition": "FDA K142394 original 510(k) clearance and summary — Masimo Root Monitoring System，页4",
+      "source_ids": [
+        "R10"
+      ],
+      "evidence_grade": "A",
+      "status": "fact",
+      "claim_id": "ROOT-C019",
+      "parameter_name_en": "K142394 Indications p2（原提交页脚44）/ K151644 Indications",
+      "applicable_model": "Masimo Root Monitoring System",
+      "applicable_conditions": "R10 p4；K142394 Indications p2（原提交页脚44）/ K151644 Indications",
+      "primary_source_id": "R10",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf14/K142394.pdf#page=4",
+      "source_type": "regulatory_original",
+      "document_title": "FDA K142394 original 510(k) clearance and summary — Masimo Root Monitoring System",
+      "document_version": "K142394 / 2014-11-25",
+      "page_number": 4,
+      "section": "K142394 Indications p2（原提交页脚44）/ K151644 Indications",
+      "original_excerpt": "ISA CO2 is also intended to be used in road ambulances; K151644: Root Monitoring System, when used with optional ISA module, is not intended to be used in road ambulances",
+      "chinese_explanation": "模块本身的用途与Root+模块组合的系统用途不同。即使传感器/模块支持移动环境，也不能绕过Root系统标签限制。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于移动监护、院前急救和系统级标签风险分析。"
     }
   ],
   "components": [
@@ -612,6 +787,35 @@
           "excerpt": "Alarm testing IEC60601-1-8; usability FDA HF guidance; software verification; Clinical Testing Not applicable"
         }
       ]
+    },
+    {
+      "doc_id": "K142394",
+      "type": "510k_clearance_summary_original",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf14/K142394.pdf",
+      "pages": 15,
+      "key_pages": [
+        {
+          "page": 3,
+          "excerpt": "Indications: Root monitoring, remote viewing/alarming; Radical-7/Radius-7/ISA/SedLine populations and environments"
+        },
+        {
+          "page": 6,
+          "excerpt": "Summary p2: module technologies; Root as alternative user interface and Patient SafetyNet connection"
+        },
+        {
+          "page": 7,
+          "excerpt": "Summary p3: K140188 predicate and Radius-7 addition; pass-through data channel"
+        },
+        {
+          "page": 10,
+          "excerpt": "Summary p10: non-clinical electrical/EMC/alarm/wireless/software/mechanical/environmental testing"
+        },
+        {
+          "page": 15,
+          "excerpt": "Summary p11: no clinical testing; substantial-equivalence conclusion"
+        }
+      ],
+      "source_id": "R10"
     }
   ],
   "engineering_verification": [
@@ -637,6 +841,14 @@
       "result": "Not applicable; no clinical performance testing performed for Root",
       "doc": "K151644",
       "page": 13,
+      "grade": "A"
+    },
+    {
+      "test": "K142394原始非临床与临床边界",
+      "acceptance": "电气、EMC、报警、生物相容、可用性、无线、软件、机械/环境与清洁验证",
+      "result": "K142394 summary pp10-11：要求与性能规格满足；未做临床试验；实质等同不是Root平台独立临床结局",
+      "doc": "K142394",
+      "page": 15,
       "grade": "A"
     }
   ],
@@ -744,6 +956,42 @@
         "R03",
         "R04"
       ]
+    },
+    {
+      "question": "Root 9695是否内置SpO2/CO2/EEG等全部测量？",
+      "core_finding": "不是。9695内置NIBP和温度；血氧来自Radical-7/Radius-7，CO2与EEG/PSI分别来自ISA和SedLine/MOC-9模块。",
+      "evidence": [
+        "UDI 9695",
+        "K151644",
+        "Root Operator Manual",
+        "Masimo Q3 2019 catalog"
+      ],
+      "reasoning": "K151644和手册把Root定义为主机/界面/数据通道，各测量由连接模块提供。",
+      "limitations": "实际订单与地区配置需另核；目录镜像不是最新兼容清单。",
+      "rd_implication": "产品数据模型必须把主机、测量模块、传感器、线缆和软件许可分开，避免参数归属错误。",
+      "source_ids": [
+        "R01",
+        "R05",
+        "R07",
+        "R09"
+      ]
+    },
+    {
+      "question": "ISA CO2能用于道路救护车，为什么Root+ISA不能？",
+      "core_finding": "K142394允许ISA CO2模块本身用于道路救护车；K151644和Root手册对Root+ISA系统组合另有禁止。模块用途与系统标签不能互相覆盖。",
+      "evidence": [
+        "K142394 Indications",
+        "K151644 Indications",
+        "Root Operator Manual p12"
+      ],
+      "reasoning": "系统组合需要自己的环境、供电、报警与机械验证；模块能力不自动转移给主机系统。",
+      "limitations": "具体地区/配置和最新标签需核对。",
+      "rd_implication": "院前/转运产品需按系统组合而非单模块做标签和环境验证。",
+      "source_ids": [
+        "R05",
+        "R07",
+        "R10"
+      ]
     }
   ],
   "presentation_tiers": {
@@ -752,13 +1000,10 @@
     "deep_20min": "展开K151644页码、Indications、NIBP模块人群、Root作为pass-through、predicate对比、MOC-9模块生态、MAUDE抽样、召回查询、目标配置选择与3个研发问题。 完整深读见 docs/flagship-001/10-MASIMO-ROOT/deep-read-20min.md"
   },
   "unknowns": [
-    "选定单一Root目标配置/区域",
-    "全部模块清单/型号/兼容性",
-    "各模块独立临床/工程验证与软件版本",
-    "Root-specific临床证据（K151644 p13无）",
-    "专利与竞品同口径矩阵",
-    "MAUDE UDI/配置级逐条审计",
-    "完整模块配置/BOM、各模块验证与选定目标配置仍待（Root Operator Manual 已取得并提取页级规格）"
+    "9695实际订单配置、软件版本、地区和随附传感器/线缆清单",
+    "各外接模块最新IFU、性能证据与独立临床研究",
+    "180 VA与65 W、3.37与3.63 kg、0–50与10–40°C的版本/配置澄清",
+    "产品级专利、同口径竞品及MAUDE UDI/配置级逐条审计"
   ],
   "conflicts": [
     {
@@ -776,6 +1021,14 @@
     {
       "topic": "IFU vs brochure electrical/weight/temp differences",
       "detail": "IFU lab-9274g p138: AC 180 VA max, operating 10–40°C; brochure plm-11662d p8: power consumption 65 W max, weight <8 lb (3.63 kg), possibly different temp range/version. German product-information snippet reports 3.37 kg. Keep source/page-specific values; do not combine ratings; verify target configuration/version."
+    },
+    {
+      "topic": "Root 9695内置与外接测量边界",
+      "detail": "NIBP/温度为内置；SpO2/SpCO/SpMet/SpHb/RRa来自Radical-7或Radius-7等外接设备，CO2与EEG/PSI来自ISA或SedLine/MOC-9。不能写成9695内置全部测量。"
+    },
+    {
+      "topic": "ISA模块与Root系统道路救护车用途",
+      "detail": "K142394允许ISA CO2模块本身用于道路救护车，但K151644与Root手册限制Root+ISA系统组合不用于道路救护车；模块能力与系统适应证必须分开。"
     }
   ],
   "boundaries": [
@@ -785,8 +1038,73 @@
     "不将其他Masimo产品数据移作Root临床证据",
     "无单一目标配置，规格按型号/配置区分",
     "2026-12-20：Masimo Root Operator's Manual lab-9274g（172页）和官方宣传册 plm-11662d（8页）已下载并核对；IFU A级规格与宣传册 C级/旧版本存在 180 VA vs 65W、10–40°C 等差异，保留冲突并不混用；Root-specific 临床证据仍无（IFU 显示基于模块/平台，不把模块数据外推为 Root 临床结局）。",
-    "PubMed 2026-12-20：Masimo Root 查询被 PubMed 翻译为 masimo AND plant roots，返回 Masimo 脉搏血氧/可穿戴研究；未识别 Root 平台产品级临床验证；模块数据不等于 Root 整机临床结局。"
+    "PubMed 2026-12-20：Masimo Root 查询被 PubMed 翻译为 masimo AND plant roots，返回 Masimo 脉搏血氧/可穿戴研究；未识别 Root 平台产品级临床验证；模块数据不等于 Root 整机临床结局。",
+    "Root 9695内置NIBP/温度，不默认内置SpO2/CO2/EEG；外接模块的测量与临床证据不归为Root整机独立证据。",
+    "K140188→K142394→K151644为监管变更链；K142394新增Radius-7，K151644新增内部温度/NIBP。",
+    "ISA CO2模块可用于道路救护车，不代表Root+ISA组合获得相同用途。",
+    "Sketch/Trace与许可信息来自第三方托管的厂商目录；不证明当前版本、数据完整性或订单随附。"
   ],
   "media_index_ref": "docs/data/flagship/10-MASIMO-ROOT.media-index.json",
-  "evidence_claims_ref": "evidence-claims-v1.json"
+  "evidence_claims_ref": "evidence-claims-v1.json",
+  "target_configuration": {
+    "model": "9695",
+    "name": "Root with noninvasive blood pressure and temperature",
+    "udi_dis": [
+      "00843997011907",
+      "00843997013666"
+    ],
+    "integrated_functions": [
+      "NIBP",
+      "Temperature"
+    ],
+    "not_integrated_by_default": [
+      "SpO2",
+      "SpCO",
+      "SpMet",
+      "SpHb",
+      "RRa",
+      "CO2/麻醉气体",
+      "EEG/PSI"
+    ],
+    "external_signal_sources": [
+      "Radical-7",
+      "Radius-7",
+      "ISA/MOC-9 modules",
+      "SedLine MOC-9"
+    ],
+    "evidence": [
+      "R01",
+      "R05",
+      "R07",
+      "R09"
+    ],
+    "boundary": "9695的NIBP与温度是内置；血氧及其他测量来自外接模块/传感器。套装内容、软件与地区仍按订单和最新IFU核对。"
+  },
+  "phase-ii-agent02_upgrade": {
+    "evidence_cutoff": "2026-12-23",
+    "baseline": {
+      "sources": 8,
+      "key_parameters": 13,
+      "direct_model_papers": 0
+    },
+    "current": {
+      "sources": 10,
+      "key_parameters": 19,
+      "direct_model_papers": 0
+    },
+    "resolved": [
+      "Root 9695精确配置",
+      "K142394原始文件与K140188前代",
+      "内置/外接测量边界",
+      "ISA系统级用途",
+      "模块/传感器/软件许可分层"
+    ],
+    "not_claimed": [
+      "生产部署",
+      "Root直接临床验证",
+      "最新模块兼容清单",
+      "产品级专利覆盖",
+      "当前订单配置确认"
+    ]
+  }
 }
