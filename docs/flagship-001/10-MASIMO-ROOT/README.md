@@ -1,48 +1,57 @@
-# FLAGSHIP-001-10 · Masimo Root 初始身份档案（v0.1）
+# FLAGSHIP-001-10 · Masimo Root 9695 多参数患者监护平台
 
-## 1. 核心身份（A 级）
+> 证据升级：2026-12-23。精确目标为 Root 9695（NIBP＋Temperature）。研究分支有 10 条来源、19 项关键参数。线上页面与 PDF 仍是此前版本。
+
+## 精确配置
+
 - 制造商：Masimo Corporation。
-- 平台：Masimo Root 患者监护系统；Product Code **MWI**；非无菌、非 single-use、Rx；标签无 MRI Safety 信息。
-- FDA 510(k)：**K151644**（2016-02-12，Masimo Root Vital Signs Monitoring System and Accessories）；**K142394**（2014-11-25，Masimo Root Monitoring System and Accessories）；Advisory Committee Cardiovascular。
+- 型号：9695；UDI-DI：00843997011907 / 00843997013666。
+- 内置：无创血压（NIBP）与温度。
+- 不默认内置：SpO2、SpCO、SpMet、SpHb、RRa、CO2/麻醉气体、EEG/PSI。
+- 外接来源：Radical-7、Radius-7、ISA/MOC-9、SedLine MOC-9。
+- FDA：K142394（2014-11-25）与 K151644（2016-02-12）原始文件均已读取。
+- UDI 标签未包含 MRI Safety 信息；这不是 MR Safe 证明。非无菌、非一次性、Rx。
 
-## 2. 已锁定型号与 UDI
-| 型号 | 品牌/描述 | UDI-DI | 公开版本 |
-|---|---|---|---|
-| 9515 | Root™（基础配置） | 00843997008280 / 00843997013642 | 2021-11-10 |
-| 9695 | Root™ with noninvasive blood pressure and temperature | 00843997011907 / 00843997013666 | 2021-11-10 |
-| 9904 | Root（UHS Root NIBP, Temp, ISA NomoLine Capnography Kit） | 00843997014151 | 2021-11-10 |
-| 9905 | Root（UHS Root NIBP, Temp Kit） | 00843997014168 | 2021-11-10 |
-| 4376 | ISA AX + Root（配件/安装支架套件） | 00843997012904 | 2020-07-13 |
+## 监管演进不是一条模糊产品线
 
-注：Root 存在多个硬件/套件配置；当前未选定单一目标配置，本档案将所有已锁定型号列出，下一轮与工程团队确定演示/研究配置。
+- **K140188 → K142394**：K142394 的直接 predicate 是 K140188，新增可连接 Radius-7；保留 Radical-7、ISA、SedLine 与 Patient SafetyNet 网络能力。
+- **K142394 → K151644**：新增内部温度与 NIBP 模块，并将相应患者应用部分连接到 Root。
+- K151644 另给出技术来源：温度模块对应 Welch Allyn Spot Ultra/LXi（K101680）；NIBP 模块对应 Zoll R Series（K090989）。既有模块整合不等于 Root 获得这些平台的全部功能或临床证据。
 
-## 3. 已有 MedRadar 研究背景
-- SHOWCASE A04 曾对 Masimo Root/rainbow/Radius 做过来源抽查（见 docs/showcase-001/CLAIM-SPOTCHECK-A04-2026-12-19.md）；该报告仅作背景，不能替代本旗舰档案的当前型号/配置核验。
+## 主机、模块、传感器和软件分开
 
-## 4. 待办
-- 选定目标型号/配置，获取 IFU/技术规格；
-- MAUDE/召回、专利/竞品、临床/工程验证、商业战略。
+- Root 是用户界面、显示、模块控制和网络 pass-through；断开模块后，相应测量不再显示。
+- SpO2 等由 Radical-7 或 Radius-7 提供；CO2 与 EEG/PSI 分别由 ISA 和 SedLine/MOC-9 提供。
+- 厂商目录镜像列出 SedLine 9513、RD SedLine patient cable 4298 等部件候选；当前订单与最新地区兼容清单仍需核对。
+- Sketch 9899 用于网络配置；Trace 9853 用于数据下载/报告，需要激活且许可一年；Trace Renewal 4330 用于续期。目录不能证明波形完整性、数据格式或当前版本兼容。
 
-## 5. 上市后（2026-12-19 更新）
-- MAUDE Masimo Root total 245：Death 2 / Injury 2 / Malfunction 241；不是故障率/因果。
-- openFDA 召回查询暂无 Masimo Root 匹配（不是不存在证明）；详见 postmarket-maude-recall.md。
+## 系统用途不能从模块外推
 
+K142394 允许 ISA CO2 模块本身用于道路救护车，但 K151644 与 Root 手册限制 Root＋ISA 系统组合不用于道路救护车。模块能力与系统标签必须分开；院前/转运验证要按整个系统组合进行。
 
-## FLAGSHIP-002 第9轮前端交付（2026-12-19）
-- [research-package-v1.json](../../data/flagship/10-MASIMO-ROOT.research-package-v1.json)、[media-index.json](../../data/flagship/10-MASIMO-ROOT.media-index.json)、[publication-v1-zh.md](publication-v1-zh.md)、[publication-v1-en-summary.md](publication-v1-en-summary.md)。
+## 规格与版本差异
 
-## 5.1 20 分钟深读
-- 完整深读稿：[deep-read-20min.md](deep-read-20min.md)（IFU 页级规格、K142394→K151644、Root 无独立临床、MAUDE/召回边界、研发问题与未知项）。
+- 显示：10.1 英寸、1280×800、24-bit RGB、多点 P-Cap。
+- 接口：Ethernet 10/100 ×1、Nurse Call ×1、MOC-9 ×3、USB 2.0 ×2、Iris ×4、NIBP ×1、Temperature ×1。
+- 电源：100–240 VAC、47–63 Hz、180 VA max；10.8 V Li-ion，约 4 小时续航，最长充电 4 小时。
+- 环境：手册工作 10–40°C、储运 −20–50°C；K151644 另列 0–50°C 工作。
+- 宣传册另列 65 W max 与 <8 lb（3.63 kg）；K151644 列 3.37 kg。180 VA 与 65 W 不是同一单位，3.37 与 3.63 kg 也需按版本/附件澄清，不能合并成单一“准确值”。
 
-## 6. 2026-12-20 官方 IFU 与宣传册核验
-- 下载并提取 **Masimo Root Operator's Manual lab-9274g**（172 页，10,832,828 bytes）：
-  - p11–12：Root 是患者监测与连接平台；供医护人员监测多项生理参数，可传输远程查看/报警；可配合 Radical-7、ISA 产品族、Radius-7、SedLine 及兼容 Root 接口的测量模块；ISA 不用于道路救护车。
-  - p136：Ethernet 10/100 ×1、Nurse Call ×1、MOC-9 ×3、USB 2.0 ×2、Iris RS-232/RJ-45 ×4、NIBP ×1、Temperature ×1；报警优先级与护士呼叫规格。
-  - p138：AC 100–240 VAC 47–63 Hz 180 VA (Max)；2×2A 保险丝；10.8V Lithium Ion 电池，约4小时续航/最长充电4小时；工作温度 10–40°C；储运 -20–50°C。
-  - p139：10.1 in（25.65 cm）对角线，背光 Active Matrix TFT LCD，1280×800，24-bit RGB，多点触控 P-Cap；Wi-Fi 802.11 a/b/g；蓝牙 2402–2480 MHz max 1.3 dBm；WEP/WPA/WPA2/802.1X 系列加密认证。
-- 下载并提取官方宣传册 **plm-11662d**（8 页，11,993,756 bytes）p8：Root 尺寸 11×10.5×5.5 in（27.94×26.67×13.97 cm）、重量 <8 lb（3.63 kg）、标称功耗 65 W max、电池 10.8V/4h；与 IFU 的 180 VA max、10–40°C 存在版本/口径差异，保留 conflict；德国产品信息片段报 3.37kg 亦记录。
-- Root-specific 临床证据仍未建立；IFU 平台/模块数据不外推为 Root 临床结局。
+## 证据与风险边界
 
-## 6.1 PubMed 检索复核（2026-12-20）
-- Masimo Root 查询 48 条被 PubMed 翻译为 masimo AND plant roots；Masimo AND Root AND monitoring 36 条主要为 Masimo 脉搏血氧/可穿戴研究。
-- 未识别 Root 平台产品级临床验证；模块/连接设备数据不等于 Root 整机临床结局。
+- K142394 和 K151644 均未以临床试验支持 Root 平台的实质等同；模块性能不等于 Root 整机临床结局。
+- MAUDE 245 条混合多个 Root 配置，不是 9695 的故障率；Death 报告类型不等于因果裁定。
+- openFDA 召回查询无匹配只是已执行查询的阴性，不证明全球无召回。
+- PubMed 的 Root 查询会被扩展到 plant roots；这些血氧/可穿戴研究不能自动归到 Root 平台。
+
+## 数据与阅读
+
+- [20 分钟深读](deep-read-20min.md)
+- [中文专业出版稿](publication-v1-zh.md)
+- [产品主档](../../data/flagship/10-MASIMO-ROOT.json)
+- [页级研究包](../../data/flagship/10-MASIMO-ROOT.research-package-v1.json)
+- [研究与复现说明](../../../research/phase-ii-agent02/README.md)
+
+## 待补
+
+9695 实际订单、软件版本、地区与随附物料；外接模块最新 IFU 和独立临床证据；规格差异澄清；产品级专利、同口径竞品与 MAUDE 配置级审计。
