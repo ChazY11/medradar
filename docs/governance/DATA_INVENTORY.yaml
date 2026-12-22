@@ -452,6 +452,16 @@ entries:
     status: GREEN
     content: json
     synthetic: false
+  # The primary-source verification of that sample's dates (`tools/ops/recall_baseline_verify.py`): one row per
+  # sample event, each carrying the openFDA record number and the beginning of its device description that the
+  # date was compared against. Our own measurement output, produced from public openFDA data, so derived
+  # artifacts - not source data and not synthetic. It records the sample's sha256, so it states which version of
+  # the sample it is about.
+  - path: docs/radar/RECALL_BASELINE_V0_VERIFICATION.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
   - path: docs/radar/INTEL_SOURCES.md
     source_id: medradar_derived_artifacts
     status: GREEN
