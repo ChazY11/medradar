@@ -89,6 +89,13 @@ DEFAULT_PAGES: tuple[tuple[str, str], ...] = (
     # /answer?q=pulsed field ablation 20.0 s — the two shapes a Chinese R&D reader reaches from /search.
     ("company-comen", "/company?" + urllib.parse.urlencode({"q": "Comen"})),
     ("answer-pfa", "/answer?" + urllib.parse.urlencode({"q": "pulsed field ablation"})),
+    # PHASE II (2026-12-23): measured post-deploy cold via menu_audit: /search?q=脉冲电场消融 20.4 s and
+    # /search?q=科曼 8.7 s — the Chinese alias routes cache under a different key than the English ones above
+    # (alias_from travels in the company cache key), so the Chinese entry shapes need their own warm rows.
+    ("search-keman", "/search?" + urllib.parse.urlencode({"q": "科曼"})),
+    ("search-mindray", "/search?" + urllib.parse.urlencode({"q": "迈瑞"})),
+    ("search-draeger", "/search?" + urllib.parse.urlencode({"q": "德尔格"})),
+    ("answer-pfa-zh", "/answer?" + urllib.parse.urlencode({"q": "脉冲电场消融"})),
 )
 
 
