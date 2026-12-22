@@ -162,6 +162,22 @@ def directory_body() -> str:
         f'<a class="dir-row" href="/company?q={quote(en)}"><span><b>{_e(cn)}</b><span class="en">{_e(en)}</span></span><span class="go">企业档案 →</span></a>'
         for cn, en in companies
     )
+    # PHASE II (2026-12-23): every company in the shared entity registry is browsable from /directory —
+    # the fixed 10 above were the only names a reader could click without typing.
+    try:
+        from .entity_registry import entities as _registry_entities
+        _seen_cn = {str(cn) for cn, _ in companies}
+        _extra_rows = []
+        for _rec in _registry_entities():
+            _zh = str(_rec["zh"][0])
+            if _zh in _seen_cn:
+                continue
+            _extra_rows.append(
+                f'<a class="dir-row" href="/search?q={quote(_zh)}"><span><b>{_e(_zh)}</b>'
+                f'<span class="en">{_e(_rec["en"][0])}</span></span><span class="go">检索档案 →</span></a>')
+        co_html += "".join(_extra_rows)
+    except Exception:  # noqa: BLE001 - a missing registry leaves the fixed list
+        pass
     try:
         from .product_lines import lines_directory_html as _lines_directory_html
         lines_html = _lines_directory_html()
