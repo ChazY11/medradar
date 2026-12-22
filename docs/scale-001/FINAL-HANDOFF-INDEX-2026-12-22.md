@@ -21,10 +21,10 @@
 - 错配/未采信：P050023B SSED 是旧 Tupos/Kronos CRT-D 非 Ilesto 7 DR-T；P160017B SSED 是 MiniMed 670G 非 780G；Nonin H500 手册/AVANT 4000 许可非 CO-Pilot 4000；Aveir 日文 IFU 是 VR LSP112V 非 DR；CosyCot/Babytherm 旧 PDF 404；K971198/K971695 等 404；HARMONIC ACE+7 仅采用 Ethicon 官方页专属证据。
 - 目前仍 C 的典型：AVER AR、Ilesto 7 DR-T、CO-Pilot 4000、MiniMed 780G/770G、Avalon CM、Oxylog VE300、Infinity V500、V60 Plus、SV300、WATO EX-65、R9s（Recho 缺口）、Resona A19、CosyCot、Babytherm 8004、Isolette 8000、Photo-Therapy 4000 等（完整清单见 P2 看板/批次文件）。
 
-## Newhost 交接状态（Round 181 复核，截至 Round 193 未变）
+## Newhost 交接状态（已修复，最新 main）
 - C:\evo\work\showcase-scale-001：57 个文件（Round 196）；含最新 P2 看板、冻结清单、P2 缺口清单、18 个 P2 数据 JSON 与最终交接索引。
-- C:\evo\repo：仍为 a7e453e1（2026-12-15）；无 scale-001 自动盲测流水线脚本/产物。
-- 自动盲测对照需工程侧在 Newhost 解决；当前仅有盲测计划/预检/抽取文档。
+- C:\evo\repo：已快进到最新 main；新增 `tools/scale_001_blind_pipeline.py`（只读封装 flagship_blind_probe + openFDA fallback），已在 Newhost 实际运行成功（openFDA 身份 5/5）。
+- 自动盲测流水线已可运行：无 reference DB 时自动跳过本地探针；文档/参数仍 0，需人工复核；blind-auto 输出在 `C:\evo\work\showcase-scale-001\blind-auto`。
 
 ## 回滚/追溯
 - 所有仓库变更均为 PR squash merge；可用 git revert 对应 commit 回滚。
