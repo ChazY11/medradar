@@ -519,6 +519,13 @@ _VERIFIED_OFFICIAL_IMAGES = {
         "page": "https://www.lemsurgical.com/",
         "file": "docs/flagship-factory/dynamis-robotic-surgical-k260369/assets/dynamis-official.png",
     },
+    "acist-pro-diagnostic-019304-processing-k252653": {
+        "src": "/flagship/assets/acist-pro-official.png",
+        "alt": "ACIST Pro Diagnostic System 官方产品图",
+        "caption": "官方产品图：ACIST Pro Diagnostic System。来源：ACIST 官方产品页（原图未修改）。",
+        "page": "https://acist.es/acist-pro/",
+        "file": "docs/flagship-factory/acist-pro-diagnostic-019304-processing-k252653/assets/acist-pro-official.png",
+    },
     "cochlear-osia-3-i-sound-k260902": {
         "src": "/flagship/assets/cochlear-osia-3-sound-processor-official.png",
         "alt": "Cochlear Osia 3 Sound Processor 官方产品图",
@@ -2622,6 +2629,7 @@ def register(router: Any) -> None:
             "northstar-official.jpg": "docs/flagship-factory/northstar-mapping-map01-or-map01-k261119/assets/northstar-official.jpg",
             "access-bnp-nt-probnp-official.jpg": "docs/flagship-factory/access-nt-probnp-k262109/assets/access-bnp-nt-probnp-official.jpg",
             "dynamis-official.png": "docs/flagship-factory/dynamis-robotic-surgical-k260369/assets/dynamis-official.png",
+            "acist-pro-official.png": "docs/flagship-factory/acist-pro-diagnostic-019304-processing-k252653/assets/acist-pro-official.png",
         }
         rel = allowed.get(name)
         if not rel:
