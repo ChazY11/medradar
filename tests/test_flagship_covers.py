@@ -16,3 +16,8 @@ def test_cover_img():
     assert "/flagship/assets/cover/access-nt-probnp-k262109.svg" in html
     assert "非官方产品照片" in html
     assert "loading=\"lazy\"" in html
+
+
+def test_cover_css_contains_artwork():
+    from medradar.radar import flagship_pages as fp
+    assert "object-fit:contain;background:#071a32" in fp.PAGE_CSS
