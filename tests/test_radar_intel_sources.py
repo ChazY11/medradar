@@ -2655,6 +2655,11 @@ def test_the_pages_router_mounts_at_the_site_root():
                                       "/directory", "/discover",
                                       # FLAGSHIP-001: flagship index and product dossiers.
                                       "/flagship", "/flagship/farawave-31mm", "/flagship/farawave-31mm/report.pdf", "/flagship/assets/cover/{name}.svg", "/flagship/assets/{name}", "/flagship/{slug}", "/flagship/{slug}/report.pdf",
+                                      # FLAGSHIP-FLEET (#2235): the fleet dossiers render verified official images from
+                                      # `docs/flagship-fleet/<slug>/assets/` through this route. The route and the gate
+                                      # (`/flagship/` prefix) both shipped with #2235; the inventory was not updated,
+                                      # which left main red and blocked every merge.
+                                      "/flagship/assets/media/{slug}/{filename}",
                                       # FLAGSHIP-003 (#1855): the route above is the Chinese report PDF that
                                       # every basic dossier links to from its 下载中文报告 button. Listed here
                                       # because an unlisted route and the page that links to it are a 404 one

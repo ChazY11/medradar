@@ -2694,8 +2694,12 @@ def register(router: Any) -> None:
         from fastapi import HTTPException
         if not re.fullmatch(r"[A-Za-z0-9._-]+", slug or "") or not re.fullmatch(r"[A-Za-z0-9._-]+", filename or ""):
             raise HTTPException(status_code=404, detail="asset not found")
-        p = Path(__file__).resolve().parents[2] / "docs" / "flagship-fleet" / slug / "assets" / filename
-        if not p.is_file():
+        # `.` is in the character class above, so `..` passes the regex. Measured 2026-12-22: slug=".." resolved
+        # to docs/assets/ASSETS.md and p.is_file() was True. Containment is checked on the resolved path instead.
+        root = (Path(__file__).resolve().parents[2] / "docs" / "flagship-fleet").resolve()
+        d = (root / slug / "assets").resolve()
+        p = (d / filename).resolve()
+        if d.parent.parent != root or p.parent != d or not p.is_file():
             raise HTTPException(status_code=404, detail="asset not found")
         media = "image/png" if filename.lower().endswith(".png") else ("image/webp" if filename.lower().endswith(".webp") else "image/jpeg")
         return FileResponse(str(p), media_type=media, headers={"Cache-Control": "public, max-age=86400"})
