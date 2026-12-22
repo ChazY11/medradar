@@ -252,7 +252,7 @@
       "model": "MiniMed 780G",
       "category": "infusion",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -291,6 +291,11 @@
           "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf16/P160017B.pdf",
           "title": "FDA P160017B SSED — original MiniMed 670G System (75 pages)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://medtronic.com/en-us/healthcare-professionals/products/diabetes/insulin-pumps/minimed-780g-insulin-pump.html",
+          "title": "Medtronic official HCP page — MiniMed 780G system insulin pump",
+          "evidence_grade": "B"
         }
       ],
       "parameters": [
@@ -299,17 +304,25 @@
           "value": "P160017B SSED (75 pages, approval 2016-09-28) describes original MiniMed 670G System (pump MMT-1780, Guardian Link(3) transmitter, Guardian Sensor(3), Serter, Contour NEXT Link 2.4), NOT MiniMed 780G. Not applied to 780G indications; 780G remains C with openFDA P160017 family identity only.",
           "source": "P160017B SSED",
           "status": "boundary_only"
+        },
+        {
+          "name": "Official page — MiniMed 780G features",
+          "value": "MiniMed 780G system is an automated insulin delivery system designed to reduce highs without increasing lows for people living with diabetes; adaptive control with automated insulin 24/7 even when carb counts are not exact; if system detects meal based on sensor glucose rising rate it can automatically deliver stronger correction doses while glucose rising, up to every 5 minutes; includes MiniMed 780G insulin pump with advanced SmartGuard technology; Medtronic Extended infusion set up to 7 days wear; compatible Instinct sensor (15 days without fingersticks) and Simplera Sync sensor (glucose every 5 minutes up to 7 days); MiniMed Mobile app and Apple Watch compatibility. Full IFU/indications not extracted from page; 670G SSED not applied.",
+          "source": "Medtronic official HCP page",
+          "status": "verified_official_page"
         }
       ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
         "Numeric parameters pending",
-        "P160017B SSED is original 670G not 780G; remains C"
+        "P160017B SSED is original 670G not 780G; remains C",
+        "Official product page feature-level evidence only; full IFU/indications/numeric specs not extracted; UDI mapping pending"
       ],
       "quality_flags": [
         "Exact UDI match; configs separated",
-        "Rejected wrong-model P160017B SSED for 780G; boundary recorded; C"
+        "Rejected wrong-model P160017B SSED for 780G; boundary recorded; C",
+        "Upgraded C->B with official product page"
       ]
     },
     {
