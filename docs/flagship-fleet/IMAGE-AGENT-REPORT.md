@@ -19,7 +19,7 @@
 
 ## 2. 已找到图片的产品清单
 
-### 2.1 official_image_found（24 款，45 张）
+### 2.1 official_image_found（24 款，29 张）
 
 - **acist-pro-diagnostic-019304-processing-k252653** — ACIST Pro Diagnostic System（K252653）— 1 张
   - `docs/flagship-fleet/acist-pro-diagnostic-019304-processing-k252653/assets/acist-pro-diagnostic-019304-processing-k252653-official-01.png` — 930×841，230351 B，A级，ACIST Pro 诊断系统官方产品图（ACIST 意大利官网产品页）
