@@ -104,3 +104,24 @@ def test_miss_page_resubmit_form_uses_the_parameter_the_search_route_reads(tmp_p
     assert 'action="/search"' in html
     assert 'name="q"' in html
     assert 'name="query"' not in html
+
+
+def test_scholar_expands_chinese_company_names_and_thrombectomy():
+    from medradar.radar.scholar_terms import expand_query
+    e = expand_query("科曼")
+    assert any("Comen" in g for g in e["groups"])
+    assert "company:comen" in e["concepts"]
+    assert any("Mindray" in g for g in expand_query("迈瑞")["groups"])
+    t = expand_query("胸腔取栓器")
+    assert "thrombectomy" in t["expanded_terms"]
+    assert all(not any("\u4e00" <= ch <= "\u9fff" for ch in term) for g in t["groups"] for term in g)
+
+
+def test_paper_detail_does_not_answer_an_unrelated_paper_for_unknown_text(monkeypatch):
+    from medradar.radar import scholar
+    monkeypatch.setattr(scholar, "paper_detail", lambda identifier, db_path=None: None)
+    def _boom(*a, **k):
+        raise AssertionError("external lookup must not run for a non-identifier")
+    monkeypatch.setattr(scholar, "external_paper", _boom)
+    out = scholar.resolve_paper_detail("zzz-not-a-paper")
+    assert out["status"] == "not_found" and out["paper"] is None

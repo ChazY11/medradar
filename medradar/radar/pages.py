@@ -16408,7 +16408,9 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             from .aliases import lookup_product_codes as _alias_codes
 
             _exp = _scholar_expand(text)
-            _concepts = list(_exp.get("concepts") or [])
+            # A company-name expansion (company:comen) is not a technical concept: the entity
+            # lanes (/company) must still win for 科曼 / keman / 德尔格.
+            _concepts = [c for c in (_exp.get("concepts") or []) if not str(c).startswith("company:")]
             if _concepts:
                 _alias_hits_s = _alias_lookup_search(text) or []
                 _alias_in = any(str(h.get("chinese") or "") in text for h in _alias_hits_s)

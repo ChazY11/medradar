@@ -36,6 +36,8 @@ CONCEPTS = [
     {"id": "medical_sensor", "triggers": ["医疗传感器", "传感器", "medical sensor", "sensors", "sensor"], "terms": ["medical sensor", "sensor", "sensors"]},
     {"id": "philips", "triggers": ["飞利浦", "philips"], "terms": ["Philips"]},
     {"id": "medtronic", "triggers": ["美敦力", "medtronic"], "terms": ["Medtronic", "美敦力"]},
+    # PHASE II (2026-12-23): 取栓/血栓清除 — 「胸腔取栓器」式中文复合词此前整词进 FTS 命中 0。
+    {"id": "thrombectomy", "triggers": ["取栓", "血栓清除", "血栓取出", "thrombectomy", "embolectomy", "clot retrieval"], "terms": ["thrombectomy", "embolectomy", "thrombus removal", "clot retrieval"]},
 ]
 
 _TRIGGERS = sorted(
@@ -111,6 +113,31 @@ def expand_query(query: str) -> dict[str, Any]:
         group = list(dict.fromkeys(concept["terms"]))
         if group and group not in groups:
             groups.append(group)
+    # PHASE II (2026-12-23): Chinese/English company names resolve through the unified entity
+    # registry — 「科曼」 → Comen, 「德尔格」 → Dräger — so Scholar finds the company's papers
+    # instead of passing a Chinese token into an English FTS index.
+    _entity_hits: list[dict[str, Any]] = []
+    try:
+        from .entity_registry import COMPANY_ENTITIES, match_company
+        _entity_hits = match_company(original)
+        if _entity_hits:
+            _hit0 = _entity_hits[0]
+            _rec = next((r for r in COMPANY_ENTITIES if r["id"] == _hit0.get("entity_id")), None)
+            _terms: list[str] = []
+            for _t in ([_hit0.get("search_as"), _hit0.get("english")]
+                       + (list(_rec["en"]) if _rec else [])):
+                if _t and str(_t) not in _terms:
+                    _terms.append(str(_t))
+            _terms = _terms[:4]
+            _already = any(str(term).lower() == str(_hit0.get("search_as") or "").lower()
+                           for g in groups for term in g)
+            if _terms and not _already:
+                groups.append(_terms)
+                concepts.append("company:" + str(_hit0.get("entity_id") or ""))
+                notes.append("企业别名：" + str(_hit0.get("matched_text") or original) + " → "
+                             + str(_hit0.get("search_as") or "") + "（" + str(_hit0.get("matched_by") or "") + "）")
+    except Exception:  # noqa: BLE001 - entity expansion is additive
+        _entity_hits = []
     # residual tokens not covered by known concepts; keep raw language terms as their own AND group
     residual = []
     buf = []
@@ -130,6 +157,18 @@ def expand_query(query: str) -> dict[str, Any]:
             if token.startswith("-") and len(token) > 1:
                 out["excluded"].append(token[1:]); continue
             if len(token) == 1 and token.isascii():
+                continue
+            # A token already represented by a company-entity group is not repeated; and once a
+            # concept/company group exists, leftover pure-CJK fragments cannot match the English
+            # index — keeping them turned 「胸腔取栓器」 into an impossible AND.
+            if _entity_hits:
+                try:
+                    from .entity_registry import match_company as _mc_token
+                    if _mc_token(token):
+                        continue
+                except Exception:  # noqa: BLE001
+                    pass
+            if groups and re.fullmatch(r"[\u3400-\u9fff]+", token):
                 continue
             g = [token]
             _dim = re.fullmatch(r"(\d+)(mm|cm|fr|MHz|GHz|Hz|ml|kg|g)", token, re.IGNORECASE)
