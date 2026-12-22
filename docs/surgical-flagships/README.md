@@ -1,0 +1,36 @@
+# SURGICAL FLAGSHIP RESEARCH 001
+
+MedRadar 大外科旗舰产品研究专项。首批目标是建立可复核、可接续的主机—耗材中文技术档案，不追求把尺寸变体凑成数量。
+
+## 首批三款
+
+| 产品 | 研究价值 | 监管锚点 | 档案 |
+|---|---|---|---|
+| Ethicon GEN11 | HARMONIC + ENSEAL 双能量主机、软件与耗材生态 | K101990 / K141122 / K200841；UDI 20705036013959 | [中文深读](ethicon-gen11/README.md) · [JSON](../data/surgical-flagships/ethicon-gen11.json) |
+| Medtronic Sonicision 7 | 无线超声系统、7/5 mm 双模式、复用件与一次性刀头 | K212301；四种 SCD7A + SCG7 + SCBA | [中文深读](sonicision-7/README.md) · [JSON](../data/surgical-flagships/sonicision-7.json) |
+| Ethicon ECHELON 3000 | 电动吻合器、六型号、GST 钉仓与后续 4000 代际 | K213633 / K241629；NCT05519215 | [中文深读](echelon-3000/README.md) · [JSON](../data/surgical-flagships/echelon-3000.json) |
+
+## 读法
+
+- 先读每款的“30 秒结论”和“核心参数与逐条证据”。
+- 所有未知项保留为未知，不用同系列参数补齐。
+- 厂商资料、监管资料、动物/台架证据、人体临床证据分开阅读。
+- 上市后报告只作风险信号，不能计算故障率或证明因果。
+
+## 接续文件
+
+- [现有项目机制审计](PROJECT-AUDIT.md)
+- [候选队列、质量指标与提交状态](QUEUE.md)
+- [首批研究日报](DAILY-2026-12-23.md)
+
+## 验收
+
+```bash
+python3 verifier/v18/verify.py
+```
+
+验收历史位于 `verifier/runs/surgical-flagships-v18.log`，包括失败基线和最终复核。本轮为自审，不声称独立验收。
+
+## 发布边界
+
+本目录是研究交付，不是第二套网站。未修改生产数据库、公共页面模板、公共 PDF 产品清单或部署配置。新档案接入网页/PDF前，需要按 [项目机制审计](PROJECT-AUDIT.md) 的发布步骤另行验收。
