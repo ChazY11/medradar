@@ -280,7 +280,7 @@
       "model": "Oxylog VE300",
       "category": "ventilator",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -293,16 +293,30 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI query P2 batch 3 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.draeger.com/de_ch/Products/Oxylog-VE300",
+          "title": "Dräger official product page — Oxylog VE300",
+          "evidence_grade": "B"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Official page — Oxylog VE300 features",
+          "value": "Oxylog VE300 Beatmungsgeräte für Notfall und Transport; tragbares Notfallbeatmungsgerät; einfache Bedienung mit vordefinierten Modi; robustes und ergonomisches Design für schwierige Bedingungen; schnelle Bereitstellung zuverlässiger Beatmungstechnologie; mechanische Beatmung so nichtinvasiv wie möglich, so invasiv wie nötig; Patientenkategorien Erwachsene, Kinder und Jugendliche. Official German product page; numeric specs/IFU not extracted.",
+          "source": "Dräger official product page",
+          "status": "verified_official_page"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified in this batch",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Official product page feature-level evidence only; full IFU/indications/numeric specs not extracted; UDI mapping pending"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with official product page"
       ]
     },
     {
