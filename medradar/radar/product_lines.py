@@ -55,6 +55,15 @@ PRODUCT_LINES: tuple[dict[str, Any], ...] = (
 )
 
 _BY_ID = {line["id"]: line for line in PRODUCT_LINES}
+_CODE_TO_LINE: dict[str, str] = {}
+for _line in PRODUCT_LINES:
+    for _code in _line["codes"]:
+        _CODE_TO_LINE.setdefault(_code, _line["id"])
+
+
+def line_for_code(code: str) -> str:
+    """Product-line id for a verified FDA product code ('' when the code is not in a line)."""
+    return _CODE_TO_LINE.get(str(code or "").strip().upper(), "")
 
 
 def by_id(line_id: str) -> dict[str, Any] | None:
