@@ -16,6 +16,12 @@ DATE=$(date +%F)
 # because the deploy installs `deploy/intel/*` and the two copies had already diverged - the runner kept
 # executing the old logic while every test passed against the new one. The release carries `tools/`, so the
 # runner reads the file from the release through the stable `app` symlink: one source of truth, no copy to drift.
-exec /srv/medradar/radar-venv/bin/python /srv/medradar/radar/app/tools/daily_collect.py \
+/srv/medradar/radar-venv/bin/python /srv/medradar/radar/app/tools/daily_collect.py \
     --date "$DATE" --db /srv/medradar/reference_slim.db --llm \
     --out "$OUT/$DATE.json"
+# PHASE II (2026-12-23): pay the first cold render of the new brief before a reader does. Two passes reach
+# both uvicorn workers (each keeps its own PageCache); measured cold /daily 15.1 s on 2 vCPU.
+for _pass in 1 2; do
+  curl -s -o /dev/null --max-time 180 "http://127.0.0.1:8791/daily" || true
+  curl -s -o /dev/null --max-time 180 "http://127.0.0.1:8791/daily/$DATE" || true
+done
