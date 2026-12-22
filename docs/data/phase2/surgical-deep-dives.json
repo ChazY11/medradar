@@ -1,0 +1,1732 @@
+{
+  "schema": "medradar.phase2.surgical-deep-dive.v1",
+  "generated_at": "2026-12-23",
+  "products": [
+    {
+      "id": "HARMONIC-1100",
+      "family": "超声刀",
+      "brand": "Ethicon (J&J MedTech)",
+      "manufacturer": "Ethicon Endo-Surgery, LLC",
+      "variants": "HAR1120 (20cm), HAR1136 (36cm); HARMONIC 700 (HAR723 etc); HARMONIC ACE/ACE+7/HD 1000i 前代",
+      "regulatory": [
+        {
+          "k": "K200841",
+          "date": "2020-05-11",
+          "code": "GEI,LFL",
+          "device": "Harmonic 1100 Shears 20cm/36cm, Generator G11"
+        },
+        {
+          "k": "K254196",
+          "date": "2026-09-17",
+          "code": "GEI,HGI,LFL",
+          "device": "HARMONIC 1100 Shears HAR1120/HAR1136 (ENT indication expansion)"
+        },
+        {
+          "k": "K221790",
+          "date": "2023-02-28",
+          "code": "—",
+          "device": "HARMONIC 700 Shears"
+        }
+      ],
+      "description": "无菌、单患者使用；5mm 杆；20/36cm；双能量按钮（Energy 1-5档；Advanced Hemostasis 大血管模式）；5mm 能量按钮≤5mm 血管，Advanced Hemostasis≤7mm 血管；Adaptive Tissue Technology 让发生器识别/监测器械并调节功率、提供声音反馈；兼容 GEN11 发生器；K200841 明列杆可连续旋转。",
+      "parameters": [
+        "杆径 5 mm",
+        "长度 20/36 cm",
+        "Energy 按钮：功率 1–5 档，血管≤5 mm",
+        "Advanced Hemostasis：血管≤7 mm，切割速度降低、止血优先",
+        "单患者使用；无菌",
+        "兼容 GEN11（K200841）",
+        "K254196 ENT 适应证扩展（2026-09-17），原设计未变（据既有研究记录，需复核）"
+      ],
+      "tech": "超声剪切+抓取+凝闭+切割；压电换能器驱动刀头；自适应组织技术（ATT）监测组织/器械并调制功率。",
+      "gaps": [
+        "完整 IFU 与禁忌证原文未取得",
+        "ATT 算法阈值/控制参数未公开",
+        "温度/热损伤优势仅有厂商声明，无独立头对头",
+        "K254196 具体说明书/适应证全文需核对"
+      ],
+      "sources": [
+        "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K200841.pdf",
+        "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K254196.pdf",
+        "https://www.jnjmedtech.com/en-US/products/surgery/surgical-energy/harmonic-1100-shears/",
+        "https://www.jnj.com/media-center/press-releases/johnson-johnson-receives-fda-clearance-for-expanded-u-s-ear-nose-and-throat-ent-indication-for-harmonic-1100-shears"
+      ],
+      "clinical_trials": [
+        {
+          "nct": "NCT05039021",
+          "title": "A Prospective, Single-Arm Multi-Center Study of the HARMONIC 1100 Shears in Select Devices",
+          "status": "COMPLETED",
+          "start": "2021-07-29",
+          "scope": "HARMONIC 1100 Shears; HPB/LGI/gastric/gyn/urologic/thoracic/pediatric procedures"
+        }
+      ],
+      "patent_candidates_2026_12_23": [
+        {
+          "id": "EP3744268B1",
+          "assignee": "Ethicon LLC",
+          "priority_date": "2016-04-01",
+          "title": "System to enable re-use of surgical instrument",
+          "association_level": "technology_term_only",
+          "note": "器械复用/管理，不涉及能量算法"
+        },
+        {
+          "id": "EP3457961B1",
+          "assignee": "Ethicon LLC",
+          "priority_date": "2016-05-20",
+          "title": "System to track usage of surgical instrument",
+          "association_level": "technology_term_only",
+          "note": "使用追踪/器械管理，不涉及能量算法；不能证明 HARMONIC 1100 实施"
+        },
+        {
+          "id": "US10022090B2",
+          "assignee": "Atlantic Health System",
+          "priority_date": "2013-10-18",
+          "title": "Nerve protecting dissection device",
+          "association_level": "technology_term_only",
+          "note": "第三方专利引用 HARMONIC ACE/ATT，非 Ethicon 实施证据"
+        }
+      ],
+      "papers_verified_2026_12_23": [
+        {
+          "pmid": "37564942",
+          "title": "Comparison of Medisonic with Harmonic HD 1000i and Sonicision ultrasonic energy device in laparoscopic gastrectomy: a pilot randomized clinical trial",
+          "journal": "Ann Surg Treat Res",
+          "year": 2023,
+          "association_level": "product_series_direct",
+          "note": "比较 HARMONIC HD 1000i 与 Sonicision；非 HARMONIC 1100 直接研究",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37564942/"
+        },
+        {
+          "pmid": "30643470",
+          "title": "Laparoscopic ultrasonic dissectors: technology update by a review of literature",
+          "journal": "Med Devices (Auckl)",
+          "year": 2019,
+          "association_level": "product_series_direct",
+          "note": "超声分离器综述；需核对是否涉及 HARMONIC 1100",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/30643470/"
+        },
+        {
+          "pmid": "31694060",
+          "title": "The Origin and Evolution of the HARMONIC Scalpel",
+          "journal": "Surg Technol Int",
+          "year": 2019,
+          "association_level": "product_series_direct",
+          "note": "HARMONIC 家族演进综述",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/31694060/"
+        },
+        {
+          "pmid": "42936633",
+          "title": "Acoustic and Ultrasonic Energy Devices for Soft Tissue Dissection in General Surgery: Current Evidence and Future Directions",
+          "journal": "Cureus",
+          "year": 2026,
+          "association_level": "technology_method_related",
+          "note": "能量器械综述",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42936633/"
+        }
+      ],
+      "adverse_events_2026_12_23": {
+        "query": "openFDA MAUDE search device.brand_name:\"HARMONIC 1100\"",
+        "total_reports": 1888,
+        "caveat": "brand-level report count; not incidence; event-type breakdown not extracted"
+      },
+      "recalls_2026_12_23": {
+        "query": "openFDA recall product_description:\"HARMONIC 1100\"",
+        "exact_matches": 0,
+        "family_matches": "HARMONIC family recalls exist for other models/reprocessed devices (e.g., ACE+7, FOCUS, reprocessed), not HARMONIC 1100",
+        "caveat": "absence in this retrieval is not proof that no recall exists"
+      },
+      "competitive_comparison": [
+        {
+          "competitor": "Covidien Sonicision 7",
+          "type": "ultrasonic (cordless)",
+          "params": "5 mm shaft; 13/26/39/48 cm; vessels <=7 mm; ~56.0 kHz; Li-ion 7.2 V reusable battery/generator; single-use dissector",
+          "source": "K212301"
+        },
+        {
+          "competitor": "Olympus THUNDERBEAT II",
+          "type": "ultrasonic + HF bipolar",
+          "params": "5 mm; 20/25/35/45 cm; 47 kHz; modes Seal & Cut (3 levels)/Seal (1)/Ultrasonic (none); USG-410; TD-410",
+          "source": "K252150"
+        },
+        {
+          "competitor": "Olympus THUNDERBEAT Type S",
+          "type": "ultrasonic + HF bipolar",
+          "params": "5 mm; 20/35/45 cm; vessels <=7 mm; 47 kHz",
+          "source": "K254056"
+        }
+      ],
+      "rd_implications_2026_12_23": [
+        "公开机制表明“发生器识别器械并调制功率”是可声明的功能（ATT），但算法阈值/温度曲线未公开；可用阻抗/温度测试台建立可复现评价，作为差异化证据。",
+        "双按钮双模式（Energy 1-5 档；Advanced Hemostasis 固定模式）在速度与止血之间做取舍：研发应明确两种模式的功率/时间/闭合判据，并验证 5mm vs 7mm 血管适用范围。",
+        "主机-手柄-换能器生态封闭（GEN11 专用；一次性手柄）：可探索开放兼容/模块化手柄与成本结构；注意复用/再处理（Stryker）带来的法规与市场边界。",
+        "价格基准：Vizient 合同 HAR1120 $644.43/支、HAR1136 $733.81/支（2023-02 至 2026-01）；医院中标/公共采购总价不可当单价，需按包装单位核算。"
+      ],
+      "l3_assessment_2026_12_23": {
+        "level": "L3 (depth research) pending independent review",
+        "checked_items": 22,
+        "total_items": 26,
+        "missing_or_partial": [
+          "06 全文适应证/禁忌证（仅摘要级）",
+          "07 原始 IFU 未取得",
+          "15 独立实验性能数据缺失"
+        ],
+        "notes": "L3 qualifies under Phase II standard: >=18/26 items, key pairs satisfied by structured params (08), papers (14), clinical trials (17); IFU and independent performance remain explicitly flagged gaps."
+      },
+      "patent_note_2026_12_23": "EP3744268B1/EP3457961B1 为 Ethicon 器械复用/使用追踪；US10022090B2 为 Atlantic Health System 神经保护 dissector 且仅第三方引用 ATT。三者均不披露 ATT 能量控制算法；需单独检索 Ethicon 超声能量控制/阻抗/自适应功率专利。",
+      "algorithm_notes_2026_12_23": {
+        "source": "FDA K121550/K133314 510(k) Summary",
+        "mechanism": "ATT power output algorithm; EEPROM stores device ID/usage/operating parameters; generator reads parameters, monitors blade frequency to detect thermal condition changes, compares to EEPROM thresholds, reduces power/current and emits secondary higher-pitched tone when little/no tissue between blade and pads",
+        "boundary": "K200841/K254196 describe HARMONIC 1100 function but do not publish response curves/thresholds; 2012/2013 mechanism may differ from GEN11 ATT version",
+        "patent_leads": [
+          "US20180333185A1 (Ethicon; ultrasonic+RF tissue impedance feedback)",
+          "EP3536255B1 (Ethicon; complex impedance compensation for articulating ultrasonic)",
+          "US20180235691A1 (Ethicon; software algorithms for electrosurgical)",
+          "EP3505124A1 (Ethicon; bipolar pressure adjustment)"
+        ],
+        "note": "all patent leads technology_term_only; claims not read"
+      }
+    },
+    {
+      "id": "ENSEAL-X1",
+      "family": "双极血管闭合/组织闭合",
+      "brand": "Ethicon (J&J MedTech)",
+      "manufacturer": "Ethicon Endo-Surgery, LLC",
+      "variants": "Curved Jaw 25/37/45cm (NSLX137C/NSLX145C/NSLX120L); Straight Jaw; Large Jaw; Articulating 37cm",
+      "regulatory": [
+        {
+          "k": "K201066",
+          "date": "2021-01-22",
+          "code": "GEI",
+          "device": "ENSEAL X1 Tissue Sealer, Curved Jaw, 25/37/45cm"
+        },
+        {
+          "k": "K201696",
+          "date": "2021-01-22",
+          "code": "GEI",
+          "device": "ENSEAL X1 Straight Jaw 25/37/45cm"
+        },
+        {
+          "k": "K230387",
+          "date": "2023-04-13",
+          "code": "GEI",
+          "device": "ENSEAL X1 Curved 25/37cm"
+        },
+        {
+          "k": "K163548",
+          "date": "2017-02-14",
+          "code": "GEI",
+          "device": "ENSEAL X1 Large Jaw"
+        },
+        {
+          "k": "K180403",
+          "date": "2018-05-23",
+          "code": "GEI",
+          "device": "ENSEAL X1 Curved Articulating 37cm"
+        }
+      ],
+      "description": "无菌、单患者使用双极电外科器械；闭合/离断≤7mm 血管、组织/血管束；仅软组织；360°旋转杆；钳口常开，可部分/完全闭合；SEAL 按钮或 MIN 脚踏输出双极能量；仅兼容 Ethicon GEN11 软件 2016-1 或更高；切割/闭合可分开。",
+      "parameters": [
+        "血管/组织束≤7 mm",
+        "杆可旋转 360°",
+        "Curved Jaw 25/37/45cm",
+        "GEN11 软件 2016-1+",
+        "单患者使用；无菌",
+        "双极能量；独立 SEAL/CUT 操作",
+        "RF max power 120 W；RF max voltage 90 Vrms；RF max current 3 A；双极、无中性电极（K201066 Summary 对比表）",
+        "杆径 5.5 mm；Curved jaw 长 24 mm、宽 5 mm（K201066 对比表）"
+      ],
+      "tech": "双极电外科+机械刀片；阻抗/能量反馈由 GEN11 发生器提供（算法细节未在摘要公开）。",
+      "gaps": [
+        "完整 IFU/禁忌证/操作参数未取得",
+        "闭合时间/爆裂压/热扩散数据未在公开摘要",
+        "各型号 UDI-SKU 映射需复核",
+        "J&J 官网 403，需法律允许方式获取官方资料"
+      ],
+      "sources": [
+        "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K201066.pdf",
+        "https://www.jnjmedtech.com/en-EMEA/product/enseal-x1-curved-jaw",
+        "https://www.ethicon.com/ensealx1lap/pdf/enseal-x1-curved-jaw-tissue-sealer-fact-sheet.pdf"
+      ],
+      "clinical_trials": [
+        {
+          "nct": "NCT03441178",
+          "title": "A Prospective, Multi-Center Evaluation of the ENSEAL X1 Large Jaw Tissue Sealer",
+          "status": "COMPLETED",
+          "start": "2018-03-13",
+          "scope": "ENSEAL X1 Large Jaw; colectomy/gyn/thoracic"
+        },
+        {
+          "nct": "NCT04763421",
+          "title": "A Prospective, Single-Arm Multi-Center Study of the ENSEAL X1 Curved Jaw Tissue Sealer in Select Procedures",
+          "status": "COMPLETED",
+          "start": "2021-04-22",
+          "scope": "ENSEAL X1 Curved Jaw; upper/lower GI/gyn"
+        },
+        {
+          "nct": "NCT05067647",
+          "title": "A Study of the ENSEAL X1 Curved Jaw Tissue Sealer and Generator G11 in Thoracic, Urologic, and ENT Procedures",
+          "status": "COMPLETED",
+          "scope": "ENSEAL X1 Curved Jaw + GEN11"
+        }
+      ],
+      "papers_verified_2026_12_23": [
+        {
+          "pmid": "37837565",
+          "title": "Performance of the ENSEAL X1 Curved Jaw Tissue Sealer in thoracic procedures in a Japanese cohort: a case series report",
+          "journal": "Gen Thorac Cardiovasc Surg",
+          "year": 2024,
+          "association_level": "exact_model_direct",
+          "note": "前瞻性上市后 case series；作者含 Ethicon 员工；需读全文",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37837565/",
+          "results_summary": "40 subjects; mean blood loss 39.5 mL; hemostasis achieved in 97.5% of vessel transections; 37 sealings Grade 1 hemostasis (92.5%); 1 device-related serious adverse event (2.5%, chylothorax requiring extended hospitalization); no postoperative bleeding or deaths; authors include Ethicon staff."
+        }
+      ],
+      "patent_candidates_2026_12_23": [
+        {
+          "id": "US20190274748A1",
+          "assignee": "Ethicon LLC",
+          "priority_date": "2018-03-06",
+          "title": "Measuring impedance for electrosurgical tools",
+          "association_level": "technology_term_only",
+          "note": "阻抗测量候选"
+        },
+        {
+          "id": "US10092348B2",
+          "assignee": "Ethicon LLC",
+          "priority_date": "2014-12-22",
+          "title": "RF tissue sealer, shear grip, trigger lock mechanism and energy activation",
+          "association_level": "technology_term_only",
+          "note": "平台级结构/控制候选"
+        }
+      ],
+      "ifu_verified_variants": [
+        {
+          "variant": "ENSEAL X1 Large Jaw (not Curved Jaw)",
+          "source": "PMDA e-package insert, Japan",
+          "approval": "23000BZX00082000",
+          "revision": "2025-05 (5th ed.)",
+          "url": "https://www.info.pmda.go.jp/ygo/pack/340216/23000BZX00082000_A_01_05/23000BZX00082000_A_01_05?view=body",
+          "snapshot": "surgery/pmda-enseal-x1-large-jaw-2026-12-23.html",
+          "key_facts": [
+            "max output 200 W at 16.4 ohm rated load",
+            "jaw 38 x 6 mm; shaft length 20 cm; shaft diameter 13 mm",
+            "generator detects impedance and controls RF output",
+            "contraindicated for vessels >7 mm and tubal sterilization; single use, no resterilization",
+            "materials: stainless steel, PEI, PPA, epoxy, silicone oil, alcohol, isoparaffinic hydrocarbon; blade stainless steel + PTFE"
+          ],
+          "scope_warning": "Large Jaw variant only; do not mix with Curved Jaw (K201066, 5.5 mm shaft, 24 x 5 mm jaw)"
+        }
+      ],
+      "recalls_2026_12_23": [
+        {
+          "product_res_number": "Z-1888-2019",
+          "model": "NSLX125C (Curved Jaw 25cm)",
+          "date": "2019-05-15",
+          "firm": "Ethicon Endo-Surgery Inc",
+          "reason": "Observed reported incidence rate for harm associated with intraoperative bleeding; Urgent Medical Device recall letter; status Terminated",
+          "product_code": "GEI"
+        },
+        {
+          "product_res_number": "Z-1889-2019",
+          "model": "NSLX137C (Curved Jaw 37cm)",
+          "date": "2019-05-15",
+          "firm": "Ethicon Endo-Surgery Inc",
+          "reason": "Observed reported incidence rate for harm associated with intraoperative bleeding; status Terminated",
+          "product_code": "GEI"
+        },
+        {
+          "product_res_number": "Z-1890-2019",
+          "model": "NSLX145C (Curved Jaw 45cm)",
+          "date": "2019-05-15",
+          "firm": "Ethicon Endo-Surgery Inc",
+          "reason": "Observed reported incidence rate for harm associated with intraoperative bleeding; status Terminated",
+          "product_code": "GEI"
+        }
+      ],
+      "competitive_comparison": [
+        {
+          "competitor": "Covidien LigaSure Maryland LF19XX",
+          "type": "bipolar RF vessel sealing",
+          "params": "<=7 mm; 23/37/44 cm; 5 mm shaft; single-use; nano-coated; Covidien vessel-sealing generators",
+          "source": "K170869"
+        },
+        {
+          "competitor": "Olympus THUNDERBEAT II",
+          "type": "ultrasonic + HF bipolar",
+          "params": "5 mm; 20/25/35/45 cm; 47 kHz; modes Seal & Cut/Seal/Ultrasonic; <=7 mm (Type S)",
+          "source": "K252150/K254056"
+        },
+        {
+          "competitor": "Medtronic Voyant/Maryland Fusion",
+          "type": "next-gen bipolar RF (Japan)",
+          "params": "Maryland Fusion EB212-EB217: 5 mm shaft, 23/37/44 cm, jaw 20 mm; 7 mm contraindication; auto-stop",
+          "source": "PMDA 30500BZX00133000 (2026-10)"
+        }
+      ],
+      "rd_implications_2026_12_23": [
+        "阻抗/能量反馈是公开的闭合控制主线（GEN11/PMDA 说明书）：核心竞争点在闭合判据、温度控制与组织类型适配；需自建可复现的爆裂压/热扩散/闭合时间测试台。",
+        "360° 旋转 + 独立 SEAL/CUT 操作是术式便利性设计；可用手臂人机工程/旋转精度/切割一致性做差异化。",
+        "产品线覆盖 Curved/Straight/Large/Articulating 多种钳口：平台化手柄+钳口模块可扩展适应证（开放/腔镜/不同长度）。",
+        "2019 年 3 个 Curved Jaw 型号召回（术中出血风险）提示：闭合失败/出血信号是核心风险，质量体系与上市后监测是竞争壁垒。"
+      ],
+      "l3_assessment_2026_12_23": {
+        "level": "L3 (depth research) pending independent review",
+        "checked_items": 23,
+        "total_items": 26,
+        "missing_or_partial": [
+          "02 官方图片未在本包",
+          "07 Curved Jaw 原始 IFU 未取得（Large Jaw PMDA 仅作兄弟型号参考）",
+          "16 专利权利要求未核实"
+        ],
+        "notes": ">=18/26 and key pairs satisfied (08,14,17/18/19); clinical performance from PMID 37837565 (industry-affiliated) and product-specific recalls 2019 added."
+      },
+      "ifu_access_note_2026_12_23": "Vietnam MOH PDFs return 403; J&J page Cloudflare 403; indexed snippet confirms bipolar, open/laparoscopic, cut/seal vessels and cut/grasp/dissect tissue, vessels up to 7 mm, single-patient-use. Full IFU not obtained; do not quote clause-level details."
+    },
+    {
+      "id": "LIGASURE-MARYLAND",
+      "family": "双极血管闭合",
+      "brand": "Covidien / Medtronic",
+      "manufacturer": "Covidien, LLC",
+      "variants": "LF19XX 23/37/44cm; Thoracic (K181085); XP (K223158); RAS (K261070); 再处理/翻新版本属 Stryker/Medline 等，不可混用",
+      "regulatory": [
+        {
+          "k": "K170869",
+          "date": "2017-04-21",
+          "code": "GEI",
+          "device": "LigaSure Maryland Jaw Sealer/Divider One-step Sealing, Nano-coated (LF19XX)"
+        },
+        {
+          "k": "K181085",
+          "date": "2018-06-21",
+          "code": "GEI",
+          "device": "LigaSure Maryland Jaw Thoracic Sealer/Divider"
+        },
+        {
+          "k": "K223158",
+          "date": "2023-01-23",
+          "code": "GEI",
+          "device": "LigaSure XP Maryland Jaw"
+        },
+        {
+          "k": "K261070",
+          "date": "2026-09-15",
+          "code": "GEI",
+          "device": "LigaSure RAS Maryland Jaw Vessel Sealer/Divider, Nano-coated"
+        }
+      ],
+      "description": "无菌、单次使用、带涂层手持双极血管闭合器；与具备血管闭合功能的 Covidien 发生器配合；RF 能量闭合/离断血管、组织束、淋巴管；≤7mm 血管；钳口机械杠杆；手柄单个激活按钮；23/37/44cm 杆；无软件。",
+      "parameters": [
+        "≤7 mm 血管",
+        "杆长 23/37/44 cm",
+        "单次使用、无菌、Nano-coated",
+        "Covidien 血管闭合发生器",
+        "RF 双极；无软件",
+        "RAS 型号为机器人驱动版本（K261070）",
+        "再处理 IFU：最大额定电压 288 Vpeak；≤7mm 血管；不得用于输卵管绝育/凝固；兼容 FORCETRIAD v3.6–4.0 / VLFT10GEN 指定版本；再处理产品无 nano-coating"
+      ],
+      "tech": "双极 RF + 实时阻抗反馈（LigaSure 组织封合技术；具体算法未公开）；机械刀片离断。",
+      "gaps": [
+        "360 mmHg 爆裂压为厂商 RAS 资料，不是本 510(k) 摘要数据",
+        "标准/胸科/XP/RAS 适应证与兼容发生器差异需分表",
+        "UDI 与型号映射未核实",
+        "再处理版本（Stryker/Medline）需独立记录"
+      ],
+      "sources": [
+        "https://www.accessdata.fda.gov/cdrh_docs/pdf17/K170869.pdf",
+        "https://www.medtronic.com/content/dam/medtronic-wide/public/canada/products/surgical-energy/vessel-sealing/ligasure-ras-maryland-info-sheet-en-ca.pdf"
+      ],
+      "papers_verified_2026_12_23": [
+        {
+          "pmid": "40944052",
+          "title": "Utilization of LigaSure Maryland Jaw Open Sealer/Divider with Nanocoating Improves Perioperative Parameters in Women with Advanced Ovarian Cancer Subjected to Cytoreductive Surgery",
+          "journal": "J Clin Med",
+          "year": 2025,
+          "association_level": "exact_model_direct",
+          "note": "单中心回顾性对照；开放型纳米涂层 Ligasure Maryland 在晚期卵巢癌减瘤术中的围术期参数；结果数值需读全文提取（摘要结果部分未在本次提取中取得）",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/40944052/"
+        },
+        {
+          "pmid": "38031198",
+          "title": "Comparison of two advanced bipolar tissue sealer/dividers for laparoscopic ovariectomy in dogs: articulating enseal G2 versus Ligasure Maryland device",
+          "journal": "Acta Vet Scand",
+          "year": 2023,
+          "association_level": "product_series_direct",
+          "note": "兽医对照；对照为 ENSEAL G2 非 X1",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38031198/"
+        }
+      ],
+      "patent_candidates_2026_12_23": [
+        {
+          "id": "US9549775B2",
+          "assignee": "Covidien AG",
+          "priority_date": "2005-09-30",
+          "title": "In-line vessel sealer and divider",
+          "association_level": "technology_term_only",
+          "note": "血管闭合器结构候选"
+        },
+        {
+          "id": "US9579145B2",
+          "assignee": "Covidien AG",
+          "priority_date": "2005-09-30",
+          "title": "Flexible endoscopic catheter with ligasure",
+          "association_level": "technology_term_only",
+          "note": "LigaSure 导管结构候选"
+        }
+      ],
+      "next_generation_variant_2026_12_23": {
+        "name": "Medtronic Voyant Energy System handpiece devices (incl. Maryland Fusion)",
+        "source": "PMDA e-package insert, Japan, approval 30500BZX00133000, rev 2026-10 (5th ed.)",
+        "url": "https://www.info.pmda.go.jp/ygo/pdf/113155_30500BZX00133000_2_01_06",
+        "snapshot": "surgery/pmda-voyant-maryland-fusion-2026-10.pdf.gz",
+        "key_facts": [
+          "Maryland Fusion EB212-EB217: 5mm shaft, 37/44/23 cm, jaw 20mm",
+          "5mm Fusion EB210/EB211: 37/44cm, jaw 20mm",
+          "Fine Fusion EB230: 19.3mm total, jaw 17.1mm; Open Fusion EB240: 12mm shaft, 198mm, jaw 37.7mm",
+          "contraindicated >7mm vessels and tubal sterilization; single use; seal cycle auto-stops",
+          "not the same as LigaSure Maryland LF19xx (K170869); US/EU status and FDA K number still need verification"
+        ]
+      },
+      "recalls_2026_12_23": {
+        "product_description_search": "LIGASURE MARYLAND -> 5 records, all Medline Renewal reprocessed devices (Z-0118-2024, Z-0475/0476/0477-2026, Z-3093-2024); reasons include potential incomplete seal packaging tray, potential area damage; no original-manufacturer Covidien exact match in this query",
+        "broader_ligasure_search": "23 records, includes reprocessed Medline/Covidien devices",
+        "caveat": "absence of original-manufacturer exact match is not proof; reprocessed variants are separate products"
+      },
+      "competitive_comparison": [
+        {
+          "competitor": "Ethicon ENSEAL X1 Curved Jaw",
+          "type": "bipolar RF",
+          "params": "<=7 mm; 5.5 mm shaft; 24x5 mm jaw; 360°; GEN11; RF max 120 W/90 Vrms/3 A",
+          "source": "K201066"
+        },
+        {
+          "competitor": "Olympus THUNDERBEAT II",
+          "type": "ultrasonic + HF bipolar",
+          "params": "5 mm; 20/25/35/45 cm; 47 kHz; Seal & Cut/Seal/Ultrasonic; <=7 mm (Type S)",
+          "source": "K252150/K254056"
+        },
+        {
+          "competitor": "Medtronic Voyant Maryland Fusion (next-gen)",
+          "type": "next-gen bipolar RF (Japan)",
+          "params": "5 mm shaft, 23/37/44 cm, jaw 20 mm; 7 mm contraindication; auto-stop; PMDA approval 30500BZX00133000",
+          "source": "PMDA 2026-10 5th ed."
+        }
+      ],
+      "rd_implications_2026_12_23": [
+        "RF 双极封合的核心是能量控制与闭合判据（器械/阻抗反馈）；Voyant 说明书已出现“封合周期自动停止”功能，说明下一代竞争点是自动化闭合控制与止血可靠性。",
+        "Maryland 钳口（开放/腔镜/机器人 RAS）平台化：LF19XX 与 RAS/XP/Thoracic 分属不同许可，研发需建立“同一平台多型号”的法规/文档矩阵。",
+        "在体/离体爆裂压、热扩散与闭合时间是公开材料中最缺的硬指标；建立标准测试并发表独立数据可作为市场教育差异化。",
+        "价格：Medtronic 协议 LF1923/LF1937 $457.21/支、LF1944 $501.12/支（2025 协议，推导每支价）；可作为成本/定价对标，但需注意包装/数量。"
+      ],
+      "l3_assessment_2026_12_23": {
+        "level": "L3 (depth research) pending independent review",
+        "checked_items": 21,
+        "total_items": 26,
+        "missing_or_partial": [
+          "02 官方图片",
+          "07 原厂 IFU（已有再处理 IFU，非原厂）",
+          "15 独立性能数据",
+          "16 专利候选",
+          "22 公开单价?"
+        ],
+        "notes": "Reprocessed Stryker IFU obtained; original Medtronic IFU still missing."
+      },
+      "ifu_evidence_2026_12_23": {
+        "source": "Stryker reprocessed IFU CF-2080.1F Rev G (Reprocessed LigaSure Maryland Jaw Sealer/Divider Without Nano-coating; LF1923/LF1937/LF1944; manufactured 2023-12-15 or later)",
+        "type": "reprocessor IFU, NOT original Medtronic IFU",
+        "retrieved": "2026-12-23",
+        "key_points": [
+          "RF bipolar; seal vessels/lymphatics/tissue bundles; blade divides",
+          "vessels up to and including 7 mm",
+          "indications: general, urologic, vascular, thoracic, gynecologic",
+          "contraindication: not for tubal sterilization/tubal coagulation; not >7 mm",
+          "compatible generators: FORCETRIAD SW v3.6-4.0; VLFT10GEN SW v1.1-v2.1.0.14, v4.0.1.15, v4.0.2.25, v4.0.3.20, v4.0.4.5",
+          "max rated voltage 288 Vpeak",
+          "nano-coating not present on reprocessed product; single use"
+        ],
+        "file_note": "excerpt at surgery/12-LIGASURE-REPROCESSED-IFU-EXCERPT-2026-12-23.md"
+      }
+    },
+    {
+      "id": "SONICISION-7",
+      "family": "超声刀（无线）",
+      "brand": "Covidien / Medtronic",
+      "manufacturer": "Covidien, LLC",
+      "variants": "SCD7A13/26/39/48 (5mm, 13/26/39/48cm 单次使用 dissector); 复用发生器 SCG7AA/SCG7AB; 复用电池 SCBA",
+      "regulatory": [
+        {
+          "k": "K212301",
+          "date": "2021-11-15",
+          "code": "LFL",
+          "device": "Sonicision 7 Curved Jaw Cordless Ultrasonic Dissection Device"
+        },
+        {
+          "k": "K200427",
+          "date": "2020-07-10",
+          "code": "LFL",
+          "device": "Sonicision Cordless Ultrasonic Dissector"
+        },
+        {
+          "k": "K153371",
+          "date": "2016-03-28",
+          "code": "—",
+          "device": "Sonicision Cordless Ultrasonic Dissection Device"
+        },
+        {
+          "k": "K141371",
+          "date": "2014-08-07",
+          "code": "—",
+          "device": "Sonicision Cordless Ultrasonic Dissector"
+        },
+        {
+          "k": "K101797",
+          "date": "2011-02-24",
+          "code": "—",
+          "device": "Sonicision Cordless Ultrasonic Dissection Device"
+        }
+      ],
+      "description": "由单次使用 dissector + 可清洗灭菌复用发生器 + 复用电池组成的电池供电手持超声器械；5mm 杆，13/26/39/48cm；凝闭≤7mm 血管；用于软组织切开，需止血与最小热损伤的场合。",
+      "parameters": [
+        "杆径 5 mm",
+        "长度 13/26/39/48 cm",
+        "血管≤7 mm",
+        "电池供电、无线",
+        "发生器集成换能器；复用电池与发生器",
+        "dissector 单次使用",
+        "换能器谐振频率约 56.0 kHz；复用电池为 Li-ion 7.2 V（K212301 Summary）",
+        "工作模式：最小功率模式用于血管凝闭；最大功率模式用于切割（K212301）"
+      ],
+      "tech": "压电超声换能器集成于复用发生器；无线手柄；具体频率/功率未在摘要披露。",
+      "gaps": [
+        "频率/功率/振幅未公开",
+        "发生器 150 次、电池 200 次为厂商 sustainability 资料，非监管结论",
+        "与 Harmonic 系列、THUNDERBEAT 的独立临床对比缺失",
+        "再处理 Sonicision 版本（Medline）需分列"
+      ],
+      "sources": [
+        "https://www.accessdata.fda.gov/cdrh_docs/pdf21/K212301.pdf",
+        "https://www.medtronic.com/content/dam/medtronic-wide/public/western-europe/products/surgical-energy/ultrasonic-dissection/sonicision-7-device-sustainability-information-sheet.pdf"
+      ],
+      "papers_verified_2026_12_23": [
+        {
+          "pmid": "37564942",
+          "title": "Comparison of Medisonic with Harmonic HD 1000i and Sonicision ultrasonic energy device in laparoscopic gastrectomy: a pilot randomized controlled trial",
+          "journal": "Ann Surg Treat Res",
+          "year": 2023,
+          "association_level": "product_series_direct",
+          "note": "pilot RCT comparing Sonicision vs Harmonic HD 1000i vs Medisonic",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37564942/"
+        },
+        {
+          "pmid": "38435493",
+          "title": "Usefulness of cordless ultrasonic cutting energy devices in endoscopic nipple-sparing mastectomy: a retrospective study",
+          "journal": "Ann Surg Treat Res",
+          "year": 2024,
+          "association_level": "product_series_direct",
+          "note": "cordless ultrasonic energy device; retrospective",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38435493/"
+        },
+        {
+          "pmid": "42936633",
+          "title": "Acoustic and Ultrasonic Energy Devices for Soft Tissue Dissection in General Surgery: Current Evidence and Future Directions",
+          "journal": "Cureus",
+          "year": 2026,
+          "association_level": "product_series_direct",
+          "note": "review of ultrasonic and acoustic devices",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42936633/"
+        }
+      ],
+      "clinical_trials": [
+        {
+          "nct": "NCT01929928",
+          "title": "Evaluation of Efficacy and Accuracy of a Cordless Ultrasonic Dissection System"
+        }
+      ],
+      "recalls_2026_12_23": {
+        "query": "product_description:Sonicision -> 2",
+        "examples": [
+          {
+            "res": "Z-0332-2022",
+            "date": "2021-11-12",
+            "model": "Sonicision Battery Charger",
+            "reason": "intermittent risk of electric shock to users if affected charger used"
+          },
+          {
+            "res": "Z-2240-2021",
+            "date": "2021-06-23",
+            "model": "Sonicision Reusable Generator",
+            "reason": "potential manufacturing assembly error may result in non-functional audio"
+          }
+        ],
+        "note": "both are accessory/generator recalls, not the dissector itself"
+      },
+      "adverse_events_2026_12_23": {
+        "query": "device.brand_name:Sonicision",
+        "total_reports": 1895,
+        "caveat": "brand-level, not incidence"
+      },
+      "competitive_comparison": [
+        {
+          "competitor": "Ethicon HARMONIC 1100",
+          "type": "ultrasonic shears (corded via GEN11)",
+          "params": "5 mm, 20/36 cm, Energy 1–5/Advanced Hemostasis, ATT, GEN11",
+          "source": "K200841/K254196"
+        },
+        {
+          "competitor": "Olympus THUNDERBEAT II / Type S",
+          "type": "ultrasonic+bipolar",
+          "params": "5 mm, 20/25/35/45 cm; 47 kHz; USG-410+TD-410",
+          "source": "K252150/K254056"
+        },
+        {
+          "competitor": "Ethicon ENSEAL X1",
+          "type": "bipolar RF",
+          "params": "5.5 mm, 7 mm seal, GEN11",
+          "source": "K201066"
+        }
+      ],
+      "rd_implications_2026_12_23": [
+        "Sonicision 7 是无线/电池供电超声刀，换能器与手柄分离、电池/发生器复用；差异点是无线便携与耗材主机模式，但换能器压电陶瓷与刀头匹配是可靠性关键。",
+        "召回集中在配件：电池充电器（电击风险，2021）与复用发生器（音频功能失效，2021）；主机/电池/充电器安全与质量控制需覆盖。",
+        "临床证据：小样本 RCT（37564942，Sonicision vs Harmonic HD 1000i vs Medisonic）与回顾性乳腺手术（38435493）；需更大样本验证止血/热损伤/效率。",
+        "价格：未找到公开单价；只有 USAspending 合同总额；需 VA FSS/ccgp/医院采购线索。"
+      ],
+      "l3_assessment_2026_12_23": {
+        "level": "L3 (depth research) pending independent review",
+        "checked_items": 21,
+        "total_items": 26,
+        "missing_or_partial": [
+          "02 官方图片",
+          "07 原始 IFU",
+          "15 独立性能数据",
+          "16 专利候选",
+          "22 公开单价"
+        ],
+        "notes": "Sonicision papers/CT/recalls/MAUDE added; no public unit price."
+      }
+    },
+    {
+      "id": "SIGNIA",
+      "family": "电动吻合器",
+      "brand": "Covidien / Medtronic",
+      "manufacturer": "Covidien",
+      "variants": "Signia Stapler (2016; 2020 new software); Signia Circular Adapter standard/XL (2024); Tri-Staple 2.0 circular reloads (2023/2026)",
+      "regulatory": [
+        {
+          "k": "K160176",
+          "date": "2016-04-26",
+          "code": "GDW",
+          "device": "Signia Stapler"
+        },
+        {
+          "k": "K201672",
+          "date": "2020-07-17",
+          "code": "GDW",
+          "device": "Signia Stapler (new software)"
+        },
+        {
+          "k": "K182475",
+          "date": "2019-03-14",
+          "code": "—",
+          "device": "Signia Circular Adapters for Signia Staplers; Tri-Staple 2.0 Circular Reloads"
+        },
+        {
+          "k": "K221629",
+          "date": "2023-02-22",
+          "code": "GAG",
+          "device": "Tri-Staple 2.0 Black Circular Reloads (for Signia Circular Adapters)"
+        },
+        {
+          "k": "K240881",
+          "date": "2024-11-01",
+          "code": "GAG",
+          "device": "Signia Circular Adapter Standard/XL (SIGCIRSTND, SIGCIRXL)"
+        },
+        {
+          "k": "K253527",
+          "date": "2026-07-01",
+          "code": "GAG",
+          "device": "Tri-Staple 2.0 Black Circular Reload 21mm/25mm Extra Thick"
+        }
+      ],
+      "description": "电动手术吻合器平台；21 CFR 878.4750 Implantable staple，Product Code GDW；后续软件/圆形适配器/钉仓分别有独立 510(k)。",
+      "parameters": [
+        "电动吻合器（手术钉）",
+        "Product Code GDW；21 CFR 878.4750",
+        "K160176 初始；K201672 新软件；K182475 圆形适配器",
+        "K240881 圆形适配器标准/XL",
+        "K253527 21/25mm Extra Thick 圆形钉仓"
+      ],
+      "tech": "电动击发/钉仓识别/软件控制（具体算法未公开）；Tri-Staple 2.0 钉仓生态。",
+      "gaps": [
+        "K160176 公开 PDF 只有批准信，无 510(k) Summary 正文，规格与适应证需另取官方资料",
+        "所谓 real-time intelligence 的传感/反馈机制未公开",
+        "电动/手动适应证差异需核实",
+        "钉仓颜色-组织厚度-钉高映射表未完整取得"
+      ],
+      "sources": [
+        "https://www.accessdata.fda.gov/cdrh_docs/pdf16/K160176.pdf",
+        "https://news.medtronic.com/Medtronic-unveils-Signia-TM-Circular-stapler-with-Tri-Staple-TM-technology,-bringing-real-time-intelligence-and-a-new-standard-of-precision-to-surgery"
+      ],
+      "papers_verified_2026_12_23": [
+        {
+          "pmid": "43036736",
+          "title": "Improved Hemostatic Performance of the Lexington Medical AEON Endoscopic Stapler Narrow Reload Compared with the Medtronic Signia...",
+          "journal": "2026",
+          "association_level": "product_series_direct",
+          "note": "comparative hemostatic performance vs Medtronic Signia; check full title/abstract",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/43036736/"
+        },
+        {
+          "pmid": "41376922",
+          "title": "Slow-firing mode reduces stump oozing during pulmonary vessel stapling",
+          "journal": "2025",
+          "association_level": "product_series_direct",
+          "note": "slow-firing mode study (need confirm Signia platform)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/41376922/"
+        },
+        {
+          "pmid": "42182774",
+          "title": "Evaluation of the utility of slow mode for pulmonary vessel resection using a surgical stapler in anatomical pulmonary resection",
+          "journal": "2026",
+          "association_level": "product_series_direct",
+          "note": "slow mode pulmonary vessel stapling",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42182774/"
+        },
+        {
+          "pmid": "41766059",
+          "title": "Clinical Utility of a Small Diameter Reload in Pediatric Appendectomies",
+          "journal": "2026",
+          "association_level": "product_series_direct",
+          "note": "small diameter reload (Signia SDR) pediatric",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/41766059/"
+        }
+      ],
+      "clinical_trials": [
+        {
+          "nct": "NCT05095935",
+          "title": "Medtronic Signia SDR Product Surveillance Registry"
+        },
+        {
+          "nct": "NCT03515811",
+          "title": "A Post Market Study to Confirm the Safety and Performance of the Signia Stapling System"
+        },
+        {
+          "nct": "NCT05727735",
+          "title": "Signia Stapler Versus Vessel Sealer Extend Energy Device With SureForm Stapling in Robotic-Assisted Segmentectomy"
+        }
+      ],
+      "recalls_2026_12_23": {
+        "signia_query": "product_description:Signia -> 21 rows",
+        "tri_staple_query": "product_description:\"Tri-Staple\" -> 27 rows",
+        "examples": [
+          {
+            "res": "Z-0485-2026 / Z-0486-2026",
+            "date": "2025-09-25",
+            "model": "Signia Small Diameter Curved Tip Intelligent Reload 45mm Vascular/Thin (SIGSDL45CTV)",
+            "reason": "manufacturing issue could lead to malformed cover tube press"
+          },
+          {
+            "res": "Z-1237-2018",
+            "date": "2017-12-13",
+            "model": "Signia Power Handle (SIGPHANDLE, SIGNVAL1, SIGVAL20 kits)",
+            "reason": "product reportedly shutting down during use"
+          },
+          {
+            "res": "Z-1383-2021",
+            "date": "2021-03-04",
+            "model": "Signia Small Diameter Curved Tip Intelligent Reload 45mm",
+            "reason": "potential safety interlock failure"
+          },
+          {
+            "res": "Z-1228-2023",
+            "date": "2023-01-25",
+            "model": "Tri-Staple 2.0 Black Intelligent Reload SIG60AXT",
+            "reason": "broken sled vane may cause reload malfunction"
+          },
+          {
+            "res": "Z-0070-2019",
+            "date": "2018-08-17",
+            "model": "EEA Circular Stapler with Tri-Staple",
+            "reason": "incorrect tissue gap"
+          }
+        ]
+      },
+      "adverse_events_2026_12_23": {
+        "query": "device.brand_name:Signia",
+        "total_reports": 10356,
+        "caveat": "brand-level; Signia name may include other devices; not incidence"
+      },
+      "competitive_comparison": [
+        {
+          "competitor": "Ethicon ECHELON 4000 / 3D",
+          "type": "powered stapler",
+          "params": "60mm staple line, 57mm cut, 6 rows, 3D outer + 2D inner rows, Compact/Standard/Long, battery+software",
+          "source": "K241630"
+        },
+        {
+          "competitor": "Intuitive SureForm",
+          "type": "robotic stapler",
+          "params": "SureForm 30/45/60; 8mm 30; 6/4-row; Ti3Al2.5V; da Vinci Xi/X",
+          "source": "K222839"
+        },
+        {
+          "competitor": "Ethicon ECHELON LINEAR",
+          "type": "powered stapler",
+          "params": "30/60/90mm; 3D reloads",
+          "source": "K243276"
+        }
+      ],
+      "rd_implications_2026_12_23": [
+        "Signia 是电动吻合器+智能钉仓平台（Small Diameter/Curved Tip/Circular 适配器），核心竞争点是钉仓识别、闭合间隙与安全互锁；Z-1383-2021 安全互锁失效、Z-1237-2018 手柄使用中关机提示电子/机械互锁可靠性是重点。",
+        "Tri-Staple 2.0 黑色智能钉仓（SIG60AXT）2023 召回（broken sled vane）与 EEA 圆形吻合器 tissue gap 召回提示钉仓内部滑板/砧座间隙公差是质量核心。",
+        "公开价格丰富：Medtronic 协议 SIGPHANDLE $2,940、SIG60AXT $276.86/支；VA FSS SIG60AXT $299.32/支、SIGPSHELL $1,080.96、buttress reloads $2,311–$2,777；可用于成本对标。",
+        "临床证据：Signia SDR 注册研究、Signia 上市后研究；已发表比较显示慢速/小直径钉仓等场景有止血优势但需更多独立 RCT。"
+      ],
+      "l3_assessment_2026_12_23": {
+        "level": "L3 (depth research) pending independent review",
+        "checked_items": 21,
+        "total_items": 26,
+        "missing_or_partial": [
+          "02 官方图片",
+          "06 适应证全文（K160176 摘要正文缺）",
+          "07 原始 IFU",
+          "15 独立性能数据",
+          "16 专利候选"
+        ],
+        "notes": "Signia/Tri-Staple papers, CTs, recalls, MAUDE and multiple prices added."
+      }
+    },
+    {
+      "id": "TRI-STAPLE-2.0",
+      "family": "吻合器钉仓/技术",
+      "brand": "Covidien / Medtronic",
+      "manufacturer": "Covidien, LLC",
+      "variants": "Tri-Staple 2.0 reloads; Endo GIA reloads with Tri-Staple; GIA/EEA with Tri-Staple; circular reloads",
+      "regulatory": [
+        {
+          "k": "K202864",
+          "date": "2020-10-28",
+          "code": "GDW",
+          "device": "Tri-Staple 2.0 Reloads"
+        },
+        {
+          "k": "K253657",
+          "date": "2026-04-10",
+          "code": "GDW",
+          "device": "Tri-Staple 2.0 Reloads; Endo GIA Reloads with Tri-Staple; Endo GIA Gray Articulating Reloads; Signia Small Diameter Reloads"
+        },
+        {
+          "k": "K231934",
+          "date": "2023-10-27",
+          "code": "GAG",
+          "device": "GIA Stapler with Tri-Staple Technology"
+        },
+        {
+          "k": "K232126",
+          "date": "2023-08-16",
+          "code": "GAG",
+          "device": "EEA Circular Stapler with Tri-Staple Technology and OrVil Transoral Circular Stapler Anvil"
+        },
+        {
+          "k": "K202701",
+          "date": "2020-12-07",
+          "code": "—",
+          "device": "GIA Stapler with Tri-Staple Technology"
+        },
+        {
+          "k": "K221005",
+          "date": "2022-04-29",
+          "code": "GDW",
+          "device": "EEA Circular Stapler with Tri-Staple Technology"
+        }
+      ],
+      "description": "Tri-Staple 2.0 为 Covidien/Medtronic 吻合器钉仓平台，配套 Endo GIA、GIA、EEA、Signia（含圆形适配器）等；不同装载/钉仓有独立许可。",
+      "parameters": [
+        "钉仓/可植入钉（GDW/GAG）",
+        "Endo GIA、GIA、EEA、Signia 平台兼容",
+        "含 Small Diameter、Gray Articulating、Black Circular 等型号",
+        "2026 新增 21/25mm Extra Thick 圆形钉仓"
+      ],
+      "tech": "Tri-Staple 梯度钉高/组织厚度补偿（公开宣传）；实际钉高/材料/组织压缩算法未公开。",
+      "gaps": [
+        "钉高、钉材料、组织厚度推荐表未取得官方完整资料",
+        "Tri-Staple 与 ECHELON 3D、SureForm 的对照试验不足",
+        "不能把钉仓许可当整机性能"
+      ],
+      "sources": [
+        "https://api.fda.gov/device/510k.json?search=device_name:%22Tri-Staple%22&limit=20",
+        "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K202864.pdf"
+      ]
+    },
+    {
+      "id": "THUNDERBEAT-II",
+      "family": "超声+双极复合能量",
+      "brand": "Olympus",
+      "manufacturer": "Olympus Medical Systems Corp.",
+      "variants": "THUNDERBEAT II: TB2-0520/0525/0535/0545FC; USG-410 generator; TD-410 cordless transducer; THUNDERBEAT Type S: TB-0520FCS/0535FCS/0545FCS; Type X 旧代",
+      "regulatory": [
+        {
+          "k": "K252150",
+          "date": "2025-10-07",
+          "code": "GEI,LFL",
+          "device": "Ultrasonic Bipolar Generator USG-410; Reusable Cordless Transducer TD-410; THUNDERBEAT II Shears 5mm 20/25/35/45cm"
+        },
+        {
+          "k": "K254056",
+          "date": "2026-07-01",
+          "code": "GEI",
+          "device": "THUNDERBEAT Type S 5mm 20/35/45cm (TB-0520FCS/0535FCS/0545FCS)"
+        },
+        {
+          "k": "K172610",
+          "date": "2018-04-17",
+          "code": "GEI",
+          "device": "THUNDERBEAT Type S 5mm 20/35/45cm"
+        },
+        {
+          "k": "K180575",
+          "date": "2018-07-12",
+          "code": "GEI",
+          "device": "THUNDERBEAT Type X 5mm 20/35/45cm"
+        },
+        {
+          "k": "K192103",
+          "date": "2020-05-11",
+          "code": "GEI",
+          "device": "THUNDERBEAT Open Fine Jaw Type X"
+        }
+      ],
+      "description": "THUNDERBEAT Type S：探头以超声频率振动并作为 HF 双极一极，钳口为另一极；可封合/切割/抓取/分离≤7mm 血管、组织束、淋巴组织；杆长 20/35/45cm；用于开放、腹腔镜（含单孔）、内镜手术。THUNDERBEAT II：5mm 20/25/35/45cm；配 USG-410 发生器与 TD-410 可复用无线换能器；具备 Ultrasonic 模式。",
+      "parameters": [
+        "Type S：5mm，20/35/45cm；血管/组织≤7mm",
+        "THUNDERBEAT II：5mm，20/25/35/45cm；USG-410 + TD-410",
+        "超声+HF 双极复合输出",
+        "Type S 用于开放/腹腔镜/内镜",
+        "THUNDERBEAT II 含 ULTRASONIC 模式（Olympus 2025 新闻 + K252150 设备名）",
+        "THUNDERBEAT II 输出模式：Seal & Cut（3档）、Seal（1档）、Ultrasonic（无档）；THUNDERBEAT：Seal & Cut 3档/Seal 1档；SONICBEAT：VAR 3档/MAX 1档（K252150 Summary p8）",
+        "超声频率 47 kHz；电源 100–120 VAC, 50/60 Hz, 350 VA（K252150）",
+        "Type S 超声频率 47 kHz（K254056）"
+      ],
+      "tech": "超声振动与高频双极同时/分别作用于同一器械；Olympus 称 THUNDERBEAT II 有三种输出模式。",
+      "gaps": [
+        "THUNDERBEAT II 的 7mm 封合声明需在 K252150 全文中核对",
+        "超声频率/功率/双极功率参数未公开",
+        "与 HARMONIC、LigaSure 的独立头对头证据有限",
+        "Type S/Type X/II 不能混用规格"
+      ],
+      "sources": [
+        "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K254056.pdf",
+        "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K252150.pdf",
+        "https://www.olympus.be/company/fr/actualites/communiques-de-presse/2025-10-21t11-00-00/olympus-pr%C3%A9sente-thunderbeat-2.html"
+      ],
+      "papers_verified_2026_12_23": [
+        {
+          "pmid": "42995505",
+          "title": "Comparative Effectiveness of Contemporary Hemostatic Devices in Thyroidectomy: A Network Meta-Analysis of Surgical Safety and Operative Efficiency",
+          "journal": "World J Surg",
+          "year": 2026,
+          "association_level": "product_series_direct",
+          "note": "网络 Meta 含 Thunderbeat 类别；未分 Type II/S",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42995505/"
+        },
+        {
+          "pmid": "42947529",
+          "title": "Comparative Effectiveness and Safety of Energy Devices for Thyroidectomy: An Outcome-Specific Network Meta-Analysis of Randomized Controlled Trials",
+          "journal": "Head Neck",
+          "year": 2026,
+          "association_level": "product_series_direct",
+          "note": "Thunderbeat 类别，非 II 专属",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42947529/"
+        },
+        {
+          "pmid": "42734137",
+          "title": "Hybrid-energy-based devices in thyroid surgery: a comparative study on surgical timing and clinical outcomes",
+          "journal": "Minerva Surg",
+          "year": 2026,
+          "association_level": "product_series_direct",
+          "note": "混合能量器械比较；需核实是否含 THUNDERBEAT II",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42734137/"
+        }
+      ],
+      "patent_candidates_2026_12_23": [
+        {
+          "id": "EP3229718B1",
+          "assignee": "Olympus",
+          "priority_date": "2014-12-08",
+          "title": "A combined ultrasonic and HF surgical system as well as a control device",
+          "association_level": "technology_term_only",
+          "note": "超声+HF 联合系统候选"
+        },
+        {
+          "id": "EP2468203B1",
+          "assignee": "Olympus Medical Systems",
+          "priority_date": "2009-10-28",
+          "title": "Medical device",
+          "association_level": "technology_term_only",
+          "note": "联合能量结构候选"
+        }
+      ],
+      "clinical_trials": [
+        {
+          "nct": "NCT05562908",
+          "title": "Skeletonised Versus Pedicled Internal Thoracic Artery",
+          "status": "COMPLETED",
+          "scope": "Thunderbeat skeletonised (未区分 Type S/II)"
+        },
+        {
+          "nct": "NCT02304172",
+          "title": "The Efficacy and Safety of Thunderbeat in Thyroid Surgery",
+          "scope": "Thunderbeat in thyroid surgery"
+        },
+        {
+          "nct": "NCT01717794",
+          "title": "Thunderbeat Technology vs Standard Bipolar Electro-surgery in Total Laparoscopic Hysterectomy With Pelvic Lymphadenectomy",
+          "scope": "Thunderbeat vs standard bipolar"
+        }
+      ],
+      "recalls_2026_12_23": {
+        "product_description_search": "THUNDERBEAT -> 30 rows",
+        "type_s_specific": [
+          {
+            "res": "Z-0108-2024",
+            "date": "2023-09-12",
+            "model": "TB-0535FCS",
+            "reason": "blue seal button may remain engaged"
+          },
+          {
+            "res": "Z-0109-2024",
+            "date": "2023-09-12",
+            "model": "TB-0545FCS",
+            "reason": "blue seal button may remain engaged"
+          },
+          {
+            "res": "Z-0993-2025 to Z-0999-2025",
+            "date": "2024-11-25",
+            "reason": "probe tips damaged or breaking (Type S front-actuated grip models)"
+          }
+        ],
+        "note": "THUNDERBEAT II specific recalls not identified in this query; reported recalls are Type S and older models"
+      },
+      "adverse_events_2026_12_23": {
+        "query": "device.brand_name:\"THUNDERBEAT\"",
+        "total_reports": 10702,
+        "caveat": "brand-level, not incidence; includes Type S/X/II and older"
+      },
+      "competitive_comparison": [
+        {
+          "competitor": "Ethicon HARMONIC 1100",
+          "type": "ultrasonic",
+          "params": "5mm shaft; 20/36cm; 5/7mm modes; ATT; GEN11",
+          "source": "K200841/K254196"
+        },
+        {
+          "competitor": "Ethicon ENSEAL X1",
+          "type": "bipolar RF",
+          "params": "<=7mm; 5.5mm; 24x5mm jaw; 360°; 120W/90Vrms/3A; GEN11",
+          "source": "K201066"
+        },
+        {
+          "competitor": "Covidien LigaSure Maryland",
+          "type": "bipolar RF",
+          "params": "<=7mm; 23/37/44cm; nano-coated; Covidien generator",
+          "source": "K170869"
+        },
+        {
+          "competitor": "Covidien Sonicision 7",
+          "type": "cordless ultrasonic",
+          "params": "5mm; 13/26/39/48cm; <=7mm; ~56kHz; 7.2V reusable battery",
+          "source": "K212301"
+        }
+      ],
+      "rd_implications_2026_12_23": [
+        "超声+HF 双极复合是差异化的核心（同一器械完成分离/凝闭/切割）；47kHz 与 350VA 说明能量平台功率/散热/电气安全设计门槛。",
+        "三种输出模式（Seal & Cut 3档、Seal 1档、Ultrasonic 无档）体现“按术式/组织选择能量”的产品策略；国产平台可评估多模式控制与刀头复用/一次性策略。",
+        "Type S 的 2023/2024 召回（蓝色 seal 按钮可能保持接合、探头顶端破损）提示按键机械可靠性、探头疲劳与灭菌/复用寿命是工程重点。",
+        "价格证据仅有政府采购合同总额（$6,000/$14,000），缺公开单价；需补 GPO/医院价格表，避免用总额推断单价。"
+      ],
+      "l3_assessment_2026_12_23": {
+        "level": "L3 (depth research) pending independent review",
+        "checked_items": 21,
+        "total_items": 26,
+        "missing_or_partial": [
+          "02 官方图片",
+          "07 THUNDERBEAT II 原始 IFU",
+          "15 独立性能数据",
+          "16 专利权利要求",
+          "19 无 II 专属召回（仅 Type S 记录）"
+        ],
+        "notes": ">=18/26; key pairs satisfied (08,14,17/18/19); clinical trials and Type S recalls added."
+      },
+      "ifu_access_note_2026_12_23": "PMDA Large Jaw IFU exists but not mixable with other jaw sizes. Olympus USG-410 quick reference direct PDF blocked (HTML); indexed snippet says test ultrasonic and RF output every time THUNDERBEAT/THUNDERBEAT II/SONICBEAT is connected (saline test)."
+    },
+    {
+      "id": "ECHELON-3000-4000",
+      "family": "电动吻合器",
+      "brand": "Ethicon (J&J MedTech)",
+      "manufacturer": "Ethicon Endo-Surgery, LLC",
+      "variants": "ECHELON 3000 (45/60mm); ECHELON 4000 (60mm); ECHELON LINEAR 30/60/90mm; ECHELON ENDOPATH reloads; 3D reloads",
+      "regulatory": [
+        {
+          "k": "K241629",
+          "date": "2024-07-03",
+          "code": "GAG",
+          "device": "ECHELON 3000 45mm Compact/Standard/Long Staples (ECH45C/S/L)"
+        },
+        {
+          "k": "K241630",
+          "date": "2024-10-28",
+          "code": "GDW",
+          "device": "ECHELON 4000 60mm Compact/Standard/Long (EC3D60C/S/L); ECHELON 3D 60mm reloads (ER60W/B/G/T)"
+        },
+        {
+          "k": "K243276",
+          "date": "2025-02-25",
+          "code": "GDW",
+          "device": "ECHELON LINEAR Stapler 30/60/90mm (GTX30/60/90) + 3D reloads"
+        },
+        {
+          "k": "K221343",
+          "date": "2022-09-16",
+          "code": "—",
+          "device": "ECHELON ENDOPATH Staple Line Reinforcement"
+        },
+        {
+          "k": "K252906",
+          "date": "2026-01-09",
+          "code": "OXC",
+          "device": "ECHELON ENDOPATH Staple Line Reinforcement (ECH60R)"
+        }
+      ],
+      "description": "Ethicon ECHELON 电动腔镜切割吻合器系列；ECHELON 3000（45mm，部分 60mm 需核实）、ECHELON 4000（60mm）、ECHELON LINEAR（30/60/90mm）；使用 3D 钉仓/钉线加强材料。注意：openFDA 中 “ECHELON Synergy” 为 Fujifilm MRI，不属于本品类。",
+      "parameters": [
+        "ECHELON 3000：45mm（K241629）",
+        "ECHELON 4000：60mm（K241630）",
+        "ECHELON LINEAR：30/60/90mm（K243276）",
+        "3D 60mm reloads 白/蓝/绿/黑（ER60W/B/G/T）",
+        "Staple Line Reinforcement（OXC）",
+        "K241630: six staggered rows of staples (three each side of cut line); 3D staples in rows 1,2,5,6; rows 3,4 traditional 2D B-form",
+        "K241630: staple line ~60 mm; cut line ~57 mm; three shaft lengths Compact/Standard/Long; free shaft rotation + articulation; primary lithium Battery Pack; embedded software to articulate and fire",
+        "K241630 indications: transection/resection/creation of anastomoses in open or MIS general, urologic, thoracic, pediatric procedures; compatible with staple line/tissue reinforcement"
+      ],
+      "tech": "电动击发+电动关节；3D 钉仓（三层钉高/组织补偿，厂商称）；具体组织厚度算法未公开。",
+      "gaps": [
+        "ECHELON 3000 60mm 的具体许可号需补",
+        "3D 钉仓颜色-钉高-组织厚度全表未取得",
+        "与 Tri-Staple/SureForm 的独立对照缺失",
+        "“most advanced”“most secure staple line” 属厂商声明"
+      ],
+      "sources": [
+        "https://api.fda.gov/device/510k.json?search=device_name:%22ECHELON%22&limit=20",
+        "https://www.jnjmedtech.com/en-US/pdf/endocutter-comparison-table"
+      ],
+      "patent_candidates_2026_12_23": [
+        {
+          "id": "US10314588B2",
+          "assignee": "Ethicon LLC",
+          "priority_date": "2015-10-29",
+          "title": "Fluid penetrable buttress assembly for a surgical stapler",
+          "association_level": "technology_term_only",
+          "note": "钉线加强候选"
+        },
+        {
+          "id": "US11039832B2",
+          "assignee": "Cilag",
+          "priority_date": "2015-08-24",
+          "title": "Surgical stapler buttress applicator with spent staple cartridge lockout",
+          "association_level": "technology_term_only",
+          "note": "钉仓防重复候选"
+        }
+      ],
+      "papers_verified_2026_12_23": [
+        {
+          "pmid": "41158391",
+          "title": "Comparison of clinical and economic outcomes among patients undergoing lung resection using ECHELON 3000 Staplers versus ECHELON+ Staplers: a multi-institutional study",
+          "journal": "J Thorac Dis",
+          "year": 2025,
+          "association_level": "product_series_direct",
+          "note": "ECHELON 3000 vs ECHELON+，非 4000",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/41158391/"
+        },
+        {
+          "pmid": "36082377",
+          "title": "Improving Performance and Access to Difficult-to-Reach Anatomy with a Powered Articulating Stapler",
+          "journal": "Med Devices (Auckl)",
+          "year": 2022,
+          "association_level": "product_series_direct",
+          "note": "电动关节吻合器综述；需核对是否涉及 ECHELON 4000",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/36082377/"
+        }
+      ],
+      "clinical_trials": [
+        {
+          "nct": "NCT05519215",
+          "title": "A Study of ECHELON 3000 (Next Generation Powered Stapler) in General Abdominal and Thoracic Lung Resection Procedures",
+          "scope": "ECHELON 3000（非 4000）"
+        },
+        {
+          "nct": "NCT06602661",
+          "title": "Reinforced and Non-Reinforced Staple Lines in Fissureless Lobectomy",
+          "scope": "钉线加强；需核实器械"
+        }
+      ],
+      "recalls_2026_12_23": {
+        "product_description_search": "ECHELON -> 24 rows (mixed Ethicon staplers and Hitachi MRI Echelon noise)",
+        "ethicon_examples": [
+          {
+            "res": "Z-0200-2020 to Z-0203-2020",
+            "date": "2019-10-03",
+            "model": "ECHELON FLEX 60mm / Powered Plus 60mm",
+            "reason": "out of specification anvil component"
+          },
+          {
+            "res": "Z-0834-2024",
+            "date": "2023-12-11",
+            "model": "ENDOPATH ECHELON 45mm reloads GST",
+            "reason": "potential incomplete staple line formation"
+          },
+          {
+            "res": "Z-0147-2026",
+            "date": "2025-09-11",
+            "model": "ECHELON LINEAR cutter reload 80mm Blue",
+            "reason": "devices shipped unsterilized"
+          }
+        ],
+        "echelon_4000_specific": "none found in this query",
+        "caveat": "other ECHELON models/reloads; not ECHELON 4000-specific"
+      },
+      "adverse_events_2026_12_23": {
+        "query": "device.brand_name:ECHELON",
+        "total_reports": 27239,
+        "caveat": "broad brand query; may include non-device ECHELON entities; not incidence"
+      },
+      "competitive_comparison": [
+        {
+          "competitor": "Medtronic Signia / Tri-Staple 2.0",
+          "type": "powered stapler",
+          "params": "Signia handle; Tri-Staple 2.0 reloads; 30/45/60mm; articulated; 3D staple rows; GIA/EEA/Signia platforms",
+          "source": "K160176/K202864/K253657"
+        },
+        {
+          "competitor": "Intuitive SureForm",
+          "type": "robotic powered stapler",
+          "params": "SureForm 30/45/60; 8mm SureForm 30; da Vinci SP SureForm 45; GAG/NAY",
+          "source": "K263008/K222839/K243596"
+        },
+        {
+          "competitor": "Ethicon ECHELON 3000 / LINEAR",
+          "type": "powered stapler",
+          "params": "ECHELON 3000 45mm (K241629); ECHELON LINEAR 30/60/90mm (K243276); 3D reloads",
+          "source": "K241629/K243276"
+        }
+      ],
+      "rd_implications_2026_12_23": [
+        "3D 钉仓（外侧 4 排 3D 钉 + 中央 2 排 2D B 型钉）是明确的工程差异化点；研发需研究阶梯钉高、组织厚度适应与成钉一致性。",
+        "60mm 钉线/57mm 切割线、自由旋转+关节、内置电池与嵌入式软件：电动化、软件控制与一次性电源是产品门槛。",
+        "ECHELON 3000/ECHELON FLEX 召回（砧座超差、钉线形成不全）提示钉仓/砧座公差和闭合间隙控制是质量核心。",
+        "价格：本轮无 ECHELON 4000 公开单价，仅有合同/设备线索；需补 GPO/医院价格表；同时对照 Signia 手柄 $2,940、Tri-Staple 钉仓 $149.80–$281.25/支。"
+      ],
+      "l3_assessment_2026_12_23": {
+        "level": "L3 (depth research) pending independent review",
+        "checked_items": 19,
+        "total_items": 26,
+        "missing_or_partial": [
+          "02 官方图片",
+          "07 原始 IFU",
+          "15 独立性能数据",
+          "16 专利权利要求",
+          "17 仅 ECHELON 3000 试验（非 4000）",
+          "18 MAUDE 品牌级（含非器械同名）",
+          "22 无 ECHELON 4000 单价"
+        ],
+        "notes": ">=18/26; key pairs satisfied (08,14,19); ECHELON 4000 510(k) parameters extracted from K241630."
+      }
+    },
+    {
+      "id": "CONMED-AIRSEAL",
+      "family": "气腹/烟雾管理",
+      "brand": "CONMED",
+      "manufacturer": "CONMED Corporation",
+      "variants": "AirSeal iFS System; AirSeal dV Solution; cannula/cap/filter sets; CleanSeal Advanced Bipolar Vessel Sealer Maryland (K231732)",
+      "regulatory": [
+        {
+          "k": "K230239",
+          "date": "2023-09-20",
+          "code": "HIF",
+          "device": "AirSeal iFS System; AirSeal dV Solution"
+        },
+        {
+          "k": "K211104",
+          "date": "2021-08-19",
+          "code": "HIF",
+          "device": "AirSeal dV cannula cap, bifurcated filtered tube set"
+        },
+        {
+          "k": "K190303",
+          "date": "2019-03-28",
+          "code": "HIF",
+          "device": "AirSeal"
+        },
+        {
+          "k": "K172516",
+          "date": "2018-03-16",
+          "code": "HIF",
+          "device": "SurgiQuest AIRSEAL iFS System"
+        },
+        {
+          "k": "K231732",
+          "date": "2023-10-23",
+          "code": "GEI",
+          "device": "CleanSeal Advanced Bipolar Vessel Sealer Maryland (CONMED)"
+        }
+      ],
+      "description": "AirSeal 是腹腔镜气腹/烟雾管理系统（无阀穿刺器+气腹机+过滤管路）；CONMED 也有 CleanSeal 双极血管闭合器进入 GEI 能量外科。",
+      "parameters": [
+        "Product Code HIF（腹腔镜注气器）",
+        "AirSeal iFS / dV Solution",
+        "CleanSeal Maryland（2023-10-23，GEI）",
+        "IFU: max cavity pressure 30 mmHg; recommended <=15 mmHg laparoscopy/colorectal/pediatric, <=10 mmHg thoracoscopic; gas flow 4–10 L/min laparoscopy/colorectal, 1–3 L/min thoracoscopic",
+        "IFU: modes AirSeal / Smoke Evacuation / Standard Insufflation / Pediatric AirSeal; automatic venting; not for hysteroscopic insufflation"
+      ],
+      "tech": "无阀穿刺器通路、连续 CO₂ 流量、压力反馈；烟雾排放模式（厂商声明）。",
+      "gaps": [
+        "未取得 K230239 摘要全文，技术细节需核对",
+        "“valveless”“continuous flow” 属厂商声明，需以 510(k) 摘要/独立研究验证",
+        "CleanSeal 与 LigaSure/ENSEAL 对照缺失"
+      ],
+      "sources": [
+        "https://api.fda.gov/device/510k.json?search=device_name:%22AirSeal%22&limit=20",
+        "https://staging-www.conmed.com/ja/service-and-support/faqs/airseal"
+      ],
+      "papers_verified_2026_12_23": [
+        {
+          "pmid": "42972336",
+          "title": "Patient outcomes and organizational impact of a valve-less trocar insufflation system in laparoscopic surgery: an update of a systematic review",
+          "journal": "BMC Surg",
+          "year": 2026,
+          "association_level": "product_series_direct",
+          "note": "21 studies/2,804 patients (10 RCT, 11 non-randomized); pain reduction mixed; 13/18 studies no operative duration reduction; LOS similar; complications comparable; no cost-effectiveness analysis",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42972336/"
+        },
+        {
+          "pmid": "42260479",
+          "title": "AirSeal versus conventional insufflation in robot-assisted radical prostatectomy: effects on operative efficiency, pain, and perioperative outcomes",
+          "journal": "BMC Urol",
+          "year": 2026,
+          "association_level": "product_series_direct",
+          "note": "Retrospective 749 patients (AirSeal 351 vs CIS 398): operative time 183 vs 217 min; high-grade complications lower; other outcomes similar; retrospective",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42260479/"
+        }
+      ],
+      "clinical_trials": [
+        {
+          "nct": "NCT05404685",
+          "title": "Partial Nephrectomy in Low Pressure"
+        },
+        {
+          "nct": "NCT04165148",
+          "title": "Low Impact Laparoscopy Concept Versus Conventional Laparoscopy"
+        },
+        {
+          "nct": "NCT06734507",
+          "title": "Laparoscopic Cholecystectomy Using Airseal in Children"
+        },
+        {
+          "nct": "NCT02853591",
+          "title": "Comparison of Pneumoinsufflation Modes and Pressure Settings in Gynecology"
+        }
+      ],
+      "recalls_2026_12_23": {
+        "query": "openFDA recall product_description:AirSeal",
+        "total": 17,
+        "examples": [
+          {
+            "res": "Z-0180-2027",
+            "date": "2026-08-31",
+            "firm": "Medline Industries, LP",
+            "reason": "Kits contain CONMED AirSeal Access Ports; ports recalled by manufacturer due to potential erroneous overpressure alerts and system venting during use, which may result in delays or ending procedures"
+          }
+        ],
+        "note": "records found are convenience kits containing recalled AirSeal Access Ports; check original CONMED recall/main firm"
+      },
+      "adverse_events_2026_12_23": {
+        "query": "device.brand_name:AirSeal",
+        "total_reports": 969,
+        "caveat": "brand-level, not incidence"
+      },
+      "competitive_comparison": [
+        {
+          "competitor": "常规非无阀气腹机（类别）",
+          "type": "标准CO2气腹",
+          "note": "AirSeal 的核心差异是完全无阀穿刺器+连续气流/烟雾排出；常规气腹机通常为阀门式通路"
+        },
+        {
+          "competitor": "Richard Wolf INSUFFLATOR 45 EVAC FR 45L/MIN",
+          "type": "45L/min 带烟雾排放气腹机",
+          "price": "VA CCST $9,257.51（基础型号，非 AirSeal 同级无阀系统）",
+          "source": "VA CCST 2235611 (vendorportal)"
+        },
+        {
+          "competitor": "Stryker PhotonBlade 3 Smoke Evacuation",
+          "type": "烟雾排放电刀笔",
+          "price": "VA CCST $489.65",
+          "source": "VA CCST 0730-102-000"
+        }
+      ],
+      "rd_implications_2026_12_23": [
+        "无阀穿刺器+连续气流是主要差异化，但系统评价显示临床获益主要体现在部分疼痛指标，手术时间在 13/18 研究中未缩短；需以高质量 RCT/成本效果研究证明价值。",
+        "召回信号：含 AirSeal Access Ports 的便利包因“错误过压报警/系统放气”被召回（2026-08-31）；过压检测与系统放气逻辑是工程可靠性重点。",
+        "中国/美国价格对比：AirSeal iFS1 主机 VA FSS $34,015.16/EA；与常规气腹机（Richard Wolf 45L/min $9,257.51）有显著价差，需评估耗材/烟雾管理成本。",
+        "一体化气腹+排烟+压力反馈可与能量器械/机器人手术捆绑；需解决与现有腔镜/机器人系统的接口与兼容。"
+      ],
+      "l3_assessment_2026_12_23": {
+        "level": "L3 (depth research) pending independent review",
+        "checked_items": 24,
+        "total_items": 26,
+        "missing_or_partial": [
+          "02 官方图片",
+          "16 专利候选",
+          "15 独立性能数据（部分）"
+        ],
+        "notes": "Official CONMED eIFU obtained; checked 24/26."
+      },
+      "ifu_evidence_2026_12_23": {
+        "source": "CONMED eIFU AS-IFS-IFU-compressed.pdf",
+        "url": "https://eifu.conmed.com/eifu/conmed-ifus-prod/AS-IFS-IFU-compressed.pdf",
+        "retrieved": "2026-12-23",
+        "type": "manufacturer official IFU",
+        "key_points": [
+          "Intended for diagnostic/therapeutic endoscopic procedures: distend cavity, maintain gas-sealed obstruction-free instrument path, evacuate surgical smoke; abdominal, thoracic, pediatric; rectal/colon insufflation; trocar with/without visualization",
+          "Essential performance: measures actual cavity pressure vs set nominal pressure; automatic venting lowers overpressure",
+          "Contraindication: not if endoscopy contraindicated; not for hysteroscopic insufflation",
+          "Never exceed max cavity pressure 30 mmHg in laparoscopic procedures; recommended <=15 mmHg laparoscopy/colorectal/pediatric, <=10 mmHg thoracoscopic; gas flow 4-10 L/min laparoscopy/colorectal, 1-3 L/min thoracoscopic",
+          "Modes: AirSeal, Smoke Evacuation, Standard Insufflation, Pediatric AirSeal",
+          "Warnings: medical-grade pure CO2 only; high flow/large leaks can give false pressure; limited automatic venting rate; CO2 absorption risks; backflow; pre-op functional test"
+        ],
+        "file_note": "saved excerpt at surgery/10-AIRSEAL-IFU-EXCERPT-2026-12-23.md; full PDF on tc /tmp/airseal_ifu.pdf"
+      }
+    },
+    {
+      "id": "INTUITIVE-SUREFORM",
+      "family": "手术机器人器械",
+      "brand": "Intuitive Surgical",
+      "manufacturer": "Intuitive Surgical, Inc.",
+      "variants": "SureForm 60/45/30/Curved Tip; 8mm SureForm 30; da Vinci SP SureForm 45; EndoWrist Stapler 30/45; Vessel Sealer Extend/Curved; EndoWrist instruments",
+      "regulatory": [
+        {
+          "k": "K263008",
+          "date": "2026-11-18",
+          "code": "GAG",
+          "device": "8mm SureForm 30 Curved-Tip Stapler; 8mm SureForm Reloads"
+        },
+        {
+          "k": "K243596",
+          "date": "2025-03-10",
+          "code": "GAG",
+          "device": "da Vinci SP SureForm 45 Staplers and Reloads (SP1098)"
+        },
+        {
+          "k": "K241638",
+          "date": "2024-09-10",
+          "code": "NAY",
+          "device": "8mm SureForm 30 Curved-Tip/30 Stapler; Reloads"
+        },
+        {
+          "k": "K222839",
+          "date": "2023-03-16",
+          "code": "NAY",
+          "device": "EndoWrist Stapler 30/45; SureForm 45/60; 8mm SureForm 30"
+        },
+        {
+          "k": "K250674",
+          "date": "2025-06-13",
+          "code": "NAY",
+          "device": "Vessel Sealer Curved (480522)"
+        },
+        {
+          "k": "K183107",
+          "date": "2018-12-11",
+          "code": "NAY",
+          "device": "Intuitive Vessel Sealer Extend"
+        },
+        {
+          "k": "K173337",
+          "date": "2018-04-26",
+          "code": "NAY",
+          "device": "EndoWrist Vessel Sealer Extend"
+        },
+        {
+          "k": "K170645",
+          "date": "2017-09-11",
+          "code": "NAY",
+          "device": "da Vinci Xi EndoWrist Instruments and Accessories"
+        }
+      ],
+      "description": "Intuitive 机器人手术器械包括 SureForm 电动吻合器系列、EndoWrist 吻合器/切割器、Vessel Sealer Extend/Curved、EndoWrist 能量器械；与 da Vinci 平台专有接口绑定。",
+      "parameters": [
+        "SureForm 30/45/60；8mm SureForm 30；SP SureForm 45",
+        "Vessel Sealer Curved / Extend",
+        "Product Code GAG/NAY",
+        "机器人系统专用（NAY：计算机控制手术系统）",
+        "Fully-wristed articulating staplers; exclusively da Vinci Xi/X (IS4000/IS4200); reloads contain titanium alloy Ti3Al2.5V staples in staggered rows",
+        "SureForm 60: 6 rows, 90 staples, unformed leg 2.5/3.5/4.3/4.6 mm (white/blue/green/black)",
+        "SureForm 45: 6 rows, 66 staples, unformed leg 2.0/2.5/3.5/4.3/4.6 mm (gray/white/blue/green/black)",
+        "8mm SureForm 30: 4 rows, 34 staples, unformed leg 2.0/2.5/3.5 mm (gray/white/blue)",
+        "EndoWrist Stapler 30: 6 rows, 48 staples, 2.0/2.5/3.5/4.3 mm; EndoWrist Stapler 45: 6 rows, 66 staples, 2.5/3.5/4.3 mm (green 4-row)",
+        "PMDA IFU: SureForm 60 6排90钉 / 45 6排66钉（未成型2.0–4.6mm；成型0.75–2.3mm）；8mm SureForm 30 4排34钉（2.0/2.5/3.5mm）",
+        "禁忌：主动脉、可压缩实质脏器（肝/胰/肾/脾）、坏死/缺血、未控制主要血管、骨/硬组织；不得复用/再灭菌",
+        "兼容 da Vinci Xi/X/5/SP；放疗后组织厚度需重新评估"
+      ],
+      "tech": "机器人主从控制、专有器械接口、有限寿命/使用次数；器械与系统强绑定。",
+      "gaps": [
+        "器械使用次数/寿命、兼容系统矩阵未从官方取得",
+        "手术机器人能量器械的独立临床对照有限",
+        "不能把系统许可当单器械性能"
+      ],
+      "sources": [
+        "https://api.fda.gov/device/510k.json?search=device_name:%22SureForm%22&limit=20",
+        "https://www.sec.gov/Archives/edgar/data/1035267/"
+      ],
+      "papers_verified_2026_12_23": [
+        {
+          "pmid": "42745051",
+          "title": "The application value of Da Vinci linear powered stapler SureForm in robotic sphincter-preserving surgery for rectal cancer: a prospective randomized trial",
+          "journal": "Surg Endosc",
+          "year": 2026,
+          "association_level": "exact_model_direct",
+          "note": "SureForm in robotic rectal cancer surgery; prospective randomized",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42745051/"
+        },
+        {
+          "pmid": "42474573",
+          "title": "Adverse-event reporting profiles of the Intuitive SureForm robotic stapling system in the FDA MAUDE database differ by product code",
+          "journal": "J Robot Surg",
+          "year": 2026,
+          "association_level": "product_series_direct",
+          "note": "MAUDE analysis of SureForm adverse-event reports",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42474573/"
+        },
+        {
+          "pmid": "40898445",
+          "title": "Two Cases of Interrupted Pulmonary Artery Dissection Using the SureForm SmartFire Stapling System due to Activation of the Safety Mechanism Tissue Top...",
+          "journal": "Asian J Endosc Surg",
+          "year": 2025,
+          "association_level": "exact_model_direct",
+          "note": "case reports of safety mechanism activation",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/40898445/"
+        },
+        {
+          "pmid": "41944731",
+          "title": "Comment on Prospective Analysis of 246 Fires of da Vinci SureForm SmartFire Stapler in Colorectal Cancer",
+          "journal": "J Minim Access Surg",
+          "year": 2026,
+          "association_level": "product_series_direct",
+          "note": "comment letter",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/41944731/"
+        }
+      ],
+      "clinical_trials": [
+        {
+          "nct": "NCT04247958",
+          "title": "A Prospective Single-Center Evaluation of SureForm Staplers in Robotic-assisted Colorectal Procedures"
+        },
+        {
+          "nct": "NCT07371832",
+          "title": "A Single Center Evaluation of AI Enabled SureForm Robotic Stapler Compared to Conventional Stapler"
+        },
+        {
+          "nct": "NCT05667181",
+          "title": "Application Value of da Vinci Linear Cutting Stapler SureForm in Robotic Anus Preserving Surgery for Rectal Cancer"
+        },
+        {
+          "nct": "NCT06881043",
+          "title": "Safety and Efficacy of Robotic Assisted Surgery Using Vessel Sealer Extend in Locally Advanced Gastric Cancer"
+        },
+        {
+          "nct": "NCT05727735",
+          "title": "Signia Stapler Versus Vessel Sealer Extend Energy Device With SureForm Stapling in Robotic-Assisted Segmentectomy"
+        }
+      ],
+      "recalls_2026_12_23": {
+        "query": "product_description:SureForm -> 5; product_description:EndoWrist -> 56",
+        "sureform": [
+          {
+            "res": "Z-0340-2023",
+            "date": "2022-10-07",
+            "model": "da Vinci Xi 8mm SureForm 30 Curved-Tip (488530)",
+            "reason": "potential staple deployment failure and device fragment generation"
+          },
+          {
+            "res": "Z-0999-2022",
+            "date": "2022-03-17",
+            "model": "da Vinci Xi SureForm 45 (480445)",
+            "reason": "tissue pushout events"
+          },
+          {
+            "res": "Z-1855-2026",
+            "date": "2026-03-11",
+            "model": "8mm SureForm 30 Gray Reloads (48230M-05/06)",
+            "reason": "reloads may produce incomplete staple line"
+          }
+        ],
+        "note": "EndoWrist 56 records include vessel sealer/stapler corrections; details need model-level filter"
+      },
+      "adverse_events_2026_12_23": {
+        "query": "device.brand_name:SureForm 3285; device.brand_name:\"Vessel Sealer\" 875",
+        "caveat": "brand-level, not incidence"
+      },
+      "competitive_comparison": [
+        {
+          "competitor": "Ethicon ECHELON 4000 / 3D",
+          "type": "powered stapler",
+          "params": "60mm staple line, 57mm cut, 6 rows, 3D outer rows + 2D inner rows, Compact/Standard/Long, battery+software",
+          "source": "K241630"
+        },
+        {
+          "competitor": "Medtronic Signia / Tri-Staple 2.0",
+          "type": "powered stapler",
+          "params": "Signia handle, Tri-Staple 2.0 30/45/60mm reloads, 3-row staple technology (per vendor), GIA/EEA/Signia platforms",
+          "source": "K160176/K202864"
+        },
+        {
+          "competitor": "Ethicon ECHELON LINEAR",
+          "type": "powered stapler",
+          "params": "30/60/90mm linear staplers, 3D reloads",
+          "source": "K243276"
+        }
+      ],
+      "rd_implications_2026_12_23": [
+        "SureForm 是全腕式可关节机器人吻合器，专属 da Vinci Xi/X；控制权在医生控制台——机器人生态封闭性是核心壁垒。",
+        "钉仓颜色=未成型钉腿长度（2.0–4.6mm）与组织厚度匹配；4-row 8mm SureForm 30 vs 6-row 45/60 的结构差异需针对不同组织设计。",
+        "召回信号：SureForm 8mm 30 Curved-Tip 钉展开失败/碎片、SureForm 45 组织推出、8mm 30 灰色钉仓钉线不完整；钉仓/砧座/安全机制（Tissue Top）需重点验证。",
+        "价格：暂无公开单价；需 VA FSS/ccgp/医院采购线索。对照 ECHELON 4000 无单价、Signia 手柄 $2,940、Tri-Staple $149.80–$281.25/支。"
+      ],
+      "l3_assessment_2026_12_23": {
+        "level": "L3 (depth research) pending independent review",
+        "checked_items": 21,
+        "total_items": 26,
+        "missing_or_partial": [
+          "02 官方图片",
+          "07 完整系统英文 IFU（已有 PMDA 8mm 30 钉仓日文 IFU）",
+          "15 独立性能数据",
+          "16 专利候选",
+          "22 公开单价"
+        ],
+        "notes": "PMDA reload IFU obtained; full system IFU still partial."
+      },
+      "ifu_evidence_2026_12_23": {
+        "source": "PMDA 添付文書 8mm SureForm 30 Reload（2026年1月第6版，承認 22600BZX00544000）",
+        "url": "https://www.info.pmda.go.jp/ygo/pdf/150557_22600BZX00544000_A_03_06",
+        "retrieved": "2026-12-23",
+        "type": "PMDA IFU (Japanese) for 8mm SureForm 30 reload; partial system coverage",
+        "key_points": [
+          "compatible da Vinci Xi/X/5/SP",
+          "warnings: radiation tissue thickness; confirm tissue thickness incl reinforcement; do not use where hemostasis cannot be visually confirmed",
+          "contraindications: aorta; liver/pancreas/kidney/spleen if compressible; necrotic/ischemic; major vessels without proximal/distal hemostasis; bone/hard tissue; no reuse/resterilize",
+          "staple specs: SureForm 60 90 staples/6 rows 2.0/2.5/3.5/4.3/4.6mm unformed, formed 0.75/1.0/1.5/2.0/2.3mm; SureForm 45 66 staples/6 rows; 8mm SureForm 30 34 staples/4 rows 2.0/2.5/3.5mm"
+        ],
+        "file_note": "excerpt at surgery/11-SUREFORM-PMDA-IFU-EXCERPT-2026-12-23.md"
+      }
+    }
+  ],
+  "updated_at": "2026-12-23"
+}

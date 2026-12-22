@@ -1,0 +1,281 @@
+{
+  "schema": "medradar.phase2.surgical-directions.v1",
+  "generated_at": "2026-12-23",
+  "directions": [
+    {
+      "id": "S01",
+      "direction": "超声刀",
+      "category": "能量外科",
+      "maturity": "高",
+      "key_players": "Ethicon/J&J MedTech、Medtronic/Covidien、Olympus、CONMED、Intuitive",
+      "representative_products": "HARMONIC 1100/700/ACE+7、Sonicision 7、THUNDERBEAT II",
+      "fda_product_codes": "LFL、GEI（联合）",
+      "tech_focus": "压电换能器、刀头几何、自适应功率/温度控制、组织适应",
+      "evidence_status": "已有深度样本：HARMONIC 1100"
+    },
+    {
+      "id": "S02",
+      "direction": "超声能量平台",
+      "category": "能量外科",
+      "maturity": "中高",
+      "key_players": "Ethicon、Medtronic、Olympus、Mindray（部分）",
+      "representative_products": "GEN11、Olympus USG-410、Sonicision 可复用发生器",
+      "fda_product_codes": "LFL",
+      "tech_focus": "发生器-器械识别、软件升级、能量算法、兼容矩阵",
+      "evidence_status": "需补：GEN11/USG-410 软件与兼容范围"
+    },
+    {
+      "id": "S03",
+      "direction": "高频电刀",
+      "category": "能量外科",
+      "maturity": "成熟",
+      "key_players": "Medtronic/Covidien、Ethicon、Olympus、B.Braun、CONMED",
+      "representative_products": "Valleylab/ForceTriad、GEN11、ESG-400、CONMED 7550",
+      "fda_product_codes": "GEI",
+      "tech_focus": "切开/凝血波形、单极/双极、回路监测、烟雾",
+      "evidence_status": "待建样本"
+    },
+    {
+      "id": "S04",
+      "direction": "双极电凝",
+      "category": "能量外科",
+      "maturity": "成熟",
+      "key_players": "Medtronic/Covidien、Ethicon、Olympus、CONMED、Intuitive",
+      "representative_products": "LigaSure、ENSEAL X1、THUNDERBEAT、CleanSeal",
+      "fda_product_codes": "GEI",
+      "tech_focus": "阻抗反馈、封合宽度、热扩散、组织阻抗",
+      "evidence_status": "已有 LigaSure/ENSEAL 样本"
+    },
+    {
+      "id": "S05",
+      "direction": "血管闭合系统",
+      "category": "能量外科",
+      "maturity": "高",
+      "key_players": "Medtronic/Covidien、Ethicon、Olympus、CONMED、Intuitive",
+      "representative_products": "LigaSure Maryland/XP/RAS、ENSEAL X1、THUNDERBEAT II、Vessel Sealer Curved",
+      "fda_product_codes": "GEI、NAY",
+      "tech_focus": "7 mm 封合、爆裂压、热扩散、机器人兼容",
+      "evidence_status": "需补：爆裂压试验方法/临床对照"
+    },
+    {
+      "id": "S06",
+      "direction": "组织闭合器械",
+      "category": "能量外科",
+      "maturity": "中高",
+      "key_players": "Ethicon、Medtronic、Olympus、CONMED",
+      "representative_products": "ENSEAL、LigaSure、THUNDERBEAT",
+      "fda_product_codes": "GEI",
+      "tech_focus": "封合算法、闭合时间、组织类型识别",
+      "evidence_status": "待建"
+    },
+    {
+      "id": "S07",
+      "direction": "电动吻合器",
+      "category": "吻合器",
+      "maturity": "高",
+      "key_players": "Ethicon、Medtronic/Covidien、Intuitive、CONMED",
+      "representative_products": "ECHELON 3000/4000/LINEAR、Signia、SureForm 30/45/60、Tri-Staple 2.0",
+      "fda_product_codes": "GDW、GAG",
+      "tech_focus": "电动击发、钉仓识别、成钉高度、组织厚度补偿",
+      "evidence_status": "已有 Signia/Tri-Staple/ECHELON/SureForm 记录"
+    },
+    {
+      "id": "S08",
+      "direction": "手动吻合器",
+      "category": "吻合器",
+      "maturity": "成熟",
+      "key_players": "Medtronic/Covidien、Ethicon、B.Braun、Frankenman?",
+      "representative_products": "GIA/EEA 手动、CONMED 手动",
+      "fda_product_codes": "GDW/GAG",
+      "tech_focus": "机械可靠性、钉线、成本",
+      "evidence_status": "待建"
+    },
+    {
+      "id": "S09",
+      "direction": "腔镜切割吻合器",
+      "category": "吻合器",
+      "maturity": "高",
+      "key_players": "Ethicon、Medtronic、Intuitive",
+      "representative_products": "ECHELON ENDOPATH、Endo GIA Tri-Staple、SureForm",
+      "fda_product_codes": "GDW/GAG/NAY",
+      "tech_focus": "钉仓切换、关节活动、组织厚度",
+      "evidence_status": "需补：每代钉仓颜色/组织厚度"
+    },
+    {
+      "id": "S10",
+      "direction": "管型吻合器",
+      "category": "吻合器",
+      "maturity": "成熟",
+      "key_players": "Medtronic/Covidien、Ethicon、B.Braun",
+      "representative_products": "EEA Circular with Tri-Staple、Signia Circular Adapter、OrVil",
+      "fda_product_codes": "GAG/GDW",
+      "tech_focus": "圆形吻合、经口置入、钉仓",
+      "evidence_status": "已有 Signia Circular 线索"
+    },
+    {
+      "id": "S11",
+      "direction": "吻合器钉仓",
+      "category": "耗材",
+      "maturity": "高",
+      "key_players": "Ethicon、Medtronic/Covidien、Intuitive",
+      "representative_products": "Tri-Staple 2.0 reloads、ECHELON 3D reloads、SureForm reloads",
+      "fda_product_codes": "GDW/GAG/OXC",
+      "tech_focus": "钉仓材料/颜色/组织厚度、钉线加强",
+      "evidence_status": "需补：型号-SKU 全表"
+    },
+    {
+      "id": "S12",
+      "direction": "一次性穿刺器",
+      "category": "耗材",
+      "maturity": "成熟",
+      "key_players": "Medtronic/Covidien、Ethicon、CONMED、Teleflex、Applied Medical?",
+      "representative_products": "VersaStep/Endopath、AirSeal cannula、Kii?",
+      "fda_product_codes": "需核实",
+      "tech_focus": "气密阀、防损伤、无阀、光学穿刺",
+      "evidence_status": "待建"
+    },
+    {
+      "id": "S13",
+      "direction": "腹腔镜手术器械",
+      "category": "器械",
+      "maturity": "中高",
+      "key_players": "Olympus、Karl Storz、Ethicon、Medtronic、CONMED",
+      "representative_products": "5mm 抓钳/剪/持针器、能量器械",
+      "fda_product_codes": "需核实",
+      "tech_focus": "人机工程、绝缘、复用/一次性",
+      "evidence_status": "待建"
+    },
+    {
+      "id": "S14",
+      "direction": "内窥镜系统",
+      "category": "影像/内镜",
+      "maturity": "高",
+      "key_players": "Olympus、Fujifilm、Karl Storz、Stryker、Mindray?",
+      "representative_products": "EVIS X1/ELUXEO、IMAGE1 S、4K/3D 腔镜",
+      "fda_product_codes": "需核实",
+      "tech_focus": "CMOS 4K/3D、荧光、图像增强、AI",
+      "evidence_status": "待建"
+    },
+    {
+      "id": "S15",
+      "direction": "荧光成像",
+      "category": "影像/内镜",
+      "maturity": "高",
+      "key_players": "Intuitive、Stryker、Olympus、Fujifilm、Karl Storz",
+      "representative_products": "Firefly 荧光、IMAGE1 S 荧光、SPY",
+      "fda_product_codes": "需核实",
+      "tech_focus": "ICG 荧光、近红外成像、定量",
+      "evidence_status": "待建"
+    },
+    {
+      "id": "S16",
+      "direction": "气腹机",
+      "category": "腔镜配套",
+      "maturity": "中高",
+      "key_players": "CONMED (AirSeal)、Karl Storz、Olympus、Medtronic",
+      "representative_products": "AirSeal iFS/dV、Endoflator、UHI",
+      "fda_product_codes": "HIF/GCJ",
+      "tech_focus": "无阀气腹、恒压、烟雾排放、CO2 加温",
+      "evidence_status": "已有 AirSeal 记录"
+    },
+    {
+      "id": "S17",
+      "direction": "烟雾排放系统",
+      "category": "腔镜配套",
+      "maturity": "中",
+      "key_players": "CONMED、Medtronic、Ethicon、Buffalo Filter?",
+      "representative_products": "AirSeal smoke mode、Mega Vac?",
+      "fda_product_codes": "需核实",
+      "tech_focus": "过滤、流量、与气腹耦合",
+      "evidence_status": "待建"
+    },
+    {
+      "id": "S18",
+      "direction": "手术机器人",
+      "category": "手术机器人",
+      "maturity": "高",
+      "key_players": "Intuitive、Medtronic (Hugo)、CMR?、Microsure?、Mindray?",
+      "representative_products": "da Vinci 5/Xi/SP、Hugo RAS、SureForm/EndoWrist",
+      "fda_product_codes": "NAY",
+      "tech_focus": "主从控制、力反馈、器械接口、视觉",
+      "evidence_status": "已有 SureForm/EndoWrist 记录"
+    },
+    {
+      "id": "S19",
+      "direction": "手术导航",
+      "category": "导航",
+      "maturity": "中高",
+      "key_players": "Medtronic、Stryker、Globus、Brainlab?",
+      "representative_products": "StealthStation、ExcelsiusGPS、Mako",
+      "fda_product_codes": "需核实",
+      "tech_focus": "光学/电磁配准、AI 规划",
+      "evidence_status": "待建"
+    },
+    {
+      "id": "S20",
+      "direction": "手术室集成系统",
+      "category": "OR 集成",
+      "maturity": "中高",
+      "key_players": "Karl Storz (OR1)、Getinge、Philips、Stryker",
+      "representative_products": "OR1、Maquet OR 系统",
+      "fda_product_codes": "需核实",
+      "tech_focus": "设备互联、影像路由、工作流",
+      "evidence_status": "待建"
+    },
+    {
+      "id": "S21",
+      "direction": "消融设备",
+      "category": "消融",
+      "maturity": "高",
+      "key_players": "Medtronic、Boston Scientific、Abbott、Edwards、AtriCure?",
+      "representative_products": "PulseSelect、FARAWAVE、Volt PFA、RFA/cryo",
+      "fda_product_codes": "GEI/PMA",
+      "tech_focus": "PFA/RFA/冷冻、能量剂量、贴靠",
+      "evidence_status": "已有 FARAWAVE/PulseSelect"
+    },
+    {
+      "id": "S22",
+      "direction": "消融导管",
+      "category": "消融/介入",
+      "maturity": "高",
+      "key_players": "Boston Scientific、Medtronic、Abbott、J&J Biosense Webster",
+      "representative_products": "FARAWAVE、PulseSelect、Volt PFA、Varipulse",
+      "fda_product_codes": "PMA/GEI",
+      "tech_focus": "导管电极阵列、可调弯、磁电定位",
+      "evidence_status": "已有 FARAWAVE"
+    },
+    {
+      "id": "S23",
+      "direction": "外科止血材料",
+      "category": "耗材",
+      "maturity": "中高",
+      "key_players": "J&J Ethicon、Baxter、BD、Teleflex、Integra",
+      "representative_products": "Surgicel、Tisseel、QuikClot、DuraGen?",
+      "fda_product_codes": "需核实",
+      "tech_focus": "胶原/纤维素/密封胶/止血粉",
+      "evidence_status": "待建"
+    },
+    {
+      "id": "S24",
+      "direction": "手术配套耗材",
+      "category": "耗材",
+      "maturity": "中",
+      "key_players": "多厂商",
+      "representative_products": "吻合器钉仓、Trocar、冲洗/引流、电刀笔",
+      "fda_product_codes": "需核实",
+      "tech_focus": "成本/兼容/一次性",
+      "evidence_status": "待建"
+    },
+    {
+      "id": "S25",
+      "direction": "术中监护设备",
+      "category": "监护",
+      "maturity": "中高",
+      "key_players": "GE HealthCare、Philips、Mindray、Nihon Kohden、Masimo(Danaher)",
+      "representative_products": "CARESCAPE、IntelliVue、A9、Radical-7",
+      "fda_product_codes": "需核实",
+      "tech_focus": "麻醉深度、肌松、血流动力学、体温",
+      "evidence_status": "已有 MX850/Evita 等"
+    }
+  ]
+}

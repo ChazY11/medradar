@@ -90,6 +90,8 @@ PUBLIC_PAGES = frozenset({"/", "/device", "/device/", "/map", "/map/",
                   # PHASE II (2026-12-23): the product-line page. Without this entry its route exists and every
                   # reader gets 404 — the gate 404s unlisted paths on purpose.
                   "/line", "/line/",
+                  # PHASE II: research pages (claims / pricing / surgery) — gate 404s unlisted paths.
+                  "/claims", "/claims/", "/pricing", "/pricing/", "/surgery", "/surgery/",
                   "/flagship", "/flagship/", "/scholar", "/scholar/", "/scholar/similar", "/scholar/relations", "/demo", "/demo/"})
 #: Exact non-page paths that the app itself needs.
 PUBLIC_EXACT = frozenset({

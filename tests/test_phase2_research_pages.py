@@ -1,0 +1,35 @@
+"""PHASE II research pages: claims verification, price records, surgical directions."""
+from __future__ import annotations
+
+from medradar.radar import phase2_pages as P
+
+
+def test_claims_page_renders_vendor_wording_grade_and_open_questions():
+    html = P.claims_page()
+    assert "厂商声明核查" in html
+    assert "Ethicon HARMONIC 1100" in html
+    assert "厂商原话" in html and "仍待验证" in html and "已被直接证据证实" in html
+    filtered = P.claims_page("已被直接证据证实")
+    assert "Ethicon HARMONIC 1100" in filtered
+    assert P.claims_page("不存在的分级").count("claim-card") == 0
+
+
+def test_pricing_never_renders_contract_total_as_unit_price():
+    html = P.pricing_page()
+    total = P.pricing_page("total")
+    unit = P.pricing_page("unit")
+    assert "合同总额（非单价）" in total
+    assert "⚠ 合同总额（非单价）" in html
+    # the 24 contract totals are excluded from the unit-only view
+    assert "contract_award_total_obligation" not in unit
+    assert "quantity" not in unit.lower() or "数量未披露" in unit
+    assert "不得推算为每台/每件价格" in total
+    assert "未披露" in total
+
+
+def test_surgery_page_lists_25_directions_and_deep_dives():
+    html = P.surgery_page()
+    assert "外科 25 个技术方向" in html
+    assert "超声刀" in html and "HARMONIC-1100" in html
+    assert html.count("<tr><td><b>") == 25
+    assert html.count("article class=\"card\"") >= 10
