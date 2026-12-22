@@ -186,6 +186,15 @@ def layout(*, title: str, body: str, active: str = "", meta: str = "", scripts: 
     before this change, `https://medradar.icu/` loaded **0 external scripts and 0 inline scripts**, and that stays true
     everywhere the behaviour is not needed.
     """
+    _meta_desc = f"MedRadar 医疗器械技术情报 · {title}：FDA 510(k)、UDI、MAUDE、临床试验与公开文献的结构化检索与判读。"
+    if 'property="og:title"' not in meta:
+        meta += f'<meta property="og:title" content="{esc(title)}">'
+        meta += f'<meta property="og:description" content="{esc(_meta_desc)}">'
+        meta += '<meta property="og:type" content="website">'
+        meta += '<meta property="og:site_name" content="MedRadar">'
+        meta += '<meta name="twitter:card" content="summary">'
+        meta += f'<meta name="twitter:title" content="{esc(title)}">'
+        meta += f'<meta name="twitter:description" content="{esc(_meta_desc)}">'
     if 'name="description"' not in meta:
         _desc = f"MedRadar 医疗器械技术情报 · {title}：FDA 510(k)、UDI、MAUDE、临床试验与公开文献的结构化检索与判读。"
         meta += f'<meta name="description" content="{esc(_desc)}">'
