@@ -36,6 +36,7 @@ KIND_LABEL = {
     "regulatory": "监管变化",
     "clearance": "器械清关",
     "trial": "临床试验",
+    "adverse_event": "不良事件",
     "other": "其他",
 }
 #: The collector's kind order, repeated here so the front page can sort without importing a tool.
@@ -44,11 +45,11 @@ KIND_LABEL = {
 #: 4, below `regulatory` at 3, which inverted the list: a new device reaching the US market ranked under a coverage
 #: policy change. Ties inside a tier are broken by the model importance.
 KIND_ORDER = {"merger": 0, "licensing": 1, "approval": 2, "clearance": 2,
-              "clinical": 3, "regulatory": 4, "trial": 5, "other": 6}
+              "clinical": 3, "regulatory": 4, "trial": 5, "adverse_event": 5, "other": 6}
 
 KIND_TONE = {
     "merger": "hot", "approval": "hot", "clinical": "warm",
-    "regulatory": "warm", "clearance": "calm", "trial": "calm", "other": "calm",
+    "regulatory": "warm", "clearance": "calm", "trial": "calm", "adverse_event": "warm", "other": "calm",
 }
 #: The same labels keyed by the collector's source name, for the backfill banner.
 SOURCE_LABEL_BY_KEY = {
@@ -62,6 +63,7 @@ SOURCE_LABEL_BY_KEY = {
     "health_canada": "加拿大卫生部",
     "recall": "FDA 召回",
     "cninfo": "巨潮资讯（中国）",
+    "maude": "FDA MAUDE 不良事件",
 }
 
 SOURCE_LABEL = dict(SOURCE_LABEL_BY_KEY)
