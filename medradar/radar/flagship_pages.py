@@ -95,7 +95,7 @@ def _factory_verified_index_html():
         lim_txt = ("；限制：" + " / ".join(str(x) for x in lims[:2])) if lims else ""
         pdf = str(row.get("pdf") or ("/flagship/" + slug + "/report.pdf"))
         cards.append(
-            '<article class="fp-card fv-card"><div class="fp-card-visual fv-visual">' + _cover_img(slug, row.get("title_zh") or slug) + '</div><div class="fv-badge">批次核验档案 · 代理核验</div>'
+            '<article class="fp-card fv-card"><div class="fp-card-visual fv-visual">' + _verified_visual(slug, row.get("title_zh") or slug) + '</div><div class="fv-badge">批次核验档案 · 代理核验</div>'
             '<h3><a href="/flagship/' + _e(slug) + '">' + _e(row.get("title_zh") or slug) + '</a></h3>'
             '<p class="fp-small">' + _e(row.get("manufacturer") or "—") + ' · K 号 ' + _e(row.get("k_number") or "—")
             + ' · 产品代码 ' + _e(row.get("product_code") or "—") + '</p>'
@@ -187,8 +187,8 @@ def factory_verified_html(slug):
     body = (style + '<div class="fp fv-detail"><nav class="fp-crumb" aria-label="面包屑"><a href="/flagship">旗舰技术档案</a> <span aria-hidden="true">/</span> '
             '<a href="/flagship#factory-verified">批次核验档案</a> <span aria-hidden="true">/</span> <span>' + title + '</span></nav>'
             '<div class="fv-badge">FLAGSHIP FACTORY-001 · 批次核验档案（代理核验）</div>'
-            '<div class="fv-cover">' + _cover_img(slug, d.get("title_zh") or slug, css="fp-detail-cover", loading="eager") + '</div>'
-            '<h1>' + title + '</h1><p class="fp-sub" lang="en">' + ten + '</p>'
+            + _verified_visual(slug, d.get("title_zh") or slug, detail=True)
+            + '<h1>' + title + '</h1><p class="fp-sub" lang="en">' + ten + '</p>'
             '<div class="fp-focusbox"><b>阅读边界：</b>本页为 200 款自动化流水线中通过官方契约 QA 零失败与代理核验的批次档案，并非既有十旗舰完整档案；草稿/核验信息与限制逐项列出，不补写未公开或未核实内容。</div>'
             '<div class="fv-meta">' + ('<div><b>产品族 / 领域</b>' + _e(str((d.get("product_family") or {}).get("name_zh") or "—")) + ((' · ' + _e(str((d.get("product_family") or {}).get("category") or ""))) if (d.get("product_family") or {}).get("category") else '') + '</div><div><b>目录名（中文）</b>' + _e(str((d.get("product_family") or {}).get("catalog_name_zh") or "—")) + '</div>') + '<div><b>K 号</b>' + _e(str(idn.get("k_number") or "—")) + '</div><div><b>申请人 / 制造商</b>'
             + _e(str(idn.get("manufacturer") or "—")) + '</div><div><b>产品代码</b>' + _e(str(idn.get("product_code") or "—"))
@@ -476,6 +476,26 @@ def _cover_img(name, title="", *, css="fp-cover-img", loading="lazy"):
     alt = _cover_clean(label, 70) + " 技术档案封面（非官方产品照片，官方产品图待补）"
     return '<img class="' + _escape_cover(css) + '" src="/flagship/assets/cover/' + _escape_cover(name) + '.svg" alt="' + _escape_cover(alt) + '" loading="' + _escape_cover(loading) + '" decoding="async">'
 
+_VERIFIED_OFFICIAL_IMAGES = {
+    "cochlear-osia-3-i-sound-k260902": {
+        "src": "/flagship/assets/cochlear-osia-3-sound-processor-official.png",
+        "alt": "Cochlear Osia 3 Sound Processor 官方产品图",
+        "caption": "官方产品图：Cochlear Osia 3 Sound Processor。来源：Cochlear 官方产品页（原图未修改）。",
+        "page": "https://www.cochlear.com/us/en/professionals/products-and-candidacy/cochlear-osia-system/sound-processor",
+        "file": "docs/flagship-factory/cochlear-osia-3-i-sound-k260902/assets/cochlear-osia-3-sound-processor-official.png",
+    },
+}
+
+def _verified_visual(slug, title="", *, detail=False):
+    item = _VERIFIED_OFFICIAL_IMAGES.get(str(slug))
+    if isinstance(item, dict):
+        if detail:
+            return ('<div class="fv-cover fv-official"><img class="fp-detail-cover fp-official-cover" src="' + _e(item["src"]) + '" alt="' + _e(item["alt"]) + '" loading="eager" decoding="async"><p class="fp-small fv-cover-caption">' + _e(item.get("caption") or "") + ' <a href="' + _e(item.get("page") or "") + '" target="_blank" rel="noopener noreferrer">官方产品页 ↗</a></p></div>')
+        return '<img class="fp-cover-img fp-official-card" src="' + _e(item["src"]) + '" alt="' + _e(item["alt"]) + '" loading="lazy" decoding="async">'
+    if detail:
+        return '<div class="fv-cover">' + _cover_img(slug, title, css="fp-detail-cover", loading="eager") + '</div>'
+    return _cover_img(slug, title, loading="lazy")
+
 def _card_visual(fid: str, slug: str = "", title: str = "") -> str:
     if fid == "FARAWAVE-01":
         return _mini_visual()
@@ -674,6 +694,11 @@ PAGE_CSS = """
 .fv-cover{margin:12px 0 16px;border:1px solid var(--fp-line);border-radius:8px;overflow:hidden;background:#071a32;max-width:760px}
 .fv-visual{margin:-16px -16px 12px;height:122px;overflow:hidden}
 .fv-visual .fp-cover-img{width:100%;height:100%;object-fit:contain;display:block}
+
+.fp-official-card{width:100%;height:100%;display:block;object-fit:contain;background:#fff;padding:4px}
+.fv-official{border:1px solid var(--fp-line);border-radius:10px;overflow:hidden;background:#fff;max-width:760px}
+.fv-official .fp-official-cover{display:block;width:100%;height:auto;max-height:340px;object-fit:contain;background:#fff;padding:8px}
+.fv-cover-caption{padding:8px 12px;margin:0;background:#fff;border-top:1px solid var(--fp-line)}
 """
 
 def _visual_block(data=None) -> str:

@@ -26,3 +26,14 @@ def test_cover_css_contains_artwork():
 def test_card_cover_not_cropped_by_override():
     from medradar.radar import flagship_pages as fp
     assert ".fp-card-visual .fp-cover-img{object-fit:contain}" in fp.PAGE_CSS
+
+
+def test_verified_official_image():
+    from medradar.radar import flagship_pages as fp
+    slug = "cochlear-osia-3-i-sound-k260902"
+    assert slug in fp._VERIFIED_OFFICIAL_IMAGES
+    card = fp._verified_visual(slug, "Cochlear Osia 3")
+    assert "/flagship/assets/cochlear-osia-3-sound-processor-official.png" in card
+    assert "fp-official-card" in card
+    detail = fp._verified_visual(slug, "Cochlear Osia 3", detail=True)
+    assert "fv-official" in detail and "官方产品图" in detail and "官方产品页" in detail
