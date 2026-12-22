@@ -526,6 +526,20 @@ _VERIFIED_OFFICIAL_IMAGES = {
         "page": "https://acist.es/acist-pro/",
         "file": "docs/flagship-factory/acist-pro-diagnostic-019304-processing-k252653/assets/acist-pro-official.png",
     },
+    "memo-4d-curve-semirigid-mitral-k261707": {
+        "src": "/flagship/assets/memo4d-official.png",
+        "alt": "Corcym Memo 4D 半刚性二尖瓣成形环官方产品图",
+        "caption": "官方产品图：Corcym Memo 4D Semi-Rigid Annuloplasty Ring。来源：Corcym 官方产品页（原图未修改）。",
+        "page": "https://www.corcym.com/devices/mitral/US/memo4d",
+        "file": "docs/flagship-factory/memo-4d-curve-semirigid-mitral-k261707/assets/memo4d-official.png",
+    },
+    "medical-monitor-40ht513d-k261213": {
+        "src": "/flagship/assets/lg-40ht513d-official.jpg",
+        "alt": "LG 40HT513D 40 英寸诊断显示器官方产品图",
+        "caption": "官方产品图：LG 40HT513D 40 英寸诊断显示器。来源：LG 官方新闻稿（原图未修改）。",
+        "page": "https://www.lg.com/hr/o-lg/objave-za-tisak/LG-Electronics-predstavio-40-incni-zakrivljeni-ultrasiroki-dijagnosticki-monitor-s-odobrenjem-FDA-a",
+        "file": "docs/flagship-factory/medical-monitor-40ht513d-k261213/assets/lg-40ht513d-official.jpg",
+    },
     "cochlear-osia-3-i-sound-k260902": {
         "src": "/flagship/assets/cochlear-osia-3-sound-processor-official.png",
         "alt": "Cochlear Osia 3 Sound Processor 官方产品图",
@@ -2630,6 +2644,8 @@ def register(router: Any) -> None:
             "access-bnp-nt-probnp-official.jpg": "docs/flagship-factory/access-nt-probnp-k262109/assets/access-bnp-nt-probnp-official.jpg",
             "dynamis-official.png": "docs/flagship-factory/dynamis-robotic-surgical-k260369/assets/dynamis-official.png",
             "acist-pro-official.png": "docs/flagship-factory/acist-pro-diagnostic-019304-processing-k252653/assets/acist-pro-official.png",
+            "memo4d-official.png": "docs/flagship-factory/memo-4d-curve-semirigid-mitral-k261707/assets/memo4d-official.png",
+            "lg-40ht513d-official.jpg": "docs/flagship-factory/medical-monitor-40ht513d-k261213/assets/lg-40ht513d-official.jpg",
         }
         rel = allowed.get(name)
         if not rel:

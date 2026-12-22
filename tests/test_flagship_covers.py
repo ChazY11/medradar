@@ -69,3 +69,11 @@ def test_acist_pro_official_image():
     assert slug in fp._VERIFIED_OFFICIAL_IMAGES
     html = fp._verified_visual(slug, slug, detail=True)
     assert "acist-pro-official.png" in html and "官方产品图" in html
+
+
+def test_more_verified_official_images_round6():
+    from medradar.radar import flagship_pages as fp
+    for slug, img in [("memo-4d-curve-semirigid-mitral-k261707", "memo4d-official.png"), ("medical-monitor-40ht513d-k261213", "lg-40ht513d-official.jpg")]:
+        assert slug in fp._VERIFIED_OFFICIAL_IMAGES
+        html = fp._verified_visual(slug, slug, detail=True)
+        assert img in html and "官方产品图" in html
