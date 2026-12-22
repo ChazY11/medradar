@@ -37,3 +37,11 @@ def test_verified_official_image():
     assert "fp-official-card" in card
     detail = fp._verified_visual(slug, "Cochlear Osia 3", detail=True)
     assert "fv-official" in detail and "官方产品图" in detail and "官方产品页" in detail
+
+
+def test_more_verified_official_images():
+    from medradar.radar import flagship_pages as fp
+    for slug, img in [("uangio-aviva-cx-k253726", "uangio-aviva-cx-official.png"), ("symbia-pro-specta-q3-11364751-k261315", "symbia-pro-specta-official.jpg")]:
+        assert slug in fp._VERIFIED_OFFICIAL_IMAGES
+        html = fp._verified_visual(slug, slug, detail=True)
+        assert img in html and "官方产品图" in html
