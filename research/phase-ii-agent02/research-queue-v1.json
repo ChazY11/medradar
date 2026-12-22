@@ -1,0 +1,22 @@
+{
+  "schema": "medradar.phase-ii.research-queue.v1",
+  "generated_at": "2026-12-22T17:39:39Z",
+  "owner_scope": "Kimi Research Agent 02；不含大外科、外科能量、吻合器及相关外科耗材",
+  "priority_rule": "先升级现有档案，再新增产品；先患者监护/呼吸/麻醉/急救/新生儿/输注，再心血管介入与其他创新设备。",
+  "first_batch": [
+    {"order": 1, "product": "Philips IntelliVue MX850", "action": "upgrade_existing", "status": "verified_research_increment", "result": "9→16来源；11→20参数；4份510(k)原件；官方完整IFU；相邻型号论文隔离", "remaining": "R.00.03修复、转运冲突、MX850直接算法研究、专利"},
+    {"order": 2, "product": "Dräger Evita V800", "action": "upgrade_existing", "status": "queued", "reason": "现有20项参数；继续补通气模式、传感/气源、电池、软件版本与型号级台架研究"},
+    {"order": 3, "product": "Masimo Root", "action": "upgrade_existing", "status": "queued", "reason": "患者监护与血氧平台；核对模块、传感器、算法版本和精确UDI关联"},
+    {"order": 4, "product": "Medtronic Micra AV2", "action": "upgrade_existing", "status": "queued", "reason": "心血管介入；严格隔离legacy Micra证据与AV2专属证据"},
+    {"order": 5, "product": "Abbott TriClip G4", "action": "upgrade_existing", "status": "queued", "reason": "心血管介入；补精确型号/尺寸、输送系统、临床和召回页级证据"}
+  ],
+  "paper_linked_new_product_candidates": [
+    {"priority": 6, "product": "GE HealthCare B125M", "reason": "PMC11096657 exact_model_direct；EK-Pro v14/VSP 3.0；98%与0.10/患者小时仅限受试配置"},
+    {"priority": 7, "product": "Philips IntelliVue MX430", "reason": "PMC11096657 exact_model_direct；M.04.00-149；需先建立FDA/UDI精确身份"},
+    {"priority": 8, "product": "Mindray ePM10", "reason": "PMC11096657 exact_model_direct；V2；与科曼监护业务直接相关"},
+    {"priority": 9, "product": "Mindray iPM12", "reason": "PMC11096657 exact_model_direct；V5.0；与ePM10分代际和软件"},
+    {"priority": 10, "product": "Nihon Kohden Life Scope VS BSM-3000", "reason": "PMC11096657 exact_model_direct；05-20；VT长度设置与其他设备不同"},
+    {"priority": 11, "product": "Philips Efficia CM120", "reason": "PMC11096657 exact_model_direct；A.01.00 (064)；493次假报警仅限受试配置"}
+  ],
+  "later_lines": ["GE CARESCAPE/B系列", "Philips Efficia系列", "Nihon Kohden Life Scope系列", "Masimo Rad系列", "Hamilton C/G/T系列", "Getinge Servo系列", "GE Aisys系列", "Mindray A/SV系列", "ZOLL X/R Series", "Medtronic PulseSelect", "科曼欧美公开登记产品"]
+}
