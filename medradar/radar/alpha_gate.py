@@ -213,12 +213,17 @@ _STATIC_HASHED = re.compile(r"^/static/[^/]+\.[a-z]+$")
 # Round 154: official flagship product images are static, unhashed assets; allow short private caching.
 _FLAGSHIP_ASSET = re.compile(r"^/flagship/assets/[A-Za-z0-9._-]+\.(?:png|jpe?g|svg|webp)$")
 
+# Round 156: verified dossier PDFs are static reports; allow short private caching.
+_FLAGSHIP_REPORT = re.compile(r"^/flagship/[A-Za-z0-9._-]+/report\.pdf$")
+
 
 def cache_policy(path: str) -> bytes:
     # A query string is part of the request path and not part of the file name, so match on the stem.
     path = path.split("?", 1)[0]
     if _ASSET_PATH.match(path):
         return b"private, max-age=31536000, immutable"
+    if _FLAGSHIP_REPORT.match(path):
+        return b"private, max-age=86400"
     if _FLAGSHIP_ASSET.match(path):
         return b"private, max-age=86400"
     if _STATIC_HASHED.match(path):

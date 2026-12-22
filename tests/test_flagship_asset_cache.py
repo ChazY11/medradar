@@ -7,3 +7,8 @@ def test_flagship_image_cache():
     assert cache_policy("/flagship/assets/micra-av2-official.png") == b"private, max-age=86400"
     assert cache_policy("/flagship") == b"no-store"
     assert cache_policy("/api/radar/my-radar/history") == b"public, max-age=300"
+
+
+def test_flagship_report_cache():
+    assert cache_policy("/flagship/access-nt-probnp-k262109/report.pdf") == b"private, max-age=86400"
+    assert cache_policy("/flagship/not-a-report.txt") == b"no-store"
