@@ -24,4 +24,4 @@
 1) 把Round 133及之后升级/校准的最新P2看板最终同步到Newhost（当前Newhost 54文件，Open issue：repo旧提交a7e453e1）。
 2) Newhost自动流水线仍未见产物；自动盲测对照需工程侧解决。Round 181 复核：C:\evo\repo 仍为 a7e453e1（2026-12-15），无 scale-001 流水线脚本/产物；C:\evo\work\showcase-scale-001 为55文件（含盲测计划/预检/抽取文档，非流水线运行产物）。
 3) Canon Aplio i800/A9完整IFU未取得；P2 C级仍约81项待官方规格/IFU。
-4) 最终冻结时再跑一次对外文档清洁扫描与链接检查；不要在会议材料中放入内部工程文档。
+4) Round 186 复扫：THREE-CORE-ONEPAGER、MEETING-QA、EVIDENCE-RELIABILITY、BRAND-DATA-VERIFIED 均无 PR/Newhost/PROMETHEUS/内部路径引用；清洁通过。最终冻结时再跑一次链接检查；不要在会议材料中放入内部工程文档。
