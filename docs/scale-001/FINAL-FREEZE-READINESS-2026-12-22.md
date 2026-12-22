@@ -20,6 +20,10 @@
 - 本阶段未对生产环境做任何写入；仅GitHub仓库文档/数据变更与Newhost交接目录同步。
 - 所有变更均通过PR+CI合并；如展示前需回滚，使用Git revert对应squash commit。
 
+## Newhost 同步记录（Round 194）
+- 通过 GitHub Contents API 修正路径后同步 18/18 个 P2 JSON（BATCH-01..17 + N17）；Newhost 交接目录 56 文件。
+- 验证 BATCH-16：HARMONIC ACE+7、AVEIR DR、Cobalt XT DR 均为 B；旧版全 C 文件已被覆盖。
+
 ## 展示前仍待完成
 1) 把Round 133及之后升级/校准的最新P2看板最终同步到Newhost（当前Newhost 54文件，Open issue：repo旧提交a7e453e1）。
 2) Newhost自动流水线仍未见产物；自动盲测对照需工程侧解决。Round 181 复核：C:\evo\repo 仍为 a7e453e1（2026-12-15），无 scale-001 流水线脚本/产物；C:\evo\work\showcase-scale-001 为55文件（含盲测计划/预检/抽取文档，非流水线运行产物）。
