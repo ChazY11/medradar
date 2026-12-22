@@ -1,10 +1,10 @@
 {
   "schema_version": "flagship-001.product.v1",
-  "generated_at": "2026-12-19T07:45:48Z",
+  "generated_at": "2026-12-23T05:20:00+08:00",
   "product_id": "FLAGSHIP-001-03",
   "title_zh": "Abbott TriClip G4 经导管三尖瓣缘对缘修复系统",
   "title_en": "Abbott TriClip G4 System",
-  "status": "delivery models and UDI verified; TRILUMINATE SSED clinical results verified; clip implant REF/UDI pending",
+  "status": "G4 delivery UDI and full 56-page IFU verified; dimensions/working lengths/contraindications added; approval-letter PAS and CMS trial device mix recorded; separate implant UDI remains unverified",
   "identity": {
     "manufacturer": "Abbott Medical",
     "brand": "TriClip G4 System",
@@ -62,10 +62,10 @@
         "05415067050724"
       ]
     },
-    "g4_clip_implant_status": "not found in openFDA UDI brand_name TriClip or MitraClip queries; implant REF/UDI remains unverified; not proof of absence"
+    "g4_clip_implant_status": "P230007C confirms the implant is a component of the TriClip G4 Delivery System; no separate implant REF/UDI was found in the executed openFDA TriClip/MitraClip queries. This is not proof that no standalone identifier exists."
   },
   "indications": "The TriClip G4 System is indicated for improving quality of life and functional status in patients with symptomatic severe tricuspid regurgitation despite optimal medical therapy, who are at intermediate or greater risk for surgery and in whom transcatheter edge-to-edge valve repair is clinically appropriate and is expected to reduce tricuspid regurgitation severity to moderate or less, as determined by a multidisciplinary heart team.",
-  "device_description": "TriClip G4 is a next-generation transcatheter edge-to-edge repair system; SSED states TriClip G4 implant is identical to MitraClip G4 implant in formulation, geometry, sterilization and manufacturing; G4 System added two additional implant sizes; same TriClip steerable guide catheter used across generations.",
+  "device_description": "TriClip G4 is a next-generation transcatheter edge-to-edge repair system; SSED states TriClip G4 implant is identical to MitraClip G4 implant in formulation, geometry, sterilization and manufacturing; G4 System added two additional implant sizes; same TriClip steerable guide catheter used across generations. P230007C adds controlled simultaneous or independent gripper actuation, repeated open/close and repositioning before deployment.",
   "clinical_trials": [
     {
       "nct": "NCT03904147",
@@ -87,7 +87,14 @@
     "records_count": 24,
     "panel_recommendation": "2024-02-13",
     "breakthrough": "2020-11-19",
-    "original_ssed": "FDA P230007B SSED, 51 pages, extracted 137875 chars"
+    "original_ssed": "FDA P230007B SSED, 51 pages, extracted 137875 chars",
+    "approval_letter": {
+      "source_id": "T14",
+      "prescription_and_training_restricted": true,
+      "annual_model_level_distribution_data_required": true,
+      "continued_followup_through_years": 5,
+      "boundary": "PAS要求不等于5年结果已经发表。"
+    }
   },
   "sources": [
     {
@@ -187,13 +194,54 @@
       "publisher": "JACC: Cardiovascular Interventions / PubMed",
       "grade": "B",
       "note": "PMID 43070860; DOI 10.1016/j.jcin.2026.08.013; TRIVALVE T-TEER 384 vs TRIPLACE TTVR 398 (n=782); weighted causal-inference registry; TTVR more complete TR reduction but early mortality/MACE penalty signal; hypothesis-generating, not head-to-head RCT."
+    },
+    {
+      "id": "T13",
+      "title": "FDA P230007C — TriClip G4 System Instructions for Use EL2140056",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007C.pdf",
+      "publisher": "FDA / Abbott",
+      "grade": "A",
+      "evidence_grade": "A",
+      "type": "original_ifu",
+      "note": "2026-12-23通过网页原文通道读取，56页，EL2140056（2024-03-28）。覆盖型号、尺寸、工作长度、禁忌证、MRI章节、灭菌包装、抓握/释放和临床数据。命令行直接下载返回404 HTML，未将错误页作为PDF或哈希证据。"
+    },
+    {
+      "id": "T14",
+      "title": "FDA P230007A — TriClip G4 approval letter and post-approval conditions",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007A.pdf",
+      "publisher": "FDA",
+      "grade": "A",
+      "evidence_grade": "A",
+      "type": "approval_letter_original",
+      "note": "2024-04-01批准信。确认12个月TDS/18个月TSGC有效期、处方和培训限制、年度报告需按型号提供销售/分销数量，以及premarket cohort每年随访至5年等PAS要求。"
+    },
+    {
+      "id": "T15",
+      "title": "CMS NCD CAG-00468N — T-TEER decision memorandum and TRILUMINATE evidence tables",
+      "url": "https://www.cms.gov/medicare-coverage-database/view/ncacal-decision-memo.aspx?proposed=N&ncaid=316",
+      "publisher": "US Centers for Medicare & Medicaid Services",
+      "grade": "A",
+      "evidence_grade": "A",
+      "type": "government_evidence_review",
+      "note": "2025-07-02。区分主分析350例与全随机队列572例，并列明TriClip/G4混合比例；全队列T-TEER 281例中G4 197、legacy 84。KCCQ、TR、MAE和1年事件按队列记录。NCD要求CED研究有主动对照及至少24个月死亡/住院结局。"
+    },
+    {
+      "id": "T16",
+      "title": "HAS CNEDIMTS 7766 — TriClip G4 assessment, dimensions and MRI conditions",
+      "url": "https://www.has-sante.fr/upload/docs/evamed/CNEDIMTS-7766_TRICLIP_G4_17%20juin%202025_7766_avis.pdf",
+      "publisher": "Haute Autorité de santé",
+      "grade": "B",
+      "evidence_grade": "B",
+      "type": "government_hta_report",
+      "note": "2025-06-17。转述CE IFU的MRI条件：1.5/3 T、40 T/m、全身SAR 2 W/kg、15分钟连续扫描温升≤3.1°C、3T一对clip伪影约40 mm。属于法国HTA对CE标签的转述，不冒充美国P230007C原文。"
     }
   ],
   "open_items": [
-    "G4 clip implant REF/UDI",
-    "original IFU/eIFU text",
-    "peer-reviewed TRILUMINATE primary publication cross-check",
-    "MAUDE/recalls/patents/competitors/bench/commercial"
+    "独立TriClip G4 clip implant REF/UDI；IFU只证明植入物是TDS组成部分",
+    "SSED与NEJM主要终点数值差异的统计分析集/定义原因",
+    "TRILUMINATE 5年结果及CMS要求的长期主动对照证据",
+    "G4与旧代/G5的完整工程差异、专利与同口径竞品矩阵",
+    "MAUDE UDI/REF级逐条审计与各地区召回批次核对"
   ],
   "postmarket": {
     "maude": {
@@ -337,5 +385,11 @@
     "status": "partial: remaining top-level Schema dimensions pending product-specific extraction"
   },
   "research_package_ref": "docs/data/flagship/03-TRICLIP-G4.research-package-v1.json",
-  "media_index_ref": "docs/data/flagship/03-TRICLIP-G4.media-index.json"
+  "media_index_ref": "docs/data/flagship/03-TRICLIP-G4.media-index.json",
+  "conflicts": [
+    {
+      "topic": "TRILUMINATE并非全G4",
+      "detail": "CMS证据表显示主分析350例的器械组中TriClip 81、G4 91；全随机队列T-TEER 281例中G4 197、legacy 84。不能把整个试验写成G4-only临床研究。"
+    }
+  ]
 }
