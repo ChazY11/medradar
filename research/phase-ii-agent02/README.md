@@ -47,6 +47,19 @@ FDA K221348/K231671/K251702 原件、Philips 官方 P.0x 法文 IFU、Philips N.
 - 论文关联：新增 1 篇相邻型号直接台架研究；MX850 直接型号论文仍为 0。
 - 新增可复用数据集：六款受试监护仪的完整研究表，支持后续 B125M、ePM10、iPM12、Life Scope BSM-3000、Efficia CM120、MX430 建档。
 
+## 第二款：Dräger Evita V800（2026-12-23）
+
+- 来源 12 → 14；关键参数 20 → 26。
+- 读取 K222024/K253647 的 FDA 原始 PDF，新增 V14/V13，不再用 V12 镜像作为主证据。
+- K222024：Infinity K093633、PC-based Cockpit → Embedded Control Display、可选 GS500/PS500。
+- K253647：SmartCare/PS Java → MATLAB/Simulink、报警来源/Autoset/驱动压/PEEP-FiO2、NTP/服务器更新、PS500 更换周期 4 → 6 年。
+- 流量分为吸气设置、性能最大 180 L/min BTPS、波形显示 −180 至 180 L/min、O2 治疗流量；修复旧档把 180 仅当波形误读的二次错误。
+- 维护周期与单次续航分开；直接型号临床论文仍为 0。
+- `python3 verifier/v20/verify.py`：17/17 通过。升级脚本重复执行哈希一致。
+- 回归完整轨迹包含一次配置缺失导致的 12 失败（工具链失效，不当作产品回归）以及恢复后的 82/8/6，与受控基线一致。
+
+Evita 主档、研究包和中文文档均为分文件更新；未部署、未重生成生产 PDF。
+
 ## 全目录与线上口径
 
 项目有两套不能混算的资产：
@@ -88,14 +101,16 @@ FDA K221348/K231671/K251702 原件、Philips 官方 P.0x 法文 IFU、Philips N.
 
 ## 下一轮任务
 
-按 [research-queue-v1.json](research-queue-v1.json) 升级 Dräger Evita V800，重点补通气模式、患者范围、传感系统、气源、电池、软件版本和型号级台架论文；随后处理 Masimo Root。第一批五款完成后再评估生产效率，不提前批量制造低证据档案。
+第一批已完成 2/5（MX850、Evita V800）。下一步按 [research-queue-v1.json](research-queue-v1.json) 升级 Masimo Root，重点核对模块、传感器、算法版本和精确 UDI 关联；随后处理 Micra AV2 与 TriClip G4。五款完成后再评估生产效率，不提前批量制造低证据档案。
 
 ## 复现
 
 ```bash
 python3 research/phase-ii-agent02/audit_fleet.py
 python3 research/phase-ii-agent02/upgrade_mx850.py
+python3 research/phase-ii-agent02/upgrade_evita.py
 python3 verifier/v19/verify.py
+python3 verifier/v20/verify.py
 ```
 
 `upgrade_mx850.py` 可重复执行，按来源 ID、claim ID、文档 ID 和问题文本幂等更新，不重复追加记录。

@@ -4,7 +4,9 @@
     {"timestamp": "2026-12-22T17:53:11Z", "command": "python3 -m pytest targeted flagship tests", "exit_code": 1, "result": "pytest unavailable; no tests collected"},
     {"timestamp": "2026-12-22T17:53:44Z", "command": "current worktree: 96 targeted tests", "exit_code": 1, "collected": 96, "passed": 82, "skipped": 8, "failed": 6},
     {"timestamp": "2026-12-22T18:00:40Z", "command": "controlled baseline without fleet directory (instrument incomplete)", "exit_code": 1, "collected": 96, "passed": 83, "skipped": 8, "failed": 5, "note": "not used as final baseline; _SLUGS stayed at 9 because fleet directory was absent"},
-    {"timestamp": "2026-12-22T18:06:23Z", "command": "controlled baseline with original MX850 data and full fleet directory", "exit_code": 1, "collected": 96, "passed": 82, "skipped": 8, "failed": 6, "note": "same six pre-existing failures as current worktree"}
+    {"timestamp": "2026-12-22T18:06:23Z", "command": "controlled baseline with original MX850 data and full fleet directory", "exit_code": 1, "collected": 96, "passed": 82, "skipped": 8, "failed": 6, "note": "same six pre-existing failures as current worktree"},
+    {"timestamp": "2026-12-22T19:00:36Z", "command": "Evita upgrade before configuration integrity repair", "exit_code": 1, "collected": 96, "passed": 80, "skipped": 4, "failed": 12, "note": "instrument failure: config/flagship and seeds were missing; not accepted as a product regression result"},
+    {"timestamp": "2026-12-22T19:02:02Z", "command": "current worktree with Evita upgrade: 96 targeted tests", "exit_code": 1, "collected": 96, "passed": 82, "skipped": 8, "failed": 6, "note": "after config restoration; same six pre-existing failures as controlled baseline"}
   ],
   "failure_groups": ["4 auxiliary summary schemas not recognised by the legacy evidence gate", "1 test asserts _SLUGS == 9 although loading 200 fleet records yields 209"],
   "current_equals_final_baseline": true
