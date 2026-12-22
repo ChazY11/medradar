@@ -2573,6 +2573,7 @@ def register(router: Any) -> None:
             "masimo-root-manual-cover.png": "docs/flagship-001/10-MASIMO-ROOT/assets/masimo-root-manual-cover.png",
             "evita-v800-official.jpg": "docs/flagship-001/07-EVITA-V800/assets/evita-v800-official.jpg",
             "harmonic-1100-official.jpg": "docs/flagship-001/09-HARMONIC-1100/assets/harmonic-1100-official.jpg",
+            "cochlear-osia-3-sound-processor-official.png": "docs/flagship-factory/cochlear-osia-3-i-sound-k260902/assets/cochlear-osia-3-sound-processor-official.png",
         }
         rel = allowed.get(name)
         if not rel:
