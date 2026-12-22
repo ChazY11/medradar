@@ -12,7 +12,7 @@
       "model": "WATO EX-35",
       "category": "anesthesia_machine",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -25,16 +25,30 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 7 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.mindray.com/cn/products/anesthesia/wato-ex-35",
+          "title": "Mindray official product page — WATO EX-35 麻醉机",
+          "evidence_grade": "B"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Official page — WATO EX-35 features",
+          "value": "WATO EX-35 紧凑型麻醉工作站；传统旋钮 + 10.4寸触控屏；图标化操作、可视自检与智能报警（原因/图形指引）；Plug-n-Play 插件式气体监测（瑞典 Artema 技术）、EtCO2 同步监测、患者氧合与钠石灰剩余状态；动态潮气量补偿（内置第三个流量传感器，实时校准呼出/吸入压差式流量传感器，补偿顺应性与漏气）；一体化呼吸回路，可耐134℃高温高压消毒、回路整体加热与排水、兼容两种钠石灰罐；V60高精度麻醉挥发罐，通过 CE、FDA 认证。官方中文页，无数值规格/IFU。",
+          "source": "Mindray official product page",
+          "status": "verified_official_page"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Official product page feature-level evidence only; full IFU/indications/numeric specs not extracted; UDI mapping pending"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with Mindray official product page"
       ]
     },
     {
