@@ -457,7 +457,7 @@ def _cover_svg(info):
     meta_y = company_y + 24
     aria = _escape_cover(f"{title} 技术档案封面（非官方产品照片，官方产品图待补）")
     return (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-label="' + aria + '" style="font-family:Segoe UI,PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">'
+        '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="240" viewBox="0 0 640 240" role="img" aria-label="' + aria + '" style="font-family:Segoe UI,PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">'
         '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + b1 + '"/><stop offset="1" stop-color="' + b2 + '"/></linearGradient></defs>'
         '<rect width="640" height="240" fill="url(#g)"/><g opacity=".13" stroke="' + accent + '" stroke-width="1" fill="none"><path d="M0 60h640M0 120h640M0 180h640M160 0v240M320 0v240M480 0v240"/></g>'
         '<circle cx="566" cy="38" r="150" fill="' + accent + '" opacity=".10"/><text x="606" y="206" text-anchor="end" font-size="150" font-weight="800" fill="' + accent + '" opacity=".20">' + mono + '</text>'
@@ -667,13 +667,13 @@ PAGE_CSS = """
   .fp-table:not(.fp-param-table){min-width:0;width:100%}
 }
 
-.fp-cover-img{width:100%;height:100%;display:block;object-fit:cover;background:#071a32}
+.fp-cover-img{width:100%;height:100%;display:block;object-fit:contain;background:#071a32}
 .fp-card-visual .fp-cover-img{object-fit:cover}
-.fp-detail-cover{display:block;width:100%;height:auto;max-height:300px;object-fit:cover;background:#071a32;border:0}
+.fp-detail-cover{display:block;width:100%;height:auto;max-height:none;object-fit:contain;background:#071a32;border:0}
 .fp-cover-figure{margin:0}
-.fv-cover{margin:12px 0 16px;border:1px solid var(--fp-line);border-radius:8px;overflow:hidden;background:#071a32}
+.fv-cover{margin:12px 0 16px;border:1px solid var(--fp-line);border-radius:8px;overflow:hidden;background:#071a32;max-width:760px}
 .fv-visual{margin:-16px -16px 12px;height:122px;overflow:hidden}
-.fv-visual .fp-cover-img{width:100%;height:100%;object-fit:cover;display:block}
+.fv-visual .fp-cover-img{width:100%;height:100%;object-fit:contain;display:block}
 """
 
 def _visual_block(data=None) -> str:
