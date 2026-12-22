@@ -41,3 +41,8 @@
 - 生产：未写入，只读；仓库改动全部经 PR+CI；回滚用 git revert 对应 squash commit。
 - 尚存边界：Canon Aplio i800 完整 IFU 受 ANVISA Cloudflare Turnstile 保护（仅有官方13页节选）；P2 剩余47项 C 已逐项记录缺口；流水线文档/参数抽取仍待扩展。
 - 签核结论：展示可用；所有未闭合项已显式标注，未编造。
+
+
+### 最终链接检查（Round 205）
+- 扫描 THREE-CORE-PRODUCTS-ONEPAGER、MEETING-QA-HONEST-LIMITS、EVIDENCE-RELIABILITY 三份关键对外文档，外部 URL 数量为 **0**；无外链需要 HTTP 检查（N/A）。
+- 文档内部引用清洁性复核已在 Round 204 通过。
