@@ -12,3 +12,7 @@ def test_flagship_image_cache():
 def test_flagship_report_cache():
     assert cache_policy("/flagship/access-nt-probnp-k262109/report.pdf") == b"private, max-age=86400"
     assert cache_policy("/flagship/not-a-report.txt") == b"no-store"
+
+
+def test_flagship_cover_cache():
+    assert cache_policy("/flagship/assets/cover/access-nt-probnp-k262109.svg") == b"private, max-age=86400"
