@@ -122,7 +122,7 @@
       "model": "Acuson Sequoia",
       "category": "ultrasound_imaging",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -148,16 +148,42 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 12 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K200707.pdf",
+          "title": "FDA K200707 510(k) — ACUSON Sequoia Diagnostic Ultrasound System (25 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K200707)",
+          "value": "ACUSON Sequoia ultrasound imaging system intended to provide images of/signals from inside body by appropriately trained healthcare professional in clinical setting for applications: Fetal, Abdominal, Pediatric, Neonatal Cephalic, Small Parts, OB/GYN (visualization of ovaries, follicles, uterus and other pelvic structures), Cardiac, Pelvic, Vascular, Adult Cephalic, Musculoskeletal and Peripheral Vascular; measures anatomical structures for fetal, abdominal, pediatric, small organ, cardiac, transrectal, transvaginal, peripheral vessel, musculoskeletal and calculation packages adjunctive to other medical data for clinical diagnosis",
+          "source": "K200707 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description/modes (K200707)",
+          "value": "ACUSON Sequoia multi-purpose mobile, software-controlled diagnostic ultrasound system with on-screen display of thermal and mechanical indices; transmits/receives ultrasound echo data and displays in B-Mode, M-Mode, Pulsed (PW) Doppler, Continuous (CW) Doppler, Color Doppler, Color M Mode, Doppler Tissue Mode, Amplitude Doppler Mode, combination modes and Harmonic Imaging",
+          "source": "K200707 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Ultrasonic pulsed Doppler imaging system 21 CFR 892.1550, Class II, product codes IYN, IYO, ITX, OIJ; K200707 (dated 2020-03-17, received 2020-03-18, decision 2020-04-15); later K242523/K251481 (Sequoia/Select/Origin) separate; K202683 family; UDI mapping pending",
+          "source": "K200707 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Later Select/Origin versions separate; exact probe/frequency specs not extracted; UDI mapping pending"
       ],
       "quality_flags": [
-        "Exact UDI matches; variant boundaries kept"
+        "Exact UDI matches; variant boundaries kept",
+        "Upgraded C->B with K200707 official 510k"
       ]
     },
     {
