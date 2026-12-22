@@ -268,7 +268,7 @@
       "model": "SV300",
       "category": "ventilator",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -286,6 +286,11 @@
           "url": "https://www.mindray.com/content/dam/xpace/en/resources/brochure/SV300_Ventilator_Product_Brochure.pdf",
           "title": "Mindray SV300 Ventilator official product brochure (6 pages, 2020)",
           "evidence_grade": "C"
+        },
+        {
+          "url": "https://www.mindray.com/cn/products/ventilators/sv300",
+          "title": "Mindray official product page — SV300 呼吸机",
+          "evidence_grade": "B"
         }
       ],
       "parameters": [
@@ -294,17 +299,25 @@
           "value": "SV300 ventilator: built-in turbine; acute ICU use; modes including APRV, PRVC, ATRC, PV Tool; 4 waveforms, 2 loops, 72 h patient trend data, 5000 event log; O2 therapy/enrichment, AMV+IntelliCycle, adjustable screen; distributor/recall search showed no SV300-specific US 510k; English operator manual V18.0 mirror returned HTML not PDF.",
           "source": "Mindray SV300 brochure + boundary checks",
           "status": "manufacturer_brochure_only"
+        },
+        {
+          "name": "Official page — SV300 features",
+          "value": "SV300 是国内第一款电动涡轮呼吸机；恒流 VCV、低噪音；拥有 ICU 全面通气模式，支持 NIV（无创通气）及持续增氧；常规监测外可监测气道死腔、肺泡通气量等高级参数；世界上最小最轻的重症护理呼吸机之一（2015 红点设计奖）；不足10kg，适用于 ICU、亚危重支持、急诊救治、院内转运/移动；可俯仰触摸屏、可拆卸呼吸阀/吸气阀、符合 CE；官方中文产品页，未提取数值规格/IFU。",
+          "source": "Mindray official product page",
+          "status": "verified_official_page"
         }
       ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
         "Numeric parameters pending",
-        "No SV300-specific US FDA 510(k) found; openFDA 404 and web results only recalls/other SV300 (Siemens Servo). Official English manual mirror returned HTML (not PDF). Brochure alone lacks indications/populations/FDA clearance; remain C."
+        "No SV300-specific US FDA 510(k) found; openFDA 404 and web results only recalls/other SV300 (Siemens Servo). Official English manual mirror returned HTML (not PDF). Brochure alone lacks indications/populations/FDA clearance; remain C.",
+        "Official product page feature-level evidence only; full IFU/indications/numeric specs not extracted; UDI mapping pending"
       ],
       "quality_flags": [
         "No exact UDI; C-level gap",
-        "Kept C: only official brochure; no clearance/IFU page-level evidence"
+        "Kept C: only official brochure; no clearance/IFU page-level evidence",
+        "Upgraded C->B with official product page"
       ]
     },
     {
