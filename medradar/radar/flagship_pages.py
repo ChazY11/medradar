@@ -695,6 +695,10 @@ def _index_cards(rows, focus="", cat=""):
             tag = '<span class="fp-tag">研究更新中</span>'
             link = '<span class="fp-card-link fp-card-link--muted">尚未发布公开产品页</span>'
             cls = "fp-card fp-card--pending"
+        # PHASE II (research handoff): the fleet batch is an L1 automatic draft, never framed as expert-reviewed.
+        # The existing status tag keeps its wording (tests pin it); the level badge is added beside it.
+        if fid in _FLEET_IDS:
+            tag += '<span class="fp-tag">L1 · 自动核验草稿（未人工复核）</span>'
         visual = _card_visual(fid, slug=slug, title=title)
         model_txt = _g_model_text(ident)
         reg_txt = _clean(ident.get("k_numbers") or ident.get("k_number") or ident.get("pma") or "—")
@@ -2273,7 +2277,7 @@ def generic_product_html(name: str) -> str:
    <p class="fp-hero-company">{_e(company)}</p>
    <h1>{_e(title)}</h1>
    <p class="fp-sub">{_e(title_en)}</p>
-   <p class="fp-small" style="margin:4px 0 0">状态：<b>{_e(status_label)}</b> · 数据核验 {_e(verified)} · {len(sources)} 条原始来源 · 关键参数 {len(kp)} 项 · 技术档案完整保留证据边界</p>
+   <p class="fp-small" style="margin:4px 0 0">状态：<b>{_e(status_label)}</b>{' · <b>L1 · 自动核验草稿（未人工复核）</b>' if name in _FLEET_IDS else ''} · 数据核验 {_e(verified)} · {len(sources)} 条原始来源 · 关键参数 {len(kp)} 项 · 技术档案完整保留证据边界</p>
    <p class="fp-hero-one">{_e(hero_fact)}</p>
    <div class="fp-keygrid">{keygrid}</div>
    <div class="fp-actions"><a class="fp-btn" href="#fp-specs">查看技术参数</a><a class="fp-btn fp-btn--ghost" href="#fp-principle">工作原理与结构</a><a class="fp-btn fp-btn--ghost" href="#fp-evidence">原始证据中心</a><a class="fp-btn fp-btn--ghost" href="/flagship">返回旗舰中心</a><a class="fp-btn" href="/flagship/{_e(slug)}/report.pdf">下载中文报告 PDF ↓</a><button type="button" class="fp-btn fp-btn--ghost" onclick="window.print()">打印本页</button></div>

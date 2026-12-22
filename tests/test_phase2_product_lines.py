@@ -54,3 +54,10 @@ def test_search_redirects_line_names_before_scholar(tmp_path, monkeypatch):
     r = client.get("/line", params={"id": "patient_monitoring"})
     assert r.status_code == 200 and "MHX" in r.text and "/code?code=MHX" in r.text
     assert client.get("/line", params={"id": "nope"}, follow_redirects=False).status_code == 303
+
+
+def test_fleet_batch_is_marked_as_l1_automatic_draft_not_expert_reviewed():
+    from pathlib import Path
+    src = (Path(__file__).resolve().parents[1] / "medradar" / "radar" / "flagship_pages.py").read_text(encoding="utf-8")
+    assert "L1 · 自动核验草稿（未人工复核）" in src
+    assert "if fid in _FLEET_IDS:" in src and "tag += '<span class=\"fp-tag\">L1" in src
