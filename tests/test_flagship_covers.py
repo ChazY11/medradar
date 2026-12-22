@@ -53,3 +53,11 @@ def test_more_verified_official_images_round3():
         assert slug in fp._VERIFIED_OFFICIAL_IMAGES
         html = fp._verified_visual(slug, slug, detail=True)
         assert img in html and "官方产品图" in html
+
+
+def test_more_verified_official_images_round4():
+    from medradar.radar import flagship_pages as fp
+    for slug, img in [("access-nt-probnp-k262109", "access-bnp-nt-probnp-official.jpg"), ("dynamis-robotic-surgical-k260369", "dynamis-official.png")]:
+        assert slug in fp._VERIFIED_OFFICIAL_IMAGES
+        html = fp._verified_visual(slug, slug, detail=True)
+        assert img in html and "官方产品图" in html

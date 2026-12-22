@@ -505,6 +505,20 @@ _VERIFIED_OFFICIAL_IMAGES = {
         "page": "https://imricor.com/blog/2026/04/23/northstar-mapping-system-now-commercially-available-in-the-united-states/",
         "file": "docs/flagship-factory/northstar-mapping-map01-or-map01-k261119/assets/northstar-official.jpg",
     },
+    "access-nt-probnp-k262109": {
+        "src": "/flagship/assets/access-bnp-nt-probnp-official.jpg",
+        "alt": "Beckman Coulter Access BNP & NT-proBNP 官方产品图",
+        "caption": "官方产品图：Beckman Coulter Access BNP & NT-proBNP Immunoassays。来源：Beckman Coulter 官方产品页（原图未修改）。",
+        "page": "https://www.beckmancoulter.com/en/Products/Immunoassay/Access-BNP",
+        "file": "docs/flagship-factory/access-nt-probnp-k262109/assets/access-bnp-nt-probnp-official.jpg",
+    },
+    "dynamis-robotic-surgical-k260369": {
+        "src": "/flagship/assets/dynamis-official.png",
+        "alt": "LEM Surgical Dynamis 机器人手术系统官方产品图",
+        "caption": "官方产品图：LEM Surgical Dynamis 机器人手术系统。来源：LEM Surgical 官方网站（原图未修改）。",
+        "page": "https://www.lemsurgical.com/",
+        "file": "docs/flagship-factory/dynamis-robotic-surgical-k260369/assets/dynamis-official.png",
+    },
     "cochlear-osia-3-i-sound-k260902": {
         "src": "/flagship/assets/cochlear-osia-3-sound-processor-official.png",
         "alt": "Cochlear Osia 3 Sound Processor 官方产品图",
@@ -2606,6 +2620,8 @@ def register(router: Any) -> None:
             "symbia-pro-specta-official.jpg": "docs/flagship-factory/symbia-pro-specta-q3-11364751-k261315/assets/symbia-pro-specta-official.jpg",
             "septalign-product-thumbnail-official.png": "docs/flagship-factory/septalign-spln001-k260620/assets/septalign-product-thumbnail-official.png",
             "northstar-official.jpg": "docs/flagship-factory/northstar-mapping-map01-or-map01-k261119/assets/northstar-official.jpg",
+            "access-bnp-nt-probnp-official.jpg": "docs/flagship-factory/access-nt-probnp-k262109/assets/access-bnp-nt-probnp-official.jpg",
+            "dynamis-official.png": "docs/flagship-factory/dynamis-robotic-surgical-k260369/assets/dynamis-official.png",
         }
         rel = allowed.get(name)
         if not rel:
