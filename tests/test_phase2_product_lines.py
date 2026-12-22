@@ -30,6 +30,7 @@ def test_directory_and_line_render_real_links():
     directory = directory_body()
     assert "/line?id=patient_monitoring" in directory
     assert "按产品线浏览" in directory
+    assert "按其他维度浏览" in directory and 'href="/areas"' in directory and '监管路径：PMA' in directory
     for line in pl.PRODUCT_LINES:
         body = pl.line_page_html(line)
         assert line["zh"] in body

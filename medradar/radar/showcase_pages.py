@@ -183,6 +183,17 @@ def directory_body() -> str:
 <div class="dir-grid">{cat_html}</div>
 <div class="showcase-section-kicker">按企业 · 集团与法人档案</div>
 <div class="dir-list">{co_html}</div>
+<div class="showcase-section-kicker">按其他维度浏览</div>
+<div class="chips" style="margin-bottom:10px">
+<a class="chip" href="/areas">FDA 医学专业</a>
+<a class="chip" href="/flagship">旗舰产品系列</a>
+<a class="chip" href="/map">技术方向地图</a>
+<a class="chip" href="/answer?q=PMA">监管路径：PMA</a>
+<a class="chip" href="/answer?q=De%20Novo">监管路径：De Novo</a>
+<a class="chip" href="/answer?q=510(k)">监管路径：510(k)</a>
+<a class="chip" href="/answer?q=recall">监管路径：召回</a>
+<a class="chip" href="/daily">每日关注</a>
+</div>
 <div class="dir-note">没有找到你要的产品或企业？可以进入 <a href="/answer">四条线一起查</a>，或查看 <a href="/sources">数据覆盖</a> 了解每个来源覆盖了什么、还缺什么。研究内容在 <a href="/library">研究中心</a>。</div>
 """
 
