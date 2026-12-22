@@ -1,0 +1,41 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "ifuse-granite-onyx-implant-k262067",
+  "product_name": "iFuse Granite Onyx Implant System",
+  "k_number": "K262067",
+  "ref": "",
+  "udi_di": "",
+  "status": "needs_review",
+  "images": [
+    {
+      "file": "assets/ifuse-granite-onyx-implant-k262067-review-01.png",
+      "source_url": "https://assets.si-bone.com/img/granite-onyx-vert-4.png",
+      "source_page": "https://si-bone.com/providers/solutions/spinopelvic-fixation/ifuse-granite-onyx?x-craft-preview=53ad2f9161cd1bccdf0c800bd3af0ecd75c89222cbd102a2a6e6dfbfc3200b1ebgasbqmifo",
+      "source_type": "official_product_page",
+      "publisher": "SI-BONE, Inc.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:33:25+08:00",
+      "original_filename": "granite-onyx-vert-4.png",
+      "mime": "image/png",
+      "width": 220,
+      "height": 921,
+      "bytes": 224291,
+      "sha256": "a33d45b52edf35d1069ee512072081aaa450d50a35fff5b5e0f04e0ce226a816",
+      "caption_zh": "iFuse Granite Onyx 植入物官方产品图（低分辨率）",
+      "alt_zh": "iFuse Granite Onyx 植入物",
+      "identity_match": {
+        "model": "iFuse Granite Onyx Implant System",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K262067",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A",
+      "review_note": "官方图片 alt 与文件名匹配 iFuse Granite Onyx，但原始分辨率仅 220×921，短边低于 500px 建议值。"
+    }
+  ],
+  "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：官方图片 alt 与文件名匹配 iFuse Granite Onyx，但原始分辨率仅 220×921，短边低于 500px 建议值。",
+  "review_status": "pending_founder_review",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

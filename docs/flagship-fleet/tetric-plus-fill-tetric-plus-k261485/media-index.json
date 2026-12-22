@@ -1,0 +1,40 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "tetric-plus-fill-tetric-plus-k261485",
+  "product_name": "Tetric plus Fill;Tetric plus Flow",
+  "k_number": "K261485",
+  "ref": "",
+  "udi_di": "",
+  "status": "official_image_found",
+  "images": [
+    {
+      "file": "assets/tetric-plus-fill-tetric-plus-k261485-official-01.jpg",
+      "source_url": "https://www.ivoclar.com/medias/762388WW.jpg",
+      "source_page": "https://www.ivoclar.com/en_nz/shop/p/fillingmaterials/tetricplusfillcavifilrefill4shade/p/762388ww",
+      "source_type": "official_product_page",
+      "publisher": "Ivoclar Vivadent, Inc.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:49:17+08:00",
+      "original_filename": "762388WW.jpg",
+      "mime": "image/jpeg",
+      "width": 1600,
+      "height": 1600,
+      "bytes": 380569,
+      "sha256": "5e434f1fb46d078a7d4e286857a8014587513d58035f21db47c71ffe1c9e56bf",
+      "caption_zh": "Ivoclar Tetric plus Fill 官方产品图（通过可见 Chrome 获取）",
+      "alt_zh": "Tetric plus Fill 齿科充填材料注射器",
+      "identity_match": {
+        "model": "Tetric plus Fill;Tetric plus Flow",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K261485",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A"
+    }
+  ],
+  "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。",
+  "review_status": "unreviewed",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

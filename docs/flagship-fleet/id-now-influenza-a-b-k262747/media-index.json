@@ -1,0 +1,40 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "id-now-influenza-a-b-k262747",
+  "product_name": "ID NOW Influenza A & B 2; ID NOW RSV; ID NOW Strep A 2; ID NOW COVID-19 2.0",
+  "k_number": "K262747",
+  "ref": "",
+  "udi_di": "",
+  "status": "official_image_found",
+  "images": [
+    {
+      "file": "assets/id-now-influenza-a-b-k262747-official-01.jpeg",
+      "source_url": "https://www.globalpointofcare.abbott/content/dam/ardx/globalpointofcare/lp/2025/id-now-2025/LP-ID-Now-2025-Hero-1.jpg",
+      "source_page": "https://www.globalpointofcare.abbott/fr/fr/lp/id-now-lab-2025.html",
+      "source_type": "official_product_page",
+      "publisher": "Abbott Diagnostics Scarborough, Inc.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:49:17+08:00",
+      "original_filename": "LP-ID-Now-2025-Hero-1.jpg",
+      "mime": "image/jpeg",
+      "width": 1457,
+      "height": 550,
+      "bytes": 76218,
+      "sha256": "ad502a3a9126df4b2229cdb97422732ecfe7a544e45de23e24d3f237bc091e8c",
+      "caption_zh": "Abbott ID NOW 分析仪官方产品图（K262747 为该平台系统软件更新）",
+      "alt_zh": "Abbott ID NOW 分子快速检测分析仪",
+      "identity_match": {
+        "model": "ID NOW Influenza A & B 2; ID NOW RSV; ID NOW Strep A 2; ID NOW COVID-19 2.0",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K262747",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A"
+    }
+  ],
+  "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。 图片展示 ID NOW 分析仪平台硬件；K262747 为该平台系统软件更新，未展示软件版本界面。",
+  "review_status": "unreviewed",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "memo-4d-curve-semirigid-mitral-k261707",
+  "product_name": "Memo 4D Curve",
+  "k_number": "K261707",
+  "ref": "4DC32",
+  "udi_di": "08022057015990",
+  "status": "official_image_found",
+  "images": [
+    {
+      "file": "assets/memo-4d-curve-semirigid-mitral-k261707-official-01.jpeg",
+      "source_url": "https://info.corcym.com/hubfs/CC-MK-001662%20B%20Memo%20platform%20brochure.pdf?hsLang=en",
+      "source_page": "https://info.corcym.com/hubfs/CC-MK-001662%20B%20Memo%20platform%20brochure.pdf?hsLang=en",
+      "source_type": "official_brochure_pdf",
+      "publisher": "Corcym S.r.l.",
+      "source_grade": "B",
+      "downloaded_at": "2026-12-22T14:49:17+08:00",
+      "original_filename": "p10_x106_1244x888.jpeg",
+      "mime": "image/jpeg",
+      "width": 1244,
+      "height": 888,
+      "bytes": 213212,
+      "sha256": "39fee02fa0b56f6853e266100b8c46a8ffe93c0c350b59fbeb7dba2670f537b6",
+      "caption_zh": "CORCYM MEMO 4D Curve 官方产品手册图（第10页）",
+      "alt_zh": "CORCYM MEMO 4D Curve 半刚性二尖瓣成形环",
+      "identity_match": {
+        "model": "Memo 4D Curve",
+        "ref": "4DC32",
+        "udi_di": "08022057015990",
+        "k_number": "K261707",
+        "match_basis": "制造商官方 PDF 中对应型号页面与产品图"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "B",
+      "page": 10
+    },
+    {
+      "file": "assets/memo-4d-curve-semirigid-mitral-k261707-official-02.jpeg",
+      "source_url": "https://info.corcym.com/hubfs/CC-MK-001662%20B%20Memo%20platform%20brochure.pdf?hsLang=en",
+      "source_page": "https://info.corcym.com/hubfs/CC-MK-001662%20B%20Memo%20platform%20brochure.pdf?hsLang=en",
+      "source_type": "official_brochure_pdf",
+      "publisher": "Corcym S.r.l.",
+      "source_grade": "B",
+      "downloaded_at": "2026-12-22T14:49:17+08:00",
+      "original_filename": "p11_x114_2546x2150.jpeg",
+      "mime": "image/jpeg",
+      "width": 2546,
+      "height": 2150,
+      "bytes": 148100,
+      "sha256": "cb9f8b338711bf9f7bca99ae9160beb0f9512c0d30366af2d8a92bc241c66be1",
+      "caption_zh": "CORCYM MEMO 4D Curve 官方产品手册图（第11页）",
+      "alt_zh": "CORCYM MEMO 4D Curve 半刚性二尖瓣成形环（白底）",
+      "identity_match": {
+        "model": "Memo 4D Curve",
+        "ref": "4DC32",
+        "udi_di": "08022057015990",
+        "k_number": "K261707",
+        "match_basis": "制造商官方 PDF 中对应型号页面与产品图"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "B",
+      "page": 11
+    }
+  ],
+  "notes": "来自 CORCYM 官方 MEMO 平台产品手册 PDF 第10、11页（Memo 4D Curve 专页）；B 级证据。",
+  "review_status": "unreviewed",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

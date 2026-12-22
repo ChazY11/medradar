@@ -1,0 +1,41 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "embrace-vision-neonatal-mri-k261758",
+  "product_name": "Embrace Vision Neonatal MRI System",
+  "k_number": "K261758",
+  "ref": "",
+  "udi_di": "",
+  "status": "needs_review",
+  "images": [
+    {
+      "file": "assets/embrace-vision-neonatal-mri-k261758-review-01.png",
+      "source_url": "https://aspectimaging.com/wp-content/uploads/2021/03/Embrace-Neonatal-MRI-System_no-bkgd_red-line-copy.png",
+      "source_page": "https://aspectimaging.com/clinical-imaging-2/",
+      "source_type": "official_product_page",
+      "publisher": "Aspect Imaging, Ltd.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:32:47+08:00",
+      "original_filename": "Embrace-Neonatal-MRI-System_no-bkgd_red-line-copy.png",
+      "mime": "image/png",
+      "width": 1080,
+      "height": 896,
+      "bytes": 552968,
+      "sha256": "6e66fcf7664663c7efb76656f3035abf96c5bf2f4ab914f6207d68af0e1497be",
+      "caption_zh": "Aspect Imaging Embrace Neonatal MRI 系统官方产品图（候选）",
+      "alt_zh": "Embrace Neonatal MRI 系统",
+      "identity_match": {
+        "model": "Embrace Vision Neonatal MRI System",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K261758",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A",
+      "review_note": "图片及文件名指向 Embrace Neonatal MRI System，未出现 Vision 标识，可能是同名系列不同版本；需确认是否 K261758 的 Embrace Vision。"
+    }
+  ],
+  "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：图片及文件名指向 Embrace Neonatal MRI System，未出现 Vision 标识，可能是同名系列不同版本；需确认是否 K261758 的 Embrace Vision。",
+  "review_status": "pending_founder_review",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

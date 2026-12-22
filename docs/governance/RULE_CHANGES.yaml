@@ -81,3 +81,10 @@ changes:
     paths:
       - .github/workflows/governance.yml
       - tools/governance/gen_views.py
+  - change_id: RC-0009
+    date: "2026-12-22"
+    decision_id: GOV-0009
+    approved_by: ChazY11
+    reason: "Founder-directed MedRadar fleet-200 media task (2026-12-22): classify docs/flagship-fleet/** under a dedicated flagship_product_media source so the 200 per-product media-index manifests and provenance-tagged official/FDA media assets pass check_licence. No existing gate or source classification is weakened."
+    paths:
+      - docs/governance/DATA_LICENSES.yaml

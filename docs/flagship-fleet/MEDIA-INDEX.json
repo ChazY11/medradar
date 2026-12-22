@@ -1,0 +1,1821 @@
+{
+  "schema": "flagship-fleet-media-index-all-v1",
+  "generated_at": "2026-12-22T14:49:17+08:00",
+  "total": 200,
+  "counts": {
+    "official_image_found": 24,
+    "regulatory_image_found": 1,
+    "no_official_image": 161,
+    "needs_review": 14,
+    "blocked": 0
+  },
+  "source_grade_counts": {
+    "A": 43,
+    "B": 2,
+    "C": 2
+  },
+  "images_total": 47,
+  "total_asset_bytes": 16259951,
+  "rows": [
+    {
+      "slug": "accuro-3s-needle-guide-kit-k261014",
+      "product_name": "Accuro® 3S Needle Guide Kit",
+      "k_number": "K261014",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/accuro-3s-needle-guide-kit-k261014/media-index.json",
+      "notes": "已访问官方候选页 https://rivannamedical.com/rivanna-announces-fda-clearance-of-accuro-3s-needle-guide-kit/（RIVANNA announces FDA clearance of Accuro 3S Needle Guide Kit - Rivanna Medical），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "acist-pro-diagnostic-019304-processing-k252653",
+      "product_name": "ACIST Pro Diagnostic System",
+      "k_number": "K252653",
+      "status": "official_image_found",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/acist-pro-diagnostic-019304-processing-k252653/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。"
+    },
+    {
+      "slug": "cochlear-osia-3-i-sound-k260902",
+      "product_name": "Cochlear® Osia® 3 Sound Processor Cover Petrol",
+      "k_number": "K260902",
+      "status": "needs_review",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/cochlear-osia-3-i-sound-k260902/media-index.json",
+      "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：图片为 FDA 记录 brand 字段对应的保护套附件，不是 Osia 3 声音处理器整机；需 Founder 确认页面是否接受附件图。"
+    },
+    {
+      "slug": "concerto-versa-detachable-coil-k261866",
+      "product_name": "Concerto Versa Detachable Coil",
+      "k_number": "K261866",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/concerto-versa-detachable-coil-k261866/media-index.json",
+      "notes": "已访问官方候选页 https://www.medtronic.com/content/dam/medtronic-wide/public/united-states/products/cardiac-vascular/cardiovascular/peripheral-embolization/concerto-versa-detachable-coil-brochure.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "dynamis-robotic-surgical-k260369",
+      "product_name": "Dynamis Robotic Surgical System",
+      "k_number": "K260369",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/dynamis-robotic-surgical-k260369/media-index.json",
+      "notes": "已访问官方候选页 https://lemsurgical.com/（LEM Surgical • Next Generation Robotic Surgical Systems），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "epiq-inspira-series-diagnostic-ultrasound-k262548",
+      "product_name": "EPIQ Inspira Series Diagnostic Ultrasound System; Affiniti Series Diagnostic Ultrasound System",
+      "k_number": "K262548",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/epiq-inspira-series-diagnostic-ultrasound-k262548/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "inno-switch-laparoscopic-instruments-k252535",
+      "product_name": "Inno-Switch Laparoscopic Instruments",
+      "k_number": "K252535",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/inno-switch-laparoscopic-instruments-k252535/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "jada-jada-2002-k253642",
+      "product_name": "JADA System",
+      "k_number": "K253642",
+      "status": "needs_review",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/jada-jada-2002-k253642/media-index.json",
+      "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：图片为 Organon 官方媒体资料包中的操作示意组图，含线稿与示意元素，不是清晰整机产品照；需复核是否适合页面。"
+    },
+    {
+      "slug": "ligasure-ras-maryland-jaw-vessel-k261070",
+      "product_name": "LigaSure RAS Maryland Jaw Vessel Sealer/Divider, Nano-coated",
+      "k_number": "K261070",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/ligasure-ras-maryland-jaw-vessel-k261070/media-index.json",
+      "notes": "已访问官方候选页 https://www.medtronic.com/content/dam/medtronic-wide/public/canada/products/surgical-energy/vessel-sealing/ligasure-ras-maryland-info-sheet-fr-ca.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "lithovue-elite-digital-flexible-ureteroscope-k261153",
+      "product_name": "LithoVue Elite Digital Flexible Ureteroscope System",
+      "k_number": "K261153",
+      "status": "official_image_found",
+      "image_count": 2,
+      "manifest": "docs/flagship-fleet/lithovue-elite-digital-flexible-ureteroscope-k261153/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。"
+    },
+    {
+      "slug": "medical-monitor-40ht513d-k261213",
+      "product_name": "LG",
+      "k_number": "K261213",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/medical-monitor-40ht513d-k261213/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "memo-4d-curve-semirigid-mitral-k261707",
+      "product_name": "Memo 4D Curve",
+      "k_number": "K261707",
+      "status": "official_image_found",
+      "image_count": 2,
+      "manifest": "docs/flagship-fleet/memo-4d-curve-semirigid-mitral-k261707/media-index.json",
+      "notes": "来自 CORCYM 官方 MEMO 平台产品手册 PDF 第10、11页（Memo 4D Curve 专页）；B 级证据。"
+    },
+    {
+      "slug": "millipede88-access-catheter-k253901",
+      "product_name": "Millipede88 Access Catheter",
+      "k_number": "K253901",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/millipede88-access-catheter-k253901/media-index.json",
+      "notes": "已访问官方候选页 https://www.perfuze.com/clinical-evidence（Clinical Evidence | Perfuze），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "mobilelink-acetabular-cup-40mm-id-k261009",
+      "product_name": "MobileLink Acetabular Cup System",
+      "k_number": "K261009",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/mobilelink-acetabular-cup-40mm-id-k261009/media-index.json",
+      "notes": "已访问官方候选页 https://www.link-ortho.com/for-the-physician/products/product-filter/detail/mobilelink（LINK - 404），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "nd-needle-guidance-k262474",
+      "product_name": "ND Needle Guidance System",
+      "k_number": "K262474",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/nd-needle-guidance-k262474/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "omnifit-20-series-i-insert-k261624",
+      "product_name": "Omnifit",
+      "k_number": "K261624",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/omnifit-20-series-i-insert-k261624/media-index.json",
+      "notes": "已访问官方候选页 https://ifu.stryker.com.br/documentos/download/846（LINK - 404），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "sphincterotome-k260962",
+      "product_name": "Sphincterotome",
+      "k_number": "K260962",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/sphincterotome-k260962/media-index.json",
+      "notes": "已访问官方候选页 http://www.taewoongmedical.com/data/bbsData/17459035422.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "symbia-pro-specta-q3-11364751-k261315",
+      "product_name": "Symbia Pro.specta X3",
+      "k_number": "K261315",
+      "status": "needs_review",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/symbia-pro-specta-q3-11364751-k261315/media-index.json",
+      "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：官方产品页为 Symbia Pro.specta 通用页面，页面文本未明确标出 K261315 对应的 X3 配置；需确认具体配置。"
+    },
+    {
+      "slug": "tri-staple-2-0-black-k253527",
+      "product_name": "Tri-Staple 2.0 Black Circular Reload 21mm Extra Thick (SIGCIR21XT); Tri-Staple 2.0 Black Circular Reload 25mm Extra Thick (SIGCIR25XT)",
+      "k_number": "K253527",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/tri-staple-2-0-black-k253527/media-index.json",
+      "notes": "已访问官方候选页 https://www.medtronic.com/content/dam/medtronic-wide/public/asia-pacific/japan/products/surgical-stapling/signia-circular-catalog-ja.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "vivid-explorer-vivid-advanced-vivid-k261313",
+      "product_name": "Vivid Explorer/Vivid Advanced/Vivid Focus",
+      "k_number": "K261313",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/vivid-explorer-vivid-advanced-vivid-k261313/media-index.json",
+      "notes": "检索到制造商官方 PDF 候选，但未能在其中提取到与具体型号明确匹配的可用产品图。"
+    },
+    {
+      "slug": "4dm-k260879",
+      "product_name": "4DM",
+      "k_number": "K260879",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/4dm-k260879/media-index.json",
+      "notes": "已访问官方候选页 https://www.inviasolutions.com/_files/ugd/4c32fd_f18e4b086b464c50ae38e8813445762f.pdf（404 Not Found），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "4k-camera-head-olympus-ch-k262079",
+      "product_name": "4K Camera Head OLYMPUS CH-S700-08-LB",
+      "k_number": "K262079",
+      "status": "official_image_found",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/4k-camera-head-olympus-ch-k262079/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。"
+    },
+    {
+      "slug": "access-nt-probnp-k262109",
+      "product_name": "Access NT-proBNP",
+      "k_number": "K262109",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/access-nt-probnp-k262109/media-index.json",
+      "notes": "已访问官方候选页 https://www.beckmancoulter.com/it/solutions/cardiovascular-disease（Cardiovascular Diagnostic Solutions and Assay Menu | Beckman Coulter），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "ai-contouring-va10a-k261306",
+      "product_name": "AI Contouring (VA10A)",
+      "k_number": "K261306",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/ai-contouring-va10a-k261306/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "air-compression-massager-hy-1165-k260529",
+      "product_name": "Air Compression Massager (HY-1165)",
+      "k_number": "K260529",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/air-compression-massager-hy-1165-k260529/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "alians-forearm-k262649",
+      "product_name": "Alians Forearm",
+      "k_number": "K262649",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/alians-forearm-k262649/media-index.json",
+      "notes": "已访问官方候选页 https://newcliptechnics.es/soluciones-de-osteosintesis/miembros-superiores/（Miembros superiores - Newclip Technics），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "anti-snoring-mouthpiece-l09-bb-k262104",
+      "product_name": "Anti Snoring Mouthpiece (L09-BB, L09-PP, L09-TB, L09-BT, L09-TP, L09-PT, L09-TT)",
+      "k_number": "K262104",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/anti-snoring-mouthpiece-l09-bb-k262104/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "aperio-gt-450-dx-aperio-k253554",
+      "product_name": "Aperio GT 450 DX; Aperio GT 180 DX",
+      "k_number": "K253554",
+      "status": "regulatory_image_found",
+      "image_count": 2,
+      "manifest": "docs/flagship-fleet/aperio-gt-450-dx-aperio-k253554/media-index.json",
+      "notes": "FDA 510(k) Summary 明确标注 Device Photo 的 Aperio GT 450 DX 整机图（第9、14页）；C 级监管文件图，原图分辨率低于 500px 建议值，保留原始提取尺寸。"
+    },
+    {
+      "slug": "apro-35-swift-catheter-k262392",
+      "product_name": "APRO 35 Swift Catheter",
+      "k_number": "K262392",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/apro-35-swift-catheter-k262392/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "aries-anterior-cervical-plate-systems-k252776",
+      "product_name": "ARIES Anterior Cervical Plate Systems",
+      "k_number": "K252776",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/aries-anterior-cervical-plate-systems-k252776/media-index.json",
+      "notes": "已访问官方候选页 https://www.decansmedical.com/cervical-spine-solutions/（隐私设置错误），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "arm-type-fully-automatic-digital-k253425",
+      "product_name": "Arm-type Fully Automatic Digital Blood Pressure Monitor (DBP-6194-P,DBP-6294B-P,DBP-6195P,DBP-6295B-P, DBP-6196P,DBP-6296B-P,DBP-61E1-P, DBP-62E1B-P,DBP-62E3B-P,DBP-61E2-P,DBP-62E2B-P,DBP-61E3-P,DBP-6173-P,DBP-6273B-P,DBP-6179-P,DBP-6279B-P)",
+      "k_number": "K253425",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/arm-type-fully-automatic-digital-k253425/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "arthrex-beaming-k262975",
+      "product_name": "Arthrex Beaming System",
+      "k_number": "K262975",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/arthrex-beaming-k262975/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "arthrex-sterile-val-val-kreulock-k260809",
+      "product_name": "Arthrex Sterile VAL and VAL KreuLock Compression Screw System",
+      "k_number": "K260809",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/arthrex-sterile-val-val-kreulock-k260809/media-index.json",
+      "notes": "已访问官方候选页 https://www.arthrex.io/resources/surgical-technique-guide/mmEwarJ3jU2FUAFEsvY2Sw/titanium-volar-distal-radius-plating-system（Arthrex.com），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "arthrotak-tendon-anchor-kit-k262809",
+      "product_name": "ArthroTAK Tendon Anchor Kit",
+      "k_number": "K262809",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/arthrotak-tendon-anchor-kit-k262809/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "atellica-ch-acetaminophen-2-actm-k261364",
+      "product_name": "Atellica CH Acetaminophen 2 (ACTM)",
+      "k_number": "K261364",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/atellica-ch-acetaminophen-2-actm-k261364/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "augment-off-axis-instrument-k261683",
+      "product_name": "Augment Off-Axis Instrument System",
+      "k_number": "K261683",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/augment-off-axis-instrument-k261683/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "bariatric-heavy-duty-wheelchair-yj-k260141",
+      "product_name": "Bariatric Heavy Duty Wheelchair (YJ-010V, YJ-010C)",
+      "k_number": "K260141",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/bariatric-heavy-duty-wheelchair-yj-k260141/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "bau-mer-surgical-gowns-cop01-k260725",
+      "product_name": "BAÜMER Surgical Gowns (COP01, COP04, COP05, COP10)",
+      "k_number": "K260725",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/bau-mer-surgical-gowns-cop01-k260725/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "beddot-g1-k253274",
+      "product_name": "BedDot (G1)",
+      "k_number": "K253274",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/beddot-g1-k253274/media-index.json",
+      "notes": "已访问官方候选页 https://intelligentdots.com/（BedDot — Contactless Monitoring Made Simple | Intelligent Dots），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "biowave-biowraps-k261522",
+      "product_name": "BioWave BioWraps",
+      "k_number": "K261522",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/biowave-biowraps-k261522/media-index.json",
+      "notes": "已访问官方候选页 https://biowave.com/wp-content/uploads/2026/02/QRG-SILVER-Hand-Wrist-BioWrap-v5.1-240925.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "bluex-cervical-expandable-cage-k262489",
+      "product_name": "BluEX Cervical Expandable Cage System",
+      "k_number": "K262489",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/bluex-cervical-expandable-cage-k262489/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "bp-go-bpp-855-k261061",
+      "product_name": "BP Go (BPP-855)",
+      "k_number": "K261061",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/bp-go-bpp-855-k261061/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "brain20-brain20-k253301",
+      "product_name": "BraiN20® (BraiN20)",
+      "k_number": "K253301",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/brain20-brain20-k253301/media-index.json",
+      "notes": "已访问官方候选页 https://www.tibtimeisbrain.com/?trk=article-ssr-frontend-pulse_little-text-block（Brain20: a real-time neurological monitoring device - Time Is Brain），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "briefcase-triage-k261317",
+      "product_name": "BriefCase-Triage",
+      "k_number": "K261317",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/briefcase-triage-k261317/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "btl-899tt-k252963",
+      "product_name": "BTL-899TT",
+      "k_number": "K252963",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/btl-899tt-k252963/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "careflux-h60-careflux-h70-careflux-k261267",
+      "product_name": "Careflux H60;Careflux H70;Careflux V500",
+      "k_number": "K261267",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/careflux-h60-careflux-h70-careflux-k261267/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "cerasmart-forte-k262202",
+      "product_name": "Cerasmart Forte",
+      "k_number": "K262202",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/cerasmart-forte-k262202/media-index.json",
+      "notes": "已访问官方候选页 http://www.gcamerica.com/lab/products/CERASMART/Canadian%20PR%20CERASMART.pdf（Dental Lab Equipment & Material Supplies Online | GC America），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "ceribell-neurology-review-software-k260998",
+      "product_name": "Ceribell Neurology Review Software",
+      "k_number": "K260998",
+      "status": "needs_review",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/ceribell-neurology-review-software-k260998/media-index.json",
+      "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：官方页面为 EEG Portal 通用界面，未明确与 K260998 Neurology Review Software 当前版本一致；需复核。"
+    },
+    {
+      "slug": "clearsafe-closed-k261041",
+      "product_name": "ClearSafe Closed System",
+      "k_number": "K261041",
+      "status": "official_image_found",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/clearsafe-closed-k261041/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。"
+    },
+    {
+      "slug": "cobas-ct-ng-use-on-k260917",
+      "product_name": "cobas CT/NG for use on the cobas 5800/6800/8800 systems; cobas TV/MG for use on the cobas 5800/6800/8800 systems",
+      "k_number": "K260917",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/cobas-ct-ng-use-on-k260917/media-index.json",
+      "notes": "已访问官方候选页 https://elabdoc-prod.roche.com/vn/vi-vn/products/PID00000154（Roche | eLabDoc），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "cobas-strep-a-nucleic-acid-k260047",
+      "product_name": "cobas Strep A Nucleic acid test for use on the cobas Liat System (07341911190); cobas Strep A Quality Control Kit (07402678190)",
+      "k_number": "K260047",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/cobas-strep-a-nucleic-acid-k260047/media-index.json",
+      "notes": "已访问官方候选页 https://elabdoc-prod.roche.com/eLD/api/downloads/ff765047-8f37-f111-3291-005056a772fd?countryIsoCode=es（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "collagen-wound-powder-k260596",
+      "product_name": "Collagen Wound Powder",
+      "k_number": "K260596",
+      "status": "official_image_found",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/collagen-wound-powder-k260596/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。 官方产品页名称为 Connext；页面明确说明其为纯化低 pH I 型牛胶原伤口粉末，与 K260596 Collagen Wound Powder 描述一致。"
+    },
+    {
+      "slug": "corra-cervical-plating-k262149",
+      "product_name": "corra® cervical plating system",
+      "k_number": "K262149",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/corra-cervical-plating-k262149/media-index.json",
+      "notes": "已访问官方候选页 https://carlsmed.com/（Carlsmed），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "corvista-pcwp-add-on-k253576",
+      "product_name": "CorVista System® with PCWP Add-On",
+      "k_number": "K253576",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/corvista-pcwp-add-on-k253576/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "cranius-plate-k261058",
+      "product_name": "CraniUS Plate",
+      "k_number": "K261058",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/cranius-plate-k261058/media-index.json",
+      "notes": "已访问官方候选页 https://craniustherapeutics.com/news?article=second-fda-clearance-neuropass-3-patent（News & Accolades | CraniUS Therapeutics），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "cube-4d-navigation-virtueye-pro-k261540",
+      "product_name": "Cube 4D Navigation System, VirtuEye Pro",
+      "k_number": "K261540",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/cube-4d-navigation-virtueye-pro-k261540/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "cxrdetectai-k253751",
+      "product_name": "CXRDetectAI",
+      "k_number": "K253751",
+      "status": "official_image_found",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/cxrdetectai-k253751/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。"
+    },
+    {
+      "slug": "danumed-stomameter-k262038",
+      "product_name": "danumed StomaMeter",
+      "k_number": "K262038",
+      "status": "official_image_found",
+      "image_count": 2,
+      "manifest": "docs/flagship-fleet/danumed-stomameter-k262038/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。"
+    },
+    {
+      "slug": "dentca-tru-flexible-k261474",
+      "product_name": "DENTCA Tru Flexible",
+      "k_number": "K261474",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/dentca-tru-flexible-k261474/media-index.json",
+      "notes": "已访问官方候选页 http://legacy.dentca.com/sites/dentca/files/product/Directions%20for%20Use%20-Dentca%20Denture%20Teeth_Final.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "depuy-attune-knee-k252887",
+      "product_name": "DePuy ATTUNE Knee System",
+      "k_number": "K252887",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/depuy-attune-knee-k252887/media-index.json",
+      "notes": "已访问官方候选页 https://www.qa.mtdx.jnjmedtech.com/en-US/products/attune-revision-knee-system（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "dess-dental-smart-solutions-k260564",
+      "product_name": "DESS Dental Smart Solutions",
+      "k_number": "K260564",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/dess-dental-smart-solutions-k260564/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "dexcom-g7-continuous-glucose-monitoring-k261402",
+      "product_name": "Dexcom G7 Continuous Glucose Monitoring System;Dexcom G7 15 Day Continuous Glucose Monitoring System",
+      "k_number": "K261402",
+      "status": "official_image_found",
+      "image_count": 2,
+      "manifest": "docs/flagship-fleet/dexcom-g7-continuous-glucose-monitoring-k261402/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。 图片为官方配套应用界面，已在 caption 明确标注，非传感器实物照。"
+    },
+    {
+      "slug": "discreetduo-flow-wearable-breast-pump-k260259",
+      "product_name": "DiscreetDuo Flow Wearable Breast Pump (Model S3)",
+      "k_number": "K260259",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/discreetduo-flow-wearable-breast-pump-k260259/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "drainage-catheter-k254179",
+      "product_name": "Drainage Catheter",
+      "k_number": "K254179",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/drainage-catheter-k254179/media-index.json",
+      "notes": "已访问官方候选页 https://en.canyonmedical.com.cn/col5/（Canyon Medical Inc.），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "ds-footankle-16ch-1-5t-k262294",
+      "product_name": "dS FootAnkle 16Ch 1.5T;dS FootAnkle 16Ch 3.0T;dS HiRes Hand/Wrist 16Ch 1.5T;dS HiRes Hand/Wrist 16CH 3.0T;dS Small Extremity 16Ch 1.5T;dS Small Extremity 16Ch 3.0T",
+      "k_number": "K262294",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/ds-footankle-16ch-1-5t-k262294/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "ecg-analysis-software-aitialvsd-k254302",
+      "product_name": "ECG Analysis Software (AiTiALVSD)",
+      "k_number": "K254302",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/ecg-analysis-software-aitialvsd-k254302/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "elecsys-phospho-tau-217p-plasma-k261686",
+      "product_name": "Elecsys Phospho-Tau (217P) Plasma",
+      "k_number": "K261686",
+      "status": "official_image_found",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/elecsys-phospho-tau-217p-plasma-k261686/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。"
+    },
+    {
+      "slug": "electric-nasal-aspirator-bc027-bc030-k260473",
+      "product_name": "Electric nasal aspirator (BC027, BC030, BC033, BC035, BC035B)",
+      "k_number": "K260473",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/electric-nasal-aspirator-bc027-bc030-k260473/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "electric-wheelchair-d03-k261354",
+      "product_name": "Electric wheelchair (D03)",
+      "k_number": "K261354",
+      "status": "needs_review",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/electric-wheelchair-d03-k261354/media-index.json",
+      "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：官方页面为 A03D Electric Wheelchair，但图片文件名为 Power-Wheelchair-B 且 alt 为空，未确认与 D03 一致。"
+    },
+    {
+      "slug": "electric-wheelchair-xw-ly007-k261164",
+      "product_name": "Electric wheelchair (XW-LY007 )",
+      "k_number": "K261164",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/electric-wheelchair-xw-ly007-k261164/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "eleos-nanocept-technology-limb-salvage-k253066",
+      "product_name": "ELEOS with NanoCept® Technology Limb Salvage System",
+      "k_number": "K253066",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/eleos-nanocept-technology-limb-salvage-k253066/media-index.json",
+      "notes": "已访问官方候选页 https://onkossurgical.com/onkos-surgical-announces-500th-nanocept-case-utilizing-eleos-limb-salvage-system/（Onkos Surgical® Announces 500th NanoCept® Case Utilizing ELEOS™ Limb Salvage Sys），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "embrace-vision-neonatal-mri-k261758",
+      "product_name": "Embrace Vision Neonatal MRI System",
+      "k_number": "K261758",
+      "status": "needs_review",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/embrace-vision-neonatal-mri-k261758/media-index.json",
+      "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：图片及文件名指向 Embrace Neonatal MRI System，未出现 Vision 标识，可能是同名系列不同版本；需确认是否 K261758 的 Embrace Vision。"
+    },
+    {
+      "slug": "empatica-health-monitoring-platform-parkinso-k260374",
+      "product_name": "Empatica Health Monitoring Platform for Parkinson's Disease Monitoring; EmbracePlus; EmbraceMini; Empatica Care; PKG Monitor by Empatica; Care Portal",
+      "k_number": "K260374",
+      "status": "official_image_found",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/empatica-health-monitoring-platform-parkinso-k260374/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。"
+    },
+    {
+      "slug": "enobio-dx-enobio-dx-8-k261604",
+      "product_name": "Enobio Dx (Enobio Dx 8);Enobio Dx (Enobio Dx 20);Enobio Dx (Enobio Dx 32)",
+      "k_number": "K261604",
+      "status": "official_image_found",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/enobio-dx-enobio-dx-8-k261604/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。 官方 Enobio Dx 页面明确标注 FDA-cleared K261604；图片为页面中的受试者佩戴使用图。"
+    },
+    {
+      "slug": "evolution-am-biofoam-tibial-k253728",
+      "product_name": "EVOLUTION® AM BIOFOAM® Tibial System",
+      "k_number": "K253728",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/evolution-am-biofoam-tibial-k253728/media-index.json",
+      "notes": "已访问官方候选页 https://www.microport.com.cn/products/newpath/newpath17495402506485/500.html（膝关节系统-微创｜微创医疗器械-微创高端医疗器械集团），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "eye-recovery-pro-ph-e03-k261602",
+      "product_name": "Eye Recovery Pro (PH-e03)",
+      "k_number": "K261602",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/eye-recovery-pro-ph-e03-k261602/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "facial-beauty-facial-mask-led-k260767",
+      "product_name": "Facial Beauty Device (Facial Mask LED Beauty Device A-901; Facial LED & EMS Beauty Device A-902; Facial Mask LED & EMS Beauty Device A-907)",
+      "k_number": "K260767",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/facial-beauty-facial-mask-led-k260767/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "fama-male-latex-condoms-aqueous-k262108",
+      "product_name": "FAMA Male Latex Condoms  Aqueous Lubricant (Ultra-thin);FAMA Male Latex Condoms  Aqueous Lubricant (Plain);FAMA Male Latex Condoms  Aqueous Lubricant (Ribbed);FAMA Male Latex Condoms  Aqueous Lubricant (Dotted);FAMA Male Latex Condoms  Aqueous Lubricant (Non-regular Shaped);MO Male Latex Condoms  Aqueous Lubricant (Ultra-thin);MO Male Latex Condoms  Aqueous Lubricant (Plain);MO Male Latex Condoms  Aqueous Lubricant (Ribbed);MO Male Latex Condoms  Aqueous Lubricant (Dotted);MO",
+      "k_number": "K262108",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/fama-male-latex-condoms-aqueous-k262108/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "fct-istream-phase-2-k253836",
+      "product_name": "FCT iStream Phase 2",
+      "k_number": "K253836",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/fct-istream-phase-2-k253836/media-index.json",
+      "notes": "已访问官方候选页 https://healthcaresolutions-us.fujifilm.com/wp-content/uploads/2024/10/Fujifilm-FCT-iStream-Brochure_DOC-0061253-A.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "flexitouch-plus-advanced-pneumatic-compressi-k253555",
+      "product_name": "Flexitouch® Plus Advanced Pneumatic Compression System",
+      "k_number": "K253555",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/flexitouch-plus-advanced-pneumatic-compressi-k253555/media-index.json",
+      "notes": "已访问官方候选页 https://tactilemedical.com/wp-content/uploads/2025/11/Flexitouch-Plus-How-it-Works-Brochure-for-Head-and-Neck-Treatment_701934-001-Rev-C.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "freedom-total-knee-e-poly-k261563",
+      "product_name": "Freedom Total Knee System (E-Poly Tibial Liners)",
+      "k_number": "K261563",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/freedom-total-knee-e-poly-k261563/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "fujifilm-processor-ep-8000-balloon-k261880",
+      "product_name": "FUJIFILM Processor EP-8000;Balloon Controller PB-30;Endoscopy Support Program EW10-VM01",
+      "k_number": "K261880",
+      "status": "official_image_found",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/fujifilm-processor-ep-8000-balloon-k261880/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。"
+    },
+    {
+      "slug": "fule-vertebroplasty-balloon-catheter-k260203",
+      "product_name": "Fule Vertebroplasty Balloon Catheter",
+      "k_number": "K260203",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/fule-vertebroplasty-balloon-catheter-k260203/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "genesisx-rmn-k262744",
+      "product_name": "GenesisX RMN",
+      "k_number": "K262744",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/genesisx-rmn-k262744/media-index.json",
+      "notes": "检索到官方候选 URL，但本轮未完成浏览器逐图核验；按规则不作为官方图引用。"
+    },
+    {
+      "slug": "geniant-cranial-navigated-neurosurgical-posi-k253856",
+      "product_name": "Geniant Cranial (Navigated Neurosurgical Positioning Robot)",
+      "k_number": "K253856",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/geniant-cranial-navigated-neurosurgical-posi-k253856/media-index.json",
+      "notes": "已访问官方候选页 https://geniant.kohyoung.com/geniant-cranial/（Robotic Guidance Platform | Stereotactic Accuracy），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "grappler-suture-anchor-k262047",
+      "product_name": "Grappler Suture Anchor System",
+      "k_number": "K262047",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/grappler-suture-anchor-k262047/media-index.json",
+      "notes": "已访问官方候选页 http://paragon28.com/app/uploads/2024/03/GSAA-01-Rev-A_Grappler-Suture-Anchor-System-Brochure-1.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "hand-held-dental-x-ray-k260795",
+      "product_name": "Hand-held Dental X-ray System (HyperLight-M)",
+      "k_number": "K260795",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/hand-held-dental-x-ray-k260795/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "harmony-referral-harmony-oct-viewer-k253893",
+      "product_name": "Harmony Referral System with Harmony OCT Viewer (Octave)",
+      "k_number": "K253893",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/harmony-referral-harmony-oct-viewer-k253893/media-index.json",
+      "notes": "已访问官方候选页 https://topconhealthcare.eu/uploads/media/61eeb9b5e0101/user-quick-guide-harmony-referral-system-3-6-0-man00014en-rev-1-0.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "heartfocus-k260780",
+      "product_name": "HeartFocus",
+      "k_number": "K260780",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/heartfocus-k260780/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "histosonics-planning-tool-k252947",
+      "product_name": "HistoSonics® Planning Tool",
+      "k_number": "K252947",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/histosonics-planning-tool-k252947/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "horizon-8af-integrated-oxy-module-k261438",
+      "product_name": "HORIZON 8AF (Integrated OXY MODULE 8AF and Horizon CVR) (US5305)",
+      "k_number": "K261438",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/horizon-8af-integrated-oxy-module-k261438/media-index.json",
+      "notes": "已访问官方候选页 https://www.eurosets.com/en/product/horizon/（www.eurosets.com），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "hoya-illumina-sorafilcon-a-daily-k261812",
+      "product_name": "HOYA Illumina (sorafilcon A) Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Toric Daily Disposable Soft Contact Lens; HOYA Illumina (sorafilcon A) Multifocal Daily Disposable Soft Contact Lens",
+      "k_number": "K261812",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/hoya-illumina-sorafilcon-a-daily-k261812/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "id-now-influenza-a-b-k262747",
+      "product_name": "ID NOW Influenza A & B 2; ID NOW RSV; ID NOW Strep A 2; ID NOW COVID-19 2.0",
+      "k_number": "K262747",
+      "status": "official_image_found",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/id-now-influenza-a-b-k262747/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。 图片展示 ID NOW 分析仪平台硬件；K262747 为该平台系统软件更新，未展示软件版本界面。"
+    },
+    {
+      "slug": "ifuse-granite-onyx-implant-k262067",
+      "product_name": "iFuse Granite Onyx Implant System",
+      "k_number": "K262067",
+      "status": "needs_review",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/ifuse-granite-onyx-implant-k262067/media-index.json",
+      "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：官方图片 alt 与文件名匹配 iFuse Granite Onyx，但原始分辨率仅 220×921，短边低于 500px 建议值。"
+    },
+    {
+      "slug": "ilet-dosing-decision-software-k262763",
+      "product_name": "iLet Dosing Decision Software",
+      "k_number": "K262763",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/ilet-dosing-decision-software-k262763/media-index.json",
+      "notes": "已访问官方候选页 https://betabionics.com/wp-content/uploads/LA000110_F_iLet-Bionic-Pancreas-System-User-Guide.pdf（404 Not Found），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "inqwire-amplatz-guide-wire-k254137",
+      "product_name": "InQwire Amplatz Guide Wire",
+      "k_number": "K254137",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/inqwire-amplatz-guide-wire-k254137/media-index.json",
+      "notes": "已访问官方候选页 https://www.merit.com/wp-content/uploads/2023/11/InQwireAmplatz-SSCP0125_003.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "instant-view-hcg-combo-ii-k262299",
+      "product_name": "Instant-View® hCG Combo II Cassette Test",
+      "k_number": "K262299",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/instant-view-hcg-combo-ii-k262299/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "intense-pulsed-light-therapy-k261204",
+      "product_name": "Intense Pulsed Light Therapy Device",
+      "k_number": "K261204",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/intense-pulsed-light-therapy-k261204/media-index.json",
+      "notes": "已访问官方候选页 https://www.lefisepilation.com/contact-us/（Contact Us - LEFIS），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "karl-storz-tipcam1-rubina-k262547",
+      "product_name": "KARL STORZ TIPCAM1 Rubina",
+      "k_number": "K262547",
+      "status": "official_image_found",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/karl-storz-tipcam1-rubina-k262547/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。"
+    },
+    {
+      "slug": "kentrospine-viktr-mis-pedicle-screw-k252139",
+      "product_name": "Kentrospine Viktr-MIS® Pedicle screw system",
+      "k_number": "K252139",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/kentrospine-viktr-mis-pedicle-screw-k252139/media-index.json",
+      "notes": "已访问官方候选页 https://rivarpmedical.com/ifu/IFU%20-%20MIS%2002.pdf（rivarpmedical.com），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "lancet-k262211",
+      "product_name": "Lancet",
+      "k_number": "K262211",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/lancet-k262211/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "lancing-k262135",
+      "product_name": "Lancing device",
+      "k_number": "K262135",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/lancing-k262135/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "laport-k252985",
+      "product_name": "Laport",
+      "k_number": "K252985",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/laport-k252985/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "led-light-therapy-masks-led-k261370",
+      "product_name": "LED Light Therapy Masks (LED Face Mask Pulse (FAC06NA))",
+      "k_number": "K261370",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/led-light-therapy-masks-led-k261370/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "led-therapy-qlxy-01-k261673",
+      "product_name": "LED Therapy Device (QLXY-01)",
+      "k_number": "K261673",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/led-therapy-qlxy-01-k261673/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "lipipor-nlf1a-infusion-filter-lipipor-k261403",
+      "product_name": "Lipipor NLF1A Infusion Filter, Lipipor NLF2A & NLF2NTA Infusion Filters, Lipipor TNA2A Infusion Filter",
+      "k_number": "K261403",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/lipipor-nlf1a-infusion-filter-lipipor-k261403/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "lixi-lxosfm1-k253662",
+      "product_name": "LIXI (LXOSFM1)",
+      "k_number": "K253662",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/lixi-lxosfm1-k253662/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "luja-soft-k262045",
+      "product_name": "Luja Soft",
+      "k_number": "K262045",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/luja-soft-k262045/media-index.json",
+      "notes": "已访问官方候选页 https://www.coloplast.dk/Global/Denmark/Kontinens/Luja%20Male_datablad_2023_FINAL.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "lungflow-airway-catheter-k254037",
+      "product_name": "LungFlow Airway Catheter",
+      "k_number": "K254037",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/lungflow-airway-catheter-k254037/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "luofucon-wound-matrix-k254256",
+      "product_name": "LUOFUCON® Wound Matrix",
+      "k_number": "K254256",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/luofucon-wound-matrix-k254256/media-index.json",
+      "notes": "已访问官方候选页 https://en.foryoumedical.com/Products_xx04/22.html（Wound Matrix-FORYOU - LUOFUCON|DIMES），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "magnetom-free-max-magnetom-free-k260758",
+      "product_name": "MAGNETOM Free.Max; MAGNETOM Free.Star",
+      "k_number": "K260758",
+      "status": "needs_review",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/magnetom-free-max-magnetom-free-k260758/media-index.json",
+      "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：图片标注 RT Pro Edition，而 K260758 品牌字段为 MAGNETOM Free.Max / Free.Star；需确认版本配置对应关系。"
+    },
+    {
+      "slug": "maverix-cryo-biopsy-pro-mcb-k262420",
+      "product_name": "Maverix Cryo Biopsy Pro (MCB Pro) (MCBP-1000); Maverix Cryo Cartridge (CC-1000)",
+      "k_number": "K262420",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/maverix-cryo-biopsy-pro-mcb-k262420/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "mayumi-thrombectomy-k254035",
+      "product_name": "Mayumi Thrombectomy System",
+      "k_number": "K254035",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/mayumi-thrombectomy-k254035/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "megalodon-dynamic-compression-k261121",
+      "product_name": "Megalodon Dynamic Compression System",
+      "k_number": "K261121",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/megalodon-dynamic-compression-k261121/media-index.json",
+      "notes": "已访问官方候选页 https://paragon28.com/app/uploads/2020/01/P72-IFU-0001-REV-A.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "meticuly-patient-specific-cmf-solution-k253206",
+      "product_name": "METICULY Patient-specific CMF solution",
+      "k_number": "K253206",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/meticuly-patient-specific-cmf-solution-k253206/media-index.json",
+      "notes": "检索到制造商官方 PDF 候选，但未能在其中提取到与具体型号明确匹配的可用产品图。"
+    },
+    {
+      "slug": "microlife-digital-peak-flow-meter-k253180",
+      "product_name": "Microlife Digital Peak Flow Meter, Model PF200B (PF200B)",
+      "k_number": "K253180",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/microlife-digital-peak-flow-meter-k253180/media-index.json",
+      "notes": "检索到制造商官方 PDF 候选，但未能在其中提取到与具体型号明确匹配的可用产品图。"
+    },
+    {
+      "slug": "millipede-k262399",
+      "product_name": "Millipede System",
+      "k_number": "K262399",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/millipede-k262399/media-index.json",
+      "notes": "检索到制造商官方 PDF 候选，但未能在其中提取到与具体型号明确匹配的可用产品图。"
+    },
+    {
+      "slug": "mistral-air-warming-k261437",
+      "product_name": "Mistral-Air® Warming System",
+      "k_number": "K261437",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/mistral-air-warming-k261437/media-index.json",
+      "notes": "已访问官方候选页 https://www.tsc-life.com/content/uploads/2025/02/INT-R778-EN-7-1124-MA1200-QC-xx-Mistral-Air-User-Manual-English.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "mowana-auto-duo-k261266",
+      "product_name": "MOWANA Auto Duo",
+      "k_number": "K261266",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/mowana-auto-duo-k261266/media-index.json",
+      "notes": "已访问官方候选页 https://pentamaster.listedcompany.com/misc/Investor_Presentation_Material_MAR2025_FINAL.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "mpa-max-adhesive-k262252",
+      "product_name": "MPa Max adhesive",
+      "k_number": "K262252",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/mpa-max-adhesive-k262252/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "mpact-3d-metal-foam-k253630",
+      "product_name": "Mpact 3D Metal Foam",
+      "k_number": "K253630",
+      "status": "needs_review",
+      "image_count": 2,
+      "manifest": "docs/flagship-fleet/mpact-3d-metal-foam-k253630/media-index.json",
+      "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：官方页面为 MPACT 系统通用页；图片 alt 为 Mpact 3D Metal Two-hole，未明确 Foam 子型号；需确认 K253630 对应 Cup/Apricot/F-Cage。 同上，需确认 Foam 子型号。"
+    },
+    {
+      "slug": "mucover-proposed-name-oral-wound-k253816",
+      "product_name": "MuCover (proposed name) Oral Wound Dressing",
+      "k_number": "K253816",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/mucover-proposed-name-oral-wound-k253816/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "multifunctional-wheelchair-yj-059-k261919",
+      "product_name": "Multifunctional wheelchair (YJ-059)",
+      "k_number": "K261919",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/multifunctional-wheelchair-yj-059-k261919/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "multiple-therapy-aesthetic-treatment-bhs-k243223",
+      "product_name": "Multiple therapy aesthetic treatment device (BHS 202 UNYQUE)",
+      "k_number": "K243223",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/multiple-therapy-aesthetic-treatment-bhs-k243223/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "myablation-guide-vc10a-k253264",
+      "product_name": "myAblation Guide (VC10A)",
+      "k_number": "K253264",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/myablation-guide-vc10a-k253264/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "natural-cycles-k253694",
+      "product_name": "Natural Cycles",
+      "k_number": "K253694",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/natural-cycles-k253694/media-index.json",
+      "notes": "已访问官方候选页 https://www.naturalcycles.com/ca/devices/garmin（Natural Cycles° x Garmin），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "northstar-mapping-map01-or-map01-k261119",
+      "product_name": "NorthStar Mapping System (MAP01 or MAP01-01)",
+      "k_number": "K261119",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/northstar-mapping-map01-or-map01-k261119/media-index.json",
+      "notes": "已访问官方候选页 https://imricor.com/wp-content/uploads/2026/06/300233-Rev-A-IFU-Advantage-MR-Greek-PRINT.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "noveos-specific-ige-sige-capture-k261027",
+      "product_name": "NOVEOS Specific IgE (sIgE); Capture Reagent F014, Soybean (Glycine max); Capture Reagent F017, Hazelnut (Corylus avellana); Capture Reagent F352, Ara h 8 PR-10, Peanut; Capture Reagent F423, Ara h 2, Peanut; Capture Reagent F447, Ara h 6, Peanut",
+      "k_number": "K261027",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/noveos-specific-ige-sige-capture-k261027/media-index.json",
+      "notes": "已访问官方候选页 https://www.hycorbiomedical.com/_files/ugd/389fc3_9db30cc6a796479f8450180ea96d7833.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "omni-directional-multi-unit-abutment-k254145",
+      "product_name": "Omni-Directional Multi-Unit Abutment System (Trade Name: Omnibut)",
+      "k_number": "K254145",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/omni-directional-multi-unit-abutment-k254145/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "otocompanion-version-1-0-k261725",
+      "product_name": "OtoCompanion (Version 1.0)",
+      "k_number": "K261725",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/otocompanion-version-1-0-k261725/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "peak-flow-meter-pf-10-k252802",
+      "product_name": "Peak Flow Meter (PF-10(BR-PEF231))",
+      "k_number": "K252802",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/peak-flow-meter-pf-10-k252802/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "pediatric-nailing-platform-femur-k261345",
+      "product_name": "Pediatric Nailing Platform  Femur",
+      "k_number": "K261345",
+      "status": "official_image_found",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/pediatric-nailing-platform-femur-k261345/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。"
+    },
+    {
+      "slug": "peerbridge-cor-mdx-cor-mdx-k253529",
+      "product_name": "Peerbridge COR MDx (Cor MDx)",
+      "k_number": "K253529",
+      "status": "official_image_found",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/peerbridge-cor-mdx-cor-mdx-k253529/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。"
+    },
+    {
+      "slug": "pegavision-toufilcon-b-daily-disposable-k261299",
+      "product_name": "Pegavision (Toufilcon B) Daily Disposable Soft (Hydrophilic) Contact Lenses; Pegavision (Toufilcon B) Soft (Hydrophilic) Contact Lenses",
+      "k_number": "K261299",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/pegavision-toufilcon-b-daily-disposable-k261299/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "pen-needle-ordinary-type-i-k262427",
+      "product_name": "Pen Needle (Ordinary Type I, Safety Type IIA, Safety Type IIB, Safety Type IIIA, Safety Type IIIB, Safety Type IV, Safety Type V, Ordinary Type VIA, Ordinary Type VIB, Ordinary Type VIC, Safety Type VII, Ordinary Type IB, Safety type VIII, Safety Type IX, Safety Type X, Ordinary Type XI, Safety Type XII)",
+      "k_number": "K262427",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/pen-needle-ordinary-type-i-k262427/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "perfadex-plus-k261644",
+      "product_name": "Perfadex Plus",
+      "k_number": "K261644",
+      "status": "official_image_found",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/perfadex-plus-k261644/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。"
+    },
+    {
+      "slug": "permatage-flowable-settable-hemostatic-bone-k261439",
+      "product_name": "Permatage Flowable, Settable Hemostatic Bone Paste",
+      "k_number": "K261439",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/permatage-flowable-settable-hemostatic-bone-k261439/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "picoremax-picoremax-k254199",
+      "product_name": "PicoreMax (PicoreMax)",
+      "k_number": "K254199",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/picoremax-picoremax-k254199/media-index.json",
+      "notes": "已访问官方候选页 https://www.bluecorecompany.com/（403 Forbidden），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "pinkslip-water-based-personal-lubricant-k261177",
+      "product_name": "PINKSLIP Water-Based Personal Lubricant and Moisturizer",
+      "k_number": "K261177",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/pinkslip-water-based-personal-lubricant-k261177/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "ponto-5-mini-ponto-5-k261142",
+      "product_name": "Ponto 5 Mini; Ponto 5 Superpower",
+      "k_number": "K261142",
+      "status": "official_image_found",
+      "image_count": 2,
+      "manifest": "docs/flagship-fleet/ponto-5-mini-ponto-5-k261142/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。"
+    },
+    {
+      "slug": "powder-free-blue-nitrile-examination-k260703",
+      "product_name": "Powder Free Blue Nitrile Examination Glove - Tested for Use with Chemotherapy Drugs and Fentanyl;Powder Free Black Nitrile Examination Glove - Tested for Use with Chemotherapy Drugs and Fentanyl",
+      "k_number": "K260703",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/powder-free-blue-nitrile-examination-k260703/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "powder-free-nitrile-examination-gloves-k261793",
+      "product_name": "Powder-free Nitrile Examination Gloves Tested for Use With Chemotherapy Drugs and Fentanyl Citrate (Blue and Black Color)",
+      "k_number": "K261793",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/powder-free-nitrile-examination-gloves-k261793/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "power-mobility-scooter-ma03-k262213",
+      "product_name": "Power Mobility Scooter (MA03)",
+      "k_number": "K262213",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/power-mobility-scooter-ma03-k262213/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "precice-max-precice-ankle-salvage-k261651",
+      "product_name": "Precice Max System and Precice Ankle Salvage System",
+      "k_number": "K261651",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/precice-max-precice-ankle-salvage-k261651/media-index.json",
+      "notes": "检索到制造商官方 PDF 候选，但未能在其中提取到与具体型号明确匹配的可用产品图。"
+    },
+    {
+      "slug": "profoject-safety-needle-profoject-syringe-k260514",
+      "product_name": "Profoject Safety Needle; Profoject Syringe with Safety Needle; Profoject Low Dead Space Syringe with Safety Needle",
+      "k_number": "K260514",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/profoject-safety-needle-profoject-syringe-k260514/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "prorib-fixation-k261892",
+      "product_name": "ProRib Fixation System",
+      "k_number": "K261892",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/prorib-fixation-k261892/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "pulmonex-ii-xenon-132-503-k253942",
+      "product_name": "Pulmonex II Xenon System (132-503)",
+      "k_number": "K253942",
+      "status": "official_image_found",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/pulmonex-ii-xenon-132-503-k253942/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。"
+    },
+    {
+      "slug": "quickvision-ultimate-rtms-k261228",
+      "product_name": "QuickVision Ultimate rTMS",
+      "k_number": "K261228",
+      "status": "needs_review",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/quickvision-ultimate-rtms-k261228/media-index.json",
+      "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：官方页面未出现 QuickVision 或 rTMS 字样；图片 alt 为 Brain Ultimate Neuronavigation cart；需确认与 QuickVision Ultimate rTMS 的对应关系。"
+    },
+    {
+      "slug": "radical-064-reperfusion-catheter-radical-k261089",
+      "product_name": "Radical 064 Reperfusion Catheter; Radical 076 Reperfusion Catheter; Radical Aspiration Tubing Kit",
+      "k_number": "K261089",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/radical-064-reperfusion-catheter-radical-k261089/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "radoncai-k253050",
+      "product_name": "RadOncAI",
+      "k_number": "K253050",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/radoncai-k253050/media-index.json",
+      "notes": "已访问官方候选页 https://www.informai.com/post/informai-announces-commercial-launch-of-radoncai-at-rsna-2026（InformAI Announces Commercial Launch of RadOncAI at RSNA 2026），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "remedy-poly-plus-snap-fit-k262290",
+      "product_name": "REMEDY POLY+PLUS SNAP FIT Acetabular Cup",
+      "k_number": "K262290",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/remedy-poly-plus-snap-fit-k262290/media-index.json",
+      "notes": "已访问官方候选页 https://osteoremedies.com/wp-content/uploads/2026/07/OST011_REMEDY-POLYPLUS-ACT-Cup_Surgeon-IFU_3-24-26_V2_Easy-Read-copy.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "reusable-smartpeg-k261987",
+      "product_name": "Reusable SmartPeg",
+      "k_number": "K261987",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/reusable-smartpeg-k261987/media-index.json",
+      "notes": "已访问官方候选页 https://www.osstell.com/app/uploads/SmartPegs-Online-PDF_20594-AEN_00.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "revision-2-k251417",
+      "product_name": "ReVISION 2",
+      "k_number": "K251417",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/revision-2-k251417/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "rezum-k262460",
+      "product_name": "Rezum System",
+      "k_number": "K262460",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/rezum-k262460/media-index.json",
+      "notes": "已访问官方候选页 https://www.bostonscientific.com/en-US/products/lithotripsy/rezum-water-vapor-therapy/rezum-procedure.html（Rezūm™ Water Vapor Therapy - Procedure - Boston Scientific），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "rx-1-sleep-k253148",
+      "product_name": "RX-1 Sleep",
+      "k_number": "K253148",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/rx-1-sleep-k253148/media-index.json",
+      "notes": "检索到制造商官方 PDF 候选，但未能在其中提取到与具体型号明确匹配的可用产品图。"
+    },
+    {
+      "slug": "seismiq-intravascular-lithotripsy-k260246",
+      "product_name": "SEISMIQ Intravascular Lithotripsy System",
+      "k_number": "K260246",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/seismiq-intravascular-lithotripsy-k260246/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "septalign-spln001-k260620",
+      "product_name": "SeptAlign (SPLN001)",
+      "k_number": "K260620",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/septalign-spln001-k260620/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "sequential-circulator-sc-4004-dl-k261807",
+      "product_name": "Sequential Circulator (SC-4004-DL, SC-4008-DL)",
+      "k_number": "K261807",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/sequential-circulator-sc-4004-dl-k261807/media-index.json",
+      "notes": "已访问官方候选页 http://compressionmsc.com/wp-content/uploads/2024/05/L-287-SC-4004-DL-SC-4008-DL-IFU-2-Rev-F-04-21-2023.docx.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "sine-monitoring-parkinson-s-disease-k253055",
+      "product_name": "Sine Monitoring Parkinsons Disease Tremor Dyskinesia Apple Watch (SMPDTDAW)",
+      "k_number": "K253055",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/sine-monitoring-parkinson-s-disease-k253055/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "single-use-digital-hysteroscope-gyut-k254294",
+      "product_name": "Single-use Digital Hysteroscope (GYUT-A 12.6- 0,  GYUT-A12.6- 12, GYUT-A 12.6- 22, GYUT-A 12.6- 30,  GYUT-A 14.4- 0, GYUT-A 14.4- 12,GYUT-A 14.4- 22,  GYUT-A 14.4- 30, GYUT-B 15- 0, GYUT-B 15- 12,  GYUT-B 15-22, GYUT-B 15- 30)",
+      "k_number": "K254294",
+      "status": "needs_review",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/single-use-digital-hysteroscope-gyut-k254294/media-index.json",
+      "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：图片来自制造商区域站点，alt 仅为 Single-use Hysteroscope，未出现 GYUT 具体型号/REF；需确认型号一致。"
+    },
+    {
+      "slug": "single-use-video-flexible-ureterorenoscope-k262488",
+      "product_name": "Single-Use Video Flexible Ureterorenoscope (RP-U-C06R9, RP-U-C06R3, RP-U-C06S9, RP-U-C06S3)",
+      "k_number": "K262488",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/single-use-video-flexible-ureterorenoscope-k262488/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "sk-knee-k253961",
+      "product_name": "SK Knee System",
+      "k_number": "K253961",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/sk-knee-k253961/media-index.json",
+      "notes": "检索到制造商官方 PDF 候选，但未能在其中提取到与具体型号明确匹配的可用产品图。"
+    },
+    {
+      "slug": "smartct-r3-0-l10-k253670",
+      "product_name": "SmartCT (R3.0 (L10))",
+      "k_number": "K253670",
+      "status": "needs_review",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/smartct-r3-0-l10-k253670/media-index.json",
+      "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：页面为 SmartCT Angio 产品页，图片为软件界面；未明确标出 R3.0 L10 版本，需确认版本一致。"
+    },
+    {
+      "slug": "smartspectra-vital-signs-monitor-1-k254169",
+      "product_name": "SmartSpectra Vital Signs Monitor 1.0",
+      "k_number": "K254169",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/smartspectra-vital-signs-monitor-1-k254169/media-index.json",
+      "notes": "已访问官方候选页 https://presagetech.com/?trk=public_post-text（Presage: Vital signs. Any camera.），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "sofjec-single-use-needle-sofjec-k253112",
+      "product_name": "Sofjec (Single use Needle); Sofjec (Single use Syringe with or without Needle); Sofjec (Membrane Filter Syringe)",
+      "k_number": "K253112",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/sofjec-single-use-needle-sofjec-k253112/media-index.json",
+      "notes": "已访问官方候选页 https://hlb-ls.com/mobile/business/medical_equipment/（HLB 생명과학），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "spectrum-2-k254129",
+      "product_name": "Spectrum-2",
+      "k_number": "K254129",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/spectrum-2-k254129/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "spinalogic-bone-growth-stimulator-k262721",
+      "product_name": "Spinalogic Bone Growth Stimulator",
+      "k_number": "K262721",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/spinalogic-bone-growth-stimulator-k262721/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "statseal-disc-k254073",
+      "product_name": "StatSeal Disc",
+      "k_number": "K254073",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/statseal-disc-k254073/media-index.json",
+      "notes": "已访问官方候选页 https://www.merit.com/solutions/statseal-hemostatic-sealant-for-insertion-site-care/（StatSeal™ Hemostatic Sealant for Insertion-Site Care | Merit Medical），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "stedi-scan-k253840",
+      "product_name": "STEDI Scan Device",
+      "k_number": "K253840",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/stedi-scan-k253840/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "sterile-latex-powder-free-surgical-k253060",
+      "product_name": "Sterile Latex Powder Free Surgical Gloves",
+      "k_number": "K253060",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/sterile-latex-powder-free-surgical-k253060/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "stimelmd-ssmd-k260142",
+      "product_name": "StimelMD (SSMD) system",
+      "k_number": "K260142",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/stimelmd-ssmd-k260142/media-index.json",
+      "notes": "已访问官方候选页 https://motioninformatics.ai/spatial-stimelmd/（Spatial StimelMD - Motion Informatics），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "stratafix-symmetric-pds-plus-knotless-k252047",
+      "product_name": "STRATAFIX Symmetric PDS Plus Knotless Tissue Control Devices",
+      "k_number": "K252047",
+      "status": "official_image_found",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/stratafix-symmetric-pds-plus-knotless-k252047/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。"
+    },
+    {
+      "slug": "surgimage-sim-1000h-fluorescence-imaging-k253181",
+      "product_name": "SURGIMAGE SIM 1000H Fluorescence Imaging Platform",
+      "k_number": "K253181",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/surgimage-sim-1000h-fluorescence-imaging-k253181/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "symmetrix-l-spinal-k261020",
+      "product_name": "Symmetrix L Spinal System",
+      "k_number": "K261020",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/symmetrix-l-spinal-k261020/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "syneris-pacs-v-1-0-k261874",
+      "product_name": "Syneris PACS v.1.0.1.0",
+      "k_number": "K261874",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/syneris-pacs-v-1-0-k261874/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "syngo-carbon-space-va4-k263048",
+      "product_name": "Syngo Carbon Space (VA4)",
+      "k_number": "K263048",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/syngo-carbon-space-va4-k263048/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "taurus-posterior-occipital-cervico-thoracic-k253195",
+      "product_name": "TAURUS Posterior Occipital-Cervico-Thoracic Spinal Systems",
+      "k_number": "K253195",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/taurus-posterior-occipital-cervico-thoracic-k253195/media-index.json",
+      "notes": "已访问官方候选页 https://www.decansmd.com/news.aspx?t=9&page=35（公司新闻），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "tetric-plus-fill-tetric-plus-k261485",
+      "product_name": "Tetric plus Fill;Tetric plus Flow",
+      "k_number": "K261485",
+      "status": "official_image_found",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/tetric-plus-fill-tetric-plus-k261485/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。"
+    },
+    {
+      "slug": "thermeo-i-msi-k260031",
+      "product_name": "THERMEO® I MSI",
+      "k_number": "K260031",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/thermeo-i-msi-k260031/media-index.json",
+      "notes": "已访问官方候选页 https://www.pro3dure.com/en/products/dental/polymers/traditional-production/thermeo?p=1（THERMEO®），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "thinksono-guidance-k260338",
+      "product_name": "ThinkSono Guidance",
+      "k_number": "K260338",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/thinksono-guidance-k260338/media-index.json",
+      "notes": "已访问官方候选页 https://thinksono.com/contact（ThinkSono | Buy ThinkSono Guidance），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "tissue-approximation-k261484",
+      "product_name": "Tissue Approximation System",
+      "k_number": "K261484",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/tissue-approximation-k261484/media-index.json",
+      "notes": "已访问官方候选页 http://t-tas.info/corner448596/index.html（TECHNOLOGY| T-TAS），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "tmini-miniature-robotic-k261024",
+      "product_name": "TMINI Miniature Robotic System",
+      "k_number": "K261024",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/tmini-miniature-robotic-k261024/media-index.json",
+      "notes": "已访问官方候选页 https://thinksurgical.com/wp-content/uploads/2026/06/TMINI-System-Brochure.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "tontarra-punches-rongeurs-k260446",
+      "product_name": "Tontarra Punches and Rongeurs",
+      "k_number": "K260446",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/tontarra-punches-rongeurs-k260446/media-index.json",
+      "notes": "已访问官方候选页 https://tontarra.de/en/products/e-catalogues/（E-Catalogues - Tontarra），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "traumaguard-intra-abdominal-pressure-sensing-k260756",
+      "product_name": "TraumaGuard Intra-Abdominal Pressure-Sensing System (000-0221)",
+      "k_number": "K260756",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/traumaguard-intra-abdominal-pressure-sensing-k260756/media-index.json",
+      "notes": "已访问官方候选页 https://sentinelmedtech.com/wp-content/uploads/2024/04/SentinelMedTech-MRI-Specs.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "tritanium-c-anterior-cervical-cage-k262061",
+      "product_name": "Tritanium® C Anterior Cervical Cage; Tritanium® PL Cage; Tritanium® TL Curved Posterior Lumbar Cage; Aero® -C Cervical Cage System; AVS® Anchor-C Cervical Cage System; AVS® TL PEEK Spacer; AVS® PL PEEK Spacers; AVS® Navigator PEEK Spacer; AVS® AS PEEK Spacer; Monterey AL Interbody System; Aleutian IBF System; Cascadia Interbody System; Chesapeake Stabilization System; Sahara Stabilization System; SANTORINI Corpectomy Cage System; MOJAVE Interbody System; VLIFT VERTEBRAL BODY REPLACEM",
+      "k_number": "K262061",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/tritanium-c-anterior-cervical-cage-k262061/media-index.json",
+      "notes": "已访问官方候选页 https://www.stryker.com/ie/en/spine/products/tritanium-c/index-emea.html（404 | Stryker），页面图片未出现与具体型号明确匹配的产品图（仅 logo、图示、人物场景或其他内容）。"
+    },
+    {
+      "slug": "trulift-expandable-k261430",
+      "product_name": "TruLift Expandable System",
+      "k_number": "K261430",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/trulift-expandable-k261430/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "uangio-aviva-cx-k253726",
+      "product_name": "uAngio AVIVA CX",
+      "k_number": "K253726",
+      "status": "official_image_found",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/uangio-aviva-cx-k253726/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。"
+    },
+    {
+      "slug": "unidrive-siii-hopkins-telescope-0o-k254252",
+      "product_name": "UNIDRIVE SIII System; HOPKINS Telescope 0º (26205AMA) Operating Sheath (26205CD) Obturator (26205OC) Shaver Blade (26205SA) Shaver Blade (26205SB) Shaver Blade (091133-01/-10) Shaver Blade (091134-01/-10)",
+      "k_number": "K254252",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/unidrive-siii-hopkins-telescope-0o-k254252/media-index.json",
+      "notes": "已访问官方候选页 https://www.karlstorz.com/cps/rde/xbcr/karlstorz_assets/ASSETS/3241156.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "uv-phototherapy-kn-4001a-kn-k261775",
+      "product_name": "Uv Phototherapy (KN-4001A,KN-4001B,KN-4001AB)",
+      "k_number": "K261775",
+      "status": "needs_review",
+      "image_count": 2,
+      "manifest": "docs/flagship-fleet/uv-phototherapy-kn-4001a-kn-k261775/media-index.json",
+      "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：官方页面与图片标注 KN-4001，而 K261775 品牌字段包含 KN-4001A 等型号；需确认具体变体。 同上，需确认 KN-4001A 变体。"
+    },
+    {
+      "slug": "vashe-plus-antimicrobial-solution-k253665",
+      "product_name": "Vashe Plus Antimicrobial Solution",
+      "k_number": "K253665",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/vashe-plus-antimicrobial-solution-k253665/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "velmeni-dentists-v4d-endo-perio-k252953",
+      "product_name": "Velmeni for Dentists (V4D)  Endo-Perio",
+      "k_number": "K252953",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/velmeni-dentists-v4d-endo-perio-k252953/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "verafeye-imaging-catheter-vf-vic-k261849",
+      "product_name": "VERAFEYE Imaging Catheter (VF-VIC-002)",
+      "k_number": "K261849",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/verafeye-imaging-catheter-vf-vic-k261849/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "visby-medical-flu-covid-19-k253971",
+      "product_name": "Visby Medical Flu and COVID-19 Test",
+      "k_number": "K253971",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/visby-medical-flu-covid-19-k253971/media-index.json",
+      "notes": "已访问官方候选页 https://www.visbymedical.com/assets/respiratory-health-test/Visby-Medical-Respiratory-Health-Test-New-Customer-Implementation.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "vitek-reveal-gn-ast-assay-k260160",
+      "product_name": "VITEK REVEAL GN AST Assay and VITEK REVEAL AST System",
+      "k_number": "K260160",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/vitek-reveal-gn-ast-assay-k260160/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "watchpat-sw-k254042",
+      "product_name": "WatchPAT SW",
+      "k_number": "K254042",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/watchpat-sw-k254042/media-index.json",
+      "notes": "已访问官方候选页 https://www.itamar-medical.com/wp-content/uploads/2026/12/OM2197454-Rev2-zzzPAT-OM-Clean.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "wearable-breast-pump-s32a-k261199",
+      "product_name": "Wearable Breast Pump (Model S32A)",
+      "k_number": "K261199",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/wearable-breast-pump-s32a-k261199/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    },
+    {
+      "slug": "xpert-respiratory-panel-k261336",
+      "product_name": "Xpert Respiratory Panel",
+      "k_number": "K261336",
+      "status": "needs_review",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/xpert-respiratory-panel-k261336/media-index.json",
+      "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：图片来自 Cepheid 官方新闻资料，含宣传排版和病原体列表，分辨率 400×400，且未展示单一试剂盒型号；需复核。"
+    },
+    {
+      "slug": "yumizen-h550-k260781",
+      "product_name": "Yumizen H550",
+      "k_number": "K260781",
+      "status": "official_image_found",
+      "image_count": 1,
+      "manifest": "docs/flagship-fleet/yumizen-h550-k260781/media-index.json",
+      "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。"
+    },
+    {
+      "slug": "zoom-4s-catheter-k261176",
+      "product_name": "Zoom 4S Catheter",
+      "k_number": "K261176",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/zoom-4s-catheter-k261176/media-index.json",
+      "notes": "已访问官方候选页 https://imperativecare.com/wp-content/uploads/2026/09/LBL002101-01.B-Zoom-4S-Access-IFU.pdf（），页面未加载到可用型号匹配产品图（可能为 PDF/404/脚本未渲染/无产品图）。"
+    },
+    {
+      "slug": "zsalign-cervical-interbody-k261451",
+      "product_name": "ZSAlign Cervical Interbody System",
+      "k_number": "K261451",
+      "status": "no_official_image",
+      "image_count": 0,
+      "manifest": "docs/flagship-fleet/zsalign-cervical-interbody-k261451/media-index.json",
+      "notes": "公开检索未发现制造商官网/官方页面中与该具体型号明确匹配的产品图；结果主要来自 FDA/第三方数据库/经销或新闻来源，未用它们替代官方图。"
+    }
+  ]
+}

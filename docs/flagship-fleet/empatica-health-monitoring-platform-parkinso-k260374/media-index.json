@@ -1,0 +1,40 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "empatica-health-monitoring-platform-parkinso-k260374",
+  "product_name": "Empatica Health Monitoring Platform for Parkinson's Disease Monitoring; EmbracePlus; EmbraceMini; Empatica Care; PKG Monitor by Empatica; Care Portal",
+  "k_number": "K260374",
+  "ref": "",
+  "udi_di": "",
+  "status": "official_image_found",
+  "images": [
+    {
+      "file": "assets/empatica-health-monitoring-platform-parkinso-k260374-official-01.png",
+      "source_url": "https://www.empatica.com/_next/image/?url=https%3A%2F%2Fcdn.sanity.io%2Fimages%2Fggwhkgro%2Fproduction%2F057f6097ec23b8ae004feb0a4066e210b51cac15-1656x1656.png&w=1200&q=75",
+      "source_page": "https://www.empatica.com/platform/home?_gl=1*165jffk*_up*MQ..*_ga*Nzg2MjcxNzI5LjE3NzgwNjYxMjU.*_ga_TKQDHGWV2N*czE3NzgwNjYxMjQkbzEkZzEkdDE3NzgwNjYxNjIkajIyJGwwJGgw",
+      "source_type": "official_product_page",
+      "publisher": "Empatica S.r.l.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:33:02+08:00",
+      "original_filename": "image",
+      "mime": "image/png",
+      "width": 1200,
+      "height": 1200,
+      "bytes": 402363,
+      "sha256": "a1b6ee207a050a42db36ccd6d685a6afa8b5efba80d6aa4c22f84a9e4257c17e",
+      "caption_zh": "Empatica 健康监测平台官方界面与可穿戴设备组合图",
+      "alt_zh": "Empatica 健康监测平台界面及可穿戴传感器",
+      "identity_match": {
+        "model": "Empatica Health Monitoring Platform for Parkinson's Disease Monitoring; EmbracePlus; EmbraceMini; Empatica Care; PKG Monitor by Empatica; Care Portal",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K260374",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A"
+    }
+  ],
+  "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。",
+  "review_status": "unreviewed",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

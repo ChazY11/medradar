@@ -1,0 +1,41 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "magnetom-free-max-magnetom-free-k260758",
+  "product_name": "MAGNETOM Free.Max; MAGNETOM Free.Star",
+  "k_number": "K260758",
+  "ref": "",
+  "udi_di": "",
+  "status": "needs_review",
+  "images": [
+    {
+      "file": "assets/magnetom-free-max-magnetom-free-k260758-review-01.png",
+      "source_url": "https://marketing.webassets.siemens-healthineers.com/54e2d24bc33fc6e4/0ac41f010008/v/e7cb564c8e2f/siemens_healthineers_MRI-in-RT_MAGNETOM-Free.Max-RT.png",
+      "source_page": "https://www.siemens-healthineers.com/fr-dz/radiotherapy/mri-for-rt/magnetom-free-max-rt",
+      "source_type": "official_product_page",
+      "publisher": "Siemens Shenzhen Magnetic Resonance , Ltd.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:33:40+08:00",
+      "original_filename": "siemens_healthineers_MRI-in-RT_MAGNETOM-Free.Max-RT.png",
+      "mime": "image/png",
+      "width": 1408,
+      "height": 1056,
+      "bytes": 737358,
+      "sha256": "36cac33ee7a42fce5cabf6c17916f3d5a8f95dd667604906756ff16d6fa11254",
+      "caption_zh": "Siemens Healthineers MAGNETOM Free.Max RT Pro Edition 官方系统图（候选）",
+      "alt_zh": "MAGNETOM Free.Max RT Pro Edition 磁共振系统",
+      "identity_match": {
+        "model": "MAGNETOM Free.Max; MAGNETOM Free.Star",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K260758",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A",
+      "review_note": "图片标注 RT Pro Edition，而 K260758 品牌字段为 MAGNETOM Free.Max / Free.Star；需确认版本配置对应关系。"
+    }
+  ],
+  "notes": "已找到官方来源候选图，但身份/版本/附件性质需要 Founder 复核：图片标注 RT Pro Edition，而 K260758 品牌字段为 MAGNETOM Free.Max / Free.Star；需确认版本配置对应关系。",
+  "review_status": "pending_founder_review",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

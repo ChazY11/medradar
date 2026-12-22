@@ -1,0 +1,40 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "stratafix-symmetric-pds-plus-knotless-k252047",
+  "product_name": "STRATAFIX Symmetric PDS Plus Knotless Tissue Control Devices",
+  "k_number": "K252047",
+  "ref": "",
+  "udi_di": "",
+  "status": "official_image_found",
+  "images": [
+    {
+      "file": "assets/stratafix-symmetric-pds-plus-knotless-k252047-official-01.png",
+      "source_url": "https://www.jnjmedtech.com/sites/default/files/styles/crop_presets/public/2023-06/Alt-04%20%282%29.png?itok=T84UoU6G",
+      "source_page": "https://www.jnjmedtech.com/en-GB/product/stratafix-symmetric-pds-plus-knotless-tissue-control-device",
+      "source_type": "official_product_page",
+      "publisher": "ETHICON, Inc.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:35:34+08:00",
+      "original_filename": "Alt-04 (2).png",
+      "mime": "image/png",
+      "width": 2000,
+      "height": 1400,
+      "bytes": 1537936,
+      "sha256": "56aa3d18cc159373477d8d99b604c39c6851baf2dcd6149bea2cdf26a10d2baf",
+      "caption_zh": "ETHICON STRATAFIX Symmetric PDS Plus 无结组织控制装置官方产品图",
+      "alt_zh": "STRATAFIX Symmetric PDS Plus 无结缝线及包装",
+      "identity_match": {
+        "model": "STRATAFIX Symmetric PDS Plus Knotless Tissue Control Devices",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K252047",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A"
+    }
+  ],
+  "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。",
+  "review_status": "unreviewed",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

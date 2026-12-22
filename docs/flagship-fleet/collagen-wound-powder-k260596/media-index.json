@@ -1,0 +1,40 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "collagen-wound-powder-k260596",
+  "product_name": "Collagen Wound Powder",
+  "k_number": "K260596",
+  "ref": "",
+  "udi_di": "",
+  "status": "official_image_found",
+  "images": [
+    {
+      "file": "assets/collagen-wound-powder-k260596-official-01.png",
+      "source_url": "https://www.ventrismedical.com/wp-content/uploads/2026/09/connext-white.png",
+      "source_page": "https://www.ventrismedical.com/products/connext/",
+      "source_type": "official_product_page",
+      "publisher": "Ventris Medical",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:49:17+08:00",
+      "original_filename": "connext-white.png",
+      "mime": "image/png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 877942,
+      "sha256": "fa537292b720e2b3219fac5584a05d16ce5049f332caf66bd8fafe7b8f5a21f2",
+      "caption_zh": "Ventris Medical Connext 胶原伤口粉末官方产品图",
+      "alt_zh": "Connext 胶原伤口粉末及波纹管施用器",
+      "identity_match": {
+        "model": "Collagen Wound Powder",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K260596",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A"
+    }
+  ],
+  "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。 官方产品页名称为 Connext；页面明确说明其为纯化低 pH I 型牛胶原伤口粉末，与 K260596 Collagen Wound Powder 描述一致。",
+  "review_status": "unreviewed",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

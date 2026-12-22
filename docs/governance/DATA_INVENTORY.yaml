@@ -3948,3 +3948,1008 @@ entries:
     status: GREEN
     content: json
     synthetic: false
+  - path: docs/flagship-fleet/4dm-k260879/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/4k-camera-head-olympus-ch-k262079/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/MEDIA-INDEX.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/access-nt-probnp-k262109/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/accuro-3s-needle-guide-kit-k261014/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/acist-pro-diagnostic-019304-processing-k252653/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/ai-contouring-va10a-k261306/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/air-compression-massager-hy-1165-k260529/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/alians-forearm-k262649/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/anti-snoring-mouthpiece-l09-bb-k262104/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/aperio-gt-450-dx-aperio-k253554/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/apro-35-swift-catheter-k262392/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/aries-anterior-cervical-plate-systems-k252776/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/arm-type-fully-automatic-digital-k253425/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/arthrex-beaming-k262975/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/arthrex-sterile-val-val-kreulock-k260809/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/arthrotak-tendon-anchor-kit-k262809/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/atellica-ch-acetaminophen-2-actm-k261364/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/augment-off-axis-instrument-k261683/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/bariatric-heavy-duty-wheelchair-yj-k260141/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/bau-mer-surgical-gowns-cop01-k260725/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/beddot-g1-k253274/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/biowave-biowraps-k261522/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/bluex-cervical-expandable-cage-k262489/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/bp-go-bpp-855-k261061/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/brain20-brain20-k253301/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/briefcase-triage-k261317/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/btl-899tt-k252963/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/careflux-h60-careflux-h70-careflux-k261267/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/cerasmart-forte-k262202/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/ceribell-neurology-review-software-k260998/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/clearsafe-closed-k261041/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/cobas-ct-ng-use-on-k260917/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/cobas-strep-a-nucleic-acid-k260047/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/cochlear-osia-3-i-sound-k260902/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/collagen-wound-powder-k260596/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/concerto-versa-detachable-coil-k261866/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/corra-cervical-plating-k262149/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/corvista-pcwp-add-on-k253576/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/cranius-plate-k261058/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/cube-4d-navigation-virtueye-pro-k261540/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/cxrdetectai-k253751/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/danumed-stomameter-k262038/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/dentca-tru-flexible-k261474/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/depuy-attune-knee-k252887/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/dess-dental-smart-solutions-k260564/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/dexcom-g7-continuous-glucose-monitoring-k261402/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/discreetduo-flow-wearable-breast-pump-k260259/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/drainage-catheter-k254179/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/ds-footankle-16ch-1-5t-k262294/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/dynamis-robotic-surgical-k260369/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/ecg-analysis-software-aitialvsd-k254302/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/elecsys-phospho-tau-217p-plasma-k261686/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/electric-nasal-aspirator-bc027-bc030-k260473/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/electric-wheelchair-d03-k261354/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/electric-wheelchair-xw-ly007-k261164/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/eleos-nanocept-technology-limb-salvage-k253066/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/embrace-vision-neonatal-mri-k261758/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/empatica-health-monitoring-platform-parkinso-k260374/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/enobio-dx-enobio-dx-8-k261604/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/epiq-inspira-series-diagnostic-ultrasound-k262548/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/evolution-am-biofoam-tibial-k253728/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/eye-recovery-pro-ph-e03-k261602/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/facial-beauty-facial-mask-led-k260767/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/fama-male-latex-condoms-aqueous-k262108/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/fct-istream-phase-2-k253836/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/flexitouch-plus-advanced-pneumatic-compressi-k253555/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/freedom-total-knee-e-poly-k261563/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/fujifilm-processor-ep-8000-balloon-k261880/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/fule-vertebroplasty-balloon-catheter-k260203/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/genesisx-rmn-k262744/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/geniant-cranial-navigated-neurosurgical-posi-k253856/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/grappler-suture-anchor-k262047/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/hand-held-dental-x-ray-k260795/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/harmony-referral-harmony-oct-viewer-k253893/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/heartfocus-k260780/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/histosonics-planning-tool-k252947/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/horizon-8af-integrated-oxy-module-k261438/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/hoya-illumina-sorafilcon-a-daily-k261812/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/id-now-influenza-a-b-k262747/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/ifuse-granite-onyx-implant-k262067/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/ilet-dosing-decision-software-k262763/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/inno-switch-laparoscopic-instruments-k252535/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/inqwire-amplatz-guide-wire-k254137/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/instant-view-hcg-combo-ii-k262299/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/intense-pulsed-light-therapy-k261204/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/jada-jada-2002-k253642/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/karl-storz-tipcam1-rubina-k262547/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/kentrospine-viktr-mis-pedicle-screw-k252139/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/lancet-k262211/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/lancing-k262135/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/laport-k252985/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/led-light-therapy-masks-led-k261370/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/led-therapy-qlxy-01-k261673/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/ligasure-ras-maryland-jaw-vessel-k261070/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/lipipor-nlf1a-infusion-filter-lipipor-k261403/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/lithovue-elite-digital-flexible-ureteroscope-k261153/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/lixi-lxosfm1-k253662/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/luja-soft-k262045/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/lungflow-airway-catheter-k254037/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/luofucon-wound-matrix-k254256/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/magnetom-free-max-magnetom-free-k260758/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/maverix-cryo-biopsy-pro-mcb-k262420/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/mayumi-thrombectomy-k254035/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/medical-monitor-40ht513d-k261213/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/megalodon-dynamic-compression-k261121/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/memo-4d-curve-semirigid-mitral-k261707/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/meticuly-patient-specific-cmf-solution-k253206/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/microlife-digital-peak-flow-meter-k253180/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/millipede-k262399/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/millipede88-access-catheter-k253901/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/mistral-air-warming-k261437/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/mobilelink-acetabular-cup-40mm-id-k261009/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/mowana-auto-duo-k261266/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/mpa-max-adhesive-k262252/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/mpact-3d-metal-foam-k253630/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/mucover-proposed-name-oral-wound-k253816/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/multifunctional-wheelchair-yj-059-k261919/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/multiple-therapy-aesthetic-treatment-bhs-k243223/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/myablation-guide-vc10a-k253264/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/natural-cycles-k253694/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/nd-needle-guidance-k262474/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/northstar-mapping-map01-or-map01-k261119/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/noveos-specific-ige-sige-capture-k261027/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/omni-directional-multi-unit-abutment-k254145/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/omnifit-20-series-i-insert-k261624/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/otocompanion-version-1-0-k261725/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/peak-flow-meter-pf-10-k252802/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/pediatric-nailing-platform-femur-k261345/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/peerbridge-cor-mdx-cor-mdx-k253529/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/pegavision-toufilcon-b-daily-disposable-k261299/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/pen-needle-ordinary-type-i-k262427/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/perfadex-plus-k261644/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/permatage-flowable-settable-hemostatic-bone-k261439/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/picoremax-picoremax-k254199/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/pinkslip-water-based-personal-lubricant-k261177/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/ponto-5-mini-ponto-5-k261142/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/powder-free-blue-nitrile-examination-k260703/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/powder-free-nitrile-examination-gloves-k261793/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/power-mobility-scooter-ma03-k262213/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/precice-max-precice-ankle-salvage-k261651/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/profoject-safety-needle-profoject-syringe-k260514/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/prorib-fixation-k261892/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/pulmonex-ii-xenon-132-503-k253942/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/quickvision-ultimate-rtms-k261228/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/radical-064-reperfusion-catheter-radical-k261089/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/radoncai-k253050/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/remedy-poly-plus-snap-fit-k262290/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/reusable-smartpeg-k261987/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/revision-2-k251417/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/rezum-k262460/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/rx-1-sleep-k253148/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/seismiq-intravascular-lithotripsy-k260246/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/septalign-spln001-k260620/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/sequential-circulator-sc-4004-dl-k261807/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/sine-monitoring-parkinson-s-disease-k253055/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/single-use-digital-hysteroscope-gyut-k254294/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/single-use-video-flexible-ureterorenoscope-k262488/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/sk-knee-k253961/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/smartct-r3-0-l10-k253670/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/smartspectra-vital-signs-monitor-1-k254169/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/sofjec-single-use-needle-sofjec-k253112/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/spectrum-2-k254129/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/sphincterotome-k260962/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/spinalogic-bone-growth-stimulator-k262721/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/statseal-disc-k254073/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/stedi-scan-k253840/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/sterile-latex-powder-free-surgical-k253060/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/stimelmd-ssmd-k260142/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/stratafix-symmetric-pds-plus-knotless-k252047/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/surgimage-sim-1000h-fluorescence-imaging-k253181/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/symbia-pro-specta-q3-11364751-k261315/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/symmetrix-l-spinal-k261020/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/syneris-pacs-v-1-0-k261874/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/syngo-carbon-space-va4-k263048/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/taurus-posterior-occipital-cervico-thoracic-k253195/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/tetric-plus-fill-tetric-plus-k261485/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/thermeo-i-msi-k260031/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/thinksono-guidance-k260338/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/tissue-approximation-k261484/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/tmini-miniature-robotic-k261024/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/tontarra-punches-rongeurs-k260446/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/traumaguard-intra-abdominal-pressure-sensing-k260756/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/tri-staple-2-0-black-k253527/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/tritanium-c-anterior-cervical-cage-k262061/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/trulift-expandable-k261430/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/uangio-aviva-cx-k253726/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/unidrive-siii-hopkins-telescope-0o-k254252/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/uv-phototherapy-kn-4001a-kn-k261775/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/vashe-plus-antimicrobial-solution-k253665/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/velmeni-dentists-v4d-endo-perio-k252953/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/verafeye-imaging-catheter-vf-vic-k261849/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/visby-medical-flu-covid-19-k253971/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/vitek-reveal-gn-ast-assay-k260160/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/vivid-explorer-vivid-advanced-vivid-k261313/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/watchpat-sw-k254042/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/wearable-breast-pump-s32a-k261199/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/xpert-respiratory-panel-k261336/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/yumizen-h550-k260781/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/zoom-4s-catheter-k261176/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/flagship-fleet/zsalign-cervical-interbody-k261451/media-index.json
+    source_id: flagship_product_media
+    status: GREEN
+    content: json
+    synthetic: false

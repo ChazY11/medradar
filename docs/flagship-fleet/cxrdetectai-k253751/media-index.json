@@ -1,0 +1,41 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "cxrdetectai-k253751",
+  "product_name": "CXRDetectAI",
+  "k_number": "K253751",
+  "ref": "",
+  "udi_di": "",
+  "status": "official_image_found",
+  "images": [
+    {
+      "file": "assets/cxrdetectai-k253751-official-01.png",
+      "source_url": "https://savelife.ai/assets/ai-suite/tab/CXRDetectAI.avif",
+      "source_page": "https://savelife.ai/whats-new/cxrdetectai-fda-clearance",
+      "source_type": "official_product_page",
+      "publisher": "Neurocareai, Inc. (Dba Savelife.Ai)",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:30:11+08:00",
+      "original_filename": "CXRDetectAI.avif",
+      "mime": "image/png",
+      "width": 1920,
+      "height": 852,
+      "bytes": 720110,
+      "sha256": "263da5bbfe6e9761b187e4935bf3c3e27dce51b82c3aa5d575ddcc51c6c1501f",
+      "caption_zh": "CXRDetectAI 官方产品界面图",
+      "alt_zh": "CXRDetectAI 胸部 X 线人工智能分诊软件界面",
+      "identity_match": {
+        "model": "CXRDetectAI",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K253751",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接。",
+      "evidence_grade": "A",
+      "conversion_note": "原始 AVIF 已转存为 PNG 以适配仓库二进制门禁与生产页面；原始 URL 保留在 source_url。"
+    }
+  ],
+  "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。",
+  "review_status": "unreviewed",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}

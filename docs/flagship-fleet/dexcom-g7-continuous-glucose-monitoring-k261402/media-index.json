@@ -1,0 +1,66 @@
+{
+  "schema": "flagship-fleet-media-index-v1",
+  "slug": "dexcom-g7-continuous-glucose-monitoring-k261402",
+  "product_name": "Dexcom G7 Continuous Glucose Monitoring System;Dexcom G7 15 Day Continuous Glucose Monitoring System",
+  "k_number": "K261402",
+  "ref": "",
+  "udi_di": "",
+  "status": "official_image_found",
+  "images": [
+    {
+      "file": "assets/dexcom-g7-continuous-glucose-monitoring-k261402-official-01.png",
+      "source_url": "https://cdn.media.amplience.net/i/dexcom/en-gb-g7-half-iphone-clarity?qlt=default&fmt=auto&crop=%7B0%25%7D%2C%7B38.37%25%7D%2C%7B100%25%7D%2C%7B61.63%25%7D&w=1920",
+      "source_page": "https://www.dexcom.com/en-GB/g7-campaign?ipc=US",
+      "source_type": "official_product_page",
+      "publisher": "Dexcom, Inc.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:30:17+08:00",
+      "original_filename": "en-gb-g7-half-iphone-clarity",
+      "mime": "image/png",
+      "width": 1920,
+      "height": 1189,
+      "bytes": 475773,
+      "sha256": "293dade590aacc58668d9b0440c01fb2fd5b13a1f8a2e297df67263fb2f6a872",
+      "caption_zh": "Dexcom G7 配套应用官方界面图（非传感器实物照）",
+      "alt_zh": "Dexcom G7 连续血糖监测配套应用界面",
+      "identity_match": {
+        "model": "Dexcom G7 Continuous Glucose Monitoring System;Dexcom G7 15 Day Continuous Glucose Monitoring System",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K261402",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接；附件/界面/示意图已在中文说明中标注。",
+      "evidence_grade": "A"
+    },
+    {
+      "file": "assets/dexcom-g7-continuous-glucose-monitoring-k261402-official-02.png",
+      "source_url": "https://cdn.media.amplience.net/i/dexcom/en-gb-g7-alert-group-phones-mmol?qlt=default&fmt=auto&sm=aspect&aspect=1:1&w=1920",
+      "source_page": "https://www.dexcom.com/en-GB/g7-campaign?ipc=US",
+      "source_type": "official_product_page",
+      "publisher": "Dexcom, Inc.",
+      "source_grade": "A",
+      "downloaded_at": "2026-12-22T14:30:19+08:00",
+      "original_filename": "en-gb-g7-alert-group-phones-mmol",
+      "mime": "image/png",
+      "width": 1920,
+      "height": 1920,
+      "bytes": 3064191,
+      "sha256": "7e4fa697aaffc565c80959f89c63037743225087a4879f035712a0fe5bdf28a2",
+      "caption_zh": "Dexcom G7 配套应用预测警报官方界面图（非传感器实物照）",
+      "alt_zh": "Dexcom G7 应用预测警报功能界面",
+      "identity_match": {
+        "model": "Dexcom G7 Continuous Glucose Monitoring System;Dexcom G7 15 Day Continuous Glucose Monitoring System",
+        "ref": "",
+        "udi_di": "",
+        "k_number": "K261402",
+        "match_basis": "官方域名产品页 + 页面/图片 alt/文件名与品牌或型号一致"
+      },
+      "usage_note": "仅用于 MedRadar 产品档案的事实引用，需保留来源链接；附件/界面/示意图已在中文说明中标注。",
+      "evidence_grade": "A"
+    }
+  ],
+  "notes": "已核验官方产品图；来源为制造商官方产品页或官方资料。 图片为官方配套应用界面，已在 caption 明确标注，非传感器实物照。",
+  "review_status": "unreviewed",
+  "generated_at": "2026-12-22T14:49:17+08:00"
+}
