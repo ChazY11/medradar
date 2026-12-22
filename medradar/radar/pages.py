@@ -16571,8 +16571,12 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                         if _is_group or _registered or _company_shaped(store, _english) == "company":
                             return RedirectResponse(
                                 f"/company?q={quote(_english)}{_alias_q}", status_code=303)
+                        # PHASE II (2026-12-23): a brand alias the UDI register does not hold as a company
+                        # (鱼跃 Yuwell, 三诺 Sinocare, 启明医疗 Venus Medtech …) still has devices / papers /
+                        # trials in the four lanes; /answer carries them all, while /device said 「没有找到」
+                        # for brands whose papers and trials exist.
                         return RedirectResponse(
-                            f"/device?query={quote(_english)}&from=search{_alias_q}", status_code=303)
+                            f"/answer?q={quote(_english)}{_alias_q}", status_code=303)
                 if not _hits:
                     # Round 193: a Chinese **category** word (「起搏器」) is not a company name and no lane can match Chinese against an
                     # English corpus. Translating the word and searching the English term works - measured 14–298 hits per term - so the
