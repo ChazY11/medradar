@@ -77,3 +77,11 @@ def test_more_verified_official_images_round6():
         assert slug in fp._VERIFIED_OFFICIAL_IMAGES
         html = fp._verified_visual(slug, slug, detail=True)
         assert img in html and "官方产品图" in html
+
+
+def test_mobilelink_official_image():
+    from medradar.radar import flagship_pages as fp
+    slug = "mobilelink-acetabular-cup-40mm-id-k261009"
+    assert slug in fp._VERIFIED_OFFICIAL_IMAGES
+    html = fp._verified_visual(slug, slug, detail=True)
+    assert "mobilelink-official.png" in html and "官方产品图" in html
