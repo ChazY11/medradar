@@ -38,7 +38,7 @@ def main() -> int:
     check("priority_manufacturer_false_positive_removed", s["priority_manufacturer_matches"] == 17 and fleet["priority_false_positive_example"]["priority_manufacturer_match"] is False and "abdominal" in fleet["priority_false_positive_example"]["reason"])
     check("scope_queue_counts", s["agent02_scope_candidates_rule_based"] == 44 and s["agent01_candidates_rule_based"] == 34 and s["scope_review_required"] == 122)
     check("dual_directory_portfolio_corrected", portfolio["summary"]["fleet_product_dossiers"] == 200 and portfolio["summary"]["main_product_dossiers"] == 10 and "漏掉docs/data/flagship-fleet" in portfolio["count_clarification"]["correction"])
-    trajectory = json.loads((ROOT / "verifier/runs/phase-ii-agent02-test-trajectory.json").read_text(encoding="utf-8"))
+    trajectory = json.loads((ROOT / "research/phase-ii-agent02/test-trajectory.json").read_text(encoding="utf-8"))
     current = next(r for r in trajectory["runs"] if r["command"] == "current worktree: 96 targeted tests")
     baseline = next(r for r in trajectory["runs"] if r["command"] == "controlled baseline with original MX850 data and full fleet directory")
     outcome = (82, 8, 6)
