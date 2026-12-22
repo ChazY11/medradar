@@ -65,6 +65,56 @@ def line_for_code(code: str) -> str:
     """Product-line id for a verified FDA product code ('' when the code is not in a line)."""
     return _CODE_TO_LINE.get(str(code or "").strip().upper(), "")
 
+#: FDA medical specialty → product line (only the unambiguous ones; Neurology, Dental, Ophthalmic,
+#: Orthopedic, ENT, Gastro/Urology etc. intentionally stay outside the ten lines).
+_SPECIALTY_TO_LINE = {
+    "General, Plastic Surgery": "surgical_equipment",
+    "Anesthesiology": "respiratory_anesthesia",
+    "Cardiovascular": "cardiovascular_intervention",
+    "Radiology": "ultrasound_imaging",
+    "Clinical Chemistry": "ivd", "Hematology": "ivd", "Microbiology": "ivd",
+    "Immunology": "ivd", "Pathology": "ivd", "Clinical Toxicology": "ivd",
+}
+
+#: Keyword fallback for items without a mapped product code (daily brief rows).
+_LINE_KEYWORDS = (
+    ("patient_monitoring", ("patient monitor", "监护仪", "患者监护", "physiological monitor")),
+    ("respiratory_anesthesia", ("ventilator", "呼吸机", "anesthesia machine", "麻醉机", "mechanical ventilation")),
+    ("emergency_life_support", ("defibrillator", "除颤", "life support", "心肺复苏", "resuscit")),
+    ("neonatal", ("neonatal", "新生儿", "incubator", "infant warmer")),
+    ("ecg", ("electrocardiograph", "ecg ", "ekg", "心电图", "心电")),
+    ("ultrasound_imaging", ("ultrasound", "超声", "mri", "magnetic resonance", "ct scanner", "x-ray", "radiolog")),
+    ("cardiovascular_intervention", ("ablation catheter", "消融导管", "drug-eluting stent", "冠脉支架", "coronary stent", "pulsed field ablation", "脉冲电场消融", "tavi", "tavr")),
+    ("surgical_equipment", ("ultrasonic surgical", "超声刀", "surgical stapler", "吻合器", "electrosurgical", "电外科", "ligasure")),
+    ("ivd", ("in vitro diagnostic", "体外诊断", "glucose meter", "血糖仪", "immunoassay", "免疫分析", "reagent", "试剂")),
+)
+
+
+def line_for_item(item: Any) -> str:
+    """Best product-line id for a daily-brief row: verified code → specialty → explicit keywords."""
+    if not isinstance(item, dict):
+        return ""
+    code = str(item.get("product_code") or "").strip().upper()
+    if code in _CODE_TO_LINE:
+        return _CODE_TO_LINE[code]
+    ctx = item.get("product_code_context")
+    if isinstance(ctx, str):
+        try:
+            import json as _json
+            ctx = _json.loads(ctx)
+        except Exception:  # noqa: BLE001
+            ctx = {}
+    if isinstance(ctx, dict):
+        lid = _SPECIALTY_TO_LINE.get(str(ctx.get("medical_specialty") or "").strip())
+        if lid:
+            return lid
+    text = " ".join(str(item.get(k) or "") for k in ("title", "summary", "company", "source")).lower()
+    for lid, words in _LINE_KEYWORDS:
+        if any(w in text for w in words):
+            return lid
+    return ""
+
+
 
 def by_id(line_id: str) -> dict[str, Any] | None:
     return _BY_ID.get(str(line_id or ""))

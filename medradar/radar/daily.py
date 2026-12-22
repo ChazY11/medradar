@@ -809,8 +809,8 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
     # PHASE II (2026-12-23): kind and product line travel with the row so the /daily filters (事件类型 /
     # 产品线) can answer locally. The line comes only from a verified FDA code → product-line map.
     try:
-        from .product_lines import line_for_code as _line_for_code
-        _line_id = _line_for_code(str(item.get("product_code") or ""))
+        from .product_lines import line_for_item as _line_for_item
+        _line_id = _line_for_item(item)
     except Exception:  # noqa: BLE001 - a missing line map costs one filter value
         _line_id = ""
     _data = (f' data-imp="{_imp}" data-fresh="{_fresh}" data-kind="{esc(kind)}"'
