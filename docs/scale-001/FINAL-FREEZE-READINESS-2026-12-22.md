@@ -28,7 +28,7 @@
 - 58 个 P2 C 项明细（品牌/型号/缺口摘要）：`docs/scale-001/P2-REMAINING-C-GAP-LIST-2026-12-22.md`。
 
 ## 展示前仍待完成
-1) 把Round 133及之后升级/校准的最新P2看板最终同步到Newhost（当前Newhost 54文件，Open issue：repo旧提交a7e453e1）。
-2) Newhost自动流水线仍未见产物；自动盲测对照需工程侧解决。Round 181 复核：C:\evo\repo 仍为 a7e453e1（2026-12-15），无 scale-001 流水线脚本/产物；C:\evo\work\showcase-scale-001 为55文件（含盲测计划/预检/抽取文档，非流水线运行产物）。
-3) Canon Aplio i800/A9完整IFU未取得；P2 C级仍约81项待官方规格/IFU。
+1) Newhost 交接已修复：`C:\evo\repo` 已快进到最新 main；`tools/scale_001_blind_pipeline.py` 自动盲测流水线已落地并在 Newhost 实际运行（无 reference DB 时跳过本地探针，openFDA 510(k) 身份 5/5 解析，文档 0/参数 0，需人工复核）；Newhost 交接目录含 blind-auto 子目录（2 文件）。
+2) CI 修复：tools/README.md 重新生成、DATA_INVENTORY 仅追加新 JSON 条目（GREEN/medradar_derived_artifacts）；Newhost 本地 `gen_tool_index --check` 与 `check_licence` 均 PASS。
+3) IFU：Mindray A9 官方 294 页 Operating Instructions 已取得并写入 P1/P2 卡；Canon Aplio i800 仅取得官方 13 页维护节选（2B771-447EN*F），完整 IFU 仍待补；P2 剩余 C 60 项见缺口清单。
 4) Round 186 复扫：THREE-CORE-ONEPAGER、MEETING-QA、EVIDENCE-RELIABILITY、BRAND-DATA-VERIFIED 均无 PR/Newhost/PROMETHEUS/内部路径引用；清洁通过。最终冻结时再跑一次链接检查；不要在会议材料中放入内部工程文档。
