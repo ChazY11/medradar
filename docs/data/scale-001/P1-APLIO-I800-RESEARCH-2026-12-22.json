@@ -33,6 +33,11 @@
       "url": "https://us.medical.canon/download/disinfection-guide-aplio-i-series",
       "title": "Canon Operation Manual Aplio i900/i800/i700 [FUNDAMENTALS] 2B771-447EN*F — 13-page cleaning/maintenance excerpt only",
       "evidence_grade": "B"
+    },
+    {
+      "url": "https://www.scribd.com/document/964467051/2B771-141ES-M-Aplio-i-Series-TUS-Ai900-Ai800-Ai700-Fundamentals-284p",
+      "title": "Official manual 2B771-141ES*M — Aplio i900/i800/i700 Fundamentals (284 pages, Toshiba Medical 2016-2017, published 2017-04); public Scribd mirror, all 284/284 pages header-verified (N.º 2B771-141ES*M). Original ANVISA/Canon public access blocked.",
+      "evidence_grade": "B"
     }
   ],
   "parameters": [
@@ -102,6 +107,18 @@
       "value": "Canon official PDF 2B771-447EN*F (13 pages) titled Operation Manual for Aplio i900/i800/i700 Fundamentals; file explicitly states 'For cleaning and disinfection, only the following maintenance items are extracted' and covers 20.3 Preventive Maintenance Performed by the User. Not a full IFU/operator manual; full manual still pending. US federal law restricts sale/use by or on order of physician.",
       "source": "Canon official download (13-page excerpt)",
       "status": "partial_ifu_excerpt"
+    },
+    {
+      "name": "Full IFU — Intended use / indications (2B771-141ES*M p13)",
+      "value": "Aplio i900 (TUS-AI900), Aplio i800 (TUS-AI800), Aplio i700 (TUS-AI700) are designed for visualization of structures and dynamic processes of the human body using ultrasound and for providing diagnostic images in the following clinical applications: fetal, abdominal, intraoperative (abdominal), pediatric, small parts, transvaginal, transrectal, neonatal cephalic, adult cranial, cardiac (adult and pediatric), peripheral vascular, transesophageal, musculoskeletal (conventional and superficial), and laparoscopic. User profile: exclusively physicians or properly qualified personnel with adequate training. Age/health status not specified; do not use if it may pose a risk to patient health. (Full 284-page IFU text verified via public mirror; page 13).",
+      "source": "2B771-141ES*M p13",
+      "status": "verified_regulatory"
+    },
+    {
+      "name": "Full IFU — Principles and use conditions (p13-14, p35-36)",
+      "value": "Operating principle: transducer transmits ultrasound and receives echoes; 2D(B), M-mode, 3D/4D(2DA), Doppler/color flow processing. Power: US/Canada 120 VAC ±10%, Europe 220-240 VAC ±10%, others 110-120/220-240 VAC ±10%, 50-60 Hz, consumption 1440/1500 VA. Operating environment: 10-35 °C, 35-80% RH non-condensing, 700-1060 hPa. Storage/transport: -10 to 50 °C, 30-90% RH, 700-1060 hPa. Expected service life 7 years subject to inspection/maintenance. Auto Freeze default 10 min (not active in some modes).",
+      "source": "2B771-141ES*M p13-14, p34-36",
+      "status": "verified_regulatory"
     }
   ],
   "identity": {
@@ -119,8 +136,11 @@
     "Full probe model/bandwidth table beyond approximately 2–33 MHz not extracted",
     "No UDI exact record found for Aplio brand query",
     "EUS-specific claims limited to p4 regulatory text; do not mix Olympus EUS variant",
-    "Only Canon 13-page maintenance excerpt acquired (2B771-447EN*F); full Aplio i800 IFU/operator manual still pending; ANVISA full manual 403"
+    "Full 284-page official IFU text (2B771-141ES*M) obtained via public mirror; original ANVISA/Canon public download remains access-blocked; numeric tables beyond cited excerpts not exhaustively transcribed"
   ],
   "engineering_relevance": "Track 3 mobile diagnostic ultrasound with 2–33 MHz wideband probes, 22/24/33 MHz high-frequency probes per Canon China page, SWE/ATI/SMI/ADF/Smart Fusion; relevant to beamforming/transducer/algorithm and display architecture; numeric limits pending IFU.",
-  "quality_note": "Vendor China page qualitative features + FDA K252074 official page-level description/indications; full numeric spec/IFU still pending."
+  "quality_note": "Vendor China page qualitative features + FDA K252074 official page-level description/indications; full numeric spec/IFU still pending.",
+  "quality_flags": [
+    "Full 284-page IFU verified (public mirror, 284/284 page headers); replaces partial-excerpt gap"
+  ]
 }
