@@ -552,7 +552,7 @@
       "model": "Compact 5000",
       "category": "ultrasound_imaging",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -565,16 +565,42 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 11 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf22/K222648.pdf",
+          "title": "FDA K222648 510(k) — Philips 5000 Compact Series Ultrasound Systems (13 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K222648)",
+          "value": "5000 Compact Series Ultrasound Systems (5500G, 5500P, 5500W, 5500CV, 5300G, 5300P, 5300W) intended for diagnostic ultrasound imaging in B/2D, 3D/4D, Color Doppler, Continuous Wave Doppler, Pulse Wave Doppler, Tissue Doppler, M-mode including anatomical M-mode, Harmonics (tissue and contrast), Color Power Angio (CPA), combined modes; clinical applications Abdominal, Adult Cephalic, Cardiac Adult, Cardiac Pediatric, Carotid, Cerebral vascular, Fetal Echo, Fetal/Obstetric, Gynecological, Intra-operative (Vascular), Lung, Musculoskeletal conventional/superficial, Neonatal Cephalic, Ophthalmic, Pediatric, Peripheral Vessel, Small Organs (breasts, testicles, thyroid), Transesophageal cardiac, Trans-rectal, Trans-vaginal, Urology; used in hospitals, surgery centers etc.",
+          "source": "K222648 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (K222648)",
+          "value": "Philips 5000 Compact Series general purpose compact battery or AC powered software-controlled diagnostic ultrasound systems; portable laptop-style chassis; acquires ultrasound data and displays in various modes; components include monitor, control panel, transducer receptacles, ECG/physio receptacles, AC adapter/battery charger; optional adjustable-height cart with wheels and isolated power; configurations differ in features/transducer/license options",
+          "source": "K222648 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Ultrasonic pulsed Doppler imaging system 21 CFR 892.1550, Class II, product codes IYN, IYO, ITX; K222648 (dated 2022-08-31, received 2022-09-01, decision 2022-09-27); later K242800 (2024-11-15) separate; UDI mapping pending",
+          "source": "K222648 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Later K242800 separate; transducer/qty/feature configuration not enumerated; UDI mapping pending"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K222648 official 510k"
       ]
     }
   ]
