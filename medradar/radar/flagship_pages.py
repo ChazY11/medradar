@@ -668,7 +668,7 @@ PAGE_CSS = """
 }
 
 .fp-cover-img{width:100%;height:100%;display:block;object-fit:contain;background:#071a32}
-.fp-card-visual .fp-cover-img{object-fit:cover}
+.fp-card-visual .fp-cover-img{object-fit:contain}
 .fp-detail-cover{display:block;width:100%;height:auto;max-height:none;object-fit:contain;background:#071a32;border:0}
 .fp-cover-figure{margin:0}
 .fv-cover{margin:12px 0 16px;border:1px solid var(--fp-line);border-radius:8px;overflow:hidden;background:#071a32;max-width:760px}
