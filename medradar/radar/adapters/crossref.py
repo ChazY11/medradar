@@ -22,11 +22,11 @@ from __future__ import annotations
 from ..watermark import utc_today
 
 from datetime import date, timedelta
-import html
 from typing import Any, Iterable, Mapping
 
 from ..adapter import CollectContext
 from ..records import MappingResult, Page, RawRecord, Scope, normalize_moment
+from ._text import plain_text
 
 WORKS = "https://api.crossref.org/works"
 MAILTO = "research@medradar.example"
@@ -212,12 +212,8 @@ def _first_text(value: Any) -> str:
 
 
 def _strip_markup(text: str) -> str:
-    import re
-
-    value = html.unescape(str(text or ""))
-    value = re.sub(r"</?[A-Za-z][^>]*>", " ", value)
-    value = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", value)
-    return " ".join(value.split())
+    """Strip PubMed/Crossref markup through the shared rule (inline tags kept whole)."""
+    return plain_text(text)
 
 
 def _publication_moment(item: Mapping[str, Any]) -> tuple[str | None, str]:

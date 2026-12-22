@@ -17,9 +17,24 @@ is a zero-dependency tool and keeps its own copy, but everything inside the pack
 
 from __future__ import annotations
 
+import html
+import re
+
 #: The C1 range, which is where CP1252 bytes land when they are decoded as UTF-8.
 C1_FLOOR = "\x80"
 C1_CEILING = "\x9f"
+
+#: Inline markup that sits *inside* a word on these feeds - ``2<sup>nd</sup>-line``,
+#: ``<i>Escherichia coli</i>``. Collapsed to nothing so the word survives whole; any other tag
+#: is a block boundary and becomes a space so two words on either side cannot be joined.
+_INLINE_TAG = re.compile(
+    r"</?(?:i|b|u|em|strong|sup|sub|scp|sc|tt|var|code)(?:\s[^>]*)?>",
+    re.IGNORECASE,
+)
+#: Any remaining tag that starts with a letter. ``<=0.5`` and ``>=32`` start with ``<`` then a
+#: non-letter, so they are left intact.
+_TAG = re.compile(r"</?[A-Za-z][^>]*>")
+_ZERO_WIDTH = re.compile(r"[\u200b\u200c\u200d\ufeff]")
 
 
 def clean_text(value: object) -> str | None:
@@ -42,4 +57,22 @@ def clean_text(value: object) -> str | None:
         return text
 
 
-__all__ = ["C1_CEILING", "C1_FLOOR", "clean_text"]
+def plain_text(value: object) -> str:
+    """Reader-facing text: decode entities, strip HTML, drop zero-width, collapse spaces.
+
+    A naive ``re.sub("<[^>]+>", " ")`` turns ``2<sup>nd</sup>-line`` into ``2 nd -line`` - the
+    tag is gone but so is the word, and a search for ``2nd-line`` still misses the record.
+    Inline tags collapse to nothing so a word split by markup stays whole; every other tag -
+    including ``<span>`` and ``<small>``, which web pages use as layout wrappers and sometimes
+    to hold a bare separator space - becomes a space, so two words cannot be glued together.
+    Only tags that start with a letter are stripped, so ``P<0.05``, ``<=0.5`` and ``>=32``
+    survive.
+    """
+    text = html.unescape(str(value or ""))
+    text = _INLINE_TAG.sub("", text)
+    text = _TAG.sub(" ", text)
+    text = _ZERO_WIDTH.sub("", text)
+    return " ".join(text.split())
+
+
+__all__ = ["C1_CEILING", "C1_FLOOR", "clean_text", "plain_text"]
