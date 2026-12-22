@@ -22,7 +22,7 @@
 - 目前仍 C 的典型：AVER AR、Ilesto 7 DR-T、CO-Pilot 4000、MiniMed 780G/770G、Avalon CM、Oxylog VE300、Infinity V500、V60 Plus、SV300、WATO EX-65、R9s（Recho 缺口）、Resona A19、CosyCot、Babytherm 8004、Isolette 8000、Photo-Therapy 4000 等（完整清单见 P2 看板/批次文件）。
 
 ## Newhost 交接状态（已修复，最新 main）
-- C:\evo\work\showcase-scale-001：57 个文件（Round 196）；含最新 P2 看板、冻结清单、P2 缺口清单、18 个 P2 数据 JSON 与最终交接索引。
+- C:\evo\work\showcase-scale-001：58 项（含 blind-auto 子目录）（Round 196）；含最新 P2 看板、冻结清单、P2 缺口清单、18 个 P2 数据 JSON 与最终交接索引。
 - C:\evo\repo：已快进到最新 main；新增 `tools/scale_001_blind_pipeline.py`（只读封装 flagship_blind_probe + openFDA fallback），已在 Newhost 实际运行成功（openFDA 身份 5/5）。
 - 自动盲测流水线已可运行：无 reference DB 时自动跳过本地探针；文档/参数仍 0，需人工复核；blind-auto 输出在 `C:\evo\work\showcase-scale-001\blind-auto`。
 
