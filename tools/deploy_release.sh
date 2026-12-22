@@ -208,7 +208,7 @@ if [ -f "$RELEASE/medradar/medradar/__init__.py" ] && [ ! -f "$RELEASE/medradar/
     rm -rf "$RELEASE/.pkg_nested"
 fi
 
-# 冒烟：服务与所有扫���器都靠这一句 import。失败就**停在这里**——
+# 冒烟：服务与所有扫描器都靠这一句 import。失败就**停在这里**——
 # 不重启服务、不写 DEPLOY_SHA，让线上继续跑上一版。
 if ! ( cd "$RELEASE" && "$PYTHON" -c "import medradar.product.web" >/dev/null 2>&1 ); then
     echo "deploy_release: 发布树的包导不进（import medradar.product.web 失败），不重启服务、不记 DEPLOY_SHA" >&2

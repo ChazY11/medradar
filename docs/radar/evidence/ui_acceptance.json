@@ -24,7 +24,7 @@
         "cards_on_page": 20,
         "pagination": "8,592 records - Page 1 of 430",
         "example_card": "THE NATIONAL EARLY WARNING SCORE (NEWS) IN PREDICTING INTENSIVE CARE IN THE RAPID RESPONSE SYSTEM",
-        "example_topic_badge": "Deterioration prediction and early warning � TOPIC_RELATED",
+        "example_topic_badge": "Deterioration prediction and early warning → TOPIC_RELATED",
         "note": "Every card shows the change state, the source, the record type, the discovery-phase badge, and a link to the original record."
       },
       "status": "PASS"
@@ -58,7 +58,7 @@
       "id": "company-comparison",
       "title": "The comparison matrix renders per-company evidence for all three vendors",
       "observed": {
-        "columns": ["Technology topic", "Philips", "GE HealthCare", "Dr�ger"],
+        "columns": ["Technology topic", "Philips", "GE HealthCare", "Dräger"],
         "rows_sampled": [
           ["ECG and electrocardiographic analysis", "no evidence found / not a claim that the technology is absent", "evidence present reported capability 0 - regulatory 32 - publications 0", "evidence present reported capability 0 - regulatory 17 - publications 0"],
           ["Arrhythmia detection", "evidence present reported capability 0 - regulatory 29 - publications 0", "evidence present reported capability 0 - regulatory 83 - publications 0", "evidence present reported capability 0 - regulatory 99 - publications 0"],

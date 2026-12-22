@@ -317,7 +317,7 @@ def main(argv: list[str] | None = None) -> int:
         before = coverage(conn)
         report = []
         def _record(result: dict[str, object], *, dry_run: bool) -> None:
-            """主线程统一写库：并发只发生在网络侧，SQLite 只有一条写���径。"""
+            """主线程统一写库：并发只发生在网络侧，SQLite 只有一条写路径。"""
             query = str(result["query"])
             status = str(result["status"])
             rows = list(result["rows"])  # type: ignore[arg-type]
