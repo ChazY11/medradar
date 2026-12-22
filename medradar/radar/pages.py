@@ -16436,6 +16436,22 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         if _looks_like_paper_id(text):
             return RedirectResponse(f"/paper?id={quote(text)}", status_code=303)
 
+        # PHASE II (2026-12-23): an exact category word beats a specialty substring — 「麻醉机」 contains 「麻醉」,
+        # and the specialty branch sent it to Anesthesiology instead of anesthesia machines.
+        try:
+            from .aliases import lookup_category as _exact_category, lookup_product_codes as _exact_codes
+            if any(str(_h.get("chinese") or "") == text for _h in _exact_category(text)):
+                _pc = _exact_codes(text)
+                if _pc:
+                    _primary_code = str(_pc[0]["codes"][0])
+                    return RedirectResponse(
+                        f"/code?code={quote(_primary_code)}&from_category={quote(text)}", status_code=303)
+                _first_cat = _exact_category(text)[0]
+                return RedirectResponse(
+                    f"/answer?q={quote(str(_first_cat.get('english') or text))}&alias={quote(text)}", status_code=303)
+        except Exception as error:  # noqa: BLE001 - category routing is additive
+            quiet.note("search_view@exact_category", error)
+
         # A field name goes to the field page, not to the device search - "Dental" sent to /device matched a
         # brand called Ceramill TEMP, which answers a question nobody asked. Two ways to recognise one: the
         # Chinese alias table, and the register's own English names.
