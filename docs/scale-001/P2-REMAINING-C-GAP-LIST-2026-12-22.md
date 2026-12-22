@@ -1,7 +1,7 @@
 # P2 剩余 C 项缺口清单（2026-12-22，自动汇总）
 
-- 当前 P2：B 121 / C 49 / 170（C 项合计 49 条）。
-- 本阶段由官方页升级：MiniMed 780G、Mindray SV300、Dräger Oxylog VE300、WATO EX-65、WATO EX-35、Dräger Vista 120、BeneFusion nVP/eVP、Fabius plus XL；A9 官方294页 IFU 已补；Aplio i800 仅13页官方节选。
+- 当前 P2：B 123 / C 47 / 170（C 项合计 47 条）。
+- 本阶段官方页/IFU/数据表升级：MiniMed 780G、Mindray SV300、Dräger Oxylog VE300、WATO EX-65、WATO EX-35、Dräger Vista 120、BeneFusion nVP/eVP、Fabius plus XL、Photo-Therapy 4000、Evita Infinity V500；A9 官方 294 页 IFU 已补；Aplio i800 仅 13 页节选。
 - 说明：以下缺口为各卡 not_verified/quality_flags 摘要，完整证据见对应 P2-BATCH JSON；C 表示仍缺官方专属 PDF/IFU/数值规格或存在型号边界。
 
 | 批次 | product_id | 品牌 | 型号 | 主要缺口摘要 |
@@ -14,7 +14,6 @@
 | 03 | SCALE-001-028 | Edan | iM8 | Numeric parameters pending |
 | 03 | SCALE-001-029 | Mediana | V7000 | Numeric parameters pending |
 | 03 | SCALE-001-030 | Schiller | Argus PRO | Numeric parameters pending |
-| 03 | SCALE-001-034 | Dräger | Infinity V500 | Numeric parameters pending |
 | 04 | SCALE-001-044 | Philips | V680 | Numeric parameters pending |
 | 04 | SCALE-001-045 | Philips | V60 Plus | No V60 Plus-specific FDA 510(k) located; openFDA applicant Respironics V60 records only V60 K082660 (2009-01-09) and V60 with PPV/Auto-Trak+ K102985 (2011-04-05); web results mainly V60/V60 Plus recalls; V60 Plus remains C; V60 base not mer |
 | 04 | SCALE-001-047 | Philips Respironics | Trilogy Evo O2 | openFDA search for 'Trilogy Evo O2 AND applicant:Respironics' returned only unrelated OMNI 5 O2 delivery K091028; no dedicated Evo O2 clearance located. Do not merge K181166 Trilogy Evo or K181170 Universal into O2. Remain C. |
@@ -54,4 +53,3 @@
 | 16 | SCALE-001-194 | Abbott | AVEIR AR | P150035 S029 (AVEIR AR 2 LSP203A) listed in openFDA but SSED URL 404; no official indications/specs; remain C |
 | 16 | SCALE-001-200 | Biotronik | Ilesto 7 DR-T | Only Ilesto 7 DR-T order numbers 390068/390074 from official e-manual; full indications/specs/IFU not parsed; remain C |
 | 17 | SCALE-001-116 | Natus | BiliStick | Official specs/IFU/UDI pending |
-| 17 | SCALE-001-118 | Dräger | Photo-Therapy 4000 | Official brochure only; IFU blocked; no US 510(k) found; remain C by SV300 precedent |
