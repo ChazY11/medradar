@@ -60,6 +60,17 @@ FDA K221348/K231671/K251702 原件、Philips 官方 P.0x 法文 IFU、Philips N.
 
 Evita 主档、研究包和中文文档均为分文件更新；未部署、未重生成生产 PDF。
 
+## 第三款：Masimo Root 9695（2026-12-23）
+
+- 来源 8 → 10；关键参数 13 → 19。
+- 精确目标改为 Root 9695（NIBP＋Temperature；UDI 00843997011907/00843997013666）。
+- 监管链补齐为 K140188→K142394（新增 Radius-7）→K151644（新增内部温度/NIBP）。
+- 内部模块技术来源：Welch Allyn K101680（温度）与 Zoll R Series K090989（NIBP）。
+- 明确 SpO2/CO2/EEG 等来自外接模块，不归为 9695 默认内置；ISA 模块与 Root 系统的道路救护车用途分开。
+- 增加 Sketch/Trace/Trace Renewal 的激活、许可与当前兼容边界；目录镜像不冒充最新 IFU。
+- 修正页码：K142394 的 predicate 内容用 FDA 当前文件物理页 7，不用原提交页脚 47 制造假直达链接。
+- `python3 verifier/v21/verify.py`：14/14 通过；既有回归 82/8/6 与基线一致。
+
 ## 全目录与线上口径
 
 项目有两套不能混算的资产：
@@ -101,7 +112,7 @@ Evita 主档、研究包和中文文档均为分文件更新；未部署、未�
 
 ## 下一轮任务
 
-第一批已完成 2/5（MX850、Evita V800）。下一步按 [research-queue-v1.json](research-queue-v1.json) 升级 Masimo Root，重点核对模块、传感器、算法版本和精确 UDI 关联；随后处理 Micra AV2 与 TriClip G4。五款完成后再评估生产效率，不提前批量制造低证据档案。
+第一批已完成 3/5（MX850、Evita V800、Masimo Root 9695）。下一步按 [research-queue-v1.json](research-queue-v1.json) 升级 Micra AV2，严格隔离 legacy Micra 与 AV2 专属证据；随后处理 TriClip G4。五款完成后再评估生产效率，不提前批量制造低证据档案。
 
 ## 复现
 
@@ -109,8 +120,10 @@ Evita 主档、研究包和中文文档均为分文件更新；未部署、未�
 python3 research/phase-ii-agent02/audit_fleet.py
 python3 research/phase-ii-agent02/upgrade_mx850.py
 python3 research/phase-ii-agent02/upgrade_evita.py
+python3 research/phase-ii-agent02/upgrade_masimo_root.py
 python3 verifier/v19/verify.py
 python3 verifier/v20/verify.py
+python3 verifier/v21/verify.py
 ```
 
 `upgrade_mx850.py` 可重复执行，按来源 ID、claim ID、文档 ID 和问题文本幂等更新，不重复追加记录。
