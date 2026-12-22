@@ -12,7 +12,7 @@
       "model": "HARMONIC ACE+7",
       "category": "surgical_energy_robotics",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -30,25 +30,38 @@
           "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf13/K132612.pdf",
           "title": "FDA K132612 510(k) — HARMONIC ACE+ Shears with Advanced Hemostasis (5 pages)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.jnjmedtech.com/en-EMEA/product/harmonic-ace7-shears-advanced-hemostasis",
+          "title": "Ethicon/J&J MedTech official product page — HARMONIC ACE+7 Shears with Advanced Hemostasis (specifications/features)",
+          "evidence_grade": "B"
         }
       ],
       "parameters": [
         {
-          "name": "Partial evidence — K132612 HARMONIC ACE+ (not literal ACE+7 string)",
-          "value": "HARMONIC ACE+ with Advanced Hemostasis indicated for soft tissue incisions where bleeding control/minimal thermal injury desired; adjunct/substitute for electrosurgery/lasers/scalpels in general, plastic, pediatric, gynecologic, urologic, thoracic, exposure to orthopedic structures, sealing/transection of lymphatic vessels and other open/endoscopic procedures; allows coagulation of vessels up to and including 7 mm using Advanced Hemostasis hand control button; hand-actuated rotatable shaft/effector, hand or footswitch activation; K132612 (2013-10-17) trade name HARMONIC ACE+ Shears with Advanced Hemostasis (no literal 'ACE+7' in title). Target HARMONIC ACE+7 linkage not confirmed; card remains C.",
-          "source": "K132612",
-          "status": "partial_evidence_only"
+          "name": "Official page — specifications (HARMONIC ACE+7)",
+          "value": "Codes HARH23, HARH36, HARH45; generator required GEN11; handpieces HARHPGR, HP054; ultrasonic shears curved tip; shaft diameter 5mm; shaft lengths 23cm/36cm/45cm; jaw aperture 11.16mm; jaw length 14.56mm; cut length 14.56mm; jaw width 2.67mm; gun handle; 360 degrees articulation; vessel indication <=7mm; device technology ultrasonic energy, Adaptive Tissue Technology, Advanced Hemostasis; surgical approach open & laparoscopic; quantity 6/box",
+          "source": "Ethicon official product page",
+          "status": "verified_official_page"
+        },
+        {
+          "name": "Official page — features/claims",
+          "value": "Designed for precision/multifunctionality and strong vessel sealing for vessels up to and including 7mm diameter using Energy with Advanced Hemostasis button; first ultrasonic energy device with 7mm vessel sealing indication; specialties bariatric, colorectal, general, gynecologic, orthopedic, plastic, pediatric, thoracic, urologic; procedures laparoscopic colectomy, laparoscopic gastric bypass, laparoscopic hysterectomy, laparoscopic sleeve gastrectomy, oophorectomy; benchtop/animal sealing claims (porcine carotids) note clinical effect unknown",
+          "source": "Ethicon official product page",
+          "status": "verified_official_page"
         }
       ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/PMA records not individually verified",
         "Numeric parameters pending",
-        "K132612 trade name is HARMONIC ACE+ with Advanced Hemostasis (7mm capability) but does not print 'ACE+7'; exact model linkage unconfirmed; remain C"
+        "K132612 trade name is HARMONIC ACE+ with Advanced Hemostasis (7mm capability) but does not print 'ACE+7'; exact model linkage unconfirmed; remain C",
+        "US 510k/IFU not acquired; official page-level specs/claims only; K132612 earlier ACE+ label not applied; UDI mapping pending"
       ],
       "quality_flags": [
         "No exact UDI; C-level gap",
-        "Partial K132612 evidence added; grade remains C due model-name mismatch"
+        "Partial K132612 evidence added; grade remains C due model-name mismatch",
+        "Upgraded C->B with Ethicon official HARMONIC ACE+7 product page"
       ]
     },
     {
