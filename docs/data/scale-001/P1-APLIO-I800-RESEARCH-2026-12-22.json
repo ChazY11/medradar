@@ -28,6 +28,11 @@
       "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K252074.pdf",
       "title": "FDA K252074 510(k) — Aplio i900/i800/i700 Software V9.0 (9 pages)",
       "verification": "Chrome fetch HTTP200, downloaded 579,877 bytes, pdftotext p1/p4/p6 verified"
+    },
+    {
+      "url": "https://us.medical.canon/download/disinfection-guide-aplio-i-series",
+      "title": "Canon Operation Manual Aplio i900/i800/i700 [FUNDAMENTALS] 2B771-447EN*F — 13-page cleaning/maintenance excerpt only",
+      "evidence_grade": "B"
     }
   ],
   "parameters": [
@@ -91,6 +96,12 @@
       "value": "Aplio i900, Aplio i800 and Aplio i700 Software V9.0 Diagnostic Ultrasound System; 21 CFR 892.1550 Class II; product codes IYN, IYO, ITX, QIH; decision 2025-10-31",
       "source": "K252074 p1",
       "status": "verified_regulatory"
+    },
+    {
+      "name": "Partial IFU excerpt only — NOT full IFU",
+      "value": "Canon official PDF 2B771-447EN*F (13 pages) titled Operation Manual for Aplio i900/i800/i700 Fundamentals; file explicitly states 'For cleaning and disinfection, only the following maintenance items are extracted' and covers 20.3 Preventive Maintenance Performed by the User. Not a full IFU/operator manual; full manual still pending. US federal law restricts sale/use by or on order of physician.",
+      "source": "Canon official download (13-page excerpt)",
+      "status": "partial_ifu_excerpt"
     }
   ],
   "identity": {
@@ -107,7 +118,8 @@
     "Complete numeric specification table/IFU not obtained",
     "Full probe model/bandwidth table beyond approximately 2–33 MHz not extracted",
     "No UDI exact record found for Aplio brand query",
-    "EUS-specific claims limited to p4 regulatory text; do not mix Olympus EUS variant"
+    "EUS-specific claims limited to p4 regulatory text; do not mix Olympus EUS variant",
+    "Only Canon 13-page maintenance excerpt acquired (2B771-447EN*F); full Aplio i800 IFU/operator manual still pending; ANVISA full manual 403"
   ],
   "engineering_relevance": "Track 3 mobile diagnostic ultrasound with 2–33 MHz wideband probes, 22/24/33 MHz high-frequency probes per Canon China page, SWE/ATI/SMI/ADF/Smart Fusion; relevant to beamforming/transducer/algorithm and display architecture; numeric limits pending IFU.",
   "quality_note": "Vendor China page qualitative features + FDA K252074 official page-level description/indications; full numeric spec/IFU still pending."

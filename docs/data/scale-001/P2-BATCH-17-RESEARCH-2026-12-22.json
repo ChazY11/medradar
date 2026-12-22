@@ -23,11 +23,30 @@
           "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number%3AA9%20AND%20company_name%3A%22Shenzhen%20Mindray%20Bio-Medical%20Electronics%20Co.%2C%20Ltd.%22",
           "title": "openFDA UDI A9 exact",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.mindray.com/content/dam/xpace/en_us/service-and-support/training-and-education/resource--library/technical--documents/operators-manuals-2/H-046-017199-00-A9-Operators-ManualFDA.pdf",
+          "title": "Mindray official Operating Instructions — Anesthesia System A9 (294 pages, FDA)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Official IFU indications (Mindray A9 Operating Instructions 294p)",
+          "value": "Anesthesia System used to administer continuous or intermittent general inhalation anesthetic and maintain patient ventilation; intended for licensed clinicians in health care facility for adult, pediatric and neonate populations; HFNC indicated for nasal high-flow oxygen to spontaneously breathing adult patients, pre-oxygenation and short-term supplemental oxygenation up to 10 minutes during intubation in operating rooms; not for apneic ventilation; HFNC adults only; warning: qualified anesthesia personnel or under their guidance; equipment not suitable for MRI environment.",
+          "source": "Mindray A9 Operating Instructions (294 pages), section 2.1.1",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "System/structure and ventilation modes (official manual)",
+          "value": "System consists of main unit, anesthetic ventilator, anesthetic gas delivery system, anesthetic vaporizer V90 (isoflurane, sevoflurane, desflurane), anesthetic breathing system (airway pressure gauge, volume exchanger, CO2 absorbent canister, valves, flow sensors, Auto/Manual switch, bag port), AGSS, negative pressure suction device, anesthetic gas monitoring module, O2 cell and accessories; ventilation modes: Manual, VCV, PCV, PCV-VG, SIMV-VC, SIMV-PC, SIMV-VG, CPAP/PS, APRV optional.",
+          "source": "Mindray A9 Operating Instructions section 2.1.2-2.1.3",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
-        "Full IFU pending (see P1-A9 card)"
+        "Full IFU pending (see P1-A9 card)",
+        "Full 294-page A9 Operating Instructions acquired; numeric alarm limits/ventilator interlock details not exhaustively extracted"
       ],
       "quality_flags": [
         "Priority conflict: target list has A9 under P2; existing P1-A9 research card is authoritative; avoid duplicate card divergence"
