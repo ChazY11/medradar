@@ -186,6 +186,9 @@ def layout(*, title: str, body: str, active: str = "", meta: str = "", scripts: 
     before this change, `https://medradar.icu/` loaded **0 external scripts and 0 inline scripts**, and that stays true
     everywhere the behaviour is not needed.
     """
+    if 'name="description"' not in meta:
+        _desc = f"MedRadar 医疗器械技术情报 · {title}：FDA 510(k)、UDI、MAUDE、临床试验与公开文献的结构化检索与判读。"
+        meta += f'<meta name="description" content="{esc(_desc)}">'
     def link(path: str, label: str, key: str) -> str:
         cls = ' class="on" aria-current="page"' if key == active else ""
         return f'<a href="{esc(path)}"{cls}>{esc(label)}</a>'
