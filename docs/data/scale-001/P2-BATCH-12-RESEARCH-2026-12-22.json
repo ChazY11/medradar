@@ -193,7 +193,7 @@
       "model": "Acuson S2000",
       "category": "ultrasound_imaging",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [
           {
@@ -222,16 +222,42 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 12 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf11/K112596.pdf",
+          "title": "FDA K112596 510(k) — ACUSON S2000 Diagnostic Ultrasound System (33 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K112596)",
+          "value": "S2000 ultrasound imaging system intended for applications: Fetal, Abdominal, Intraoperative, Pediatric, Small Parts, Transcranial, OB/GYN, Cardiac, Pelvic, Neonatal/Adult Cephalic, Vascular, Musculoskeletal, Superficial Musculoskeletal, Peripheral Vascular applications; provides measurement of anatomical structures and calculation packages adjunctive to clinical diagnosis",
+          "source": "K112596 Intended Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description/modes (K112596)",
+          "value": "ACUSON S2000 multi-purpose mobile software-controlled diagnostic ultrasound system with on-screen display of thermal/mechanical indices; acquires primary/secondary harmonic ultrasound echo data and displays in B-Mode, M-Mode, Pulsed (PW) Doppler, Continuous (CW) Doppler, Color Doppler, Amplitude Doppler, combination of modes, Harmonic Imaging and 3D/4D Imaging on flat panel display; supported center frequencies include 2.0, 3.0, 3.2, 3.3 MHz etc (list partial)",
+          "source": "K112596 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Class II: Ultrasonic Pulsed Doppler Imaging System 892.1550 IYN; Ultrasonic Pulsed Echo Imaging System 892.1560 IYO; Diagnostic Ultrasound Transducer 892.1570 ITX; Diagnostic Ultrasound Catheter 870.1200 OBJ; K112596 (date prepared 2011-08-22, decision 2011-09-16); later K202683/K183575 etc separate; Acuson Sequoia separate; UDI mapping pending",
+          "source": "K112596 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Frequency list partial/OCR; later software/hardware clearances separate; Acuson Sequoia separate; UDI mapping pending"
       ],
       "quality_flags": [
-        "Exact UDI matches; variant boundaries kept"
+        "Exact UDI matches; variant boundaries kept",
+        "Upgraded C->B with K112596 official 510k"
       ]
     },
     {
