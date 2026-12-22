@@ -85,7 +85,28 @@ DEFAULT_PAGES: tuple[tuple[str, str], ...] = (
     ("lineage", "/lineage"),
     ("preprints", "/preprints"),
     ("compare", "/compare?" + urllib.parse.urlencode({"q": "Medtronic,Bauerfeind"})),
+    # PHASE II (2026-12-23): measured on tc 127.0.0.1 cold after a restart: /company?q=Comen 7.05 s and
+    # /answer?q=pulsed field ablation 20.0 s — the two shapes a Chinese R&D reader reaches from /search.
+    ("company-comen", "/company?" + urllib.parse.urlencode({"q": "Comen"})),
+    ("answer-pfa", "/answer?" + urllib.parse.urlencode({"q": "pulsed field ablation"})),
 )
+
+
+def daily_pages() -> tuple[tuple[str, str], ...]:
+    """The brief is the most-read page: measured cold /daily 15.1 s, /daily/<date> 11.8 s on 2 vCPU.
+
+    DAILY_PAGE_TTL's cache key carries the brief file's mtime, so a 5-minute pass costs one cold render
+    only when the 07:03 run writes a new brief or after a restart; every other pass hits the cached page.
+    """
+    root = Path(os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar")
+    try:
+        dates = sorted(f.stem for f in (root / "daily").glob("*.json") if len(f.stem) == 10)
+    except OSError:
+        dates = []
+    out: list[tuple[str, str]] = [("daily", "/daily")]
+    if dates:
+        out.append(("daily-latest", "/daily/" + dates[-1]))
+    return tuple(out)
 
 #: Round 22, measured: `/area?name=Orthopedic` renders in **2707 ms** the first time and 5 ms after the page cache holds it; `Dental` 677 ms
 #: cold. `/areas` was warmed but the twenty-one pages it links to were not, so every first reader of a specialty paid that. The names come from
@@ -197,7 +218,7 @@ def main(argv: list[str] | None = None) -> int:
         # The index (`/areas`) stays - it is the way in. The individual specialty pages are deep links that a reader
         # reaches from that index, and they pay one cold render of about 3 s when the disk is quiet. Warming all
         # twenty-five to save that is the trade this measurement refuses.
-        pages = tuple(DEFAULT_PAGES)
+        pages = tuple(DEFAULT_PAGES) + daily_pages()
         jobs = 1 if args.check else max(1, int(args.jobs or 1))
         if jobs > 1:
             # 并行只缩短"全部变热"的墙钟时间；每个页面的耗时数字在并行下不再可比，所以 --check 永远走串行。
