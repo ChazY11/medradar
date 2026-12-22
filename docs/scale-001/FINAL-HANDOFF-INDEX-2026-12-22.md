@@ -3,7 +3,7 @@
 ## 当前口径（Round 193）
 - 目标清单：200（docs/data/scale-001/target-products-200.json）。
 - P1：20/20 建卡；多项 C→B（Alaris 8015、HeartStart XL+、ENSEAL X1、Voluson E10/E8、Corometrics 250cx/259cx、MX700、LigaSure Maryland 等）；仍有 C 项待补。
-- P2：覆盖 170/170；**B 121 / C 49**（109 官方 PDF/官方页/手册升级 + N17、Hamilton C6、Avalon FM30 3 个盲测升级）。
+- P2：覆盖 170/170；**B 121 / C 49**（118 官方 PDF/官方页/手册升级 + N17、Hamilton C6、Avalon FM30 3 个盲测升级）。
 - 生产：本阶段未写入，默认只读；仅 GitHub 文档/数据变更经 PR+CI 合并，及 Newhost 交接目录同步。
 
 ## 关键交付文件
