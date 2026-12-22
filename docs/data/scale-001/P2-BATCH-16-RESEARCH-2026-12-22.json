@@ -307,7 +307,7 @@
       "model": "Affera System",
       "category": "cardiovascular_ep",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -320,16 +320,42 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 16 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf24/P240013B.pdf",
+          "title": "FDA P240013 SSED — Sphere-9 Catheter and Affera Ablation System (46 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (P240013 SSED)",
+          "value": "Sphere-9 Catheter indicated for cardiac electrophysiological mapping (stimulation and electrogram recording) and treatment of drug refractory, recurrent, symptomatic persistent atrial fibrillation (episode duration less than 1 year) and radiofrequency ablation of cavotricuspid isthmus dependent atrial flutter when used with Affera Mapping system; Class III PMA P240013 approved 2024-10-24",
+          "source": "P240013 SSED",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description (P240013 SSED)",
+          "value": "Sphere-9 Catheter + Affera Ablation System used with Affera Mapping System for cardiac mapping/ablation/pacing; Sphere-9 sterile single-use 8F deflectable catheter, ablation electrode at tip compressed to pass standard 8Fr introducer or 8.5Fr steerable guiding sheath and expands to 9mm when advanced beyond sheath tip; radiopaque electrodes; irrigation nozzle at center of expandable electrode flushed with heparinized saline low flow during mapping, higher flow during ablation; passive electromagnetic sensors show tip location/orientation in Affera Mapping System; Affera Ablation System delivers RF or pulsed field energy via Sphere-9; components HexaGen RF Generator AFR-00004, HexaPulse PF Generator AFR-00008, HexaFlow Irrigation Pump AFR-00005, Tubing Set AFR-00002, Catheter Extension Cable AFR-00006, Sphere-9 Catheter AFR-00001",
+          "source": "P240013 SSED",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Contraindications/regulatory (P240013 SSED)",
+          "value": "Contraindications: active systemic infection; cardiac surgery within preceding 8 weeks; intracardiac thrombus or myxoma; coronary vessels smaller than expandable ablation electrode; prosthetic valves; transaortic retrograde approach after aortic valve replacement; transseptal approach with interatrial baffle/patch; product codes Class III QZI, OAE, OAD; applicant Medtronic; later P240013 supplements separate; separate Affera Mapping System 510(k) K243892/K262005 etc separate",
+          "source": "P240013 SSED",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/PMA records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Affera Mapping System 510k separate; later P240013 supplements separate; numeric energy settings not extracted; UDI mapping pending"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with P240013 official SSED"
       ]
     },
     {
