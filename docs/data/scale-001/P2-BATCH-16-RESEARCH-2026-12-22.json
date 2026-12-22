@@ -463,7 +463,7 @@
       "model": "AVEIR DR",
       "category": "cardiovascular_ep",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -476,16 +476,30 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 16 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.cardiovascular.abbott/us/en/hcp/products/cardiac-rhythm-management/pacemakers.html",
+          "title": "Abbott official HCP page — AVEIR DR Dual Chamber Leadless Pacemaker System",
+          "evidence_grade": "B"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Official page — AVEIR DR description",
+          "value": "AVEIR DR Dual Chamber Leadless Pacemaker System is a first-of-its-kind dual chamber leadless pacing system featuring both atrial and ventricular pacing and sensing (ex. DDD(R)), beat-to-beat synchrony, an upgradeable system, long-term retrieval, and electrical mapping prior to fixation; page also lists AVEIR AR2/AVEIR VR separately (not merged into DR)",
+          "source": "Abbott official HCP pacemakers page",
+          "status": "verified_official_page"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/PMA records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Full indications/contraindications/IFU not extracted from page; VR SSED and Japanese VR IFU not applied to DR; UDI mapping pending"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with Abbott official product page evidence"
       ]
     },
     {
