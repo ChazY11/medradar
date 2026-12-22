@@ -411,14 +411,23 @@
           "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Boundary — CO-Pilot H500 manual not CO-Pilot 4000",
+          "value": "Downloaded Nonin official Operator's Manual for CO-Pilot Model H500 (114099-001-02, 68 pages) but target is CO-Pilot 4000; H500 has K192900 (H500 Multi-Sensing Oximetry System, 2020-06-29); Nonin 4000 records K041156/K052669 are AVANT Digital Pulse Oximetry System models 4000/4001/4100, not CO-Pilot 4000. No CO-Pilot 4000-specific official document found; not applied; remains C.",
+          "source": "Nonin manual/openFDA",
+          "status": "boundary_only"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "H500 manual/K192900 and AVANT 4000 K041156/K052669 do not match CO-Pilot 4000; remains C"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Rejected H500/AVANT 4000 cross-model evidence; C"
       ]
     },
     {
