@@ -819,6 +819,12 @@
           "value": "P050023B SSED (47 pages) describes original 2006 Tupos LV/ATx CRT-D, Kronos LV-T CRT-D, programmer software and Corox OTW steroid LV leads; does NOT describe Ilesto 7 DR-T. Not applied to Ilesto card as indications; Ilesto 7 DR-T remains C with only openFDA P050023 family identity.",
           "source": "P050023B SSED",
           "status": "boundary_only"
+        },
+        {
+          "name": "Official e-manual partial model/order info",
+          "value": "Biotronik official ProMRI e-manual lists Ilesto 7 DR-T model ordering numbers: DF-1 connector 390068; DF4 connector 390074. Only model/order numbers verified; full indications/specs not parsed; remains C. Also P050023B SSED is original Tupos/Kronos CRT-D, not Ilesto.",
+          "source": "Biotronik official e-manual search snippet",
+          "status": "partial_identity_only"
         }
       ],
       "not_verified": [
@@ -826,7 +832,8 @@
         "510(k)/PMA records not individually verified",
         "Numeric parameters pending",
         "Only openFDA PMA family identity verified (P050023); FDA PMA pages returned abuse-detection 404, no official SSED/IFU/indication text extracted; remain C",
-        "P050023B SSED is original Tupos/Kronos CRT-D, not Ilesto 7 DR-T; remains C"
+        "P050023B SSED is original Tupos/Kronos CRT-D, not Ilesto 7 DR-T; remains C",
+        "Only Ilesto 7 DR-T order numbers 390068/390074 from official e-manual; full indications/specs/IFU not parsed; remain C"
       ],
       "quality_flags": [
         "Exact UDI matches; system components/configs separated",
