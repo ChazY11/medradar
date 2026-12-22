@@ -190,7 +190,7 @@
       "model": "Infinity V500",
       "category": "ventilator",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -203,16 +203,30 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI query P2 batch 3 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.draeger.com/Content/Documents/Content/V500dataSheetFINAL.pdf",
+          "title": "Dräger official Technical Data — evita infinity V500 (4 pages)",
+          "evidence_grade": "B"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Official technical data (Evita Infinity V500)",
+          "value": "Patient type: Adult, pediatric, and neonatal patients. Ventilation modes: VC-CMV, VC-SIMV, VC-AC, VC-MMV, PC-CMV, PC-SIMV-SIMV+, PC-AC, PC-APRV, PC-PSV, SPN-CPAP/PS, SPN-CPAP/VS, SPN-CPAP, SPN-PPS*. Enhancements: AutoFlow/Volume Guarantee, Variable Pressure Support, Smart Pulmonary View, ATC Automatic Tube Compensation, NIV Mask Ventilation, SmartCare/PS 2.0, Low Flow PV Loop, O2-Therapy. Official technical data sheet (4 pages); full IFU not acquired.",
+          "source": "Dräger V500 Technical Data",
+          "status": "verified_official_datasheet"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified in this batch",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Full numeric settings/IFU not fully extracted beyond cited document; UDI mapping pending"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with Dräger official IFU/data sheet"
       ]
     },
     {
