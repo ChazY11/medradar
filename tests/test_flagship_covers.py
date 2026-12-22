@@ -45,3 +45,11 @@ def test_more_verified_official_images():
         assert slug in fp._VERIFIED_OFFICIAL_IMAGES
         html = fp._verified_visual(slug, slug, detail=True)
         assert img in html and "官方产品图" in html
+
+
+def test_more_verified_official_images_round3():
+    from medradar.radar import flagship_pages as fp
+    for slug, img in [("septalign-spln001-k260620", "septalign-product-thumbnail-official.png"), ("northstar-mapping-map01-or-map01-k261119", "northstar-official.jpg")]:
+        assert slug in fp._VERIFIED_OFFICIAL_IMAGES
+        html = fp._verified_visual(slug, slug, detail=True)
+        assert img in html and "官方产品图" in html
