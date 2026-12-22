@@ -439,7 +439,7 @@
       "model": "PX",
       "category": "ultrasound_imaging",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -452,16 +452,42 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 12 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K200964.pdf",
+          "title": "FDA K200964 510(k) — Sonosite PX Ultrasound System (23 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K200964)",
+          "value": "Sonosite PX general purpose ultrasound system intended for use by qualified physicians and healthcare professionals for evaluation by ultrasound imaging or fluid flow analysis of human body; specific clinical applications: Abdominal, Adult cephalic, Cardiac Adult, Cardiac Pediatric, Fetal - OB/GYN, Musculo-skeletal (Conventional), Musculo-skeletal (Superficial), Ophthalmic, Pediatric, Peripheral Vessel, Small Organ (breast, thyroid, testicles, prostate), Transvaginal, Needle Guidance; prescription use only; medical practices/clinical environments including healthcare facilities, hospitals, clinics and clinical point-of-care for diagnosis",
+          "source": "K200964 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description/modes (K200964)",
+          "value": "Sonosite PX full-featured general purpose software-controlled diagnostic ultrasound system acquiring/displaying high-resolution real-time ultrasound data in 2D, M-Mode including Simultaneous M-Mode, Pulsed Wave Doppler including PW Tissue Doppler, Continuous Wave Doppler, Color Power Doppler including Velocity Color Doppler, Tissue Harmonic Imaging or combination; includes needle guidance capability with fixed-angle in-plane brackets (pair of guidelines representing needle path) and transverse-angle out-of-plane brackets (adjustable depths, guidelines center of image); each transducer has compatible needle guide bracket kit",
+          "source": "K200964 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "Ultrasonic pulsed Doppler imaging system 21 CFR 892.1550, Class II, product codes IYN, IYO, ITX, OIJ; K200964 (dated 2020-04-09, received 2020-04-10, decision 2020-05-08); later K202160/K213763/K251106 separate; UDI mapping pending",
+          "source": "K200964 p1",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Later versions/software clearances separate; probe/frequency numeric specs not extracted; UDI mapping pending"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K200964 official 510k"
       ]
     },
     {
