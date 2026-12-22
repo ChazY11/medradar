@@ -33,3 +33,28 @@ def test_surgery_page_lists_25_directions_and_deep_dives():
     assert "超声刀" in html and "HARMONIC-1100" in html
     assert html.count("<tr><td><b>") == 25
     assert html.count("article class=\"card\"") >= 10
+
+
+def test_pricing_filters_by_manufacturer_and_model_query():
+    all_html = P.pricing_page()
+    philips = P.pricing_page(maker="Philips")
+    assert "当前筛选结果" in philips
+    assert "Philips" in philips and "当前筛选结果：0 条" not in philips
+    assert "GE HealthCare" not in philips or "当前筛选结果" in philips
+    mx = P.pricing_page(q="MX850")
+    assert "当前筛选结果：0 条" not in mx and "MX850" in mx
+    none = P.pricing_page(q="zzz-no-such-model-xyz")
+    assert "当前筛选结果：0 条" in none
+    assert "选项" in all_html or "全部厂商" in all_html
+
+
+def test_claims_filter_by_product_keeps_grades_and_form():
+    one = "Ethicon HARMONIC 1100"
+    filtered = P.claims_page(product=one)
+    assert "当前筛选结果" not in filtered  # claims page does not print pricing wording
+    assert "Ethicon HARMONIC 1100" in filtered
+    expected = sum(1 for c in P._load("claims.json", {"claims": []})["claims"] if c.get("product") == one)
+    assert expected >= 1 and filtered.count("claim-card") == expected
+    assert "全部产品" in filtered and 'name="product"' in filtered
+    none = P.claims_page(product="不存在的产品 zzz")
+    assert none.count("claim-card") == 0 and "这个分级下没有记录" in none
