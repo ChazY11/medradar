@@ -1,11 +1,11 @@
-# P2 剩余 C 项缺口清单（2026-12-22，自动汇总）
+# P2 剩余 C 项缺口清单（2026-12-22，自动汇总，Round 200+）
 
-- 当前 P2：B 112 / C 58 / 170（C 项合计 58 条）。
-- 说明：以下缺口为各卡 not_verified/quality_flags 摘要，完整证据与来源见对应 P2-BATCH JSON；C 表示该型号仍缺官方专属 PDF/IFU/数值规格或存在型号边界。
+- 当前 P2：B 118 / C 52 / 170（C 项合计 52 条）。
+- 本阶段由官方页升级：MiniMed 780G、Mindray SV300、Dräger Oxylog VE300、WATO EX-65、WATO EX-35、Dräger Vista 120；A9 官方 294 页 IFU 已补；Aplio i800 仅 13 页官方节选。
+- 说明：以下缺口为各卡 not_verified/quality_flags 摘要，完整证据见对应 P2-BATCH JSON；C 表示仍缺官方专属 PDF/IFU/数值规格或存在型号边界。
 
 | 批次 | product_id | 品牌 | 型号 | 主要缺口摘要 |
 |---|---|---|---|---|
-| 02 | SCALE-001-015 | Dräger | Vista 120 | Variant/config mapping and full numeric params pending |
 | 02 | SCALE-001-018 | Nihon Kohden | PVM-2703 | Variant/config mapping and full numeric params pending |
 | 02 | SCALE-001-019 | Spacelabs Healthcare | Ultraview SL2600 | Variant/config mapping and full numeric params pending |
 | 02 | SCALE-001-020 | Spacelabs Healthcare | Ultraview SL2700 | Variant/config mapping and full numeric params pending |
@@ -15,15 +15,11 @@
 | 03 | SCALE-001-029 | Mediana | V7000 | Numeric parameters pending |
 | 03 | SCALE-001-030 | Schiller | Argus PRO | Numeric parameters pending |
 | 03 | SCALE-001-034 | Dräger | Infinity V500 | Numeric parameters pending |
-| 03 | SCALE-001-036 | Dräger | Oxylog VE300 | Numeric parameters pending |
 | 04 | SCALE-001-044 | Philips | V680 | Numeric parameters pending |
 | 04 | SCALE-001-045 | Philips | V60 Plus | No V60 Plus-specific FDA 510(k) located; openFDA applicant Respironics V60 records only V60 K082660 (2009-01-09) and V60 with PPV/Auto-Trak+ K102985 (2011-04-05); web results mainly V60/V60 Plus recalls; V60 Plus remains C; V60 base not mer |
 | 04 | SCALE-001-047 | Philips Respironics | Trilogy Evo O2 | openFDA search for 'Trilogy Evo O2 AND applicant:Respironics' returned only unrelated OMNI 5 O2 delivery K091028; no dedicated Evo O2 clearance located. Do not merge K181166 Trilogy Evo or K181170 Universal into O2. Remain C. |
-| 05 | SCALE-001-053 | Mindray | SV300 | No SV300-specific US FDA 510(k) found; openFDA 404 and web results only recalls/other SV300 (Siemens Servo). Official English manual mirror returned HTML (not PDF). Brochure alone lacks indications/populations/FDA clearance; remain C. |
 | 05 | SCALE-001-054 | Aeonmed | VG70 | Numeric parameters pending |
 | 05 | SCALE-001-058 | Dräger | Fabius Plus XL | No dedicated Dräger Fabius Plus XL FDA 510(k) located; openFDA returned only Fabius GS/Tiro (K042419/K042086/K041622/K031400/K011404/K030624) and Fabius MRI (K072884), not Plus XL. Official Dräger IFU URLs IfU_Fabius_plus_XL_SW3n_9054717.pd |
-| 06 | SCALE-001-071 | Mindray | WATO EX-65 | No US FDA 510(k) for WATO EX-65 located (openFDA 404; web results ANVISA/third-party manuals/registration GC52086). Official direct Mindray manual not retrieved; do not borrow A7/A8/A9 evidence. Remain C. |
-| 07 | SCALE-001-072 | Mindray | WATO EX-35 | Numeric parameters pending |
 | 07 | SCALE-001-073 | Aeonmed | Aeon 8900 | Numeric parameters pending |
 | 07 | SCALE-001-074 | Aeonmed | Aeon 8700 | Numeric parameters pending |
 | 07 | SCALE-001-075 | Penlon | Prima 460 | Numeric parameters pending |
@@ -52,7 +48,6 @@
 | 11 | SCALE-001-119 | Fisher & Paykel | CosyCot | K971695/K972885 official PDF paths returned 404; no official indications/specs; remain C |
 | 12 | SCALE-001-138 | Mindray | Resona A19 | Numeric parameters pending |
 | 12 | SCALE-001-139 | Mindray | R9s | K202785 covers Resona R9S and Nuewa R9S only; Recho R9S not listed and remains unverified; overall card remains C until all 3 UDI variants have official evidence |
-| 13 | SCALE-001-149 | Medtronic | MiniMed 780G | P160017B SSED is original 670G not 780G; remains C |
 | 13 | SCALE-001-150 | Medtronic | MiniMed 770G | Numeric parameters pending |
 | 13 | SCALE-001-152 | Fresenius Kabi | Injectomat MC Agilia | Numeric parameters pending |
 | 13 | SCALE-001-153 | Terumo | Terufusion TE-SS800 | Numeric parameters pending |
