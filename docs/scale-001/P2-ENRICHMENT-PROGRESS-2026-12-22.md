@@ -3,8 +3,8 @@
 ## 覆盖与等级
 - P2 目标总数：170（200清单中 research_priority=P2）
 - P2 身份/UDI 覆盖：170/170（P2-BATCH-01..17 + P2-BENEVISION-N17 单卡；覆盖审计见 P2-COVERAGE-AUDIT-2026-12-22.md）
-- P2 B 级卡：112 个（109 个通过 FDA 510(k)/PMA 官方 PDF、官方产品页或制造商官方手册升级 + N17、Hamilton C6、Avalon FM30 从盲测官方抽取升级）
-- P2 C 级卡：其余58个（身份/UDI/多配置/配件排除与缺口；官方规格/IFU 待补）
+- P2 B 级卡：118 个（115 个通过 FDA 510(k)/PMA 官方 PDF、官方产品页或制造商官方手册升级 + N17、Hamilton C6、Avalon FM30 从盲测官方抽取升级）
+- P2 C 级卡：其余52个（身份/UDI/多配置/配件排除与缺口；官方规格/IFU 待补）
 
 ## 20个C→B升级清单（可按PR追溯）
 1. Philips HeartStart FRx（K050004）
@@ -117,13 +117,19 @@
 107. Medtronic Cobalt XT DR（官方产品页，订购规格/功能）
 108. Abbott AVEIR DR（官方产品页，双腔无导线起搏）
 109. Ethicon HARMONIC ACE+7（官方产品页，规格/功能）
+110. Medtronic MiniMed 780G（官方 HCP 产品页）
+111. Mindray SV300（官方中文产品页）
+112. Dräger Oxylog VE300（官方产品页）
+113. Mindray WATO EX-65（官方中文产品页）
+114. Mindray WATO EX-35（官方中文产品页）
+115. Dräger Vista 120（官方中文产品页）
 
 ## 盲测升级的P2 B卡
 - Mindray BeneVision N17（B；source official PDFs）
 - Hamilton C6（B；SW1.2.x official 12-page tech spec）
 - Philips Avalon FM30（B；official product page）
 
-## 仍需补强（C级58个）
+## 仍需补强（C级52个）
 - 品牌纠错：SCALE-001-144 Infusomat Space 与 SCALE-001-145 Perfusor Space 均为 B. Braun，不是 Baxter（已修正目标清单与 P2 卡）。
 - 多数为UDI/身份卡；需要官方页/510(k)/IFU的数值参数；例如Masimo Rad-97已通过OCR K170168升B（示例移除；保留OCR限制说明）、GE MAC 5500 HD已通过K110266专属HD许可升B（示例移除）、GE CARESCAPE B105已升级而B125/B105差异待补等。
 
