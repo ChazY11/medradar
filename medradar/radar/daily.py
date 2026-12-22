@@ -1800,7 +1800,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
     _upto = [d for d in dates if d <= date]
     _r7 = list(reversed(_upto[:7]))
     _r30 = list(reversed(_upto[:30]))
-    _range_nav = ('<p class="small muted">近 7 天：'
+    _range_nav = ('<p class="small muted"><a href="/daily/window?days=7"><b>近 7 天聚合</b></a> · <a href="/daily/window?days=30"><b>近 30 天聚合</b></a><br>近 7 天：'
                   + " ".join(f'<a href="/daily/{esc(d)}">{esc(d[5:])}</a>' for d in _r7)
                   + ' · 近 30 天：'
                   + " ".join(f'<a href="/daily/{esc(d)}">{esc(d[5:])}</a>' for d in _r30) + '</p>')
@@ -2232,6 +2232,55 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
     # Round 547. The only page that ships a script. `layout` emits nothing when `scripts` is empty, so every other
     # page on the site stays byte-identical to what it was before this round.
     return layout(title=f"每日情报 {date} · MedRadar", body=body, active="daily", scripts=_DAILY_JS + "\n" + (my_radar.SCRIPT if _mr_html and only in ("", "all") else ""))
+
+
+def window_page(days: int = 7, *, root: Path | None = None, layout: Any = None, crumbs: Any = None) -> str:
+    """近 7 天 / 近 30 天聚合视图（PHASE II）：合并区间内各日简报条目，按日期+重要性排列。"""
+    from . import pages as _pages
+    layout = layout or _pages.layout
+    crumbs = crumbs or _pages._crumbs
+    try:
+        days = 30 if int(days) == 30 else 7
+    except (TypeError, ValueError):
+        days = 7
+    dates = available_dates(root)[:days]
+    label = "近 30 天" if days == 30 else "近 7 天"
+    rows: list[tuple[str, Mapping[str, Any]]] = []
+    for d in dates:
+        payload = load(d, root)
+        if not payload:
+            continue
+        for it in payload.get("items") or []:
+            if isinstance(it, Mapping):
+                rows.append((d, it))
+
+    def _imp(item: Mapping[str, Any]) -> int:
+        try:
+            return int(item.get("importance") or 0)
+        except (TypeError, ValueError):
+            return 0
+
+    rows.sort(key=lambda r: (r[0], _imp(r[1])), reverse=True)
+    cards = []
+    for d, it in rows[:300]:
+        kind = str(it.get("kind") or "other")
+        title = str(it.get("title") or "")
+        url = str(it.get("url") or "")
+        summary = str(it.get("summary") or "")[:140]
+        tone = KIND_TONE.get(kind, "calm")
+        link = (f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer">原文 ↗</a>' if url.startswith("http") else "")
+        cards.append(
+            f'<li class="daily-item daily-{esc(tone)}"><p class="daily-kind">{esc(KIND_LABEL.get(kind, kind))} · {esc(d)}</p>'
+            f'<h3><a href="/daily/{esc(d)}">{esc(title)}</a></h3>'
+            + (f'<p class="small">{esc(summary)}</p>' if summary else "")
+            + f'<p class="small muted">{esc(str(it.get("source") or ""))} · {link}</p></li>')
+    span = f"{esc(dates[-1])} 至 {esc(dates[0])}" if dates else "—"
+    body = (crumbs([("首页", "/"), ("每日情报", "/daily"), (label, "")])
+            + f'<h1>每日情报 · {label}</h1>'
+            + f'<p class="lede">最近 {len(dates)} 天（{span}）共 {len(rows)} 条，按日期与重要性排列；每条可回到当日简报或原文。</p>'
+            + '<p class="small muted"><a href="/daily/window?days=7">近 7 天</a> · <a href="/daily/window?days=30">近 30 天</a> · <a href="/daily">回到最新日报</a></p>'
+            + (('<ol class="daily-list">' + "".join(cards) + '</ol>') if cards else '<div class="gap">这个区间还没有简报。</div>'))
+    return layout(title=f"每日情报 · {label} · MedRadar", body=body, active="daily")
 
 
 def index(*, root: Path | None = None, layout: Any = None, crumbs: Any = None) -> str:
