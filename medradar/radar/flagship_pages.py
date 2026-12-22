@@ -95,7 +95,7 @@ def _factory_verified_index_html():
         lim_txt = ("；限制：" + " / ".join(str(x) for x in lims[:2])) if lims else ""
         pdf = str(row.get("pdf") or ("/flagship/" + slug + "/report.pdf"))
         cards.append(
-            '<article class="fp-card fv-card"><div class="fv-badge">批次核验档案 · 代理核验</div>'
+            '<article class="fp-card fv-card"><div class="fp-card-visual fv-visual">' + _cover_img(slug, row.get("title_zh") or slug) + '</div><div class="fv-badge">批次核验档案 · 代理核验</div>'
             '<h3><a href="/flagship/' + _e(slug) + '">' + _e(row.get("title_zh") or slug) + '</a></h3>'
             '<p class="fp-small">' + _e(row.get("manufacturer") or "—") + ' · K 号 ' + _e(row.get("k_number") or "—")
             + ' · 产品代码 ' + _e(row.get("product_code") or "—") + '</p>'
@@ -187,6 +187,7 @@ def factory_verified_html(slug):
     body = (style + '<div class="fp fv-detail"><nav class="fp-crumb" aria-label="面包屑"><a href="/flagship">旗舰技术档案</a> <span aria-hidden="true">/</span> '
             '<a href="/flagship#factory-verified">批次核验档案</a> <span aria-hidden="true">/</span> <span>' + title + '</span></nav>'
             '<div class="fv-badge">FLAGSHIP FACTORY-001 · 批次核验档案（代理核验）</div>'
+            '<div class="fv-cover">' + _cover_img(slug, d.get("title_zh") or slug, css="fp-detail-cover", loading="eager") + '</div>'
             '<h1>' + title + '</h1><p class="fp-sub" lang="en">' + ten + '</p>'
             '<div class="fp-focusbox"><b>阅读边界：</b>本页为 200 款自动化流水线中通过官方契约 QA 零失败与代理核验的批次档案，并非既有十旗舰完整档案；草稿/核验信息与限制逐项列出，不补写未公开或未核实内容。</div>'
             '<div class="fv-meta">' + ('<div><b>产品族 / 领域</b>' + _e(str((d.get("product_family") or {}).get("name_zh") or "—")) + ((' · ' + _e(str((d.get("product_family") or {}).get("category") or ""))) if (d.get("product_family") or {}).get("category") else '') + '</div><div><b>目录名（中文）</b>' + _e(str((d.get("product_family") or {}).get("catalog_name_zh") or "—")) + '</div>') + '<div><b>K 号</b>' + _e(str(idn.get("k_number") or "—")) + '</div><div><b>申请人 / 制造商</b>'
@@ -344,14 +345,145 @@ _OFFICIAL_CARD_IMAGES = {
     "09-HARMONIC-1100": ("/flagship/assets/harmonic-1100-official.jpg", "Ethicon HARMONIC 1100 Shears 官方产品图（HAR1136）"),
 }
 
-def _card_visual(fid: str) -> str:
+_COVER_PALETTES = [
+    ("#071a32", "#0b4aa6", "#9ecbff"),
+    ("#052f33", "#0f766e", "#b8efe5"),
+    ("#17163f", "#4338ca", "#d0d7ff"),
+    ("#0e2438", "#1e5a8a", "#bfe3ff"),
+]
+
+def _escape_cover(value):
+    return html.escape("" if value is None else str(value), quote=True)
+
+def _cover_clean(value, limit):
+    s = " ".join(str(value or "").replace("®", "").replace("™", "").split())
+    s = re.sub(r"\s*医疗器械技术档案$", "", s).strip()
+    if len(s) > limit:
+        s = s[: limit - 1].rstrip(" -·,;:") + "…"
+    return s
+
+def _cover_wrap(text, width=19, max_lines=2):
+    s = " ".join(str(text or "").split())
+    if not s:
+        return [""]
+    lines = []
+    rest = s
+    while rest and len(lines) < max_lines:
+        if len(rest) <= width:
+            lines.append(rest)
+            rest = ""
+            break
+        cut = rest.rfind(" ", 0, width + 1)
+        if cut < width // 2:
+            cut = width
+        lines.append(rest[:cut].rstrip())
+        rest = rest[cut:].lstrip()
+    if rest and lines:
+        last = lines[-1]
+        lines[-1] = (last[:-1].rstrip() if len(last) >= width else last) + "…"
+    return lines or [""]
+
+def _cover_monogram(title, company):
+    base = str(company or title or "MedRadar")
+    stop = {"inc", "llc", "ltd", "gmbh", "co", "corp", "corporation", "medical", "technology", "technologies", "the", "and", "group", "healthcare", "health"}
+    parts = [p for p in re.split(r"[^A-Za-z0-9\u4e00-\u9fff]+", base) if p and p.lower() not in stop]
+    if parts:
+        p = parts[0]
+        return p[:2].upper() if re.match(r"^[A-Za-z0-9]", p) else p[:2]
+    return "MD"
+
+def _cover_info(name):
+    """Return cover metadata for verified/fleet/original dossiers; never invent facts."""
+    name = str(name or "")
+    v = _factory_verified(name)
+    if isinstance(v, dict):
+        idn = v.get("identity") or {}
+        bits = []
+        if idn.get("k_number"):
+            _kn = str(idn.get("k_number")).strip()
+            bits.append(_kn if _kn.upper().startswith("K") else "K " + _kn)
+        if idn.get("udi_di"):
+            bits.append("UDI " + str(idn.get("udi_di")))
+        return {"key": name, "title": v.get("title_zh") or name, "company": idn.get("manufacturer") or "", "meta": " · ".join(bits), "badge": "批次核验档案 · 代理核验"}
+    row = None
+    for r in _FLEET_ROWS:
+        if str(r.get("file") or "") == name or str(r.get("slug") or "") == name:
+            row = r
+            break
+    fid = str((row or {}).get("file") or name)
+    if row is None and name in SLUGS:
+        fid = name
+    elif row is None:
+        for k, v2 in SLUGS.items():
+            if v2 == name:
+                fid = k
+                break
+    data = _load(fid) if fid else None
+    if not isinstance(data, dict) and row is None:
+        return {"key": name, "title": name.replace("-", " "), "company": "", "meta": "", "badge": "旗舰技术档案"}
+    ident = _identity(data) if isinstance(data, dict) else {}
+    company = ""
+    try:
+        company = _company(data) if isinstance(data, dict) else ""
+    except Exception:
+        company = ""
+    if not company or company == "—":
+        company = str(ident.get("manufacturer") or "")
+    bits = []
+    kk = _clean(ident.get("k_numbers") or ident.get("k_number") or "")
+    if kk:
+        kk = _cover_clean(kk, 34)
+        if kk and kk != "—":
+            bits.append(("K " + kk) if not kk.startswith("K") else kk)
+    udi = _clean(ident.get("udi_di") or "")
+    if udi:
+        bits.append("UDI " + _cover_clean(udi, 28))
+    status = "批量核验 · 待补证" if str((data or {}).get("fleet_status") or "") == "partial" else "已核实基础档案"
+    title = (row or {}).get("title_zh") or (data or {}).get("title_zh") or name
+    return {"key": name, "title": title, "company": company, "meta": " · ".join(bits), "badge": status}
+
+def _cover_svg(info):
+    info = info if isinstance(info, dict) else {}
+    title = _cover_clean(info.get("title") or info.get("key") or "技术档案", 38)
+    company = _cover_clean(info.get("company") or "", 42)
+    meta = _cover_clean(info.get("meta") or "", 50)
+    badge = _cover_clean(info.get("badge") or "技术档案", 28)
+    mono = _escape_cover(_cover_monogram(title, company))
+    lines = [_escape_cover(x) for x in _cover_wrap(title, 18, 2)]
+    b1, b2, accent = _COVER_PALETTES[sum(ord(c) for c in str(info.get("key") or title)) % len(_COVER_PALETTES)]
+    title_y = 106 if len(lines) == 1 else 88
+    title_svg = "".join(f'<text x="32" y="{title_y + i * 34}" fill="#ffffff" font-size="27" font-weight="700">{line}</text>' for i, line in enumerate(lines))
+    company_y = title_y + 34 * len(lines) - 4
+    meta_y = company_y + 24
+    aria = _escape_cover(f"{title} 技术档案封面（非官方产品照片，官方产品图待补）")
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-label="' + aria + '" style="font-family:Segoe UI,PingFang SC,Hiragino Sans GB,Microsoft YaHei,sans-serif">'
+        '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + b1 + '"/><stop offset="1" stop-color="' + b2 + '"/></linearGradient></defs>'
+        '<rect width="640" height="240" fill="url(#g)"/><g opacity=".13" stroke="' + accent + '" stroke-width="1" fill="none"><path d="M0 60h640M0 120h640M0 180h640M160 0v240M320 0v240M480 0v240"/></g>'
+        '<circle cx="566" cy="38" r="150" fill="' + accent + '" opacity=".10"/><text x="606" y="206" text-anchor="end" font-size="150" font-weight="800" fill="' + accent + '" opacity=".20">' + mono + '</text>'
+        '<text x="32" y="30" fill="' + accent + '" font-size="12" font-weight="700" letter-spacing="2">MEDRADAR INTELLIGENCE</text>'
+        '<text x="608" y="30" text-anchor="end" fill="#e6f0ff" font-size="11">' + _escape_cover(badge) + '</text>'
+        + title_svg +
+        '<text x="32" y="' + str(company_y) + '" fill="#d9e8ff" font-size="14" font-weight="600">' + _escape_cover(company or "—") + '</text>'
+        '<text x="32" y="' + str(meta_y) + '" fill="#a9c3e4" font-size="11" font-family="ui-monospace,Consolas,monospace">' + _escape_cover(meta) + '</text>'
+        '<text x="32" y="224" fill="' + accent + '" font-size="10" opacity=".9">技术档案封面 · 非官方产品照片 · 官方产品图待补</text>'
+        '</svg>'
+    )
+
+def _cover_img(name, title="", *, css="fp-cover-img", loading="lazy"):
+    info = _cover_info(name)
+    label = title or info.get("title") or name
+    alt = _cover_clean(label, 70) + " 技术档案封面（非官方产品照片，官方产品图待补）"
+    return '<img class="' + _escape_cover(css) + '" src="/flagship/assets/cover/' + _escape_cover(name) + '.svg" alt="' + _escape_cover(alt) + '" loading="' + _escape_cover(loading) + '" decoding="async">'
+
+def _card_visual(fid: str, slug: str = "", title: str = "") -> str:
     if fid == "FARAWAVE-01":
         return _mini_visual()
     item = _OFFICIAL_CARD_IMAGES.get(fid)
     if item:
         src, alt = item
         return '<img class="fp-mini-img" src="' + _e(src) + '" alt="' + _e(alt) + '" loading="lazy" decoding="async">'
-    return '<div class="fp-placeholder" aria-hidden="true">官方原图待补</div>'
+    return _cover_img(slug or fid, title or fid, loading="lazy")
 
 def _company_alias_text(*parts: object) -> str:
     """Chinese company names for an English manufacturer label (飞利浦 ↔ Philips), from the shared alias table."""
@@ -408,7 +540,7 @@ def _index_cards(rows, focus="", cat=""):
             tag = '<span class="fp-tag">研究更新中</span>'
             link = '<span class="fp-card-link fp-card-link--muted">尚未发布公开产品页</span>'
             cls = "fp-card fp-card--pending"
-        visual = _card_visual(fid)
+        visual = _card_visual(fid, slug=slug, title=title)
         model_txt = _g_model_text(ident)
         reg_txt = _clean(ident.get("k_numbers") or ident.get("k_number") or ident.get("pma") or "—")
         if isinstance(ident.get("k_numbers"), list) and ident.get("k_numbers") and isinstance(ident.get("k_numbers")[0], dict):
@@ -534,6 +666,14 @@ PAGE_CSS = """
   .fp-layout{display:block}
   .fp-table:not(.fp-param-table){min-width:0;width:100%}
 }
+
+.fp-cover-img{width:100%;height:100%;display:block;object-fit:cover;background:#071a32}
+.fp-card-visual .fp-cover-img{object-fit:cover}
+.fp-detail-cover{display:block;width:100%;height:auto;max-height:300px;object-fit:cover;background:#071a32;border:0}
+.fp-cover-figure{margin:0}
+.fv-cover{margin:12px 0 16px;border:1px solid var(--fp-line);border-radius:8px;overflow:hidden;background:#071a32}
+.fv-visual{margin:-16px -16px 12px;height:122px;overflow:hidden}
+.fv-visual .fp-cover-img{width:100%;height:100%;object-fit:cover;display:block}
 """
 
 def _visual_block(data=None) -> str:
@@ -1903,7 +2043,7 @@ def _g_visual(data, name) -> str:
         else:
             caption = alt + "。来源：制造商官方公开资料，原图未修改。"
         return (f'<figure class="fp-photo"><img src="{_e(src)}" alt="{_e(alt)}" loading="eager" fetchpriority="high" decoding="async"><figcaption>{_e(caption)}</figcaption></figure>')
-    return ('<div class="fp-placeholder" style="min-height:220px;display:flex;align-items:center;justify-content:center;border:1px solid var(--fp-line);background:#f7faff">官方产品图片待补充<br>外观与技术描述依据 UDI 与官方公开资料</div>')
+    return ('<figure class="fp-photo fp-cover-figure">' + _cover_img(name, (data or {}).get("title_zh") if isinstance(data, dict) else name, css="fp-detail-cover", loading="eager") + '<figcaption>技术档案封面（版式视觉，非官方产品照片）；官方产品图待补，外观与技术描述依据 UDI 与官方公开资料。</figcaption></figure>')
 
 def _g_page_locators(pkg):
     docs = pkg.get("fda_documents") or pkg.get("fda_and_safety_documents") or []
@@ -2376,6 +2516,17 @@ def register(router: Any) -> None:
             from .pages import layout
             return HTMLResponse(layout(title="旗舰档案暂不可用 · MedRadar", body='<div class="gap"><b>旗舰档案数据暂时无法读取。</b> 请稍后重试或返回 <a href="/flagship">旗舰技术档案</a>。</div>', active="flagship"), status_code=503)
         return HTMLResponse(product_html(data))
+
+    @router.get("/flagship/assets/cover/{name}.svg")
+    def flagship_cover_asset(name: str) -> Any:
+        from fastapi import HTTPException
+        from fastapi.responses import Response
+        if not re.fullmatch(r"[A-Za-z0-9._-]+", name or ""):
+            raise HTTPException(status_code=404, detail="cover not found")
+        info = _cover_info(name)
+        if not info:
+            raise HTTPException(status_code=404, detail="cover not found")
+        return Response(content=_cover_svg(info), media_type="image/svg+xml", headers={"Cache-Control": "public, max-age=86400"})
 
     @router.get("/flagship/assets/{name}")
     def flagship_asset(name: str) -> Any:

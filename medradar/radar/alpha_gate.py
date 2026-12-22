@@ -211,7 +211,7 @@ _STATIC_EXT = re.compile(r"^/[^/]+\.(?:svg|png|ico|webmanifest|txt|map)$")
 _STATIC_HASHED = re.compile(r"^/static/[^/]+\.[a-z]+$")
 
 # Round 154: official flagship product images are static, unhashed assets; allow short private caching.
-_FLAGSHIP_ASSET = re.compile(r"^/flagship/assets/[A-Za-z0-9._-]+\.(?:png|jpe?g|svg|webp)$")
+_FLAGSHIP_ASSET = re.compile(r"^/flagship/assets/(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+\.(?:png|jpe?g|svg|webp)$")
 
 # Round 156: verified dossier PDFs are static reports; allow short private caching.
 _FLAGSHIP_REPORT = re.compile(r"^/flagship/[A-Za-z0-9._-]+/report\.pdf$")
