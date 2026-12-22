@@ -21,3 +21,8 @@ def test_cover_img():
 def test_cover_css_contains_artwork():
     from medradar.radar import flagship_pages as fp
     assert "object-fit:contain;background:#071a32" in fp.PAGE_CSS
+
+
+def test_card_cover_not_cropped_by_override():
+    from medradar.radar import flagship_pages as fp
+    assert ".fp-card-visual .fp-cover-img{object-fit:contain}" in fp.PAGE_CSS
