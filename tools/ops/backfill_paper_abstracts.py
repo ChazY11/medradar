@@ -108,7 +108,7 @@ def fetch_batch_verified(pmc_ids: list[str], retries: int = 2) -> dict[str, str]
     got = fetch_batch(pmc_ids, retries=retries)
     if got or len(pmc_ids) == 1:
         return got
-    # 空 → 拆半重问（先记录这次空，避免误判为��没有摘要」）
+    # 空 → 拆半重问（先记录这次空，避免误判为「没有摘要」）
     middle = len(pmc_ids) // 2
     left = fetch_batch_verified(pmc_ids[:middle], retries=retries)
     right = fetch_batch_verified(pmc_ids[middle:], retries=retries)
@@ -222,7 +222,7 @@ def main(argv: list[str] | None = None) -> int:
                   f"（本批 {len(chunk)} 篇，返回 {len(got)}）", flush=True)
             time.sleep(MIN_INTERVAL)
         after = coverage(conn)
-        # 第 332 轮修：批量循环里已经没有 `failed` 这个计数器，报告行却还在引��它——
+        # 第 332 轮修：批量循环里已经没有 `failed` 这个计数器，报告行却还在引用它——
         # 表现是「取完了、库也写进去了，然后脚本在最后一行崩掉」，很容易被误读成抓取失败。
         report = {"requested": len(ids), "fetched": fetched, "no_abstract": missing,
                   "coverage": after, "at": _now()}
