@@ -16397,6 +16397,16 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         if not text:
             return RedirectResponse("/", status_code=303)
 
+        # PHASE II (2026-12-23): a Chinese product-line name is a navigation intent of its own —
+        # 患者监护 / 呼吸与麻醉 / 心血管介入 → the /line page (FDA codes + specialties for that line).
+        try:
+            from .product_lines import match_line as _match_product_line
+            _product_line = _match_product_line(text)
+            if _product_line is not None:
+                return RedirectResponse(f"/line?id={quote(str(_product_line['id']))}", status_code=303)
+        except Exception as error:  # noqa: BLE001 - additive routing
+            quiet.note("search_view@product_line", error)
+
         # Unified query understanding: a research / technical question (脉冲电场消融, PFA, 血氧运动伪影,
         # 超声刀热损伤, 飞利浦 监护仪) must not be forced into device-identity search. When the Scholar
         # expander recognises technical concepts and no product-code category owns the whole phrase, send
@@ -16658,6 +16668,20 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             return layout(title=f"产品码 {text.upper()} · MedRadar", body=body, active="areas")
 
         return HTMLResponse(cached(f"code:{text.upper()}", PAGE_TTL, render))
+
+    @router.get("/line", response_class=HTMLResponse)
+    def line_view(id: str = Query("", max_length=40)) -> Any:
+        """Chinese R&D product-line page (PHASE II): /directory → /line?id=… → verified FDA codes."""
+        from .product_lines import by_id as _line_by_id, line_page_html as _line_page_html
+
+        line = _line_by_id(id)
+        if line is None:
+            return RedirectResponse("/directory", status_code=303)
+
+        def render() -> str:
+            return layout(title=f"{line['zh']} · 产品线 · MedRadar", body=_line_page_html(line), active="directory")
+
+        return HTMLResponse(cached(f"line:{line['id']}", PAGE_TTL, render))
 
     @router.get("/answer", response_class=HTMLResponse)
     def answer_view(q: str = Query("", max_length=200),
