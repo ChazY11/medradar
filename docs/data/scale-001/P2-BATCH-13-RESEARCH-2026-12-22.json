@@ -286,16 +286,30 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 13 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf16/P160017B.pdf",
+          "title": "FDA P160017B SSED — original MiniMed 670G System (75 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Boundary — P160017B SSED is original 670G, NOT 780G",
+          "value": "P160017B SSED (75 pages, approval 2016-09-28) describes original MiniMed 670G System (pump MMT-1780, Guardian Link(3) transmitter, Guardian Sensor(3), Serter, Contour NEXT Link 2.4), NOT MiniMed 780G. Not applied to 780G indications; 780G remains C with openFDA P160017 family identity only.",
+          "source": "P160017B SSED",
+          "status": "boundary_only"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "P160017B SSED is original 670G not 780G; remains C"
       ],
       "quality_flags": [
-        "Exact UDI match; configs separated"
+        "Exact UDI match; configs separated",
+        "Rejected wrong-model P160017B SSED for 780G; boundary recorded; C"
       ]
     },
     {
