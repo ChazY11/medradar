@@ -428,7 +428,7 @@
       "model": "Fabius Plus XL",
       "category": "anesthesia_machine",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -441,6 +441,11 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 5 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.draeger.com/en_in/Products/Fabius-plus-XL",
+          "title": "Dräger official page — Fabius plus XL Anaesthesia Machine",
+          "evidence_grade": "B"
         }
       ],
       "parameters": [
@@ -449,17 +454,25 @@
           "value": "No Plus XL-specific FDA 510(k) found; only related Fabius GS/Tiro/MRI records and MAUDE reports for Fabius Plus XL. Manufacturer IFU URLs 404. Remain C pending official model-specific FDA record or accessible official IFU/datasheet.",
           "source": "openFDA + web search + Chrome fetch",
           "status": "not_upgraded_boundary"
+        },
+        {
+          "name": "Official page — Fabius plus XL features",
+          "value": "Dräger Fabius plus XL anaesthesia machine: organizes/displays information on 10.5 inch color display; mounting rails allow additional mounted equipment within easy reach; expandable with monitors, gas cylinders and other accessories. Page marked End of Sales and points to Dräger Atlan A350/A350 XL as newer version. Official feature-level page only; IFU/numeric specs not extracted.",
+          "source": "Dräger official product page",
+          "status": "verified_official_page"
         }
       ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
         "Numeric parameters pending",
-        "No dedicated Dräger Fabius Plus XL FDA 510(k) located; openFDA returned only Fabius GS/Tiro (K042419/K042086/K041622/K031400/K011404/K030624) and Fabius MRI (K072884), not Plus XL. Official Dräger IFU URLs IfU_Fabius_plus_XL_SW3n_9054717.pdf and IfU_Fabius_plus_XL_9053347.pdf returned HTTP 404 via Chrome. Do not borrow Fabius GS/Tiro/MRI or Primus data; remain C."
+        "No dedicated Dräger Fabius Plus XL FDA 510(k) located; openFDA returned only Fabius GS/Tiro (K042419/K042086/K041622/K031400/K011404/K030624) and Fabius MRI (K072884), not Plus XL. Official Dräger IFU URLs IfU_Fabius_plus_XL_SW3n_9054717.pdf and IfU_Fabius_plus_XL_9053347.pdf returned HTTP 404 via Chrome. Do not borrow Fabius GS/Tiro/MRI or Primus data; remain C.",
+        "Official product page feature-level evidence only; full IFU/indications/numeric specs not extracted; UDI mapping pending"
       ],
       "quality_flags": [
         "No exact UDI; C-level gap",
-        "Kept C: no Plus XL-specific 510k; related Fabius family not merged; IFU links 404"
+        "Kept C: no Plus XL-specific 510k; related Fabius family not merged; IFU links 404",
+        "Upgraded C->B with official product page"
       ]
     },
     {
