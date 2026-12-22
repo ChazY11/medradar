@@ -24,3 +24,37 @@ def test_needs_review_media_not_auto_published():
             h = f._verified_visual(d['slug'], detail=True)
             assert '/flagship/assets/media/' not in h
             break
+
+def _media_endpoint():
+    from fastapi import APIRouter
+    r = APIRouter()
+    f.register(r)
+    for route in r.routes:
+        if getattr(route, "path", "") == "/flagship/assets/media/{slug}/{filename}":
+            return route.endpoint
+    raise AssertionError("media route missing")
+
+
+def test_fleet_media_route_serves_a_real_asset():
+    ep = _media_endpoint()
+    resp = ep(slug="danumed-stomameter-k262038", filename="danumed-stomameter-k262038-official-01.jpg")
+    assert resp.media_type == "image/jpeg"
+    assert Path(resp.path).is_file()
+
+
+def test_fleet_media_route_rejects_a_dotdot_slug():
+    """`.` is allowed by the regex, so `..` used to resolve out of the slug directory.
+
+    Measured 2026-12-22 before the fix: slug=".." + filename="ASSETS.md" resolved to
+    docs/assets/ASSETS.md and passed `p.is_file()`.
+    """
+    import pytest
+    from fastapi import HTTPException
+
+    ep = _media_endpoint()
+    for slug, filename in (("..", "ASSETS.md"), (".", "ASSETS.md"),
+                           ("danumed-stomameter-k262038", ".."),
+                           ("..", "..")):
+        with pytest.raises(HTTPException) as exc:
+            ep(slug=slug, filename=filename)
+        assert exc.value.status_code == 404, (slug, filename)
