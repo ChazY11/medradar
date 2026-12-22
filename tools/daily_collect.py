@@ -73,6 +73,7 @@ KIND_ORDER = {
     "clinical": 3,
     "regulatory": 4,
     "trial": 5,
+    "adverse_event": 5,
     "other": 6,
 }
 KIND_LABEL = {
@@ -82,6 +83,7 @@ KIND_LABEL = {
     "regulatory": "监管变化",
     "clearance": "器械清关",
     "trial": "临床试验",
+    "adverse_event": "不良事件",
     "other": "其他",
 }
 
@@ -520,6 +522,11 @@ HEALTH_CANADA_LOOKBACK_DAYS = 7
 #: low-value end, and recalls are the risk reading a merger is judged against.
 RECALL_LOOKBACK_DAYS = 7
 RECALL_SURFACE = 6
+#: PHASE II: MAUDE reports arrive late (date_received lags the event), so a brief looks back 14 days;
+#: one row per manufacturer+brand family, top 4 families, scanning at most this many report rows.
+MAUDE_LOOKBACK_DAYS = 30
+MAUDE_SURFACE = 4
+MAUDE_SCAN_LIMIT = 6000
 #: Round 584. Measured 2026-12-09: 62 mainland announcements in seven days, of which roughly 5 were paperwork. 8 is a
 #: day's worth of real registrations at this rate and keeps the lane from dominating a 44-item brief.
 CNINFO_LOOKBACK_DAYS = 3
@@ -649,6 +656,8 @@ DATE_AWARE = {
     "recall": True,
     "cninfo": True,
     "fda_alerts": True,
+    # PHASE II: MAUDE report date_received is a real window (YYYYMMDD), lookback 14 days.
+    "maude": True,
 }
 
 def source_hkex(since: str, until: str | None = None) -> list[dict[str, Any]]:
@@ -940,6 +949,103 @@ def source_openfda_recall(since: str, until: str | None = None) -> list[dict[str
     return out
 
 
+def source_openfda_maude(since: str, until: str | None = None) -> list[dict[str, Any]]:
+    """FDA MAUDE 器械不良事件 (adverse events) read from the radar's own observation store.
+
+    PHASE II (2026-12-23): the brief had no adverse-event lane at all — the my-radar 「不良事件信号」
+    filter could only ever answer 0 on a 2026-12-22 brief, while radar.db held 34,851 openfda_maude
+    observations. This lane surfaces recent MDR reports grouped by manufacturer + brand (one row per
+    product family per day, not one row per report), with the FDA source link and the report counts by
+    event type. It reads the stored payload (date_received, event_type, product_problems) instead of
+    re-fetching, the same way the recall lane does.
+    """
+    import sqlite3 as _sqlite3
+
+    root = Path(os.environ.get("MEDRADAR_RADAR_DIR", "") or (ROOT / "data" / "radar"))
+    store = root / "radar.db"
+    if not store.is_file():
+        return []
+    try:
+        start = (dt.date.fromisoformat(since) - dt.timedelta(days=MAUDE_LOOKBACK_DAYS)).strftime("%Y%m%d")
+        end = (dt.date.fromisoformat(until or since) + dt.timedelta(days=1)).strftime("%Y%m%d")
+    except ValueError:
+        start, end = "", ""
+    sql = (
+        "SELECT v.payload FROM observation o"
+        " JOIN observation_version v ON v.version_id = o.latest_version_id"
+        " WHERE o.source = 'openfda_maude'"
+    )
+    params: list[Any] = []
+    if start and end:
+        sql += (" AND json_extract(v.payload, '$.date_received') >= ?"
+                " AND json_extract(v.payload, '$.date_received') < ?")
+        params.extend([start, end])
+    sql += " LIMIT ?"
+    params.append(MAUDE_SCAN_LIMIT)
+    try:
+        conn = _sqlite3.connect(f"file:{store}?mode=ro", uri=True)
+        try:
+            rows = conn.execute(sql, tuple(params)).fetchall()
+        finally:
+            conn.close()
+    except Exception:  # noqa: BLE001 - a lane that cannot read its store reports nothing, never a guess
+        return []
+    groups: dict[tuple[str, str], dict[str, Any]] = {}
+    for (payload,) in rows:
+        try:
+            data = json.loads(payload) if isinstance(payload, str) else (payload or {})
+        except Exception:  # noqa: BLE001
+            continue
+        if not isinstance(data, dict):
+            continue
+        manufacturer = str(data.get("manufacturer") or "").strip()
+        brand = str(data.get("brand_name") or "").strip()
+        if not (manufacturer or brand):
+            continue
+        key = (manufacturer.upper(), brand.upper())
+        g = groups.setdefault(key, {"manufacturer": manufacturer, "brand": brand, "count": 0,
+                                    "events": {}, "problems": {}, "latest": "", "mdr_key": ""})
+        g["count"] += 1
+        et = str(data.get("event_type") or "Other").strip() or "Other"
+        g["events"][et] = g["events"].get(et, 0) + 1
+        for problem in data.get("product_problems") or []:
+            problem = str(problem or "").strip()
+            if problem:
+                g["problems"][problem] = g["problems"].get(problem, 0) + 1
+        recv = str(data.get("date_received") or "")
+        if recv > g["latest"]:
+            g["latest"] = recv
+            g["mdr_key"] = str(data.get("mdr_report_key") or "")
+    ranked = sorted(groups.values(), key=lambda g: (-g["count"], g["latest"]))[:MAUDE_SURFACE]
+    out: list[dict[str, Any]] = []
+    for g in ranked:
+        ev = "、".join(f"{k} {v}" for k, v in sorted(g["events"].items(), key=lambda kv: -kv[1]))
+        prob = "、".join(k for k, _ in sorted(g["problems"].items(), key=lambda kv: -kv[1])[:3])
+        recv = g["latest"]
+        published = f"{recv[:4]}-{recv[4:6]}-{recv[6:8]}" if len(recv) == 8 else ""
+        label = (f"{g['manufacturer']} — {g['brand']}" if g["brand"] and g["manufacturer"]
+                 else (g["brand"] or g["manufacturer"]))
+        title = f"MAUDE 不良事件：{label} 报告 {g['count']} 例（{ev}）"[:300]
+        detail = ("https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfMAUDE/detail.cfm?mdrfoi__id=" + g["mdr_key"]
+                  if g["mdr_key"] else "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfMAUDE/search.cfm")
+        recv_text = f"（数据更新至 {published}）" if published else ""
+        summary = f"FDA MAUDE{recv_text}收到 {g['count']} 份报告（{ev}）"
+        if prob:
+            summary += f"；主要产品问题：{prob}"
+        out.append({
+            "kind": "adverse_event",
+            "source": "FDA MAUDE 不良事件",
+            "url": detail,
+            "title": title,
+            "company": g["manufacturer"],
+            "summary": summary[:300],
+            "published_raw": published,
+            "identifier": f"maude:{g['manufacturer'].upper()}:{g['brand'].upper()}",
+            "product_code": "",
+        })
+    return out
+
+
 def source_cninfo(since: str, until: str | None = None) -> list[dict[str, Any]]:
     """中国 NMPA 注册动态, read from the radar's cninfo lane.
 
@@ -1133,6 +1239,8 @@ SOURCES = {
     "cninfo": source_cninfo,
     # 2026-12-17 (#1115): FDA Early Alerts were on the home page but never reached the brief.
     "fda_alerts": source_fda_alerts,
+    # PHASE II (2026-12-23): FDA MAUDE adverse-event lane — my-radar 不良事件筛选此前恒为 0 的根因。
+    "maude": source_openfda_maude,
 }
 
 
@@ -1844,7 +1952,7 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
                     "source": item.get("source", "")} for offset, item in enumerate(chunk)]
         instruction = (
             "你是医疗器械行业情报编辑。对下面每一条，给出五个字段："
-            "kind（只能是 merger / approval / clinical / regulatory / clearance / trial / other 之一）、"
+            "kind（只能是 merger / approval / clinical / regulatory / clearance / trial / adverse_event / other 之一）、"
             "summary（25 个汉字以内的中文摘要，只写这条自己说了什么，不要推测影响）、"
             # Round 575. **The scoring rule named two kinds and left the rest to chance.**
             #

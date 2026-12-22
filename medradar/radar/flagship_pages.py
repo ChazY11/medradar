@@ -2660,6 +2660,15 @@ def redirect_for_device_query(query: str) -> str | None:
         return "/flagship/farawave-31mm"
     if "farawave" in ql and not any(x in ql for x in ("432","m402","nav")):
         return "/flagship?q=farawave-31mm"
+    # PHASE II (2026-12-23): 型号查询（Evita V800 等）在 UDI 注册库里没有同名登记时曾落到「没有找到」，
+    # 而旗舰技术档案里已有该型号。型号来自实体注册表的显式数据，不做猜测。
+    try:
+        from .entity_registry import match_product
+        hits = match_product(q)
+        if hits:
+            return str(hits[0]["href"])
+    except Exception:
+        pass
     return None
 
 def register(router: Any) -> None:

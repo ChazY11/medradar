@@ -85,7 +85,28 @@ DEFAULT_PAGES: tuple[tuple[str, str], ...] = (
     ("lineage", "/lineage"),
     ("preprints", "/preprints"),
     ("compare", "/compare?" + urllib.parse.urlencode({"q": "Medtronic,Bauerfeind"})),
+    # PHASE II (2026-12-23): measured on tc 127.0.0.1 cold after a restart: /company?q=Comen 7.05 s and
+    # /answer?q=pulsed field ablation 20.0 s — the two shapes a Chinese R&D reader reaches from /search.
+    ("company-comen", "/company?" + urllib.parse.urlencode({"q": "Comen"})),
+    ("answer-pfa", "/answer?" + urllib.parse.urlencode({"q": "pulsed field ablation"})),
 )
+
+
+def daily_pages() -> tuple[tuple[str, str], ...]:
+    """The brief is the most-read page: measured cold /daily 15.1 s, /daily/<date> 11.8 s on 2 vCPU.
+
+    DAILY_PAGE_TTL's cache key carries the brief file's mtime, so a 5-minute pass costs one cold render
+    only when the 07:03 run writes a new brief or after a restart; every other pass hits the cached page.
+    """
+    root = Path(os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar")
+    try:
+        dates = sorted(f.stem for f in (root / "daily").glob("*.json") if len(f.stem) == 10)
+    except OSError:
+        dates = []
+    out: list[tuple[str, str]] = [("daily", "/daily")]
+    if dates:
+        out.append(("daily-latest", "/daily/" + dates[-1]))
+    return tuple(out)
 
 #: Round 22, measured: `/area?name=Orthopedic` renders in **2707 ms** the first time and 5 ms after the page cache holds it; `Dental` 677 ms
 #: cold. `/areas` was warmed but the twenty-one pages it links to were not, so every first reader of a specialty paid that. The names come from
@@ -169,6 +190,12 @@ def main(argv: list[str] | None = None) -> int:
     # 读者拿到的永远是冷钱。并行是给 warm 用的，**不给 --check**：测量要串行才诚实（并发会把 2.5 秒预算测成负载）。
     parser.add_argument("--jobs", type=int, default=1,
                         help="同时抓几个页面（给 warm 用；--check 永远串行，测量不能被自己污染）")
+    # PHASE II (2026-12-23): the radar web runs --workers 2 and each worker keeps its own in-process PageCache.
+    # Measured after a warm run: /daily/2026-12-23 0.004 s on one worker and 10.0 s on the other, because one
+    # pass only reached one worker. Two warm passes fill both; the second pass is a cache hit (0.01 s) on the
+    # already-warm worker and pays the cold render on the other. --check stays single-pass (serial, honest).
+    parser.add_argument("--repeat", type=int, default=2,
+                        help="warm passes per run (default 2 for the two uvicorn workers; --check uses 1)")
     args = parser.parse_args(argv)
 
     auth = ""
@@ -197,23 +224,27 @@ def main(argv: list[str] | None = None) -> int:
         # The index (`/areas`) stays - it is the way in. The individual specialty pages are deep links that a reader
         # reaches from that index, and they pay one cold render of about 3 s when the disk is quiet. Warming all
         # twenty-five to save that is the trade this measurement refuses.
-        pages = tuple(DEFAULT_PAGES)
+        pages = tuple(DEFAULT_PAGES) + daily_pages()
         jobs = 1 if args.check else max(1, int(args.jobs or 1))
-        if jobs > 1:
-            # 并行只缩短"全部变热"的墙钟时间；每个页面的耗时数字在并行下不再可比，所以 --check 永远走串行。
-            from concurrent.futures import ThreadPoolExecutor
+        passes = 1 if args.check else max(1, int(args.repeat or 2))
+        for pass_no in range(passes):
+            if jobs > 1:
+                # 并行只缩短"全部变热"的墙钟时间；每个页面的耗时数字在并行下不再可比，所以 --check 永远走串行。
+                from concurrent.futures import ThreadPoolExecutor
 
-            with ThreadPoolExecutor(max_workers=jobs) as pool:
-                results = list(pool.map(lambda item: (item[0], item[1]) + _safe_fetch(args.base, item[1], auth, args.timeout),
-                                        pages))
-            for name, path, status, seconds, size in results:
-                rows.append({"page": name, "path": path, "status": status,
-                             "seconds": round(seconds, 2), "bytes": size})
-        else:
-            for name, path in pages:
-                status, seconds, size = _safe_fetch(args.base, path, auth, args.timeout)
-                rows.append({"page": name, "path": path, "status": status,
-                             "seconds": round(seconds, 2), "bytes": size})
+                with ThreadPoolExecutor(max_workers=jobs) as pool:
+                    results = list(pool.map(lambda item: (item[0], item[1]) + _safe_fetch(args.base, item[1], auth, args.timeout),
+                                            pages))
+                if pass_no == 0:
+                    for name, path, status, seconds, size in results:
+                        rows.append({"page": name, "path": path, "status": status,
+                                     "seconds": round(seconds, 2), "bytes": size})
+            else:
+                for name, path in pages:
+                    status, seconds, size = _safe_fetch(args.base, path, auth, args.timeout)
+                    if pass_no == 0:
+                        rows.append({"page": name, "path": path, "status": status,
+                                     "seconds": round(seconds, 2), "bytes": size})
     except RuntimeError as problem:
         print(f"  说不了：{problem}")
         return 3
