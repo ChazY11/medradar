@@ -570,7 +570,58 @@ _VERIFIED_OFFICIAL_IMAGES = {
     },
 }
 
+def _fleet_media_index(slug: str):
+    key = "fleet-media:" + str(slug)
+    if key in _CACHE:
+        return _CACHE[key]
+    try:
+        p = _fleet_dir() / "flagship-fleet" / str(slug) / "media-index.json"
+    except Exception:
+        p = None
+    if p is None or not p.is_file():
+        # fleet artifact dir is docs/flagship-fleet, while _fleet_dir() is docs/data/flagship-fleet
+        try:
+            p = _repo_root() / "docs" / "flagship-fleet" / str(slug) / "media-index.json"
+        except Exception:
+            p = None
+    val = None
+    if p is not None and p.is_file():
+        try:
+            val = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            val = None
+    _CACHE[key] = val
+    return val
+
+def _fleet_media_visual(slug: str, *, detail: bool = False):
+    idx = _fleet_media_index(slug)
+    if not isinstance(idx, dict):
+        return None
+    if str(idx.get("status") or "") not in ("official_image_found", "regulatory_image_found"):
+        return None
+    for im in (idx.get("images") or []):
+        if not isinstance(im, dict):
+            continue
+        rel = str(im.get("file") or "").strip()
+        if not rel:
+            continue
+        fp = _repo_root() / "docs" / "flagship-fleet" / str(slug) / rel
+        if not fp.is_file():
+            continue
+        name = Path(rel).name
+        src = "/flagship/assets/media/" + str(slug) + "/" + name
+        alt = str(im.get("alt_zh") or im.get("caption_zh") or (slug + " 官方产品图"))
+        cap = str(im.get("caption_zh") or "官方产品图")
+        page = str(im.get("source_page") or im.get("source_url") or "")
+        if detail:
+            return ('<div class="fv-cover fv-official"><img class="fp-detail-cover fp-official-cover" src="' + _e(src) + '" alt="' + _e(alt) + '" loading="eager" decoding="async"><p class="fp-small fv-cover-caption">' + _e(cap) + (' <a href="' + _e(page) + '" target="_blank" rel="noopener noreferrer">官方来源 ↗</a>' if page else '') + '</p></div>')
+        return '<img class="fp-cover-img fp-official-card" src="' + _e(src) + '" alt="' + _e(alt) + '" loading="lazy" decoding="async">'
+    return None
+
 def _verified_visual(slug, title="", *, detail=False):
+    media = _fleet_media_visual(str(slug), detail=detail)
+    if media:
+        return media
     item = _VERIFIED_OFFICIAL_IMAGES.get(str(slug))
     if isinstance(item, dict):
         if detail:
@@ -2636,6 +2687,18 @@ def register(router: Any) -> None:
         if not info:
             raise HTTPException(status_code=404, detail="cover not found")
         return Response(content=_cover_svg(info), media_type="image/svg+xml", headers={"Cache-Control": "public, max-age=86400"})
+
+    @router.get("/flagship/assets/media/{slug}/{filename}")
+    def flagship_media_asset(slug: str, filename: str) -> Any:
+        from fastapi.responses import FileResponse
+        from fastapi import HTTPException
+        if not re.fullmatch(r"[A-Za-z0-9._-]+", slug or "") or not re.fullmatch(r"[A-Za-z0-9._-]+", filename or ""):
+            raise HTTPException(status_code=404, detail="asset not found")
+        p = Path(__file__).resolve().parents[2] / "docs" / "flagship-fleet" / slug / "assets" / filename
+        if not p.is_file():
+            raise HTTPException(status_code=404, detail="asset not found")
+        media = "image/png" if filename.lower().endswith(".png") else ("image/webp" if filename.lower().endswith(".webp") else "image/jpeg")
+        return FileResponse(str(p), media_type=media, headers={"Cache-Control": "public, max-age=86400"})
 
     @router.get("/flagship/assets/{name}")
     def flagship_asset(name: str) -> Any:
