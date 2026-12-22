@@ -1,0 +1,101 @@
+# MedRadar Phase II · Research Agent 02 接续点
+
+> 分支：`kimi/medical-device-flagships`。首个可交付批次：Philips IntelliVue MX850 既有档案升级。证据截止：2026-12-23。未合并 main，未部署生产，未刷新生产研究库。
+
+## ROUND / TASK
+
+接管旗舰研究体系并升级责任范围内的 MX850；不重造生成引擎，不修改公共核心代码，不碰生产环境。
+
+## 当前盲区
+
+- Founder 报告的“约 200 款旗舰”不能直接当库存数。
+- MX850 旧档把后续三次 510(k) 仅列为编号，尺寸重量仍标 unverified，完整 IFU、接口、电源和软件兼容变化缺失。
+- 六监护仪论文容易被摘要中的“IntelliVue”误挂到 MX850。
+- 研究包把“具体测量模块清单与完整 IFU 参数需 GE/Philips 原文核实”写成 GE/Philips，GE 是误写，已纠正。
+
+## 计划来源与验收
+
+FDA K221348/K231671/K251702 原件、Philips 官方 P.0x 法文 IFU、Philips N.01 TDS 镜像、Philips XDS IFU、PMC11096657 全文。验收要求来源 ID 可解析、PDF 页码可回查、数值可复算、型号/软件/地区不混用。
+
+## 实际数据源与采集结果
+
+| 来源 | 用途 | 结果 |
+|---|---|---|
+| FDA K221348，13 页 | Masimo O3/IRMA/ISA/SedLine 接口 | 867184/867185/867186，隔离数字接口，主机硬件不变 |
+| FDA K231671，13 页 | P.01 软件演进 | 报警音、Visual Patient、报警授权、Global Alarm Off 视觉增强，无新硬件 |
+| FDA K251702，13 页 | R.00.01、FloTrac、报警与模块变化 | 867409；旧模块退出；转运表述冲突 |
+| Philips IFU 453564967321，598 页 | 物理、环境、电源、接口、显示 | 官方全文，法文 P.0x；p508/510/515/520-521/524/525 |
+| Philips TDS 4522 991 51321，20 页 | N.01 英文规格与配置 | 第三方镜像；与官方 IFU 交叉核对，不冒充官方托管 |
+| Philips XDS IFU 453665102911，40 页 | 远程显示和数据库边界 | MX850 N.01+ 两路远程显示；X40 仅数值、无波形 |
+| PMC11096657 全文 | 六款监护仪 VT 灵敏度与假报警 | 六型号、软件、设置、结果、局限和利益关系结构化 |
+
+## 真实事件样本与证据判断
+
+1. R.00.01 新增 FloTrac 867409，同时停止支持 M1019A/M1013A/M1014A。升级不是纯新增，必须做旧模块退出评估。
+2. K251702 物理页 5 允许院内转运，物理页 9 又写不用于转运。保留冲突，等待厂商澄清。
+3. PMC11096657 的 Philips 设备是 MX430 M.04.00-149；43/57、75%、304 次和 1.48/患者小时均不得归给 MX850。
+4. 论文正文 338 次累计报警与 Table 3 合计 282 不一致。282+60=6×57，数据集以表格复算并保留正文差异。
+5. XDS Database 不是波形库；主机 USB 与可选 iPC USB 不是同一组接口。
+
+## 对覆盖的改善
+
+- MX850 来源：9 → 16。
+- MX850 关键参数：11 → 20。
+- 后续 510(k) 变更：0 → 3 份原件级变更摘要；含 K210906 共 4 份。
+- 原始说明书：旧档待取得 → 官方 P.0x 法文 598 页全文与页级定位。
+- 尺寸重量：unverified → verified，官方 IFU p508 + TDS p11 交叉一致。
+- 论文关联：新增 1 篇相邻型号直接台架研究；MX850 直接型号论文仍为 0。
+- 新增可复用数据集：六款受试监护仪的完整研究表，支持后续 B125M、ePM10、iPM12、Life Scope BSM-3000、Efficia CM120、MX430 建档。
+
+## 全目录与线上口径
+
+项目有两套不能混算的资产：
+
+1. `docs/data/flagship/`：10 款展示型旗舰。线上 `/flagship` 公开 10 份，10 条产品路由在 2026-12-22T17:44:26Z 均 HTTP 200。FARAWAVE 为完整技术档案，其余 9 款为已核实基础档案；Agent 02 责任范围内 8 款，Hugo RAS 与 HARMONIC 1100 归 Agent 01。
+2. `docs/data/flagship-fleet/`：200 款批量产品主档 + 200 个研究包 + INDEX。199 款为 `draft_passed`，1 款为 `draft_partial`；200 款全部仍是 `quality.review_status=unreviewed_draft`，不能称为 200 款深度研究完成。
+
+200 款批量库实测：165 款有参数（82.5%），11 款有 UDI（5.5%），76 款有论文候选（38.0%），49 款有试验候选（24.5%），3 款有专利候选（1.5%）；200 款的研发问题字段均为空。200 份 FDA PDF 有读取和哈希记录，200 份 PDF 候选已生成，但 fleet 目录本身不含原始 PDF 或生成 PDF 文件，外部缓存需另行验收。产品 ID、slug、K 号和非空 UDI 的程序化重复检查均为 0；语义误识别仍需逐款复核。
+
+初轮只查 `docs/data/flagship`，漏掉 fleet 目录；受控回归中 `_SLUGS` 从 9 扩至 209 后发现并纠正。2026-12-20 的 722 条设备研究记录和 2026-12-23 首页 63,475 条全站研究记录也都不是旗舰数。
+
+逐项数据：[portfolio-audit-v1.json](portfolio-audit-v1.json)；200 款审计摘要：[fleet-audit-summary-v1.json](fleet-audit-summary-v1.json)；线上探针：[live-flagship-probe-v1.json](live-flagship-probe-v1.json)。复现：`python3 research/phase-ii-agent02/audit_fleet.py` 会从 200 个原始分文件重新生成完整逐条 `fleet-audit-v1.json`。
+
+## 发现延迟与证据
+
+本轮是历史公开文件的深度补证，不宣称实时发现。K251702 决定日为 2025-11-10，PMC11096657 发表于 2024-02-12；本轮价值是把已有公开证据正确绑定到型号，而非提前量。
+
+## 仍有限制
+
+- 未取得英文最新版 MX850 IFU、R.00.03+ 修复验证、厂商转运澄清、产品级专利和 MX850 直接算法验证。
+- TDS 是第三方镜像，证据等级 B；官方法文 IFU 为 A，中文为辅助翻译。
+- FDA 官网对命令行直接下载返回 404，但网页读取通道成功取得原件内容；页码另以全文镜像的结构交叉核对。未把命令行 404 写成“文件未公开”。
+- 现有 PDF 报告和线上页面尚未按新增证据重生成。
+
+## 测试与安全
+
+- 最终验收：`python3 verifier/v19/verify.py`，运行轨迹追加到 `verifier/runs/phase-ii-agent02-v19.log`。v18 保留发现 fleet 目录前的首轮标准与记录。
+- 既有全目录 `tools/flagship_evidence_check.py` 基线为 4 fail/21 warn：4 个 fail 都是已有辅助汇总文件的 schema 未被旧检查器识别，并非本轮引入；不修改公共核心检查器，目标产品单独结构验收。
+- 既有旗舰回归在当前结果为 82 passed / 8 skipped / 6 failed。用原始 MX850 数据、相同代码和完整 fleet 目录做受控基线，结果同样是 82/8/6；其中 5 个失败来自旧辅助 schema，另 1 个是测试仍断言 `_SLUGS == 9`，而真实 200 款目录加载后为 209。本轮未新增回归失败。
+- 本轮为自审，没有独立审计 Agent。
+- 无密钥、无生产写入、无部署、无合并。
+
+## 与工程 Agent 交接
+
+- 产品分文件已更新，未改共享大型索引。
+- 论文关联增量单独在 [paper-associations-increment-v1.json](paper-associations-increment-v1.json)，由工程 Agent 审核合并。
+- 原始文件候选：X10–X16 的 URL 均在产品主档；图片与文件统一由素材角色处理。
+- 若要把新增内容公开，需由工程角色确认通用渲染器读取新增字段，重生成 MX850 PDF，再按项目发布流程验收。
+
+## 下一轮任务
+
+按 [research-queue-v1.json](research-queue-v1.json) 升级 Dräger Evita V800，重点补通气模式、患者范围、传感系统、气源、电池、软件版本和型号级台架论文；随后处理 Masimo Root。第一批五款完成后再评估生产效率，不提前批量制造低证据档案。
+
+## 复现
+
+```bash
+python3 research/phase-ii-agent02/audit_fleet.py
+python3 research/phase-ii-agent02/upgrade_mx850.py
+python3 verifier/v19/verify.py
+```
+
+`upgrade_mx850.py` 可重复执行，按来源 ID、claim ID、文档 ID 和问题文本幂等更新，不重复追加记录。
