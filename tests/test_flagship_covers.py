@@ -85,3 +85,11 @@ def test_mobilelink_official_image():
     assert slug in fp._VERIFIED_OFFICIAL_IMAGES
     html = fp._verified_visual(slug, slug, detail=True)
     assert "mobilelink-official.png" in html and "官方产品图" in html
+
+
+def test_jada_official_ifu_diagram():
+    from medradar.radar import flagship_pages as fp
+    slug = "jada-jada-2002-k253642"
+    assert slug in fp._VERIFIED_OFFICIAL_IMAGES
+    html = fp._verified_visual(slug, slug, detail=True)
+    assert "jada-system-official-ifu-diagram.jpg" in html and "产品结构示意图" in html
