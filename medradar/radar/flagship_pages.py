@@ -540,6 +540,13 @@ _VERIFIED_OFFICIAL_IMAGES = {
         "page": "https://www.lg.com/hr/o-lg/objave-za-tisak/LG-Electronics-predstavio-40-incni-zakrivljeni-ultrasiroki-dijagnosticki-monitor-s-odobrenjem-FDA-a",
         "file": "docs/flagship-factory/medical-monitor-40ht513d-k261213/assets/lg-40ht513d-official.jpg",
     },
+    "mobilelink-acetabular-cup-40mm-id-k261009": {
+        "src": "/flagship/assets/mobilelink-official.png",
+        "alt": "LINK MobileLink Acetabular Cup System 官方产品图",
+        "caption": "官方产品图：LINK MobileLink Acetabular Cup System。来源：LINK 官方产品页（原图未修改）。",
+        "page": "https://www.link-ortho.com/products/mobilelink",
+        "file": "docs/flagship-factory/mobilelink-acetabular-cup-40mm-id-k261009/assets/mobilelink-official.png",
+    },
     "cochlear-osia-3-i-sound-k260902": {
         "src": "/flagship/assets/cochlear-osia-3-sound-processor-official.png",
         "alt": "Cochlear Osia 3 Sound Processor 官方产品图",
@@ -2646,6 +2653,7 @@ def register(router: Any) -> None:
             "acist-pro-official.png": "docs/flagship-factory/acist-pro-diagnostic-019304-processing-k252653/assets/acist-pro-official.png",
             "memo4d-official.png": "docs/flagship-factory/memo-4d-curve-semirigid-mitral-k261707/assets/memo4d-official.png",
             "lg-40ht513d-official.jpg": "docs/flagship-factory/medical-monitor-40ht513d-k261213/assets/lg-40ht513d-official.jpg",
+            "mobilelink-official.png": "docs/flagship-factory/mobilelink-acetabular-cup-40mm-id-k261009/assets/mobilelink-official.png",
         }
         rel = allowed.get(name)
         if not rel:
