@@ -337,7 +337,7 @@
       "model": "Incu i",
       "category": "neonatal_maternal",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -350,16 +350,42 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 10 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf10/K102279.pdf",
+          "title": "FDA K102279 510(k) — Incu i (Atom Infant Incubator 101) (7 pages)",
+          "evidence_grade": "A"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Indications (K102279)",
+          "value": "Incu i is incubator for newborns and premature neonates; mainly intended for temperature control in neonatal hypothermia, observation and examination in newborn nurseries, prevention of body temperature drop shortly after delivery, and pre-operative and post-operative intensive care in neonatal surgery; provided with function to control infant's skin temperature; optional functions include pulse oximetry and oxygen density controlling; prescription use",
+          "source": "K102279 Indications for Use",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Device description/settings (K102279)",
+          "value": "Incu i (Atom Infant Incubator Model 101) consists of hood (canopy/access doors), main body, control panel and stand with casters; oxygen/humidity/temperature sensors monitor hood air; main body has mattress, mattress platform, conditioning chamber, humidity chamber; skin temperature sensors; skin temperature control mode (servo) set 34-38 C including override; air temperature control mode (manual) set 23-39 C including override; servo mode controls baby's skin temperature by sensor attached to body; manual mode monitors hood air temperature",
+          "source": "K102279 summary",
+          "status": "verified_regulatory"
+        },
+        {
+          "name": "Regulatory/updates",
+          "value": "K102279 decision 2010-12-29; manufacturer Atom Medical Corporation; Dual Incu i K102226 (2011-01-04) separate; Class II classification code not extracted; UDI mapping pending",
+          "source": "K102279 p1 + openFDA",
+          "status": "verified_regulatory"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Class II product code not extracted; Dual Incu i separate; optional oxygen control details pending; UDI mapping pending"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with K102279 official 510k"
       ]
     },
     {
