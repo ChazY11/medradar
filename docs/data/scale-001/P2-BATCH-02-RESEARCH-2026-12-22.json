@@ -12,7 +12,7 @@
       "model": "Vista 120",
       "category": "patient_monitor",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -25,16 +25,30 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI query P2 batch 2 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.draeger.com/zh_cn/Products/Vista-120",
+          "title": "Dräger official Chinese product page — Vista 120 患者监护仪",
+          "evidence_grade": "B"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Official page — Vista 120 features",
+          "value": "Vista 120 患者监护仪：15英寸 TFT 触摸屏，布局可配置，最多显示13种波形；数值包括 ECG、SpO2、NIBP、呼吸和体温；存储最长150小时趋势数据和1200个 NIBP 测量；与 Dräger 治疗设备连接；标配3/5导联ECG、无创血压、呼吸、双温度；高级参数两组有创血压、主流etCO2、心排血量；高清彩色触摸屏、快速访问键/简化菜单；内置最多三通道记录仪；标配 Dräger Scio 麻醉气体测量模块接口。官方中文页，无数值规格/IFU。",
+          "source": "Dräger official product page",
+          "status": "verified_official_page"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/regulatory records not individually verified in this batch",
-        "Variant/config mapping and full numeric params pending"
+        "Variant/config mapping and full numeric params pending",
+        "Official product page feature-level evidence only; full IFU/numeric specs not extracted; UDI mapping pending"
       ],
       "quality_flags": [
-        "No UDI match; identity gap"
+        "No UDI match; identity gap",
+        "Upgraded C->B with Dräger official Chinese product page"
       ]
     },
     {
