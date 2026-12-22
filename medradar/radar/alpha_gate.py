@@ -210,12 +210,17 @@ _STATIC_EXT = re.compile(r"^/[^/]+\.(?:svg|png|ico|webmanifest|txt|map)$")
 #: shared cache must not store the response for someone who has not authenticated.
 _STATIC_HASHED = re.compile(r"^/static/[^/]+\.[a-z]+$")
 
+# Round 154: official flagship product images are static, unhashed assets; allow short private caching.
+_FLAGSHIP_ASSET = re.compile(r"^/flagship/assets/[A-Za-z0-9._-]+\.(?:png|jpe?g|svg|webp)$")
+
 
 def cache_policy(path: str) -> bytes:
     # A query string is part of the request path and not part of the file name, so match on the stem.
     path = path.split("?", 1)[0]
     if _ASSET_PATH.match(path):
         return b"private, max-age=31536000, immutable"
+    if _FLAGSHIP_ASSET.match(path):
+        return b"private, max-age=86400"
     if _STATIC_HASHED.match(path):
         return b"private, max-age=31536000, immutable"
     if _STATIC_EXT.match(path):
