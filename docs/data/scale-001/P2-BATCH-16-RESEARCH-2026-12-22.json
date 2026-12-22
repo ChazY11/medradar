@@ -495,7 +495,7 @@
       "model": "Cobalt XT DR",
       "category": "cardiovascular_ep",
       "research_priority": "P2",
-      "grade": "C",
+      "grade": "B",
       "identity": {
         "udi_matches": [],
         "exact_udi_count": 0,
@@ -508,16 +508,36 @@
           "url": "https://api.fda.gov/device/udi.json",
           "title": "openFDA UDI P2 batch 16 (2026-12-22)",
           "evidence_grade": "A"
+        },
+        {
+          "url": "https://www.medtronic.com/en-gb/healthcare-professionals/products/cardiac-rhythm/implantable-cardioverter-defibrillators/cobalt-xt-mri-surescan-icd.html",
+          "title": "Medtronic official product page — Cobalt XT MRI SureScan ICD (ordering information/features)",
+          "evidence_grade": "B"
         }
       ],
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "Official page — ordering information (Cobalt XT DR)",
+          "value": "Cobalt XT DR MRI SureScan models: DDPA2D1 volume 33.1 cc, mass 79 g, height x width x depth 66 x 51 x 13 mm, connectors RV DF-1/RV IS-1/A IS-1; DDPA2D4 volume 33.7 cc, mass 80 g, 68 x 51 x 13 mm, connectors RV DF4/A IS-1; page also lists VR models DVPA2D1/DVPA2D4 (separate)",
+          "source": "Medtronic official product page",
+          "status": "verified_official_page"
+        },
+        {
+          "name": "Official page — features",
+          "value": "SmartShock 2.0 technology; Intrinsic ATP (iATP) algorithm; Reactive ATP (rATP) algorithm; TruAF detection algorithm; OptiVol 2.0 fluid status monitoring; TriageHF technology; PhysioCurve design; MRI SureScan (1.5 and 3T)",
+          "source": "Medtronic official product page",
+          "status": "verified_official_page"
+        }
+      ],
       "not_verified": [
         "Official product page/spec/IFU not extracted",
         "510(k)/PMA records not individually verified",
-        "Numeric parameters pending"
+        "Numeric parameters pending",
+        "Full indications/contraindications not extracted from product page; no 510k/PMA SSED PDF acquired; DR and VR variants not merged; UDI mapping pending"
       ],
       "quality_flags": [
-        "No exact UDI; C-level gap"
+        "No exact UDI; C-level gap",
+        "Upgraded C->B with Medtronic official product page (ordering specs/features)"
       ]
     },
     {
