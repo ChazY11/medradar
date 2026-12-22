@@ -30,7 +30,7 @@
 ## 展示前仍待完成
 1) Newhost 交接已修复：`C:\evo\repo` 已快进到最新 main；`tools/scale_001_blind_pipeline.py` 自动盲测流水线已落地并在 Newhost 实际运行（无 reference DB 时跳过本地探针，openFDA 510(k) 身份 5/5 解析，文档 0/参数 0，需人工复核）；Newhost 交接目录 58 项（含 blind-auto 子目录，2 文件）；CI tool-index/licence 与 py 套件已通过。
 2) CI 修复：tools/README.md 重新生成、DATA_INVENTORY 仅追加新 JSON 条目（GREEN/medradar_derived_artifacts）；Newhost 本地 `gen_tool_index --check` 与 `check_licence` 均 PASS。
-3) IFU：Mindray A9 官方 294 页 Operating Instructions 已取得并写入 P1/P2 卡；Canon Aplio i800 仅取得官方 13 页维护节选（2B771-447EN*F），完整 IFU 仍待补；P2 剩余 C 47 项见缺口清单。
+3) IFU：Mindray A9 官方 294 页 Operating Instructions 已取得并写入 P1/P2 卡；Canon Aplio i800 完整 284 页 IFU 文本（2B771-141ES*M）已取得并经 284/284 页页眉验证（公开 Scribd 镜像；原 ANVISA/Canon 公共入口受访问控制）；P2 剩余 C 47 项见缺口清单。
 4) Round 186 复扫：THREE-CORE-ONEPAGER、MEETING-QA、EVIDENCE-RELIABILITY、BRAND-DATA-VERIFIED 均无 PR/Newhost/PROMETHEUS/内部路径引用；清洁通过。最终冻结时再跑一次链接检查；不要在会议材料中放入内部工程文档。
 
 
@@ -39,7 +39,7 @@
 - 外部展示关键文档复核：THREE-CORE-ONEPAGER、MEETING-QA、EVIDENCE-RELIABILITY、BRAND-DATA-VERIFIED 无 PR/Newhost/PROMETHEUS/内部路径引用，清洁通过。
 - Newhost：repo 62b01b9b；交接目录 59 项；blind-auto 自动结果存在（openFDA 身份 5/5、文档0、参数0，需人工复核）。
 - 生产：未写入，只读；仓库改动全部经 PR+CI；回滚用 git revert 对应 squash commit。
-- 尚存边界：Canon Aplio i800 完整 IFU 受 ANVISA Cloudflare Turnstile 保护（仅有官方13页节选）；P2 剩余47项 C 已逐项记录缺口；流水线文档/参数抽取仍待扩展。
+- 尚存边界：Canon Aplio i800 完整 284 页 IFU 文本已取得（公开镜像、284/284 页验证；原 ANVISA/Canon 入口受访问控制）；P2 剩余47项 C 已逐项记录缺口；流水线文档/参数抽取仍待扩展。
 - 签核结论：展示可用；所有未闭合项已显式标注，未编造。
 
 
