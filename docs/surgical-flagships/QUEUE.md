@@ -47,11 +47,13 @@
 ## 提交状态
 
 - 独立分支：`kimi/surgical-flagships`。
-- 研究文件：已生成并完成本地结构验收；远端提交与 Draft PR 状态在本文件交付后更新。
+- Draft PR：#2237（https://github.com/ChazY11/medradar/pull/2237），未合并。
+- 远端回读：11 个文件 blob SHA 一致，3 份 JSON 语义一致；无内容截断。
 - `main`：未修改。
 - 生产数据库：未写入。
 - 公共页面/部署：未修改、未部署。
-- 公共 PDF 产品清单：未修改；本地评审 PDF 不等于生产 PDF 已接入。
+- 公共 PDF 产品清单：未修改；GEN11 4 页、Sonicision 7 4 页、ECHELON 3000 5 页本地评审 PDF 已完成全页视觉检查，不等于生产 PDF 已接入。
+- CI：14/15 通过。licence 与 rule-audit 初次失败后已补研究证据豁免和 RC-0010/GOV-0010 记录，复检通过。product workbench 另有一项 `main` 基线路由清单未纳入 #2235 新媒体路由，独立补丁 `ROUTE-TEST-FIX.patch` 已生成，未把该项写成通过。
 
 ## 质量指标
 

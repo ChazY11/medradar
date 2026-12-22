@@ -51,3 +51,12 @@ exit_code=0
   "errors": []
 }
 exit_code=0
+
+=== 2026-12-23T02:36:38+08:00 remote readback and PDF visual QA ===
+remote_files=14; blob_sha_matches=11; json_semantic_matches=3; missing_files=0; truncated_files=0
+pdf_gen11_pages=4; pdf_sonicision7_pages=4; pdf_echelon3000_pages=5; full_page_render_review=pass; chinese_font=Noto Sans CJK SC; clipping=0; missing_pages=0
+exit_code=0
+
+=== 2026-12-23T03:07:01+08:00 CI trajectory ===
+initial_ci=9 pass / 5 fail / 1 running; licence_fix=pass; rule_audit_fix=pass; final_ci=14 pass / 1 pre-existing-main-route-test-fail
+local_route_test=pass; patch=docs/surgical-flagships/ROUTE-TEST-FIX.patch; production_templates_changed=false
