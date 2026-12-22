@@ -19,5 +19,5 @@ def test_cover_img():
 
 
 def test_cover_css_contains_artwork():
-    from medaradar.radar import flagship_pages as fp
+    from medradar.radar import flagship_pages as fp
     assert "object-fit:contain;background:#071a32" in fp.PAGE_CSS
