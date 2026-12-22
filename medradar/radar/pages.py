@@ -1096,7 +1096,7 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
      away, so the first thing on the page is one field. -->
 <details class="second" style="margin:12px 0">
   <summary class="hint">或者只查一条线（器械编号/型号，或论文编号反查产品）</summary>
-  <form class="search" method="get" action="/search" style="margin-top:8px">
+  <form class="search" method="get" action="/device" style="margin-top:8px">
     <input type="search" name="query" placeholder="例如 X1209255、K213506、830350380、Medtronic"
            aria-label="器械查询">
     <button type="submit">查器械</button>
@@ -6081,7 +6081,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
                 + gap_note("device_not_in_udi_register")
                 + research_hint
                 + '<form class="search" method="get" action="/search">'
-                  '<input type="search" name="query" value="" aria-label="查询">'
+                  '<input type="search" name="q" value="" aria-label="查询">'
                   '<button type="submit">再查一次</button></form>'
                 + '<p class="small muted">例如：'
                   '<a href="/device?query=X1209255">X1209255</a> · '
@@ -14576,7 +14576,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             # as a hint) and still said 没有找到. The register holds English legal names, so resolve through
             # the alias table and report the substitution, the same way /compare does.
             substituted_from = ""
-            if not timeline.refs and _looks_chinese(query):
+            _alias_ok = _looks_chinese(query) or not any(ch.isdigit() for ch in query)
+            if not timeline.refs and _alias_ok:
                 try:
                     from .aliases import lookup
 
@@ -15320,13 +15321,15 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             return HTMLResponse(cached(f"group:{q}", PAGE_TTL, render_group))
 
         alias_from = ""
-        if _looks_chinese(q):
-            from .aliases import lookup as _alias_lookup
+        from .aliases import lookup as _alias_lookup
 
-            hits = _alias_lookup(q)
-            if hits:
+        hits = _alias_lookup(q)
+        if hits and (_looks_chinese(q) or str(hits[0].get("matched_by") or "") in (
+                "拼音匹配", "拼写近似匹配", "英文名包含匹配")):
+            _target = str(hits[0].get("search_as") or q)
+            if _target and _target.lower() != str(q).lower():
                 alias_from = str(q)
-                q = str(hits[0].get("search_as") or q)
+                q = _target
 
         def render() -> str:
             from . import phases as _phases
@@ -16494,10 +16497,22 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 except Exception as error:  # noqa: BLE001 - routing falls through to the ordinary path
                     quiet.note("search_alias@4416", error)
                     _hits = []
-                if _hits and str(_hits[0].get("chinese") or "") in text:
-                    _first = _hits[0]
+                _first = _hits[0] if _hits else None
+                _reason = str(_first.get("matched_by") or "") if _first else ""
+                _cn_in = bool(_first) and (
+                    _reason.startswith("中文名") or str(_first.get("chinese") or "") in text)
+                # Round 2026-12-23 (PHASE II): Chinese aliases were the only keys the box understood.
+                # Pinyin (keman), near-miss spellings and English alias names (Comen Medical) now take
+                # the same lane, and a company the register holds under a single legal name (Comen →
+                # Shenzhen Comen Medical Instruments Co., Ltd.) reaches its company page instead of
+                # an arbitrary device brand page.
+                _alias_route = bool(_first) and (
+                    _cn_in or _reason in ("拼音匹配", "拼写近似匹配", "英文名精确匹配", "英文名包含匹配"))
+                if _alias_route:
                     _english = str(_first.get("search_as") or "")
-                    _rest = " ".join(str(text).replace(str(_first.get("chinese") or ""), " ").split())
+                    _matched_name = str(_first.get("matched_text") or _first.get("chinese") or "")
+                    _rest = (" ".join(str(text).replace(_matched_name, " ").split())
+                             if _cn_in else "")
                     _mixed_hits = []
                     if _rest:
                         try:
@@ -16509,12 +16524,27 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     if _rest and _mixed_hits:
                         return RedirectResponse(f"/discover?q={quote(text)}", status_code=303)
                     if _english and not _looks_chinese(_english):
-                        _alias = quote(str(_first.get("chinese") or ""))
-                        if _company_shaped(store, _english) == "company":
+                        _alias_label = (str(_first.get("chinese") or "") if _cn_in
+                                        else (text if _reason in ("拼音匹配", "拼写近似匹配") else ""))
+                        _alias_q = ("&alias=" + quote(_alias_label)) if _alias_label else ""
+                        _is_group = False
+                        try:
+                            from . import groups as _search_groups
+                            _is_group = _search_groups.by_key(_english) is not None
+                        except Exception as error:  # noqa: BLE001
+                            quiet.note("search_alias_group@phase2", error)
+                        _registered = False
+                        if not _is_group and _company_shaped(store, _english) != "company":
+                            try:
+                                from .aliases import company_registered as _company_registered
+                                _registered = _company_registered(store, _english)
+                            except Exception as error:  # noqa: BLE001
+                                quiet.note("search_alias_registered@phase2", error)
+                        if _is_group or _registered or _company_shaped(store, _english) == "company":
                             return RedirectResponse(
-                                f"/company?q={quote(_english)}&alias={_alias}", status_code=303)
+                                f"/company?q={quote(_english)}{_alias_q}", status_code=303)
                         return RedirectResponse(
-                            f"/device?query={quote(_english)}&from=search&alias={_alias}", status_code=303)
+                            f"/device?query={quote(_english)}&from=search{_alias_q}", status_code=303)
                 if not _hits:
                     # Round 193: a Chinese **category** word (「起搏器」) is not a company name and no lane can match Chinese against an
                     # English corpus. Translating the word and searching the English term works - measured 14–298 hits per term - so the
