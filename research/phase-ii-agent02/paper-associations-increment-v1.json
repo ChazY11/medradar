@@ -1,0 +1,36 @@
+{
+  "schema": "medradar.flagship.paper-associations-increment.v1",
+  "generated_at": "2026-12-22T17:39:39Z",
+  "evidence_cutoff": "2026-12-23",
+  "merge_instruction": "由工程建设Agent审核后合并；本文件不直接改共享paper-associations-v1.json。",
+  "papers": [
+    {
+      "pmid": "38765622",
+      "pmcid": "PMC11096657",
+      "doi": "10.1016/j.cvdhj.2024.02.002",
+      "title": "Performance comparison of 6 in-hospital patient monitoring systems in the detection and alarm of ventricular cardiac arrhythmias",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11096657/",
+      "full_text_status": "PMC全文及Table 1-5已读",
+      "existing_product_links": [
+        {
+          "product_id": "06-INTELLIVUE-MX850",
+          "association_level": "adjacent_model_direct",
+          "studied_model": "IntelliVue MX430",
+          "studied_software": "M.04.00-149",
+          "target_model": "IntelliVue MX850",
+          "evidence": "论文明确研究MX430而非MX850；只可作为相邻型号直接台架证据和后续测试方法参考。",
+          "prohibited_inference": "不得把43/57、75%、304次或1.48次/患者小时归到MX850。"
+        }
+      ],
+      "candidate_exact_model_links": [
+        {"candidate_product": "GE HealthCare B125M", "association_level": "exact_model_direct", "software_version": "EK-Pro algorithm v14, VSP 3.0"},
+        {"candidate_product": "Mindray ePM10", "association_level": "exact_model_direct", "software_version": "V2"},
+        {"candidate_product": "Mindray iPM12", "association_level": "exact_model_direct", "software_version": "V5.0 (05.27.00-01 SVN:44952)"},
+        {"candidate_product": "Nihon Kohden Life Scope VS BSM-3000", "association_level": "exact_model_direct", "software_version": "05-20 (v0520t00)"},
+        {"candidate_product": "Philips Efficia CM120", "association_level": "exact_model_direct", "software_version": "A.01.00 (064)"},
+        {"candidate_product": "Philips IntelliVue MX430", "association_level": "exact_model_direct", "software_version": "M.04.00-149"}
+      ],
+      "data_ref": "research/phase-ii-agent02/pmc11096657-monitor-benchmark-v1.json"
+    }
+  ]
+}

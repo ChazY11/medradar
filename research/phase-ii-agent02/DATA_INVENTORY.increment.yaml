@@ -1,0 +1,43 @@
+# 由工程 Agent 审核后合并进 docs/governance/DATA_INVENTORY.yaml。
+# 目的：避免四个研究 Agent 同时重写大型索引；本增量本身为 YAML 说明，不新增数据证据。
+entries:
+  - path: research/phase-ii-agent02/fleet-audit-summary-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: research/phase-ii-agent02/live-flagship-probe-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: research/phase-ii-agent02/paper-associations-increment-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: research/phase-ii-agent02/pmc11096657-monitor-benchmark-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: research/phase-ii-agent02/portfolio-audit-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: research/phase-ii-agent02/research-queue-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: research/phase-ii-agent02/source-document-manifest-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: research/phase-ii-agent02/test-trajectory.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false

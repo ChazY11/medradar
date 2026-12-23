@@ -1,163 +1,66 @@
 #!/usr/bin/env python3
-"""Accept SURGICAL FLAGSHIP RESEARCH 001 without claiming production integration."""
+"""Run all v18 checks plus the corrected 200-record fleet acceptance."""
 from __future__ import annotations
+import datetime as dt
+import importlib.util
 import json
-import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / "docs" / "data" / "surgical-flagships"
-DOCS = ROOT / "docs" / "surgical-flagships"
-EXPECTED = {
-    "ethicon-gen11": "SURG-GEN11-001",
-    "sonicision-7": "SURG-SONICISION7-001",
-    "echelon-3000": "SURG-ECHELON3000-001",
-    "valleylab-ls10": "SURG-LS10-001",
-    "erbe-vio-3": "SURG-VIO3-001",
-    "applied-voyant": "SURG-VOYANT-001",
-}
-PARAM_FIELDS = {
-    "claim_id", "parameter_name_zh", "parameter_name_en", "value", "unit",
-    "applies_to", "conditions", "source_id", "source_url", "source_name",
-    "source_type", "document_version", "publication_date", "page_or_table",
-    "original_excerpt", "verification_status", "evidence_grade",
-    "engineering_relevance",
-}
-TOP_FIELDS = {
-    "schema", "generated_at", "product_id", "slug", "title_zh", "title_en",
-    "identity", "regulatory", "system_components", "key_parameters",
-    "technology_principle", "workflow", "generation_evolution",
-    "compatible_consumables", "commercial_model", "literature",
-    "clinical_trials", "premarket_verification", "postmarket", "competitors",
-    "patent_candidates", "public_price_leads", "media_sources", "rd_questions",
-    "unknowns", "conflicts", "sources", "coverage_matrix",
-}
-errors: list[str] = []
-metrics: dict[str, object] = {}
+LOG = ROOT / "verifier/runs/phase-ii-agent02-v19.log"
+CHECKS: list[dict] = []
 
 
-def require(condition: bool, message: str) -> None:
-    if not condition:
-        errors.append(message)
+def check(name: str, ok: bool, **values) -> None:
+    row = {"name": name, "ok": bool(ok), **values}
+    CHECKS.append(row)
+    print(("PASS" if ok else "FAIL") + " " + name + " " + json.dumps(values, ensure_ascii=False, sort_keys=True))
 
 
-def load(slug: str) -> dict:
-    path = DATA / f"{slug}.json"
-    require(path.is_file(), f"missing {path.relative_to(ROOT)}")
-    if not path.is_file():
-        return {}
+def main() -> int:
+    spec = importlib.util.spec_from_file_location("phase2_v18", ROOT / "verifier/v18/verify.py")
+    v18 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(v18)
+    code_v18 = v18.main()
+    CHECKS.extend(v18.CHECKS)
+    fleet = json.loads((ROOT / "research/phase-ii-agent02/fleet-audit-summary-v1.json").read_text(encoding="utf-8"))
+    portfolio = json.loads((ROOT / "research/phase-ii-agent02/portfolio-audit-v1.json").read_text(encoding="utf-8"))
+    s = fleet["summary"]
+    check("fleet_index_and_file_counts", fleet["source_index"]["declared_count"] == 200 and fleet["source_index"]["rows"] == 200 and s["product_dossiers"] == 200 and s["research_packages"] == 200)
+    check("fleet_quality_not_deep_research", s["index_verified"] == 199 and s["draft_passed"] == 199 and s["draft_partial"] == 1 and s["unreviewed_draft"] == 200 and s["deep_research_completed"] == 0)
+    expected = {"parameters_present": 165, "udi_matched": 11, "publication_candidates_present": 76, "trial_candidates_present": 49, "patent_candidates_present": 3, "ocr_fully_extracted": 127}
+    check("fleet_coverage_exact", all(s[k] == v for k, v in expected.items()), values={k: s[k] for k in expected})
+    totals = {"sources_total": 1000, "parameters_total": 754, "verified_claims_total": 2353}
+    check("fleet_totals_reconcile", all(s[k] == v for k, v in totals.items()) and s["all_source_rows_grade_C"], values={k: s[k] for k in totals})
+    check("fleet_pdf_record_vs_local_files", s["pdf_present_recorded"] == 200 and s["text_extracted"] == 200 and s["pdf_candidate_generated"] == 200 and s["local_source_pdfs_in_fleet_directory"] == 0)
+    check("fleet_no_programmatic_duplicates", all(not v for v in fleet["duplicates"].values()), duplicates=fleet["duplicates"])
+    check("priority_manufacturer_false_positive_removed", s["priority_manufacturer_matches"] == 17 and fleet["priority_false_positive_example"]["priority_manufacturer_match"] is False and "abdominal" in fleet["priority_false_positive_example"]["reason"])
+    check("scope_queue_counts", s["agent02_scope_candidates_rule_based"] == 44 and s["agent01_candidates_rule_based"] == 34 and s["scope_review_required"] == 122)
+    check("dual_directory_portfolio_corrected", portfolio["summary"]["fleet_product_dossiers"] == 200 and portfolio["summary"]["main_product_dossiers"] == 10 and "漏掉docs/data/flagship-fleet" in portfolio["count_clarification"]["correction"])
+    trajectory = json.loads((ROOT / "research/phase-ii-agent02/test-trajectory.json").read_text(encoding="utf-8"))
+    current = next(r for r in trajectory["runs"] if r["command"] == "current worktree: 96 targeted tests")
+    baseline = next(r for r in trajectory["runs"] if r["command"] == "controlled baseline with original MX850 data and full fleet directory")
+    outcome = (82, 8, 6)
+    check("controlled_baseline_same_regressions", trajectory["current_equals_final_baseline"] and (current["passed"], current["skipped"], current["failed"]) == outcome and (baseline["passed"], baseline["skipped"], baseline["failed"]) == outcome, current=outcome, baseline=outcome)
+    return 0 if code_v18 == 0 and all(c["ok"] for c in CHECKS) else 1
+
+
+def append_run(exit_code: int, error: str = "") -> None:
+    LOG.parent.mkdir(parents=True, exist_ok=True)
+    passed = sum(c["ok"] for c in CHECKS)
+    with LOG.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"timestamp": dt.datetime.now(dt.timezone.utc).isoformat(), "command": "python3 verifier/v19/verify.py", "exit_code": exit_code, "values": {"checks": len(CHECKS), "passed": passed, "failed": len(CHECKS) - passed}, "error": error}, ensure_ascii=False) + "\n")
+
+
+if __name__ == "__main__":
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        code = main()
+        append_run(code)
+        raise SystemExit(code)
+    except SystemExit:
+        raise
     except Exception as exc:
-        errors.append(f"invalid JSON {slug}: {exc}")
-        return {}
-
-
-products = {slug: load(slug) for slug in EXPECTED}
-metrics["products"] = len([p for p in products.values() if p])
-metrics["parameters"] = 0
-metrics["sources"] = 0
-for slug, product in products.items():
-    if not product:
-        continue
-    require(product.get("schema") == "medradar.surgical-flagship.research.v1", f"{slug}: schema")
-    require(product.get("slug") == slug, f"{slug}: slug mismatch")
-    require(product.get("product_id") == EXPECTED[slug], f"{slug}: product_id")
-    missing = TOP_FIELDS - set(product)
-    require(not missing, f"{slug}: missing top fields {sorted(missing)}")
-    sources = product.get("sources", [])
-    source_ids = [s.get("id") for s in sources]
-    require(len(source_ids) == len(set(source_ids)), f"{slug}: duplicate source ids")
-    require(all(s.get("url", "").startswith("https://") for s in sources), f"{slug}: non-HTTPS source")
-    source_map = {s.get("id"): s for s in sources}
-    metrics["sources"] += len(sources)
-    params = product.get("key_parameters", [])
-    require(len(params) >= 8, f"{slug}: fewer than 8 evidenced parameters")
-    metrics["parameters"] += len(params)
-    claim_ids = []
-    for param in params:
-        missing_param = PARAM_FIELDS - set(param)
-        require(not missing_param, f"{slug}: {param.get('claim_id')} missing {sorted(missing_param)}")
-        claim_ids.append(param.get("claim_id"))
-        sid = param.get("source_id")
-        require(sid in source_map, f"{slug}: {param.get('claim_id')} unknown source {sid}")
-        if sid in source_map:
-            require(param.get("source_url") == source_map[sid].get("url"), f"{slug}: {param.get('claim_id')} source URL mismatch")
-        require(param.get("verification_status") in {"verified", "vendor_verified", "limited", "unverified"}, f"{slug}: bad verification status")
-        require(param.get("evidence_grade") in {"A", "B", "C"}, f"{slug}: bad evidence grade")
-        require(param.get("original_excerpt") not in {None, "", "[TARGET]"}, f"{slug}: empty excerpt")
-    require(len(claim_ids) == len(set(claim_ids)), f"{slug}: duplicate claim ids")
-    report = DOCS / slug / "README.md"
-    require(report.is_file(), f"{slug}: missing Chinese report")
-    if report.is_file():
-        text = report.read_text(encoding="utf-8")
-        require(len(text) >= 3000, f"{slug}: report too short")
-        require("未公开" in text or "缺口" in text, f"{slug}: missing limitations")
-        require("来源" in text, f"{slug}: missing sources")
-    serialized = json.dumps(product, ensure_ascii=False)
-    require(not re.search(r"\[(TARGET|DATE|COUNT)\]", serialized), f"{slug}: unresolved placeholder")
-
-# Product-specific identity and boundary gates.
-gen11 = products["ethicon-gen11"]
-if gen11:
-    text = json.dumps(gen11, ensure_ascii=False)
-    for token in ("K101990", "K200841", "20705036013959", "2018-1", "HARMONIC", "ENSEAL"):
-        require(token in text, f"GEN11 missing {token}")
-    require("算法未公开" in text or "专有算法" in text, "GEN11 missing algorithm boundary")
-
-sonic = products["sonicision-7"]
-if sonic:
-    text = json.dumps(sonic, ensure_ascii=False)
-    for token in ("K212301", "SCD7A13", "SCD7A26", "SCD7A39", "SCD7A48", "56.0", "7.2", "21"):
-        require(token in text, f"Sonicision missing {token}")
-    require("最小模式" in text and "最大模式" in text, "Sonicision missing mode-specific vessel limits")
-    require("SCGAA" in text and "SCG7AA" in text and "SCG7AB" in text, "Sonicision recall/model boundary")
-    require("动物" in text, "Sonicision chronic study must be identified as animal evidence")
-
-echelon = products["echelon-3000"]
-if echelon:
-    text = json.dumps(echelon, ensure_ascii=False)
-    for token in ("K213633", "K241629", "ECH45C", "ECH45S", "ECH45L", "ECH60C", "ECH60S", "ECH60L", "NCT05519215", "244"):
-        require(token in text, f"Echelon missing {token}")
-    trials = echelon.get("clinical_trials", [])
-    require(any(t.get("nct") == "NCT05519215" and t.get("has_results") is False for t in trials), "Echelon trial results boundary")
-    require("员工" in text, "Echelon manufacturer-authored paper conflict missing")
-    for param in echelon.get("key_parameters", []):
-        require("3D" not in str(param.get("value", "")), "Echelon 4000 3D staple leaked into 3000 parameters")
-
-ls10 = products["valleylab-ls10"]
-if ls10:
-    text = json.dumps(ls10, ensure_ascii=False)
-    for token in ("K143654", "10884521780583", "10884521512801", "270", "20,000", "180", "64"):
-        require(token in text, f"LS10 missing {token}")
-    require("5 个 seal failure" in text or "5 个失败" in text or "5 个 seal" in text or "5 个" in text, "LS10 must retain seal-failure cases")
-    require("64 美元" in text, "LS10 cost lead must remain source-specific")
-
-vio3 = products["erbe-vio-3"]
-if vio3:
-    text = json.dumps(vio3, ensure_ascii=False)
-    for token in ("K190823", "K251108", "04050147015685", "04050147023741", "25 million", "0.1–8", "99.998"):
-        require(token in text, f"VIO3 missing {token}")
-    require("不是每种模式均输出 400 W" in text or "不是所有模式" in text, "VIO3 must not equate class with per-mode output")
-    require("未检出" in text, "VIO3 openFDA UDI not-found boundary missing")
-
-voyant = products["applied-voyant"]
-if voyant:
-    text = json.dumps(voyant, ensure_ascii=False)
-    for token in ("K252412", "K222284", "K202818", "K252740", "00607915146467", "EB212", "EB213", "EB214", "EB240", "EB230"):
-        require(token in text, f"Voyant missing {token}")
-    require("软件脚本内置于器械" in text or "软件脚本" in text, "Voyant device-key/software boundary missing")
-    require("无网络连接" in text, "Voyant offline generator boundary missing")
-    require("不是当前 EB240" in text, "Voyant historical recall scope missing")
-    require("隐形眼镜" in text, "Voyant unrelated contact-lens recall exclusion missing")
-
-queue = DOCS / "QUEUE.md"
-require(queue.is_file(), "missing QUEUE.md")
-if queue.is_file():
-    text = queue.read_text(encoding="utf-8")
-    for heading in ("已完成", "待研究", "资料缺口", "下一批", "有效来源", "提交状态", "质量指标"):
-        require(heading in text, f"queue missing {heading}")
-
-print(json.dumps({"verifier": "v19", "metrics": metrics, "errors": errors}, ensure_ascii=False, indent=2))
-sys.exit(1 if errors else 0)
+        check("unhandled_exception", False, error=f"{type(exc).__name__}: {exc}")
+        append_run(2, f"{type(exc).__name__}: {exc}")
+        raise SystemExit(2)

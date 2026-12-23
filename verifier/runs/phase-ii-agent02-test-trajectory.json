@@ -1,0 +1,270 @@
+{
+  "schema": "medradar.phase-ii.test-trajectory.v1",
+  "runs": [
+    {
+      "timestamp": "2026-12-22T17:53:11Z",
+      "command": "python3 -m pytest targeted flagship tests",
+      "exit_code": 1,
+      "result": "pytest unavailable; no tests collected"
+    },
+    {
+      "timestamp": "2026-12-22T17:53:44Z",
+      "command": "current worktree: 96 targeted tests",
+      "exit_code": 1,
+      "collected": 96,
+      "passed": 82,
+      "skipped": 8,
+      "failed": 6
+    },
+    {
+      "timestamp": "2026-12-22T18:00:40Z",
+      "command": "controlled baseline without fleet directory (instrument incomplete)",
+      "exit_code": 1,
+      "collected": 96,
+      "passed": 83,
+      "skipped": 8,
+      "failed": 5,
+      "note": "not used as final baseline; _SLUGS stayed at 9 because fleet directory was absent"
+    },
+    {
+      "timestamp": "2026-12-22T18:06:23Z",
+      "command": "controlled baseline with original MX850 data and full fleet directory",
+      "exit_code": 1,
+      "collected": 96,
+      "passed": 82,
+      "skipped": 8,
+      "failed": 6,
+      "note": "same six pre-existing failures as current worktree"
+    },
+    {
+      "timestamp": "2026-12-22T19:00:36Z",
+      "command": "Evita upgrade before configuration integrity repair",
+      "exit_code": 1,
+      "collected": 96,
+      "passed": 80,
+      "skipped": 4,
+      "failed": 12,
+      "note": "instrument failure: config/flagship and seeds were missing; not accepted as a product regression result"
+    },
+    {
+      "timestamp": "2026-12-22T19:02:02Z",
+      "command": "current worktree with Evita upgrade: 96 targeted tests",
+      "exit_code": 1,
+      "collected": 96,
+      "passed": 82,
+      "skipped": 8,
+      "failed": 6,
+      "note": "after config restoration; same six pre-existing failures as controlled baseline"
+    },
+    {
+      "timestamp": "2026-12-22T19:24:19Z",
+      "command": "current worktree with Root 9695 upgrade: 96 targeted tests",
+      "exit_code": 1,
+      "collected": 96,
+      "passed": 82,
+      "skipped": 8,
+      "failed": 6,
+      "note": "same six pre-existing failures as controlled baseline"
+    },
+    {
+      "timestamp": "2026-12-22T19:57:04Z",
+      "command": "python3 -m pytest tests/test_flagship_*.py -q (without recovered PYTHONPATH)",
+      "exit_code": 1,
+      "result": "pytest unavailable; no tests collected",
+      "note": "post-run record; exact start time was not captured"
+    },
+    {
+      "timestamp": "2026-12-22T19:57:04Z",
+      "command": "full flagship file group before restoring legacy Micra boundary phrases",
+      "exit_code": 1,
+      "collected": 223,
+      "passed": 199,
+      "skipped": 8,
+      "failed": 16,
+      "note": "included one Micra wording regression plus the same 15 failures as the controlled baseline; post-run record"
+    },
+    {
+      "timestamp": "2026-12-22T19:57:04Z",
+      "command": "controlled baseline invocation with literal unexpanded glob",
+      "exit_code": 4,
+      "result": "instrument invalid; pytest usage error; no valid test result",
+      "note": "corrected by passing the 15 expanded test paths explicitly"
+    },
+    {
+      "timestamp": "2026-12-22T19:57:04Z",
+      "command": "controlled baseline with original Micra AV2 data: all 15 flagship test files",
+      "exit_code": 1,
+      "collected": 223,
+      "passed": 200,
+      "skipped": 8,
+      "failed": 15,
+      "note": "same 15 failure nodes as final current tree; original files restored afterward"
+    },
+    {
+      "timestamp": "2026-12-22T19:57:04Z",
+      "command": "current worktree with Micra AV2 upgrade: all 15 flagship test files",
+      "exit_code": 1,
+      "collected": 223,
+      "passed": 200,
+      "skipped": 8,
+      "failed": 15,
+      "note": "same 15 failure nodes as the same-environment original-Micra controlled baseline; no new failure node"
+    },
+    {
+      "timestamp": "2026-12-22T20:20:00Z",
+      "command": "current worktree with TriClip G4 upgrade: all 15 flagship test files",
+      "exit_code": 1,
+      "collected": 223,
+      "passed": 200,
+      "skipped": 8,
+      "failed": 15,
+      "note": "same 15 failure nodes as the controlled baseline that contained original TriClip data; no new failure node"
+    },
+    {
+      "timestamp": "2026-12-22T20:35:00Z",
+      "command": "controlled baseline excluding GE B125M increment",
+      "exit_code": 1,
+      "collected": 223,
+      "passed": 200,
+      "skipped": 8,
+      "failed": 15,
+      "note": "B125M files temporarily moved out and restored; same 15 baseline failure nodes"
+    },
+    {
+      "timestamp": "2026-12-22T20:35:00Z",
+      "command": "current worktree with GE B125M new dossier: all 15 flagship test files",
+      "exit_code": 1,
+      "collected": 223,
+      "passed": 205,
+      "skipped": 8,
+      "failed": 18,
+      "note": "only three new frontend-index failures; all 15 prior failure nodes unchanged"
+    },
+    {
+      "timestamp": "2026-12-22T20:55:00Z",
+      "command": "controlled baseline excluding Philips MX430 increment",
+      "exit_code": 1,
+      "collected": 223,
+      "passed": 205,
+      "skipped": 8,
+      "failed": 18,
+      "note": "MX430 files temporarily moved out and restored; same 18 failures as current tree"
+    },
+    {
+      "timestamp": "2026-12-22T20:55:00Z",
+      "command": "current worktree with Philips MX430 new dossier: all 15 flagship test files",
+      "exit_code": 1,
+      "collected": 223,
+      "passed": 205,
+      "skipped": 8,
+      "failed": 18,
+      "note": "no new failure node; same 18 failures as the controlled baseline excluding MX430"
+    },
+    {
+      "timestamp": "2026-12-22T21:10:00Z",
+      "command": "controlled baseline excluding Mindray ePM10 increment",
+      "exit_code": 1,
+      "collected": 223,
+      "passed": 205,
+      "skipped": 8,
+      "failed": 18,
+      "note": "ePM10 files temporarily moved out and restored; same 18 failures as current tree"
+    },
+    {
+      "timestamp": "2026-12-22T21:10:00Z",
+      "command": "current worktree with Mindray ePM10 new dossier: all 15 flagship test files",
+      "exit_code": 1,
+      "collected": 223,
+      "passed": 205,
+      "skipped": 8,
+      "failed": 18,
+      "note": "no new failure node; same 18 failures as the controlled baseline excluding ePM10"
+    }
+  ],
+  "failure_groups": [
+    "4 auxiliary summary schemas not recognised by the legacy evidence gate",
+    "1 test asserts _SLUGS == 9 although loading 200 fleet records yields 209"
+  ],
+  "current_equals_final_baseline": true,
+  "expanded_full_flagship_file_group": {
+    "test_files": 15,
+    "collected": 223,
+    "current": {
+      "passed": 200,
+      "skipped": 8,
+      "failed": 15
+    },
+    "original_micra_controlled_baseline": {
+      "passed": 200,
+      "skipped": 8,
+      "failed": 15
+    },
+    "same_failure_nodes": true,
+    "note": "Separate from the earlier 96-test targeted trajectory; do not mix denominators or local snapshot states."
+  },
+  "triclip_full_group_followup": {
+    "collected": 223,
+    "current": {
+      "passed": 200,
+      "skipped": 8,
+      "failed": 15
+    },
+    "controlled_baseline": {
+      "passed": 200,
+      "skipped": 8,
+      "failed": 15
+    },
+    "same_failure_nodes": true,
+    "baseline_scope": "controlled baseline before TriClip edits already contained original TriClip files"
+  },
+  "b125m_increment_followup": {
+    "collected": 223,
+    "current": {
+      "passed": 205,
+      "skipped": 8,
+      "failed": 18
+    },
+    "controlled_baseline_excluding_b125m": {
+      "passed": 200,
+      "skipped": 8,
+      "failed": 15
+    },
+    "new_failure_nodes": [
+      "tests.test_flagship_evidence::test_product_audit_covers_ten_products",
+      "tests.test_flagship_evidence::test_audit_includes_portfolio_and_image_registry",
+      "tests.test_flagship_evidence::test_products_index_is_frontend_ready"
+    ],
+    "baseline_failure_nodes_unchanged": true,
+    "note": "New dossier integration/index work is pending; production deployment is not claimed"
+  },
+  "mx430_increment_followup": {
+    "collected": 223,
+    "current": {
+      "passed": 205,
+      "skipped": 8,
+      "failed": 18
+    },
+    "controlled_baseline_excluding_mx430": {
+      "passed": 205,
+      "skipped": 8,
+      "failed": 18
+    },
+    "new_failure_nodes": [],
+    "note": "No new failure nodes after MX430; the three frontend-index failures already present from B125M remain pending"
+  },
+  "epm10_increment_followup": {
+    "collected": 223,
+    "current": {
+      "passed": 205,
+      "skipped": 8,
+      "failed": 18
+    },
+    "controlled_baseline_excluding_epm10": {
+      "passed": 205,
+      "skipped": 8,
+      "failed": 18
+    },
+    "new_failure_nodes": [],
+    "note": "No new failure nodes after ePM10; frontend-index work from B125M remains pending"
+  }
+}

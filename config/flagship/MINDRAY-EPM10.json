@@ -1,0 +1,40 @@
+{
+  "seed_version": "flagship-001.seed.v1",
+  "slug": "MINDRAY-EPM10",
+  "product_id": "FLAGSHIP-001-13",
+  "title_zh": "Mindray ePM10 模块化患者监护仪",
+  "title_en": "Mindray ePM10 Modular Patient Monitor",
+  "device_type": "modular_patient_monitor",
+  "identity": {
+    "manufacturer": "Shenzhen Mindray Bio-Medical Electronics Co., Ltd.",
+    "brand": "ePM 10",
+    "family": "ePM Series Patient Monitors",
+    "product": "ePM 10",
+    "variant_label": "ePM 10",
+    "ref": "ePM 10",
+    "udi_di": "06936415927196",
+    "pma": "K200015",
+    "product_code": "MHX",
+    "system": "ePM Series Patient Monitors"
+  },
+  "negative_terms": [
+    "ePM 10M",
+    "iPM12"
+  ],
+  "other_observed_variants": [
+    "V2",
+    "K260098",
+    "ePM 10M/12M/15M"
+  ],
+  "acceptance": {
+    "required_identifiers": {
+      "ref": "ePM 10",
+      "udi_di": "06936415927196",
+      "pma": "K200015",
+      "product_code": "MHX"
+    }
+  },
+  "sources": [
+    "docs/data/flagship/13-MINDRAY-EPM10.json"
+  ]
+}

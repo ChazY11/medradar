@@ -1,22 +1,30 @@
-# SURGICAL FLAGSHIP RESEARCH 001 · v18 验收标准
+# Verifier v18 — Phase II Agent 02 / MX850 evidence upgrade
 
-## 本轮范围
+Created 2026-12-23. This version measures a research dossier, not forecasting, production deployment or frontend behavior. Earlier verifier versions remain unchanged.
 
-首批三款：Ethicon GEN11、Medtronic Sonicision 7、Ethicon ECHELON 3000。只验收研究档案与证据链，不宣称已经接入生产网站、公共模板、生产数据库或 PDF 发布流水线。
+## Acceptance criteria
 
-## 通过条件
+1. The MX850 base dossier and research package parse as JSON; source IDs and claim IDs are unique.
+2. The upgrade has exactly 16 base sources and 20 key parameters; X10–X16 exist with real public URLs.
+3. Every `source_ids` and `primary_source_id` reference in the research package resolves to the base source table.
+4. The existing repository structural checker reports no FAIL for the MX850 base file. Warnings about incomplete legacy schema coverage are reported, not hidden.
+5. C004 dimensions/weight are `verified`, cite official IFU X13 physical page 508 and TDS X14 page 11, and contain 11 kg and 544×388×217 mm.
+6. K221348, K231671 and K251702 changes are explicit. K251702 includes R.00.01, FloTrac 867409, alarm changes and removal of M1019A/M1013A/M1014A.
+7. The opposite K251702 transport statements are preserved as a conflict; no unconditional transport claim is allowed.
+8. PMC11096657 data contain six exact studied models/software versions. Each device has 57 VT opportunities; Table 3 detected totals 282 and not-detected totals 60; false alarms total 1,717 over 205 patient-hours; per-device alarm-type counts reconcile.
+9. The paper's narrative count 338 is retained as an internal discrepancy, not substituted for the Table 3 sum 282.
+10. MX430 M.04.00-149 is explicitly separated from MX850. MX850 direct model studies remain empty.
+11. The live probe shows ten current flagship routes at HTTP 200; the portfolio audit counts ten dossiers, eight in Agent 02 scope and two assigned to Agent 01.
+12. Updated public prose no longer claims that the full IFU or subsequent 510(k) originals are still missing, and contains no GE/Philips manufacturer typo.
+13. If the local research cache is present, the IFU and TDS PDF hashes, page counts and key physical-page text are checked against `source-document-manifest-v1.json`. If absent, the run fails with an acquisition instruction rather than claiming page-level verification.
+14. Every run appends timestamp, command, exit code and measured values to `verifier/runs/phase-ii-agent02-v18.log`, including failed runs.
 
-1. 三款产品均有独立 JSON 与中文深读稿；产品 slug、型号和监管身份不重复。
-2. 每个核心参数都有中文名、英文名、值、单位、适用型号、适用条件、来源 ID、来源 URL、来源名称、文档版本、发布日期或空值说明、页码/表号、原文摘录、核验状态、证据等级与工程意义。
-3. 来源 ID 唯一且引用可解析；关键 FDA 身份、UDI、论文和临床试验均使用一手跳转。
-4. GEN11 必须区分 K101990 初代身份、K200841 软件 2018-1，以及 HARMONIC/ENSEAL 双平台；不得把 Adaptive Tissue Technology 写成已公开算法。
-5. Sonicision 7 必须保留最小模式 7 mm、最大模式 5 mm、约 56.0 kHz、四种一次性器械长度，以及 SCGAA 旧款召回不等于 SCG7AA/SCG7AB 的边界；21 天为止血动物证据。
-6. ECHELON 3000 必须保留六型号、K213633/K241629、45/60 mm 标称切割线、兼容 GST 钉仓；不得混入 ETHICON 4000 的 3D 钉特征。NCT05519215 已完成但无结果发布，不得写成临床结局已证实。
-7. 上市后记录只作信号，不作故障率或因果结论；阴性召回查询不得写成“无召回”。
-8. 厂商对比与厂商作者论文保留证据角色和利益冲突，不写成独立临床优效结论。
-9. 候选队列记录已完成、待研究、资料缺口、下一批、有效来源、提交状态与质量指标。
-10. 验收脚本退出码为 0；所有运行（包括失败）均追加到 `verifier/runs/surgical-flagships-v18.log`。
+## Non-claims
 
-## 与 v17 的差异
+No main merge, production deployment, production research refresh, PDF regeneration, independent audit, direct MX850 algorithm validation, product-level patent coverage, transport clearance or R.00.03 fix verification is claimed.
 
-v17 验收 Research Center 的生产路由和移动布局；v18 改为外科旗舰证据内容、型号边界、主机—耗材关系和研究交接，不重复前端验收。
+Run from repository root:
+
+```bash
+python3 verifier/v18/verify.py
+```

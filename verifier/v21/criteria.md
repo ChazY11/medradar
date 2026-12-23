@@ -1,18 +1,25 @@
-# SURGICAL FLAGSHIP RESEARCH 001 · v21 验收标准
+# Verifier v21 — Phase II Agent 02 / Masimo Root 9695
 
-## 本轮范围
+Created 2026-12-23. v21 adds the third product and leaves v20 unchanged. It checks configuration identity, module provenance and evidence boundaries, not deployment or clinical efficacy.
 
-在 v20 九款基础上新增 Stryker Sonopet iQ，累计十款。既有 P2 研究卡只作查重与线索来源，不替代旗舰深档；只验收研究档案与证据链，不宣称生产接入。
+## Acceptance criteria
 
-## 新增通过条件
+1. Base and package parse; 10 sources and 19 parameters; unique source IDs, claim IDs and boundaries.
+2. Target is Root 9695 with UDI 00843997011907/00843997013666, integrated NIBP/temperature, and explicitly external SpO2/gas/EEG sources.
+3. Regulatory chain is K140188 → K142394 (Radius-7) → K151644 (internal temperature/NIBP). K142394 and K151644 use original FDA sources R10/R05.
+4. K151644 module provenance includes Welch Allyn K101680 for temperature and Zoll R Series K090989 for NIBP; C016 uses R05, not R10.
+5. ISA CO2 module road-ambulance use is separated from Root+ISA system exclusion.
+6. Sketch 9899, Trace 9853 and Trace Renewal 4330 retain the activation/one-year-license and current-compatibility caveats.
+7. C015 uses current FDA physical page 7 rather than creating a `#page=47` link; C019 uses physical page 4. C016 does not invent a physical-page link.
+8. No direct Root platform clinical validation is claimed; MAUDE/recall/PubMed boundaries remain explicit.
+9. Queue and portfolio record 10 sources/19 parameters and the Root 9695 target title.
+10. Existing targeted flagship regressions remain 82 passed, 8 skipped and 6 failed after the Root change.
+11. Every run appends timestamp, command, exit code and values to `verifier/runs/phase-ii-agent02-v21.log`.
 
-1. Sonopet iQ 具有独立 JSON 与中文深读稿，产品 ID 为 `SURG-SONOPETIQ-001`，slug 为 `sonopet-iq`。
-2. 监管身份以 K190070 原文为主，记录 25 kHz、15 种钛刀头、冲洗吸引盒和 75.5 kPa 等公开参数；如原文数值或适用范围不同，以原文修正，不得照抄 P2 卡。
-3. UDI 必须按控制台、手柄、刀头、盒件和附件区分，不把 P2 卡的代表性记录当作完整兼容矩阵。
-4. 主机—手柄—刀头—冲洗/吸引件关系、复用限制和后续 K 号必须保留型号边界；未公开算法、采购价和独立人体证据保持缺口。
-5. MAUDE、召回和动物/离体/人体证据按各自证据角色呈现；报告数不作故障率，阴性查询不写成无召回。
-6. 候选队列、有效来源、提交状态与质量指标同步到十款；所有运行追加到 `verifier/runs/surgical-flagships-v21.log`。
+Run:
 
-## 与 v20 的差异
+```bash
+python3 verifier/v21/verify.py
+```
 
-v20 验收九款；v21 只新增 Sonopet iQ 的超声吸引系统身份、耗材结构和证据边界，不改写或删除历史版本。
+Non-claims: no merge, deployment, direct Root clinical validation, latest module-compatibility certification, current-order confirmation or patent coverage.

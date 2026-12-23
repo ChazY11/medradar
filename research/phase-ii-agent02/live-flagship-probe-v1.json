@@ -1,0 +1,18 @@
+{
+  "schema": "medradar.phase-ii.live-flagship-probe.v1",
+  "observed_at": "2026-12-22T17:44:26.882546+00:00",
+  "rows": [
+    {"slug": "farawave-31mm", "url": "https://medradar.icu/flagship/farawave-31mm", "http": 200, "bytes": 256294, "title": "Boston Scientific FARAWAVE 1.0 脉冲电场消融导管（31 mm） · 旗舰技术档案 · MedRadar", "is_holding": false},
+    {"slug": "micra-av2", "url": "https://medradar.icu/flagship/micra-av2", "http": 200, "bytes": 97413, "title": "Medtronic Micra AV2 无导线起搏器 · 已核实基础档案 · MedRadar", "is_holding": false},
+    {"slug": "triclip-g4", "url": "https://medradar.icu/flagship/triclip-g4", "http": 200, "bytes": 93202, "title": "Abbott TriClip G4 经导管三尖瓣缘对缘修复系统 · 已核实基础档案 · MedRadar", "is_holding": false},
+    {"slug": "evoque", "url": "https://medradar.icu/flagship/evoque", "http": 200, "bytes": 89103, "title": "Edwards EVOQUE 经导管三尖瓣置换系统 · 已核实基础档案 · MedRadar", "is_holding": false},
+    {"slug": "voluson-signature-20", "url": "https://medradar.icu/flagship/voluson-signature-20", "http": 200, "bytes": 88707, "title": "GE HealthCare Voluson Signature 20 妇产超声系统 · 已核实基础档案 · MedRadar", "is_holding": false},
+    {"slug": "intellivue-mx850", "url": "https://medradar.icu/flagship/intellivue-mx850", "http": 200, "bytes": 96424, "title": "Philips IntelliVue MX850 床旁患者监护仪 · 已核实基础档案 · MedRadar", "is_holding": false},
+    {"slug": "evita-v800", "url": "https://medradar.icu/flagship/evita-v800", "http": 200, "bytes": 112646, "title": "Dräger Evita V800 重症监护呼吸机 · 已核实基础档案 · MedRadar", "is_holding": false},
+    {"slug": "hugo-ras", "url": "https://medradar.icu/flagship/hugo-ras", "http": 200, "bytes": 85995, "title": "Medtronic Hugo RAS 机器人辅助手术系统 · 已核实基础档案 · MedRadar", "is_holding": false},
+    {"slug": "harmonic-1100", "url": "https://medradar.icu/flagship/harmonic-1100", "http": 200, "bytes": 84920, "title": "Ethicon HARMONIC 1100 超声剪 · 已核实基础档案 · MedRadar", "is_holding": false},
+    {"slug": "masimo-root", "url": "https://medradar.icu/flagship/masimo-root", "http": 200, "bytes": 95766, "title": "Masimo Root 多参数患者监护平台 · 已核实基础档案 · MedRadar", "is_holding": false}
+  ],
+  "http_200": 10,
+  "total": 10
+}

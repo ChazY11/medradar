@@ -1,19 +1,28 @@
-# SURGICAL FLAGSHIP RESEARCH 001 · v22 验收标准
+# Verifier v22 — Phase II Agent 02 / Micra AV2
 
-## 本轮范围
+Created 2026-12-23. v22 adds the fourth product and leaves v21 unchanged. It checks regulatory, labeling, algorithm and legacy-evidence boundaries, not clinical efficacy or deployment.
 
-在 v20 九款基础上新增 Stryker Sonopet iQ，累计十款。v21 是缺失基线与初版门槛；v22 根据 FDA 原文修正刀头数量，并补充 Pulse Control、RISE、Series III 和上市后边界。只验收研究档案与证据链，不宣称生产接入。
+## Acceptance criteria
 
-## 新增通过条件
+1. Base and package parse; 21 sources and 18 parameters; unique source IDs, claim IDs and boundaries.
+2. Exact identity remains MC2AVR1 / UDI-DI 00763000078645 / P150033/S161.
+3. M18 is the original FDA PMA web record with receipt/decision dates and supplement metadata. It is not represented as the S161 approval letter or SSED.
+4. M19 supplies the full official labeling webpage: VDD, rest AV synchrony, high-activity VVIR, right-ventricle-only use and contraindications. The 23 Fr introducer condition is not confused with the 20.1 Fr device body.
+5. M20 records Auto+ A3, 40–70 bpm mode-switch lower rate, Auto PVAB/135 bpm and automatic atrial-sensing setup as separate engineering changes.
+6. Vendor-unpublished algorithm/longevity claims and the review's lack of new clinical data remain explicit; no AV2 clinical superiority is claimed.
+7. M21 is MC1AVR1-only expert consensus and explicitly was not an AV2 panel recommendation.
+8. Six exact-model publications remain classified as review/modeling/case reports; no completed large randomized or long-term comparative outcome study is established.
+9. Updated Chinese documents and the structured package remove the stale claim that there are no AV2-specific publications and retain the clinical-outcome limitation.
+10. Queue and portfolio record 21 sources, 18 parameters and six exact-model publications.
+11. All structured source references resolve and the existing product structural gate passes.
+12. The upgrade script is idempotent.
+13. The full 15-file flagship test group has 223 collected tests: current and original-Micra controlled baseline both record 200 passed, 8 skipped and 15 failed, with identical failure nodes. This is kept separate from the earlier 96-test trajectory.
+14. Every run appends timestamp, command, exit code and values to `verifier/runs/phase-ii-agent02-v22.log`.
 
-1. Sonopet iQ 具有独立 JSON 与中文深读稿，产品 ID 为 `SURG-SONOPETIQ-001`，slug 为 `sonopet-iq`。
-2. K213824 的 25 kHz、十六（16）种钛刀头和 75.5 kPa 必须保留；P2 卡“15 种”只能作为待核冲突，不得取代监管原文。
-3. 控制台、复用手柄和一次性冲洗吸引盒件的 UDI 与复用/灭菌属性必须分开；不得把代表性 UDI 当作完整兼容矩阵。
-4. Pulse Control、37 cm 一次性刀头、RISE / DCM 激活通信分别记录；Series III / iQ+ 的 25.4 kHz 和新流量条件不得回写基础 iQ。
-5. MAUDE 总数与单例热损伤只作限定证据，6 条 Sonopet 家族召回不得错配为当前 K190070 召回。
-6. 英国官方采购额必须保持 Sonopet iQ + Malis 打包口径，不得反推主机或耗材单价。
-7. 候选队列、有效来源、提交状态与质量指标同步到十款；所有运行追加到 `verifier/runs/surgical-flagships-v22.log`。
+Run:
 
-## 与 v21 的差异
+```bash
+python3 verifier/v22/verify.py
+```
 
-v21 初步要求保留 P2 的 15 种刀头并允许后续修正；v22 直接以监管原文的 16 种为通过门槛，同时新增代际、打包采购和具体上市后证据检查。v21 及其失败基线保留，不覆盖。
+Non-claims: no merge, deployment, S161 letter/SSED retrieval, full IFU/MRI-manual retrieval, independent validation of vendor-unpublished claims, or AV2 clinical superiority.

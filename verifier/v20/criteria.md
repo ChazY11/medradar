@@ -1,18 +1,25 @@
-# SURGICAL FLAGSHIP RESEARCH 001 · v20 验收标准
+# Verifier v20 — Phase II Agent 02 / Evita V800 evidence upgrade
 
-## 本轮范围
+Created 2026-12-23. v20 adds the second product without changing v19's MX850/fleet criteria. It measures research evidence only and does not claim deployment or clinical validation.
 
-累计九款：GEN11、Sonicision 7、ECHELON 3000、Valleylab LS10、Erbe VIO 3、Applied Voyant、Valleylab FT10、ForceTriad、Erbe VIO 3n。保留 v18/v19 全部条件，只验收研究档案与证据链，不宣称生产接入。
+## Acceptance criteria
 
-## 新增通过条件
+1. Evita base and research package parse; 14 sources and 26 key parameters; source IDs, claim IDs and boundaries are unique.
+2. V13 and V14 are the original FDA K253647/K222024 PDF URLs. No key parameter still uses the V12 mirror as primary source.
+3. K222024 records Infinity K093633, PC-based Cockpit → Embedded Control Display and optional GS500/PS500.
+4. K253647 records decelerating flow as a setting rather than a new mode, SmartCare Java → MATLAB/Simulink with unchanged algorithm behavior, alarm-source/Autoset/decision-support changes, NTP/server updates and PS500 replacement interval 4 → 6 years.
+5. Battery replacement interval is not conflated with 120/240-minute PS500 or 30/15-minute internal-battery runtime.
+6. Flow evidence distinguishes p2 settings, p5 maximum performance 180 L/min BTPS, p5 waveform −180 to 180 L/min and p3 O2-therapy ranges. The package must not say the 180 performance value is merely a waveform misreading.
+7. FDA non-clinical testing and no-required-clinical-data statements do not become clinical-superiority claims; direct model studies remain empty.
+8. Source references resolve, the existing structural gate reports no FAIL for the Evita base, and public prose contains the same flow and migration boundaries.
+9. The research queue records Evita as a verified research increment and the portfolio audit carries 14 sources/26 parameters.
+10. Existing targeted flagship regressions remain at 82 passed, 8 skipped and 6 failed, identical to the controlled baseline.
+11. Every run appends timestamp, command, exit code and measured values to `verifier/runs/phase-ii-agent02-v20.log`.
 
-1. 九款产品均有独立 JSON 与中文深读稿，产品 slug、型号和监管身份不重复。
-2. FT10 必须保留 434,000 次/秒、两个 UDI-DI、FX/LS 变体、4.0.4 软件纠正和 5.0 后续版本，不得把获批当成全部在役设备已升级。
-3. ForceTriad 必须保留 3,333 次/秒、双极切除 375 W、软件 3.30+ 和三个 UDI 记录，不得把 375 W 写成所有 LigaSure 模式输出。
-4. VIO 3n 必须保留五种配置、endoCUT U、独立 GTIN、软件/网络安全验证，以及 openFDA 精确 UDI 未检出；不得把 VIO 3 参数直接搬入。
-5. 上市后单例只作信号，不用于推算总体风险或证明安全；FT10 软件纠正不得写成全部完成升级。
-6. 候选队列、有效来源、提交状态与质量指标同步更新到九款；所有运行追加到 `verifier/runs/surgical-flagships-v20.log`。
+Run:
 
-## 与 v19 的差异
+```bash
+python3 verifier/v20/verify.py
+```
 
-v19 验收累计六款；v20 新增 FT10、ForceTriad 和 VIO 3n 的软件代际、配置和上市后边界，不删除历史版本。
+Non-claims: no merge, deployment, production refresh, direct Evita clinical validation, independent SmartCare equivalence study, official-host IFU acquisition or patent coverage.

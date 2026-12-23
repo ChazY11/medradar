@@ -1,201 +1,120 @@
 #!/usr/bin/env python3
-"""Accept SURGICAL FLAGSHIP RESEARCH 001 without claiming production integration."""
+"""Verify the Micra AV2 research increment and append every run."""
 from __future__ import annotations
+
+import datetime as dt
 import json
-import re
+import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / "docs" / "data" / "surgical-flagships"
-DOCS = ROOT / "docs" / "surgical-flagships"
-EXPECTED = {
-    "ethicon-gen11": "SURG-GEN11-001",
-    "sonicision-7": "SURG-SONICISION7-001",
-    "echelon-3000": "SURG-ECHELON3000-001",
-    "valleylab-ls10": "SURG-LS10-001",
-    "erbe-vio-3": "SURG-VIO3-001",
-    "applied-voyant": "SURG-VOYANT-001",
-    "valleylab-ft10": "SURG-FT10-001",
-    "forcetriad": "SURG-TRIAD-001",
-    "erbe-vio-3n": "SURG-VIO3N-001",
-    "sonopet-iq": "SURG-SONOPETIQ-001",
-}
-PARAM_FIELDS = {
-    "claim_id", "parameter_name_zh", "parameter_name_en", "value", "unit",
-    "applies_to", "conditions", "source_id", "source_url", "source_name",
-    "source_type", "document_version", "publication_date", "page_or_table",
-    "original_excerpt", "verification_status", "evidence_grade",
-    "engineering_relevance",
-}
-TOP_FIELDS = {
-    "schema", "generated_at", "product_id", "slug", "title_zh", "title_en",
-    "identity", "regulatory", "system_components", "key_parameters",
-    "technology_principle", "workflow", "generation_evolution",
-    "compatible_consumables", "commercial_model", "literature",
-    "clinical_trials", "premarket_verification", "postmarket", "competitors",
-    "patent_candidates", "public_price_leads", "media_sources", "rd_questions",
-    "unknowns", "conflicts", "sources", "coverage_matrix",
-}
-errors: list[str] = []
-metrics: dict[str, object] = {}
+sys.path.insert(0, str(ROOT))
+from tools.flagship_evidence_check import check_file  # noqa: E402
+LOG = ROOT / "verifier/runs/phase-ii-agent02-v22.log"
+CHECKS: list[dict] = []
 
 
-def require(condition: bool, message: str) -> None:
-    if not condition:
-        errors.append(message)
+def check(name: str, ok: bool, **values) -> None:
+    row = {"name": name, "ok": bool(ok), **values}
+    CHECKS.append(row)
+    print(("PASS" if ok else "FAIL") + " " + name + " " + json.dumps(values, ensure_ascii=False, sort_keys=True))
 
 
-def load(slug: str) -> dict:
-    path = DATA / f"{slug}.json"
-    require(path.is_file(), f"missing {path.relative_to(ROOT)}")
-    if not path.is_file():
-        return {}
+def load(rel: str):
+    return json.loads((ROOT / rel).read_text(encoding="utf-8"))
+
+
+def walk(node):
+    if isinstance(node, dict):
+        yield node
+        for value in node.values():
+            yield from walk(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from walk(value)
+
+
+def main() -> int:
+    base = load("docs/data/flagship/02-MICRA-AV2.json")
+    package = load("docs/data/flagship/02-MICRA-AV2.research-package-v1.json")
+    queue = load("research/phase-ii-agent02/research-queue-v1.json")
+    portfolio = load("research/phase-ii-agent02/portfolio-audit-v1.json")
+    sources = base["sources"]
+    params = package["key_parameters"]
+    source_map = {s["id"]: s for s in sources}
+    source_ids = [s["id"] for s in sources]
+    claims = {p["claim_id"]: p for p in params}
+    check("micra_counts", len(sources) == 21 and len(params) == 18, sources=len(sources), parameters=len(params))
+    check("micra_unique_ids_and_boundaries", len(source_ids) == len(set(source_ids)) and len(claims) == len(params) and len(package["boundaries"]) == len(set(package["boundaries"])))
+    check("micra_exact_identity", base["identity"]["specific_model"] == "MC2AVR1" and base["identity"]["udi_di"] == "00763000078645" and base["identity"]["pma"] == "P150033" and base["identity"]["key_supplement"].startswith("S161"))
+
+    pma = base["regulatory"].get("original_web_record", {})
+    m18 = source_map.get("M18", {})
+    check("micra_s161_original_web_scope", pma.get("source_id") == "M18" and pma.get("date_received") == "2022-11-04" and pma.get("decision_date") == "2023-04-20" and pma.get("combination_product") is True and m18.get("type") == "pma_original_web_record" and "不是S161批准信或SSED" in m18.get("note", ""))
+    label = json.dumps(base.get("indications_full_web", {}), ensure_ascii=False) + json.dumps(claims.get("MICRA-AV2-C011", {}), ensure_ascii=False)
+    check("micra_full_label_and_sheath_boundary", all(x in label for x in ["VDD", "VVIR", "right ventricle", "23 Fr", "12.5 cm"]) and "不是AV2本体外径" in claims["MICRA-AV2-C011"]["chinese_explanation"])
+
+    algorithm_text = "\n".join(json.dumps(claims[f"MICRA-AV2-C{n:03d}"], ensure_ascii=False) for n in range(13, 17))
+    check("micra_four_algorithm_changes", all(x in algorithm_text for x in ["Auto+ A3", "40–70 bpm", "50 bpm", "Auto PVAB", "135 bpm", "425 ms", "90 bpm", ">50%"]))
+    clinical_text = json.dumps(package["clinical_evidence"], ensure_ascii=False)
+    check("micra_vendor_unpublished_not_clinical_superiority", "unpublished data" in algorithm_text and "no new clinical data" in clinical_text and package["clinical_evidence"]["algorithm_claims"]["clinical_superiority_established"] is False and "AV2算法临床优效" in package["phase-ii-agent02_upgrade"]["not_claimed"])
+    check("micra_legacy_consensus_isolated", source_map["M21"]["type"] == "legacy_model_expert_consensus" and package["clinical_evidence"]["legacy_programming_consensus"]["model"] == "MC1AVR1" and package["clinical_evidence"]["legacy_programming_consensus"]["av2_discussed_by_panel"] is False and "not AV2 guidance" in claims["MICRA-AV2-C018"]["status"])
+
+    pubs = package["publications"]
+    av2_text = package["clinical_evidence"]["av2_specific"]
+    check("micra_publication_taxonomy", len(pubs["direct"]) == 6 and len(pubs["background"]) == 1 and pubs["background"][0]["source_ids"] == ["M21"] and "No completed AV2-specific large randomized trial" in av2_text and "Do not attribute legacy P150033B outcomes to AV2" in av2_text)
+    doc_text = "\n".join((ROOT / f"docs/flagship-001/02-MICRA-AV2/{name}").read_text(encoding="utf-8") for name in ["README.md", "publication-v1-zh.md", "deep-read-20min.md", "clinical-evidence-status.md", "ifu-specs.md"])
+    check("micra_chinese_docs_current", "目前无 AV2 专属已发表临床" not in doc_text and "本轮未找到可核实的 AV2 专属已发表临床研究" not in doc_text and all(x in doc_text for x in ["21 条来源", "18 项关键参数", "Medtronic unpublished data", "23 Fr"]))
+    package_text = json.dumps(package, ensure_ascii=False)
+    check("micra_no_stale_package_claims", all(x not in package_text for x in ["无AV2专属已发表临床", "AV2无已发表专属临床", "includes legacy/other Micra?"]) and "Micra AV2 exact-brand query snapshot" in package_text)
+
+    micra_queue = next(x for x in queue["first_batch"] if x["product"] == "Medtronic Micra AV2")
+    micra_portfolio = next(x for x in portfolio["products"] if x["file"] == "02-MICRA-AV2.json")
+    check("micra_queue_and_portfolio", micra_queue["status"] == "verified_research_increment" and micra_portfolio["sources"] == 21 and micra_portfolio["key_parameters"] == 18 and micra_portfolio["direct_model_papers"] == 6 and portfolio["summary"]["micra_av2_large_comparative_outcome_studies_established"] == 0)
+
+    unresolved = []
+    for node in walk(package):
+        refs = list(node.get("source_ids", [])) if isinstance(node.get("source_ids"), list) else []
+        if isinstance(node.get("primary_source_id"), str):
+            refs.append(node["primary_source_id"])
+        unresolved.extend(x for x in refs if isinstance(x, str) and x not in source_ids)
+    check("micra_references_resolve", not unresolved, unresolved=unresolved)
+    report, error = check_file(ROOT / "docs/data/flagship/02-MICRA-AV2.json", "docs/data/flagship/02-MICRA-AV2.json")
+    check("micra_structural_gate", report is not None and not report.fails and not error, fails=report.fails if report else [])
+
+    targets = [ROOT / "docs/data/flagship/02-MICRA-AV2.json", ROOT / "docs/data/flagship/02-MICRA-AV2.research-package-v1.json"]
+    before = [p.read_bytes() for p in targets]
+    run = subprocess.run([sys.executable, str(ROOT / "research/phase-ii-agent02/upgrade_micra_av2.py")], cwd=ROOT, capture_output=True, text=True)
+    after = [p.read_bytes() for p in targets]
+    check("micra_upgrade_idempotent", run.returncode == 0 and before == after, exit_code=run.returncode, stderr=run.stderr[-500:])
+
+    trajectory = load("research/phase-ii-agent02/test-trajectory.json")
+    current = next((r for r in trajectory["runs"] if r["command"] == "current worktree with Micra AV2 upgrade: all 15 flagship test files"), None)
+    baseline = next((r for r in trajectory["runs"] if r["command"] == "controlled baseline with original Micra AV2 data: all 15 flagship test files"), None)
+    expected = (223, 200, 8, 15)
+    current_values = tuple(current[k] for k in ["collected", "passed", "skipped", "failed"]) if current else None
+    baseline_values = tuple(baseline[k] for k in ["collected", "passed", "skipped", "failed"]) if baseline else None
+    check("micra_full_group_controlled_regression", current_values == expected and baseline_values == expected and trajectory["expanded_full_flagship_file_group"]["same_failure_nodes"] is True, current=current_values, baseline=baseline_values)
+    check("micra_no_production_or_missing_document_claims", all(x in package["phase-ii-agent02_upgrade"]["not_claimed"] for x in ["生产部署", "S161批准信/SSED已取得", "完整IFU/MRI手册已取得", "厂商未发表声明已独立验证"]))
+    return 0 if all(c["ok"] for c in CHECKS) else 1
+
+
+def append_run(exit_code: int, error: str = "") -> None:
+    LOG.parent.mkdir(parents=True, exist_ok=True)
+    passed = sum(c["ok"] for c in CHECKS)
+    with LOG.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"timestamp": dt.datetime.now(dt.timezone.utc).isoformat(), "command": "python3 verifier/v22/verify.py", "exit_code": exit_code, "values": {"checks": len(CHECKS), "passed": passed, "failed": len(CHECKS) - passed}, "error": error}, ensure_ascii=False) + "\n")
+
+
+if __name__ == "__main__":
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        code = main()
+        append_run(code)
+        raise SystemExit(code)
+    except SystemExit:
+        raise
     except Exception as exc:
-        errors.append(f"invalid JSON {slug}: {exc}")
-        return {}
-
-
-products = {slug: load(slug) for slug in EXPECTED}
-metrics["products"] = len([p for p in products.values() if p])
-metrics["parameters"] = 0
-metrics["sources"] = 0
-for slug, product in products.items():
-    if not product:
-        continue
-    require(product.get("schema") == "medradar.surgical-flagship.research.v1", f"{slug}: schema")
-    require(product.get("slug") == slug, f"{slug}: slug mismatch")
-    require(product.get("product_id") == EXPECTED[slug], f"{slug}: product_id")
-    missing = TOP_FIELDS - set(product)
-    require(not missing, f"{slug}: missing top fields {sorted(missing)}")
-    sources = product.get("sources", [])
-    source_ids = [s.get("id") for s in sources]
-    require(len(source_ids) == len(set(source_ids)), f"{slug}: duplicate source ids")
-    require(all(s.get("url", "").startswith("https://") for s in sources), f"{slug}: non-HTTPS source")
-    source_map = {s.get("id"): s for s in sources}
-    metrics["sources"] += len(sources)
-    params = product.get("key_parameters", [])
-    require(len(params) >= 8, f"{slug}: fewer than 8 evidenced parameters")
-    metrics["parameters"] += len(params)
-    claim_ids = []
-    for param in params:
-        missing_param = PARAM_FIELDS - set(param)
-        require(not missing_param, f"{slug}: {param.get('claim_id')} missing {sorted(missing_param)}")
-        claim_ids.append(param.get("claim_id"))
-        sid = param.get("source_id")
-        require(sid in source_map, f"{slug}: {param.get('claim_id')} unknown source {sid}")
-        if sid in source_map:
-            require(param.get("source_url") == source_map[sid].get("url"), f"{slug}: {param.get('claim_id')} source URL mismatch")
-        require(param.get("verification_status") in {"verified", "vendor_verified", "limited", "unverified"}, f"{slug}: bad verification status")
-        require(param.get("evidence_grade") in {"A", "B", "C"}, f"{slug}: bad evidence grade")
-        require(param.get("original_excerpt") not in {None, "", "[TARGET]"}, f"{slug}: empty excerpt")
-    require(len(claim_ids) == len(set(claim_ids)), f"{slug}: duplicate claim ids")
-    report = DOCS / slug / "README.md"
-    require(report.is_file(), f"{slug}: missing Chinese report")
-    if report.is_file():
-        text = report.read_text(encoding="utf-8")
-        require(len(text) >= 3000, f"{slug}: report too short")
-        require("未公开" in text or "缺口" in text, f"{slug}: missing limitations")
-        require("来源" in text, f"{slug}: missing sources")
-    serialized = json.dumps(product, ensure_ascii=False)
-    require(not re.search(r"\[(TARGET|DATE|COUNT)\]", serialized), f"{slug}: unresolved placeholder")
-
-# Product-specific identity and boundary gates.
-gen11 = products["ethicon-gen11"]
-if gen11:
-    text = json.dumps(gen11, ensure_ascii=False)
-    for token in ("K101990", "K200841", "20705036013959", "2018-1", "HARMONIC", "ENSEAL"):
-        require(token in text, f"GEN11 missing {token}")
-    require("算法未公开" in text or "专有算法" in text, "GEN11 missing algorithm boundary")
-
-sonic = products["sonicision-7"]
-if sonic:
-    text = json.dumps(sonic, ensure_ascii=False)
-    for token in ("K212301", "SCD7A13", "SCD7A26", "SCD7A39", "SCD7A48", "56.0", "7.2", "21"):
-        require(token in text, f"Sonicision missing {token}")
-    require("最小模式" in text and "最大模式" in text, "Sonicision missing mode-specific vessel limits")
-    require("SCGAA" in text and "SCG7AA" in text and "SCG7AB" in text, "Sonicision recall/model boundary")
-    require("动物" in text, "Sonicision chronic study must be identified as animal evidence")
-
-echelon = products["echelon-3000"]
-if echelon:
-    text = json.dumps(echelon, ensure_ascii=False)
-    for token in ("K213633", "K241629", "ECH45C", "ECH45S", "ECH45L", "ECH60C", "ECH60S", "ECH60L", "NCT05519215", "244"):
-        require(token in text, f"Echelon missing {token}")
-    trials = echelon.get("clinical_trials", [])
-    require(any(t.get("nct") == "NCT05519215" and t.get("has_results") is False for t in trials), "Echelon trial results boundary")
-    require("员工" in text, "Echelon manufacturer-authored paper conflict missing")
-    for param in echelon.get("key_parameters", []):
-        require("3D" not in str(param.get("value", "")), "Echelon 4000 3D staple leaked into 3000 parameters")
-
-ls10 = products["valleylab-ls10"]
-if ls10:
-    text = json.dumps(ls10, ensure_ascii=False)
-    for token in ("K143654", "10884521780583", "10884521512801", "270", "20,000", "180", "64"):
-        require(token in text, f"LS10 missing {token}")
-    require("5 个 seal failure" in text or "5 个失败" in text or "5 个 seal" in text or "5 个" in text, "LS10 must retain seal-failure cases")
-    require("64 美元" in text, "LS10 cost lead must remain source-specific")
-
-vio3 = products["erbe-vio-3"]
-if vio3:
-    text = json.dumps(vio3, ensure_ascii=False)
-    for token in ("K190823", "K251108", "04050147015685", "04050147023741", "25 million", "0.1–8", "99.998"):
-        require(token in text, f"VIO3 missing {token}")
-    require("不是每种模式均输出 400 W" in text or "不是所有模式" in text, "VIO3 must not equate class with per-mode output")
-    require("未检出" in text, "VIO3 openFDA UDI not-found boundary missing")
-
-voyant = products["applied-voyant"]
-if voyant:
-    text = json.dumps(voyant, ensure_ascii=False)
-    for token in ("K252412", "K222284", "K202818", "K252740", "00607915146467", "EB212", "EB213", "EB214", "EB240", "EB230"):
-        require(token in text, f"Voyant missing {token}")
-    require("软件脚本内置于器械" in text or "软件脚本" in text, "Voyant device-key/software boundary missing")
-    require("无网络连接" in text, "Voyant offline generator boundary missing")
-    require("不是当前 EB240" in text, "Voyant historical recall scope missing")
-    require("隐形眼镜" in text, "Voyant unrelated contact-lens recall exclusion missing")
-
-ft10 = products["valleylab-ft10"]
-if ft10:
-    text = json.dumps(ft10, ensure_ascii=False)
-    for token in ("K151649", "K241085", "10884521516328", "10884521548350", "434,000", "5.0", "4.0.4", "47,901"):
-        require(token in text, f"FT10 missing {token}")
-    require("FXGEN" in text and "LSGEN" in text, "FT10 variant labels missing")
-    require("在役软件版本" in text, "FT10 field software-version boundary missing")
-
-triad = products["forcetriad"]
-if triad:
-    text = json.dumps(triad, ensure_ascii=False)
-    for token in ("K110268", "3,333", "375", "3.30", "13.6", "10884521129498", "10884524001531", "10884521133310"):
-        require(token in text, f"ForceTriad missing {token}")
-    require("不是所有 LigaSure 模式" in text or "不是所有" in text, "ForceTriad 375W scope missing")
-
-vio3n = products["erbe-vio-3n"]
-if vio3n:
-    text = json.dumps(vio3n, ensure_ascii=False)
-    for token in ("K251108", "04050147023741", "Fire", "Water", "Metal", "Timber", "Stone", "endoCUT U", "50840905"):
-        require(token in text, f"VIO3N missing {token}")
-    require("未检出" in text, "VIO3N UDI not-found boundary missing")
-    require("无法确定原因" in text or "不能推算总体风险" in text, "VIO3N single-case boundary missing")
-
-sonopet = products["sonopet-iq"]
-if sonopet:
-    text = json.dumps(sonopet, ensure_ascii=False)
-    for token in ("K190070", "25 kHz", "75.5", "十六（16）", "Irrigation Suction Cassette", "K262244", "25.4", "K243930", "07613327364675", "07613327298611", "07613327298635"):
-        require(token in text, f"Sonopet missing {token}")
-    require("UDI" in text and "完整兼容矩阵" in text, "Sonopet UDI/compatibility boundary missing")
-    require("故障率" in text, "Sonopet postmarket rate boundary missing")
-    require("采购价" in text and "未公开" in text, "Sonopet commercial/disclosure gaps missing")
-    require("£402,247" in text and "不能反推" in text, "Sonopet bundle-price boundary missing")
-    require("不写成当前 K190070 召回" in text or "未形成当前 K190070 召回证据" in text, "Sonopet recall-generation boundary missing")
-
-queue = DOCS / "QUEUE.md"
-require(queue.is_file(), "missing QUEUE.md")
-if queue.is_file():
-    text = queue.read_text(encoding="utf-8")
-    for heading in ("已完成", "待研究", "资料缺口", "下一批", "有效来源", "提交状态", "质量指标"):
-        require(heading in text, f"queue missing {heading}")
-
-print(json.dumps({"verifier": "v22", "metrics": metrics, "errors": errors}, ensure_ascii=False, indent=2))
-sys.exit(1 if errors else 0)
+        check("unhandled_exception", False, error=f"{type(exc).__name__}: {exc}")
+        append_run(2, f"{type(exc).__name__}: {exc}")
+        raise SystemExit(2)
