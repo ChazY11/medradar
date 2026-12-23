@@ -30,3 +30,20 @@ exit_code=0
 json_mcp_readback=pass; valleylab-ft10_blob=a17d4f558216342a6a4d7a9ee6b3f5ff31672d18; forcetriad_blob=7bea6b297e3dc7f1cee2077cb64c971d27826da5; erbe-vio-3n_blob=8e405cfd219c5ee174c38ef75e518673e01a4ce1; semantic_review=pass
 report_sha_local_remote=pass; valleylab-ft10=65d89a004c408e5bf586e5d6a62cf4f413a7b979; forcetriad=c965b568e3e29ede3530016ceebb512e72ff29f8; erbe-vio-3n=981a899a45e4b63a4036b486ce581578975e833d
 raw_curl_fallback=timeout_exit_20; mcp_delivery_readback_remains_authoritative; no_content_truncation_observed
+
+=== 2026-12-23T15:39:17+08:00 regenerated batch03 PDF visual QA ===
+ft10_pages=4; forcetriad_pages=3; vio3n_pages=4; full_page_contact_sheet_review=pass; clipping=0; missing_pages=0; forcetriad_orphan_page_fixed=yes
+verifier_readme_remote_sha=d33bcabbeb5fb26e3b412acd7cb5f63838685625; local_remote_match=pass
+remote_full_download_verifier=not_completed_http_403_rate_limit; fallback=local_v20_plus_remote_blob_and_content_readback; no_success_claimed
+
+=== 2026-12-23T15:39:17+08:00 command=python3 verifier/v20/verify.py (final pre-package) ===
+{
+  "verifier": "v20",
+  "metrics": {
+    "products": 9,
+    "parameters": 97,
+    "sources": 84
+  },
+  "errors": []
+}
+exit_code=0

@@ -56,7 +56,7 @@
 - `main`：未修改。
 - 生产数据库：未写入。
 - 公共页面/部署：未修改、未部署。
-- 公共 PDF 产品清单：未修改；九份本地评审 PDF 已完成全页视觉检查（GEN11 4 页、Sonicision 7 4 页、ECHELON 3000 5 页，其余六款各 4 页），不等于生产 PDF 已接入。
+- 公共 PDF 产品清单：未修改；九份本地评审 PDF 已完成全页视觉检查（GEN11、Sonicision 7、LS10、VIO 3、Voyant、FT10、VIO 3n 各 4 页，ECHELON 3000 5 页，ForceTriad 3 页），不等于生产 PDF 已接入。
 - CI：前六款提交曾达 15/15 全绿；第三批及后续交接文件以 #2237 最新提交的 checks 为准，不以历史结果代替最新结果。licence 与 rule-audit 初次失败后已补研究证据豁免和 RC-0010/GOV-0010 记录并复检通过。product workbench 的 `main` 基线路由清单问题已由后续 main 提交修正；`ROUTE-TEST-FIX.patch` 仅保留为历史记录，不再需要手动应用。
 
 ## 质量指标
