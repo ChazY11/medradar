@@ -2,7 +2,7 @@
 
 MedRadar 大外科旗舰产品研究专项。首批目标是建立可复核、可接续的主机—耗材中文技术档案，不追求把尺寸变体凑成数量。
 
-## 三批共九款
+## 三批九款 + 第四批单款，共十款
 
 | 产品 | 研究价值 | 监管锚点 | 档案 |
 |---|---|---|---|
@@ -15,6 +15,7 @@ MedRadar 大外科旗舰产品研究专项。首批目标是建立可复核、�
 | Valleylab FT10 | 434k/s 组织监测、RFID、FX/LS 变体、5.0 软件 | K151649 / K191601 / K241085；2 个 UDI-DI；47,901 台软件纠正 | [中文深读](valleylab-ft10/README.md) · [JSON](../data/surgical-flagships/valleylab-ft10.json) |
 | ForceTriad | 旧代综合平台、Instant Response、双极切除 375 W | K110268；3 个 UDI；软件 3.30+ | [中文深读](forcetriad/README.md) · [JSON](../data/surgical-flagships/forcetriad.json) |
 | Erbe VIO 3n | 五种配置、endoCUT U、软件与网络安全验证 | K251108；GTIN 04050147023741 | [中文深读](erbe-vio-3n/README.md) · [JSON](../data/surgical-flagships/erbe-vio-3n.json) |
+| Stryker Sonopet iQ | 超声吸引、Pulse Control、RFID、RISE 与一次性盒件 | K190070 / K213824 / K223770 / K243930；Series III 分代 | [中文深读](sonopet-iq/README.md) · [JSON](../data/surgical-flagships/sonopet-iq.json) |
 
 ## 读法
 
@@ -27,15 +28,15 @@ MedRadar 大外科旗舰产品研究专项。首批目标是建立可复核、�
 
 - [现有项目机制审计](PROJECT-AUDIT.md)
 - [候选队列、质量指标与提交状态](QUEUE.md)
-- [三批研究日报](DAILY-2026-12-23.md)
+- [四批研究日报](DAILY-2026-12-23.md)
 
 ## 验收
 
 ```bash
-python3 verifier/v20/verify.py
+python3 verifier/v22/verify.py
 ```
 
-验收历史位于 `verifier/runs/surgical-flagships-v18.log`、`verifier/runs/surgical-flagships-v19.log` 与 `verifier/runs/surgical-flagships-v20.log`，包括失败基线和最终复核。本轮为自审，不声称独立验收。
+验收历史位于 `verifier/runs/surgical-flagships-v18.log` 至 `verifier/runs/surgical-flagships-v22.log`，包括失败基线、初步标准、来源修正和最终复核。本轮为自审，不声称独立验收。
 
 ## 发布边界
 
