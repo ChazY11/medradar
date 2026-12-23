@@ -4953,3 +4953,108 @@ entries:
     status: GREEN
     content: json
     synthetic: false
+  - path: config/flagship/GE-B125M.json
+    source_id: curated_configuration
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: config/flagship/MINDRAY-EPM10.json
+    source_id: curated_configuration
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: config/flagship/PHILIPS-MX430.json
+    source_id: curated_configuration
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship/11-GE-B125M.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship/11-GE-B125M.media-index.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship/11-GE-B125M.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship/12-PHILIPS-MX430.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship/12-PHILIPS-MX430.media-index.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship/12-PHILIPS-MX430.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship/13-MINDRAY-EPM10.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship/13-MINDRAY-EPM10.media-index.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship/13-MINDRAY-EPM10.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: research/phase-ii-agent02/fleet-audit-summary-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: research/phase-ii-agent02/live-flagship-probe-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: research/phase-ii-agent02/paper-associations-increment-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: research/phase-ii-agent02/pmc11096657-monitor-benchmark-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: research/phase-ii-agent02/portfolio-audit-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: research/phase-ii-agent02/research-queue-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: research/phase-ii-agent02/source-document-manifest-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: research/phase-ii-agent02/test-trajectory.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: verifier/runs/phase-ii-agent02-test-trajectory.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
