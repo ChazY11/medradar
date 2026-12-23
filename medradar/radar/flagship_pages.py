@@ -2818,8 +2818,6 @@ def index_html(q: str = "", cat: str = "", page: int = 0, sort: str = "") -> str
     if cur_page:
         count_txt += ' · 第 ' + str(cur_page) + ' / ' + str(total_pages) + ' 页'
     body = f'''<style>{PAGE_CSS}
-.fp-index-grid>.fp-card{{content-visibility:auto;contain-intrinsic-size:auto 515px}}
-@media (max-width:640px){{.fp-index-grid>.fp-card{{contain-intrinsic-size:auto 630px}}}}
 #factory-verified{{scroll-margin-top:84px}}
 .fp-pager{{margin-top:18px}}
 </style><div class="fp">
