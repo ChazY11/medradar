@@ -2379,7 +2379,7 @@ def generic_product_html(name: str) -> str:
     title_en = str(data.get("title_en") or pkg.get("title_en") or "")
     company_raw = ident.get("manufacturer") or _company(data)
     company = _company_label(company_raw)
-    category = _PRODUCT_CATEGORY.get(name, data.get("category") or "医疗器械")
+    category = category_for(name, ident) or data.get("category") or "医疗器械"
     is_fleet_partial = name in _FLEET_IDS and str(data.get("fleet_status") or "") == "partial"
     status_label = "批量核验 · 待补证" if is_fleet_partial else "已核实基础档案"
     sources = [s for s in (data.get("sources") or []) if isinstance(s, dict)]

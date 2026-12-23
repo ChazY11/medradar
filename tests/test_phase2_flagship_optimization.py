@@ -79,3 +79,8 @@ def test_new_kimi_flagships_are_on_index_page_one():
     assert "MINDRAY" in p1.upper() or "ePM10" in p1 or "EPM10" in p1.upper()
     order = [r.get("file") for r in F._portfolio()]
     assert order.index("11-GE-B125M") < order.index("4dm-k260879")
+
+
+def test_detail_page_category_matches_index_category_for_fleet():
+    html = F.generic_product_html("clearsafe-closed-k261041")
+    assert "产品类别</dt><dd>通用器械" in html and "旗舰技术档案 · 通用器械" in html
