@@ -4,11 +4,13 @@ L3's first half. The queue exists (`research_queue.py`: leases, dedupe, failure 
 with no consumer stays empty). This module is the other half: which events deserve research, and how a submission
 number is found inside one.
 
-**Only events that name a submission number become tasks.** That is a deliberate limit, not a bug: a research
-record is keyed by something the reference store can resolve (`K#######`, `P#######`), and an event that names only
-a company ("Philips announces a monitor") has no device identity yet. Those are counted and reported as
-`no_subject`, so the gap is visible instead of silently dropped - the alternative is a queue full of tasks that
-produce "身份：查不到" nine times.
+**Submission-number events become `device_research` tasks; strategic events become `event_research` tasks.**
+The submission-number path is 725's limit: a device research record is keyed by something the reference store can
+resolve (`K#######`, `P#######`), and an event that names only a company ("Philips announces a monitor") has no
+device identity yet. The second path (`include_strategic=True`, the default enqueue) keys a record by the
+`event_id` instead, so an acquisition or recall is researched even without a submission number. Events that fit
+neither path are counted in the `statistics` readout as `no_subject`, so the gap is visible instead of silently dropped -
+the alternative is a queue full of tasks that produce "身份：查不到" nine times.
 
 Measured on production 2026-12-11, 1,938 events: the extraction below is what decides how many of them the system
 can research on its own, and the answer is small. That number is the honest size of L3's reach today.
@@ -69,6 +71,28 @@ def is_medtech_strategic_event(event: dict[str, Any]) -> bool:
     return any(term in text for term in MEDTECH_DEVICE_TERMS)
 
 
+#: Events that are windowed by when we *discovered* them, not by the event's own date.
+#: A recall initiated in January and disclosed to us today is today's intelligence (round 1285);
+#: windowing it by `event_date` would drop it from the 30-day view on the day it arrived.
+#: The other kinds keep `event_date` so an old NIH award discovered late is not queued.
+DISCOVERY_WINDOW_KINDS = ("patent", "procurement_award", "safety_event", "regulatory_approval",
+                          "acquisition", "licensing", "corporate_change", "product_launch")
+
+
+def window_date_sql() -> str:
+    """The one SQL expression both `candidates` and `statistics` window on.
+
+    Before this helper the two disagreed: `candidates` windowed the discovery kinds by
+    `first_detected_at` while `statistics` still read `COALESCE(event_date, first_detected_at)`
+    for every kind. Measured on a fixture with a recall found 2026-12-18 whose event_date is
+    2026-01-15: candidates returned the subject, `statistics` said `events: 0` in a 90-day
+    window - the queue's own readout denied the population the queue was consuming.
+    """
+    kinds = ", ".join(f"'{kind}'" for kind in DISCOVERY_WINDOW_KINDS)
+    return (f"CASE WHEN event_type IN ({kinds}) THEN COALESCE(first_detected_at, event_date)"
+            " ELSE COALESCE(event_date, first_detected_at) END")
+
+
 def _ro(path: str | Path) -> sqlite3.Connection:
     handle = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=30)
     handle.row_factory = sqlite3.Row
@@ -113,6 +137,33 @@ def _json_list(text: Any) -> list[dict[str, Any]]:
     return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
 
 
+def _canonical_accessions(connection: sqlite3.Connection) -> dict[tuple[str, str], str]:
+    """The one row research will take per `(source_id, accession)`: the earliest detected.
+
+    SEC 8-K re-extraction can emit a second event row for the same accession (measured 2026-12-17:
+    Zimmer Biomet and ClearPoint Neuro each had 2 rows). The discovery ledger keeps both rows - that is
+    not changed here - but `candidates()` researches only the earliest, so the audit readout has to
+    count the same population or the queue and its numbers disagree by exactly those rows.
+    """
+    best: dict[tuple[str, str], tuple[tuple[str, str], str]] = {}
+    for row in connection.execute(
+            "SELECT event_id, source_id, first_detected_at, extra_json FROM intel_event"
+            " WHERE json_extract(extra_json, '$.accession') IS NOT NULL"):
+        try:
+            accession = str(json.loads(row["extra_json"] or "{}").get("accession") or "").strip()
+        except (TypeError, ValueError):
+            accession = ""
+        if not accession:
+            continue
+        key = (str(row["source_id"] or ""), accession)
+        rank = (str(row["first_detected_at"] or ""), str(row["event_id"] or ""))
+        current = best.get(key)
+        if current is None or rank < current[0]:
+            best[key] = (rank, str(row["event_id"] or ""))
+    return {key: value[1] for key, value in best.items()}
+
+
+
 def candidates(radar_db: str | Path, *, limit: int = 50, since_days: int = 30,
                kinds: Iterable[str] | None = None,
                exclude_subjects: Iterable[str] | None = None,
@@ -137,35 +188,20 @@ def candidates(radar_db: str | Path, *, limit: int = 50, since_days: int = 30,
     out: list[dict[str, Any]] = []
     page = max(int(limit) * 6, 200)
     offset = 0
-    canonical_accession: dict[tuple[str, str], tuple[tuple[str, str], str]] = {}
+    canonical_accession: dict[tuple[str, str], str] = {}
     try:
         event_columns = {str(col[1]) for col in connection.execute("PRAGMA table_info(intel_event)")}
         has_extra = "extra_json" in event_columns
         if include_strategic and has_extra:
-            # SEC 8-K re-extraction can emit a second event row for the same accession (measured 2026-12-17:
-            # Zimmer Biomet and ClearPoint Neuro each had 2 rows). Research only the earliest row per
-            # (source_id, accession); the discovery ledger itself is not changed here.
-            for acc_row in connection.execute(
-                    "SELECT event_id, source_id, first_detected_at, extra_json FROM intel_event"
-                    " WHERE json_extract(extra_json, '$.accession') IS NOT NULL"):
-                try:
-                    accession = str(json.loads(acc_row["extra_json"] or "{}").get("accession") or "").strip()
-                except (TypeError, ValueError):
-                    accession = ""
-                if not accession:
-                    continue
-                key = (str(acc_row["source_id"] or ""), accession)
-                rank = (str(acc_row["first_detected_at"] or ""), str(acc_row["event_id"] or ""))
-                current = canonical_accession.get(key)
-                if current is None or rank < current[0]:
-                    canonical_accession[key] = (rank, str(acc_row["event_id"] or ""))
+            # one row per (source_id, accession): the earliest, see `_canonical_accessions`
+            canonical_accession = _canonical_accessions(connection)
         while len(out) < limit:
             rows = connection.execute(
                 f"SELECT event_id, event_type, title, summary, event_date, first_detected_at,"
                 f" importance, confidence, entities_json, evidence_json, source_id"
                 + (", extra_json" if has_extra else ", NULL AS extra_json")
                 + f" FROM intel_event WHERE event_type IN ({placeholders})"
-                + " AND julianday('now') - julianday(CASE WHEN event_type IN ('patent', 'procurement_award', 'safety_event', 'regulatory_approval', 'acquisition', 'licensing', 'corporate_change', 'product_launch') THEN COALESCE(first_detected_at, event_date) ELSE COALESCE(event_date, first_detected_at) END) <= ?"
+                + f" AND julianday('now') - julianday({window_date_sql()}) <= ?"
                 + " ORDER BY importance DESC, first_detected_at DESC LIMIT ? OFFSET ?",
                 (*wanted, float(since_days), page, offset)).fetchall()
             if not rows:
@@ -186,7 +222,7 @@ def candidates(radar_db: str | Path, *, limit: int = 50, since_days: int = 30,
                             accession = ""
                         if accession:
                             canonical = canonical_accession.get((str(event["source_id"] or ""), accession))
-                            if canonical and canonical[1] != subject:
+                            if canonical and canonical != subject:
                                 continue
                     if not subject:
                         continue
@@ -213,20 +249,52 @@ def candidates(radar_db: str | Path, *, limit: int = 50, since_days: int = 30,
 def statistics(radar_db: str | Path, *, since_days: int = 30) -> dict[str, Any]:
     """How much of the event stream is research-addressable at all.
 
-    This is the number that bounds L3 today: `with_subject / total`. A low figure is a statement about the event
-    extractor (it records companies, not products), not about the queue.
+    **Two paths, not one.** `with_subject / total` used to be described here as the number that bounds L3 -
+    but `research-enqueue` runs with `include_strategic=True` (the default enqueue path since event-keyed
+    research), so it also consumes *no-submission* events: an acquisition, recall, approval, licensing,
+    procurement, patent, corporate change or product launch that passes `is_medtech_strategic_event` becomes an
+    `event_research` task keyed by its `event_id`. Measured on the PROMETHEUS fixture (procurement award
+    discovered 2026-12-17 with no K/P number): `candidates(include_strategic=True)` returned the subject while
+    this readout said `with_subject: 0` - i.e. the audit said nothing was researchable on the very fixture the
+    queue was draining.
+
+    So the readout now reports both: `with_subject` (device_research) and `strategic` (event_research), and
+    `researchable_rate` is the sum - the honest bound. `addressable_rate` keeps its old meaning
+    (`with_subject / total`) because existing readers and tests quote it as the submission-number share.
+
+    **Same population, not just the same gate.** `candidates(include_strategic=True)` researches only the
+    earliest row per `(source_id, accession)` (`_canonical_accessions`), because SEC 8-K re-extraction can
+    emit a second row for the same filing. A `strategic` count that included the duplicate row would claim
+    research work the queue will never take, so those rows are counted in `duplicate_accession` instead.
+
+    **The breakdowns are per path.** `by_kind` counts the submission-number path only; the no-submission rows
+    that clear the strategic gate are counted in `strategic_by_kind`. `by_kind` alone used to be printed
+    unlabelled under the combined total, where a reader takes it for the whole researchable population and
+    finds the kinds missing for the exact rows `event_research` is draining. `by_kind` keeps its old meaning.
     """
     connection = _ro(radar_db)
     try:
+        columns = {str(col[1]) for col in connection.execute("PRAGMA table_info(intel_event)")}
+
+        def _col(name: str) -> str:
+            return name if name in columns else f"NULL AS {name}"
+
+        canonical_accession = _canonical_accessions(connection) if "extra_json" in columns else {}
+
         rows = connection.execute(
-            "SELECT event_id, event_type, title, entities_json, evidence_json FROM intel_event"
-            " WHERE julianday('now') - julianday(COALESCE(event_date, first_detected_at)) <= ?",
+            f"SELECT event_id, event_type, title, {_col('summary')}, {_col('importance')},"
+            f" {_col('source_id')}, entities_json, evidence_json, {_col('extra_json')}"
+            " FROM intel_event"
+            f" WHERE julianday('now') - julianday({window_date_sql()}) <= ?",
             (float(since_days),)).fetchall()
     finally:
         connection.close()
     total = len(rows)
     by_kind: dict[str, int] = {}
+    strategic_by_kind: dict[str, int] = {}
     with_subject = 0
+    strategic = 0
+    duplicate_accession = 0
     subjects: set[str] = set()
     for row in rows:
         event = dict(row)
@@ -235,7 +303,29 @@ def statistics(radar_db: str | Path, *, since_days: int = 30) -> dict[str, Any]:
             with_subject += 1
             subjects.add(subject)
             by_kind[event["event_type"]] = by_kind.get(event["event_type"], 0) + 1
+        elif (event["event_type"] in STRATEGIC_EVENT_KINDS
+              and is_medtech_strategic_event(event)):
+            # the same gate `candidates(include_strategic=True)` applies: a strategic event with no
+            # submission number becomes an event_research task, so it is researchable too...
+            try:
+                accession = str(json.loads(event.get("extra_json") or "{}").get("accession") or "").strip()
+            except (TypeError, ValueError):
+                accession = ""
+            canonical = canonical_accession.get(
+                (str(event.get("source_id") or ""), accession)) if accession else None
+            if canonical and canonical != str(event["event_id"]):
+                # ...unless it is a second extraction of a filing already keyed by another row
+                duplicate_accession += 1
+                continue
+            strategic += 1
+            strategic_by_kind[event["event_type"]] = (
+                strategic_by_kind.get(event["event_type"], 0) + 1)
+    researchable = with_subject + strategic
     return {"events": total, "with_subject": with_subject, "subjects": len(subjects),
+            "strategic": strategic, "duplicate_accession": duplicate_accession,
+            "no_subject": total - researchable,
             "by_kind": by_kind,
+            "strategic_by_kind": strategic_by_kind,
             "addressable_rate": round(with_subject / total, 4) if total else 0.0,
+            "researchable_rate": round(researchable / total, 4) if total else 0.0,
             "window_days": since_days}
