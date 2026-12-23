@@ -15,7 +15,7 @@ def test_flagship_index_search_finds_mx850_by_chinese_company_alias(monkeypatch)
     monkeypatch.setattr(fp, "_load", lambda fid: data)
     monkeypatch.setattr(fp, "_pkg", lambda fid: {})
     monkeypatch.setattr(fp, "_status", lambda r: ("basic", "basic"))
-    monkeypatch.setattr(fp, "_card_visual", lambda fid: "")
+    monkeypatch.setattr(fp, "_card_visual", lambda *a, **k: "")
     cards = fp._index_cards([row], focus="飞利浦", cat="")
     assert "MX850" in cards and "未找到匹配" not in cards
     cards_en = fp._index_cards([row], focus="philips", cat="")

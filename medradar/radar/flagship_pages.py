@@ -304,13 +304,16 @@ def _quality_gate(data):
 def _portfolio():
     data = _load("PORTFOLIO") or {}
     rows = [r for r in (data.get("rows") or []) if isinstance(r, dict)]
-    rows.extend(r for r in _FLEET_ROWS if isinstance(r, dict))
     # PHASE II: dossiers merged into docs/data/flagship but not listed in PORTFOLIO.json (Kimi 11/12/13)
-    # still get an index card and a route — SLUGS is the registry of flagship products.
+    # still get an index card and a route — SLUGS is the registry of flagship products. They sit right
+    # after the ten curated flagships (not after the 200-row fleet batch), so page 1 of the index shows
+    # them instead of burying them on page 9.
     _seen = {str(r.get("file") or "") for r in rows}
     for _fid in SLUGS:
-        if _fid not in _seen:
+        if _fid not in _seen and _fid not in _FLEET_IDS:
             rows.append({"file": _fid})
+            _seen.add(_fid)
+    rows.extend(r for r in _FLEET_ROWS if isinstance(r, dict) and str(r.get("file") or "") not in _seen)
     return rows
 
 def _company(data) -> str:
@@ -625,7 +628,19 @@ def _fleet_media_visual(slug: str, *, detail: bool = False):
         cap = str(im.get("caption_zh") or "官方产品图")
         page = str(im.get("source_page") or im.get("source_url") or "")
         if detail:
-            return ('<div class="fv-cover fv-official"><img class="fp-detail-cover fp-official-cover" src="' + _e(src) + '" alt="' + _e(alt) + '" loading="eager" decoding="async"><p class="fp-small fv-cover-caption">' + _e(cap) + (' <a href="' + _e(page) + '" target="_blank" rel="noopener noreferrer">官方来源 ↗</a>' if page else '') + '</p></div>')
+            # PHASE II: a handful of fleet media indexes carry two approved images — show both (main + thumbs)
+            # instead of silently dropping the second one.
+            thumbs = []
+            for _im in (idx.get("images") or []):
+                _rel = str((_im or {}).get("file") or "").strip() if isinstance(_im, dict) else ""
+                if not _rel or _rel == rel:
+                    continue
+                if not (_repo_root() / "docs" / "flagship-fleet" / str(slug) / _rel).is_file():
+                    continue
+                _name = Path(_rel).name
+                thumbs.append('<img src="/flagship/assets/media/' + _e(str(slug)) + '/' + _e(_name) + '" alt="' + _e(str(im.get("alt_zh") or im.get("caption_zh") or (_name + " 官方图"))) + '" loading="lazy" decoding="async" style="height:56px;width:auto;border:1px solid #d7e3f2;border-radius:3px;margin:6px 6px 0 0">')
+            _gal = ('<div class="fp-gallery-thumbs">' + "".join(thumbs) + '</div>') if thumbs else ''
+            return ('<div class="fv-cover fv-official"><img class="fp-detail-cover fp-official-cover" src="' + _e(src) + '" alt="' + _e(alt) + '" loading="eager" decoding="async">' + _gal + '<p class="fp-small fv-cover-caption">' + _e(cap) + (' <a href="' + _e(page) + '" target="_blank" rel="noopener noreferrer">官方来源 ↗</a>' if page else '') + '</p></div>')
         return '<img class="fp-cover-img fp-official-card" src="' + _e(src) + '" alt="' + _e(alt) + '" loading="lazy" decoding="async">'
     return None
 
@@ -649,6 +664,15 @@ def _card_visual(fid: str, slug: str = "", title: str = "") -> str:
     if item:
         src, alt = item
         return '<img class="fp-mini-img" src="' + _e(src) + '" alt="' + _e(alt) + '" loading="lazy" decoding="async">'
+    # PHASE II (2026-12-23, Founder report "旗舰还是没有图片"): the fleet batch media index carries approved
+    # official/regulatory images for 25 of the 200 products, but the index card never consulted it — every
+    # fleet card fell through to the SVG placeholder. _fleet_media_visual() only returns images whose status
+    # is official_image_found / regulatory_image_found and whose file exists; no-figure products keep the
+    # honest 「非官方产品照片 · 官方产品图待补」 cover.
+    if slug:
+        media = _fleet_media_visual(slug)
+        if media:
+            return media
     return _cover_img(slug or fid, title or fid, loading="lazy")
 
 def _company_alias_text(*parts: object) -> str:
@@ -679,7 +703,7 @@ def _index_cards(rows, focus="", cat=""):
         if not ident and isinstance(pkg.get("identity"), dict):
             ident = pkg.get("identity") or {}
         company = _company_label(_company(data) if isinstance(data, dict) and _company(data) != "—" else ident.get("manufacturer"))
-        category = _PRODUCT_CATEGORY.get(fid, "医疗器械")
+        category = category_for(fid, ident)
         title = str(r.get("title_zh") or data.get("title_zh") or pkg.get("title_zh") or r.get("title") or fid)
         title_en = str(data.get("title_en") or pkg.get("title_en") or "")
         hay = " ".join([title, title_en, fid, slug, company, category, _g_model_text(ident), _clean(ident.get("udi_di") or ident.get("udi_dis") or ""), _clean(ident.get("k_numbers") or ident.get("k_number") or ident.get("pma") or ""), str(pkg.get("executive_summary_zh") or "")]).lower()
@@ -1998,8 +2022,111 @@ _PRODUCT_CATEGORY = {
     "05-VOLUSON-SIGNATURE-20": "医学影像", "06-INTELLIVUE-MX850": "患者监护",
     "07-EVITA-V800": "呼吸麻醉", "08-HUGO-RAS": "外科手术",
     "09-HARMONIC-1100": "外科手术", "10-MASIMO-ROOT": "患者监护",
+    # Kimi Agent02 dossiers (PR #2238): modular patient monitors.
+    "11-GE-B125M": "患者监护", "12-PHILIPS-MX430": "患者监护", "13-MINDRAY-EPM10": "患者监护",
 }
 _CATEGORY_ORDER = ["心血管介入", "患者监护", "呼吸麻醉", "医学影像", "外科手术"]
+
+# PHASE II flagship optimization (2026-12-23): the 200-product fleet batch shipped with every row in
+# "医疗器械", so the five category chips could only ever reach the classic 10. The fleet research briefs
+# carry an FDA product code; docs/data/flagship-fleet/product-code-specialty.json maps 153 of 156 codes to
+# their FDA medical specialty (reference_slim.db product_code_class). Derived buckets keep the classic
+# curated names where they mean the same thing (Anesthesiology→呼吸麻醉, Radiology→医学影像,
+# General/Plastic→外科手术) and otherwise add their own honest domain name.
+_FDA_SPECIALTY_ZH = {
+    "Cardiovascular": "心血管",
+    "Anesthesiology": "呼吸麻醉",
+    "Radiology": "医学影像",
+    "General, Plastic Surgery": "外科手术",
+    "Orthopedic": "骨科",
+    "Neurology": "神经",
+    "Gastroenterology, Urology": "消化与泌尿",
+    "Dental": "口腔",
+    "Obstetrics/Gynecology": "妇产",
+    "Ophthalmic": "眼科",
+    "Ear, Nose, Throat": "耳鼻喉",
+    "General Hospital": "通用器械",
+    "Physical Medicine": "康复",
+    "Clinical Chemistry": "体外诊断",
+    "Hematology": "体外诊断",
+    "Microbiology": "体外诊断",
+    "Immunology": "体外诊断",
+    "Pathology": "体外诊断",
+    "Clinical Toxicology": "体外诊断",
+    "Rheumatology": "风湿与免疫",
+}
+_SPECIALTY_MAP_CACHE: dict | None = None
+
+
+def _specialty_by_code() -> dict:
+    global _SPECIALTY_MAP_CACHE
+    if _SPECIALTY_MAP_CACHE is None:
+        try:
+            p = _data_dir().parent / "flagship-fleet" / "product-code-specialty.json"
+            _SPECIALTY_MAP_CACHE = json.loads(p.read_text(encoding="utf-8")).get("by_code") or {}
+        except Exception:  # noqa: BLE001 - absent map falls back to curated categories
+            _SPECIALTY_MAP_CACHE = {}
+    return _SPECIALTY_MAP_CACHE
+
+
+def category_for(fid: str, ident: Any = None) -> str:
+    fixed = _PRODUCT_CATEGORY.get(fid)
+    if fixed:
+        return fixed
+    ident = ident if isinstance(ident, dict) else {}
+    codes: list[str] = []
+    one = ident.get("product_code")
+    if one:
+        codes.append(str(one).upper())
+    for x in (ident.get("product_codes") or []):
+        if x:
+            codes.append(str(x).upper())
+    mp = _specialty_by_code()
+    for code in codes:
+        sp = str((mp.get(code) or {}).get("specialty") or "")
+        zh = _FDA_SPECIALTY_ZH.get(sp)
+        if zh:
+            return zh
+    return "其他"
+
+
+def _flag_qs(q: str = "", cat: str = "", sort: str = "", page: int = 0) -> str:
+    parts = []
+    if q:
+        parts.append("q=" + quote(q))
+    if cat and cat not in ("全部", "all"):
+        parts.append("cat=" + quote(cat))
+    if sort:
+        parts.append("sort=" + quote(sort))
+    if page and int(page) > 0:
+        parts.append("page=" + str(int(page)))
+    return "/flagship?" + "&".join(parts) if parts else "/flagship"
+
+
+def _flag_pager(cur: int, total: int, q: str, cat: str, sort: str) -> str:
+    if total <= 1:
+        return ""
+    nums: list[int] = []
+    for n in range(1, total + 1):
+        if n == 1 or n == total or abs(n - cur) <= 2:
+            nums.append(n)
+    links: list[str] = []
+    if cur > 1:
+        links.append('<a class="fp-chip" href="' + _e(_flag_qs(q, cat, sort, cur - 1)) + '" rel="prev">← 上一页</a>')
+    prev = 0
+    for n in nums:
+        if prev and n - prev > 1:
+            links.append('<span class="fp-small" style="align-self:center">…</span>')
+        if n == cur:
+            links.append('<span class="fp-chip fp-chip--accent" aria-current="page">' + str(n) + '</span>')
+        else:
+            links.append('<a class="fp-chip" href="' + _e(_flag_qs(q, cat, sort, n)) + '">' + str(n) + '</a>')
+        prev = n
+    if cur < total:
+        links.append('<a class="fp-chip" href="' + _e(_flag_qs(q, cat, sort, cur + 1)) + '" rel="next">下一页 →</a>')
+    return ('<nav class="fp-chips fp-pager" aria-label="旗舰档案分页" style="margin:18px 0 0">'
+            '<span class="fp-small" style="align-self:center">第 ' + str(cur) + ' / ' + str(total) + ' 页</span>'
+            + "".join(links) + '</nav>')
 
 def _repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
@@ -2209,6 +2336,10 @@ def _g_section(sid, kicker, title, inner) -> str:
 
 def _g_visual(data, name) -> str:
     item = _OFFICIAL_CARD_IMAGES.get(name)
+    if not item and name in _FLEET_IDS:
+        _media = _fleet_media_visual(SLUGS.get(name, "") or name, detail=True)
+        if _media:
+            return _media
     if item:
         src, alt = item
         if name == "03-TRICLIP-G4":
@@ -2245,6 +2376,52 @@ def _g_page_locators(pkg):
         out += '<h3>官方记录页</h3><ul class="fp-unknowns">' + "".join(records) + "</ul>"
     return out or '<p class="fp-muted">当前技术档案尚未登记可用的 PDF 物理页定位；请以原始文件与官方记录页为准。</p>'
 
+_FLAGSHIP_CATALOG_CACHE: list | None = None
+
+
+def _flagship_catalog_meta() -> list:
+    """Every published flagship with slug/title/category, cached per process (used for related links)."""
+    global _FLAGSHIP_CATALOG_CACHE
+    if _FLAGSHIP_CATALOG_CACHE is not None:
+        return _FLAGSHIP_CATALOG_CACHE
+    out = []
+    try:
+        for r in _portfolio():
+            fid = str(r.get("file") or "")
+            slug = SLUGS.get(fid, "")
+            if not slug or not _is_published_fid(fid):
+                continue
+            data = _load(fid) or {}
+            pkg = _pkg(fid) or {}
+            ident = _identity(data) if isinstance(data, dict) else {}
+            if not ident and isinstance(pkg.get("identity"), dict):
+                ident = pkg.get("identity") or {}
+            title = str((r.get("title_zh") if isinstance(r, dict) else None) or data.get("title_zh") or pkg.get("title_zh") or fid)
+            out.append({"fid": fid, "slug": slug, "cat": category_for(fid, ident), "title": title,
+                        "curated": fid in _PRODUCT_CATEGORY})
+    except Exception:  # noqa: BLE001 - related links are additive
+        out = []
+    _FLAGSHIP_CATALOG_CACHE = out
+    return out
+
+
+def _related_flagships_html(name: str, category: str) -> str:
+    pairs = []
+    for m in _flagship_catalog_meta():
+        if m["fid"] == name or m["cat"] != category:
+            continue
+        pairs.append(m)
+    pairs.sort(key=lambda m: (0 if m["curated"] else 1, m["slug"]))
+    if not pairs:
+        return ""
+    items = "".join('<a class="fp-card" style="padding:10px 12px;display:block;text-decoration:none" href="/flagship/' + _e(m["slug"]) + '">'
+                    '<span class="fp-small" style="display:block;color:var(--fp-muted)">' + _e(m["cat"]) + '</span>'
+                    '<b style="font-size:14px">' + _e(_g_clip(m["title"], 44)) + ' →</b></a>' for m in pairs[:6])
+    return ('<section id="fp-related" style="margin:26px 0 0"><h2 style="font-size:20px">同领域其他旗舰档案</h2>'
+            '<p class="fp-small" style="color:var(--fp-muted)">领域：' + _e(category) + ' · 共 ' + str(len(pairs)) + ' 款其他已公开档案，按精选优先展示前 6 款</p>'
+            '<div class="fp-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px">' + items + '</div></section>')
+
+
 def generic_product_html(name: str) -> str:
     from .pages import layout
     data = _load(name)
@@ -2260,7 +2437,7 @@ def generic_product_html(name: str) -> str:
     title_en = str(data.get("title_en") or pkg.get("title_en") or "")
     company_raw = ident.get("manufacturer") or _company(data)
     company = _company_label(company_raw)
-    category = _PRODUCT_CATEGORY.get(name, data.get("category") or "医疗器械")
+    category = category_for(name, ident) or data.get("category") or "医疗器械"
     is_fleet_partial = name in _FLEET_IDS and str(data.get("fleet_status") or "") == "partial"
     status_label = "批量核验 · 待补证" if is_fleet_partial else "已核实基础档案"
     sources = [s for s in (data.get("sources") or []) if isinstance(s, dict)]
@@ -2514,7 +2691,8 @@ def generic_product_html(name: str) -> str:
     sidebar = "".join(f'<a href="#{sid}">{_e(label)}</a>' for sid, _, _, label, _ in sections)
     toc = f'<aside class="fp-side" aria-label="本页目录"><b>本页目录</b>{sidebar}</aside>'
     body_parts = [_g_section(sid, kicker, heading, inner) for sid, kicker, heading, _, inner in sections]
-    body_sections = '<div class="fp-main" id="fp-main">' + "".join(body_parts) + '</div>'
+    body_sections = ('<div class="fp-main" id="fp-main">' + "".join(body_parts)
+                    + _related_flagships_html(name, category) + '</div>')
     content = (hero + f'<div class="fp-mobile-toc"><details><summary>本页目录 / 章节</summary>{sidebar}</details></div>'
                + '<div class="fp-layout">' + toc + body_sections + '</div>'
                + '<button type="button" id="fp-back-top" class="fp-back-top" aria-label="返回页面顶部">↑ 顶部</button>')
@@ -2620,38 +2798,104 @@ def product_html(data) -> str:
     body += '<button type="button" id="fp-back-top" class="fp-back-top" aria-label="返回页面顶部">↑ 顶部</button>'
     return _public_telemetry_html(layout(title=str(title) + " · 旗舰技术档案 · MedRadar", body=body, active="flagship", meta='<meta name="medradar-page" content="flagship-product">' + share_meta + preload, scripts=(_my_radar.PRODUCT_FOLLOW_SCRIPT if _mr_follow else "")))
 
-def index_html(q: str = "", cat: str = "") -> str:
+def index_html(q: str = "", cat: str = "", page: int = 0, sort: str = "") -> str:
     from .pages import layout
-    rows=_portfolio()
-    focus=(q or "").strip()
-    cat=(cat or "").strip()
-    focusbox=""
-    if focus and ("farawave" in focus.lower() or focus.lower() in ("m004pf41m401","00191506043148")):
+    rows = _portfolio()
+    focus = (q or "").strip()
+    cat = (cat or "").strip()
+    sort = (sort or "").strip()
+    if sort not in ("", "photo", "sources", "recent", "name"):
+        sort = ""
+    focus_l = focus.lower()
+    focusbox = ""
+    if focus and ("farawave" in focus_l or focus_l in ("m004pf41m401", "00191506043148")):
         focusbox = '<div class="fp-focusbox"><b>FARAWAVE 型号辨识</b>：旗舰档案目标为 <b>FARAWAVE 1.0 31 mm</b>（REF <b>M004PF41M401</b>，UDI-DI <b>00191506043148</b>）。同家族的 35 mm（REF M004PF41M402）为另一型号，需单独核对；FARAWAVE NAV 是系统家族成员，不等同于本型号。 <a href="/flagship/farawave-31mm">进入 31 mm 完整技术档案 →</a></div>'
-    cards=_index_cards(rows, focus, cat)
+    metas = []
+    for idx, r in enumerate(rows):
+        fid = str(r.get("file") or "")
+        slug = SLUGS.get(fid, "")
+        data = _load(fid) or {}
+        pkg = _pkg(fid) or {}
+        ident = _identity(data) if isinstance(data, dict) else {}
+        if not ident and isinstance(pkg.get("identity"), dict):
+            ident = pkg.get("identity") or {}
+        company = _company_label(_company(data) if isinstance(data, dict) and _company(data) != "—" else ident.get("manufacturer"))
+        category = category_for(fid, ident)
+        title = str(r.get("title_zh") or data.get("title_zh") or pkg.get("title_zh") or r.get("title") or fid)
+        title_en = str(data.get("title_en") or pkg.get("title_en") or "")
+        hay = " ".join([title, title_en, fid, slug, company, category, _g_model_text(ident), _clean(ident.get("udi_di") or ident.get("udi_dis") or ""), _clean(ident.get("k_numbers") or ident.get("k_number") or ident.get("pma") or ""), str(pkg.get("executive_summary_zh") or "")]).lower()
+        hay = (hay + " " + _company_alias_text(title, title_en, company, category)).lower()
+        n_src = len(data.get("sources") or []) if isinstance(data, dict) else int(r.get("sources") or 0)
+        date_txt = str(pkg.get("generated_at") or data.get("generated_at") or "")[:10]
+        has_photo = bool(_fleet_media_visual(slug)) or fid in _OFFICIAL_CARD_IMAGES or fid == "FARAWAVE-01" or slug in _VERIFIED_OFFICIAL_IMAGES
+        metas.append({"row": r, "idx": idx, "fid": fid, "category": category, "hay": hay, "sources": n_src,
+                      "date": date_txt, "photo": has_photo, "title": title})
     pub_n = sum(1 for r in rows if _is_published_fid(str(r.get("file") or "")))
+    focus_pool = [m for m in metas if (not focus_l) or focus_l in m["hay"]]
+    counts: dict[str, int] = {}
+    for m in focus_pool:
+        counts[m["category"]] = counts.get(m["category"], 0) + 1
+    pool = focus_pool
+    if cat and cat not in ("全部", "all"):
+        pool = [m for m in pool if m["category"] == cat]
+    if sort == "photo":
+        pool = sorted(pool, key=lambda m: (0 if m["photo"] else 1, m["idx"]))
+    elif sort == "sources":
+        pool = sorted(pool, key=lambda m: (-m["sources"], m["idx"]))
+    elif sort == "recent":
+        pool = sorted(pool, key=lambda m: (m["date"], -m["idx"]), reverse=True)
+    elif sort == "name":
+        pool = sorted(pool, key=lambda m: (m["title"].casefold(), m["idx"]))
+    matched = len(pool)
+    per_page = 24
+    total_pages = max(1, (matched + per_page - 1) // per_page)
+    cur_page = 0
+    if page and int(page) > 0:
+        cur_page = min(max(int(page), 1), total_pages)
+        pool = pool[(cur_page - 1) * per_page: cur_page * per_page]
+    cards = _index_cards([m["row"] for m in pool], "", "")
+    chip_order = ["全部"] + list(_CATEGORY_ORDER)
+    derived = [c for c in sorted(counts, key=lambda k: (-counts[k], k)) if c not in chip_order]
+    chip_order += derived
     chips = []
-    for c in ["全部"] + _CATEGORY_ORDER:
-        active = (c == "全部" and not cat) or c == cat
-        href = "/flagship" if c == "全部" else "/flagship?cat=" + quote(c)
-        if focus:
-            href += ("&" if "?" in href else "?") + "q=" + quote(focus)
-        chips.append('<a class="fp-chip' + (' fp-chip--accent' if active else '') + '" href="' + _e(href) + '">' + _e(c) + '</a>')
+    for c in chip_order:
+        if c == "全部":
+            n = len(focus_pool)
+            active = not cat
+            href = _flag_qs(focus, "", sort)
+        else:
+            n = counts.get(c, 0)
+            if n <= 0 and c != cat:
+                continue
+            active = c == cat
+            href = _flag_qs(focus, c, sort)
+        chips.append('<a class="fp-chip' + (' fp-chip--accent' if active else '') + '" href="' + _e(href) + '">' + _e(c) + ' <b>' + str(n) + '</b></a>')
     catbar = '<div class="fp-chips" role="group" aria-label="按医疗器械领域筛选" style="margin:14px 0 0">' + "".join(chips) + '</div>'
-    body=f'''<style>{PAGE_CSS}
-.fp-index-grid>.fp-card{{content-visibility:auto;contain-intrinsic-size:auto 515px}}
-@media (max-width:640px){{.fp-index-grid>.fp-card{{contain-intrinsic-size:auto 630px}}}}
+    sort_labels = [("", "默认顺序"), ("photo", "有官方图优先"), ("sources", "来源最多"), ("recent", "最新核验"), ("name", "名称")]
+    sortbar = ('<div class="fp-chips" role="group" aria-label="排序" style="margin:10px 0 0"><span class="fp-small" style="align-self:center">排序：</span>'
+               + "".join('<a class="fp-chip' + (' fp-chip--accent' if sort == k else '') + '" href="' + _e(_flag_qs(focus, cat, k)) + '">' + _e(lbl) + '</a>' for k, lbl in sort_labels)
+               + '</div>')
+    pager = _flag_pager(cur_page, total_pages, focus, cat, sort) if cur_page else ""
+    count_txt = '共 <b>' + str(len(rows)) + '</b> 份档案 · 已公开 <b>' + str(pub_n) + '</b> 份 · 当前匹配 <b>' + str(matched) + '</b> 份'
+    if cur_page:
+        count_txt += ' · 第 ' + str(cur_page) + ' / ' + str(total_pages) + ' 页'
+    body = f'''<style>{PAGE_CSS}
 #factory-verified{{scroll-margin-top:84px}}
+.fp-pager{{margin-top:18px}}
 </style><div class="fp">
 <div class="fp-index-head">
   <div class="fp-eyebrow">MedRadar Intelligence · 旗舰技术档案</div>
   <h1>旗舰技术档案</h1>
   <p class="fp-sub">围绕具体高端医疗器械，把监管身份、参数、工作原理、临床与上市后证据、专利、未公开边界和研发判断连成一条可追溯的证据链。已公开 <b>{pub_n}</b> 份技术档案：完整技术档案与已核实基础档案分别标注，未完成核验的内容明确写为待核实。</p>
-  <form class="fp-index-search" method="get" action="/flagship" role="search">{('<input type="hidden" name="cat" value="'+_e(cat)+'">' if cat else '')}<input type="search" name="q" value="{_e(focus)}" placeholder="搜索中文/英文产品名、品牌、型号、UDI 或监管编号" aria-label="搜索旗舰产品"><button type="submit">搜索旗舰档案</button></form>
+  <form class="fp-index-search" method="get" action="/flagship" role="search">{('<input type="hidden" name="cat" value="'+_e(cat)+'">' if cat else '')}{('<input type="hidden" name="sort" value="'+_e(sort)+'">' if sort else '')}<input type="search" name="q" value="{_e(focus)}" placeholder="搜索中文/英文产品名、品牌、型号、UDI 或监管编号" aria-label="搜索旗舰产品"><button type="submit">搜索旗舰档案</button></form>
   {catbar}
+  {sortbar}
+  <p class="fp-small" style="margin:10px 0 0">{count_txt}</p>
+  {pager}
 </div>
 {focusbox}
 <div class="fp-index-grid">{cards}</div>
+{pager}
 {_factory_verified_index_html()}
 <div class="fp-focusbox" style="margin-bottom:28px"><b>阅读边界</b>：完整技术档案与已核实基础档案均只呈现公开来源支持的内容；未公开、未核实、临床证据不足与召回数据边界逐项标注。研究更新中的产品不开放产品页，不用占位内容冒充满分档案。</div>
 </div>'''
@@ -2690,8 +2934,9 @@ def register(router: Any) -> None:
     from fastapi import Query
     from fastapi.responses import HTMLResponse, RedirectResponse
     @router.get("/flagship", response_class=HTMLResponse)
-    def flagship_index(q: str = Query("", max_length=120), cat: str = Query("", max_length=40)) -> Any:
-        return HTMLResponse(index_html(q=q, cat=cat))
+    def flagship_index(q: str = Query("", max_length=120), cat: str = Query("", max_length=40),
+                       page: int = Query(1, ge=1, le=1000), sort: str = Query("", max_length=16)) -> Any:
+        return HTMLResponse(index_html(q=q, cat=cat, page=page, sort=sort))
 
     @router.get("/flagship/farawave-31mm", response_class=HTMLResponse)
     def farawave_page() -> Any:

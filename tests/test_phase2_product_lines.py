@@ -63,3 +63,27 @@ def test_fleet_batch_is_marked_as_l1_automatic_draft_not_expert_reviewed():
     src = (Path(__file__).resolve().parents[1] / "medradar" / "radar" / "flagship_pages.py").read_text(encoding="utf-8")
     assert "L1 · 自动核验草稿（未人工复核）" in src
     assert "if fid in _FLEET_IDS:" in src and "tag += '<span class=\"fp-tag\">L1" in src
+
+
+def test_fleet_index_and_detail_use_approved_media_images():
+    """Founder 2026-12-23: fleet cards stayed on the SVG placeholder although their media-index had an
+    approved official image. The index card and the fleet detail hero must both consult _fleet_media_visual."""
+    from medradar.radar import flagship_pages as F
+    html = F.index_html()
+    assert "/flagship/assets/media/" in html, "index cards never show fleet media"
+    approved = []
+    for row in F._FLEET_ROWS:
+        slug = str(row.get("slug") or "")
+        vis = F._fleet_media_visual(slug)
+        if vis:
+            approved.append((slug, vis))
+    assert approved, "fixture should hold at least one approved fleet media image"
+    slug, vis = approved[0]
+    assert "/flagship/assets/media/" + slug + "/" in vis
+    assert ('/flagship/assets/media/' + slug + '/') in html
+    # a no_official_image row keeps the honest placeholder cover (no invented image)
+    for row in F._FLEET_ROWS:
+        s2 = str(row.get("slug") or "")
+        if not F._fleet_media_visual(s2):
+            assert F._card_visual(str(row.get("file")), s2, "x").find("/flagship/assets/cover/") >= 0
+            break
