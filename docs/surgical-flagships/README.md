@@ -2,7 +2,7 @@
 
 MedRadar 大外科旗舰产品研究专项。首批目标是建立可复核、可接续的主机—耗材中文技术档案，不追求把尺寸变体凑成数量。
 
-## 首批与第二批共六款
+## 三批共九款
 
 | 产品 | 研究价值 | 监管锚点 | 档案 |
 |---|---|---|---|
@@ -12,6 +12,9 @@ MedRadar 大外科旗舰产品研究专项。首批目标是建立可复核、�
 | Valleylab LS10 | 单通道 LigaSure 主机、TissueFect、RFID 与成本线索 | K143654；2 个 UDI-DI；PMID 36843794 | [中文深读](valleylab-ls10/README.md) · [JSON](../data/surgical-flagships/valleylab-ls10.json) |
 | Erbe VIO 3 | 通用电外科、模块化 APC、VIO 3/3n 分代 | K190823 / K251108；双 GTIN | [中文深读](erbe-vio-3/README.md) · [JSON](../data/surgical-flagships/erbe-vio-3.json) |
 | Applied Voyant | 三模式主机、器械内置软件、Maryland/Open/Fine 耗材 | K252412 / K222284 / K202818 / K252740；6 个 UDI-DI | [中文深读](applied-voyant/README.md) · [JSON](../data/surgical-flagships/applied-voyant.json) |
+| Valleylab FT10 | 434k/s 组织监测、RFID、FX/LS 变体、5.0 软件 | K151649 / K191601 / K241085；2 个 UDI-DI；47,901 台软件纠正 | [中文深读](valleylab-ft10/README.md) · [JSON](../data/surgical-flagships/valleylab-ft10.json) |
+| ForceTriad | 旧代综合平台、Instant Response、双极切除 375 W | K110268；3 个 UDI；软件 3.30+ | [中文深读](forcetriad/README.md) · [JSON](../data/surgical-flagships/forcetriad.json) |
+| Erbe VIO 3n | 五种配置、endoCUT U、软件与网络安全验证 | K251108；GTIN 04050147023741 | [中文深读](erbe-vio-3n/README.md) · [JSON](../data/surgical-flagships/erbe-vio-3n.json) |
 
 ## 读法
 
@@ -24,15 +27,15 @@ MedRadar 大外科旗舰产品研究专项。首批目标是建立可复核、�
 
 - [现有项目机制审计](PROJECT-AUDIT.md)
 - [候选队列、质量指标与提交状态](QUEUE.md)
-- [首批研究日报](DAILY-2026-12-23.md)
+- [三批研究日报](DAILY-2026-12-23.md)
 
 ## 验收
 
 ```bash
-python3 verifier/v19/verify.py
+python3 verifier/v20/verify.py
 ```
 
-验收历史位于 `verifier/runs/surgical-flagships-v18.log` 与 `verifier/runs/surgical-flagships-v19.log`，包括失败基线和最终复核。本轮为自审，不声称独立验收。
+验收历史位于 `verifier/runs/surgical-flagships-v18.log`、`verifier/runs/surgical-flagships-v19.log` 与 `verifier/runs/surgical-flagships-v20.log`，包括失败基线和最终复核。本轮为自审，不声称独立验收。
 
 ## 发布边界
 

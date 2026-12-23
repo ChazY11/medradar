@@ -1,0 +1,32 @@
+
+=== 2026-12-23T15:00:01+08:00 command=python3 verifier/v20/verify.py (nine-product research artifacts) ===
+{
+  "verifier": "v20",
+  "metrics": {
+    "products": 9,
+    "parameters": 97,
+    "sources": 84
+  },
+  "errors": []
+}
+exit_code=0
+
+=== 2026-12-23T15:03:19+08:00 batch03 PDF visual QA ===
+ft10_pages=4; forcetriad_pages=4; vio3n_pages=4; full_page_render_review=pass; clipping=0; missing_pages=0
+
+=== 2026-12-23T15:25:35+08:00 command=python3 verifier/v20/verify.py (post-report-link-and-queue-cleanup) ===
+{
+  "verifier": "v20",
+  "metrics": {
+    "products": 9,
+    "parameters": 97,
+    "sources": 84
+  },
+  "errors": []
+}
+exit_code=0
+
+=== 2026-12-23T15:27:34+08:00 third-batch remote readback ===
+json_mcp_readback=pass; valleylab-ft10_blob=a17d4f558216342a6a4d7a9ee6b3f5ff31672d18; forcetriad_blob=7bea6b297e3dc7f1cee2077cb64c971d27826da5; erbe-vio-3n_blob=8e405cfd219c5ee174c38ef75e518673e01a4ce1; semantic_review=pass
+report_sha_local_remote=pass; valleylab-ft10=65d89a004c408e5bf586e5d6a62cf4f413a7b979; forcetriad=c965b568e3e29ede3530016ceebb512e72ff29f8; erbe-vio-3n=981a899a45e4b63a4036b486ce581578975e833d
+raw_curl_fallback=timeout_exit_20; mcp_delivery_readback_remains_authoritative; no_content_truncation_observed
