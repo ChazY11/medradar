@@ -40,8 +40,9 @@
       "order": 5,
       "product": "Abbott TriClip G4",
       "action": "upgrade_existing",
-      "status": "queued",
-      "reason": "心血管介入；补精确型号/尺寸、输送系统、临床和召回页级证据"
+      "status": "verified_research_increment",
+      "result": "12→16来源；8→19参数；56页完整IFU；四种尺寸/工作长度；批准信PAS；试验legacy/G4混合比例",
+      "remaining": "独立implant UDI、SSED/NEJM差异原因、5年结果、代际工程差异、专利与配置级上市后审计"
     }
   ],
   "paper_linked_new_product_candidates": [

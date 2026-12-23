@@ -28,7 +28,10 @@
     "micra_av2_sources_after_upgrade": 21,
     "micra_av2_parameters_after_upgrade": 18,
     "micra_av2_direct_model_publications": 6,
-    "micra_av2_large_comparative_outcome_studies_established": 0
+    "micra_av2_large_comparative_outcome_studies_established": 0,
+    "triclip_g4_sources_after_upgrade": 16,
+    "triclip_g4_parameters_after_upgrade": 19,
+    "triclip_g4_direct_model_publications": 4
   },
   "count_clarification": {
     "founder_report": "约200款旗舰",
@@ -98,12 +101,12 @@
       "title_zh": "Abbott TriClip G4 经导管三尖瓣缘对缘修复系统",
       "scope": "in_scope",
       "category": "30 心血管介入",
-      "sources": 12,
-      "key_parameters": 8,
+      "sources": 16,
+      "key_parameters": 19,
       "base_specification_fields": 0,
-      "fda_safety_or_premarket_records": 0,
-      "direct_model_papers": 0,
-      "unknowns": 0,
+      "fda_safety_or_premarket_records": 3,
+      "direct_model_papers": 4,
+      "unknowns": 5,
       "live": {
         "slug": "triclip-g4",
         "url": "https://medradar.icu/flagship/triclip-g4",
@@ -112,7 +115,9 @@
         "title": "Abbott TriClip G4 经导管三尖瓣缘对缘修复系统 · 已核实基础档案 · MedRadar",
         "is_holding": false
       },
-      "research_class": "verified_basic_dossier"
+      "research_class": "verified_basic_dossier",
+      "trial_device_generation": "mixed_legacy_and_g4",
+      "g4_only_trial_claimed": false
     },
     {
       "file": "04-EVOQUE.json",

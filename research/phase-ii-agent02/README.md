@@ -69,7 +69,7 @@ Evita 主档、研究包和中文文档均为分文件更新；未部署、未�
 - 明确 SpO2/CO2/EEG 等来自外接模块，不归为 9695 默认内置；ISA 模块与 Root 系统的道路救护车用途分开。
 - 增加 Sketch/Trace/Trace Renewal 的激活、许可与当前兼容边界；目录镜像不冒充最新 IFU。
 - 修正页码：K142394 的 predicate 内容用 FDA 当前文件物理页 7，不用原提交页脚 47 制造假直达链接。
-- `python3 verifier/v21/verify.py`：14/14 通过；既有回归 82/8/6 与基线一致。
+- `python3 verifier/v21/verify.py`：14/14 通过；既有回归 82/8/6 与受控基线一致。
 
 ## 第四款：Medtronic Micra AV2（2026-12-23）
 
@@ -83,6 +83,19 @@ Evita 主档、研究包和中文文档均为分文件更新；未部署、未�
 - 本次完整 15 个 flagship 测试文件共 223 项：当前 200 passed / 8 skipped / 15 failed；同环境原始 Micra 对照也是 200/8/15，失败节点一致。该口径与此前 96 项定向轨迹分开保存。
 
 Micra 主档、研究包和中文文档均为分文件更新；未部署、未重生成生产 PDF。
+
+## 第五款：Abbott TriClip G4（2026-12-23）
+
+- 来源 12 → 16；关键参数 8 → 19；直接关联出版物 4 篇。
+- T13 补入 P230007C 完整 IFU：EL2140056（2024-03-28），56 页。四种 clip 的臂宽、臂长、120° 抓握宽度、180° 植入宽度及 16 Fr/25 Fr 部件边界均按物理页记录。
+- 补入禁忌证、患者选择、同时/独立抓握、灭菌与附件处理；独立 implant REF/UDI 仍未锁定，但明确植入物是 TDS 组成部分。
+- T14 批准信：按型号年度销量/分销分母、premarket cohort 每年随访至 5 年；PAS 义务不等于结果公开。
+- T16 HAS 转述 CE MRI 条件：1.5/3 T、40 T/m、SAR 2 W/kg、15 分钟温升≤3.1°C、3T 一对 clip 伪影约 40 mm；不冒充美国 IFU 原文。
+- T15 CMS 证明试验混合代际：主分析器械组 legacy 81/G4 91；全随机 T-TEER 有器械细节 281 例中 legacy 84/G4 197。主分析、全队列与 NEJM 数值不混算。
+- 升级脚本重复执行哈希一致。`python3 verifier/v23/verify.py`：18/18 通过；首次两项断言失败及最终通过均保留。
+- 完整 223 项测试为 200 passed / 8 skipped / 15 failed，与含原始 TriClip 文件的受控基线失败节点一致。
+
+TriClip 主档、研究包和中文文档均为分文件更新；未部署、未重生成生产 PDF。
 
 ## 全目录与线上口径
 
@@ -126,7 +139,7 @@ Micra 主档、研究包和中文文档均为分文件更新；未部署、未�
 
 ## 下一轮任务
 
-第一批已完成 4/5（MX850、Evita V800、Masimo Root 9695、Micra AV2）。下一步按 [research-queue-v1.json](research-queue-v1.json) 升级 TriClip G4，补精确型号/尺寸、输送系统、临床与召回页级证据。五款完成后再评估生产效率，不提前批量制造低证据档案。
+第一批已完成 5/5（MX850、Evita V800、Masimo Root 9695、Micra AV2、TriClip G4）。下一步按 [research-queue-v1.json](research-queue-v1.json) 优先评估 PMC11096657 直接受试型号，从 GE HealthCare B125M 开始建立新档案；同时保留五款既有产品的待补项，不把首轮升级写成最终完成。
 
 ## 复现
 
@@ -136,10 +149,12 @@ python3 research/phase-ii-agent02/upgrade_mx850.py
 python3 research/phase-ii-agent02/upgrade_evita.py
 python3 research/phase-ii-agent02/upgrade_masimo_root.py
 python3 research/phase-ii-agent02/upgrade_micra_av2.py
+python3 research/phase-ii-agent02/upgrade_triclip_g4.py
 python3 verifier/v19/verify.py
 python3 verifier/v20/verify.py
 python3 verifier/v21/verify.py
 python3 verifier/v22/verify.py
+python3 verifier/v23/verify.py
 ```
 
 `upgrade_mx850.py` 可重复执行，按来源 ID、claim ID、文档 ID 和问题文本幂等更新，不重复追加记录。
