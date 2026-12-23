@@ -1,0 +1,101 @@
+{
+  "schema": "medradar.surgical-flagship.research.v1",
+  "generated_at": "2026-12-23T14:55:00+08:00",
+  "product_id": "SURG-FT10-001",
+  "slug": "valleylab-ft10",
+  "title_zh": "Medtronic Valleylab FT10 综合能量平台",
+  "title_en": "Medtronic Valleylab FT10 Energy Platform",
+  "status": "batch_01_research_complete_not_ingested",
+  "identity": {
+    "manufacturer": "Covidien, LLC / Covidien LP",
+    "group": "Medtronic",
+    "brand": "Valleylab FT10",
+    "model": "VLFT10GEN",
+    "udi_di": ["10884521516328", "10884521548350"],
+    "single_use": false,
+    "rx": true,
+    "mri_safety": "Labeling does not contain MRI Safety Information",
+    "current_status": "Medtronic 美国官方规格页仍列示；5.0 已获批，在役软件版本逐台核实"
+  },
+  "regulatory": [
+    {"k_number": "K151649", "decision_date": "2015-09-10", "device_name": "Valleylab FT10 Energy Platform", "product_codes": ["GEI"], "regulation": "21 CFR 878.4400", "clearance_type": "Traditional", "source_id": "F01"},
+    {"k_number": "K191601", "decision_date": "2019-07-12", "role": "双极模式与心脏消融标签更新", "source_id": "F02"},
+    {"k_number": "K241085", "decision_date": "2024-07-12", "role": "FT10 5.0 与 FX/LS 变体", "product_codes": ["GEI", "OCL"], "clearance_type": "Traditional", "source_id": "F03"}
+  ],
+  "system_components": [
+    {"component": "FT10 generator", "role": "单极、双极和 LigaSure 隔离输出；TissueFect 与 RFID", "source_ids": ["F01"]},
+    {"component": "LigaSure instruments", "role": "兼容耗材；RFID 识别并记录使用信息", "source_ids": ["F01"]},
+    {"component": "Footswitches / return electrodes", "role": "脚踏与中性电极附件", "source_ids": ["F01"]},
+    {"component": "Ethernet / software 5.0", "role": "软件升级、数据记录与最近设置恢复；WiFi 未启用", "source_ids": ["F03", "F04"]}
+  ],
+  "key_parameters": [
+    {"claim_id": "FT10-C001", "parameter_name_zh": "三模式平台", "parameter_name_en": "Three-modality platform", "value": "单极、双极和 LigaSure 血管闭合；隔离输出", "unit": "text", "applies_to": "VLFT10GEN", "conditions": "K151649；full-featured general surgery + vessel sealing", "source_id": "F01", "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/K151649.pdf", "source_name": "FDA 510(k) K151649 — Valleylab FT10 Energy Platform", "source_type": "510k_summary", "document_version": "K151649", "publication_date": "2015-09-10", "page_or_table": "510(k) Summary p1 — Device Description", "original_excerpt": "The Valleylab FT10 provides radio frequency energy for monopolar and bipolar surgical applications, and tissue-fusion and vessel-sealing applications (LigaSure function); isolated outputs.", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "通用电外科与血管闭合一体化，区别于单通道 LS10。"},
+    {"claim_id": "FT10-C002", "parameter_name_zh": "血管闭合标签", "parameter_name_en": "Vessel sealing indication", "value": "血管、组织束和淋巴管至多且包括 7 mm", "unit": "mm", "applies_to": "FT10 + 兼容器械", "conditions": "K151649；输卵管绝育相关操作除外", "source_id": "F01", "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/K151649.pdf", "source_name": "FDA 510(k) K151649 — Valleylab FT10 Energy Platform", "source_type": "510k_summary", "document_version": "K151649", "publication_date": "2015-09-10", "page_or_table": "Indications for Use", "original_excerpt": "When used with compatible sealing devices, it is indicated for sealing vessels up to and including 7mm, tissue bundles, and lymphatics.", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "平台标签边界，不能泛化为所有耗材和场景的密封结果。"},
+    {"claim_id": "FT10-C003", "parameter_name_zh": "组织监测频率", "parameter_name_en": "Tissue-sensing frequency", "value": "TissueFect 每秒 434,000 次阻抗测量并调整能量输出", "unit": "/s", "applies_to": "FT10", "conditions": "官方当前规格页；具体算法未公开", "source_id": "F04", "source_url": "https://www.medtronic.com/en-us/healthcare-professionals/products/surgical-energy/electrosurgical-hardware/electrosurgical-generators-monitors/valleylab-ft10-electrosurgical-generator.html", "source_name": "Medtronic US — Valleylab FT10 official specifications", "source_type": "official_product_page", "document_version": null, "publication_date": null, "page_or_table": "Features — TissueFect technology", "original_excerpt": "TissueFect sensing technology monitors changes in tissue impedance 434,000 times a second and adjusts energy output accordingly.", "verification_status": "vendor_verified", "evidence_grade": "C", "engineering_relevance": "高速阻抗反馈是输出一致性核心，不能将监测频率当临床优效。"},
+    {"claim_id": "FT10-C004", "parameter_name_zh": "器械识别与使用记录", "parameter_name_en": "Instrument recognition and logging", "value": "RFID 识别 LigaSure 器械并写入使用信息；可恢复最近设置", "unit": "text", "applies_to": "FT10 + 智能 LigaSure 器械", "conditions": "K151649 与官方当前页面；数据格式未公开", "source_id": "F01", "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/K151649.pdf", "source_name": "FDA 510(k) K151649 — Valleylab FT10 Energy Platform", "source_type": "510k_summary", "document_version": "K151649", "publication_date": "2015-09-10", "page_or_table": "510(k) Summary p2 — Technological Characteristics", "original_excerpt": "The VLFT10 includes RFID technology to identify LigaSure instruments and to write usage information to the generator.", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "器械识别、使用追踪与维护研究。"},
+    {"claim_id": "FT10-C005", "parameter_name_zh": "双极模式与线缆补偿", "parameter_name_en": "Bipolar modes and cable compensation", "value": "Precise/Standard/Macro；读取线缆长度和宽度以补偿输出", "unit": "text", "applies_to": "FT10", "conditions": "K191601 新增双极模式；官方当前页", "source_id": "F02", "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf19/K191601.pdf", "source_name": "FDA 510(k) K191601 — Valleylab FT10 software update", "source_type": "510k_summary", "document_version": "K191601", "publication_date": "2019-07-12", "page_or_table": "510(k) Summary p3 — Comparison of Technological Characteristics", "original_excerpt": "Addition of bipolar modes Precise, Standard, and Macro; improved Bipolar Resection Cut mode initiation speed; user can save settings and access recent settings.", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "双极输出精细化与线缆条件下的可重复性。"},
+    {"claim_id": "FT10-C006", "parameter_name_zh": "机械规格", "parameter_name_en": "Dimensions and weight", "value": "36.8 × 46.2 × 17.8；10.1", "unit": "cm；kg", "applies_to": "FT10", "conditions": "官方规格页：宽×深×高", "source_id": "F04", "source_url": "https://www.medtronic.com/en-us/healthcare-professionals/products/surgical-energy/electrosurgical-hardware/electrosurgical-generators-monitors/valleylab-ft10-electrosurgical-generator.html", "source_name": "Medtronic US — Valleylab FT10 official specifications", "source_type": "official_product_page", "document_version": null, "publication_date": null, "page_or_table": "Specifications — Dimensions", "original_excerpt": "Height 17.8 cm; Width 36.8 cm; Depth 46.2 cm; Weight 10.1 kg", "verification_status": "vendor_verified", "evidence_grade": "C", "engineering_relevance": "主机占地和推车布局。"},
+    {"claim_id": "FT10-C007", "parameter_name_zh": "软件与网络升级", "parameter_name_en": "Software and connectivity", "value": "Ethernet 可升级；WiFi 能力存在但未启用；K241085 为 5.0", "unit": "text / version", "applies_to": "FT10", "conditions": "官方规格页与 K241085；具体在役版本逐台核实", "source_id": "F03", "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf24/K241085.pdf", "source_name": "FDA 510(k) K241085 — Valleylab FT10 software version 5.0", "source_type": "510k_summary", "document_version": "K241085", "publication_date": "2024-07-12", "page_or_table": "510(k) Summary — Device Name / Device Description", "original_excerpt": "Valleylab FT10 Energy Platform Software Version 5.0 (VLFT10GEN VLFT10FXGEN VLFT10LSGEN)", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "软件代际、离线更新与在役设备追踪。"},
+    {"claim_id": "FT10-C008", "parameter_name_zh": "软件版本变体", "parameter_name_en": "Software-version variants", "value": "VLFT10GEN 全功能、VLFT10FXGEN 电外科版、VLFT10LSGEN 血管闭合版", "unit": "text", "applies_to": "FT10 5.0 系列", "conditions": "K241085；不能把三版适应证和硬件配置混写", "source_id": "F03", "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf24/K241085.pdf", "source_name": "FDA 510(k) K241085 — Valleylab FT10 software version 5.0", "source_type": "510k_summary", "document_version": "K241085", "publication_date": "2024-07-12", "page_or_table": "510(k) Summary p1 — Device Description", "original_excerpt": "VLFT10FXGEN is a high frequency electrosurgical only version; VLFT10LSGEN is the vessel sealing only version of the VLFT10GEN Energy Platform.", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "型号/软件变体与耗材兼容边界。"},
+    {"claim_id": "FT10-C009", "parameter_name_zh": "心脏消融标签与禁忌", "parameter_name_en": "Cardiac ablation scope", "value": "兼容 Cardioblate 可用于心脏组织消融；活动性心内膜炎和血池中消融禁忌", "unit": "text", "applies_to": "FT10 + compatible Cardioblate", "conditions": "K191601/K241085；不是普通电外科全部适应证", "source_id": "F02", "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf19/K191601.pdf", "source_name": "FDA 510(k) K191601 — Valleylab FT10 software update", "source_type": "510k_summary", "document_version": "K191601", "publication_date": "2019-07-12", "page_or_table": "Indications for Use / Contraindications", "original_excerpt": "When used with compatible ablation devices, it is indicated for cardiac tissue ablation; active endocarditis contraindicated; ablation in a pool of blood is contraindicated.", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "心脏消融特殊适应证与禁忌管理。"},
+    {"claim_id": "FT10-C010", "parameter_name_zh": "软件纠正与升级路径", "parameter_name_en": "Software correction and upgrade path", "value": "2023 年纠正要求升级至 4.0.4；后续 5.0 已获批", "unit": "text", "applies_to": "FT10", "conditions": "Z-0631-2024；47,901 units；不能据此说所有在役设备均已更新", "source_id": "F06", "source_url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0631-2024%22&limit=1", "source_name": "openFDA Recall Z-0631-2024 — Valleylab FT10 software correction", "source_type": "recall", "document_version": "Z-0631-2024 / res event 93561 / cfres 204804", "publication_date": "2023-11-16", "page_or_table": "Recall action", "original_excerpt": "Update Valleylab FT10 Energy Platform to software version 4.0.4; affected new systems may be inoperable; product_quantity 47,901 units", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "软件质量、召回范围与在役版本核验。"}
+  ],
+  "technology_principle": {"generic_principle": "RF 能量与器械/组织相互作用完成切割、凝血和血管封闭。", "product_specific_disclosed": "高速阻抗监测、RFID、自动功率设置、线缆补偿、软件升级与使用记录。", "not_disclosed": "434k/s 数据的滤波、阻抗—能量映射、密封终止判据、算法阈值和输出曲线。", "evidence_grade": "A（功能）/ UNKNOWN（算法）"},
+  "workflow": ["连接兼容 LigaSure 器械并读取 RFID，恢复或设置输出参数。", "按单极/双极/LigaSure 模式操作，主机持续监测阻抗并调整输出。", "按需保存最近设置；通过 Ethernet 升级软件并记录使用数据。", "按器械 IFU 处理耗材，定期核验软件版本和输出验证。"],
+  "generation_evolution": [
+    {"label": "ForceTriad K110268", "relation": "predicate；FT10 提高监测速度、增加 Soft Coag、改进 LigaSure 响应和 RFID", "source_ids": ["F01"]},
+    {"label": "FT10 K151649", "relation": "2015 初始监管清除", "date": "2015-09-10", "source_id": "F01"},
+    {"label": "K191601", "relation": "新增双极模式、速度/设置改进和心脏消融标签", "date": "2019-07-12", "source_id": "F02"},
+    {"label": "K241085 / software 5.0", "relation": "5.0 及 FX/LS 变体，新增心脏消融适应证", "date": "2024-07-12", "source_id": "F03"}
+  ],
+  "compatible_consumables": [{"family": "LigaSure instruments", "host": "FT10", "compatibility_rule": "RFID 智能器械；FT10 读取并写入使用信息；具体型号和软件版本以各自 IFU 为准", "source_ids": ["F01"]}],
+  "commercial_model": {"verified": "全功能主机与 LigaSure 耗材生态；434k/s 监测、软件升级与使用记录公开。", "not_verified": "主机与耗材采购价、在役软件版本分布、单次手术成本、算法升级费用和利润率。", "price_lead_handoff": "产业深度 Agent：按 FT10 主机、智能耗材、软件版本和实际年使用量核价，不把召回升级成本强行摊成统一单价。"},
+  "literature": [],
+  "clinical_trials": [],
+  "premarket_verification": [
+    {"category": "离体与动物验证", "evidence": "猪组织/模型显示热效应和血管封闭与 predicate 相当，部分操作速度改善；未依赖临床数据。", "source_ids": ["F01"], "status": "verified_regulatory"},
+    {"category": "系统/软件/人因", "evidence": "系统功能、软件验证与 IEC 62366 用户界面评估；K191601 新增双极模式验证。", "source_ids": ["F01", "F02"], "status": "verified_regulatory"},
+    {"category": "5.0 验证", "evidence": "K241085 系统功能、IEC 60601-1/60601-1-2、软件验证、环境/包装与化学浸泡/磨损测试。", "source_ids": ["F03"], "status": "verified_regulatory"}
+  ],
+  "postmarket": {
+    "maude": {"query": "device.brand_name:\"Valleylab FT10\"", "total_at_query": 1222, "last_updated": "2026-12-09", "caveat": "品牌级报告计数，不是故障率或因果结论。", "source_ids": ["F07"]},
+    "recalls": [{"number": "Z-0631-2024", "scope": "VLFT10GEN / DLVLFT10GEN / VLFT10GENZD 软件问题", "reason": "新系统可能出现错误导致无法使用；官方纠正为升级至 4.0.4。", "initiated": "2023-11-16", "product_quantity": "47,901 units", "source_ids": ["F06"]}]
+  },
+  "competitors": [
+    {"competitor": "ForceTriad", "status": "predicate；监测频率、触摸屏、尺寸、RFID 和软件接口不同，需按相同模式比较。"},
+    {"competitor": "Voyant EA030", "status": "primary predicate of EA030；不同厂商平台，需统一输出和耗材口径。"},
+    {"competitor": "Erbe VIO 3n", "status": "不同厂商与配置路线，待同口径验证。"}
+  ],
+  "patent_candidates": [],
+  "public_price_leads": [],
+  "media_sources": [{"asset_id": "FT10-OFFICIAL-PRODUCT-PAGE", "source_id": "F04", "url": "https://www.medtronic.com/en-us/healthcare-professionals/products/surgical-energy/electrosurgical-hardware/electrosurgical-generators-monitors/valleylab-ft10-electrosurgical-generator.html", "caption": "FT10 官方产品图与规格页", "usage_rights": "仅记录原始链接；不复制图片进仓库。"}],
+  "rd_questions": [
+    {"question": "434k/s 与 ForceTriad 3,333/s 的测量差异如何影响密封一致性？", "current_evidence": "官方比较给出频率差异，未公开滤波和临床输出曲线。", "next_step": "同组织、同耗材、同负载比较密封时间、爆破压和热扩散，不将频率直接当疗效。"},
+    {"question": "FT10 软件召回与 5.0 的关系是什么？", "current_evidence": "2023 年纠正到 4.0.4，2024 年 5.0 已获批。", "next_step": "逐台记录在役版本、升级完成率和错误模式，不将 5.0 获批当全部已升级。"},
+    {"question": "主机和耗材兼容矩阵如何建立？", "current_evidence": "RFID 可识别器械，FX/LS 变体适应证不同。", "next_step": "逐型号核对 IFU 和软件要求，不将 FT10 全功能标签用于简化版本。"}
+  ],
+  "unknowns": ["全部兼容耗材与软件版本矩阵", "434k/s 滤波与控制算法", "在役软件版本分布和升级完成率", "独立 FT10 专属人体研究", "采购价与单次手术成本", "专利—产品对应关系"],
+  "conflicts": [
+    {"topic": "监测频率与疗效", "detail": "434k/s 是工程监测频率，不直接证明更快或更安全的临床密封。"},
+    {"topic": "软件纠正", "detail": "Z-0631-2024 是软件纠正，不是简单停产召回；4.0.4 与后续 5.0 需分别记录。"},
+    {"topic": "变体标签", "detail": "VLFT10FXGEN 和 VLFT10LSGEN 与全功能 VLFT10GEN 不能混用适应证。"}
+  ],
+  "sources": [
+    {"id": "F01", "title": "FDA 510(k) K151649 — Valleylab FT10 Energy Platform", "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf15/K151649.pdf", "publisher": "FDA", "type": "510k_summary", "evidence_grade": "A", "note": "Initial FT10 clearance; monopolar/bipolar/LigaSure, 7 mm and software/RFID upgrades.", "document_version": "K151649", "publication_date": "2015-09-10", "origin": "new_public_research"},
+    {"id": "F02", "title": "FDA 510(k) K191601 — Valleylab FT10 software update", "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf19/K191601.pdf", "publisher": "FDA", "type": "510k_summary", "evidence_grade": "A", "note": "Bipolar Precise/Standard/Macro modes, faster initiation, saved settings and cardiac ablation labeling.", "document_version": "K191601", "publication_date": "2019-07-12", "origin": "new_public_research"},
+    {"id": "F03", "title": "FDA 510(k) K241085 — Valleylab FT10 software version 5.0", "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf24/K241085.pdf", "publisher": "FDA", "type": "510k_summary", "evidence_grade": "A", "note": "FT10 5.0, VLFT10FXGEN and VLFT10LSGEN variants, cardiac ablation and verification.", "document_version": "K241085", "publication_date": "2024-07-12", "origin": "new_public_research"},
+    {"id": "F04", "title": "Medtronic US — Valleylab FT10 official specifications", "url": "https://www.medtronic.com/en-us/healthcare-professionals/products/surgical-energy/electrosurgical-hardware/electrosurgical-generators-monitors/valleylab-ft10-electrosurgical-generator.html", "publisher": "Medtronic", "type": "official_product_page", "evidence_grade": "C", "note": "TissueFect 434,000/s, Ethernet, single touchscreen, cable compensation and dimensions; accessed 2026-12-23.", "document_version": null, "publication_date": null, "origin": "new_public_research"},
+    {"id": "F05", "title": "openFDA UDI — Valleylab FT10 VLFT10GEN", "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:VLFT10GEN&limit=25", "publisher": "FDA openFDA", "type": "udi", "evidence_grade": "A", "note": "Two current primary DIs 10884521516328 and 10884521548350; source last_updated 2026-12-01.", "document_version": "openFDA last_updated 2026-12-01", "publication_date": "2026-12-01", "origin": "new_public_research"},
+    {"id": "F06", "title": "openFDA Recall Z-0631-2024 — Valleylab FT10 software correction", "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0631-2024%22&limit=1", "publisher": "FDA openFDA", "type": "recall", "evidence_grade": "A", "note": "Software issue could make new systems inoperable; correction to version 4.0.4; 47,901 units.", "document_version": "Z-0631-2024 / res event 93561 / cfres 204804", "publication_date": "2023-11-16", "origin": "new_public_research"},
+    {"id": "F07", "title": "openFDA MAUDE — Valleylab FT10 exact brand query", "url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22Valleylab%20FT10%22&limit=20", "publisher": "FDA openFDA", "type": "maude", "evidence_grade": "B", "note": "1,222 brand-level reports at execution; not incidence or causality; source last_updated 2026-12-09.", "document_version": "openFDA last_updated 2026-12-09", "publication_date": "2026-12-09", "origin": "new_public_research"},
+    {"id": "F08", "title": "Medtronic — FT10 versus ForceTriad specifications comparison", "url": "https://www.medtronic.com/animal-health/en-gb/products/electrosurgical-hardware/valleylab-ft10-energy-platform.html", "publisher": "Medtronic", "type": "official_comparison_page", "evidence_grade": "C", "note": "FT10 434,000/s vs ForceTriad 3,333/s, touchscreen/cable/dimensions; current manufacturer comparison.", "document_version": null, "publication_date": null, "origin": "new_public_research"},
+    {"id": "F09", "title": "Medtronic — FT10 energy platform and software upgrades", "url": "https://www.medtronic.com/en-us/healthcare-professionals/products/surgical-energy/electrosurgical-hardware/electrosurgical-generators-monitors/valleylab-ft10-energy-platform.html", "publisher": "Medtronic", "type": "official_product_page", "evidence_grade": "C", "note": "Software upgradeable via Ethernet, data logging/restore and 100,000+ units shipped; current page accessed 2026-12-23.", "document_version": null, "publication_date": null, "origin": "new_public_research"}
+  ],
+  "coverage_matrix": [
+    {"dimension": "身份/监管/UDI", "status": "complete", "source_ids": ["F01", "F03", "F05"]},
+    {"dimension": "原理/结构/参数/耗材", "status": "complete_core_with_ifu_gap", "source_ids": ["F01", "F02", "F04", "F08"]},
+    {"dimension": "验证/上市后", "status": "initial_complete", "source_ids": ["F01", "F03", "F06", "F07"]},
+    {"dimension": "独立临床/专利/采购价", "status": "open_gap"}
+  ],
+  "integration_boundary": "Research-only additive files. No production database, public template, deployment or common PDF generator modified."
+}
