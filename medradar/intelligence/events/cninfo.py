@@ -64,6 +64,10 @@ SEED_COMPANIES = (
 )
 
 
+#: 上一轮节奏判定的说明（空串 = 未带 cadence_path 或从未运行）。调用方会直接读它，
+#: 所以必须在模块级先有定义，否则 `company_scoped=False` / 无 `cadence_path` 的调用会 AttributeError。
+LAST_CADENCE_NOTE = ""
+
 def _clean_title(title: str) -> str:
     """巨潮用 <em> 高亮命中词；事件标题里不该留下标签。"""
     return re.sub(r"</?em>", "", str(title or "")).strip()
@@ -179,13 +183,21 @@ def collect(*, days: int = 30, limit: int = 30, today: date | None = None,
             poster: Any = None, companies: list[str] | None = None,
             max_pages: int = 3, company_scoped: bool = True,
             workers: int = 10, company_every: int = 3,
-            cadence_path: str | Path | None = None) -> list[Event]:
+            cadence_path: str | Path | None = None,
+            report: dict[str, Any] | None = None) -> list[Event]:
     """翻页 + 按公司名检索。
 
     为什么要这两件事（第 175 轮实测）：
     * **翻页**：巨潮单页上限 30 条，只取第 1 页会在长窗口里截断（`page=1/2/3` 返回的是不同 id）。
     * **按公司名**：`stock=` 参数在所有格式下都返回 0，只能按公司名全文检索。名单里的公司**不做标题器械词过滤**
       ——它们的公告本身就是我们要的，漏掉「关于获得Ⅲ类证」这类不含器械词的标题正是上一轮的缺口。
+
+    `report` 是给调用方看的**失败账本**（填 `requests` 与 `failures`）。不带它时行为与从前一致，
+    但**下面的 `except` 会吞掉每一个请求的错误**——全部请求都失败时 `collect()` 返回的是一张
+    空列表，和「今天真的没有器械公告」长得一模一样。2026-12-19 实测：`scan_cninfo.py` 无条件调用
+    `note_source_success`，所以巨潮限流（第 174 轮见过 429）或整站的 500 会被记成一次
+    「consecutive_failures=0、last_success_check_at=此刻、found=0」的健康运行。
+    这正是 DATA_STRATEGY §2c 点名的静默零条，所以调用方必须能拿到这份账本。
     """
     if companies is None:
         companies = list(SEED_COMPANIES)
@@ -236,12 +248,19 @@ def collect(*, days: int = 30, limit: int = 30, today: date | None = None,
         try:
             rows = fetch(days=days, limit=limit, column=column, search_key=key,
                          today=today, poster=poster, page=page)
-        except Exception:  # noqa: BLE001 - 单次失败不该拖垮整轮
+        except Exception as error:  # noqa: BLE001 - 单次失败不该拖垮整轮，但必须留痕
+            if report is not None:
+                report["failures"][f"{column}/{key}/p{page}"] = f"{type(error).__name__}: {error}"[:160]
             return [], scoped
         return rows, scoped
 
+    jobs = column_jobs + company_jobs
+    if report is not None:
+        # 分母先写：调用方要能区分「全部请求失败」和「部分失败」，否则 0 条仍然说不清是哪一种。
+        report["requests"] = len(jobs)
+        report["failures"] = {}
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-        for rows, scoped in pool.map(run, column_jobs + company_jobs):
+        for rows, scoped in pool.map(run, jobs):
             take(rows, scoped=scoped)
     if cadence_note:
         global LAST_CADENCE_NOTE

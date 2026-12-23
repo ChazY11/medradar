@@ -51,9 +51,13 @@ def test_the_lane_is_registered_and_scheduled():
     root = Path(__file__).resolve().parents[1]
     registry = (root / "tools" / "ops" / "source_registry.py").read_text(encoding="utf-8")
     script = (root / "deploy" / "intel" / "scan_events.sh").read_text(encoding="utf-8")
+    # `NETWORKS` 住在 `medradar/radar/source_health.py`（运维工具反过来引用它，所以它是唯一来源）。
+    # 本条断言原本读的是 `source_registry.py`，那里从来没有这个字典，于是它从写下那天起就必红——
+    # 2026-12-19 实测：干净工作树上也失败。要求不变，只是改成读真正持有它的文件。
+    health = (root / "medradar" / "radar" / "source_health.py").read_text(encoding="utf-8")
 
     assert '"cninfo_announcements"' in registry, "要进台账"
-    assert '"A 商业与战略": ["sec_edgar", "hkex_news", "cninfo_announcements"]' in registry, \
+    assert '"A 商业与战略": ["sec_edgar", "hkex_news", "cninfo_announcements"]' in health, \
         "A 网络要包含这条中国来源"
     assert "scan_cninfo.py" in script, "要接进两小时扫描链"
 
@@ -109,3 +113,155 @@ def test_the_concurrency_limit_was_measured_not_guessed():
     assert "workers: int = 10" in text, "默认并发应为实测最优值 10"
     assert "并发 16 → 9.3 s" in text, "测量结论要写在代码旁，否则下一个人会重新拍一个数"
     assert "不重试" in text, "节流下不重试是刻意的，不是遗漏"
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-19：巨潮「读不到」不能冒充「看过了，没有公告」
+#
+# `cninfo.collect()` 的 `except` 吞掉每一个请求的错误；全部请求都失败时它返回空列表，
+# 与「今天真的没有器械公告」长得一模一样。旧 `scan_cninfo.py` 无条件 `note_source_success`，
+# 于是巨潮限流（第 174 轮见过 429）或整站 500 会被记成
+# `consecutive_failures=0、last_success_check_at=此刻、found=0` 的健康运行——DATA_STRATEGY §2c
+# 点名的静默零条。下面四件事必须钉住：分母、失败留痕、全失败不退成功、部分失败不宣称成功。
+# ---------------------------------------------------------------------------
+
+import importlib.util  # noqa: E402
+import sqlite3  # noqa: E402
+import sys  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+CNINFO_SCANNER = ROOT / "tools" / "ops" / "scan_cninfo.py"
+
+
+def _load_cninfo_scanner():
+    """按文件路径加载 `tools/ops/scan_cninfo.py`（它 `import version_row`，同目录要在 sys.path 里）。"""
+    ops = str(CNINFO_SCANNER.parent)
+    if ops not in sys.path:
+        sys.path.insert(0, ops)
+    spec = importlib.util.spec_from_file_location("scan_cninfo_under_test", CNINFO_SCANNER)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+def _cninfo_event(title: str = "迈瑞医疗（300760）：关于取得医疗器械注册证的公告"):
+    from medradar.intelligence.events.schema import Entity, Event, Evidence
+
+    return Event(
+        event_type="regulatory_approval",
+        title=title,
+        summary="测试用",
+        entities=[Entity(role="subject", name="迈瑞医疗"),
+                  Entity(role="notice", name="1220000001")],
+        evidence=[Evidence(url="http://static.cninfo.com.cn/finalpage/2026-12-18/1220000001.PDF",
+                           source_type="cninfo", published_at="2026-12-18T08:00:00+00:00", quote=title)],
+        event_date="2026-12-18",
+        event_date_precision="day",
+        source_published_at="2026-12-18T08:00:00+00:00",
+        discovery_phase="live",
+        status="completed",
+        confidence=0.9,
+        extra={"announcement_id": "1220000001"},
+    )
+
+
+def test_collect_reports_the_denominator_and_every_failed_request():
+    """没有分母就区分不了「全部请求失败」与「部分失败」——0 条仍然说不清是哪一种。"""
+    from medradar.intelligence.events import cninfo as cninfo_module
+
+    def refuse(*args, **kwargs):
+        raise OSError("HTTP Error 429: Too Many Requests")
+
+    report: dict = {}
+    events = cninfo_module.collect(days=14, limit=30, max_pages=1, workers=2,
+                                   companies=[], poster=refuse, report=report)
+    assert events == []
+    assert report["requests"] == 4, "2 个栏目 × 2 个关键词 × 1 页 = 4 个请求，分母要写实数"
+    assert len(report["failures"]) == 4, "每个失败都要留痕"
+    assert all("429" in why for why in report["failures"].values())
+
+
+def test_all_requests_failing_is_a_failure_not_a_zero_result_success(tmp_path, monkeypatch, capsys):
+    module = _load_cninfo_scanner()
+
+    def fake_collect(**kwargs):
+        report = kwargs["report"]
+        report["requests"] = 4
+        report["failures"] = {
+            "szse/医疗器械/p1": "HTTPError: HTTP Error 429: Too Many Requests",
+            "sse/医疗器械/p1": "HTTPError: HTTP Error 429: Too Many Requests",
+            "szse/医疗器械注册证/p1": "HTTPError: HTTP Error 429: Too Many Requests",
+            "sse/医疗器械注册证/p1": "HTTPError: HTTP Error 429: Too Many Requests",
+        }
+        return []
+
+    monkeypatch.setattr(module.cninfo, "collect", fake_collect)
+
+    store = tmp_path / "radar.db"
+    assert module.main(["--store", str(store), "--days", "14"]) == 1, \
+        "全部请求都失败时必须非零退出，链上的 step 才会记 ok=false / FAILED+1"
+    out = capsys.readouterr().out
+    assert "记一次失败" in out
+    assert "429" in out, "失败原因要打印出来，不能看起来像「没有公告」"
+
+    with sqlite3.connect(store) as connection:
+        state = connection.execute(
+            "SELECT consecutive_failures, last_success_check_at, last_failure_message"
+            " FROM source_state WHERE source_id = 'cninfo_announcements'").fetchone()
+        failure_rows = connection.execute(
+            "SELECT COUNT(*) FROM source_failure WHERE source = 'cninfo_announcements'").fetchone()[0]
+        observations = connection.execute("SELECT COUNT(*) FROM observation").fetchone()[0]
+    assert state is not None, "源必须已经登记，否则失败计数无处可记"
+    assert state[0] == 1, "连续失败要 +1，否则健康页仍然显示 OK"
+    assert state[1] is None, "读不到就不能写 last_success_check_at"
+    assert "429" in (state[2] or ""), "失败原因要留在台账上"
+    assert failure_rows == 1, "一次运行记一条失败，不能按请求数把连续失败吹成 4"
+    assert observations == 0, "全部失败时不能写出看似正常的观测"
+
+
+def test_a_healthy_run_with_no_device_announcements_is_still_a_success(tmp_path, monkeypatch):
+    """站点读到了但标题都没命中（成功，0 条）≠ 站点读不到（失败）。"""
+    module = _load_cninfo_scanner()
+
+    def fake_collect(**kwargs):
+        kwargs["report"]["requests"] = 4
+        kwargs["report"]["failures"] = {}
+        return []
+
+    monkeypatch.setattr(module.cninfo, "collect", fake_collect)
+
+    store = tmp_path / "radar.db"
+    assert module.main(["--store", str(store), "--days", "14"]) == 0
+
+    with sqlite3.connect(store) as connection:
+        state = connection.execute(
+            "SELECT consecutive_failures, last_success_check_at"
+            " FROM source_state WHERE source_id = 'cninfo_announcements'").fetchone()
+        failure_rows = connection.execute("SELECT COUNT(*) FROM source_failure").fetchone()[0]
+    assert state is not None and state[0] == 0 and state[1], "读到了、只是没有命中，这是成功"
+    assert failure_rows == 0
+
+
+def test_a_partial_failure_still_stores_what_it_read_and_does_not_claim_full_success(tmp_path, monkeypatch):
+    module = _load_cninfo_scanner()
+
+    def fake_collect(**kwargs):
+        kwargs["report"]["requests"] = 4
+        kwargs["report"]["failures"] = {"sse/医疗器械/p1": "HTTPError: HTTP Error 500: Server Error"}
+        return [_cninfo_event()]
+
+    monkeypatch.setattr(module.cninfo, "collect", fake_collect)
+
+    store = tmp_path / "radar.db"
+    assert module.main(["--store", str(store), "--days", "14"]) == 0, "有请求读到了就照常入库"
+
+    with sqlite3.connect(store) as connection:
+        state = connection.execute(
+            "SELECT consecutive_failures, last_success_check_at"
+            " FROM source_state WHERE source_id = 'cninfo_announcements'").fetchone()
+        observations = connection.execute(
+            "SELECT COUNT(*) FROM observation WHERE source = 'cninfo_announcements'").fetchone()[0]
+    assert observations == 1
+    assert state is not None and state[0] == 1, "部分失败要留痕，不能被算成一次完整成功"
+    assert state[1] is None, "部分失败不能把 last_success_check_at 写成本次"
