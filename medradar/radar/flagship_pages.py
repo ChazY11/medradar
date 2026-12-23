@@ -21,6 +21,10 @@ SLUGS = {
     "08-HUGO-RAS": "hugo-ras",
     "09-HARMONIC-1100": "harmonic-1100",
     "10-MASIMO-ROOT": "masimo-root",
+    # Kimi Agent02 (PR #2238): three new flagship dossiers merged 2026-12-23.
+    "11-GE-B125M": "ge-b125m",
+    "12-PHILIPS-MX430": "philips-mx430",
+    "13-MINDRAY-EPM10": "mindray-epm10",
 }
 _NAME_TO_SLUG = {v: k for k, v in SLUGS.items()}
 _CACHE: dict[str, object] = {}
@@ -267,6 +271,7 @@ _SLUGS={
  "micra-av2":"02-MICRA-AV2","triclip-g4":"03-TRICLIP-G4","evoque":"04-EVOQUE",
  "voluson-signature-20":"05-VOLUSON-SIGNATURE-20","intellivue-mx850":"06-INTELLIVUE-MX850",
  "evita-v800":"07-EVITA-V800","hugo-ras":"08-HUGO-RAS","harmonic-1100":"09-HARMONIC-1100","masimo-root":"10-MASIMO-ROOT",
+ "ge-b125m":"11-GE-B125M","philips-mx430":"12-PHILIPS-MX430","mindray-epm10":"13-MINDRAY-EPM10",
 }
 try:
     _fleet_index_data = json.loads((_FLEET_DIR / "INDEX.json").read_text(encoding="utf-8"))
@@ -300,6 +305,12 @@ def _portfolio():
     data = _load("PORTFOLIO") or {}
     rows = [r for r in (data.get("rows") or []) if isinstance(r, dict)]
     rows.extend(r for r in _FLEET_ROWS if isinstance(r, dict))
+    # PHASE II: dossiers merged into docs/data/flagship but not listed in PORTFOLIO.json (Kimi 11/12/13)
+    # still get an index card and a route — SLUGS is the registry of flagship products.
+    _seen = {str(r.get("file") or "") for r in rows}
+    for _fid in SLUGS:
+        if _fid not in _seen:
+            rows.append({"file": _fid})
     return rows
 
 def _company(data) -> str:
