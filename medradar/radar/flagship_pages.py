@@ -649,6 +649,15 @@ def _card_visual(fid: str, slug: str = "", title: str = "") -> str:
     if item:
         src, alt = item
         return '<img class="fp-mini-img" src="' + _e(src) + '" alt="' + _e(alt) + '" loading="lazy" decoding="async">'
+    # PHASE II (2026-12-23, Founder report "旗舰还是没有图片"): the fleet batch media index carries approved
+    # official/regulatory images for 25 of the 200 products, but the index card never consulted it — every
+    # fleet card fell through to the SVG placeholder. _fleet_media_visual() only returns images whose status
+    # is official_image_found / regulatory_image_found and whose file exists; no-figure products keep the
+    # honest 「非官方产品照片 · 官方产品图待补」 cover.
+    if slug:
+        media = _fleet_media_visual(slug)
+        if media:
+            return media
     return _cover_img(slug or fid, title or fid, loading="lazy")
 
 def _company_alias_text(*parts: object) -> str:
@@ -2209,6 +2218,10 @@ def _g_section(sid, kicker, title, inner) -> str:
 
 def _g_visual(data, name) -> str:
     item = _OFFICIAL_CARD_IMAGES.get(name)
+    if not item and name in _FLEET_IDS:
+        _media = _fleet_media_visual(SLUGS.get(name, "") or name, detail=True)
+        if _media:
+            return _media
     if item:
         src, alt = item
         if name == "03-TRICLIP-G4":
