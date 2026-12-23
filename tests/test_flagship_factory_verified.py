@@ -52,7 +52,10 @@ def test_factory_section_is_on_flagship_index_alongside_ten_flagships():
     _skip()
     html = fp.index_html()
     assert 'id="factory-verified"' in html
-    assert 'content-visibility:auto' in html and 'contain-intrinsic-size:auto 515px' in html and 'contain-intrinsic-size:auto 630px' in html and '@media (max-width:640px)' in html
+    # 2026-12-23: the index is paginated at 24 cards per page and no longer needs content-visibility skipping
+    assert 'fp-index-grid' in html and 'fp-card-visual' in html
+    paged = fp.index_html('', '', 1)
+    assert 'fp-pager' in paged or 'aria-label="旗舰档案分页"' in paged
     assert 'scroll-margin-top:84px' in html
     assert "批次核验档案（代理核验 · 15 款）" in html
     assert "/flagship/omnifit-20-series-i-insert-k261624" in html
