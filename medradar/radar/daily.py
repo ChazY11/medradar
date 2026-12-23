@@ -813,8 +813,9 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
         _line_id = _line_for_item(item)
     except Exception:  # noqa: BLE001 - a missing line map costs one filter value
         _line_id = ""
+    _company = str(item.get("company") or item.get("entity_name") or "").strip()
     _data = (f' data-imp="{_imp}" data-fresh="{_fresh}" data-kind="{esc(kind)}"'
-             f' data-line="{esc(_line_id)}"')
+             f' data-line="{esc(_line_id)}" data-company="{esc(_company)}"')
     _head = (f'<p class="daily-kind">{esc(KIND_LABEL.get(kind, kind))}</p>'
              f'<h3>{esc(item.get("title"))}</h3>'
              + (f'<p class="small">{esc(summary)}</p>' if summary else ""))
@@ -1466,6 +1467,16 @@ def _sources_block(payload: Mapping[str, Any], day: str | None = None) -> str:
             f'<tbody>{"".join(rows)}</tbody></table>{note}</section>')
 
 
+def _daily_company_options(items: list[dict]) -> str:
+    counts: dict[str, int] = {}
+    for it in items:
+        name = str(it.get("company") or it.get("entity_name") or "").strip()
+        if name:
+            counts[name] = counts.get(name, 0) + 1
+    top = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:30]
+    return "".join(f'<option value="{esc(name)}">{esc(name)} ({n})</option>' for name, n in top)
+
+
 def _daily_line_options() -> str:
     try:
         from .product_lines import PRODUCT_LINES as _PL
@@ -1545,6 +1556,10 @@ def _filter_bar(items: list[dict], *, total: int, hidden: int, only: str, date: 
               '<option value="">全部产品线</option>'
               + _daily_line_options()
             + '</select>'
+            + '<select id="daily-company" aria-label="按企业">'
+              '<option value="">全部企业</option>'
+              + _daily_company_options(items)
+            + '</select>'
             + '</div>'
             + '<span class="daily-filter-count muted" id="daily-filter-count">'
             + f'{n(total)} 条</span></div>')
@@ -1576,11 +1591,13 @@ _DAILY_JS = r"""
   var sortSel=document.getElementById('daily-sort');
   var kindSel=document.getElementById('daily-kind');
   var lineSel=document.getElementById('daily-line');
+  var companySel=document.getElementById('daily-company');
   var mode='all';
   var query='';
   var order='orig';
   var kind='';
   var line='';
+  var company='';
 
   // Cache the lowercased text once. Reading `textContent` inside the loop, on every keystroke, over 33 rows of
   // Chinese prose, is the difference between a search that feels instant and one that stutters on a slow phone.
@@ -1588,7 +1605,7 @@ _DAILY_JS = r"""
   // The score and the original index travel with the row; re-sorting reads them instead of re-parsing.
   var meta=rows.map(function(li,i){
     return {node:li, imp:+(li.dataset.imp||0), fresh:li.dataset.fresh==='1', at:i,
-            kind:li.dataset.kind||'', line:li.dataset.line||''};
+            kind:li.dataset.kind||'', line:li.dataset.line||'', company:li.dataset.company||''};
   });
 
   function matches(i){
@@ -1597,6 +1614,7 @@ _DAILY_JS = r"""
     if(mode==='new'&&!m.fresh)return false;
     if(kind&&m.kind!==kind)return false;
     if(line&&m.line!==line)return false;
+    if(company&&m.company!==company)return false;
     if(query&&haystack[i].indexOf(query)===-1)return false;
     return true;
   }
@@ -1659,6 +1677,7 @@ _DAILY_JS = r"""
     }
     if(kindSel){ kindSel.addEventListener('change',function(){ kind=kindSel.value; paint(); }); }
     if(lineSel){ lineSel.addEventListener('change',function(){ line=lineSel.value; paint(); }); }
+    if(companySel){ companySel.addEventListener('change',function(){ company=companySel.value; paint(); }); }
   }
 })();
 """
@@ -1800,7 +1819,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
     _upto = [d for d in dates if d <= date]
     _r7 = list(reversed(_upto[:7]))
     _r30 = list(reversed(_upto[:30]))
-    _range_nav = ('<p class="small muted">近 7 天：'
+    _range_nav = ('<p class="small muted"><a href="/daily/window?days=7"><b>近 7 天聚合</b></a> · <a href="/daily/window?days=30"><b>近 30 天聚合</b></a><br>近 7 天：'
                   + " ".join(f'<a href="/daily/{esc(d)}">{esc(d[5:])}</a>' for d in _r7)
                   + ' · 近 30 天：'
                   + " ".join(f'<a href="/daily/{esc(d)}">{esc(d[5:])}</a>' for d in _r30) + '</p>')
@@ -2232,6 +2251,55 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
     # Round 547. The only page that ships a script. `layout` emits nothing when `scripts` is empty, so every other
     # page on the site stays byte-identical to what it was before this round.
     return layout(title=f"每日情报 {date} · MedRadar", body=body, active="daily", scripts=_DAILY_JS + "\n" + (my_radar.SCRIPT if _mr_html and only in ("", "all") else ""))
+
+
+def window_page(days: int = 7, *, root: Path | None = None, layout: Any = None, crumbs: Any = None) -> str:
+    """近 7 天 / 近 30 天聚合视图（PHASE II）：合并区间内各日简报条目，按日期+重要性排列。"""
+    from . import pages as _pages
+    layout = layout or _pages.layout
+    crumbs = crumbs or _pages._crumbs
+    try:
+        days = 30 if int(days) == 30 else 7
+    except (TypeError, ValueError):
+        days = 7
+    dates = available_dates(root)[:days]
+    label = "近 30 天" if days == 30 else "近 7 天"
+    rows: list[tuple[str, Mapping[str, Any]]] = []
+    for d in dates:
+        payload = load(d, root)
+        if not payload:
+            continue
+        for it in payload.get("items") or []:
+            if isinstance(it, Mapping):
+                rows.append((d, it))
+
+    def _imp(item: Mapping[str, Any]) -> int:
+        try:
+            return int(item.get("importance") or 0)
+        except (TypeError, ValueError):
+            return 0
+
+    rows.sort(key=lambda r: (r[0], _imp(r[1])), reverse=True)
+    cards = []
+    for d, it in rows[:300]:
+        kind = str(it.get("kind") or "other")
+        title = str(it.get("title") or "")
+        url = str(it.get("url") or "")
+        summary = str(it.get("summary") or "")[:140]
+        tone = KIND_TONE.get(kind, "calm")
+        link = (f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer">原文 ↗</a>' if url.startswith("http") else "")
+        cards.append(
+            f'<li class="daily-item daily-{esc(tone)}"><p class="daily-kind">{esc(KIND_LABEL.get(kind, kind))} · {esc(d)}</p>'
+            f'<h3><a href="/daily/{esc(d)}">{esc(title)}</a></h3>'
+            + (f'<p class="small">{esc(summary)}</p>' if summary else "")
+            + f'<p class="small muted">{esc(str(it.get("source") or ""))} · {link}</p></li>')
+    span = f"{esc(dates[-1])} 至 {esc(dates[0])}" if dates else "—"
+    body = (crumbs([("首页", "/"), ("每日情报", "/daily"), (label, "")])
+            + f'<h1>每日情报 · {label}</h1>'
+            + f'<p class="lede">最近 {len(dates)} 天（{span}）共 {len(rows)} 条，按日期与重要性排列；每条可回到当日简报或原文。</p>'
+            + '<p class="small muted"><a href="/daily/window?days=7">近 7 天</a> · <a href="/daily/window?days=30">近 30 天</a> · <a href="/daily">回到最新日报</a></p>'
+            + (('<ol class="daily-list">' + "".join(cards) + '</ol>') if cards else '<div class="gap">这个区间还没有简报。</div>'))
+    return layout(title=f"每日情报 · {label} · MedRadar", body=body, active="daily")
 
 
 def index(*, root: Path | None = None, layout: Any = None, crumbs: Any = None) -> str:

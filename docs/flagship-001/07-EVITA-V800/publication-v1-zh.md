@@ -1,53 +1,76 @@
-# Dräger Evita V800 重症监护呼吸机 · 专业出版稿 v1
+# Dräger Evita V800 重症监护呼吸机 · 专业出版稿
 
-> 技术档案 · 2026-12-19。技术档案：[结构化技术档案（JSON）](../../data/flagship/07-EVITA-V800.research-package-v1.json)；媒体索引：[图片来源索引（JSON）](../../data/flagship/07-EVITA-V800.media-index.json)。
+> 证据截止：2026-12-23。精确对象为 Evita V800／8422500／UDI-DI 04048675542148。结构化主档：[产品 JSON](../../data/flagship/07-EVITA-V800.json)；页级研究包：[research package](../../data/flagship/07-EVITA-V800.research-package-v1.json)。
 
-## 30秒管理层摘要
-Dräger Evita V800 是成人/儿童/新生儿重症呼吸机（8422500，UDI 04048675542148，K222024）；IFU 3.1n 披露多模式通气、吸痰时报警可暂停以及新生儿专用传感器；Z-1691-2021 软件设计召回涉及重启、FiO2 报警与 SmartCare/PS 撤机，提示软件状态机是最关键的工程风险。
+## 30 秒摘要
 
-## 5分钟技术概览
-Evita V800 面向成人、儿童和新生儿，支持有创（Tube）、无创（NIV）和 O2 治疗之间的转换。容量控制模式包括 VC-CMV、VC-SIMV、VC-AC、VC-MMV；压力控制模式包括 PC-CMV、PC-BIPAP/SIMV+、PC-SIMV、PC-AC、PC-APRV、PC-PSV。IFU 3.1n 的 O2 治疗流量范围为新生儿 2–15 L/min、儿童 2–30 L/min、成人 2–80 L/min；官方产品页宣称 HFNC 最高 80 L/min 并限制最大压力、最大流量 180 L/min。
-硬件上，通气单元约16.5kg、显示单元约7kg、组合约23.5kg、台车约34kg；显示为 TFT LCD、V800 469.9mm（18.5in）、1366×768、电容触摸；V600 为396.2mm（15.6in）。O2供气正压2.7–6.0bar、峰值输入流量最大180L/min、O2治疗入口平均最大10L/min；GS500配置约180W，PS500电池约8–14kg，GS500约10.5kg。官方页搜索片段另写18.3in，与IFU 18.5in并存为待核实差异。
+Evita V800 是成人、儿童及至少 0.4 kg 新生儿使用的重症呼吸机，支持有创、NIV 和 O2 治疗。它最值得研究的不是模式清单，而是平台与软件如何演进：K222024 从 PC-based Cockpit 转向嵌入式控制显示；K253647 迁移 SmartCare/PS 实现、扩展报警与决策支持，并引入 NTP 和服务器触发更新。
 
-## 20分钟以上深入研究
-### 1. 监管与上市后
-- K222024（2023-05-16）：Evita V800/Evita V600；申请人 Draegerwerk AG & Co KGaA；Product Code CBK；Advisory Committee Anesthesiology。
-- UDI 04048675542148，public version 2026-07-20；MR Unsafe；非无菌、非single-use、Rx。
-- MAUDE 品牌 Evita V800（2026-12-19 复核）：168条（Malfunction 152 / Injury 15 / Other 1 / Death 0）；此前归档快照为167条；报告数不是发生率，Death无匹配不等于无死亡报告。
-- **召回 Z-1691-2021**（cfres 187114；res 87819；状态Terminated；发起2021-04-16）：Evita V600/V800与Babylog V600/VN800三类独立软件问题：①通气单元重启；②FiO2高/低报警错误；③SmartCare/PS暂停撤机。根因字段 Software design；2021年4月Urgent Medical Device Correction；18台；2019-01-01至2019-03-31生产批次（FDA原文拼写3/31201保留）；美国多州。Terminated不代表问题没有发生。
+这些进步伴随明确边界。Z-1691-2021 召回涉及重启、FiO2 报警错误和 SmartCare/PS 暂停撤机；吸痰期间部分报警停用；SmartCare 从 Java 迁移到 MATLAB/Simulink 只是实现变化，不是临床算法升级。
 
-### 1.1 2026-12-20 更新：K253647
-- openFDA A 级记录：**K253647**，decision **2026-05-07**，Evita (V800)/Evita (V600)，Product Code CBK，Advisory Committee Anesthesiology，Traditional。
-- K253647 510(k) Summary（Innolitics 镜像 FDA 摘要，B 级）Indications for Use：成人、儿童及新生儿（最小体重 0.4 kg）；需临时或长期呼吸支持；医院/医疗房间固定或院内转运；由合格受训医护人员使用。
-- 摘要列出的增强：自动驱动压计算、可选分钟通气量报警来源、NTP 时间同步、软件更新支持服务器触发交付；实质等同性依据为 bench testing，未要求临床数据。
-- 官方 FDA PDF 本环境未下载，需后续复核：https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253647.pdf
+## 技术身份与使用边界
 
-## 2. 报警/传感器/运维设计
-- IFU §9（p183）Alarms与§10（p202）Monitoring：包含光/声报警信号、报警限值（p190）、报警消息最大延迟；技术数据里含报警延迟表。
-- IFU §7.1.4：吸痰与预氧合期间，分钟通气量报警与脱管报警会被停用，必须全程监视患者。这既是工作流效率设计，也形成隐藏风险窗口。
-- 新生儿模式必须使用新生儿流量传感器；若在新生儿模式使用呼气流传感器会影响测量精度。
-- O2治疗流量与供气参数显示系统在NIV/有创/氧疗之间切换的广泛适用范围；HFNC 80L/min与180L/min等为官方页面C级片段。
+制造商为 Drägerwerk AG & Co. KGaA；型号 8422500；Product Code CBK；MR Unsafe；非无菌、非一次性。设备供成人、儿童和体重至少 0.4 kg 的新生儿使用，可固定于医院/医疗房间或用于院内转运，由合格受训医护人员操作。
 
-### 3. 工程/研发问题
-1. **软件设计召回是真实失效模式**：重启、FiO2报警、SmartCare/PS暂停撤机三类问题都属于报警与治疗状态机的设计验证缺口；召回根因明确写Software design。
-2. **吸痰时停用部分报警**：IFU明确吸痰/预氧合时分钟通气量与脱管报警被停用，这要求显性状态、自动恢复、限时与连续观察设计；竞品比较不能只看报警清单。
-3. **屏幕18.3 vs 18.5差异**：官方页片段18.3in vs IFU 3.1n 469.9mm（18.5in）；需以测量口径/配置核对，不建议用于对比表。
-4. **传感器精度依赖**：新生儿传感器、流量传感器、CO2/O2传感器/水槽等配置会影响报警与测量，需在验证矩阵中覆盖。
+K222024 与 K253647 的 FDA 原始 PDF 均已读取，不再只依赖摘要镜像。两份文件都支持实质等同，不支持临床优效。K253647 明确本次无需临床性能数据。
 
-### 4. 未知与缺口
-- 完整 IFU 3.1n 适应证/禁忌证/预期用途原文页码（本次提取Operation与Technical data章节，越南全本下载曾超时）；全部传感器/配件BOM；独立临床与工程验证；软件修复版本细节；MAUDE型号/UDI级统计；专利与竞品同口径矩阵。
-- 官方产品页图像未取得（服务器403）；本稿所有数值均为已核实 A级IFU技术数据或标注C级的官方片段，未使用推测值。
+## K222024：平台变化
 
-## PubMed 检索复核（2026-12-20）
-- Evita V800 与 Evita V600 OR Evita V800 精确查询均 0 条；无产品级独立临床/算法验证。
-- K222024/K253647 为监管/bench testing 证据；K253647 摘要称未要求临床数据，不代表临床优效。
+K222024 以 Infinity Acute Care System Workstation Critical Care（K093633）为 predicate。Evita V800/V600 将 Infinity series C cockpit 功能整合进设备，由 PC-based Cockpit 转为 Embedded Control Display，减少硬件复杂度，并可配置 GS500 气体供应单元和 PS500 电源单元。
 
+这项变化涉及计算平台、显示控制和硬件配置，不应写成单纯换屏或临床性能提升。
 
----
+## K253647：软件、报警与运维变化
 
-## 来源与可追溯性
+VC 模式新增减速流量设置，但不是新通气模式。Servo-U/n 2.1（K180098）是参照设备，不是 Evita 前代。
 
-- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/07-EVITA-V800.json)（12 条，含 A–E 证据等级与链接）；技术档案见 [技术档案](../../data/flagship/07-EVITA-V800.research-package-v1.json)；媒体索引见 [图片来源索引](../../data/flagship/07-EVITA-V800.media-index.json)。
-- 本文的数字、证据类型与适用边界以结构化技术档案与主档来源为准；本文不替代医学、法律或投资判断。
+分钟通气量报警可选吸气、呼气或泄漏校正来源，默认呼气；MV/RR/VT 限值支持 Autoset。自动驱动压程序计算 Pplat、Pdrive、Cstat；PEEP/FiO2 视图仅显示。两者都是决策支持，不自动改变治疗。摘要同时指出底层报警检测逻辑、阈值与时序不变。
 
-- 20 分钟深读：[deep-read-20min.md](deep-read-20min.md)
+SmartCare/PS 从 Java 迁移到 MATLAB/Simulink，监管摘要称算法行为、报警、阈值和 IFU 不变，以软件 V&V 验证等同。公开摘要没有测试覆盖率、数值容差或独立临床结果，因此不能把“迁移后等同”扩大为独立临床证明。
+
+运维方面，O2 传感器可经 GS500 校准，算法不变；软件更新除服务 PC 外可由服务器触发；新增 NTP，摘要标为不影响治疗。更新失败、回退、时钟异常和网络中断仍应进入验证。
+
+PS500 LFP 电池更换周期由 4 年延至 6 年。更换周期不是单次续航。PS500 在无/有 GS500 时续航为 240/120 分钟，内部 NiMH 为 30/15 分钟。
+
+## 流量参数必须分域
+
+| 口径 | 公开值 | 位置 |
+|---|---|---|
+| 吸气设置 | 成人 2–120；儿童/新生儿 2–30 L/min | datasheet p2 |
+| 性能最大吸气流量 | 180 L/min，BTPS | p5 Performance data |
+| 波形显示 | Flow(t) −180 至 180 L/min | p5 Waveform displays |
+| O2 治疗恒定流量 | 成人 2–80、儿童 2–30、新生儿 2–15 L/min | p3 |
+
+180 L/min 并非单纯来自波形误读。p5 同时存在性能上限与波形范围。旧档曾把“纠正误读”写成结论，本轮已改为三个字段分别保存，并与 O2 治疗流量隔离。
+
+## 通气模式与硬件
+
+容量模式包括 VC-CMV、VC-SIMV、VC-AC、VC-MMV；压力模式包括 PC-CMV、PC-SIMV+、PC-SIMV、PC-AC、PC-APRV、PC-PSV；自主呼吸支持包括 SPN-CPAP/PS、SPN-CPAP/VS、SPN-CPAP 与可选 SPN-PPS。
+
+V800 屏幕为 18.5 英寸、1366×768、16:9、玻璃面电容触摸。官方产品页另有 18.3 英寸表述，保留冲突，等待厂商澄清。
+
+电源为 100–240 V、50/60 Hz；最大 300 W；通气+显示约 100 W；加 GS500 约 180 W。通气单元约 16.5 kg、显示约 7 kg、台车约 34 kg；标称约 58.5 kg，最大允许总重 150 kg。
+
+## 报警、传感器与软件召回
+
+吸痰和预氧合期间，分钟通气量与脱管报警停用，必须连续观察患者。显性状态、时间限制与自动恢复是研发验收点。
+
+新生儿模式必须使用新生儿流量传感器；在新生儿模式使用呼气流量传感器会损害测量准确性。传感器与耗材配置不能脱离测量和报警验证。
+
+Z-1691-2021 的根因为 Software design，涉及通气单元重启、FiO2 高/低报警错误、SmartCare/PS 暂停撤机；18 台，Terminated。状态终止不等于问题未发生。MAUDE 168 条为品牌级报告数，不是故障率，也不与召回数计算比例。
+
+## 对研发团队的直接问题
+
+1. SmartCare 迁移是否有模型—代码双基准、数值容差、异常路径和运行时版本记录？
+2. 报警来源与 Autoset 如何防止不兼容阈值被自动套用？
+3. 服务器更新、NTP 和传感器校准失败时，治疗如何保持并安全回退？
+4. 参数模型是否明确设置、性能、显示、维护和续航字段，避免同名合并？
+5. 吸痰报警暂停是否具备强可见、超时和自动恢复机制？
+
+## 未解决
+
+最新正式 IFU 与地区配置、SmartCare 独立性能研究、完整配件 BOM、MAUDE 型号/UDI 级裁定、产品级专利、竞品同口径矩阵与屏幕尺寸澄清仍待补。当前更新不代表生产部署或 PDF 已重生成。
+
+## 来源
+
+主档现有 14 条来源，研究包有 26 项关键参数。V13/V14 是 K253647/K222024 的 FDA 原始 PDF；V05 是 Dräger 官方 datasheet；V08 是越南 MOH 托管的 3.1n IFU 镜像。全部 PDF 页码按各文件注明的物理页或印刷页读取，不混用。

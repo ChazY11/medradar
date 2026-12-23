@@ -73,6 +73,10 @@ inventory:
     # the content is still classified, so a restricted binary format under this path
     # would still fail. The radar's raw runtime store lives in gitignored data/radar/.
     - "docs/radar/evidence/*"
+    # SURGICAL FLAGSHIP RESEARCH 001: derived dossiers and short evidence excerpts
+    # generated from public sources and reviewed in the PR diff. No third-party
+    # full document, restricted binary database or raw archive is committed.
+    - "docs/data/surgical-flagships/*"
   data_extensions:
     - .csv
     - .tsv

@@ -1,54 +1,63 @@
-# Masimo Root 多参数患者监护平台 · 专业出版稿 v1
+# Masimo Root 9695 多参数患者监护平台 · 专业出版稿
 
-> 技术档案 · 2026-12-19。技术档案：[结构化技术档案（JSON）](../../data/flagship/10-MASIMO-ROOT.research-package-v1.json)；媒体索引：[图片来源索引（JSON）](../../data/flagship/10-MASIMO-ROOT.media-index.json)。
+> 证据截止：2026-12-23。精确目标为 Root 9695／UDI 00843997011907、00843997013666。结构化主档：[产品 JSON](../../data/flagship/10-MASIMO-ROOT.json)；研究包：[research package](../../data/flagship/10-MASIMO-ROOT.research-package-v1.json)。
 
-## 30秒管理层摘要
-Masimo Root 是模块化患者监护与连接平台（Product Code MWI；K151644/K142394）。K151644（2016-02-12）相对主 predicate K142394（2014-11-25）新增内部 NIBP 与温度模块；Root 本体是用户界面、模块控制和网络 pass-through。K151644 p13 明确 Root 本体没有临床性能测试。MAUDE 245 条为品牌/制造者层；openFDA 召回查询无匹配。
+## 30 秒摘要
 
-## 5分钟技术概览
-Root 可连接并显示来自内部和外部模块的监护信息；K151644 p7 列出的参数包括 SpO2、脉率、SpCO、SpMet、SpHb、RRa、麻醉/呼吸气体、脑状态等；K151644 p3–5 列出 ISA CO2/AX+/OR+ 旁流气体模块、NIBP 模块适用人群（新生儿至成人）等。
-K151644 p11 明确 Root 是已连接模块的用户界面/显示/控制，并可作为连接设备与网络系统之间的 pass-through。可选模块包括 Radical-7 Pulse CO-Oximeter、Radius-7 Wearable Pulse Oximeter、ISA 旁流气体模块，以及通过 Masimo Open Connect (MOC-9) 端口扩展的模块。
+Root 9695 是带内置 NIBP 和温度模块的患者监护主机，但不是一台“内置全部测量”的设备。SpO2 等来自 Radical-7 或 Radius-7，CO2 和 EEG/PSI 来自 ISA 或 SedLine/MOC-9。Root 的核心价值是显示、控制、报警、数据中转与模块生态。
 
-## 20分钟以上深入研究
-### 1. 监管与predicate
-- K142394（2014-11-25）：Root Monitoring System and Accessories 原始清关。
-- K151644（2016-02-12；dated 2016-01-13；received 2016-01-15）：Masimo Root Vital Signs Monitoring System and Accessories；21 CFR 870.2300 Cardiac Monitor；Class II；Product Codes MWI、DXN、DQA、FLL。
-- K151644 p8/p12：与主 predicate K142394 相同，但新增内部温度模块与内部 NIBP 模块，并连接相应患者应用部分。
-- K151644 p9 规格：尺寸11×10.5×5.5 in（27.9×26.7×14 cm）；重量3.37 kg；工作温度0–50°C；储存-40至70°C；湿度10–95%非冷凝；连续运行。
-- UDI 多配置：9515（Root™；UDI 00843997008280/00843997013642）、9695（NIBP+Temp；00843997011907/00843997013666）、9904（UHS Root NIBP, Temp, ISA NomoLine Capnography Kit；00843997014151）、9905（UHS Root NIBP, Temp Kit；00843997014168）；配件 ISA AX+Root 4376（00843997012904）。
+监管链也已拆清：K142394 以 K140188 为直接 predicate 并新增 Radius-7；K151644 再新增内部温度和 NIBP。两份文件均未以 Root 临床试验支持实质等同。不能把外接模块的研究结果写成 Root 整机疗效。
 
-### 2. 验证与临床证据边界
-- K151644 p13：alarm testing IEC 60601-1-8；usability testing per FDA Human Factors draft guidance；software verification per FDA Software guidance；**Clinical Testing Not applicable**——Root 本体没有临床性能测试。
-- 因此 Root 平台的价值与证据主要是模块/接口/报警/软件/可用性及 predicate 实质等同，不是 Root 整机临床终点。各模块（NIBP、Temp、SpO2、CO2等）有各自清关资料，需独立核对。
+## 精确配置与身份
 
-### 3. 上市后
-- MAUDE 品牌/制造者 Root + Masimo：245条（Death 2 / Injury 2 / Malfunction 241）；抽样100条：Malfunction98/Injury1/Death1，型号9695 64、9515 18、25062 3、26224 3等；为品牌/制造者层，混合配置，报告数不是发生率；Death非裁定因果。
-- openFDA 对 Masimo Root 召回查询无匹配；仅是已执行查询阴性，不证明不存在召回。
+制造商为 Masimo Corporation；型号 9695；UDI-DI 00843997011907 / 00843997013666；Product Code MWI；非无菌、非一次性、Rx。UDI 只说明标签未包含 MRI Safety 信息，不能解读为 MR Safe。
 
-### 4. 研发问题
-1. **Root本体有临床性能证据吗？** 没有；K151644 p13 说明无Root临床性能测试；SE依靠predicate K142394、模块/报警/可用性/软件测试。不能把模块性能写成Root整机临床结果。
-2. **K151644相对K142394新增什么？** 内部温度与内部NIBP模块；Root本体作为用户界面与网络pass-through；外部ISA/Radical-7/Radius-7/MOC-9模块扩展。竞争/研发对比需把平台连接能力与具体参数模块分开。
-3. **MAUDE 245/召回阴性怎么解读？** 品牌层混合多配置与模块；不能定位9515/9695某型号；报告非发生率；召回查询阴性非不存在。先选定目标配置再建立证据。
+内置功能为 NIBP 和温度。SpO2、SpCO、SpMet、SpHb、RRa 由 Radical-7 或 Radius-7 等外接设备提供；CO2/麻醉气体来自 ISA，EEG/PSI 来自 SedLine/MOC-9。地区、软件、订单和随附物料仍需按实际配置核对。
 
-### 5. 未知与缺口
-单一目标配置/地区；全部模块清单/兼容性；各模块独立临床/工程验证与软件版本；Root-specific临床证据（无）；专利与竞品同口径矩阵；MAUDE UDI/配置级逐条审计；完整IFU/技术手册。
+## 监管演进
 
-## 2026-12-20 官方 IFU/宣传册核验
-- Masimo Root Operator's Manual lab-9274g（172页）p11–12 预期用途/兼容模块（Radical-7、ISA、Radius-7、SedLine）；p136 接口（Ethernet×1、Nurse Call×1、MOC-9×3、USB2.0×2、Iris×4、NIBP×1、Temperature×1）；p138 电源（100–240VAC 47–63Hz 180VA max、10.8V Li-ion、4h、工作温度10–40°C）；p139 显示（10.1in、1280×800、TFT LCD、多点触控P-Cap）与Wi-Fi/蓝牙/加密。
-- 官方宣传册 plm-11662d p8：尺寸27.94×26.67×13.97cm、重量<8lb(3.63kg)、功耗65W max；与IFU 180VA/10–40°C存在版本/口径差异，保留冲突。
-- Root-specific 临床证据仍无；模块数据不外推。
+K142394 的直接 predicate 是 K140188，新增可连接 Radius-7，并保留 Radical-7、ISA、SedLine 与 Patient SafetyNet 网络能力。K151644 以 K142394 为主 predicate，新增内部温度和 NIBP 模块，并将相应患者应用部分接入 Root。
 
+K151644 还给出内部模块的技术来源：温度模块对应 Welch Allyn Spot Ultra/LXi（K101680），NIBP 模块对应 Zoll R Series（K090989）。这证明既有模块整合路径，不证明 Root 获得这些平台的全部功能或临床结果。
 
-## PubMed 检索复核（2026-12-20）
-- Masimo Root 查询被 PubMed 翻译为 masimo AND plant roots；Masimo AND Root AND monitoring 36 条主要为 Masimo 脉搏血氧/可穿戴研究。
-- 未识别 Root 平台产品级临床验证；模块数据不等于 Root 整机临床结局。
+## 平台、模块、传感器与许可
 
+Root 显示并控制外接模块，提供声光报警，并通过有线或无线网络转发数据。模块断开后，相应测量不再显示。Root 的临床证据不能替代每个模块自己的验证。
 
----
+厂商目录镜像列出 SedLine 9513 套件、RD SedLine patient cable 4298 等部件候选。它们用于建立模块/线缆/传感器分层，不代表 2026 年最新兼容清单，也不代表订单必然随附。
 
-## 来源与可追溯性
+软件方面，Sketch 9899 用于网络配置；Trace 9853 用于数据下载与报告，需要激活，许可一年；Trace Renewal 4330 用于续期。数据格式、波形完整性、当前版本兼容和许可成本不能从目录推断。
 
-- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/10-MASIMO-ROOT.json)（8 条，含 A–E 证据等级与链接）；技术档案见 [技术档案](../../data/flagship/10-MASIMO-ROOT.research-package-v1.json)；媒体索引见 [图片来源索引](../../data/flagship/10-MASIMO-ROOT.media-index.json)。
-- 本文的数字、证据类型与适用边界以结构化技术档案与主档来源为准；本文不替代医学、法律或投资判断。
+## ISA 模块与系统标签冲突
 
-- 20 分钟深读：[deep-read-20min.md](deep-read-20min.md)
+K142394 允许 ISA CO2 模块本身用于道路救护车；K151644 与 Root 手册却限制 Root＋ISA 组合不用于道路救护车。两者并不矛盾，只是适用对象不同：一个是模块，一个是完整系统。
+
+院前和转运产品必须按系统组合验证供电、机械、报警和网络条件，不能用模块自己的移动环境标签替代整机标签。
+
+## 规格与版本边界
+
+操作手册给出：10.1 英寸、1280×800、24-bit RGB、多点 P-Cap；Ethernet 10/100 ×1、Nurse Call ×1、MOC-9 ×3、USB 2.0 ×2、Iris ×4、NIBP ×1、Temperature ×1；100–240 VAC、47–63 Hz、180 VA max；10.8 V Li-ion、约 4 小时续航与最长 4 小时充电；工作 10–40°C、储运 −20–50°C。
+
+K151644 另列 0–50°C 工作；宣传册列 65 W max 和 <8 lb（3.63 kg），K151644 列 3.37 kg。180 VA 与 65 W 不是同单位，3.37 与 3.63 kg 也涉及版本或附件口径。保留差异，不合并成单一“准确值”。
+
+## 临床与上市后边界
+
+K142394 与 K151644 均未以 Root 临床试验支持实质等同。模块/传感器研究不能自动成为 Root 平台的独立临床结局。
+
+MAUDE 245 条混合 Root 多配置，不是 9695 的故障率；Death 是报告类型，不是因果裁定。openFDA 召回查询无匹配只是查询阴性，不证明全球无召回。PubMed 将 Root 扩展到 plant roots，返回的血氧/可穿戴研究不能未经全文核对就归到 Root。
+
+## 研发问题
+
+1. 主机是否把内置测量、外接模块、传感器、线缆和软件许可分别建模？
+2. 模块断开、网络中断或许可过期时，界面如何提示，数据如何降级保存？
+3. 系统标签是否覆盖每个主机＋模块＋传感器组合，而不是只验证单模块？
+4. 规格差异是否绑定版本、附件和测试条件，避免用 65 W/180 VA 或不同重量做错误比较？
+5. 数据导出工具能否提供所需波形、数值、时间同步和审计元数据，而不只提供一个导出按钮？
+
+## 待补
+
+9695 实际订单、软件版本、地区和随附物料；外接模块最新 IFU 与独立临床证据；规格差异澄清；产品级专利、同口径竞品和 MAUDE 配置级审计。当前更新不代表生产部署或 PDF 已重生成。
+
+## 来源
+
+主档现有 10 条来源，研究包有 19 项关键参数。R10 为 K142394 的 FDA 原始文件，R05 为 K151644，R07 为 Root 操作手册，R01 为 UDI，R09 为第三方托管的 Masimo 产品目录。目录镜像只作配置和部件候选，最新 IFU 与订单配置优先。

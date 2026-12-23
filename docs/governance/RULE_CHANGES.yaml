@@ -88,3 +88,10 @@ changes:
     reason: "Founder-directed MedRadar fleet-200 media task (2026-12-22): classify docs/flagship-fleet/** under a dedicated flagship_product_media source so the 200 per-product media-index manifests and provenance-tagged official/FDA media assets pass check_licence. No existing gate or source classification is weakened."
     paths:
       - docs/governance/DATA_LICENSES.yaml
+  - change_id: RC-0010
+    date: "2026-12-23"
+    decision_id: GOV-0010
+    approved_by: ChazY11
+    reason: "Founder-directed MEDRADAR PHASE II surgical flagship research: exempt derived dossiers under docs/data/surgical-flagships/* from per-file inventory, matching RC-0002. The files contain MedRadar-authored analysis, identifiers, source links and short evidence excerpts, not third-party full documents or restricted binary data. Content classification and restricted-format rejection remain unchanged."
+    paths:
+      - docs/governance/DATA_LICENSES.yaml

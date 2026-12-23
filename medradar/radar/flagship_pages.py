@@ -21,6 +21,10 @@ SLUGS = {
     "08-HUGO-RAS": "hugo-ras",
     "09-HARMONIC-1100": "harmonic-1100",
     "10-MASIMO-ROOT": "masimo-root",
+    # Kimi Agent02 (PR #2238): three new flagship dossiers merged 2026-12-23.
+    "11-GE-B125M": "ge-b125m",
+    "12-PHILIPS-MX430": "philips-mx430",
+    "13-MINDRAY-EPM10": "mindray-epm10",
 }
 _NAME_TO_SLUG = {v: k for k, v in SLUGS.items()}
 _CACHE: dict[str, object] = {}
@@ -267,6 +271,7 @@ _SLUGS={
  "micra-av2":"02-MICRA-AV2","triclip-g4":"03-TRICLIP-G4","evoque":"04-EVOQUE",
  "voluson-signature-20":"05-VOLUSON-SIGNATURE-20","intellivue-mx850":"06-INTELLIVUE-MX850",
  "evita-v800":"07-EVITA-V800","hugo-ras":"08-HUGO-RAS","harmonic-1100":"09-HARMONIC-1100","masimo-root":"10-MASIMO-ROOT",
+ "ge-b125m":"11-GE-B125M","philips-mx430":"12-PHILIPS-MX430","mindray-epm10":"13-MINDRAY-EPM10",
 }
 try:
     _fleet_index_data = json.loads((_FLEET_DIR / "INDEX.json").read_text(encoding="utf-8"))
@@ -300,6 +305,12 @@ def _portfolio():
     data = _load("PORTFOLIO") or {}
     rows = [r for r in (data.get("rows") or []) if isinstance(r, dict)]
     rows.extend(r for r in _FLEET_ROWS if isinstance(r, dict))
+    # PHASE II: dossiers merged into docs/data/flagship but not listed in PORTFOLIO.json (Kimi 11/12/13)
+    # still get an index card and a route — SLUGS is the registry of flagship products.
+    _seen = {str(r.get("file") or "") for r in rows}
+    for _fid in SLUGS:
+        if _fid not in _seen:
+            rows.append({"file": _fid})
     return rows
 
 def _company(data) -> str:
@@ -695,6 +706,10 @@ def _index_cards(rows, focus="", cat=""):
             tag = '<span class="fp-tag">研究更新中</span>'
             link = '<span class="fp-card-link fp-card-link--muted">尚未发布公开产品页</span>'
             cls = "fp-card fp-card--pending"
+        # PHASE II (research handoff): the fleet batch is an L1 automatic draft, never framed as expert-reviewed.
+        # The existing status tag keeps its wording (tests pin it); the level badge is added beside it.
+        if fid in _FLEET_IDS:
+            tag += '<span class="fp-tag">L1 · 自动核验草稿（未人工复核）</span>'
         visual = _card_visual(fid, slug=slug, title=title)
         model_txt = _g_model_text(ident)
         reg_txt = _clean(ident.get("k_numbers") or ident.get("k_number") or ident.get("pma") or "—")
@@ -2273,7 +2288,7 @@ def generic_product_html(name: str) -> str:
    <p class="fp-hero-company">{_e(company)}</p>
    <h1>{_e(title)}</h1>
    <p class="fp-sub">{_e(title_en)}</p>
-   <p class="fp-small" style="margin:4px 0 0">状态：<b>{_e(status_label)}</b> · 数据核验 {_e(verified)} · {len(sources)} 条原始来源 · 关键参数 {len(kp)} 项 · 技术档案完整保留证据边界</p>
+   <p class="fp-small" style="margin:4px 0 0">状态：<b>{_e(status_label)}</b>{' · <b>L1 · 自动核验草稿（未人工复核）</b>' if name in _FLEET_IDS else ''} · 数据核验 {_e(verified)} · {len(sources)} 条原始来源 · 关键参数 {len(kp)} 项 · 技术档案完整保留证据边界</p>
    <p class="fp-hero-one">{_e(hero_fact)}</p>
    <div class="fp-keygrid">{keygrid}</div>
    <div class="fp-actions"><a class="fp-btn" href="#fp-specs">查看技术参数</a><a class="fp-btn fp-btn--ghost" href="#fp-principle">工作原理与结构</a><a class="fp-btn fp-btn--ghost" href="#fp-evidence">原始证据中心</a><a class="fp-btn fp-btn--ghost" href="/flagship">返回旗舰中心</a><a class="fp-btn" href="/flagship/{_e(slug)}/report.pdf">下载中文报告 PDF ↓</a><button type="button" class="fp-btn fp-btn--ghost" onclick="window.print()">打印本页</button></div>

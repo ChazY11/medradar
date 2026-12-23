@@ -1,69 +1,83 @@
 # Medtronic Micra AV2 · 20 分钟深读稿
 
-> 版本：2026-12-20；证据口径：`02-MICRA-AV2.research-package-v1.json` + `02-MICRA-AV2.json`。旧 Micra TPS 数据不归到 AV2；MAUDE 报告数不是发生率；厂商寿命为建模声明。
+> 版本：2026-12-23。精确目标为 MC2AVR1／UDI 00763000078645。M18 是 FDA 原始 PMA 网页，不是 S161 批准信或 SSED；M20 多项算法和寿命表述依赖厂商未发表资料；M21 只适用于旧 MC1AVR1。
 
 ## 0. 三层阅读路径
 
-- **30 秒**：Micra AV2（MC2AVR1）是 Medtronic 无导线起搏器，PMA P150033 / S161（2023-04-20）；VDD 心房机械感知；约 0.8 mL、1.75 g；MR Conditional（SureScan ≤3T 厂商片段）；AV2 专属已发表证据以综述/建模/病例报告为主，仍缺已完成的大规模随机/长期对照结果。
-- **5 分钟**：区分 P150033B（2016 旧 Micra TPS）与 S161（AV2 新模型）；理解物理规格、寿命声明、AV2 文献与在研试验；区分品牌 MAUDE 与植入物本体/软件召回。
-- **20 分钟**：继续读尺寸/材料线索、临床证据等级、MAUDE/召回边界、三问研发与未知项。
+- **30 秒**：Micra AV2 是右心室无导线 VDD 起搏器。本轮补齐监管原始网页、官方适应证／禁忌证和四项算法变化，但没有把工程变化写成临床优效。
+- **5 分钟**：读 S161 边界、VDD／VVIR 与右心室限制、Auto+ A3、模式切换、Auto PVAB、自动设置，以及旧型号证据隔离。
+- **20 分钟**：继续核对规格冲突、寿命模型、临床出版物、MAUDE／软件召回和研发验证需求。
 
 ## 1. 身份与监管
 
-- 制造商：Medtronic, Inc.；品牌/型号：Micra AV2 / **MC2AVR1**；UDI-DI **00763000078645**（GS1 Primary）；描述：TPS MC2AVR1 MICRA AV2 US。
-- PMA：P150033；**S161 于 2023-04-20 批准** Micra VR2/AV2 新型号（openFDA PMA，M02，A 级）；Product Code **PNJ**；Leadless pacemaker；21 CFR 870.3610；Class 3。
-- UDI 属性：Sterile、single use、Rx、MR Conditional；public version 2026-05-06（M01，A 级）。
-- 注意：openFDA UDI is_combination_product=true 为原始字段值，需结合实际 IFU/法规解释，目前不据此下结论。
+制造商 Medtronic, Inc.；型号 MC2AVR1；UDI-DI 00763000078645；描述 TPS MC2AVR1 MICRA AV2 US；PNJ；Class 3；21 CFR 870.3610。UDI 为无菌、一次性、Rx、MR Conditional，公开版本日期 2026-05-06。
 
-## 2. 物理规格与寿命声明（C 级厂商来源）
+P150033/S161 于 2023-04-20 批准 Micra VR2 与 AV2。M18 原始网页另给出：2022-11-04 收到、Normal 180 Day Track、Labeling Change - Indications/instructions/shelf life/tradename、Combination Product Yes、PCCP No。
 
-- 体积 **0.8 mL**；质量 **1.75 g**；长度 **25.9 mm**；外径 **6.7 mm / 20.1 Fr**（Medtronic 官方产品页片段，M16）。
-- 电池：Lithium-hybrid CFx silver vanadium oxide（官方规格片段，C 级）。
-- MRI：MR Conditional；SureScan 官方片段称 **≤3T，包括 low-field MRI**（M12/M16，C 级）；完整 MRI 条件/扫描时长/部位仍待 IFU 原文。
-- 寿命（厂商声明）：projected median longevity nearly **16–17 years**；>80% projected to need one device for life（brochure 片段，M17，C 级）。这是模型声明，不是临床随访结果；依赖起搏比例、振幅、阻抗等条件；不得写成实测寿命。
+S161 批准信和 SSED 仍未取得。常规 P150033S161A/B PDF 路径没有返回有效文件；不能用 2016 年 P150033B 顶替 S161 的临床审查内容。
 
-## 3. 临床证据：legacy 与 AV2 专属必须分开
+## 2. 官方适应证、禁忌证和警告
 
-- **legacy P150033B（2016 旧 Micra TPS，非 AV2）**：744 例入组/725 例尝试/719 例植入；6 个月 adequate PCT 292/297 = **98.3%**（M04，A 级）。这是前代平台数据，不能归到 AV2。
-- AV2 专属已发表文献（2026-12-20 PubMed 核实，详见 publications）：
-  1. 2024 Heart International 叙述性综述（PMID 39885931；DOI 10.17925/HI.2024.18.2.3）；
-  2. 2025 Cardiovascular Engineering and Technology 虚拟患者 AVS 算法建模（PMID 40425938；DOI 10.1007/s13239-025-00783-0）；
-  3. 2025 Future Cardiology 装置寿命建模（PMID 40671373；DOI 10.1080/14796678.2025.2527466）；
-  4. 2025 HeartRhythm Case Reports 单例病例（PMID 40951655；PMC12432903；2025;11(7):621–625；DOI 10.1016/j.hrcr.2025.04.003）；
-  5. 2026 Journal of Cardiology Cases 固定爪（tine）断裂迁移病例（PMID 42395938）；
-  6. 2026 EHJ Case Reports 取出界面内镜病例（PMID 42281567）。
-- 结论边界：以上为综述、建模或单例病例报告；无已完成的大规模 AV2 专属随机对照或长期前瞻性对照结果；病例报告不能用于计算发生率或疗效比较。
-- 在研试验（注册信息，不是结果）：
-  - NCT07356505（EMAV2，RECRUITING，150 例，UZ KU Leuven）；
-  - NCT07344961（DANCE AFIB，RECRUITING，50 例，Northwell Health）。
-- 研发启示：对外宣称应把 AV2 表述为工程迭代 + VDD 算法，而不是引用旧平台 98.3% 当作 AV2 疗效。
+M19 官方网页已完整读取，不再依赖截断片段：
 
-## 4. 上市后：MAUDE 与召回要分层归因
+- VDD 起搏；静息 AV 同步，高活动 VVIR。
+- 高度 AV block 可分为无 AF、伴阵发性 AF、伴持续性 AF 但仍计划恢复窦律三类情形。
+- 仅用于右心室；AV 同步受患者状况、活动和高窦率影响。
+- 禁忌证涉及 7.8 mm／23 Fr 导入鞘或右侧植入条件、机械三尖瓣、其他植入器械干扰、12.5 cm 内遥测不足，以及肝素、材料、造影剂和激素相关风险。
+- EOS 后可关闭并留置，或在未包裹时取出；包裹后取出困难。失活 Micra 与主动器械共同植入的临床 EMI／物理相互作用尚未完成临床测试，网页只提供台架支持。
+- 机械振动可干扰心房机械感知并造成 AV 同步丢失。
 
-- 品牌 MAUDE（Micra AV2）共 **3,438 条**：Death 200、Injury 1,358、Malfunction 1,880（M08，B 级）；这是品牌层报告，不全是 MC2AVR1，不能当作 AV2 专属发生率；Death 为报告类型而非因果裁定。
-- 抽样前 100 条型号：MC2AVR1 89 / MC2AVR1-DELSYS 11（研究包记录）。
-- 召回 **Z-2127-2025 / Z-2128-2025**（M09）：主题为 SmartSync 软件电重置提示显示错误；组件含 **Micra VR2 AV2 application D00U022**；这是软件应用召回，不是 AV2 植入本体失效召回。
-- 单例 MDR 18669092：MC2AVR1，事件日期 2024-01-29；为单例报告，无裁定因果。
-- 边界：不能把品牌层 MAUDE 全部归因 AV2；不能把 SmartSync 软件召回当作植入物本体失效；MAUDE 是报告数据库。
+23 Fr 是导入鞘条件，不能与 AV2 本体 20.1 Fr 外径混写。网页标签仍不替代完整 IFU 和 MRI technical manual。
 
-## 5. 竞品边界
+## 3. AV2 四项算法变化及证据边界
 
-- Abbott AVEIR VR/AR/DR 为同领域无导线起搏器竞品（M14/M15）。
-- 不做跨试验疗效比较；不把 AVEIR 或旧 Micra TPS 研究外推到 AV2。
+### 3.1 Auto+ A3 Threshold
 
-## 6. 研发问题（研究包 rd_questions）
+M20 称 AV2 使用滤波后的真实 A3 振幅自动设置 A3 阈值，使其高于 A3、低于 A7。旧 AV 在高窦率下可能把阈值调得过高，造成 A7 欠感知。该机制描述适合转化为信号滤波和阈值测试，但底层标为 Medtronic unpublished data。
 
-1. **Micra AV2 是否有 AV2 专属临床证据？** 有 AV2 专属综述/建模/病例报告（2024–2026），但无已完成的大规模随机/长期对照结果；legacy P150033B 98.3% 不能归 AV2；EMAV2/DANCE AFIB 仍招募中。
-2. **品牌 3,438 条 MAUDE 和 SmartSync 召回怎么归因？** 品牌层 MAUDE 混合型号，不能全归 MC2AVR1；Z-2127/Z-2128 是 SmartSync 软件电重置提示显示错误（组件 Micra VR2 AV2 application D00U022），不是植入物本体召回。
-3. **0.8 mL/1.75 g 和 16–17 年寿命能直接支撑优势宣称吗？** 物理尺寸为官方产品片段（C 级）；16–17 年/80% 一生一枚为厂商模型声明，依赖起搏条件，无独立 AV2 长期随访；竞品对比需标注来源与假设。
+### 3.2 AV conduction mode switch
 
-## 7. 证据等级与未知项
+旧 AV 从 VDD 切换到固定低限 40 bpm 的 VVI；AV2 的低限可编程 40–70 bpm，标称 50 bpm。综述认为这可增加灵活性，但真实 AV 同步和症状获益仍需研究，不能直接视为已证实结局。
 
-- A 级：openFDA UDI、PMA P150033/S161、P150033B SSED（legacy TPS）、召回记录；
-- B 级：MAUDE 品牌汇总；PubMed 文献为同行评议证据，但类型为综述/建模/病例报告；
-- C 级：Medtronic 官方产品页/规格页/宣传册片段（物理规格、SureScan ≤3T、寿命声明）；
-- 未知项：完整 S161 SSED/批准信原文；AV2 专属长期真实世界/随机对照结果；完整 IFU/Reference Manual、MRI 条件完整句、适应证/禁忌证；MC2AVR1 UDI 级 MAUDE 逐条审计；SmartSync 修复版本/验证；专利与竞品同口径矩阵。
+### 3.3 Auto PVAB 与 135 bpm
 
-## 8. 一页结论
+AV2 上限跟踪可至 135 bpm，旧 AV 为 115 bpm。Min PVAB 可至 425 ms，PVAB switch rate 标称 90 bpm。需要升高患者心率，确认最短 PVAB 仍能 blank A2。425 ms 并非人人适用，135 bpm 也不是无条件保证。
 
-Micra AV2 的监管与物理规格线索清晰，但临床证据层级必须分清：legacy TPS 数据不能归 AV2；AV2 专属文献目前主要是综述、建模与单例病例；厂商寿命为模型声明；MAUDE/召回需区分品牌层、软件应用与植入物本体。完整 S161/IFU/长期对照结果是下一步关键缺口。
+### 3.4 自动心房感知设置
+
+AV2 更新 A3/A4 滤波与自动设置。综述转述首次随访手动编程需求减少超过 50%，来源仍为厂商未发表资料。没有研究设计、样本和对照细节，不能作为独立工作流优效证据。
+
+## 4. 旧型号证据为什么必须隔离
+
+P150033B 的 legacy Micra TPS IDE：744 入组、725 尝试、719 成功植入；6 个月 adequate PCT 292/297＝98.3%。这些数字不属于 AV2。
+
+M21 是 11 名欧洲专家的旧 Micra AV 编程共识。正文明确：建议只适用于 MC1AVR1，AV2 未被专家组讨论。旧型号关闭 Auto A3 Threshold 等建议不能直接套到具有 Auto+ A3 的 AV2。
+
+AV2 精确型号出版物共 6 篇：2024 综述、2025 两项建模、2025–2026 三篇病例报告。它们能提供工程线索或单例风险信号，不能证明大型临床优效或计算发生率。NCT07356505 与 NCT07344961 的注册信息也不是结果。
+
+## 5. 物理规格与寿命模型
+
+官方订购信息：0.8 mL、1.75 g、25.9 mm、6.7 mm／20.1 Fr；Lithium-hybrid CFx silver vanadium oxide 电池。官方性能页另列 Volume 1 cc，保留冲突，不按四舍五入擅自消解。
+
+M06 的分档估算以 VVI、右室、0.24 ms、60 bpm、100% 起搏及 500／700 Ω 等条件为基础：1.0 V 为 15.3／16.3 年，2.0 V 为 9.8／11.3 年，2.5 V 为 7.6／9.0 年。M20 的 15.6 年是另一综述口径，底层为厂商未发表模型。所有数值都不是患者实测寿命。
+
+MR Conditional 和 SureScan ≤3T 片段不能代替完整场强、SAR、线圈、患者体位和扫描流程条件。
+
+## 6. MAUDE 与召回
+
+2026-12-19/20 快照中，`device.brand_name:"Micra AV2"` 为 3,438 条：Death 200、Injury 1,358、Malfunction 1,880。抽样前 100 条为 MC2AVR1 89、MC2AVR1-DELSYS 11。该查询不是单 UDI／REF 审计，报告数不是发生率，Death 不是因果裁定。
+
+Z-2127-2025／Z-2128-2025 涉及 SmartSync 软件 electrical reset 提示显示错误，组件含 Micra VR2 AV2 application D00U022。它们是配套软件更正，不是 AV2 植入物本体召回。旧 MC1VR01 的 Z-2492／Z-2493-2019 也不归 AV2。
+
+## 7. 研发验证问题
+
+1. Auto+ A3 是否覆盖 A7、高窦率、机械振动、不同向量和低振幅患者？
+2. 40–70 bpm 模式切换如何同时评价 AV 同步、起搏比例、症状与寿命？
+3. Min PVAB 和 90 bpm 切换点如何按 A2 时序验证，怎样防止过感知？
+4. 自动设置减少人工编程的终点、样本和对照是什么，能否独立复现？
+5. EOS、包裹、取出与共同植入如何进入系统风险文件？
+6. 23 Fr 导入鞘、20.1 Fr 本体和遥测 12.5 cm 是否被数据模型分成不同字段？
+
+## 8. 未知项
+
+S161 批准信／SSED、完整 IFU 与 MRI 手册、AV2 算法独立临床验证、MC2AVR1 配置级 MAUDE、SmartSync 修复版本、专利、同口径竞品和 US/OUS 配置仍待补。当前研究更新不代表已部署或重生成 PDF。

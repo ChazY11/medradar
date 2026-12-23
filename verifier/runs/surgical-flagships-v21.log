@@ -1,0 +1,14 @@
+
+=== 2026-12-23T15:49:36+08:00 command=python3 verifier/v21/verify.py (sonopet missing-artifact baseline) ===
+{
+  "verifier": "v21",
+  "metrics": {
+    "products": 9,
+    "parameters": 97,
+    "sources": 84
+  },
+  "errors": [
+    "missing docs/data/surgical-flagships/sonopet-iq.json"
+  ]
+}
+exit_code=1

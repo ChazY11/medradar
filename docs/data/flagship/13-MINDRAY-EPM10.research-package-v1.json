@@ -1,0 +1,635 @@
+{
+  "schema": "flagship-002.research-package.v1",
+  "contract_compatibility": {
+    "contract_version": "flagship-001.contract.v1",
+    "ui_schema": "flagship-001.ui.v1",
+    "note": "New evidence-traceable dossier for Mindray ePM10"
+  },
+  "product_id": "FLAGSHIP-001-13",
+  "slug": "mindray-epm10",
+  "generated_at": "2026-12-23T07:30:00+08:00",
+  "title_zh": "Mindray ePM10 模块化患者监护仪",
+  "title_en": "Mindray ePM10 Modular Patient Monitor",
+  "executive_summary_zh": "ePM10新档锁定UDI 06936415927196与K200015 V2。论文VT检出44/57=77.2%，高优先级假报警324/205h=1.58/h，仅属同步ECG回放。当前ePM 10M/12M/15M和K260098后续补充不用于解释V2。精确品牌MAUDE查询无匹配，只作查询阴性。",
+  "technical_intro_zh": [
+    "ePM10是Mindray模块化患者监护仪。K191769给出基础平台，K200015与论文V2一致，UDI确认身份和MR Unsafe。",
+    "论文的44/57与1.58/h必须绑定V2、设置和同步ECG回放，不能归到当前ePM 10M或iPM12。",
+    "当前家族页面、K260098后续补充和精确品牌MAUDE阴性分别记录。V2原始IFU和独立验证仍是主要缺口。"
+  ],
+  "identity": {
+    "manufacturer": "Shenzhen Mindray Bio-Medical Electronics Co., Ltd.",
+    "brand": "ePM 10",
+    "product_family": "ePM Series Patient Monitors",
+    "specific_model": "ePM 10",
+    "udi_di": "06936415927196",
+    "product_code": "MHX",
+    "mri_safety": "MR Unsafe",
+    "sterile": false,
+    "single_use": false,
+    "paper_tested_configuration": {
+      "model": "ePM 10",
+      "software": "V2",
+      "source_ids": [
+        "E04"
+      ]
+    },
+    "source_ids": [
+      "E01",
+      "E02",
+      "E03",
+      "E04"
+    ]
+  },
+  "key_parameters": [
+    {
+      "parameter": "精确UDI身份",
+      "value": "ePM 10；UDI-DI 06936415927196；MHX；MR Unsafe；非无菌、非一次性",
+      "applies_to": "Mindray ePM10",
+      "condition": "openFDA UDI ePM 10 Patient Monitor — 06936415927196",
+      "source_ids": [
+        "E01"
+      ],
+      "evidence_grade": "A",
+      "status": "fact",
+      "claim_id": "MINDRAY-EPM10-C001",
+      "parameter_name_en": "UDI identity",
+      "applicable_model": "Mindray ePM10",
+      "applicable_conditions": "E01；UDI identity",
+      "primary_source_id": "E01",
+      "primary_source_url": "https://api.fda.gov/device/udi.json?search=identifiers.id:06936415927196&limit=1",
+      "source_type": "udi_registry",
+      "document_title": "openFDA UDI ePM 10 Patient Monitor — 06936415927196",
+      "document_version": null,
+      "page_number": null,
+      "section": "UDI identity",
+      "original_excerpt": "version_or_model_number: ePM 10; identifiers Primary GS1 06936415927196; product code MHX; mri_safety MR Unsafe",
+      "chinese_explanation": "UDI直接确认ePM 10身份，不能把ePM 10M或iPM12混作同一型号。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于产品主数据、注册身份和配置追溯。"
+    },
+    {
+      "parameter": "K191769基础平台",
+      "value": "2019-10-31清除，含ePM 10/ePM 12/ePM 15/ePM 10M/ePM 12M/ePM 15M；PAWP仅成人/儿科，C.O.仅成人",
+      "applies_to": "Mindray ePM10",
+      "condition": "FDA K191769 original 510(k) — ePM Series Patient Monitors",
+      "source_ids": [
+        "E02"
+      ],
+      "evidence_grade": "A",
+      "status": "fact",
+      "claim_id": "MINDRAY-EPM10-C002",
+      "parameter_name_en": "Base platform and patient limitations",
+      "applicable_model": "Mindray ePM10",
+      "applicable_conditions": "E02；Base platform and patient limitations",
+      "primary_source_id": "E02",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf19/K191769.pdf",
+      "source_type": "regulatory_original",
+      "document_title": "FDA K191769 original 510(k) — ePM Series Patient Monitors",
+      "document_version": "2019 / K191769",
+      "page_number": null,
+      "section": "Base platform and patient limitations",
+      "original_excerpt": "The PAWP monitoring is intended for adult and pediatric patients only; C.O. monitoring is intended for adult patients only",
+      "chinese_explanation": "基础平台的人群限制来自原件，不能从家族名称推断全部人群或参数。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于适应证、患者分层和平台代际分析。"
+    },
+    {
+      "parameter": "K200015 V2适应证与使用边界",
+      "value": "2020-06-08；增加新生儿心律失常适应证；保留PAWP/C.O.限制；非直升机运输、医院救护车或家庭使用",
+      "applies_to": "Mindray ePM10",
+      "condition": "FDA K200015 original 510(k) — ePM Series V2",
+      "source_ids": [
+        "E03"
+      ],
+      "evidence_grade": "A",
+      "status": "fact",
+      "claim_id": "MINDRAY-EPM10-C003",
+      "parameter_name_en": "V2 indications and environment",
+      "applicable_model": "Mindray ePM10",
+      "applicable_conditions": "E03；V2 indications and environment",
+      "primary_source_id": "E03",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K200015.pdf",
+      "source_type": "regulatory_original",
+      "document_title": "FDA K200015 original 510(k) — ePM Series V2",
+      "document_version": "2020 / K200015 / V2",
+      "page_number": null,
+      "section": "V2 indications and environment",
+      "original_excerpt": "The indications for use statement of the subject devices include Arrhythmia Detection used on neonatal patients ... not intended for helicopter transport, hospital ambulance, or home use",
+      "chinese_explanation": "V2与论文日期一致，同时保留使用环境限制，不能把监护仪泛化为全场景随身设备。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于适应证、运输、医疗环境和监管审查。"
+    },
+    {
+      "parameter": "论文受试配置",
+      "value": "V2；QRS threshold 0.15 mV；ASY delay 5 s；VT rate 100 bpm；VT length 6 PVCs",
+      "applies_to": "Mindray ePM10 V2",
+      "condition": "PMC11096657 — six-monitor arrhythmia alarm comparison, Mindray ePM10",
+      "source_ids": [
+        "E04"
+      ],
+      "evidence_grade": "B",
+      "status": "exact-model test condition",
+      "claim_id": "MINDRAY-EPM10-C004",
+      "parameter_name_en": "Tested software and alarm settings",
+      "applicable_model": "Mindray ePM10 V2",
+      "applicable_conditions": "E04；Tested software and alarm settings",
+      "primary_source_id": "E04",
+      "primary_source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11096657/",
+      "source_type": "exact_model_bench_study",
+      "document_title": "PMC11096657 — six-monitor arrhythmia alarm comparison, Mindray ePM10",
+      "document_version": "V2",
+      "page_number": null,
+      "section": "Tested software and alarm settings",
+      "original_excerpt": "ePM10 V2; QRS threshold 0.15 mV; Asystole delay 5 s; VT rate 100 bpm; VT length 6 PVCs",
+      "chinese_explanation": "结果必须绑定V2与设置，不能迁移到当前ePM 10M或iPM12。",
+      "verification_status": "verified_with_limitations",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于台架复现和版本匹配。"
+    },
+    {
+      "parameter": "VT检出表现",
+      "value": "44/57次VT事件检出，灵敏度约77.2%（论文显示77%）；13次未检出",
+      "applies_to": "Mindray ePM10 V2",
+      "condition": "PMC11096657 — six-monitor arrhythmia alarm comparison, Mindray ePM10",
+      "source_ids": [
+        "E04"
+      ],
+      "evidence_grade": "B",
+      "status": "exact-model bench result",
+      "claim_id": "MINDRAY-EPM10-C005",
+      "parameter_name_en": "VT sensitivity",
+      "applicable_model": "Mindray ePM10 V2",
+      "applicable_conditions": "E04；VT sensitivity",
+      "primary_source_id": "E04",
+      "primary_source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11096657/",
+      "source_type": "exact_model_bench_study",
+      "document_title": "PMC11096657 — six-monitor arrhythmia alarm comparison, Mindray ePM10",
+      "document_version": "V2",
+      "page_number": null,
+      "section": "VT sensitivity",
+      "original_excerpt": "ePM10 detected 44 of 57 VT events; sensitivity 77%",
+      "chinese_explanation": "这是V2在同步回放中的事件级检出，不是临床结局或所有版本灵敏度。",
+      "verification_status": "verified_with_limitations",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于算法台架、漏检分析和版本比较。"
+    },
+    {
+      "parameter": "高优先级假报警",
+      "value": "324次/205患者小时=1.58/h；VT 36、VF/VT 106、NSVT 173、AVR 0、Asystole 9、VRUN 0",
+      "applies_to": "Mindray ePM10 V2",
+      "condition": "PMC11096657 — six-monitor arrhythmia alarm comparison, Mindray ePM10",
+      "source_ids": [
+        "E04"
+      ],
+      "evidence_grade": "B",
+      "status": "exact-model bench result",
+      "claim_id": "MINDRAY-EPM10-C006",
+      "parameter_name_en": "High-severity false alarms",
+      "applicable_model": "Mindray ePM10 V2",
+      "applicable_conditions": "E04；High-severity false alarms",
+      "primary_source_id": "E04",
+      "primary_source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11096657/",
+      "source_type": "exact_model_bench_study",
+      "document_title": "PMC11096657 — six-monitor arrhythmia alarm comparison, Mindray ePM10",
+      "document_version": "V2",
+      "page_number": null,
+      "section": "High-severity false alarms",
+      "original_excerpt": "ePM10: 324 high-priority false alarms over 205 patient-hours = 1.58 per patient-hour; VT 36, VF/VT 106, NSVT 173, AVR 0, Asystole 9, VRUN 0",
+      "chinese_explanation": "保留暴露量和分型，仅属V2指定回放设置，不能写成临床报警发生率或iPM12结果。",
+      "verification_status": "verified_with_limitations",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于误报分型、噪声鲁棒性和阈值验证。"
+    },
+    {
+      "parameter": "研究设计与外推限制",
+      "value": "六款设备同步ECG回放；GE资助并存在作者利益关系；不能归到iPM12或真实临床结局",
+      "applies_to": "Mindray ePM10 V2",
+      "condition": "PMC11096657 — six-monitor arrhythmia alarm comparison, Mindray ePM10",
+      "source_ids": [
+        "E04"
+      ],
+      "evidence_grade": "B",
+      "status": "bench-study limitation",
+      "claim_id": "MINDRAY-EPM10-C007",
+      "parameter_name_en": "Study design and limitations",
+      "applicable_model": "Mindray ePM10 V2",
+      "applicable_conditions": "E04；Study design and limitations",
+      "primary_source_id": "E04",
+      "primary_source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11096657/",
+      "source_type": "exact_model_bench_study",
+      "document_title": "PMC11096657 — six-monitor arrhythmia alarm comparison, Mindray ePM10",
+      "document_version": "V2",
+      "page_number": null,
+      "section": "Study design and limitations",
+      "original_excerpt": "The study used synchronized ECG playback and a patient-monitor test system; GE funded the study and author conflicts were declared",
+      "chinese_explanation": "回放条件、设置和利益关系均需保留，不能把结果写成V2或iPM12的临床安全性。",
+      "verification_status": "verified_with_limitations",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于证据分级、试验设计和独立复验。"
+    },
+    {
+      "parameter": "后续补充记录隔离",
+      "value": "K260098覆盖ePM 10/ePM 10A/ePM 10C/Guardian plus等后续或并行配置，不用于解释V2论文结果",
+      "applies_to": "Mindray ePM10",
+      "condition": "FDA K260098 — ePM Series Patient Monitor current supplement",
+      "source_ids": [
+        "E07"
+      ],
+      "evidence_grade": "A",
+      "status": "fact",
+      "claim_id": "MINDRAY-EPM10-C008",
+      "parameter_name_en": "Later supplement boundary",
+      "applicable_model": "Mindray ePM10",
+      "applicable_conditions": "E07；Later supplement boundary",
+      "primary_source_id": "E07",
+      "primary_source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K260098",
+      "source_type": "regulatory_record",
+      "document_title": "FDA K260098 — ePM Series Patient Monitor current supplement",
+      "document_version": null,
+      "page_number": null,
+      "section": "Later supplement boundary",
+      "original_excerpt": "ePM Series Patient Monitor (ePM 10/ePM 10A/ePM 10C/Guardian plus/ePM 12/ePM 12A/ePM 12C/ePM 15/ePM 15A/ePM 15C...)",
+      "chinese_explanation": "后续监管记录证明系列存在变化，不反向证明V2论文结果或当前配置相同。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于监管代际和配置追踪。"
+    },
+    {
+      "parameter": "当前家族页面边界",
+      "value": "当前ePM 10M/12M/15M页面列3/5导联ECG、Masimo SpO2、NIBP、respiration、temperature、IP44和插拔模块；与V2分开",
+      "applies_to": "ePM 10M/12M/15M family, not V2",
+      "condition": "Mindray ePM 10M/12M/15M official product family page",
+      "source_ids": [
+        "E05"
+      ],
+      "evidence_grade": "C",
+      "status": "official family-page boundary",
+      "claim_id": "MINDRAY-EPM10-C009",
+      "parameter_name_en": "Current family page boundary",
+      "applicable_model": "ePM 10M/12M/15M family",
+      "applicable_conditions": "E05；Current family page boundary",
+      "primary_source_id": "E05",
+      "primary_source_url": "https://www.mindray.com/na/products/patient-monitoring/continuous-patient-monitoring/mid-low-acuity/epm-12m-10m/",
+      "source_type": "official_product_family_page",
+      "document_title": "Mindray ePM 10M/12M/15M official product family page",
+      "document_version": null,
+      "page_number": null,
+      "section": "Current family page boundary",
+      "original_excerpt": "ePM 10M, 12M and 15M Monitors: 3 and 5-lead ECG, Masimo SpO2, NIBP, respiration, temperature; plug-and-play module structure; IP44",
+      "chinese_explanation": "当前家族参数不能套到V2，插拔模块也不等于论文设备已装全部功能。",
+      "verification_status": "verified_with_limitations",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于当前产品配置、模块和兼容调研，非V2证据。"
+    },
+    {
+      "parameter": "MAUDE精确品牌查询阴性",
+      "value": "精确品牌查询无匹配；不是不存在证明，也不证明V2或其他版本无不良事件",
+      "applies_to": "Mindray ePM10",
+      "condition": "openFDA MAUDE exact-brand query ePM 10",
+      "source_ids": [
+        "E06"
+      ],
+      "evidence_grade": "B",
+      "status": "maude negative query",
+      "claim_id": "MINDRAY-EPM10-C010",
+      "parameter_name_en": "Negative query boundary",
+      "applicable_model": "Mindray ePM10",
+      "applicable_conditions": "E06；Negative query boundary",
+      "primary_source_id": "E06",
+      "primary_source_url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22ePM%2010%22&limit=1",
+      "source_type": "maude_query_negative",
+      "document_title": "openFDA MAUDE exact-brand query ePM 10",
+      "document_version": null,
+      "page_number": null,
+      "section": "Negative query boundary",
+      "original_excerpt": "No matches in executed exact-brand query; not proof of absence",
+      "chinese_explanation": "查询阴性只说明该次执行结果，不能用来宣称V2无召回或无不良事件。",
+      "verification_status": "verified_with_limitations",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于上市后检索口径和未知项保留。"
+    },
+    {
+      "parameter": "监管与论文版本链",
+      "value": "K191769基础平台、K200015 V2、K260098后续补充和当前ePM 10M家族分层，不能互相替代",
+      "applies_to": "Mindray ePM10",
+      "condition": "FDA K200015 original 510(k) — ePM Series V2",
+      "source_ids": [
+        "E03"
+      ],
+      "evidence_grade": "A",
+      "status": "fact",
+      "claim_id": "MINDRAY-EPM10-C011",
+      "parameter_name_en": "Regulatory and tested versions",
+      "applicable_model": "Mindray ePM10",
+      "applicable_conditions": "E03；Regulatory and tested versions",
+      "primary_source_id": "E03",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K200015.pdf",
+      "source_type": "regulatory_original",
+      "document_title": "FDA K200015 original 510(k) — ePM Series V2",
+      "document_version": "2020 / K200015 / V2",
+      "page_number": null,
+      "section": "Regulatory and tested versions",
+      "original_excerpt": "K191769; K200015; K260098; current ePM 10M/12M/15M",
+      "chinese_explanation": "监管链存在不等于实际技术代际相同；论文只绑定K200015 V2。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于证据绑定、版本管理和后续研究设计。"
+    },
+    {
+      "parameter": "未解决证据缺口",
+      "value": "V2原始IFU、完整设置、序列号、原始事件、V&V、准确度、版本级MAUDE和专利仍缺",
+      "applies_to": "Mindray ePM10 V2",
+      "condition": "PMC11096657 — six-monitor arrhythmia alarm comparison, Mindray ePM10",
+      "source_ids": [
+        "E04"
+      ],
+      "evidence_grade": "B",
+      "status": "open research gap",
+      "claim_id": "MINDRAY-EPM10-C012",
+      "parameter_name_en": "Open evidence gaps",
+      "applicable_model": "Mindray ePM10 V2",
+      "applicable_conditions": "E04；Open evidence gaps",
+      "primary_source_id": "E04",
+      "primary_source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11096657/",
+      "source_type": "exact_model_bench_study",
+      "document_title": "PMC11096657 — six-monitor arrhythmia alarm comparison, Mindray ePM10",
+      "document_version": "V2",
+      "page_number": null,
+      "section": "Open evidence gaps",
+      "original_excerpt": "Need original V2 IFU, unit serial/configuration, raw events, validation documents and model-specific evidence",
+      "chinese_explanation": "现有论文和监管材料不能替代V2原始IFU和独立验证；未知项不填猜测值。",
+      "verification_status": "verified_with_limitations",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于后续研究队列和证据完整性管理。"
+    }
+  ],
+  "components": [
+    {
+      "component": "ePM10 host",
+      "role": "显示、报警、数据管理和网络；V2为论文软件",
+      "source_ids": [
+        "E01",
+        "E04"
+      ],
+      "grade": "A/B"
+    },
+    {
+      "component": "ePM 10M/12M/15M current family",
+      "role": "当前系列和插拔模块，非V2证明",
+      "source_ids": [
+        "E05"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "Power supply / battery",
+      "role": "当前家族可选电池与运输配置，具体订单待核",
+      "source_ids": [
+        "E05"
+      ],
+      "grade": "C"
+    }
+  ],
+  "technology_timeline": [
+    {
+      "date": "2019-10-31",
+      "event": "K191769基础平台清除",
+      "source_ids": [
+        "E02"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2020-06-08",
+      "event": "K200015 V2决定，与论文日期一致",
+      "source_ids": [
+        "E03"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2024-02-12",
+      "event": "V2台架论文发表",
+      "source_ids": [
+        "E04"
+      ],
+      "grade": "B"
+    },
+    {
+      "date": "2026-05-20",
+      "event": "K260098后续补充记录",
+      "source_ids": [
+        "E07"
+      ],
+      "grade": "A"
+    }
+  ],
+  "fda_documents": [
+    {
+      "doc_id": "K191769",
+      "type": "regulatory_original",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf19/K191769.pdf",
+      "key_pages": [
+        {
+          "page": 1,
+          "excerpt": "Base platform, indications and patient limitations"
+        }
+      ],
+      "source_id": "E02"
+    },
+    {
+      "doc_id": "K200015",
+      "type": "regulatory_original",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K200015.pdf",
+      "key_pages": [
+        {
+          "page": 3,
+          "excerpt": "V2 indications and environment; neonatal arrhythmia; not helicopter/ambulance/home"
+        }
+      ],
+      "source_id": "E03"
+    },
+    {
+      "doc_id": "K260098",
+      "type": "regulatory_record",
+      "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K260098",
+      "key_pages": [
+        {
+          "page": null,
+          "excerpt": "Later ePM-series supplement, not V2 evidence"
+        }
+      ],
+      "source_id": "E07"
+    }
+  ],
+  "clinical_evidence": {
+    "direct_model_bench": {
+      "source_ids": [
+        "E04"
+      ],
+      "software": "V2",
+      "detected_vt": 44,
+      "missed_vt": 13,
+      "sensitivity": "44/57 = 77.2% (paper displays 77%)",
+      "false_alarms": 324,
+      "patient_hours": 205,
+      "false_alarms_per_patient_hour": 1.58,
+      "false_alarm_types": {
+        "VT": 36,
+        "VF_VT": 106,
+        "NSVT": 173,
+        "AVR": 0,
+        "Asystole": 9,
+        "VRUN": 0
+      },
+      "boundary": "Synchronized ECG playback; GE-funded; not iPM12 or clinical outcome"
+    },
+    "direct_clinical_outcomes": []
+  },
+  "publications": {
+    "direct": [
+      {
+        "pmcid": "PMC11096657",
+        "title": "Performance comparison of 6 in-hospital patient monitoring systems in the detection and alarm of ventricular cardiac arrhythmias",
+        "type": "exact-model bench study",
+        "relation": "ePM10 V2 only; not iPM12 or current ePM 10M",
+        "source_ids": [
+          "E04"
+        ],
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11096657/"
+      }
+    ],
+    "background": [],
+    "status": "One exact-model bench paper; no direct clinical outcome study established"
+  },
+  "postmarket": {
+    "maude": {
+      "query": "device.brand_name:\"ePM 10\"",
+      "result": "no matches in executed exact-brand query; not proof of absence",
+      "source_ids": [
+        "E06"
+      ]
+    },
+    "source_ids": [
+      "E06"
+    ]
+  },
+  "competitor_comparison": [
+    {
+      "status": "pending; no same-configuration head-to-head clinical comparison",
+      "note": "Do not compare V2 with iPM12 or current family as if software/settings were identical"
+    }
+  ],
+  "rd_questions": [
+    {
+      "question": "44/57和1.58/h能证明ePM10临床性能吗？",
+      "core_finding": "只能证明V2在指定回放中的表现。需要原始事件、设置和独立验证，不能归到iPM12或临床结局。",
+      "source_ids": [
+        "E04"
+      ]
+    },
+    {
+      "question": "K191769/K200015/K260098与当前家族如何区分？",
+      "core_finding": "基础平台、V2、后续补充和当前ePM 10M分别记录，不能用当前家族页面解释V2论文结果。",
+      "source_ids": [
+        "E02",
+        "E03",
+        "E05",
+        "E07"
+      ]
+    },
+    {
+      "question": "MAUDE无匹配是否证明无事件？",
+      "core_finding": "不是。精确品牌查询无匹配只是该次阴性结果，不证明无不良事件或召回。",
+      "source_ids": [
+        "E06"
+      ]
+    }
+  ],
+  "presentation_tiers": {
+    "executive_30s": "ePM10身份和V2已锁定。论文为V2：44/57 VT、324/205h=1.58/h，属回放。当前ePM 10M和后续补充另列；MAUDE无匹配仅作查询阴性。",
+    "technical_5min": "读UDI、K191769/K200015/K260098、论文设置与结果、家族页面边界、MAUDE阴性及后续IFU需求。",
+    "deep_20min": "展开监管与软件版本、研究设计、V2与当前家族差异、查询阴性和后续验证任务。完整深读见 docs/flagship-001/13-MINDRAY-EPM10/deep-read-20min.md"
+  },
+  "unknowns": [
+    "ePM10 V2原始IFU、发布说明和完整报警默认值",
+    "论文受试序列号、导联、附件、原始事件与漏检记录",
+    "V2与K260098/ePM 10M的实际技术变更和V&V资料",
+    "MAUDE按UDI/软件版本逐条复核与召回地区核对",
+    "产品级专利、同口径竞品与原始物理规格"
+  ],
+  "conflicts": [
+    {
+      "topic": "V2与当前ePM系列",
+      "detail": "K200015 V2与论文绑定；K260098和ePM 10M/12M/15M为后续或并行配置，不能用当前家族页面参数解释V2论文结果。"
+    },
+    {
+      "topic": "MAUDE阴性",
+      "detail": "精确品牌查询无匹配仅说明该次查询结果，不证明无不良事件或无召回。"
+    }
+  ],
+  "boundaries": [
+    "V2、当前ePM 10M/12M/15M和K260098不得混用。",
+    "44/57与1.58/h仅为指定ECG回放设置，不是临床发生率或iPM12性能。",
+    "NIBP或其他模块没有直接论文证据时不推断。",
+    "MAUDE无匹配不是不存在证明。",
+    "第三方或当前家族规格不能替代V2原始IFU。",
+    "当前更新不代表生产部署、线上发布或PDF重生成。"
+  ],
+  "media_index_ref": "docs/data/flagship/13-MINDRAY-EPM10.media-index.json",
+  "evidence_claims_ref": "evidence-claims-v1.json",
+  "phase-ii-agent02_upgrade": {
+    "evidence_cutoff": "2026-12-23",
+    "baseline": {
+      "sources": 0,
+      "key_parameters": 0,
+      "direct_model_publications": 0
+    },
+    "current": {
+      "sources": 7,
+      "key_parameters": 12,
+      "direct_model_publications": 1
+    },
+    "resolved": [
+      "精确UDI",
+      "V2监管身份",
+      "论文设置与结果",
+      "当前家族隔离",
+      "MAUDE阴性边界"
+    ],
+    "not_claimed": [
+      "生产部署",
+      "ePM10临床性能已由论文证明",
+      "V2原始IFU已取得",
+      "MAUDE无匹配即无事件",
+      "全部未知项关闭"
+    ]
+  }
+}

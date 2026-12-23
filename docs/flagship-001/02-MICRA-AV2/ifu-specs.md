@@ -1,31 +1,48 @@
-# Micra AV2 · IFU、适应证与物理规格状态（2026-12-19）
+# Micra AV2 · IFU、适应证与物理规格状态（2026-12-23）
 
-## 1. 官方参考手册/IFU 获取状态
-- 官方 Reference Manual PDF（M019280C001B_view.pdf）与印度规格表：服务器请求返回 200 但仅 1105 字节的 Medtronic 访问拒绝页面；web_fetch 返回 HTTP 403 Access Denied。
-- 因此本轮 **没有取得完整 IFU 原文**；下列适应证和规格来自 Medtronic 官方产品页/官方 PDF 的公开搜索片段，证据等级 **C**，需人工打开原文复核并记录页码。
+## 1. 手册获取状态
 
-## 2. 适应证（官方页面片段，部分句子被截断）
-- Micra AV2 Model MC2AVR1 is indicated for VDD pacing in patients when a dual chamber transvenous pacing system is considered a poor option or not deemed necessary for effective therapy, and when a right ventricular transcatheter pacing system promoting AV synchrony at rest is acceptable. Conditions w...
-- 完整适应证条件句、禁忌证与警告未取得，列为待办；不得根据片段补齐未显示的禁忌证。
+完整 Reference Manual／IFU 和 MRI technical manual 仍未取得。Medtronic PDF 的命令行请求只返回约 1.1 KB 的 HTML 访问拒绝页；该响应没有作为 PDF 证据或哈希入库。
 
-## 3. 物理/电池规格（Medtronic 官方产品页订购信息片段）
-| 参数 | 数值 | 单位 |
+本轮新增的是两类可回查材料：M19 官方适应证／安全网页全文，以及官方规格 PDF 的网页文本读取。网页级证据不冒充完整手册，也不虚构 PDF 页码。
+
+## 2. 官方适应证与限制［M19］
+
+MC2AVR1 用于 VDD 起搏：静息时提供 AV 同步，高活动时提供 VVIR 频率应答。适用情形包括无 AF、伴阵发性 AF，或伴持续性 AF 但仍计划恢复窦律的阵发性／永久性高度 AV block。
+
+设备仅用于右心室。AV 同步随患者状况和活动变化，高窦率时可能受限；间歇 AV 同步时仍提供心室起搏，但频率可能更易变化。
+
+## 3. 禁忌证与系统边界［M19］
+
+官方网页列出 9 项禁忌情形，涉及：
+
+- 下腔静脉滤器与颈静脉入路条件；
+- 静脉无法容纳 7.8 mm／23 Fr 导入鞘，或无法右侧植入；
+- 机械三尖瓣；
+- 其他主动治疗植入物干扰感知或植入；
+- 肥胖导致 12.5 cm／4.9 in 内遥测不足；
+- 肝素、组织接触材料、造影剂或激素相关不耐受。
+
+23 Fr 是导入鞘条件，不是 AV2 本体外径。输送导管具体型号仍未由本轮证据锁定。
+
+## 4. 物理与电池规格
+
+| 参数 | 数值 | 来源与边界 |
 |---|---|---|
-| 体积 | 0.8 | mL |
-| 质量 | 1.75 | g |
-| 长度 | 25.9 | mm |
-| 外径 | 6.7 / 20.1 | mm / Fr |
-| 电池 | Lithium-hybrid CFx silver vanadium oxide | — |
+| 体积 | 0.8 mL | 官方订购信息；性能页另列 1 cc，保留冲突 |
+| 质量 | 1.75 g | 官方订购信息／性能页 |
+| 长度 | 25.9 mm | 官方订购信息 |
+| 本体外径 | 6.7 mm／20.1 Fr | 不与 23 Fr 导入鞘混写 |
+| 电池 | Lithium-hybrid CFx silver vanadium oxide | 容量与供应商未披露 |
 
-## 4. MRI
-- 官方规格表搜索片段：SureScan technology approved for **≤3T, including low-field MRI**。
-- 完整 MRI conditions（场强、序列、SAR 等）需从 Reference Manual / SureScan technical manual 获取；当前仅记录片段（C级），不能替代临床 MRI 条件。
+## 5. MRI
 
-## 5. 厂商寿命声明（不是独立临床结果）
-- 官方页面搜索片段：Micra AV2/VR2 projected median longevity nearly 16–17 years；>80% patients only need one Micra device for life。
-- 这是厂商宣传/模型声明（C级），依赖起搏比例/振幅/阻抗等条件；不能写成 AV2 专属临床随访结果。
+UDI 为 MR Conditional；官方规格片段称 SureScan ≤3T，包括 low-field MRI。完整场强以外条件、SAR、线圈、体位、扫描流程和禁忌仍须查最新 MRI technical manual。不能只凭“≤3T”执行扫描。
 
-## 6. 下一步
-1. 人工浏览器打开 Medtronic 官方 Reference Manual（M019280C001B）与规格表，保存原文段落与页码；
-2. 补全适应证、禁忌证、MRI conditions、算法/感知参数；
-3. 将 C 级片段升级为 A 级原文后，再更新结构化 JSON。
+## 6. 寿命模型
+
+M06 按起搏幅度、负载和设置给出分档估算；M20 另转述 AV2 预测中位寿命 15.6 年、旧 AV 10.8 年，底层为厂商未发表模型。两者都不是患者实测寿命，不能省略模型条件。
+
+## 7. 下一步
+
+取得完整 IFU／Reference Manual 与 MRI technical manual，记录文档号、版本、物理页和原文；补齐输送系统型号、完整工程参数、MRI 条件和地区配置。网页证据升级为手册原文前，不填未知值。

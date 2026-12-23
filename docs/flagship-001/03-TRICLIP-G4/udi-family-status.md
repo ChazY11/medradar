@@ -1,7 +1,7 @@
-# TriClip G4 · UDI 家族与植入物 REF 现状（2026-12-19）
+# TriClip G4 · UDI 家族与植入物 REF 现状（2026-12-23）
 
-## 1. openFDA UDI 查询结果
-### TriClip G4 已确认组件
+## 1. openFDA UDI 已确认组件
+
 | 型号 | 描述 | UDI-DI | Product Code |
 |---|---|---|---|
 | TCDS0301-NT | G4 Delivery System | 05415067047700 | NPS |
@@ -9,23 +9,25 @@
 | TCDS0301-XT | G4 Delivery System | 05415067047731 | NPS |
 | TCDS0301-XTW | G4 Delivery System | 05415067047755 | NPS |
 | TSGC0201 | Steerable Guide Catheter | 05415067047748 | DQY |
-| SZR07 / SZR08 | Accessories Stabilizer（MitraClip & TriClip 共享） | 05415067035967 / 05415067046529 | QWA |
-| LFT07 / PLT07 | Accessories Lift / Support Plate（共享） | 05415067035974 / 05415067035950 | QWA |
+| SZR07 / SZR08 | Stabilizer（MitraClip & TriClip 共享） | 05415067035967 / 05415067046529 | QWA |
+| LFT07 / PLT07 | Lift / Support Plate（共享） | 05415067035974 / 05415067035950 | QWA |
 
-### G5（另一代，不属于 G4 范围）
-- TCDS0801-NT / NTW / XT / XTW：G5 Delivery System（UDI 05415067050885 / 05415067050816 / 05415067050847 / 05415067050731）；TSGC0801 G5 guide catheter（05415067050724）。
-- **G5 是新一代产品**；本档案只针对 G4，G5 记录仅用于避免把 G5 UDI 混入 G4。
+G5 的 TCDS0801-NT／NTW／XT／XTW 和 TSGC0801 是另一代产品，不混入 G4。
 
-## 2. G4 clip implant REF/UDI 现状
-- 在 openFDA UDI 按 `brand_name:TriClip`（14 条）和 `brand_name:MitraClip AND company_name:Abbott`（13 条）查询中，未发现独立标注为 TriClip G4 implant 的 UDI 记录；返回的主要是输送系统/guide catheter/accessories 与 MitraClip G4 CDS。
-- 这**不等于不存在**：可能记录使用其他品牌词、厂商提交方式、器械本体未在美国上市或记录暂未在 openFDA UDI 可检索；需要 FDA UDI/GUDID 精确检索、Abbott 包装/IFU 与 SSED 附件核实。
-- 已有 SSED 指出 TriClip G4 implant 与 MitraClip G4 implant 使用相同配方、几何、灭菌和制造，G4 system 有四种 implant 尺寸（NT/NTW/XT/XTW）；但这**不能替代**厂商器械本体 REF/UDI。
+## 2. IFU 对植入物归属的新增证据
 
-## 3. 修订的边界
-- 可确认：TriClip G4 Delivery System 四个型号/UDI、G4 guide catheter、共享配件；G5 系列独立存在；
-- 仍待锁定：TriClip G4 implant 本体 REF/UDI；不能把 G4 delivery system UDI 当作 implant UDI；不能把 G5 UDI 当 G4。
+P230007C［T13］封面列 TDS REF TCDS0301 与 TSGC REF TSGC0201。设备描述明确 TDS 由 Delivery Catheter、Steerable Sleeve、手柄和 TriClip G4 Implant 组成。植入物因此是 TDS 的组成部分，不应把 TDS UDI 改写成独立 implant UDI。
 
-## 4. 下一步
-- 用 accessgudid/UDI 全量字段检索 TriClip implant 的 device description/product code NPS 及 Abbott 包装标签；
-- 从 FDA PMA P230007 附件、Abbott IFU/包装说明核实 implant REF 与型号命名；
-- 若无独立美国 UDI，明确记录原因与证据缺口。
+IFU 还给出四种尺寸及操作方式，但没有因此提供一个独立 implant REF／UDI。
+
+## 3. 独立 implant REF／UDI 仍待核
+
+在已执行的 openFDA `TriClip` 和 `MitraClip` 品牌查询中，未发现明确标为独立 TriClip G4 implant 的 UDI。返回主要是 TDS、TSGC、附件和 MitraClip G4 CDS。
+
+查询阴性不是不存在证明。可能涉及品牌词、提交方式、包装层级或地区差异，需要包装标签、AccessGUDID 全字段和地区资料继续核实。
+
+## 4. 数据边界
+
+- 可确认：TDS 四型号／UDI、TSGC、共享附件，以及植入物属于 TDS。
+- 不可混写：TDS UDI 不等于独立 implant UDI；G5 UDI 不属于 G4；MitraClip 与 TriClip 的部分平台一致性不等于全部系统同型号。
+- 下一步：核查包装标签、地区型号和独立 REF／UDI；若确认无独立美国 UDI，应记录包装层级依据，而不是只留“未找到”。

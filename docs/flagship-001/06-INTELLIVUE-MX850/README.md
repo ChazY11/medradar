@@ -1,56 +1,58 @@
-# FLAGSHIP-001-06 · Philips IntelliVue MX850 初始身份与规格档案（v0.1）
+# FLAGSHIP-001-06 · Philips IntelliVue MX850 床旁患者监护仪
 
-## 1. 精确身份（A 级）
+> 证据升级：2026-12-23。当前研究分支有 16 条来源、20 项关键参数。线上页面和生产 PDF 仍是此前版本；本目录更新不代表已部署。
+
+## 精确身份
+
 - 制造商：Philips Medizin Systeme Böblingen GmbH。
-- 品牌/型号：IntelliVue Patient Monitor MX850；510(k) 型号 **866470**。
-- UDI-DI：**00884838070790**（GS1 Primary）。
-- FDA 510(k)：K210906（2021-10-07）、K231671（2023-12-19）、K221348（2023-02-03）、K251702（2025-11-10）；Product Code **MHX**。
-- UDI 属性：public version 2024-12-20；MR Unsafe；非无菌；非 single-use；Rx。
+- 型号：IntelliVue Patient Monitor MX850；FDA 型号 **866470**。
+- UDI-DI：**00884838070790**；Product Code **MHX**；Class II。
+- FDA 510(k)：K210906、K221348、K231671、K251702。
+- UDI 属性：MR Unsafe；非无菌；非一次性；处方设备。
 
-## 2. UDI 描述（A 级）
-- 光学贴合 22 英寸（547 mm）LCD (TFT) 宽屏，投射电容触摸；
-- 兼容多种测量模块与测量服务器；
-- 标配：100BaseT LAN、RS232、4 个 USB、基本护士呼叫继电器、模拟 ECG 同步输出；
-- 2 个 MSL 连接器，可连接最多两个 FMX-4 模块架（并行或串行）；
-- 显示屏前方内置 RFID Contactless ID and Communication 模块。
+## 核心规格
 
-## 3. 官方页面规格片段（C 级）
-| 参数 | 数值 |
-|---|---|
-| 显示屏 | 22 英寸宽屏，1920×1080，Full HD pCAP |
-| 波形数 | 最大 16 |
-| 模块架插槽 | 最多 8（配 2 个 FMX-4） |
-| 最大重量 | 11 kg（24.3 lb） |
-| 尺寸（宽×高×深） | 544×388×217 mm（21.4×15.3×8.5 in） |
-| 端口 | 100BaseT LAN、RS232、4×USB、护士呼叫、模拟 ECG 同步、2×MSL |
+| 参数 | 已核实公开值 | 原件定位 |
+|---|---|---|
+| 显示 | 22 英寸／547 mm，1920×1080 Full HD，pCAP | UDI X01；IFU X13 p525 |
+| 有效显示区域 | 476.6×268.1 mm；像素 0.248×0.248 mm | X13 p525 |
+| 波形 | 最多 16 条 | Philips 产品页 X03；TDS X14 |
+| 尺寸与重量 | 最大 11 kg；544×388×217 mm，含线缆管理 | X13 p508；X14 p11 |
+| 电源 | 平均 <200 W；100–240 V；1.9–0.9 A；50/60 Hz | X13 p515 |
+| 工作条件 | 0–40°C；安装 iPC 时 0–35°C；15–95%RH 无凝露；IP21 | X13 p510 |
+| 模块扩展 | 2 个 MSL，最多 2 个 FMX-4、8 个插件槽 | X01；X13 p521 |
+| 主机网络 | 10Base-T/100Base-TX，RJ45，自协商，全/半双工 | X13 p520 |
+| 主机 USB | USB 2.0 full-speed；所有端口合计最大 500 mA；无隔离 | X13 p520 |
+| 可选 iPC USB | 另设 6 个：2×USB 2.0、4×USB 3.0 | X13 p524 |
+| NFC | 13.56 MHz；多项协议；106–848 kbit/s | X13 p521 |
+| XDS Database | X40 选件；仅数值、无波形；2 秒至 1 小时间隔 | X16 p9 |
 
-## 3.0 20 分钟深读
-- 完整深读稿：[deep-read-20min.md](deep-read-20min.md)（基于 X01/X03/X05/X06/X07/X08/X09；含两条风险链、规格、K210906变更、研发问题与未知项）。
+## 技术演进
 
-## 3.1 2026-12-20 官方页面与宣传册核验
-- 核验官网：原 `acc.philips.co.uk` 链接返回 not-found 模板；改用并抓取 `https://acc.philips.no/healthcare/product/HC866470`（HTTP 200），Specifications 区块确认 22 英寸/1920×1080/Full HD pCAP、16 waves max、Up to 8 module rack slots with 2 FMX-4 racks、2 independent displays（混合 Active Display/XDS，LAN 加密）、cybersecurity measures。
-- 取得 Philips 官方 2 页宣传册《Patient monitors IntelliVue MX750 IntelliVue MX850 — Build the foundations for cybersecure remote monitoring and diagnosis》（Apr 2022，文档号 4522 991 72911；2,827,270 bytes）：p1–2 声明与 PIC iX 端到端加密、PIC iX Web/Mobile、XDS、Active Display、Philips Medical Tablet 远程连接、IntelliBridge/Capsule 互操作、iPC Windows 应用。上述均为 C 级厂商声明，不等同独立安全/临床验证。
+- **K210906**：相对 MX800/FMS-4 的新电子元件、GUI、Electronic Strip Recording、Remote Applications HTML5/PDF；预期用途与基础技术不变。
+- **K221348**：新增 867184/867185/867186 隔离数字接口，接入 Masimo O3、IRMA/ISA CO2、SedLine；主机硬件和测量性能不变。
+- **K231671**：P.01；Philips 2021 报警音、Visual Patient、报警授权、Global Alarm Off 视觉增强；无新硬件。
+- **K251702**：R.00.01；新增 FloTrac 867409；增强报警日志、中央站报警限值、扬声器故障提示等；同时停止支持 M1019A/M1013A/M1014A。
 
-## 4. 待办
-- 取得 Philips IFU/技术数据原文页码并升级 C 级规格为 A级；
-- 测量模块/FMX-4 配置、报警/软件版本；
-- MAUDE/召回、专利/竞品、临床/工程验证、商业战略。
+K251702 对院内转运有同一文件内部冲突：物理页 5 表示增加院内转运用途，物理页 9 又写不用于转运。未获厂商澄清前保留 conflict。
 
-## 5. 上市后（2026-12-19 更新）
-- MAUDE MX850 total 23：Injury 1 / Malfunction 22 / Death 0；不是故障率。
-- 召回 Z-0870-2026：866470/UDI00884838070790，全部序列号，监测仪未报警风险，Use error，1,913,441 units，Open Classified；详见 postmarket-maude-recall.md。
+## 风险与临床证据边界
 
+- Z-0870-2026：未报警风险，Use error，全部序列号，1,913,441 台为受影响单位数，不是伤害数或发生率。
+- FSN 2026-069533：AD75/AD85 + R.00.01/R.00.02 的 OCSP 延迟／无 DNS 可触发连续重启；R.00.03+ 实际修复验证仍缺。
+- MAUDE 23 条为品牌级报告数，不与召回数量相除。
+- PMC11096657 测的是 **MX430／M.04.00-149**，43/57（75%）和 304/205 患者小时只属于该受试配置，不是 MX850 结果。
+- 当前未识别 MX850 型号级独立算法验证；四次 510(k) 的实质等同均不等于临床优效。
 
-## FLAGSHIP-002 第2轮前端交付（2026-12-19）
-- [research-package-v1.json](../../data/flagship/06-INTELLIVUE-MX850.research-package-v1.json)：系统规格、K210906换代变更、Z-0870-2026、FSN 2025/2026两条风险链、3层展示、3个研发问题。
-- [media-index.json](../../data/flagship/06-INTELLIVUE-MX850.media-index.json)：官方页、K210906、召回与FSN PDF、IFU链接（403）、原创重绘建议。
-- [publication-v1-zh.md](publication-v1-zh.md) / [publication-v1-en-summary.md](publication-v1-en-summary.md)。
+## 阅读与机器数据
 
-## 3.2 PubMed 检索复核（2026-12-20）
-- 精确查询 IntelliVue MX850：47 条；主要为临床研究将 MX850 作为监护/数据采集设备（如报警激活、围术期低血压、脉搏血氧研究），不是产品级诊断/算法验证。
-- 查询 IntelliVue AND MX750：0 条。
-- 结论不变：无 IntelliVue MX850 产品级独立临床/算法验证；K210906 为安全/实质等同 510(k)，不等于临床优效；MAUDE/召回/FSN 仍是独立安全信息，不能被使用性研究替代。
+- [20 分钟深读](deep-read-20min.md)
+- [中文专业出版稿](publication-v1-zh.md)
+- [产品主档](../../data/flagship/06-INTELLIVUE-MX850.json)
+- [页级研究包](../../data/flagship/06-INTELLIVUE-MX850.research-package-v1.json)
+- [PMC11096657 六设备结构化数据](../../../research/phase-ii-agent02/pmc11096657-monitor-benchmark-v1.json)
+- [本轮研究与复现说明](../../../research/phase-ii-agent02/README.md)
 
-## 2026-12-20 官方产品页补充
-- 官方 Philips HC866470 页面（HTTP 200）确认：最多2路独立显示（Active Display/XDS，LAN 加密）；视频/报警可经 LAN 加密传输；原生 web app（有无 iPC 均可）；RFID 用户认证、证书节点认证、网络数据/报告/文件系统加密、原生 Citrix 客户端。
-- 已以 X03（C 级）新增 2 条 key_parameters；未改变既有 A 级监管/召回证据。
+## 下一步
+
+英文最新版 IFU、地区配置、R.00.03+ 修复验证、MX850 直接算法研究、产品级专利、完整 BOM 与厂商对转运冲突的澄清仍待补。原始图片和新增文件候选交工程／素材角色统一处理，不伪造下载链接。

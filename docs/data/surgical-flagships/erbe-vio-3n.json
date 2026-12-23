@@ -1,0 +1,103 @@
+{
+  "schema": "medradar.surgical-flagship.research.v1",
+  "generated_at": "2026-12-23T14:55:00+08:00",
+  "product_id": "SURG-VIO3N-001",
+  "slug": "erbe-vio-3n",
+  "title_zh": "Erbe VIO 3n 高频电外科发生器",
+  "title_en": "Erbe ESU Model VIO 3n with Accessories",
+  "status": "batch_01_research_complete_not_ingested",
+  "identity": {
+    "manufacturer": "Erbe Elektromedizin GmbH",
+    "group": "Erbe",
+    "brand": "VIO 3n",
+    "model": "10160-010",
+    "gtin": "04050147023741",
+    "udi_query": "openFDA 精确公司+型号未检出；Erbe 官方 GS1 GTIN 单列",
+    "single_use": false,
+    "rx": true,
+    "mri_safety": "官方产品资料未提供，保持未知",
+    "current_status": "K251108 已获批；后续配置 Fire/Water/Metal/Timber/Stone 分开记录"
+  },
+  "regulatory": [
+    {"k_number": "K251108", "decision_date": "2025-08-29", "device_name": "Erbe ESU Model VIO 3n with Accessories", "product_codes": ["GEI"], "regulation": "21 CFR 878.4400", "clearance_type": "Traditional", "source_id": "N01"},
+    {"k_number": "K191234", "decision_date": "2019-12-20", "role": "配套 APC 3 模块", "source_id": "N04"}
+  ],
+  "system_components": [
+    {"component": "VIO 3n generator", "role": "新一代 HF 主机；五种配置、触屏与物理控制", "source_ids": ["N01"]},
+    {"component": "Footswitches / neutral electrode", "role": "激活与中性电极安全相关附件", "source_ids": ["N01"]},
+    {"component": "APC 3 + probes", "role": "氩等离子模块、流量/纯度与探针", "source_ids": ["N04"]},
+    {"component": "ECB connections", "role": "Erbe 模块通信与系统承载", "source_ids": ["N01"]}
+  ],
+  "key_parameters": [
+    {"claim_id": "VIO3N-C001", "parameter_name_zh": "高频切割与凝血", "parameter_name_en": "HF cutting and coagulation", "value": "单极/双极切割和凝血，含多种波形和 Effect 级别", "unit": "text", "applies_to": "VIO 3n", "conditions": "K251108；具体模式随五种配置", "source_id": "N01", "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251108.pdf", "source_name": "FDA 510(k) K251108 — Erbe ESU Model VIO 3n with Accessories", "source_type": "510k_summary", "document_version": "K251108", "publication_date": "2025-08-29", "page_or_table": "510(k) Summary p2 — Device Description", "original_excerpt": "The Erbe ESU Model VIO 3n has several clearly defined monopolar and bipolar cutting and coagulation modes with different electrical waveforms and electrical parameters that are programmed with defined effect levels.", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "新一代通用电外科平台，不能把 VIO 3 配置表直接搬用。"},
+    {"claim_id": "VIO3N-C002", "parameter_name_zh": "五种配置", "parameter_name_en": "Five configurations", "value": "Fire、Water、Metal、Timber、Stone；Fire 含全部模式，其余为缩减配置", "unit": "text", "applies_to": "VIO 3n", "conditions": "K251108；配置随专科流程", "source_id": "N01", "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251108.pdf", "source_name": "FDA 510(k) K251108 — Erbe ESU Model VIO 3n with Accessories", "source_type": "510k_summary", "document_version": "K251108", "publication_date": "2025-08-29", "page_or_table": "510(k) Summary p2 — Device Description", "original_excerpt": "The ESU is available in 5 different configurations called Fire, Metal, Stone, Water and Timber; configuration Fire includes all available modes and functionalities, other configurations only offer a reduced number of modes and functions.", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "配置即产品身份，不能将 Fire 全功能当作全部 3n 的默认能力。"},
+    {"claim_id": "VIO3N-C003", "parameter_name_zh": "水下切割模式", "parameter_name_en": "Underwater cutting mode", "value": "endoCUT U，面向水下应用的新模式", "unit": "text", "applies_to": "VIO 3n", "conditions": "2025 发布资料；不是 VIO 3 既有模式", "source_id": "N03", "source_url": "https://www.businesswire.com/news/home/20250425843193/en/", "source_name": "Erbe / Business Wire — VIO 3n and VIO seal launch", "source_type": "launch_press_release", "document_version": "2025-04-25", "publication_date": "2025-04-25", "page_or_table": "Launch release — Five configurations", "original_excerpt": "Introducing our new mode endoCUT U, developed for “underwater” applications.", "verification_status": "vendor_verified", "evidence_grade": "C", "engineering_relevance": "水下电切工作流与负载条件设计，需另做输出与组织效应验证。"},
+    {"claim_id": "VIO3N-C004", "parameter_name_zh": "官方 GTIN", "parameter_name_en": "Official GS1 GTIN", "value": "04050147023741", "unit": "GTIN", "applies_to": "VIO 3n", "conditions": "Erbe 官方 GS1；与 VIO 3 的 04050147015685 不同", "source_id": "N02", "source_url": "https://en.erbe-med.com/en-en/erbe-service/product-codes/?cHash=64f0a60b8191aeb67b62795d1025cc8d&tx_erbeclassification_classifications%5BshowAll%5D=1", "source_name": "Erbe Product Codes with GS1 — VIO 3n", "source_type": "official_gtin_registry", "document_version": "Official GS1 product-code list", "publication_date": "2025-08-22", "page_or_table": "Product Codes with GS1", "original_excerpt": "10160-010 VIO 3n GTIN 04050147023741", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "产品身份与代际区分。"},
+    {"claim_id": "VIO3N-C005", "parameter_name_zh": "功率限定与 Effect", "parameter_name_en": "Effect-level power limits", "value": "每个 Effect 级别对应定义的最大输出功率和电压限制；具体数值随配置", "unit": "text", "applies_to": "VIO 3n", "conditions": "K251108；不能把 400 W 设备级别当所有模式输出", "source_id": "N01", "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251108.pdf", "source_name": "FDA 510(k) K251108 — Erbe ESU Model VIO 3n with Accessories", "source_type": "510k_summary", "document_version": "K251108", "publication_date": "2025-08-29", "page_or_table": "510(k) Summary p2 — Device Description", "original_excerpt": "Each effect level corresponds to a defined maximum power output and a voltage limitation.", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "模式化输出安全边界，需按具体配置查表。"},
+    {"claim_id": "VIO3N-C006", "parameter_name_zh": "APC 模块兼容", "parameter_name_en": "APC module compatibility", "value": "兼容 APC 3；氩气流量 0.1–8 L/min，纯度 ≥99.998%", "unit": "L/min；%", "applies_to": "VIO 3n + APC 3", "conditions": "K191234 与 K251108 兼容描述", "source_id": "N04", "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf19/K191234.pdf", "source_name": "FDA 510(k) K191234 — APC 3 Argon Plasma Coagulation Unit", "source_type": "510k_summary", "document_version": "K191234", "publication_date": "2019-12-20", "page_or_table": "510(k) Summary — Technical / Performance Data", "original_excerpt": "Unit gas flow rate 0.1-8 l/min limited by the respective instrument connected, adjustable in 0.1 l steps; Argon 4.8 (99.998% purity) or higher", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "模块化氩等离子工作流与耗材管理。"},
+    {"claim_id": "VIO3N-C007", "parameter_name_zh": "安装与接口", "parameter_name_en": "Installation and interfaces", "value": "推车/系统承载或吊顶；物理电源/器械/中性电极接口与 ECB 模块接口", "unit": "text", "applies_to": "VIO 3n", "conditions": "K251108；含少量物理控制件", "source_id": "N01", "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251108.pdf", "source_name": "FDA 510(k) K251108 — Erbe ESU Model VIO 3n with Accessories", "source_type": "510k_summary", "document_version": "K251108", "publication_date": "2025-08-29", "page_or_table": "510(k) Summary p2 — Device Description", "original_excerpt": "Mounted/secured to a cart/system carrier or ceiling mount; rear central power supply, footswitches, potential equalization and Erbe Communication Bus (ECB) connections.", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "手术室集成与模块通信。"},
+    {"claim_id": "VIO3N-C008", "parameter_name_zh": "软件与网络安全验证", "parameter_name_en": "Software and cybersecurity verification", "value": "软件验证增强文档级；网络安全按 FDA 指南评估", "unit": "text", "applies_to": "VIO 3n", "conditions": "K251108；未公开具体测试值", "source_id": "N01", "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251108.pdf", "source_name": "FDA 510(k) K251108 — Erbe ESU Model VIO 3n with Accessories", "source_type": "510k_summary", "document_version": "K251108", "publication_date": "2025-08-29", "page_or_table": "510(k) Summary p5 — Non-clinical performance testing", "original_excerpt": "Software verification was provided for an enhanced documentation level in compliance with IEC 62304 and FDA Guidance; cybersecurity was tested and assessed according to FDA Guidance for Cybersecurity in Medical Devices.", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "软件生命周期与网络安全审查，不能只写“支持升级”而忽略验证边界。"},
+    {"claim_id": "VIO3N-C009", "parameter_name_zh": "性能验证", "parameter_name_en": "Performance verification", "value": "功能/设计控制、并列组织测试、EMC、电气安全和软件验证", "unit": "text", "applies_to": "VIO 3n", "conditions": "K251108；不是独立人体临床试验", "source_id": "N01", "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251108.pdf", "source_name": "FDA 510(k) K251108 — Erbe ESU Model VIO 3n with Accessories", "source_type": "510k_summary", "document_version": "K251108", "publication_date": "2025-08-29", "page_or_table": "510(k) Summary p4–5 — Non-clinical performance testing", "original_excerpt": "Functional testing and design controls, side-by-side tissue testing, EMC testing, electrical safety and software verification.", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "监管验证范围与证据边界。"},
+    {"claim_id": "VIO3N-C010", "parameter_name_zh": "上市后单例边界", "parameter_name_en": "Single postmarket case boundary", "value": "一例角膜溃疡报告，制造商未发现设备异常且无法确定原因；另有一条 Death 类型记录，均未裁定因果", "unit": "text", "applies_to": "VIO 3n", "conditions": "MDR 50840905 与品牌查询；不能推算总体风险", "source_id": "N06", "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?mdrfoi__id=50840905&pc=GEI", "source_name": "FDA MAUDE MDR 50840905 — VIO 3n corneal ulcer report", "source_type": "maude_case", "document_version": "MDR 50840905 / report 9610614-2026-00148", "publication_date": "2026-09-21", "page_or_table": "Event Description and Additional Manufacturer Narrative", "original_excerpt": "No equipment problem was found that would have caused or contributed to the event; no conclusive determination could be made as the cause(s) of the corneal ulcer.", "verification_status": "limited", "evidence_grade": "B", "engineering_relevance": "单例安全信号用于随访，不用于证明或否定器械风险。"}
+  ],
+  "technology_principle": {"generic_principle": "高频电流经电极产生切割和凝固热效应，按模式和 Effect 级别控制输出。", "product_specific_disclosed": "五种配置、endoCUT U、Effect 级功率/电压限制、ECB 接口、软件与网络安全验证。", "not_disclosed": "各配置完整模式与功率表、25M/s 或同类测量机制、阻抗分类和控制算法。", "evidence_grade": "A（功能）/ UNKNOWN（算法）"},
+  "workflow": ["按专科和配置选择主机、模块、线缆与中性电极。", "通过触屏/物理控制选择模式与 Effect；APC 场景另接 APC 3 与氩气。", "系统执行功能、输出与安全检查，按附件 IFU 处理。", "按版本维护软件与网络安全配置，核对完整模式和功率表。"],
+  "generation_evolution": [
+    {"label": "VIO 3 K190823", "relation": "前代 VIO 3；不同 GTIN 和配置，不共用默认参数", "source_ids": ["N01"]},
+    {"label": "VIO 3n K251108", "relation": "2025 后续代际，五种配置、endoCUT U、软件与网络安全验证", "date": "2025-08-29", "source_id": "N01"}
+  ],
+  "compatible_consumables": [
+    {"family": "Monopolar/Bipolar instruments", "host": "VIO 3n", "compatibility_rule": "按五种配置、器械和 Effect 级别匹配；不能把 VIO 3 配置当默认", "source_ids": ["N01"]},
+    {"family": "APC 3", "host": "VIO 3n", "compatibility_rule": "APC 3 与探头配套；氩气流量和纯度按模块/器械", "source_ids": ["N04"]}
+  ],
+  "commercial_model": {"verified": "五种配置与模块生态；软件/网络安全验证、endoCUT U 与 APC 兼容已公开。", "not_verified": "各配置采购价、主机与模块报价、维护费用、单次手术成本、在役配置与软件版本。", "price_lead_handoff": "产业深度 Agent：先按 Fire/Water/Metal/Timber/Stone 区分配置，再拆主机、模块、线缆、APC 和氩气成本。"},
+  "literature": [],
+  "clinical_trials": [],
+  "premarket_verification": [
+    {"category": "功能与组织验证", "evidence": "功能/设计控制和并列组织测试，验证不同配置的技术特征不降低安全有效性。", "source_ids": ["N01"], "status": "verified_regulatory"},
+    {"category": "EMC/电气/软件/网络安全", "evidence": "IEC 60601-1-2、IEC 60601-1、IEC 60601-2-2、IEC 62304 和 FDA 软件/网络安全指南。", "source_ids": ["N01"], "status": "verified_regulatory"}
+  ],
+  "postmarket": {
+    "maude": {"query": "device.brand_name:\"VIO 3n\"", "total_at_query": 2, "event_type": {"Death": 1, "Injury": 1}, "last_updated": "2026-12-09", "caveat": "仅两条品牌级报告，Death/Injury 类型不等于因果或发生率。", "source_ids": ["N05"]},
+    "recalls": {"query": "product_description:\"VIO 3n\"", "result": "HTTP 404 No matches found；仅限精确查询，不等于无召回。", "source_ids": ["N07"]},
+    "case": {"mdr": "50840905", "event": "角膜溃疡，blepharoplasty 后；制造商未发现设备异常，无法确定原因。", "boundary": "单例；用于提示随访和附件/操作记录，不用于证明或否定器械风险。", "source_ids": ["N06"]}
+  },
+  "competitors": [
+    {"competitor": "VIO 3", "status": "前代；GTIN、配置、接口与软件/网络安全验证不同。"},
+    {"competitor": "Valleylab FT10 / ForceTriad", "status": "不同厂商与平台，需按相同模式、耗材和负载比较。"}
+  ],
+  "patent_candidates": [],
+  "public_price_leads": [],
+  "media_sources": [
+    {"asset_id": "VIO3N-GS1-PAGE", "source_id": "N02", "url": "https://en.erbe-med.com/en-en/erbe-service/product-codes/?cHash=64f0a60b8191aeb67b62795d1025cc8d&tx_erbeclassification_classifications%5BshowAll%5D=1", "caption": "VIO 3n 官方 GS1 产品码", "usage_rights": "仅记录原始链接；不复制图片进仓库。"},
+    {"asset_id": "VIO3N-LAUNCH-PAGE", "source_id": "N03", "url": "https://www.businesswire.com/news/home/20250425843193/en/", "caption": "VIO 3n 与 VIO seal 官方发布", "usage_rights": "仅记录原始链接；不复制图片或视频进仓库。"}
+  ],
+  "rd_questions": [
+    {"question": "五种配置各自的模式和功率上限是什么？", "current_evidence": "K251108 只给配置数量和 Effect 级限值原则，未给完整映射。", "next_step": "取得对应配置 IFU，建立 Fire/Water/Metal/Timber/Stone 对照表。"},
+    {"question": "endoCUT U 在水下如何改变输出和组织效应？", "current_evidence": "发布资料只说明新模式，未公开参数和独立结果。", "next_step": "以水下/空气对照台架验证阻抗、电压、功率与热效应。"},
+    {"question": "VIO 3n 的 MAUDE 报告说明什么？", "current_evidence": "仅两条，一例角膜溃疡无法定因，另为 Death 类型。", "next_step": "不做总体风险判断，保留单例并跟踪后续记录。"}
+  ],
+  "unknowns": ["五种配置完整模式与功率表", "endoCUT U 参数和独立验证", "完整附件兼容清单与软件版本", "独立产品级人体研究", "采购价与维护费", "专利—产品对应关系", "VIO 3n UDI 其他公开注册路径"],
+  "conflicts": [
+    {"topic": "VIO 3 与 3n", "detail": "不同 GTIN 和配置，不能将 VIO 3 的参数或模式直接写入 3n。"},
+    {"topic": "400 W 级别与模式限值", "detail": "K251108 不给统一最大输出，必须按具体配置和 Effect 级别。"},
+    {"topic": "上市后单例", "detail": "一例角膜溃疡无法定因，Death 类型不等于器械导致死亡；都不能推算总体风险。"}
+  ],
+  "sources": [
+    {"id": "N01", "title": "FDA 510(k) K251108 — Erbe ESU Model VIO 3n with Accessories", "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251108.pdf", "publisher": "FDA", "type": "510k_summary", "evidence_grade": "A", "note": "VIO 3n identity, five configurations, HF cutting/coagulation, software and cybersecurity verification.", "document_version": "K251108", "publication_date": "2025-08-29", "origin": "new_public_research"},
+    {"id": "N02", "title": "Erbe Product Codes with GS1 — VIO 3n", "url": "https://en.erbe-med.com/en-en/erbe-service/product-codes/?cHash=64f0a60b8191aeb67b62795d1025cc8d&tx_erbeclassification_classifications%5BshowAll%5D=1", "publisher": "Erbe", "type": "official_gtin_registry", "evidence_grade": "A", "note": "Official GTIN 04050147023741 for VIO 3n; not openFDA UDI.", "document_version": "Official GS1 product-code list", "publication_date": "2025-08-22", "origin": "new_public_research"},
+    {"id": "N03", "title": "Erbe / Business Wire — VIO 3n and VIO seal launch", "url": "https://www.businesswire.com/news/home/20250425843193/en/", "publisher": "Erbe / Business Wire", "type": "launch_press_release", "evidence_grade": "C", "note": "Five configurations Fire, Water, Metal, Timber, Stone; endoCUT U underwater mode and specialty workflows.", "document_version": "2025-04-25", "publication_date": "2025-04-25", "origin": "new_public_research"},
+    {"id": "N04", "title": "FDA 510(k) K191234 — APC 3 Argon Plasma Coagulation Unit", "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf19/K191234.pdf", "publisher": "FDA", "type": "510k_summary", "evidence_grade": "A", "note": "APC 3 module compatibility, flow 0.1–8 L/min and gas purity ≥99.998%.", "document_version": "K191234", "publication_date": "2019-12-20", "origin": "new_public_research"},
+    {"id": "N05", "title": "openFDA MAUDE — VIO 3n exact brand query", "url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22VIO%203n%22&limit=20", "publisher": "FDA openFDA", "type": "maude", "evidence_grade": "B", "note": "Two brand-level reports at execution; one Death and one Injury; not incidence or causality; source last_updated 2026-12-09.", "document_version": "openFDA last_updated 2026-12-09", "publication_date": "2026-12-09", "origin": "new_public_research"},
+    {"id": "N06", "title": "FDA MAUDE MDR 50840905 — VIO 3n corneal ulcer report", "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?mdrfoi__id=50840905&pc=GEI", "publisher": "FDA MAUDE", "type": "maude_case", "evidence_grade": "B", "note": "Single injury report after blepharoplasty; manufacturer found no equipment anomaly and could not determine cause.", "document_version": "MDR 50840905 / report 9610614-2026-00148", "publication_date": "2026-09-21", "origin": "new_public_research"},
+    {"id": "N07", "title": "openFDA Recall — VIO 3n exact product-description query", "url": "https://api.fda.gov/device/recall.json?search=product_description:%22VIO%203n%22&limit=20", "publisher": "FDA openFDA", "type": "recall_query", "evidence_grade": "B", "note": "HTTP 404 No matches found for this exact query; not proof of no recalls.", "document_version": "query executed 2026-12-23", "publication_date": "2026-12-23", "origin": "new_public_research"},
+    {"id": "N08", "title": "openFDA UDI — Erbe exact company and VIO 3n model query", "url": "https://api.fda.gov/device/udi.json?search=company_name:Erbe%20AND%20version_or_model_number:%22VIO%203n%22&limit=50", "publisher": "FDA openFDA", "type": "udi_query", "evidence_grade": "B", "note": "Exact company+model query returned HTTP 404 no matches; absence is not proof of no UDI. Erbe GS1 GTIN is recorded separately in N02.", "document_version": "query executed 2026-12-23", "publication_date": "2026-12-23", "origin": "new_public_research"}
+  ],
+  "coverage_matrix": [
+    {"dimension": "身份/监管/GTIN", "status": "complete_with_openfda_udi_not_found", "source_ids": ["N01", "N02", "N08"]},
+    {"dimension": "原理/结构/参数/模块", "status": "complete_core_with_ifu_gap", "source_ids": ["N01", "N03", "N04"]},
+    {"dimension": "验证/上市后", "status": "initial_complete", "source_ids": ["N01", "N05", "N06", "N07"]},
+    {"dimension": "独立临床/专利/采购价", "status": "open_gap"}
+  ],
+  "integration_boundary": "Research-only additive files. No production database, public template, deployment or common PDF generator modified."
+}

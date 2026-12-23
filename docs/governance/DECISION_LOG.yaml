@@ -75,3 +75,10 @@ decisions:
     source: "Founder task 2026-12-22: MedRadar fleet 200 official product image collection and media-index delivery"
     scope: "docs/governance/DATA_LICENSES.yaml: add flagship_product_media GREEN source for docs/flagship-fleet/** with per-image provenance and attribution recorded in media-index.json; docs/governance/DATA_INVENTORY.yaml registers all 201 JSON media indexes"
     notes: "Only official manufacturer/FDA-sourced media with recorded source URLs, grade and captions is included; needs_review entries are isolated. This is a repository consistency classification, not a legal guarantee."
+  - id: GOV-0010
+    date: "2026-12-23"
+    title: "Inventory exemption for derived surgical flagship research dossiers"
+    approved_by: ChazY11
+    source: "Founder task MEDRADAR PHASE II KIMI RESEARCH AGENT 01 — surgical device flagship research"
+    scope: "docs/governance/DATA_LICENSES.yaml: exempt docs/data/surgical-flagships/* from per-file inventory; content classification and restricted-format rejection unchanged"
+    notes: "Only derived research dossiers with source links and short evidence excerpts are covered. Raw databases, restricted binary files and third-party full documents are not covered. This is a repository consistency classification, not a legal guarantee."

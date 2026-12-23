@@ -1,0 +1,41 @@
+{
+  "seed_version": "flagship-001.seed.v1",
+  "slug": "PHILIPS-MX430",
+  "product_id": "FLAGSHIP-001-12",
+  "title_zh": "Philips IntelliVue MX430 模块化患者监护仪",
+  "title_en": "Philips IntelliVue MX430 Modular Patient Monitor",
+  "device_type": "modular_patient_monitor",
+  "identity": {
+    "manufacturer": "Philips Medizin Systeme Boeblingen GmbH / Philips",
+    "brand": "IntelliVue MX430",
+    "family": "IntelliVue MX patient monitors",
+    "product": "IntelliVue MX430 866061",
+    "variant_label": "866061",
+    "ref": "866061",
+    "udi_di": "00884838057562",
+    "pma": "K161531",
+    "product_code": "MWI",
+    "system": "IntelliVue MX patient monitors"
+  },
+  "negative_terms": [
+    "MX450",
+    "MX500",
+    "MX850"
+  ],
+  "other_observed_variants": [
+    "Rev.M.0",
+    "X3",
+    "M.04.00-149"
+  ],
+  "acceptance": {
+    "required_identifiers": {
+      "ref": "866061",
+      "udi_di": "00884838057562",
+      "pma": "K161531",
+      "product_code": "MWI"
+    }
+  },
+  "sources": [
+    "docs/data/flagship/12-PHILIPS-MX430.json"
+  ]
+}

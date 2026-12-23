@@ -1,65 +1,64 @@
-# FLAGSHIP-001-03 · Abbott TriClip G4 初始档案（v0.1）
+# FLAGSHIP-001-03 · Abbott TriClip G4 经导管三尖瓣缘对缘修复系统
 
-## 1. 身份与监管（A 级）
-- 制造商：Abbott Medical（UDI 公司名 ST. JUDE MEDICAL, INC.）；PMA **P230007**，原始批准 2024-04-01；Product Code **NPS**；openFDA 24 条记录；FDA Panel 推荐 2024-02-13；Breakthrough 2020-11-19。
-- G4 Delivery System 四个型号与 UDI：
+> 证据升级：2026-12-23。研究分支现有 16 条来源、19 项关键参数、4 篇直接关联出版物。P230007C 的 56 页完整 IFU 已读取。线上页面与 PDF 尚未按本轮证据重生成。
 
-| 型号 | UDI-DI | 描述 | MRI |
-|---|---|---|---|
-| TCDS0301-NT | 05415067047700 | G4 Delivery System | MR Conditional |
-| TCDS0301-NTW | 05415067047724 | G4 Delivery System | MR Conditional |
-| TCDS0301-XT | 05415067047731 | G4 Delivery System | MR Conditional |
-| TCDS0301-XTW | 05415067047755 | G4 Delivery System | MR Conditional |
+## 精确系统边界
 
-- **未锁定**：clip 本体（implant）的 G4 具体 REF/UDI。SSED 明确 TriClip G4 implant 与 MitraClip G4 implant 在配方、几何、灭菌和制造上相同；G4 System 增加两种 implant 尺寸；具体 G4 clip 型号与 UDI 下一轮补齐。
-- G5 Delivery System 型号（TCDS0801-*）不属于 G4，本档案不混用。
+- PMA：P230007；2024-04-01 批准；Product Code NPS。
+- 美国 TDS：TCDS0301-NT／NTW／XT／XTW，对应 UDI 05415067047700／47724／47731／47755。
+- TSGC：TSGC0201，UDI 05415067047748。
+- G5 的 TCDS0801／TSGC0801 属于另一代，不混入 G4。
+- P230007C 明确植入物是 TDS 的组成部分。独立 implant REF／UDI 仍未锁定；查询阴性不等于不存在。
 
-## 2. 适应证（SSED A 级）
-> The TriClip G4 System is indicated for improving quality of life and functional status in patients with symptomatic severe tricuspid regurgitation despite optimal medical therapy, who are at intermediate or greater risk for surgery and in whom transcatheter edge-to-edge valve repair is clinically appropriate and is expected to reduce tricuspid regurgitation severity to moderate or less, as determined by a multidisciplinary heart team.
+## 完整 IFU 已补
 
-禁忌证（SSED，部分）：不能耐受操作抗凝（包括过敏/不可治疗超敏）；对植入物成分（镍钛合金等）不可治疗超敏；完整文本待补。
+T13 为 FDA P230007C，文档号 EL2140056，日期 2024-03-28，共 56 页。
 
-## 3. TRILUMINATE Pivotal（NCT03904147）
-- 设计：前瞻、多中心、随机 **1:1** 对照；TriClip + OMT vs OMT alone；除部分评估（KCCQ、6MWT、SF-36、NYHA）外为开放标签；随机队列最多 550、单臂队列最多 200；主要分析人群为 350 randomized ITT（device 175/control 175）。
-- 主要终点（12 个月 hierarchical composite）：全因死亡或三尖瓣手术时间、心衰住院次数、KCCQ 评分改善（结果文本指出由至少 15 分改善驱动，device 组 21% wins vs control 7%）。
-- **主要结果**：Finkelstein-Schoenfeld 统计量 **2.16**，双侧 p=**0.0311**（阈值 0.05），达标且优效；win ratio **1.44（95% CI 1.03-2.08）**。
+| 参数 | NT | NTW | XT | XTW |
+|---|---:|---:|---:|---:|
+| 最大臂宽 | 4 mm | 6 mm | 4 mm | 6 mm |
+| 最大臂／对合长度 | 9 mm | 9 mm | 12 mm | 12 mm |
+| 120° 最小抓握宽度 | 17 mm | 17 mm | 22 mm | 22 mm |
+| 180° 标称植入宽度 | 20 mm | 25 mm | 20 mm | 25 mm |
 
-### 关键次要终点
-| 终点 | 结果 | p / 结论 |
-|---|---|---|
-| 30 天无主要不良事件（MAE） | **98.3%** [95% CI 96.3-100%] | p 小于 0.0001，达标 |
-| 12 个月 KCCQ 评分变化（vs 基线） | **12.34 vs 0.61** 分 | p 小于 0.0001，达标 |
-| 30 天 TR 降至 moderate 或以下 | **87.0%（141/162）vs 5.4%（8/147）** | p 小于 0.0001，达标 |
-| 12 个月 6MWD 变化 | **-8.12 vs -25.17 米** | p=0.2482，未达标（差异不显著） |
+TDS 工作长度 109.5 cm，远端轴外径 5.3 mm／16 Fr；TSGC 工作长度 80.0 cm，轴外径 8.4 mm／25 Fr。不同角度、部件和定义分别保存，不能把这些数字合成一个“clip 尺寸”。
 
-## 4. 解释边界
-- 主要终点为 hierarchical composite，其优效主要由 KCCQ 改善驱动；30 天 MAE 自由度与 TR 降低达标；6MWD 未达标。
-- 随机队列 350 ITT 与单臂 100 例需区分；不能把单臂结果混入随机比较。
-- 本档案数字来自 FDA P230007B SSED 原文提取；后续需交叉核对同行评议 TRILUMINATE 主论文。
+IFU 还确认：植入物可锁定、解锁、重复开合和重新定位；双侧抓握可同时或分别执行；TDS／TSGC 分别经环氧乙烷灭菌，Stabilizer／Lift／Support Plate 则以非无菌状态提供并需在使用前处理。
 
-## 5. 上市后（2026-12-19 更新）
-- MAUDE 宽口径 TriClip 2,684（含非心脏内镜夹）；精确 TRICLIP G4 SYSTEM 1,412（Death 10/Injury 933/Malfunction 469）；TriClip G4 Delivery 38（Injury 7/Malfunction 31）。
-- 召回 Z-0116-2023/Z-0117-2023 为 clip locking malfunction 更正（Process control），涉及 TriClip G4 CE/ROW/CLIN 型号 TCDS0302/0305/0303，未列已锁定的美国 TCDS0301-* 型号；不等同美国 G4 召回。详见 postmarket-maude-recall.md。
+## 适应证与患者选择
 
-## 6. 待办
-- G4 clip implant REF/UDI；IFU/eIFU 原件；ClinicalTrials.gov 交叉核对；MAUDE/召回；专利/竞品；bench/工程验证；商业战略。
+禁忌证包括抗凝不耐受或不可治疗过敏、对镍钛／钴铬材料的不可治疗超敏，以及活动性心内膜炎或三尖瓣活动感染。
 
-## 7. 同领域对比
-- 与 Edwards EVOQUE（TTVR）的 TEER vs TTVR 结构化对比见 docs/flagship-001/TRICUSPID-COMPARISON.md；两者设计/终点不同，不得直接比较百分比。
+植入需多学科团队、影像质量和即时心血管外科支持。钙化抓握区、超过 2 cm 的严重对合缺损、严重瓣叶缺损和 Ebstein anomaly 需单独评估。妊娠／哺乳和 18 岁以下人群的安全性有效性未建立。IFU 的 2 cm 条件不与其他论文的 7–10 mm 预测阈值混用。
 
+## 批准信和 MRI
 
-## 2026-12-19 更新：UDI家族/G4植入物现状
-- 确认G4四型号UDI、TSGC0201与共享配件；发现G5（TCDS0801系列）属新产品；openFDA未找到独立TriClip G4 implant UDI记录（不等于不存在），implant REF/UDI仍待锁定。详见 udi-family-status.md。
+- T14 批准信要求处方及培训限制、年度报告按型号提供销售／分销数量、premarket cohort 每年随访至 5 年；KCCQ 与 TR 级别每年完整率至少 75%。这是 PAS 义务，不代表 5 年结果已公开。
+- T16 法国 HAS 转述 CE 标签：1.5／3 T、40 T/m、全身 SAR 2 W/kg、15 分钟连续扫描温升不超过 3.1°C、3 T 下一对 clip 伪影约 40 mm。它不是美国 IFU 原文，目标地区仍需查最新手册。
 
+## TRILUMINATE 不是 G4-only 研究
 
-## FLAGSHIP-002 第5轮前端交付（2026-12-19）
-- [research-package-v1.json](../../data/flagship/03-TRICLIP-G4.research-package-v1.json)、[media-index.json](../../data/flagship/03-TRICLIP-G4.media-index.json)、[publication-v1-zh.md](publication-v1-zh.md)、[publication-v1-en-summary.md](publication-v1-en-summary.md)。
+T15 的 CMS 证据表给出：
 
-## 5.1 20 分钟深读
-- 完整深读稿：[deep-read-20min.md](deep-read-20min.md)（SSED/NEJM 数值并列、TRILUMINATE、TRI-FR、MAUDE/召回边界、T-TEER vs TTVR、研发问题与未知项）。
+- 主分析 350 例的器械组：legacy TriClip 81 例、G4 91 例。
+- 全随机队列 572 例：T-TEER 285、药物治疗 287；有器械细节的 281 例中 G4 197、legacy 84。
+- 全队列 KCCQ 改善 16.5 对 3.3；30 天 TR≤moderate 92.4% 对 6.3%；30 天 MAE 自由率 98.9%；1 年死亡 8.6% 对 8.0%，HFH 12.0% 对 13.2%。
 
-## 6. 2026-12-20 同行评议文献与后市场证据
-- **NEJM 2023 主论文**：Transcatheter Repair for Patients with Tricuspid Regurgitation（PMID 36876753；DOI 10.1056/NEJMoa2300525），350 例 1:1 随机；published win ratio 1.48（95% CI 1.06–2.13；p=0.02），KCCQ +12.3 vs +0.6；摘要称死亡/三尖瓣手术和心衰住院未见差异。与 FDA SSED 摘录（FS 2.16、p=0.0311、win ratio 1.44 [1.03–2.08]、KCCQ 12.34 vs 0.61）存在数值差异，需核对分析集/定义，不能混用。
-- **TRI-FR 延长随访（Circulation 2026，PMID 43074159）**：NCT04646811，300 例随机（152 T-TEER+OMT vs 148 OMT），中位 30.8 个月；首次复合事件 HR 0.56（0.36–0.88，p=0.0109），复发性心衰住院 RR 0.52（0.32–0.84，p=0.0073），心血管死亡或三尖瓣手术 HR 0.75（0.33–1.71，p=0.4911）。这是独立试验的延长随访，不是 TRILUMINATE 5 年结果。
-- **MAUDE 分析（2026，PMID 43064649）**：TriClip 批准后首年 723 份报告/634 例患者；SLDA 313（43.3%）、器械故障 221（30.6%）、瓣叶损伤 96（13.3%）、栓塞 10（1.4%）、死亡 4；MAUDE 报告不等于发生率或因果。
-- **T-TEER vs TTVR（JACC Interv 2026，PMID 43070860）**：TRIVALVE 384 vs TRIPLACE 398，n=782，加权因果推断模型；TTVR TR 消除更完全但早期全因死亡/MACE 惩罚信号（ATE -81.3 天，p=0.002）；属假设生成性登记比较，非头对头 RCT。
+这些结果不能与 350 例主分析或 NEJM 的 win ratio 混合。SSED 的 1.44［1.03–2.08］与 NEJM 的 1.48［1.06–2.13］仍并列保留，分析集／定义原因尚未消解。
+
+## 上市后和竞品边界
+
+MAUDE 报告数不是发生率，Death 不是因果裁定。Z-0116-2023／Z-0117-2023 涉及 CE／ROW／CLIN 的 TCDS0302／0303／0305，不是美国 TCDS0301 召回的直接证明。EVOQUE 是 TTVR，不能与 TEER 跨试验比较百分比。
+
+## 数据与阅读
+
+- [20 分钟深读](deep-read-20min.md)
+- [中文专业出版稿](publication-v1-zh.md)
+- [UDI 家族状态](udi-family-status.md)
+- [产品主档](../../data/flagship/03-TRICLIP-G4.json)
+- [研究包](../../data/flagship/03-TRICLIP-G4.research-package-v1.json)
+- [研究与复现说明](../../../research/phase-ii-agent02/README.md)
+
+## 待补
+
+独立 implant REF／UDI、SSED 与 NEJM 数值差异原因、5 年结果、完整代际工程差异、专利、同口径竞品和配置级 MAUDE／召回批次。

@@ -7,13 +7,14 @@
   },
   "product_id": "FLAGSHIP-001-03",
   "slug": "triclip-g4",
-  "generated_at": "2026-12-19T13:30:00Z",
+  "generated_at": "2026-12-23T05:20:00+08:00",
   "title_zh": "Abbott TriClip G4 经导管三尖瓣缘对缘修复系统",
   "title_en": "Abbott TriClip G4 Transcatheter Edge-to-Edge Repair System",
-  "executive_summary_zh": "Abbott TriClip G4是TEER三尖瓣修复系统（P230007，NPS）；TRILUMINATE 350例随机复合终点达标（FS2.16，p=0.0311；win ratio1.44），KCCQ驱动，6MWD未达标；G4植入物UDI未锁定，Z-0116/0117仅CE/ROW/CLIN。",
+  "executive_summary_zh": "TriClip G4（P230007）已补入56页完整IFU、批准信、CMS全队列和HAS MRI证据。四种clip的尺寸、109.5 cm/80 cm工作长度及禁忌证可页级回查。TRILUMINATE不是G4-only：主分析器械组含81例legacy/91例G4，全随机T-TEER含84例legacy/197例G4。独立植入物UDI、SSED-vs-NEJM差异和5年结果仍待补。",
   "technical_intro_zh": [
     "TriClip G4 是经导管缘对缘修复（TEER）系统，用于症状性重度三尖瓣反流（TR）患者。TriClip G4系统采用新一代码输送系统（较TriClip Delivery System有轻微设计变更），沿用TriClip可调弯导引鞘；与旧TriClip相比增加两种clip尺寸，总计四种长度/宽度选项（NT、NTW、XT、XTW）。SSED说明TriClip植入物在配方、几何、灭菌和制造工艺上与MitraClip植入物相同；FDA批准适应证为改善优化药物治疗后症状性重度TR且外科手术风险中高、预期可降至moderate或以下患者的生活质量/功能状态。",
-    "G4 Delivery System已锁定四个型号/UDI（TCDS0301-NT/NTW/XT/XTW）；G4 clip implant的独立REF/UDI在openFDA查询中尚未找到。G5（TCDS0801系列）为另一代输送系统，不能与G4混用。"
+    "G4 Delivery System已锁定四个型号/UDI（TCDS0301-NT/NTW/XT/XTW）；G4 clip implant的独立REF/UDI在openFDA查询中尚未找到。G5（TCDS0801系列）为另一代输送系统，不能与G4混用。",
+    "2026-12-23新增T13–T16：P230007C完整IFU、P230007A批准信、CMS NCD证据表和HAS法国HTA。尺寸、工作长度、禁忌证、灭菌和抓握流程按IFU物理页记录；MRI来自HAS对CE标签的转述；TRILUMINATE按主分析/全队列和legacy/G4比例拆分。"
   ],
   "identity": {
     "manufacturer": "Abbott Medical",
@@ -52,7 +53,7 @@
       "LFT07": "05415067035974",
       "PLT07": "05415067035950"
     },
-    "g4_clip_implant_status": "REF/UDI unverified in openFDA TriClip/MitraClip brand queries; not proof of absence",
+    "g4_clip_implant_status": "P230007C confirms the implant is a component of the TriClip G4 Delivery System; no separate implant REF/UDI was found in the executed openFDA TriClip/MitraClip queries. This is not proof that no standalone identifier exists.",
     "company_udi": "ST. JUDE MEDICAL, INC.",
     "mri_safety": "MR Conditional",
     "breakthrough_date": "2020-11-19",
@@ -329,6 +330,325 @@
       "secondary_sources": [],
       "uncertainty": "MRI 场强/线圈/等待时间等条件及植入物本身是否适用需完整 IFU 核实。",
       "engineering_relevance": "用于 MRI 检查兼容性设计与临床流程；必须按组件分别核实。"
+    },
+    {
+      "parameter": "完整IFU文档与型号",
+      "value": "P230007C；EL2140056（2024-03-28）；56页；TCDS0301与TSGC0201；植入物为TDS组成部分",
+      "applies_to": "TriClip G4 System",
+      "condition": "FDA P230007C — TriClip G4 System Instructions for Use EL2140056，物理页1",
+      "source_ids": [
+        "T13"
+      ],
+      "evidence_grade": "A",
+      "status": "fact",
+      "claim_id": "TRICLIP-G4-C009",
+      "parameter_name_en": "Cover / Instructions for Use",
+      "applicable_model": "TriClip G4 System",
+      "applicable_conditions": "T13 p1；Cover / Instructions for Use",
+      "primary_source_id": "T13",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007C.pdf#page=1",
+      "source_type": "original_ifu",
+      "document_title": "FDA P230007C — TriClip G4 System Instructions for Use EL2140056",
+      "document_version": "EL2140056 / 2024-03-28",
+      "page_number": 1,
+      "section": "Cover / Instructions for Use",
+      "original_excerpt": "TriClip G4 Delivery System REF TCDS0301; TriClip Steerable Guide Catheter REF TSGC0201; INSTRUCTIONS FOR USE; EL2140056 (2024-03-28)",
+      "chinese_explanation": "旧档的原始IFU缺口已补。IFU没有给独立植入物REF，反而明确植入物包含在TDS内，不能把未找到独立UDI误写成器械不存在。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于精确建档、BOM、UDI边界和版本追溯。"
+    },
+    {
+      "parameter": "四种clip精确尺寸",
+      "value": "NT：臂宽4 mm、长度9 mm；NTW：臂宽6 mm、长度9 mm；XT：臂宽4 mm、长度12 mm；XTW：臂宽6 mm、长度12 mm。120°最小抓握宽度NT/NTW 17 mm、XT/XTW 22 mm；180°标称植入宽度NT/XT 20 mm、NTW/XTW 25 mm",
+      "applies_to": "TriClip G4 System",
+      "condition": "FDA P230007C — TriClip G4 System Instructions for Use EL2140056，物理页4",
+      "source_ids": [
+        "T13"
+      ],
+      "evidence_grade": "A",
+      "status": "fact",
+      "claim_id": "TRICLIP-G4-C010",
+      "parameter_name_en": "Table 2 — TriClip G4 System Dimensions",
+      "applicable_model": "TriClip G4 System",
+      "applicable_conditions": "T13 p4；Table 2 — TriClip G4 System Dimensions",
+      "primary_source_id": "T13",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007C.pdf#page=4",
+      "source_type": "original_ifu",
+      "document_title": "FDA P230007C — TriClip G4 System Instructions for Use EL2140056",
+      "document_version": "EL2140056 / 2024-03-28",
+      "page_number": 4,
+      "section": "Table 2 — TriClip G4 System Dimensions",
+      "original_excerpt": "Arm Width maximum mm: 4, 6, 4, 6; Maximum Arm (Coaptation) Length: 9, 12 mm; Grasping Area at 120 degrees minimum: 17, 22 mm; Implant Width at 180 degrees nominal: 20, 25 mm",
+      "chinese_explanation": "把旧档仅有4/6 mm片段升级为完整四维尺寸表。17/22、20/25、4/6、9/12是不同角度和定义，不能合并为一个尺寸。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于clip尺寸选型、解剖匹配、夹合区域和工程图纸对标。"
+    },
+    {
+      "parameter": "输送系统与导引鞘工作尺寸",
+      "value": "TDS工作长度109.5 cm、远端轴外径5.3 mm/16 Fr；TSGC工作长度80.0 cm、轴外径8.4 mm/25 Fr",
+      "applies_to": "TriClip G4 System",
+      "condition": "FDA P230007C — TriClip G4 System Instructions for Use EL2140056，物理页4",
+      "source_ids": [
+        "T13"
+      ],
+      "evidence_grade": "A",
+      "status": "fact",
+      "claim_id": "TRICLIP-G4-C011",
+      "parameter_name_en": "Table 2 — Delivery System and Guide dimensions",
+      "applicable_model": "TriClip G4 System",
+      "applicable_conditions": "T13 p4；Table 2 — Delivery System and Guide dimensions",
+      "primary_source_id": "T13",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007C.pdf#page=4",
+      "source_type": "original_ifu",
+      "document_title": "FDA P230007C — TriClip G4 System Instructions for Use EL2140056",
+      "document_version": "EL2140056 / 2024-03-28",
+      "page_number": 4,
+      "section": "Table 2 — Delivery System and Guide dimensions",
+      "original_excerpt": "TriClip G4 Delivery System: Working Length 109.5 cm; Catheter Distal Shaft Outer Diameter 5.3 mm (16 Fr). TriClip Steerable Guide Catheter: Working Length 80.0 cm; Catheter Shaft Outer Diameter 8.4 mm (25 Fr)",
+      "chinese_explanation": "分别记录TDS和TSGC，避免把16 Fr远端轴与25 Fr导引鞘混写。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于股静脉入路、导管/导引鞘兼容和机械设计。"
+    },
+    {
+      "parameter": "抓握与重新定位能力",
+      "value": "植入物可锁定/解锁并重复开合以重新定位；双侧Gripper可同时或分别操作，IFU建议先尝试同时抓握；释放前需影像确认双叶插入和TR",
+      "applies_to": "TriClip G4 System",
+      "condition": "FDA P230007C — TriClip G4 System Instructions for Use EL2140056，物理页16",
+      "source_ids": [
+        "T13"
+      ],
+      "evidence_grade": "A",
+      "status": "fact",
+      "claim_id": "TRICLIP-G4-C012",
+      "parameter_name_en": "20.0 Grasping the leaflets and verifying the grasp",
+      "applicable_model": "TriClip G4 System",
+      "applicable_conditions": "T13 p16；20.0 Grasping the leaflets and verifying the grasp",
+      "primary_source_id": "T13",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007C.pdf#page=16",
+      "source_type": "original_ifu",
+      "document_title": "FDA P230007C — TriClip G4 System Instructions for Use EL2140056",
+      "document_version": "EL2140056 / 2024-03-28",
+      "page_number": 16,
+      "section": "20.0 Grasping the leaflets and verifying the grasp",
+      "original_excerpt": "Simultaneous leaflet capture with both Grippers should be attempted first ... Raising and lowering the Gripper(s) can be done simultaneously or independently.",
+      "chinese_explanation": "把Controlled Gripper Actuation落实到IFU操作步骤，而非只保留营销名称。重复开合不代表可无限操作或在任意位置安全回收。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于抓握状态机、SLDA风险、影像验证和操作流程设计。"
+    },
+    {
+      "parameter": "禁忌证与材料",
+      "value": "抗凝不耐受/不可治疗过敏；对镍钛合金或钴铬合金不可治疗超敏；活动性心内膜炎或三尖瓣活动感染",
+      "applies_to": "TriClip G4 System",
+      "condition": "FDA P230007C — TriClip G4 System Instructions for Use EL2140056，物理页5",
+      "source_ids": [
+        "T13"
+      ],
+      "evidence_grade": "A",
+      "status": "fact",
+      "claim_id": "TRICLIP-G4-C013",
+      "parameter_name_en": "3.0 Contraindications",
+      "applicable_model": "TriClip G4 System",
+      "applicable_conditions": "T13 p5；3.0 Contraindications",
+      "primary_source_id": "T13",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007C.pdf#page=5",
+      "source_type": "original_ifu",
+      "document_title": "FDA P230007C — TriClip G4 System Instructions for Use EL2140056",
+      "document_version": "EL2140056 / 2024-03-28",
+      "page_number": 5,
+      "section": "3.0 Contraindications",
+      "original_excerpt": "Intolerance, including allergy or untreatable hypersensitivity, to procedural anticoagulation; Untreatable hypersensitivity to Implant components (nickel-titanium alloy, cobalt-chromium alloy); Active endocarditis or other active infection of the tricuspid valve",
+      "chinese_explanation": "材料禁忌和感染/抗凝条件直接来自完整IFU，不再依赖摘要。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于材料选型、患者筛查和禁忌证数据模型。"
+    },
+    {
+      "parameter": "患者选择与手术救援条件",
+      "value": "需多学科团队；应有即时心血管外科支持；钙化抓握区、>2 cm严重对合缺损、严重瓣叶缺损和Ebstein anomaly需评估；妊娠/哺乳、<18岁等人群安全性有效性未建立",
+      "applies_to": "TriClip G4 System",
+      "condition": "FDA P230007C — TriClip G4 System Instructions for Use EL2140056，物理页5",
+      "source_ids": [
+        "T13"
+      ],
+      "evidence_grade": "A",
+      "status": "fact",
+      "claim_id": "TRICLIP-G4-C014",
+      "parameter_name_en": "5.0 Precautions / 8.0 Patient Selection",
+      "applicable_model": "TriClip G4 System",
+      "applicable_conditions": "T13 p5；5.0 Precautions / 8.0 Patient Selection",
+      "primary_source_id": "T13",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007C.pdf#page=5",
+      "source_type": "original_ifu",
+      "document_title": "FDA P230007C — TriClip G4 System Instructions for Use EL2140056",
+      "document_version": "EL2140056 / 2024-03-28",
+      "page_number": 5,
+      "section": "5.0 Precautions / 8.0 Patient Selection",
+      "original_excerpt": "The TriClip G4 System should be implanted ... in a facility with immediate access to cardiovascular surgery ... severe coaptation defect (>2 cm) ... The safety and effectiveness ... has not been established ... Pregnant or lactating women; Pediatric patients less than 18 years old",
+      "chinese_explanation": "适应证之外还需保留解剖和救援条件。IFU的>2 cm是严重对合缺损评估条件，不与其他综述的7–10 mm预测阈值混用。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "该参数综合p5与p8；两页均需回查。",
+      "engineering_relevance": "用于中心准入、患者选择、外科救援和临床评价。"
+    },
+    {
+      "parameter": "灭菌与附件状态",
+      "value": "TDS与TSGC分别包装、环氧乙烷灭菌；硅胶垫和紧固件随TSGC无菌提供且一次性；Stabilizer/Lift/Support Plate为非无菌提供，每次使用前需清洁/消毒/灭菌",
+      "applies_to": "TriClip G4 System",
+      "condition": "FDA P230007C — TriClip G4 System Instructions for Use EL2140056，物理页9",
+      "source_ids": [
+        "T13"
+      ],
+      "evidence_grade": "A",
+      "status": "fact",
+      "claim_id": "TRICLIP-G4-C015",
+      "parameter_name_en": "10.0 Sterilization and Packaging",
+      "applicable_model": "TriClip G4 System",
+      "applicable_conditions": "T13 p9；10.0 Sterilization and Packaging",
+      "primary_source_id": "T13",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007C.pdf#page=9",
+      "source_type": "original_ifu",
+      "document_title": "FDA P230007C — TriClip G4 System Instructions for Use EL2140056",
+      "document_version": "EL2140056 / 2024-03-28",
+      "page_number": 9,
+      "section": "10.0 Sterilization and Packaging",
+      "original_excerpt": "The TriClip G4 Delivery System and TriClip Steerable Guide Catheter are individually packaged and sterilized with ethylene oxide gas ... The Stabilizer, Lift, and Support Plate are provided separately as non-sterile ... prior to each use.",
+      "chinese_explanation": "主机耗材与可复用附件不能统一写成全部无菌一次性；附件处理进入流程验证。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于灭菌、包装、附件复用和医院感染控制。"
+    },
+    {
+      "parameter": "MRI条件与伪影（法国HTA转述CE IFU）",
+      "value": "1.5/3 T；最大空间梯度40 T/m；全身SAR 2 W/kg正常模式；15分钟连续扫描温升≤3.1°C；3T下一对clip伪影约40 mm",
+      "applies_to": "TriClip G4 System",
+      "condition": "HAS CNEDIMTS 7766 — TriClip G4 assessment, dimensions and MRI conditions",
+      "source_ids": [
+        "T16"
+      ],
+      "evidence_grade": "B",
+      "status": "government HTA report of CE labeling",
+      "claim_id": "TRICLIP-G4-C016",
+      "parameter_name_en": "IRM compatibilité",
+      "applicable_model": "TriClip G4 System",
+      "applicable_conditions": "T16；IRM compatibilité",
+      "primary_source_id": "T16",
+      "primary_source_url": "https://www.has-sante.fr/upload/docs/evamed/CNEDIMTS-7766_TRICLIP_G4_17%20juin%202025_7766_avis.pdf",
+      "source_type": "government_hta_report",
+      "document_title": "HAS CNEDIMTS 7766 — TriClip G4 assessment, dimensions and MRI conditions",
+      "document_version": "2025-06-17",
+      "page_number": null,
+      "section": "IRM compatibilité",
+      "original_excerpt": "Champ magnétique statique de 1,5 T ou 3 T; Gradient spatial ... 40 T/m; DAS ... 2 W/kg; augmentation maximale de la température ... 3,1°C après 15 minutes; artefact ... 40 mm ... 3 T",
+      "chinese_explanation": "这是HAS对CE标签的转述，提供可用工程参数，但不冒充美国IFU原文；额外植入物可能增大伪影。",
+      "verification_status": "verified_with_limitations",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "需以目标地区最新IFU确认；不将法国HTA转述写成FDA原文。",
+      "engineering_relevance": "用于MRI条件、热安全、伪影和影像判读设计。"
+    },
+    {
+      "parameter": "批准信与上市后义务",
+      "value": "处方及培训限制；年度报告按型号列销售/分销数量；premarket cohort每年随访至5年，KCCQ和TR级别每年完整率至少75%",
+      "applies_to": "TriClip G4 System",
+      "condition": "FDA P230007A — TriClip G4 approval letter and post-approval conditions，物理页2",
+      "source_ids": [
+        "T14"
+      ],
+      "evidence_grade": "A",
+      "status": "fact",
+      "claim_id": "TRICLIP-G4-C017",
+      "parameter_name_en": "Post-approval requirements",
+      "applicable_model": "TriClip G4 System",
+      "applicable_conditions": "T14 p2；Post-approval requirements",
+      "primary_source_id": "T14",
+      "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007A.pdf#page=2",
+      "source_type": "approval_letter_original",
+      "document_title": "FDA P230007A — TriClip G4 approval letter and post-approval conditions",
+      "document_version": "2024-04-01",
+      "page_number": 2,
+      "section": "Post-approval requirements",
+      "original_excerpt": "Annual Report ... separately for each model number ... number of devices sold and distributed ... Continued Follow-up of the Premarket Cohort ... annually through 5 years ... KCCQ score and TR severity grade ... minimum of 75% completeness",
+      "chinese_explanation": "批准信给出长期证据和分母建设要求。PAS义务不等于结果已经公开；按型号销量可为不良事件解释提供分母。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于PMS、长期随访、型号级销售分母和证据完整性设计。"
+    },
+    {
+      "parameter": "TRILUMINATE器械代际混合",
+      "value": "主分析350例器械组：legacy TriClip 81、G4 91；全随机队列T-TEER 281例：G4 197、legacy 84；全随机总队列572例",
+      "applies_to": "TriClip G4 System",
+      "condition": "CMS NCD CAG-00468N — T-TEER decision memorandum and TRILUMINATE evidence tables",
+      "source_ids": [
+        "T15"
+      ],
+      "evidence_grade": "A",
+      "status": "fact",
+      "claim_id": "TRICLIP-G4-C018",
+      "parameter_name_en": "TRILUMINATE evidence tables",
+      "applicable_model": "TriClip G4 System",
+      "applicable_conditions": "T15；TRILUMINATE evidence tables",
+      "primary_source_id": "T15",
+      "primary_source_url": "https://www.cms.gov/medicare-coverage-database/view/ncacal-decision-memo.aspx?proposed=N&ncaid=316",
+      "source_type": "government_evidence_review",
+      "document_title": "CMS NCD CAG-00468N — T-TEER decision memorandum and TRILUMINATE evidence tables",
+      "document_version": "2025-07-02",
+      "page_number": null,
+      "section": "TRILUMINATE evidence tables",
+      "original_excerpt": "Primary 350: TriClip 81 (47.1%), TriClip G4 91 (52.9%). Full randomized cohort: 572; T-TEER 285/MT 287; among 281 T-TEER with device detail, TriClip 84/281 (29.9%), TriClip G4 197/281 (70.1%)",
+      "chinese_explanation": "把试验从“G4专属”纠正为混合代际证据。主分析和全随机队列的分母及器械比例分别保存。",
+      "verification_status": "verified",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "",
+      "engineering_relevance": "用于临床证据归因、代际亚组分析和宣传审查。"
+    },
+    {
+      "parameter": "全随机队列一年结果与NCD研究要求",
+      "value": "全队列KCCQ改善16.5 vs 3.3；30天TR≤moderate 92.4% vs 6.3%；30天MAE自由率98.9%；1年死亡8.6% vs 8.0%、HFH 12.0% vs 13.2%。CMS CED要求主动对照和至少24个月死亡/住院结局",
+      "applies_to": "TriClip G4 System",
+      "condition": "CMS NCD CAG-00468N — T-TEER decision memorandum and TRILUMINATE evidence tables",
+      "source_ids": [
+        "T15"
+      ],
+      "evidence_grade": "A",
+      "status": "government evidence review",
+      "claim_id": "TRICLIP-G4-C019",
+      "parameter_name_en": "Full randomized cohort and CED criteria",
+      "applicable_model": "TriClip G4 System",
+      "applicable_conditions": "T15；Full randomized cohort and CED criteria",
+      "primary_source_id": "T15",
+      "primary_source_url": "https://www.cms.gov/medicare-coverage-database/view/ncacal-decision-memo.aspx?proposed=N&ncaid=316",
+      "source_type": "government_evidence_review",
+      "document_title": "CMS NCD CAG-00468N — T-TEER decision memorandum and TRILUMINATE evidence tables",
+      "document_version": "2025-07-02",
+      "page_number": null,
+      "section": "Full randomized cohort and CED criteria",
+      "original_excerpt": "KCCQ improvement 16.5 vs 3.3; TR moderate or less 92.4% vs 6.3%; freedom from MAEs 98.9%; all-cause mortality 8.6% vs 8.0%; HF hospitalization 12.0% vs 13.2%. CED: active comparator; primary outcomes ... through a minimum of 24 months.",
+      "chinese_explanation": "全队列结果不能与350例主分析或NEJM数值混合。死亡/HFH只是列示，不据此声称优效；NCD要求强调长期主动对照。",
+      "verification_status": "verified_with_limitations",
+      "verified_at": "2026-12-23",
+      "secondary_sources": [],
+      "uncertainty": "CMS为证据综述，需与Tang等全队列论文原文进一步核对。",
+      "engineering_relevance": "用于长期临床研究、硬终点和证据缺口设计。"
     }
   ],
   "components": [
@@ -449,7 +769,45 @@
           "page": 1,
           "excerpt": "PMA P230007 approval; post-approval/registry conditions; FDA notice of approval April 1, 2024"
         }
-      ]
+      ],
+      "source_id": "T14"
+    },
+    {
+      "doc_id": "P230007C",
+      "type": "original_ifu",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007C.pdf",
+      "pages": 56,
+      "key_pages": [
+        {
+          "page": 1,
+          "excerpt": "EL2140056 2024-03-28; REF TCDS0301 and TSGC0201"
+        },
+        {
+          "page": 3,
+          "excerpt": "System components; implant positions; repeated open/close and repositioning"
+        },
+        {
+          "page": 4,
+          "excerpt": "Four implant dimension sets; TDS 109.5 cm/16 Fr; TSGC 80 cm/25 Fr"
+        },
+        {
+          "page": 5,
+          "excerpt": "Indications, contraindications, warnings and precautions"
+        },
+        {
+          "page": 8,
+          "excerpt": "Patient selection and anatomical cautions"
+        },
+        {
+          "page": 9,
+          "excerpt": "EO sterilization and non-sterile reusable accessories"
+        },
+        {
+          "page": 16,
+          "excerpt": "Simultaneous or independent gripper operation; leaflet grasp verification"
+        }
+      ],
+      "source_id": "T13"
     }
   ],
   "engineering_verification": [
@@ -499,7 +857,25 @@
         "six_mwd_12m": "-8.12 vs -25.17 m; p=0.2482; NOT met"
       },
       "procedural": "implant success 170/172 (98.8%); mean 2.2±0.7 clips",
-      "single_arm": "100 attempted; 30d TR reduction>=1 grade 98.9% (87/88); freedom MAE 30d 100%; 6MWD +13.7m p=0.109 not met"
+      "single_arm": "100 attempted; 30d TR reduction>=1 grade 98.9% (87/88); freedom MAE 30d 100%; 6MWD +13.7m p=0.109 not met",
+      "device_generation_mix": {
+        "source_ids": [
+          "T15"
+        ],
+        "primary_350_device_arm": {
+          "legacy_triclip": 81,
+          "g4": 91
+        },
+        "full_randomized_cohort": {
+          "total": 572,
+          "tteer": 285,
+          "medical_therapy": 287,
+          "tteer_with_device_detail": 281,
+          "legacy_triclip": 84,
+          "g4": 197
+        },
+        "boundary": "TRILUMINATE is mixed-generation evidence, not a G4-only trial; keep analysis cohorts separate."
+      }
     },
     "boundaries": [
       "Primary analysis population 350; full randomized cohort 572; adaptive sample-size re-estimation",
@@ -543,6 +919,18 @@
       "groups": "TRIVALVE T-TEER 384 vs TRIPLACE TTVR 398",
       "finding": "TTVR more complete TR elimination but early mortality/MACE penalty in weighted causal-inference model (hypothesis-generating); not head-to-head RCT",
       "boundary": "Registry comparison, residual confounding; not applicable as direct product superiority claim"
+    },
+    "full_randomized_cohort_cms": {
+      "source_ids": [
+        "T15"
+      ],
+      "n": 572,
+      "kccq_improvement": "16.5 vs 3.3",
+      "tr_moderate_or_less_30d": "92.4% vs 6.3%",
+      "mae_freedom_30d": "98.9%",
+      "all_cause_mortality_1y": "8.6% vs 8.0%",
+      "hfh_1y": "12.0% vs 13.2%",
+      "boundary": "Government evidence-review table; do not mix with the 350-patient primary analysis or NEJM win-ratio values; verify against the full-cohort paper when available."
     }
   },
   "publications": {
@@ -722,12 +1110,11 @@
     "deep_20min": "展开：SSED页码证据、随机队列350/全队列572/单臂100、primary endpoint组件、FDA panel投票、GLP动物15头猪、G4/G5区分、MAUDE查询分层、Z-0116/Z-0117与US TCDS0301关系、3个研发问题及竞品对比边界。 完整深读见 docs/flagship-001/03-TRICLIP-G4/deep-read-20min.md"
   },
   "unknowns": [
-    "TriClip G4 clip implant REF/UDI及完整配置",
-    "完整IFU/技术参数、输送系统尺寸/操控差异",
-    "G4与旧代/ G5详细技术差异",
-    "TRILUMINATE 5年/更长期结果与 SSED-vs-NEJM 数值差异的统计分析集原因仍待核（主论文 PMID 36876753 已核实）",
-    "专利与竞品同口径矩阵",
-    "MAUDE UDI/型号级逐条审计"
+    "独立TriClip G4 clip implant REF/UDI；IFU只证明植入物是TDS组成部分",
+    "SSED与NEJM主要终点数值差异的统计分析集/定义原因",
+    "TRILUMINATE 5年结果及CMS要求的长期主动对照证据",
+    "G4与旧代/G5的完整工程差异、专利与同口径竞品矩阵",
+    "MAUDE UDI/REF级逐条审计与各地区召回批次核对"
   ],
   "conflicts": [
     {
@@ -749,6 +1136,10 @@
     {
       "topic": "TRILUMINATE primary numbers: SSED vs NEJM",
       "detail": "SSED extract: FS 2.16, p=0.0311, win ratio 1.44 [1.03,2.08], KCCQ 12.34 vs 0.61. NEJM 2023 abstract: win ratio 1.48 [1.06,2.13], p=0.02, KCCQ 12.3 vs 0.6. Keep both and verify analysis population/definitions; do not mix."
+    },
+    {
+      "topic": "TRILUMINATE并非全G4",
+      "detail": "CMS证据表显示主分析350例的器械组中TriClip 81、G4 91；全随机队列T-TEER 281例中G4 197、legacy 84。不能把整个试验写成G4-only临床研究。"
     }
   ],
   "boundaries": [
@@ -758,8 +1149,43 @@
     "TriClip G4 clip implant REF/UDI仍未知",
     "不与EVOQUE跨试验比较百分比",
     "专利未检索/不构成FTO结论",
-    "2026-12-20 PubMed 核对：NEJM 2023 主论文已加入；TRI-FR 是独立随机试验（NCT04646811）的延长随访，不是 TRILUMINATE 5 年结果；T-TEER vs TTVR 为加权登记比较，非头对头 RCT；MAUDE 2026 为报告描述，不是发生率。"
+    "2026-12-20 PubMed 核对：NEJM 2023 主论文已加入；TRI-FR 是独立随机试验（NCT04646811）的延长随访，不是 TRILUMINATE 5 年结果；T-TEER vs TTVR 为加权登记比较，非头对头 RCT；MAUDE 2026 为报告描述，不是发生率。",
+    "P230007C为56页完整IFU；命令行404 HTML未作为PDF证据。",
+    "植入物是TDS组成部分；未找到独立UDI不等于不存在独立REF/UDI。",
+    "17/22 mm、20/25 mm、4/6 mm、9/12 mm及16/25 Fr分别绑定角度、部件与定义。",
+    "HAS MRI参数是CE标签的法国HTA转述，不冒充美国IFU原文。",
+    "TRILUMINATE主分析和全队列均混合legacy TriClip与G4，不能写成G4-only临床证据。",
+    "批准信的5年PAS要求不等于5年结果已公开。"
   ],
   "media_index_ref": "docs/data/flagship/03-TRICLIP-G4.media-index.json",
-  "evidence_claims_ref": "evidence-claims-v1.json"
+  "evidence_claims_ref": "evidence-claims-v1.json",
+  "phase-ii-agent02_upgrade": {
+    "evidence_cutoff": "2026-12-23",
+    "baseline": {
+      "sources": 12,
+      "key_parameters": 8,
+      "direct_model_publications": 4
+    },
+    "current": {
+      "sources": 16,
+      "key_parameters": 19,
+      "direct_model_publications": 4
+    },
+    "resolved": [
+      "56页完整IFU",
+      "四种clip精确尺寸",
+      "TDS/TSGC工作长度",
+      "禁忌证/灭菌/抓握",
+      "批准信PAS",
+      "试验代际混合比例"
+    ],
+    "not_claimed": [
+      "生产部署",
+      "独立植入物UDI已锁定",
+      "SSED与NEJM差异原因已解决",
+      "TRILUMINATE 5年结果已公开",
+      "G4-only临床试验",
+      "HAS MRI转述等同FDA原文"
+    ]
+  }
 }

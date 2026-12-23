@@ -1,10 +1,10 @@
 {
   "schema_version": "flagship-001.product.v1",
-  "generated_at": "2026-12-19T08:30:00Z",
+  "generated_at": "2026-12-23T04:30:00+08:00",
   "product_id": "FLAGSHIP-001-02",
   "title_zh": "Medtronic Micra AV2 无导线起搏器",
   "title_en": "Medtronic Micra AV2 Transcatheter Pacing System",
-  "status": "initial_identity_and_regulatory_anchor; full 20-dim dossier pending",
+  "status": "MC2AVR1 identity locked; FDA S161 original web record and full official labeling webpage read; AV2 algorithm changes isolated from legacy Micra and vendor-unpublished performance claims; full IFU and S161 letter/SSED still pending",
   "identity": {
     "manufacturer": "Medtronic, Inc.",
     "brand": "Micra™ AV2",
@@ -67,7 +67,17 @@
     },
     "source_ids": [
       "M02"
-    ]
+    ],
+    "original_web_record": {
+      "source_id": "M18",
+      "date_received": "2022-11-04",
+      "decision_date": "2023-04-20",
+      "supplement_type": "Normal 180 Day Track",
+      "supplement_reason": "Labeling Change - Indications/instructions/shelf life/tradename",
+      "combination_product": true,
+      "predetermined_change_control_plan_authorized": false,
+      "boundary": "原始网页记录，不是批准信或SSED；未据此推断未公开的临床数据。"
+    }
   },
   "clinical_trial_candidates": [
     {
@@ -88,17 +98,11 @@
     }
   ],
   "open_items": [
-    "full 20-dim longitudinal dossier",
-    "US vs non-US commercialization/configuration details",
-    "bench/engineering verification, postmarket MAUDE, recalls, patents, competitors",
-    "is_combination_product field context",
-    "Micra AV2-specific clinical outcomes (none established in this review; ongoing EMAV2 and DANCE AFIB)",
-    "S161 supplement SSED/approval letter (conventional FDA PDF paths returned 404; openFDA record used)",
-    "Micra AV2 UDI/REF-specific MAUDE case-level review (brand-level total 3438)",
-    "AV2-specific recall field verification beyond SmartSync software component",
-    "Micra AV2 IFU/reference manual original text (Medtronic PDF access denied / web_fetch 403)",
-    "MRI conditions exact field strength/scan conditions from manual",
-    "full indication sentence and contraindications from official IFU"
+    "S161批准信/SSED原文；当前仅取得FDA原始网页记录，常规A/B PDF路径均未取得有效文件",
+    "完整IFU/Reference Manual与MRI technical manual原文；官网标签网页不能替代完整手册",
+    "AV2算法变化的独立临床/真实世界验证；综述中多项底层数据为Medtronic未发表资料",
+    "MC2AVR1 UDI/REF级MAUDE逐条审计与SmartSync修复版本/验证",
+    "产品级专利、同口径竞品与US/OUS配置差异"
   ],
   "sources": [
     {
@@ -249,6 +253,46 @@
       "publisher": "Medtronic (vendor)",
       "grade": "C",
       "note": "Spec snippet; server fetch returned 1105-byte access denial; brochure claims projected longevity nearly 16-17 years and >80% one device for life (vendor claim)"
+    },
+    {
+      "id": "M18",
+      "title": "FDA PMA original web record P150033/S161 — Micra VR2/AV2",
+      "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P150033S161",
+      "publisher": "FDA",
+      "grade": "A",
+      "evidence_grade": "A",
+      "type": "pma_original_web_record",
+      "note": "原始PMA网页记录：收到2022-11-04，决定2023-04-20；Normal 180 Day Track；Labeling Change - Indications/instructions/shelf life/tradename；批准Micra VR2/AV2两个新型号；Combination Product Yes；PCCP No。此记录不是S161批准信或SSED。"
+    },
+    {
+      "id": "M19",
+      "title": "Medtronic Micra AV2 official Indications, Safety, & Warnings — MC2AVR1",
+      "url": "https://www.medtronic.com/us-en/healthcare-professionals/products/cardiac-rhythm/pacemakers/micra-av2/indications-safety-warnings.html",
+      "publisher": "Medtronic (vendor)",
+      "grade": "C",
+      "evidence_grade": "C",
+      "type": "official_labeling_webpage",
+      "note": "2026-12-23读取完整网页：VDD适应证、三类AV block情形、仅右心室、9项禁忌证、EOS/ encapsulation、共同植入和机械振动警告。网页不是完整IFU；MRI条件仍须查MRI technical manual。"
+    },
+    {
+      "id": "M20",
+      "title": "Garweg & Willems 2024 — Advancements in Leadless Pacemakers: What the Second-generation Micra AV2 Brings to Cardiac Care",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11781367/",
+      "publisher": "Heart International / PubMed Central",
+      "grade": "B",
+      "evidence_grade": "B",
+      "type": "peer_reviewed_narrative_review",
+      "note": "PMID 39885931；PMCID PMC11781367；DOI 10.17925/HI.2024.18.2.3。精确讨论AV2的Auto+ A3、可编程mode-switch lower rate、Auto PVAB/135 bpm与自动设置变化；相关算法效能和15.6年寿命多处明确标为Medtronic unpublished data。文章为opinion/review，无新临床数据。"
+    },
+    {
+      "id": "M21",
+      "title": "Garweg et al. 2024 — Strategies to improve atrioventricular synchrony in patients with a Micra AV leadless pacemaker",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10936979/",
+      "publisher": "EP Europace / PubMed Central",
+      "grade": "B",
+      "evidence_grade": "B",
+      "type": "legacy_model_expert_consensus",
+      "note": "PMID 38449430；PMCID PMC10936979；DOI 10.1093/europace/euae060。11名欧洲专家编程共识只适用于Micra AV MC1AVR1；文中明确AV2未被专家组讨论。仅用于隔离旧型号建议及确认AV2的Auto PVAB/Auto+ A3差异，不转成AV2临床推荐。"
     }
   ],
   "coverage_matrix": [
@@ -278,23 +322,30 @@
       "intended_source": "FDA SSED/IFU"
     },
     {
-      "status": "not_yet_retrieved",
-      "intended_source": "MAUDE/recalls/patents"
+      "status": "MAUDE/recalls connected; patents not_yet_retrieved",
+      "intended_source": "MAUDE/recalls/patents",
+      "source_ids": [
+        "M08",
+        "M09"
+      ]
     },
     {
-      "status": "not_yet_retrieved",
-      "intended_source": "official Medtronic product page"
+      "status": "official labeling webpage read; full IFU pending",
+      "intended_source": "official Medtronic product page",
+      "source_ids": [
+        "M19"
+      ]
     }
   ],
   "clinical_evidence_status": {
-    "as_of": "2026-12-19",
-    "av2_specific_published_clinical_studies": "not established in this review; SAPACT HTA web-search snippet reports no published clinical studies specifically evaluating Micra VR2 or Micra AV2 and that evidence is drawn from earlier Micra models (D-grade snippet; dynamic HTA page not machine-extractable)",
+    "as_of": "2026-12-23",
+    "av2_specific_published_clinical_studies": "AV2-specific review/modeling/case publications exist; no completed large randomized or long-term comparative outcome study established in this review",
     "ongoing_registered_studies": [
       "NCT07356505 EMAV2 (RECRUITING, 150, KU Leuven)",
       "NCT07344961 DANCE AFIB (RECRUITING, 50, Northwell Health)"
     ],
     "commercial_dates_snippet": "Medtronic product performance page search snippet: US Market Release 2023-04-20; CE Approval 2024-01-04 (model MC2AVR1)",
-    "interpretation": "Use original P150033 SSED only as legacy/context evidence (C); do not attribute outcomes to AV2; await peer-reviewed AV2 studies or manufacturer PMA supplement SSED"
+    "interpretation": "Use P150033B only as legacy evidence; use PMC11781367 as an AV2 narrative review with vendor-unpublished algorithm/longevity inputs; do not attribute legacy outcomes or unpublished claims to AV2 clinical efficacy"
   },
   "postmarket": {
     "maude": {
@@ -359,11 +410,12 @@
     "text": "Micra AV2 Model MC2AVR1 is indicated for VDD pacing in patients when a dual chamber transvenous pacing system is considered a poor option or not deemed necessary for effective therapy, and when a right ventricular transcatheter pacing system promoting AV synchrony at rest is acceptable. Conditions w... (snippet truncated)",
     "source": "Medtronic official page/portfolio brochure search snippet",
     "grade": "C",
-    "status": "partial quote; full sentence/conditions pending IFU access",
+    "status": "historical truncated snippet; superseded by indications_full_web from M19; full IFU still pending",
     "source_ids": [
       "M11",
       "M16"
-    ]
+    ],
+    "superseded_by": "indications_full_web"
   },
   "specifications": [
     {
@@ -507,5 +559,25 @@
   ],
   "comparison_doc": "docs/flagship-001/02-MICRA-AV2/competitor-aveir.md",
   "research_package_ref": "docs/data/flagship/02-MICRA-AV2.research-package-v1.json",
-  "media_index_ref": "docs/data/flagship/02-MICRA-AV2.media-index.json"
+  "media_index_ref": "docs/data/flagship/02-MICRA-AV2.media-index.json",
+  "indications_full_web": {
+    "status": "official webpage read; not a substitute for full IFU",
+    "model": "MC2AVR1",
+    "mode": "VDD; AV synchrony at rest and VVIR during high activity",
+    "patient_conditions": [
+      "Paroxysmal or permanent high-grade AV block without AF",
+      "Paroxysmal or permanent high-grade AV block with paroxysmal AF",
+      "Paroxysmal or permanent high-grade AV block with persistent AF when sinus-rhythm restoration is still planned"
+    ],
+    "implant_location": "right ventricle only",
+    "source_ids": [
+      "M19"
+    ]
+  },
+  "conflicts": [
+    {
+      "topic": "legacy Micra与AV2证据边界",
+      "detail": "P150033B的98.3%属于legacy Micra TPS；PMC10936979编程共识只适用于MC1AVR1且明确未讨论AV2；PMC11781367是AV2综述，多项算法/寿命声明的底层数据为厂商未发表资料，不是AV2临床结局。"
+    }
+  ]
 }

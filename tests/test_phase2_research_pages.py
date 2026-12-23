@@ -58,3 +58,11 @@ def test_claims_filter_by_product_keeps_grades_and_form():
     assert "全部产品" in filtered and 'name="product"' in filtered
     none = P.claims_page(product="不存在的产品 zzz")
     assert none.count("claim-card") == 0 and "这个分级下没有记录" in none
+
+
+def test_surgery_page_shows_kimi_surgical_flagship_dossiers():
+    html = P.surgery_page()
+    assert "外科旗舰技术档案" in html
+    assert "Erbe VIO 3" in html or "erbe-vio-3" in html or "VIO 3" in html
+    assert "外科旗舰技术档案（研究批次 2026-12-23 · 10 款）" in html
+    assert html.count("<details class=\"card\"") >= 10

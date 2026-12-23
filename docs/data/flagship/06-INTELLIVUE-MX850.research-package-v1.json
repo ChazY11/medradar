@@ -1,733 +1,120 @@
 {
   "schema": "flagship-002.research-package.v1",
-  "contract_compatibility": {
-    "contract_version": "flagship-001.contract.v1",
-    "ui_schema": "flagship-001.ui.v1",
-    "note": "Additive research package for Philips IntelliVue MX850"
-  },
+  "contract_compatibility": {"contract_version": "flagship-001.contract.v1", "ui_schema": "flagship-001.ui.v1", "note": "Additive research package for Philips IntelliVue MX850"},
   "product_id": "FLAGSHIP-001-06",
   "slug": "intellivue-mx850",
-  "generated_at": "2026-12-19T12:45:00Z",
+  "generated_at": "2026-12-22T17:39:39Z",
   "title_zh": "Philips IntelliVue MX850 床旁患者监护仪",
   "title_en": "Philips IntelliVue MX850 Bedside Patient Monitor",
   "executive_summary_zh": "Philips IntelliVue MX850 是22英寸1920×1080床旁监护仪（866470，MHX），支持最多8模块槽与2台独立显示；K210906表明其为MX800软硬件演进，报警管理与网络安全是核心风险，Z-0870-2026因未报警风险涉及全部序列号1,913,441台。",
   "technical_intro_zh": [
     "IntelliVue MX850 是飞利浦 Bedside Patient Monitor（型号866470，Product Code MHX），22英寸光学贴合 LCD TFT 宽屏，1920×1080，投射电容触摸（pCAP）。它从外部测量模块与 IntelliVue 4-Slot Module Rack FMX-4 获取多种生理信号，显示测量值、波形与趋势，生成生理/技术报警，支持数据记录与患者数据管理。K210906 summary 说明 MX750/MX850/FMX-4 是由已上市 MX800/FMS-4 经硬件与软件修改形成的型号；修改包括新电子元件、GUI调整、Electronic Strip Recording、Remote Applications支持HTML5/PDF，预期用途未改变。",
-    "标准接口：100BaseT LAN、RS232、4个USB、护士呼叫继电器、模拟ECG同步输出、2个MSL连接器（可接两个 FMX-4 模块架，最多8槽位）；显示屏前方内置RFID Contactless ID and Communication模块。标签显示 MR Unsafe、非无菌、非single-use、Rx；具体测量模块清单与完整IFU参数需GE/Philips原文核实。"
+    "标准接口包括100BaseT LAN、RS232、4个USB、护士呼叫继电器、模拟ECG同步输出和2个MSL连接器；前置RFID/NFC识别通信。2026-12-23已取得Philips官方P.0x法文完整IFU（598页，453564967321）及N.01英文TDS（20页，4522 991 51321）镜像。IFU p508/p510/p515/p520-521/p525分别支持尺寸重量、环境、电源、接口和显示参数。",
+    "后续监管演进已按原件补齐：K221348新增Masimo O3/IRMA/ISA CO2/SedLine隔离数字接口；K231671引入P.01、Philips 2021报警音、Visual Patient与报警授权；K251702引入R.00.01、FloTrac 867409和报警日志/中央站改进，同时停止支持M1019A/M1013A/M1014A。K251702对院内转运的两处表述互相冲突，单列待厂商澄清。"
   ],
-  "identity": {
-    "manufacturer": "Philips Medizin Systeme Böblingen GmbH",
-    "brand": "IntelliVue Patient Monitor MX850",
-    "model_510k": "866470",
-    "udi_di": "00884838070790",
-    "udi_model_string": "IntelliVue Patient Monitor MX850",
-    "product_code": "MHX",
-    "k_numbers": [
-      "K210906",
-      "K231671",
-      "K221348",
-      "K251702"
-    ],
-    "k210906_regulation": "21 CFR 870.1025 Arrhythmia Detector and Alarm; Class II",
-    "company_udi": "Philips Medizin Systeme Böblingen GmbH",
-    "udi_public_version": "2024-12-20",
-    "mri": "MR Unsafe",
-    "sterile": false,
-    "single_use": false,
-    "rx": true
-  },
+  "identity": {"manufacturer": "Philips Medizin Systeme Böblingen GmbH", "brand": "IntelliVue Patient Monitor MX850", "model_510k": "866470", "udi_di": "00884838070790", "udi_model_string": "IntelliVue Patient Monitor MX850", "product_code": "MHX", "k_numbers": ["K210906", "K231671", "K221348", "K251702"], "k210906_regulation": "21 CFR 870.1025 Arrhythmia Detector and Alarm; Class II", "company_udi": "Philips Medizin Systeme Böblingen GmbH", "udi_public_version": "2024-12-20", "mri": "MR Unsafe", "sterile": false, "single_use": false, "rx": true},
   "key_parameters": [
-    {
-      "parameter": "显示屏",
-      "value": "22英寸（547mm）光学贴合 LCD TFT宽屏；1920×1080；Full HD pCAP",
-      "applies_to": "MX850",
-      "condition": "UDI description + official product page. Official product page (acc.philips.no) Specifications section; fetched 2026-12-20 HTTP 200",
-      "source_ids": [
-        "X01",
-        "X03"
-      ],
-      "evidence_grade": "C (official product page) / A (UDI description for size/optically bonded)",
-      "status": "fact",
-      "claim_id": "MX850-C001",
-      "parameter_name_en": "Display",
-      "applicable_model": "IntelliVue MX850（866470）",
-      "applicable_conditions": "官方产品页 Specifications 区 + UDI 描述",
-      "primary_source_id": "X03",
-      "primary_source_url": "https://acc.philips.no/healthcare/product/HC866470",
-      "source_type": "official_product_page",
-      "document_title": "Philips IntelliVue MX850 product page HC866470",
-      "document_version": null,
-      "page_number": null,
-      "section": "Specifications — Display size / Display resolution / Display type",
-      "original_excerpt": "Display size: 22 inch widescreen; Display resolution: 1920 x 1080; Display type: Full HD with projected capacitive touch (pCAP)",
-      "chinese_explanation": "飞利浦官方产品页规格区明确 22 英寸宽屏、1920×1080、Full HD 投射电容触摸；UDI 描述补充光学贴合 22 英寸（547mm）LCD TFT 宽屏。",
-      "verification_status": "verified",
-      "verified_at": "2026-12-20",
-      "secondary_sources": [
-        {
-          "source_id": "X01",
-          "url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00884838070790&limit=1",
-          "section": "device_description",
-          "excerpt": "optically-bonded 22 inch (547 mm) LCD (TFT) widescreen display with projected capacitive touch technology"
-        }
-      ],
-      "uncertainty": "",
-      "engineering_relevance": "用于显示器选型、像素密度、触摸/光学贴合与监护仪前面板结构设计。"
-    },
-    {
-      "parameter": "波形数",
-      "value": "最多16条",
-      "applies_to": "MX850",
-      "condition": "official product page. Official product page (acc.philips.no) Specifications section; fetched 2026-12-20 HTTP 200",
-      "source_ids": [
-        "X03"
-      ],
-      "evidence_grade": "C",
-      "status": "fact (vendor)",
-      "claim_id": "MX850-C002",
-      "parameter_name_en": "Number of waves per display",
-      "applicable_model": "IntelliVue MX850",
-      "applicable_conditions": "官方产品页 Specifications 区",
-      "primary_source_id": "X03",
-      "primary_source_url": "https://acc.philips.no/healthcare/product/HC866470",
-      "source_type": "official_product_page",
-      "document_title": "Philips IntelliVue MX850 product page HC866470",
-      "document_version": null,
-      "page_number": null,
-      "section": "Specifications — Number of waves per display",
-      "original_excerpt": "Number of waves per display: 16 waves (max)",
-      "chinese_explanation": "官方产品页明确单个显示屏最多 16 条波形；这是厂商 UI/显示规格，不等同所有测量模块配置下的固定输出。",
-      "verification_status": "verified",
-      "verified_at": "2026-12-20",
-      "secondary_sources": [],
-      "uncertainty": "未给出不同屏幕布局/字体大小/波形压缩比下的动态条件。",
-      "engineering_relevance": "用于多参数监护界面信息密度、屏幕布局与报警可见性设计评估。"
-    },
-    {
-      "parameter": "模块架",
-      "value": "通过2个MSL连接器连接最多2个FMX-4模块架；最多8个插件模块槽",
-      "applies_to": "MX850",
-      "condition": "UDI description/official page. Official product page (acc.philips.no) Specifications section; fetched 2026-12-20 HTTP 200",
-      "source_ids": [
-        "X01",
-        "X03"
-      ],
-      "evidence_grade": "C (official page) / A (UDI description)",
-      "status": "fact",
-      "claim_id": "MX850-C003",
-      "parameter_name_en": "Module rack slots",
-      "applicable_model": "IntelliVue MX850",
-      "applicable_conditions": "官方产品页 Specifications 区 + UDI 描述",
-      "primary_source_id": "X03",
-      "primary_source_url": "https://acc.philips.no/healthcare/product/HC866470",
-      "source_type": "official_product_page",
-      "document_title": "Philips IntelliVue MX850 product page HC866470",
-      "document_version": null,
-      "page_number": null,
-      "section": "Specifications — Module rack slots",
-      "original_excerpt": "Module rack slots: Up to 8 (with 2 FMX-4 racks)",
-      "chinese_explanation": "官方产品页明确配 2 个 FMX-4 模块架时最多 8 个插槽；UDI 描述说明通过两个 MSL 连接器连接最多两个 FMX-4，支持并行或串行。",
-      "verification_status": "verified",
-      "verified_at": "2026-12-20",
-      "secondary_sources": [
-        {
-          "source_id": "X01",
-          "url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00884838070790&limit=1",
-          "section": "device_description",
-          "excerpt": "two MSL connectors for connecting up to two FMX-4 module racks (either in parallel or serial)"
-        }
-      ],
-      "uncertainty": "",
-      "engineering_relevance": "用于模块化测量扩展、连接器/线缆与机架机械/电气集成设计。"
-    },
-    {
-      "parameter": "尺寸与重量",
-      "value": "最大11kg（24.3lb）；544×388×217mm（21.4×15.3×8.5in）",
-      "applies_to": "MX850",
-      "condition": "official page/translated IFU snippets. Official product page (acc.philips.no) Specifications section; fetched 2026-12-20 HTTP 200",
-      "source_ids": [
-        "X03"
-      ],
-      "evidence_grade": "C",
-      "status": "fact (vendor; verify IFU)",
-      "claim_id": "MX850-C004",
-      "parameter_name_en": "Dimensions and weight",
-      "applicable_model": "IntelliVue MX850 (866470)",
-      "applicable_conditions": "需 Philips TDS/IFU 原文核实",
-      "primary_source_id": null,
-      "primary_source_url": null,
-      "source_type": "unverified_secondary",
-      "document_title": "Philips IntelliVue MX750/MX850 technical data sheet (unverified copy)",
-      "document_version": null,
-      "page_number": null,
-      "section": "Dimensions and weight — not verified from downloadable primary file",
-      "original_excerpt": "",
-      "chinese_explanation": "官方产品页未列出重量/尺寸；旧档案引用的 11kg 与 544×388×217mm 在本次可访问官方产品页中未找到，原始 TDS PDF 从 tc 下载失败，不能标为已核实。",
-      "verification_status": "unverified",
-      "verified_at": "2026-12-20",
-      "secondary_sources": [
-        {
-          "source_url": "https://www.boehm-elektromedizin-gmbh.de/wp-content/uploads/2020/01/IntelliVue_MX750_und_MX850_Patientenmonitore_Rev._N.01_-_TDS_GER.pdf",
-          "note": "搜索引擎索引片段显示 Monitor MX850 max 11kg / 544x388x217mm；tc 无法下载原文，未核对页码",
-          "status": "unverified"
-        },
-        {
-          "source_url": "https://www.pmda.go.jp/PmdaSearch/kikiDetail/ResultDataSetPDF/670277_30200BZX00248000_A_01_01",
-          "note": "PMDA 检索结果摘要显示 544×388×217mm（最大）；未能直接提取页面/页码",
-          "status": "unverified"
-        },
-        {
-          "source_id": "X03",
-          "url": "https://acc.philips.no/healthcare/product/HC866470",
-          "note": "官方产品页未列出重量/尺寸"
-        }
-      ],
-      "uncertainty": "需取得 Philips 官方 TDS/IFU PDF 后才能升级为 verified；在此之前不得用于结构/运输设计定稿。",
-      "engineering_relevance": "重量与安装尺寸影响台车/吊臂/机柜与散热设计；在未核实前仅能作为检索线索。"
-    },
-    {
-      "parameter": "端口",
-      "value": "100BaseT LAN、RS232、4×USB、basic nurse call relay、analog ECG sync output、2×MSL",
-      "applies_to": "MX850",
-      "condition": "UDI device description",
-      "source_ids": [
-        "X01"
-      ],
-      "evidence_grade": "A",
-      "status": "fact",
-      "claim_id": "MX850-C005",
-      "parameter_name_en": "Ports",
-      "applicable_model": "IntelliVue MX850",
-      "applicable_conditions": "openFDA UDI device_description",
-      "primary_source_id": "X01",
-      "primary_source_url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00884838070790&limit=1",
-      "source_type": "udi_registry",
-      "document_title": "openFDA Device UDI",
-      "document_version": "public_version_date 2024-12-20",
-      "page_number": null,
-      "section": "device_description",
-      "original_excerpt": "The monitor provides as standard a 100BaseT LAN port, an RS232 port, four USB ports, a basic nurse call relay, and an analog ECG sync output. MX850 also provides two MSL connectors...",
-      "chinese_explanation": "FDA UDI 器械描述明确标配 LAN、RS232、4 个 USB、基本护士呼叫继电器、模拟 ECG 同步输出和 2 个 MSL 连接器。",
-      "verification_status": "verified",
-      "verified_at": "2026-12-20",
-      "secondary_sources": [],
-      "uncertainty": "",
-      "engineering_relevance": "用于接口板、线缆、网关/医院网络集成与 EMC/隔离设计边界。"
-    },
-    {
-      "parameter": "接触识别",
-      "value": "前置 RFID Contactless ID and Communication module",
-      "applies_to": "MX850",
-      "condition": "UDI device description",
-      "source_ids": [
-        "X01"
-      ],
-      "evidence_grade": "A",
-      "status": "fact",
-      "claim_id": "MX850-C006",
-      "parameter_name_en": "Contactless ID",
-      "applicable_model": "IntelliVue MX850",
-      "applicable_conditions": "openFDA UDI device_description",
-      "primary_source_id": "X01",
-      "primary_source_url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00884838070790&limit=1",
-      "source_type": "udi_registry",
-      "document_title": "openFDA Device UDI",
-      "document_version": "public_version_date 2024-12-20",
-      "page_number": null,
-      "section": "device_description",
-      "original_excerpt": "Built-in to the front of the display is a Contactless ID and Communication module using RFID technology.",
-      "chinese_explanation": "UDI 描述明确显示屏前方内置 RFID Contactless ID and Communication 模块；未说明使用的频率/协议/认证标准。",
-      "verification_status": "verified",
-      "verified_at": "2026-12-20",
-      "secondary_sources": [],
-      "uncertainty": "RFID 频率、协议、认证/加密算法与患者身份互操作标准未在公开 UDI/产品页披露。",
-      "engineering_relevance": "用于用户身份识别与工作流集成；详细射频/安全实现需进一步厂商文档。"
-    },
-    {
-      "parameter": "MRI安全",
-      "value": "MR Unsafe",
-      "applies_to": "MX850",
-      "condition": "openFDA UDI",
-      "source_ids": [
-        "X01"
-      ],
-      "evidence_grade": "A",
-      "status": "fact",
-      "claim_id": "MX850-C007",
-      "parameter_name_en": "MRI safety",
-      "applicable_model": "IntelliVue MX850",
-      "applicable_conditions": "openFDA UDI mri_safety",
-      "primary_source_id": "X01",
-      "primary_source_url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00884838070790&limit=1",
-      "source_type": "udi_registry",
-      "document_title": "openFDA Device UDI",
-      "document_version": "public_version_date 2024-12-20",
-      "page_number": null,
-      "section": "mri_safety",
-      "original_excerpt": "mri_safety: MR Unsafe",
-      "chinese_explanation": "UDI 记录明确 MX850 为 MR Unsafe，不能带入 MRI 磁体间/强磁场环境。",
-      "verification_status": "verified",
-      "verified_at": "2026-12-20",
-      "secondary_sources": [],
-      "uncertainty": "",
-      "engineering_relevance": "决定 ICU/手术室 MRI 转运与安装分区、屏蔽与安全流程设计。"
-    },
-    {
-      "parameter": "无菌/single-use",
-      "value": "非无菌；非single-use；Rx",
-      "applies_to": "MX850",
-      "condition": "openFDA UDI",
-      "source_ids": [
-        "X01"
-      ],
-      "evidence_grade": "A",
-      "status": "fact",
-      "claim_id": "MX850-C008",
-      "parameter_name_en": "Sterile / single-use / Rx",
-      "applicable_model": "IntelliVue MX850",
-      "applicable_conditions": "openFDA UDI sterilization / is_single_use / is_rx",
-      "primary_source_id": "X01",
-      "primary_source_url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00884838070790&limit=1",
-      "source_type": "udi_registry",
-      "document_title": "openFDA Device UDI",
-      "document_version": "public_version_date 2024-12-20",
-      "page_number": null,
-      "section": "sterilization / is_single_use / is_rx",
-      "original_excerpt": "sterilization: {is_sterile: false}; is_single_use: false; is_rx: true",
-      "chinese_explanation": "UDI 记录为重复使用设备（非无菌、非一次性，Rx）；与一次性导管不同，需按医院感染控制流程清洁消毒。",
-      "verification_status": "verified",
-      "verified_at": "2026-12-20",
-      "secondary_sources": [],
-      "uncertainty": "",
-      "engineering_relevance": "用于外壳清洁消毒兼容性、材料耐受与医院再处理流程评估。"
-    },
-    {
-      "parameter": "远程监护/网络安全声明（官方宣传册）",
-      "value": "MX750/MX850支持与PIC iX端到端加密；远程连接选项含PIC iX Web/Mobile、XDS、Active Display、Philips Medical Tablet；支持IntelliBridge、Capsule互操作；可选iPC运行Windows应用。属于厂商宣传册声明，非独立安全认证/验证。",
-      "applies_to": "MX750/MX850",
-      "condition": "Philips official 2-page brochure 4522 991 72911 APR 2022, p1-2",
-      "source_ids": [
-        "X09"
-      ],
-      "page": 1,
-      "evidence_grade": "C",
-      "status": "vendor claim",
-      "claim_id": "MX850-C009",
-      "parameter_name_en": "Remote monitoring / cybersecurity claims (official brochure)",
-      "applicable_model": "IntelliVue MX750 / MX850",
-      "applicable_conditions": "Philips official 2-page brochure 4522 991 72911 APR 2022, p1-2",
-      "primary_source_id": "X09",
-      "primary_source_url": "https://www.documents.philips.com/assets/20220725/946406b871af493ab3ffaedd00de2907.pdf",
-      "source_type": "official_brochure",
-      "document_title": "Patient monitors IntelliVue MX750 IntelliVue MX850",
-      "document_version": "4522 991 72911 APR 2022",
-      "page_number": 1,
-      "section": "Remote patient management / Security benefits (brochure pp.1-2)",
-      "original_excerpt": "end-to-end encryption between your MX750 and MX850 patient monitors and your PIC iX system ... options for remote patient connectivity and management – including PIC iX, PIC iX Web/Mobile, Active Display, XDS and the Philips Medical Tablet ... IntelliBridge and Capsule solutions ... Deploy an iPC (integrated PC) ... Microsoft Windows-based application",
-      "chinese_explanation": "飞利浦官方宣传册对 MX750/MX850 的远程监护、端到端加密、互操作和 iPC 能力的厂商声明；不等同于独立网络安全认证或临床验证。",
-      "verification_status": "verified",
-      "verified_at": "2026-12-20",
-      "secondary_sources": [],
-      "uncertainty": "宣传册未给出具体 TLS/加密算法、版本、威胁模型、安全认证等级或独立渗透测试结果。",
-      "engineering_relevance": "用于网络安全/互操作架构竞品分析；做安全设计前需核对具体软件版本与安全性白皮书。"
-    },
-    {
-      "parameter": "独立显示与远程查看（官方产品页）",
-      "value": "最多2路独立显示：Active Display 与 XDS 任意组合，经 LAN 加密支持；视频经 LAN 加密传输至 Active Display/XDS；报警可经 LAN 加密远程发送至 Active Display 或 XDS",
-      "source_ids": [
-        "X03"
-      ],
-      "evidence_grade": "C",
-      "condition": "Philips official HC866470 product page specifications, fetched 2026-12-20",
-      "claim_id": "MX850-C010",
-      "parameter_name_en": "Independent displays and remote viewing",
-      "applicable_model": "IntelliVue MX850",
-      "applicable_conditions": "官方产品页 Specifications 区",
-      "primary_source_id": "X03",
-      "primary_source_url": "https://acc.philips.no/healthcare/product/HC866470",
-      "source_type": "official_product_page",
-      "document_title": "Philips IntelliVue MX850 product page HC866470",
-      "document_version": null,
-      "page_number": null,
-      "section": "Specifications — Video / Alarms / Independent display",
-      "original_excerpt": "Encrypted video via LAN to Active Display or XDS; Remote via LAN (encrypted) to Active Display or XDS; Number of independent displays: 2, any mix of Active Display or XDS supported over LAN (encrypted)",
-      "chinese_explanation": "官方产品页规格区明确可配最多 2 路独立显示（Active Display/XDS 任意组合），视频和报警可经 LAN 加密远程传输。",
-      "verification_status": "verified",
-      "verified_at": "2026-12-20",
-      "secondary_sources": [],
-      "uncertainty": "页面未给出具体加密协议、延迟、带宽或故障切换指标。",
-      "engineering_relevance": "用于多屏/远程监护系统架构、网络带宽和报警分发设计评估。"
-    },
-    {
-      "parameter": "原生 web app 与网络安全（官方产品页）",
-      "value": "支持原生 web app（有无 iPC 均可）；RFID 用户身份/认证；证书节点认证；网络数据、打印报告、文件系统加密；原生 Citrix 客户端",
-      "source_ids": [
-        "X03"
-      ],
-      "evidence_grade": "C",
-      "condition": "Philips official HC866470 product page specifications, fetched 2026-12-20",
-      "claim_id": "MX850-C011",
-      "parameter_name_en": "Native web app and cybersecurity measures",
-      "applicable_model": "IntelliVue MX850",
-      "applicable_conditions": "官方产品页 Specifications 区",
-      "primary_source_id": "X03",
-      "primary_source_url": "https://acc.philips.no/healthcare/product/HC866470",
-      "source_type": "official_product_page",
-      "document_title": "Philips IntelliVue MX850 product page HC866470",
-      "document_version": null,
-      "page_number": null,
-      "section": "Specifications — Applications / Cybersecurity measures",
-      "original_excerpt": "Applications: Native web app capability with or without iPC; User ID/authentication: via RFID; Node authentication: via certificates; network data, print reports and file system encryption; Native Citrix client",
-      "chinese_explanation": "官方产品页明确原生 web app、RFID 认证、证书节点认证、数据/报告/文件系统加密及原生 Citrix 客户端；这些是厂商页面声明，具体标准/版本需进一步安全文档。",
-      "verification_status": "verified",
-      "verified_at": "2026-12-20",
-      "secondary_sources": [],
-      "uncertainty": "未披露 TLS 版本、证书体系、密码算法、软件物料清单(SBOM)与安全认证。",
-      "engineering_relevance": "用于设备网络安全架构与远程运维方案竞品对标。"
-    }
+    {"parameter": "显示屏", "value": "22英寸（547mm）光学贴合 LCD TFT宽屏；1920×1080；Full HD pCAP", "applies_to": "MX850", "condition": "UDI description + official product page. Official product page (acc.philips.no) Specifications section; fetched 2026-12-20 HTTP 200", "source_ids": ["X01", "X03"], "evidence_grade": "C (official product page) / A (UDI description for size/optically bonded)", "status": "fact", "claim_id": "MX850-C001", "parameter_name_en": "Display", "applicable_model": "IntelliVue MX850（866470）", "applicable_conditions": "官方产品页 Specifications 区 + UDI 描述", "primary_source_id": "X03", "primary_source_url": "https://acc.philips.no/healthcare/product/HC866470", "source_type": "official_product_page", "document_title": "Philips IntelliVue MX850 product page HC866470", "document_version": null, "page_number": null, "section": "Specifications — Display size / Display resolution / Display type", "original_excerpt": "Display size: 22 inch widescreen; Display resolution: 1920 x 1080; Display type: Full HD with projected capacitive touch (pCAP)", "chinese_explanation": "飞利浦官方产品页规格区明确 22 英寸宽屏、1920×1080、Full HD 投射电容触摸；UDI 描述补充光学贴合 22 英寸（547mm）LCD TFT 宽屏。", "verification_status": "verified", "verified_at": "2026-12-20", "secondary_sources": [{"source_id": "X01", "url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00884838070790&limit=1", "section": "device_description", "excerpt": "optically-bonded 22 inch (547 mm) LCD (TFT) widescreen display with projected capacitive touch technology"}], "uncertainty": "", "engineering_relevance": "用于显示器选型、像素密度、触摸/光学贴合与监护仪前面板结构设计。"},
+    {"parameter": "波形数", "value": "最多16条", "applies_to": "MX850", "condition": "official product page. Official product page (acc.philips.no) Specifications section; fetched 2026-12-20 HTTP 200", "source_ids": ["X03"], "evidence_grade": "C", "status": "fact (vendor)", "claim_id": "MX850-C002", "parameter_name_en": "Number of waves per display", "applicable_model": "IntelliVue MX850", "applicable_conditions": "官方产品页 Specifications 区", "primary_source_id": "X03", "primary_source_url": "https://acc.philips.no/healthcare/product/HC866470", "source_type": "official_product_page", "document_title": "Philips IntelliVue MX850 product page HC866470", "document_version": null, "page_number": null, "section": "Specifications — Number of waves per display", "original_excerpt": "Number of waves per display: 16 waves (max)", "chinese_explanation": "官方产品页明确单个显示屏最多 16 条波形；这是厂商 UI/显示规格，不等同所有测量模块配置下的固定输出。", "verification_status": "verified", "verified_at": "2026-12-20", "secondary_sources": [], "uncertainty": "未给出不同屏幕布局/字体大小/波形压缩比下的动态条件。", "engineering_relevance": "用于多参数监护界面信息密度、屏幕布局与报警可见性设计评估。"},
+    {"parameter": "模块架", "value": "通过2个MSL连接器连接最多2个FMX-4模块架；最多8个插件模块槽", "applies_to": "MX850", "condition": "UDI description/official page. Official product page (acc.philips.no) Specifications section; fetched 2026-12-20 HTTP 200", "source_ids": ["X01", "X03"], "evidence_grade": "C (official page) / A (UDI description)", "status": "fact", "claim_id": "MX850-C003", "parameter_name_en": "Module rack slots", "applicable_model": "IntelliVue MX850", "applicable_conditions": "官方产品页 Specifications 区 + UDI 描述", "primary_source_id": "X03", "primary_source_url": "https://acc.philips.no/healthcare/product/HC866470", "source_type": "official_product_page", "document_title": "Philips IntelliVue MX850 product page HC866470", "document_version": null, "page_number": null, "section": "Specifications — Module rack slots", "original_excerpt": "Module rack slots: Up to 8 (with 2 FMX-4 racks)", "chinese_explanation": "官方产品页明确配 2 个 FMX-4 模块架时最多 8 个插槽；UDI 描述说明通过两个 MSL 连接器连接最多两个 FMX-4，支持并行或串行。", "verification_status": "verified", "verified_at": "2026-12-20", "secondary_sources": [{"source_id": "X01", "url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00884838070790&limit=1", "section": "device_description", "excerpt": "two MSL connectors for connecting up to two FMX-4 module racks (either in parallel or serial)"}], "uncertainty": "", "engineering_relevance": "用于模块化测量扩展、连接器/线缆与机架机械/电气集成设计。"},
+    {"parameter": "尺寸与重量", "value": "最大11 kg（24.3 lb）；544×388×217 mm（21.4×15.3×8.5 in）", "applies_to": "MX850", "condition": "Philips IntelliVue MX750/850 Instructions for Use — Version P, P.0x.xx (French)，PDF物理页508", "source_ids": ["X13", "X14"], "evidence_grade": "A", "status": "fact", "claim_id": "MX850-C004", "parameter_name_en": "Physical specifications / Caractéristiques physiques", "applicable_model": "IntelliVue MX850 (866470)", "applicable_conditions": "PDF物理页508；Physical specifications / Caractéristiques physiques", "primary_source_id": "X13", "primary_source_url": "https://www.documents.philips.com/assets/Instruction%20for%20Use/20230125/a99d62a1c34246dbb4fbaf9500b943fa.pdf?feed=ifu_docs_feed#page=508", "source_type": "manufacturer_ifu", "document_title": "Philips IntelliVue MX750/850 Instructions for Use — Version P, P.0x.xx (French)", "document_version": "Philips官方文档服务器，598页，文档号453564967321，法文", "page_number": 508, "section": "Physical specifications / Caractéristiques physiques", "original_excerpt": "Moniteur MX850 — Poids maximum 11 kg — LxHxP 544 x 388 x 217 mm — avec gestion des câbles", "chinese_explanation": "官方P.0x IFU明确最大重量11kg、宽×高×深544×388×217mm，条件为含线缆管理；N.01 TDS p11给出相同数值与英制换算。", "verification_status": "verified", "verified_at": "2026-12-23", "secondary_sources": [{"source_id": "X14", "url": "https://santair.gr/wp-content/uploads/2021/01/MX750-MX850-Technical-Data-Sheet.pdf#page=11", "section": "Physical specifications", "excerpt": "MX850 Monitor 11 kg (24.3 lb), 544 x 388 x 217 mm (21.4 x 15.3 x 8.5 in)"}], "uncertainty": "IFU原文为法文；中文为辅助翻译。TDS来自第三方镜像，已与官方IFU交叉核对。", "engineering_relevance": "用于台车、吊臂、机柜、安装和运输结构设计。"},
+    {"parameter": "端口", "value": "100BaseT LAN、RS232、4×USB、basic nurse call relay、analog ECG sync output、2×MSL", "applies_to": "MX850", "condition": "UDI device description", "source_ids": ["X01"], "evidence_grade": "A", "status": "fact", "claim_id": "MX850-C005", "parameter_name_en": "Ports", "applicable_model": "IntelliVue MX850", "applicable_conditions": "openFDA UDI device_description", "primary_source_id": "X01", "primary_source_url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00884838070790&limit=1", "source_type": "udi_registry", "document_title": "openFDA Device UDI", "document_version": "public_version_date 2024-12-20", "page_number": null, "section": "device_description", "original_excerpt": "The monitor provides as standard a 100BaseT LAN port, an RS232 port, four USB ports, a basic nurse call relay, and an analog ECG sync output. MX850 also provides two MSL connectors...", "chinese_explanation": "FDA UDI 器械描述明确标配 LAN、RS232、4 个 USB、基本护士呼叫继电器、模拟 ECG 同步输出和 2 个 MSL 连接器。", "verification_status": "verified", "verified_at": "2026-12-20", "secondary_sources": [], "uncertainty": "", "engineering_relevance": "用于接口板、线缆、网关/医院网络集成与 EMC/隔离设计边界。"},
+    {"parameter": "接触识别", "value": "前置 RFID Contactless ID and Communication module", "applies_to": "MX850", "condition": "UDI device description", "source_ids": ["X01"], "evidence_grade": "A", "status": "fact", "claim_id": "MX850-C006", "parameter_name_en": "Contactless ID", "applicable_model": "IntelliVue MX850", "applicable_conditions": "openFDA UDI device_description", "primary_source_id": "X01", "primary_source_url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00884838070790&limit=1", "source_type": "udi_registry", "document_title": "openFDA Device UDI", "document_version": "public_version_date 2024-12-20", "page_number": null, "section": "device_description", "original_excerpt": "Built-in to the front of the display is a Contactless ID and Communication module using RFID technology.", "chinese_explanation": "UDI 描述明确显示屏前方内置 RFID Contactless ID and Communication 模块；未说明使用的频率/协议/认证标准。", "verification_status": "verified", "verified_at": "2026-12-20", "secondary_sources": [], "uncertainty": "RFID 频率、协议、认证/加密算法与患者身份互操作标准未在公开 UDI/产品页披露。", "engineering_relevance": "用于用户身份识别与工作流集成；详细射频/安全实现需进一步厂商文档。"},
+    {"parameter": "MRI安全", "value": "MR Unsafe", "applies_to": "MX850", "condition": "openFDA UDI", "source_ids": ["X01"], "evidence_grade": "A", "status": "fact", "claim_id": "MX850-C007", "parameter_name_en": "MRI safety", "applicable_model": "IntelliVue MX850", "applicable_conditions": "openFDA UDI mri_safety", "primary_source_id": "X01", "primary_source_url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00884838070790&limit=1", "source_type": "udi_registry", "document_title": "openFDA Device UDI", "document_version": "public_version_date 2024-12-20", "page_number": null, "section": "mri_safety", "original_excerpt": "mri_safety: MR Unsafe", "chinese_explanation": "UDI 记录明确 MX850 为 MR Unsafe，不能带入 MRI 磁体间/强磁场环境。", "verification_status": "verified", "verified_at": "2026-12-20", "secondary_sources": [], "uncertainty": "", "engineering_relevance": "决定 ICU/手术室 MRI 转运与安装分区、屏蔽与安全流程设计。"},
+    {"parameter": "无菌/single-use", "value": "非无菌；非single-use；Rx", "applies_to": "MX850", "condition": "openFDA UDI", "source_ids": ["X01"], "evidence_grade": "A", "status": "fact", "claim_id": "MX850-C008", "parameter_name_en": "Sterile / single-use / Rx", "applicable_model": "IntelliVue MX850", "applicable_conditions": "openFDA UDI sterilization / is_single_use / is_rx", "primary_source_id": "X01", "primary_source_url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00884838070790&limit=1", "source_type": "udi_registry", "document_title": "openFDA Device UDI", "document_version": "public_version_date 2024-12-20", "page_number": null, "section": "sterilization / is_single_use / is_rx", "original_excerpt": "sterilization: {is_sterile: false}; is_single_use: false; is_rx: true", "chinese_explanation": "UDI 记录为重复使用设备（非无菌、非一次性，Rx）；与一次性导管不同，需按医院感染控制流程清洁消毒。", "verification_status": "verified", "verified_at": "2026-12-20", "secondary_sources": [], "uncertainty": "", "engineering_relevance": "用于外壳清洁消毒兼容性、材料耐受与医院再处理流程评估。"},
+    {"parameter": "远程监护/网络安全声明（官方宣传册）", "value": "MX750/MX850支持与PIC iX端到端加密；远程连接选项含PIC iX Web/Mobile、XDS、Active Display、Philips Medical Tablet；支持IntelliBridge、Capsule互操作；可选iPC运行Windows应用。属于厂商宣传册声明，非独立安全认证/验证。", "applies_to": "MX750/MX850", "condition": "Philips official 2-page brochure 4522 991 72911 APR 2022, p1-2", "source_ids": ["X09"], "page": 1, "evidence_grade": "C", "status": "vendor claim", "claim_id": "MX850-C009", "parameter_name_en": "Remote monitoring / cybersecurity claims (official brochure)", "applicable_model": "IntelliVue MX750 / MX850", "applicable_conditions": "Philips official 2-page brochure 4522 991 72911 APR 2022, p1-2", "primary_source_id": "X09", "primary_source_url": "https://www.documents.philips.com/assets/20220725/946406b871af493ab3ffaedd00de2907.pdf", "source_type": "official_brochure", "document_title": "Patient monitors IntelliVue MX750 IntelliVue MX850", "document_version": "4522 991 72911 APR 2022", "page_number": 1, "section": "Remote patient management / Security benefits (brochure pp.1-2)", "original_excerpt": "end-to-end encryption between your MX750 and MX850 patient monitors and your PIC iX system ... options for remote patient connectivity and management – including PIC iX, PIC iX Web/Mobile, Active Display, XDS and the Philips Medical Tablet ... IntelliBridge and Capsule solutions ... Deploy an iPC (integrated PC) ... Microsoft Windows-based application", "chinese_explanation": "飞利浦官方宣传册对 MX750/MX850 的远程监护、端到端加密、互操作和 iPC 能力的厂商声明；不等同于独立网络安全认证或临床验证。", "verification_status": "verified", "verified_at": "2026-12-20", "secondary_sources": [], "uncertainty": "宣传册未给出具体 TLS/加密算法、版本、威胁模型、安全认证等级或独立渗透测试结果。", "engineering_relevance": "用于网络安全/互操作架构竞品分析；做安全设计前需核对具体软件版本与安全性白皮书。"},
+    {"parameter": "独立显示与远程查看（官方产品页）", "value": "最多2路独立显示：Active Display 与 XDS 任意组合，经 LAN 加密支持；视频经 LAN 加密传输至 Active Display/XDS；报警可经 LAN 加密远程发送至 Active Display 或 XDS", "source_ids": ["X03"], "evidence_grade": "C", "condition": "Philips official HC866470 product page specifications, fetched 2026-12-20", "claim_id": "MX850-C010", "parameter_name_en": "Independent displays and remote viewing", "applicable_model": "IntelliVue MX850", "applicable_conditions": "官方产品页 Specifications 区", "primary_source_id": "X03", "primary_source_url": "https://acc.philips.no/healthcare/product/HC866470", "source_type": "official_product_page", "document_title": "Philips IntelliVue MX850 product page HC866470", "document_version": null, "page_number": null, "section": "Specifications — Video / Alarms / Independent display", "original_excerpt": "Encrypted video via LAN to Active Display or XDS; Remote via LAN (encrypted) to Active Display or XDS; Number of independent displays: 2, any mix of Active Display or XDS supported over LAN (encrypted)", "chinese_explanation": "官方产品页规格区明确可配最多 2 路独立显示（Active Display/XDS 任意组合），视频和报警可经 LAN 加密远程传输。", "verification_status": "verified", "verified_at": "2026-12-20", "secondary_sources": [], "uncertainty": "页面未给出具体加密协议、延迟、带宽或故障切换指标。", "engineering_relevance": "用于多屏/远程监护系统架构、网络带宽和报警分发设计评估。"},
+    {"parameter": "原生 web app 与网络安全（官方产品页）", "value": "支持原生 web app（有无 iPC 均可）；RFID 用户身份/认证；证书节点认证；网络数据、打印报告、文件系统加密；原生 Citrix 客户端", "source_ids": ["X03"], "evidence_grade": "C", "condition": "Philips official HC866470 product page specifications, fetched 2026-12-20", "claim_id": "MX850-C011", "parameter_name_en": "Native web app and cybersecurity measures", "applicable_model": "IntelliVue MX850", "applicable_conditions": "官方产品页 Specifications 区", "primary_source_id": "X03", "primary_source_url": "https://acc.philips.no/healthcare/product/HC866470", "source_type": "official_product_page", "document_title": "Philips IntelliVue MX850 product page HC866470", "document_version": null, "page_number": null, "section": "Specifications — Applications / Cybersecurity measures", "original_excerpt": "Applications: Native web app capability with or without iPC; User ID/authentication: via RFID; Node authentication: via certificates; network data, print reports and file system encryption; Native Citrix client", "chinese_explanation": "官方产品页明确原生 web app、RFID 认证、证书节点认证、数据/报告/文件系统加密及原生 Citrix 客户端；这些是厂商页面声明，具体标准/版本需进一步安全文档。", "verification_status": "verified", "verified_at": "2026-12-20", "secondary_sources": [], "uncertainty": "未披露 TLS 版本、证书体系、密码算法、软件物料清单(SBOM)与安全认证。", "engineering_relevance": "用于设备网络安全架构与远程运维方案竞品对标。"},
+    {"parameter": "电源", "value": "平均功耗<200 W；100–240 V；1.9–0.9 A；50/60 Hz", "applies_to": "MX850", "condition": "Philips IntelliVue MX750/850 Instructions for Use — Version P, P.0x.xx (French)，PDF物理页515", "source_ids": ["X13"], "evidence_grade": "A", "status": "fact", "claim_id": "MX850-C012", "parameter_name_en": "Performance specifications — monitor / Alimentation", "applicable_model": "IntelliVue MX850 (866470)", "applicable_conditions": "PDF物理页515；Performance specifications — monitor / Alimentation", "primary_source_id": "X13", "primary_source_url": "https://www.documents.philips.com/assets/Instruction%20for%20Use/20230125/a99d62a1c34246dbb4fbaf9500b943fa.pdf?feed=ifu_docs_feed#page=515", "source_type": "manufacturer_ifu", "document_title": "Philips IntelliVue MX750/850 Instructions for Use — Version P, P.0x.xx (French)", "document_version": "Philips官方文档服务器，598页，文档号453564967321，法文", "page_number": 515, "section": "Performance specifications — monitor / Alimentation", "original_excerpt": "Consommation électrique < 200 W en moyenne; Tension 100 à 240 V; 1,9 à 0,9 A; Fréquence 50/60 Hz", "chinese_explanation": "官方IFU给出主机平均功耗、电压、电流和频率范围。", "verification_status": "verified", "verified_at": "2026-12-23", "secondary_sources": [], "uncertainty": "", "engineering_relevance": "用于电源、UPS、热设计和医院配电评估。"},
+    {"parameter": "使用环境", "value": "工作0–40°C；安装iPC时0–35°C；工作15–95%RH无凝露；IP21；工作海拔−500至3000 m", "applies_to": "MX850", "condition": "Philips IntelliVue MX750/850 Instructions for Use — Version P, P.0x.xx (French)，PDF物理页510", "source_ids": ["X13"], "evidence_grade": "A", "status": "fact", "claim_id": "MX850-C013", "parameter_name_en": "Environmental specifications / Caractéristiques environnementales", "applicable_model": "IntelliVue MX850 (866470)", "applicable_conditions": "PDF物理页510；Environmental specifications / Caractéristiques environnementales", "primary_source_id": "X13", "primary_source_url": "https://www.documents.philips.com/assets/Instruction%20for%20Use/20230125/a99d62a1c34246dbb4fbaf9500b943fa.pdf?feed=ifu_docs_feed#page=510", "source_type": "manufacturer_ifu", "document_title": "Philips IntelliVue MX750/850 Instructions for Use — Version P, P.0x.xx (French)", "document_version": "Philips官方文档服务器，598页，文档号453564967321，法文", "page_number": 510, "section": "Environmental specifications / Caractéristiques environnementales", "original_excerpt": "Fonctionnement 0 à 40 °C; 0 à 35 °C si équipé de l’iPC; 15 à 95 % HR sans condensation; IP21; -500 m à 3 000 m", "chinese_explanation": "环境规格随是否安装iPC变化；组合系统的有效范围取各组成设备范围的交集。", "verification_status": "verified", "verified_at": "2026-12-23", "secondary_sources": [], "uncertainty": "", "engineering_relevance": "用于环境可靠性、散热、防护等级和安装条件验证。"},
+    {"parameter": "显示有效区域与像素", "value": "有效区域476.6×268.1 mm；像素0.248×0.248 mm", "applies_to": "MX850", "condition": "Philips IntelliVue MX750/850 Instructions for Use — Version P, P.0x.xx (French)，PDF物理页525", "source_ids": ["X13"], "evidence_grade": "A", "status": "fact", "claim_id": "MX850-C014", "parameter_name_en": "Display specifications / Caractéristiques de l’écran", "applicable_model": "IntelliVue MX850 (866470)", "applicable_conditions": "PDF物理页525；Display specifications / Caractéristiques de l’écran", "primary_source_id": "X13", "primary_source_url": "https://www.documents.philips.com/assets/Instruction%20for%20Use/20230125/a99d62a1c34246dbb4fbaf9500b943fa.pdf?feed=ifu_docs_feed#page=525", "source_type": "manufacturer_ifu", "document_title": "Philips IntelliVue MX750/850 Instructions for Use — Version P, P.0x.xx (French)", "document_version": "Philips官方文档服务器，598页，文档号453564967321，法文", "page_number": 525, "section": "Display specifications / Caractéristiques de l’écran", "original_excerpt": "22” Full HD MX850: 547 mm active matrix colour LCD (TFT); 1920 x 1080; Ecran utile 476,6 mm x 268,1 mm; Taille des pixels 0,248 mm x 0,248 mm", "chinese_explanation": "在既有22英寸、1920×1080基础上补充有效显示区域和像素尺寸。", "verification_status": "verified", "verified_at": "2026-12-23", "secondary_sources": [], "uncertainty": "", "engineering_relevance": "用于显示选型、像素密度、波形可读性和界面布局验证。"},
+    {"parameter": "主机有线网络", "value": "IEEE 802.3 10Base-T/100Base-TX，自协商，全/半双工；RJ45；基本隔离", "applies_to": "MX850", "condition": "Philips IntelliVue MX750/850 Instructions for Use — Version P, P.0x.xx (French)，PDF物理页520", "source_ids": ["X13"], "evidence_grade": "A", "status": "fact", "claim_id": "MX850-C015", "parameter_name_en": "MX750/850 interface specifications — Réseau", "applicable_model": "IntelliVue MX850 (866470)", "applicable_conditions": "PDF物理页520；MX750/850 interface specifications — Réseau", "primary_source_id": "X13", "primary_source_url": "https://www.documents.philips.com/assets/Instruction%20for%20Use/20230125/a99d62a1c34246dbb4fbaf9500b943fa.pdf?feed=ifu_docs_feed#page=520", "source_type": "manufacturer_ifu", "document_title": "Philips IntelliVue MX750/850 Instructions for Use — Version P, P.0x.xx (French)", "document_version": "Philips官方文档服务器，598页，文档号453564967321，法文", "page_number": 520, "section": "MX750/850 interface specifications — Réseau", "original_excerpt": "IEEE802.3 10Base-T et 100Base-TX, auto-négociation, full duplex et half duplex, IEE802.3af; Connecteur RJ45; isolation principale 250 V / test 1 500 V", "chinese_explanation": "官方IFU给出主机网络标准、连接器与隔离参数；不是千兆主机网口声明。", "verification_status": "verified", "verified_at": "2026-12-23", "secondary_sources": [], "uncertainty": "", "engineering_relevance": "用于医院网络接口、电气隔离与EMC设计。"},
+    {"parameter": "主机USB与iPC USB边界", "value": "主机USB 2.0 full-speed嵌入式主机；所有端口合计最大500 mA；无隔离。可选iPC另有6个USB（2×USB 2.0、4×USB 3.0）", "applies_to": "MX850", "condition": "Philips IntelliVue MX750/850 Instructions for Use — Version P, P.0x.xx (French)，PDF物理页520", "source_ids": ["X13"], "evidence_grade": "A", "status": "fact", "claim_id": "MX850-C016", "parameter_name_en": "Interface USB; PC intégré (iPC)", "applicable_model": "IntelliVue MX850 (866470)", "applicable_conditions": "PDF物理页520；Interface USB; PC intégré (iPC)", "primary_source_id": "X13", "primary_source_url": "https://www.documents.philips.com/assets/Instruction%20for%20Use/20230125/a99d62a1c34246dbb4fbaf9500b943fa.pdf?feed=ifu_docs_feed#page=520", "source_type": "manufacturer_ifu", "document_title": "Philips IntelliVue MX750/850 Instructions for Use — Version P, P.0x.xx (French)", "document_version": "Philips官方文档服务器，598页，文档号453564967321，法文", "page_number": 520, "section": "Interface USB; PC intégré (iPC)", "original_excerpt": "Interface USB: USB 2.0 full-speed (hôte embarqué), charge max. pour tous les ports 500 mA, Isolation Aucune. iPC p524: 6 ports externes; 2 USB 2.0 and 4 USB 3.0", "chinese_explanation": "UDI的4个主机USB与可选iPC的6个USB不是同一组接口；数量和供电不可混算。", "verification_status": "verified", "verified_at": "2026-12-23", "secondary_sources": [], "uncertainty": "", "engineering_relevance": "用于外设供电、隔离、接口资源和选配配置管理。"},
+    {"parameter": "NFC近场通信", "value": "13.56 MHz；支持NFCIP-1/2、ISO/IEC 14443A/B、FeliCa PCD、MIFARE PCD、NFC Forum tags 1–4、ISO/IEC 15693/ICODE；106–848 kbit/s", "applies_to": "MX850", "condition": "Philips IntelliVue MX750/850 Instructions for Use — Version P, P.0x.xx (French)，PDF物理页521", "source_ids": ["X13"], "evidence_grade": "A", "status": "fact", "claim_id": "MX850-C017", "parameter_name_en": "Interface NFC (CCP)", "applicable_model": "IntelliVue MX850 (866470)", "applicable_conditions": "PDF物理页521；Interface NFC (CCP)", "primary_source_id": "X13", "primary_source_url": "https://www.documents.philips.com/assets/Instruction%20for%20Use/20230125/a99d62a1c34246dbb4fbaf9500b943fa.pdf?feed=ifu_docs_feed#page=521", "source_type": "manufacturer_ifu", "document_title": "Philips IntelliVue MX750/850 Instructions for Use — Version P, P.0x.xx (French)", "document_version": "Philips官方文档服务器，598页，文档号453564967321，法文", "page_number": 521, "section": "Interface NFC (CCP)", "original_excerpt": "Bande 13,56 MHz; NFCIP-1, NFCIP-2; ISO/CEI 14443A/B; FeliCa PCD; MIFARE PCD; NFC Forum tags 1 à 4; ISO/CEI 15693/ICODE; 106/212/424/848 kbit/s", "chinese_explanation": "官方IFU补充了UDI未披露的NFC协议、频段与速率；仍未给出具体安全实现。", "verification_status": "verified", "verified_at": "2026-12-23", "secondary_sources": [], "uncertainty": "", "engineering_relevance": "用于身份识别、配件识别和近场互操作设计。"},
+    {"parameter": "MSL测量链路", "value": "专有MSL输出；56 V±10%；45 W；5 V CMOS 78.125 kHz典型同步；10Base-T/100Base-TX与RS-422", "applies_to": "MX850", "condition": "Philips IntelliVue MX750/850 Instructions for Use — Version P, P.0x.xx (French)，PDF物理页521", "source_ids": ["X13"], "evidence_grade": "A", "status": "fact", "claim_id": "MX850-C018", "parameter_name_en": "Liaison de mesure (MSL)", "applicable_model": "IntelliVue MX850 (866470)", "applicable_conditions": "PDF物理页521；Liaison de mesure (MSL)", "primary_source_id": "X13", "primary_source_url": "https://www.documents.philips.com/assets/Instruction%20for%20Use/20230125/a99d62a1c34246dbb4fbaf9500b943fa.pdf?feed=ifu_docs_feed#page=521", "source_type": "manufacturer_ifu", "document_title": "Philips IntelliVue MX750/850 Instructions for Use — Version P, P.0x.xx (French)", "document_version": "Philips官方文档服务器，598页，文档号453564967321，法文", "page_number": 521, "section": "Liaison de mesure (MSL)", "original_excerpt": "Sortie MSL (propriétaire); Tension 56 V ±10 %; Alimentation 45 W; 5 V CMOS 78,125 kHz; 10Base-T/100Base-TX; RS-422", "chinese_explanation": "MSL兼具专有连接、供电、网络与串行信号，不应简化为普通以太网接口。", "verification_status": "verified", "verified_at": "2026-12-23", "secondary_sources": [], "uncertainty": "", "engineering_relevance": "用于模块架供电预算、连接器、电气和通信兼容设计。"},
+    {"parameter": "R.00.01测量模块兼容变化", "value": "新增FloTrac插件867409；M1019A、M1013A、M1014A不再受支持", "applies_to": "MX850", "condition": "FDA K251702 510(k) clearance and summary — IntelliVue Software R.00.01 and FloTrac，PDF物理页10", "source_ids": ["X12"], "evidence_grade": "A", "status": "fact", "claim_id": "MX850-C019", "parameter_name_en": "K251702 Summary — Physiological Parameters", "applicable_model": "IntelliVue MX850 (866470)", "applicable_conditions": "PDF物理页10；K251702 Summary — Physiological Parameters", "primary_source_id": "X12", "primary_source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251702.pdf#page=10", "source_type": "regulatory_original", "document_title": "FDA K251702 510(k) clearance and summary — IntelliVue Software R.00.01 and FloTrac", "document_version": "13页", "page_number": 10, "section": "K251702 Summary — Physiological Parameters", "original_excerpt": "newly added plug-in module for FloTrac (P/N 867409); M1019A (Gas Module), M1013A (Gas Module), M1014A (Spirometry Module) are no longer supported", "chinese_explanation": "R.00.01在新增FloTrac的同时移除三个旧模块支持；不能用‘向后兼容所有模块’概括升级。", "verification_status": "verified", "verified_at": "2026-12-23", "secondary_sources": [], "uncertainty": "", "engineering_relevance": "用于模块兼容清单、升级影响评估、注册变更与库存配套。"},
+    {"parameter": "XDS Database数据边界", "value": "X40选件；只保存数值、不保存波形；可配置间隔2秒至1小时；写入外部SQL数据库", "applies_to": "MX850", "condition": "Philips IntelliVue XDS Software Instructions for Use — 453665102911，PDF物理页9", "source_ids": ["X16"], "evidence_grade": "A", "status": "fact", "claim_id": "MX850-C020", "parameter_name_en": "XDS Database", "applicable_model": "IntelliVue MX850 (866470)", "applicable_conditions": "PDF物理页9；XDS Database", "primary_source_id": "X16", "primary_source_url": "https://www.documents.philips.com/assets/Instruction%20for%20Use/20250103/316a7c72c55548b39b93b25a007e5574.pdf?feed=ifu_docs_feed#page=9", "source_type": "manufacturer_ifu", "document_title": "Philips IntelliVue XDS Software Instructions for Use — 453665102911", "document_version": "40页", "page_number": 9, "section": "XDS Database", "original_excerpt": "numeric data only, for example HR or NBP - no waveforms; stored at configurable intervals (from 2 seconds to 1 hour); SQL database", "chinese_explanation": "XDS Database不是波形数据库；X40为选件，数据类型和采样间隔必须进入接口需求。", "verification_status": "verified", "verified_at": "2026-12-23", "secondary_sources": [], "uncertainty": "", "engineering_relevance": "用于数据中心、科研采集与医院系统集成边界。"}
   ],
   "components": [
-    {
-      "component": "MX850 monitor",
-      "role": "22英寸显示/触摸/报警/数据管理主机",
-      "source_ids": [
-        "X01",
-        "X08"
-      ],
-      "grade": "A"
-    },
-    {
-      "component": "FMX-4 module rack",
-      "role": "4槽模块架；MX850最多连接2个（并行或串行），合计8槽",
-      "source_ids": [
-        "X01",
-        "X08"
-      ],
-      "grade": "A"
-    },
-    {
-      "component": "External measurement modules",
-      "role": "通过FMX-4连接以获取生理测量",
-      "source_ids": [
-        "X08"
-      ],
-      "grade": "A"
-    },
-    {
-      "component": "AD75/AD85 Active Display",
-      "role": "可选独立远程显示/控制/报警单元；FSN 2026-069533指出在R.00.01/R.00.02软件下网络重启风险",
-      "source_ids": [
-        "X08"
-      ],
-      "grade": "A"
-    }
+    {"component": "MX850 monitor", "role": "22英寸显示/触摸/报警/数据管理主机", "source_ids": ["X01", "X08"], "grade": "A"},
+    {"component": "FMX-4 module rack", "role": "4槽模块架；MX850最多连接2个（并行或串行），合计8槽", "source_ids": ["X01", "X08"], "grade": "A"},
+    {"component": "External measurement modules", "role": "通过FMX-4连接以获取生理测量", "source_ids": ["X08"], "grade": "A"},
+    {"component": "AD75/AD85 Active Display", "role": "可选独立显示/报警单元；N.01 TDS注明其不在美国及依赖FDA准入的地区销售；FSN 2026-069533限定R.00.01/R.00.02风险", "source_ids": ["X07", "X14"], "grade": "A"},
+    {"component": "Masimo接口插件867184/867185/867186", "role": "分别连接O3、IRMA/ISA CO2、SedLine；提供电源与通信隔离的数字接口，不改变传输数据内容", "source_ids": ["X10"], "grade": "A"},
+    {"component": "FloTrac插件867409", "role": "R.00.01新增；连接Edwards FloTrac并由MX750/MX850显示数据", "source_ids": ["X12"], "grade": "A"},
+    {"component": "XDS Software / X40 Database", "role": "远程显示与数值型SQL数据采集；不保存波形；安装/维护后需配置与系统验证", "source_ids": ["X16"], "grade": "A"}
   ],
   "technology_timeline": [
-    {
-      "date": "2021-10-07",
-      "event": "K210906 510(k) 决定：MX750/MX850/FMX-4；predicate MX800/FMS-4",
-      "source_ids": [
-        "X08",
-        "X02"
-      ],
-      "grade": "A"
-    },
-    {
-      "date": "2023-02-03",
-      "event": "K221348 510(k) 决定",
-      "source_ids": [
-        "X02"
-      ],
-      "grade": "A"
-    },
-    {
-      "date": "2023-12-19",
-      "event": "K231671 510(k) 决定",
-      "source_ids": [
-        "X02"
-      ],
-      "grade": "A"
-    },
-    {
-      "date": "2024-12-20",
-      "event": "MX850 UDI public version (MR Unsafe)",
-      "source_ids": [
-        "X01"
-      ],
-      "grade": "A"
-    },
-    {
-      "date": "2025-10-31",
-      "event": "召回 Z-0870-2026 发起（监测仪未报警风险）",
-      "source_ids": [
-        "X05"
-      ],
-      "grade": "A"
-    },
-    {
-      "date": "2025-11-07",
-      "event": "Philips FSN 2025-094196：报警无限期关闭风险",
-      "source_ids": [
-        "X06"
-      ],
-      "grade": "A"
-    },
-    {
-      "date": "2026-08-25",
-      "event": "Philips FSN 2026-069533：AD75/AD85+R.00.01/R.00.02 连续重启风险；修复 R.00.03+",
-      "source_ids": [
-        "X07"
-      ],
-      "grade": "A"
-    }
+    {"date": "2021-10-07", "event": "K210906 510(k) 决定：MX750/MX850/FMX-4；predicate MX800/FMS-4", "source_ids": ["X08", "X02"], "grade": "A"},
+    {"date": "2023-02-03", "event": "K221348：新增867184/867185/867186隔离数字接口，接入Masimo O3、IRMA/ISA CO2、SedLine；主机硬件不变", "source_ids": ["X02", "X10"], "grade": "A"},
+    {"date": "2023-12-19", "event": "K231671：IntelliVue P.01；Philips 2021报警音、Visual Patient、报警授权与Global Alarm Off视觉增强；无新硬件", "source_ids": ["X02", "X11"], "grade": "A"},
+    {"date": "2024-12-20", "event": "MX850 UDI public version (MR Unsafe)", "source_ids": ["X01"], "grade": "A"},
+    {"date": "2025-10-31", "event": "召回 Z-0870-2026 发起（监测仪未报警风险）", "source_ids": ["X05"], "grade": "A"},
+    {"date": "2025-11-07", "event": "Philips FSN 2025-094196：报警无限期关闭风险", "source_ids": ["X06"], "grade": "A"},
+    {"date": "2026-08-25", "event": "Philips FSN 2026-069533：AD75/AD85+R.00.01/R.00.02 连续重启风险；修复 R.00.03+", "source_ids": ["X07"], "grade": "A"},
+    {"date": "2025-11-10", "event": "K251702：R.00.01、FloTrac 867409、报警日志/中央站增强；M1019A/M1013A/M1014A停止支持", "source_ids": ["X02", "X12"], "grade": "A"}
   ],
   "fda_and_safety_documents": [
-    {
-      "doc_id": "K210906",
-      "type": "510k_clearance_summary",
-      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf21/K210906.pdf",
-      "pages": 15,
-      "key_pages": [
-        {
-          "page": 2,
-          "excerpt": "Device Description: hardware/software modifications on MX800/FMS-4 resulted in MX750/MX850/FMX-4"
-        },
-        {
-          "page": 3,
-          "excerpt": "Software modifications: new electronic components; GUI; Electronic Strip Recording; Remote Applications HTML5/PDF; no fundamental technology change"
-        },
-        {
-          "page": 3,
-          "excerpt": "Intended use unchanged from predicate MX800/FMS-4"
-        }
-      ]
-    },
-    {
-      "doc_id": "Z-0870-2026",
-      "type": "recall",
-      "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0870-2026%22",
-      "pages": null,
-      "key_pages": [
-        {
-          "page": null,
-          "excerpt": "Product 866470, UDI 00884838070790, All Serial No.; potential issue where IntelliVue monitors did not alarm; root Use error; Open Classified; 1,913,441 units"
-        }
-      ]
-    },
-    {
-      "doc_id": "FSN-2025-094196",
-      "type": "field_safety_notice",
-      "url": "https://www.lakemedelsverket.se/globalassets/dokument/medicinteknik/sakerhetsinformation-fran-tillverkare/2025-094196-philips-medizin-systeme-boblingen-gmbh-fsn.pdf",
-      "pages": null,
-      "key_pages": [
-        {
-          "page": 1,
-          "excerpt": "7 November 2025; complaints monitors did not alarm; alarms had been off for an indefinite period and user may be unaware; serious patient injury or death reports; affected MP/MX series incl MX850 866470 UDI 00884838070790"
-        }
-      ]
-    },
-    {
-      "doc_id": "FSN-2026-069533",
-      "type": "field_safety_notice",
-      "url": "https://www.lakemedelsverket.se/globalassets/dokument/medicinteknik/sakerhetsinformation-fran-tillverkare/2026-069533-philips-medizin-systeme-boblingen-gmbh-fsn.pdf",
-      "pages": null,
-      "key_pages": [
-        {
-          "page": 1,
-          "excerpt": "25 August 2026; MX750/MX850 with AD75/AD85 running R.00.01 or R.00.02 may restart repeatedly (error H 18112 21016) on OCSP delay/no DNS; fix planned R.00.03 or later"
-        }
-      ]
-    }
+    {"doc_id": "K210906", "type": "510k_clearance_summary", "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf21/K210906.pdf", "pages": 15, "key_pages": [{"page": 2, "excerpt": "Device Description: hardware/software modifications on MX800/FMS-4 resulted in MX750/MX850/FMX-4"}, {"page": 3, "excerpt": "Software modifications: new electronic components; GUI; Electronic Strip Recording; Remote Applications HTML5/PDF; no fundamental technology change"}, {"page": 3, "excerpt": "Intended use unchanged from predicate MX800/FMS-4"}]},
+    {"doc_id": "Z-0870-2026", "type": "recall", "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0870-2026%22", "pages": null, "key_pages": [{"page": null, "excerpt": "Product 866470, UDI 00884838070790, All Serial No.; potential issue where IntelliVue monitors did not alarm; root Use error; Open Classified; 1,913,441 units"}]},
+    {"doc_id": "FSN-2025-094196", "type": "field_safety_notice", "url": "https://www.lakemedelsverket.se/globalassets/dokument/medicinteknik/sakerhetsinformation-fran-tillverkare/2025-094196-philips-medizin-systeme-boblingen-gmbh-fsn.pdf", "pages": null, "key_pages": [{"page": 1, "excerpt": "7 November 2025; complaints monitors did not alarm; alarms had been off for an indefinite period and user may be unaware; serious patient injury or death reports; affected MP/MX series incl MX850 866470 UDI 00884838070790"}]},
+    {"doc_id": "FSN-2026-069533", "type": "field_safety_notice", "url": "https://www.lakemedelsverket.se/globalassets/dokument/medicinteknik/sakerhetsinformation-fran-tillverkare/2026-069533-philips-medizin-systeme-boblingen-gmbh-fsn.pdf", "pages": null, "key_pages": [{"page": 1, "excerpt": "25 August 2026; MX750/MX850 with AD75/AD85 running R.00.01 or R.00.02 may restart repeatedly (error H 18112 21016) on OCSP delay/no DNS; fix planned R.00.03 or later"}]},
+    {"doc_id": "K221348", "type": "510k_clearance_summary", "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf22/K221348.pdf", "pages": 13, "key_pages": [{"page": 6, "excerpt": "Device description; MX750 19-inch versus MX850 22-inch; measurement list"}, {"page": 8, "excerpt": "867184/867185/867186 isolated digital interfaces; Masimo O3/IRMA/ISA/SedLine; unchanged measurements"}, {"page": 12, "excerpt": "Recognized standards and non-clinical tests"}, {"page": 13, "excerpt": "No new clinical trials required; measurement technologies unchanged"}]},
+    {"doc_id": "K231671", "type": "510k_clearance_summary", "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/K231671.pdf", "pages": 13, "key_pages": [{"page": 8, "excerpt": "P.01; Philips 2021 alarm sounds; Visual Patient; configurable alarm management"}, {"page": 9, "excerpt": "No new hardware; measurement performance unchanged; Global Alarm Off presentation enhanced"}, {"page": 12, "excerpt": "Electrical safety/EMC/wireless/software/essential performance/human factors PASSED"}, {"page": 13, "excerpt": "No clinical trials required"}]},
+    {"doc_id": "K251702", "type": "510k_clearance_summary", "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251702.pdf", "pages": 13, "key_pages": [{"page": 5, "excerpt": "IFU form says additionally intended for transport within hospital environments"}, {"page": 9, "excerpt": "Summary says not intended for transport; FloTrac indication added; internal conflict"}, {"page": 10, "excerpt": "R.00.01; FloTrac 867409; M1019A/M1013A/M1014A no longer supported"}, {"page": 11, "excerpt": "Alarm logging, AlarmsOffAtStart disabled, speaker malfunction indication, more alarm limits to central station"}, {"page": 12, "excerpt": "Recognized standards"}, {"page": 13, "excerpt": "No clinical trials required"}]},
+    {"doc_id": "MX750-MX850-IFU-P0x-FR", "type": "manufacturer_ifu", "url": "https://www.documents.philips.com/assets/Instruction%20for%20Use/20230125/a99d62a1c34246dbb4fbaf9500b943fa.pdf?feed=ifu_docs_feed", "pages": 598, "key_pages": [{"page": 508, "excerpt": "MX850 11 kg; 544 x 388 x 217 mm; cable management"}, {"page": 510, "excerpt": "Operating/storage environment; iPC temperature condition; IP21"}, {"page": 515, "excerpt": "<200 W average; 100–240 V; 1.9–0.9 A; 50/60 Hz"}, {"page": 520, "excerpt": "LAN, USB, RS232 and nurse-call interfaces"}, {"page": 521, "excerpt": "NFC protocols/band/rates; MSL voltage/power/signals"}, {"page": 524, "excerpt": "Optional iPC six USB ports and DisplayPort outputs"}, {"page": 525, "excerpt": "MX850 547 mm, 1920 x 1080, active area and pixel size"}]},
+    {"doc_id": "MX750-MX850-TDS-N01", "type": "manufacturer_tds_mirror", "url": "https://santair.gr/wp-content/uploads/2021/01/MX750-MX850-Technical-Data-Sheet.pdf", "pages": 20, "key_pages": [{"page": 1, "excerpt": "866471/866470; Release N.01; modular measurement architecture"}, {"page": 4, "excerpt": "XDS/iPC/Active Display and RFID/NFC functions"}, {"page": 7, "excerpt": "Up to two FMX-4; eight plug-in modules; specific simultaneous module limits"}, {"page": 11, "excerpt": "Physical, power, environmental and display specifications"}, {"page": 12, "excerpt": "Alarm pause; network; RS232; USB 2.0"}, {"page": 20, "excerpt": "Document 4522 991 51321; SEP 2019"}]},
+    {"doc_id": "XDS-IFU-453665102911", "type": "manufacturer_ifu", "url": "https://www.documents.philips.com/assets/Instruction%20for%20Use/20250103/316a7c72c55548b39b93b25a007e5574.pdf?feed=ifu_docs_feed", "pages": 40, "key_pages": [{"page": 7, "excerpt": "MX850 N.01+ supports up to two remote displays"}, {"page": 9, "excerpt": "X40 numeric-only SQL database; no waveforms; 2 seconds to 1 hour"}, {"page": 10, "excerpt": "Compatibility and security responsibilities"}]}
   ],
   "engineering_verification": [
-    {
-      "test": "510(k) 软件/硬件变更评估",
-      "acceptance": "submitted changes do not alter fundamental technology/intended use",
-      "result": "K210906 cleared (2021-10-07); predicate MX800/FMS-4",
-      "doc": "K210906",
-      "page": 2,
-      "grade": "A"
-    },
-    {
-      "test": "Alarm function design/indefinite alarm-off",
-      "acceptance": "user awareness of visual indicators; reevaluate clinical config",
-      "result": "Field Safety Notice 2025-094196; recall Z-0870-2026 root Use error",
-      "doc": "FSN 2025 + recall",
-      "page": null,
-      "grade": "A"
-    },
-    {
-      "test": "Network/certificate resilience (OCSP)",
-      "acceptance": "monitor should not repeatedly restart on OCSP delay/no DNS",
-      "result": "FSN 2026-069533; software R.00.01/R.00.02 affected with AD75/AD85; fix R.00.03+",
-      "doc": "FSN 2026",
-      "page": null,
-      "grade": "A"
-    }
+    {"test": "510(k) 软件/硬件变更评估", "acceptance": "submitted changes do not alter fundamental technology/intended use", "result": "K210906 cleared (2021-10-07); predicate MX800/FMS-4", "doc": "K210906", "page": 2, "grade": "A"},
+    {"test": "Alarm function design/indefinite alarm-off", "acceptance": "user awareness of visual indicators; reevaluate clinical config", "result": "Field Safety Notice 2025-094196; recall Z-0870-2026 root Use error", "doc": "FSN 2025 + recall", "page": null, "grade": "A"},
+    {"test": "Network/certificate resilience (OCSP)", "acceptance": "monitor should not repeatedly restart on OCSP delay/no DNS", "result": "FSN 2026-069533; software R.00.01/R.00.02 affected with AD75/AD85; fix R.00.03+", "doc": "FSN 2026", "page": null, "grade": "A"}
   ],
   "clinical_evidence": {
     "product_specific_studies": [],
     "finding": "本轮检索未找到 MX850 产品级同行评议临床/算法验证；K210906主要证明与MX800/FMS-4的实质等同及软硬件变更，不等于临床优效。",
     "boundary": "不得把其他IntelliVue型号研究外推到MX850",
-    "pubmed_search_2026_12_20": {
-      "query": "\"IntelliVue MX850\"",
-      "hits": 47,
-      "note": "Hits mainly use MX850 as a monitoring/data-collection device (e.g., alarm activation, perioperative hypotension, pulse-oximetry studies); no product-level diagnostic/algorithm validation identified. Query IntelliVue AND MX750 returned 0 records. Device-use studies are not MX850 clinical/algorithm validation.",
-      "finding": "2026-12-20 PubMed search found 47 MX850-mention records but no product-level independent clinical/algorithm validation; K210906 remains substantial equivalence, not clinical superiority."
-    }
+    "pubmed_search_2026_12_20": {"query": "\"IntelliVue MX850\"", "hits": 47, "note": "Hits mainly use MX850 as a monitoring/data-collection device (e.g., alarm activation, perioperative hypotension, pulse-oximetry studies); no product-level diagnostic/algorithm validation identified. Query IntelliVue AND MX750 returned 0 records. Device-use studies are not MX850 clinical/algorithm validation.", "finding": "2026-12-20 PubMed search found 47 MX850-mention records but no product-level independent clinical/algorithm validation; K210906 remains substantial equivalence, not clinical superiority."},
+    "adjacent_model_benchmark": {"pmcid": "PMC11096657", "pmid": "38765622", "doi": "10.1016/j.cvdhj.2024.02.002", "studied_model": "Philips IntelliVue MX430", "software_version": "M.04.00-149", "target_model": "Philips IntelliVue MX850", "association": "same_brand_adjacent_model_not_target_evidence", "test": "回放ECG台架研究；57个真实VT事件（29人）测灵敏度；41人各5小时、合计205患者小时的无VT记录测高严重度假报警", "mx430_result": {"detected_vt_events": 43, "total_vt_events": 57, "sensitivity": 0.75, "false_alarms": 304, "false_alarms_per_patient_hour": 1.48}, "limits": "默认设置为主的同步回放，非MX850、非临床前瞻试验；Life Scope VT长度9而其他多数为6，IntelliVue心搏停止延迟4秒而其他为5秒；GE资助且多位作者为GE雇员；4条高噪声记录贡献多数假报警。", "source_ids": ["X15"], "data_ref": "research/phase-ii-agent02/pmc11096657-monitor-benchmark-v1.json"}
   },
-  "publications": {
-    "direct": [],
-    "background": [],
-    "status": "PubMed 2026-12-20: 47 records mention IntelliVue MX850 mainly as a monitoring/data-collection device; no product-level independent clinical/algorithm validation identified; do not treat device-use mentions as validation."
-  },
-  "patents": {
-    "status": "not searched in this round",
-    "items": []
-  },
+  "publications": {"direct": [], "background": [], "status": "MX850直接产品级算法验证仍未识别；新增PMC11096657仅作MX430相邻型号证据，不外推。六款设备完整型号、软件、设置与结果见独立增量数据集。", "adjacent_model": ["PMC11096657（MX430 M.04.00-149台架研究；非MX850）"]},
+  "patents": {"status": "not searched in this round", "items": []},
   "postmarket": {
-    "maude": {
-      "query": "device.brand_name:\"IntelliVue MX850\"",
-      "total": 23,
-      "event_type": {
-        "Injury": 1,
-        "Malfunction": 22,
-        "Death": 0
-      },
-      "models": {
-        "866470": 20
-      },
-      "source_ids": [
-        "X04"
-      ],
-      "note": "brand-level report counts, not failure rate; Death query no match; sample not adjudicated"
-    },
-    "recall": {
-      "number": "Z-0870-2026",
-      "cfres_id": "217184",
-      "res_event_number": "97917",
-      "product": "866470",
-      "udi_di": "00884838070790",
-      "all_serial_numbers": true,
-      "status": "Open, Classified",
-      "initiated": "2025-10-31",
-      "posted": "2025-12-02",
-      "reason": "monitors did not alarm",
-      "root_cause": "Use error",
-      "action": "URGENT Medical Device Correction notice dated 2025-10-31; distributors forward notice and collect response forms; consignees notify users and re-evaluate/reconfigure devices",
-      "quantity": "1,913,441 units",
-      "source_ids": [
-        "X05"
-      ]
-    },
-    "safety_notices": [
-      {
-        "id": "FSN 2025-094196",
-        "date": "2025-11-07",
-        "topic": "risk of delayed treatment/unintended events when IntelliVue alarms are off (indefinite alarm-off); affected MX850 866470",
-        "source_ids": [
-          "X06"
-        ]
-      },
-      {
-        "id": "FSN 2026-069533",
-        "date": "2026-08-25",
-        "topic": "continuous restart of MX750/MX850 with AD75/AD85 on R.00.01/R.00.02 (error H 18112 21016) under OCSP delay/no DNS; fix R.00.03 or later",
-        "source_ids": [
-          "X07"
-        ]
-      }
-    ]
+    "maude": {"query": "device.brand_name:\"IntelliVue MX850\"", "total": 23, "event_type": {"Injury": 1, "Malfunction": 22, "Death": 0}, "models": {"866470": 20}, "source_ids": ["X04"], "note": "brand-level report counts, not failure rate; Death query no match; sample not adjudicated"},
+    "recall": {"number": "Z-0870-2026", "cfres_id": "217184", "res_event_number": "97917", "product": "866470", "udi_di": "00884838070790", "all_serial_numbers": true, "status": "Open, Classified", "initiated": "2025-10-31", "posted": "2025-12-02", "reason": "monitors did not alarm", "root_cause": "Use error", "action": "URGENT Medical Device Correction notice dated 2025-10-31; distributors forward notice and collect response forms; consignees notify users and re-evaluate/reconfigure devices", "quantity": "1,913,441 units", "source_ids": ["X05"]},
+    "safety_notices": [{"id": "FSN 2025-094196", "date": "2025-11-07", "topic": "risk of delayed treatment/unintended events when IntelliVue alarms are off (indefinite alarm-off); affected MX850 866470", "source_ids": ["X06"]}, {"id": "FSN 2026-069533", "date": "2026-08-25", "topic": "continuous restart of MX750/MX850 with AD75/AD85 on R.00.01/R.00.02 (error H 18112 21016) under OCSP delay/no DNS; fix R.00.03 or later", "source_ids": ["X07"]}]
   },
-  "competitor_comparison": [
-    {
-      "status": "pending; no verified head-to-head data in this round",
-      "note": "do not use vendor claims without same-caliber evidence"
-    }
-  ],
+  "competitor_comparison": [{"status": "pending; no verified head-to-head data in this round", "note": "do not use vendor claims without same-caliber evidence"}],
   "rd_questions": [
-    {
-      "question": "Z-0870-2026的未报警问题是硬件失效吗？",
-      "core_finding": "不是。召回根因字段为Use error；FSN 2025-094196描述无限期关闭所有报警功能，监护仪未报警，部分投诉涉及治疗延迟，报告有严重伤害或死亡；关键设计风险是报警关闭状态可见性与医护人员工作流。",
-      "evidence": [
-        "Z-0870-2026 recall record",
-        "FSN 2025-094196"
-      ],
-      "reasoning": "召回原因与FSN互相印证：报警被关闭且用户可能未注意；不是传感器或显示硬件故障。",
-      "limitations": "FDA召回未给各报告裁定因果；FSN无法计算发生率或伤害概率。",
-      "rd_implication": "报警管理设计应强制显性状态、二次确认、关键报警不可永久静音/关闭，并纳入可用性验证。",
-      "source_ids": [
-        "X05",
-        "X06"
-      ]
-    },
-    {
-      "question": "2026年MX850与AD75/AD85的连续重启风险来自哪里？",
-      "core_finding": "FSN 2026-069533：MX750/MX850安装AD75/AD85并运行软件R.00.01或R.00.02时，OCSP证书验证请求因网络/服务器超时或缺少DNS导致通信软件异常，触发重启/重复重启（H 18112 21016）；计划修复R.00.03或更高。",
-      "evidence": [
-        "FSN 2026-069533"
-      ],
-      "reasoning": "原文把故障链条归于OCSP延迟→连接中断/通信软件状态→监视器重启；受影响版本仅R.00.01/R.00.02加AD75/AD85。",
-      "limitations": "未获取Philips R.00.03发布日期与实际修复验证；需核对医院设备软件版本。",
-      "rd_implication": "网络身份/证书验证失败必须具备fail-safe与超时降级；远程显示与网络依赖必须在网络安全与可用性验证中覆盖。",
-      "source_ids": [
-        "X07"
-      ]
-    },
-    {
-      "question": "MX850相对MX800新增了什么，哪些只是软件/硬件维护？",
-      "core_finding": "K210906 summary：MX750/MX850/FMX-4由MX800/FMS-4经硬件/软件修改而来；修改包括新电子元件、GUI、Electronic Strip Recording、Remote Applications支持HTML5/PDF；预期用途未改变；未改变基础技术。",
-      "evidence": [
-        "K210906 PDF p2-3"
-      ],
-      "reasoning": "FDA 510(k) summary明确列出变更；这是迭代维护而非新测量原理。",
-      "limitations": "未取得全部软硬件差异清单；不能据此推断性能提升幅度。",
-      "rd_implication": "竞争对比应区分测量平台延续、显示/工作流软件升级与真正的新临床能力；市场宣传需对应到具体变更。",
-      "source_ids": [
-        "X08"
-      ]
-    }
+    {"question": "Z-0870-2026的未报警问题是硬件失效吗？", "core_finding": "不是。召回根因字段为Use error；FSN 2025-094196描述无限期关闭所有报警功能，监护仪未报警，部分投诉涉及治疗延迟，报告有严重伤害或死亡；关键设计风险是报警关闭状态可见性与医护人员工作流。", "evidence": ["Z-0870-2026 recall record", "FSN 2025-094196"], "reasoning": "召回原因与FSN互相印证：报警被关闭且用户可能未注意；不是传感器或显示硬件故障。", "limitations": "FDA召回未给各报告裁定因果；FSN无法计算发生率或伤害概率。", "rd_implication": "报警管理设计应强制显性状态、二次确认、关键报警不可永久静音/关闭，并纳入可用性验证。", "source_ids": ["X05", "X06"]},
+    {"question": "2026年MX850与AD75/AD85的连续重启风险来自哪里？", "core_finding": "FSN 2026-069533：MX750/MX850安装AD75/AD85并运行软件R.00.01或R.00.02时，OCSP证书验证请求因网络/服务器超时或缺少DNS导致通信软件异常，触发重启/重复重启（H 18112 21016）；计划修复R.00.03或更高。", "evidence": ["FSN 2026-069533"], "reasoning": "原文把故障链条归于OCSP延迟→连接中断/通信软件状态→监视器重启；受影响版本仅R.00.01/R.00.02加AD75/AD85。", "limitations": "未获取Philips R.00.03发布日期与实际修复验证；需核对医院设备软件版本。", "rd_implication": "网络身份/证书验证失败必须具备fail-safe与超时降级；远程显示与网络依赖必须在网络安全与可用性验证中覆盖。", "source_ids": ["X07"]},
+    {"question": "MX850相对MX800新增了什么，哪些只是软件/硬件维护？", "core_finding": "K210906 summary：MX750/MX850/FMX-4由MX800/FMS-4经硬件/软件修改而来；修改包括新电子元件、GUI、Electronic Strip Recording、Remote Applications支持HTML5/PDF；预期用途未改变；未改变基础技术。", "evidence": ["K210906 PDF p2-3"], "reasoning": "FDA 510(k) summary明确列出变更；这是迭代维护而非新测量原理。", "limitations": "未取得全部软硬件差异清单；不能据此推断性能提升幅度。", "rd_implication": "竞争对比应区分测量平台延续、显示/工作流软件升级与真正的新临床能力；市场宣传需对应到具体变更。", "source_ids": ["X08"]},
+    {"question": "R.00.01相对P.01改变了哪些报警与兼容能力？", "core_finding": "K251702列出更多报警日志、禁用AlarmsOffAtStart配置、NBP默认值调整、扬声器故障视觉指示、更多报警限值传至中央站，并新增FloTrac 867409；同时M1019A/M1013A/M1014A不再支持。", "evidence": ["K251702 PDF物理页10-11"], "reasoning": "这些是软件/配置和接口兼容变更，不是新测量原理；升级评估必须同时看新增能力与旧模块退出。", "limitations": "公开摘要没有逐项给出报警日志字段、默认NBP具体值或临床分析框架内容。", "rd_implication": "把软件升级验证拆成报警行为、中央站协议、故障提示、模块兼容和回退五组测试。", "source_ids": ["X12"]},
+    {"question": "PMC11096657能否证明MX850的VT报警性能？", "core_finding": "不能。该研究使用MX430 M.04.00-149；43/57（75%）与304/205患者小时只属于该受试配置。", "evidence": ["PMC11096657 Table 1-5"], "reasoning": "型号、软件和测试条件均不同；研究又是GE资助的同步回放台架比较。", "limitations": "无MX850同条件臂，不能计算MX850相对其他设备的灵敏度或假报警率。", "rd_implication": "若要评价MX850，应按同一批已注释ECG、相同报警条件、软件版本和重复次数重测，并预注册统计口径。", "source_ids": ["X15"]}
   ],
-  "presentation_tiers": {
-    "executive_30s": "Philips IntelliVue MX850是22英寸高端床旁监护仪（866470，MHX）；K210906显示其是MX800/FMS-4的硬件软件演进。最大风险是报警管理与网络可用性：Z-0870-2026未报警召回1,913,441台（Use error）；2026年FSN还披露AD75/AD85+R.00.01/R.00.02的OCSP重启风险。",
-    "technical_5min": "讲清22英寸1920×1080 pCAP、16波形、2×FMX-4最多8槽、LAN/RS232/4USB/护士呼叫/ECG同步/2MSL/RFID；K210906硬件/GUI/Electronic Strip/Remote Applications变更；报警关闭(2025 FSN/Z-0870)与OCSP重启(2026 FSN)两条风险链；与MX800的换代逻辑；证据缺口。",
-    "deep_20min": "展开：UDI/版本/510k时间线、K210906 p2-3技术变更、连接与模块架构、Z-0870-2026召回1,913,441台与Use error、FSN 2025/2026原文细节、MAUDE 23条边界、从两条风险链提炼报警/网络工程要求、媒体与原始文件链接。 完整深读见 docs/flagship-001/06-INTELLIVUE-MX850/deep-read-20min.md"
-  },
-  "unknowns": [
-    "完整Philips MX850 IFU/技术数据原文与页码（越南MOH 403）",
-    "完整测量模块清单、模块参数与兼容性",
-    "软件版本R.00.03之后的完整修复验证与发布状态",
-    "独立临床/算法验证",
-    "完整bom与网络架构",
-    "专利与竞品同口径矩阵"
-  ],
+  "presentation_tiers": {"executive_30s": "Philips IntelliVue MX850是22英寸高端床旁监护仪（866470，MHX）；K210906显示其是MX800/FMS-4的硬件软件演进。最大风险是报警管理与网络可用性：Z-0870-2026未报警召回1,913,441台（Use error）；2026年FSN还披露AD75/AD85+R.00.01/R.00.02的OCSP重启风险。", "technical_5min": "讲清22英寸1920×1080 pCAP、16波形、2×FMX-4最多8槽、LAN/RS232/4USB/护士呼叫/ECG同步/2MSL/RFID；K210906硬件/GUI/Electronic Strip/Remote Applications变更；报警关闭(2025 FSN/Z-0870)与OCSP重启(2026 FSN)两条风险链；与MX800的换代逻辑；证据缺口。", "deep_20min": "展开：UDI/版本/510k时间线、K210906 p2-3技术变更、连接与模块架构、Z-0870-2026召回1,913,441台与Use error、FSN 2025/2026原文细节、MAUDE 23条边界、从两条风险链提炼报警/网络工程要求、媒体与原始文件链接。 完整深读见 docs/flagship-001/06-INTELLIVUE-MX850/deep-read-20min.md"},
+  "unknowns": ["英文版最新IFU及各市场配置差异", "R.00.03+实际修复验证、发布状态与医院装机版本", "MX850型号级独立算法/临床验证", "完整BOM、专利与竞品同口径矩阵", "K251702院内转运表述冲突需厂商澄清"],
   "conflicts": [
-    {
-      "topic": "召回原因 vs 2026 FSN",
-      "detail": "Z-0870-2026为报警关闭/Use error风险；FSN 2026-069533是另一条OCSP重启风险（R.00.01/R.00.02+AD75/AD85），两者不应合并为同一根因"
-    },
-    {
-      "topic": "MX850 vs MX800",
-      "detail": "K210906说明MX750/MX850/FMX-4由MX800/FMS-4修改而来，预期用途不变；不能宣称新测量原理"
-    },
-    {
-      "topic": "MAUDE",
-      "detail": "23条MAUDE为品牌层报告；与召回1,913,441台不可直接计算发生率"
-    },
-    {
-      "topic": "临床/算法验证",
-      "detail": "没有找到产品级同行评议独立验证；厂商官方规格片段为C级"
-    }
+    {"topic": "召回原因 vs 2026 FSN", "detail": "Z-0870-2026为报警关闭/Use error风险；FSN 2026-069533是另一条OCSP重启风险（R.00.01/R.00.02+AD75/AD85），两者不应合并为同一根因"},
+    {"topic": "MX850 vs MX800", "detail": "K210906说明MX750/MX850/FMX-4由MX800/FMS-4修改而来，预期用途不变；不能宣称新测量原理"},
+    {"topic": "MAUDE", "detail": "23条MAUDE为品牌层报告；与召回1,913,441台不可直接计算发生率"},
+    {"topic": "临床/算法验证", "detail": "没有找到产品级同行评议独立验证；厂商官方规格片段为C级"},
+    {"topic": "K251702院内转运适用性内部冲突", "detail": "物理页5 Indications for Use表写‘additionally intended for use in transport situations within hospital environments’，物理页9 510(k) Summary却写‘not intended for use in transport situations’；同一文件两处冲突，未获厂商澄清前不得写成可转运或不可转运的确定结论。"},
+    {"topic": "PMC11096657型号边界", "detail": "论文研究IntelliVue MX430 M.04.00-149，不是MX850；其75%灵敏度与1.48次/患者小时假报警仅能关联MX430，不能外推至MX850。"}
   ],
   "boundaries": [
     "MAUDE报告数不是故障率；召回数量1,913,441台为受影响单位数，不是伤害发生率",
     "FSN 2025/2026为监管安全通知，描述风险与措施，不提供个体概率",
     "不得把其他IntelliVue型号的研究外推到MX850",
     "不把K210906实质等同当作临床优效",
-    "所有C级规格需得到Philips IFU原文核实",
-    "2026-12-20 核对官方页面：原 acc.philips.co.uk 链接返回 not-found 模板；已改用 acc.philips.no/healthcare/product/HC866470（HTTP 200）。官方2页宣传册 X09 的远程/加密/连接声明为 C 级厂商声明，不构成独立临床或网络安全验证；完整IFU仍待取得。",
-    "PubMed 2026-12-20：IntelliVue MX850 47 条主要为临床研究把 MX850 作为监护/数据采集设备的使用记录，不是产品级诊断/算法验证；IntelliVue AND MX750 0 条；不能把使用记录当作临床优效或安全验证。"
+    "PubMed 2026-12-20：IntelliVue MX850 47 条主要为临床研究把 MX850 作为监护/数据采集设备的使用记录，不是产品级诊断/算法验证；IntelliVue AND MX750 0 条；不能把使用记录当作临床优效或安全验证。",
+    "官方完整IFU为法文P.0x版；N.01英文TDS来自第三方镜像。不同软件版本不可混写，关键参数已用官方IFU交叉核对。",
+    "K251702同一PDF内对院内转运存在冲突表述，未获澄清前保持conflict，不做选择。",
+    "PMC11096657是MX430 M.04.00-149的GE资助回放台架研究；不是MX850直接证据，也不是床旁前瞻临床验证。",
+    "XDS Database只保存数值、不保存波形；可选iPC的6个USB与主机4个USB分开计数。"
   ],
   "media_index_ref": "docs/data/flagship/06-INTELLIVUE-MX850.media-index.json",
-  "evidence_claims_ref": "evidence-claims-v1.json"
+  "evidence_claims_ref": "evidence-claims-v1.json",
+  "phase-ii-agent02_upgrade": {"evidence_cutoff": "2026-12-23", "baseline": {"sources": 9, "key_parameters": 11, "direct_model_papers": 0}, "current": {"sources": 16, "key_parameters": 20, "direct_model_papers": 0, "adjacent_model_benchmarks": 1}, "resolved": ["后续三次510(k)变更", "完整IFU与页码", "尺寸重量未核实状态", "电源/环境/接口", "R.00.01模块兼容变化", "六监护仪论文型号隔离"], "not_claimed": ["生产部署", "MX850直接算法验证", "产品级专利覆盖", "院内转运结论", "R.00.03修复验证"]}
 }

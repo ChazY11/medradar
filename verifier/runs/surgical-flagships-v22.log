@@ -1,0 +1,41 @@
+
+=== 2026-12-23T16:00:35+08:00 command=python3 verifier/v22/verify.py (sonopet evidence-corrected dossier) ===
+{
+  "verifier": "v22",
+  "metrics": {
+    "products": 10,
+    "parameters": 112,
+    "sources": 97
+  },
+  "errors": [
+    "Sonopet UDI/compatibility boundary missing"
+  ]
+}
+exit_code=1
+
+=== 2026-12-23T16:01:02+08:00 command=python3 verifier/v22/verify.py (after explicit compatibility-gap correction) ===
+{
+  "verifier": "v22",
+  "metrics": {
+    "products": 10,
+    "parameters": 112,
+    "sources": 97
+  },
+  "errors": []
+}
+exit_code=0
+
+=== 2026-12-23T16:04:32+08:00 Sonopet PDF visual QA ===
+sonopet_pages=4; initial_5_page_blank_last_page_fixed=yes; full_page_contact_sheet_review=pass; clipping=0; missing_pages=0
+
+=== 2026-12-23T16:04:32+08:00 command=python3 verifier/v22/verify.py (pre-commit ten-product handoff) ===
+{
+  "verifier": "v22",
+  "metrics": {
+    "products": 10,
+    "parameters": 112,
+    "sources": 97
+  },
+  "errors": []
+}
+exit_code=0

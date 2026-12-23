@@ -1,10 +1,10 @@
 {
   "schema_version": "flagship-001.product.v1",
-  "generated_at": "2026-12-19T08:52:39Z",
+  "generated_at": "2026-12-23T03:20:00+08:00",
   "product_id": "FLAGSHIP-001-10",
-  "title_zh": "Masimo Root 多参数患者监护平台",
-  "title_en": "Masimo Root Patient Monitoring Platform",
-  "status": "specific models/UDI/510(k) locked; Root Operator Manual (172 pp) and official brochure downloaded; full module BOM/clinical validation pending",
+  "title_zh": "Masimo Root 9695 多参数患者监护与连接平台",
+  "title_en": "Masimo Root 9695 Patient Monitoring and Connectivity Platform",
+  "status": "Root 9695 target configuration locked; K142394/K151644 FDA originals read; operator-manual page-level evidence; external SpO2 source and module boundaries recorded; direct platform clinical validation not found",
   "identity": {
     "manufacturer": "Masimo Corporation",
     "brand": "Root / Root™",
@@ -90,13 +90,10 @@
     ]
   },
   "open_items": [
-    "specific Root configuration/model and region",
-    "full IFU/technical specifications and modules",
-    "clinical/engineering validation",
-    "MAUDE/recalls",
-    "patents/competitors",
-    "commercial strategy",
-    "existing SHOWCASE A04 report is background only; verify current product configurations"
+    "9695实际订单配置、软件版本、地区和随附传感器/线缆清单",
+    "各外接模块最新IFU、性能证据与独立临床研究",
+    "180 VA与65 W、3.37与3.63 kg、0–50与10–40°C的版本/配置澄清",
+    "产品级专利、同口径竞品及MAUDE UDI/配置级逐条审计"
   ],
   "sources": [
     {
@@ -166,6 +163,26 @@
       "publisher": "Masimo (vendor brochure)",
       "grade": "C",
       "note": "Downloaded 2026-12-20, 11,993,756 bytes, 8 PDF pages. Page 8 Root Specifications: dimensions 11 x 10.5 x 5.5 in (27.94 x 26.67 x 13.97 cm), weight <8 lb (3.63 kg), power consumption 65W max, display 10.1 in 1280x800; differs from IFU electrical rating (180 VA max) — keep version-specific conflict."
+    },
+    {
+      "id": "R09",
+      "title": "Masimo Product Catalog Q3 2019 — Root 9695, modules, sensors and software (manufacturer document mirror)",
+      "url": "https://nda.ru/media/product/catalog/masimo/masimo%20product%20catalog%20q3%202019.pdf",
+      "publisher": "Masimo（文件作者）；NDA（第三方镜像）",
+      "grade": "C",
+      "evidence_grade": "C",
+      "type": "manufacturer_catalog_mirror",
+      "note": "第三方镜像的Masimo 2019产品目录。列9695 Root NIBP/Temp、SedLine 9513、RD SedLine cable 4298、Sketch 9899、Trace 9853及Trace Renewal 4330。只作配置/部件候选，不能替代各模块最新IFU。"
+    },
+    {
+      "id": "R10",
+      "title": "FDA K142394 original 510(k) clearance and summary — Masimo Root Monitoring System",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf14/K142394.pdf",
+      "publisher": "FDA",
+      "grade": "A",
+      "evidence_grade": "A",
+      "type": "regulatory_original",
+      "note": "决定函2页+Indications 2页+summary 11页。summary p3（其页脚为原提交PDF总页47）记录K140188 predicate与新增Radius-7；p4-7为模块和系统操作；p10-11为非临床测试、无临床试验与结论。K142394不是Root最早起点，K140188才是该文件的直接predicate。"
     }
   ],
   "open_items_note": "No single Root model selected yet; 9515 base with 9695/9904/9905 configurations documented; choose target configuration with engineering team next",
@@ -269,19 +286,59 @@
     ]
   },
   "unknowns": [
-    "selected single Root configuration/region",
-    "full IFU/technical specifications",
-    "clinical/engineering validation",
-    "recall search beyond openFDA queries",
-    "patents",
-    "competitors"
+    "9695实际订单配置、软件版本、地区和随附传感器/线缆清单",
+    "各外接模块最新IFU、性能证据与独立临床研究",
+    "180 VA与65 W、3.37与3.63 kg、0–50与10–40°C的版本/配置澄清",
+    "产品级专利、同口径竞品及MAUDE UDI/配置级逐条审计"
   ],
   "conflicts": [
     {
       "topic": "brand-level MAUDE",
       "detail": "MAUDE query brand Root AND manufacturer Masimo mixes configurations; not UDI/configuration-specific; sample100 included 9695/9515"
+    },
+    {
+      "topic": "Root 9695内置与外接测量边界",
+      "detail": "NIBP/温度为内置；SpO2/SpCO/SpMet/SpHb/RRa来自Radical-7或Radius-7等外接设备，CO2与EEG/PSI来自ISA或SedLine/MOC-9。不能写成9695内置全部测量。"
+    },
+    {
+      "topic": "ISA模块与Root系统道路救护车用途",
+      "detail": "K142394允许ISA CO2模块本身用于道路救护车，但K151644与Root手册限制Root+ISA系统组合不用于道路救护车；模块能力与系统适应证必须分开。"
     }
   ],
   "research_package_ref": "docs/data/flagship/10-MASIMO-ROOT.research-package-v1.json",
-  "media_index_ref": "docs/data/flagship/10-MASIMO-ROOT.media-index.json"
+  "media_index_ref": "docs/data/flagship/10-MASIMO-ROOT.media-index.json",
+  "target_configuration": {
+    "model": "9695",
+    "name": "Root with noninvasive blood pressure and temperature",
+    "udi_dis": [
+      "00843997011907",
+      "00843997013666"
+    ],
+    "integrated_functions": [
+      "NIBP",
+      "Temperature"
+    ],
+    "not_integrated_by_default": [
+      "SpO2",
+      "SpCO",
+      "SpMet",
+      "SpHb",
+      "RRa",
+      "CO2/麻醉气体",
+      "EEG/PSI"
+    ],
+    "external_signal_sources": [
+      "Radical-7",
+      "Radius-7",
+      "ISA/MOC-9 modules",
+      "SedLine MOC-9"
+    ],
+    "evidence": [
+      "R01",
+      "R05",
+      "R07",
+      "R09"
+    ],
+    "boundary": "9695的NIBP与温度是内置；血氧及其他测量来自外接模块/传感器。套装内容、软件与地区仍按订单和最新IFU核对。"
+  }
 }

@@ -1,58 +1,61 @@
-# FLAGSHIP-001-02 · Medtronic Micra AV2 初始身份档案（v0.1）
+# FLAGSHIP-001-02 · Medtronic Micra AV2 无导线起搏器
 
-**状态**: 具体型号/UDI/PMA 身份锁定；20 维纵向研究尚未开始。
+> 证据升级：2026-12-23。目标为 MC2AVR1／UDI-DI 00763000078645。研究分支现有 21 条来源、18 项关键参数、6 篇精确型号出版物。线上页面与 PDF 尚未按本轮证据重生成。
 
-## 1. 精确身份（已核实）
-| 字段 | 值 | 来源/等级 |
-|---|---|---|
-| 制造商 | Medtronic, Inc. | openFDA PMA/UDI，A |
-| 品牌/型号 | Micra™ AV2 / MC2AVR1 | UDI，A |
-| UDI-DI | 00763000078645（GS1 Primary） | openFDA UDI，A |
-| 描述 | TPS MC2AVR1 MICRA AV2 US | openFDA UDI，A |
-| PMA | P150033；S161 2023-04-20 批准 Micra VR2/AV2 新型号 | openFDA PMA，A |
-| Product Code / 分类 | PNJ / Leadless pacemaker；regulation 870.3610；class 3 | openFDA PMA，A |
-| UDI 属性 | Sterile、single use、Rx、MR Conditional | openFDA UDI，A |
-| 公开版本日期 | 2026-05-06 | openFDA UDI，A |
+## 精确身份与监管
 
-注：openFDA UDI 记录 is_combination_product=true；这是原始字段值，需结合 IFU/法规文件解释，当前不据此下结论。
+- 制造商：Medtronic, Inc.；型号：MC2AVR1；Product Code PNJ；Class 3；21 CFR 870.3610。
+- UDI 描述为 TPS MC2AVR1 MICRA AV2 US；无菌、一次性、Rx、MR Conditional。
+- P150033/S161 于 2023-04-20 批准 Micra VR2 与 AV2 两个新型号。
+- M18 是 FDA 原始 PMA 网页记录：2022-11-04 收到，Normal 180 Day Track，变更理由为 Labeling Change - Indications/instructions/shelf life/tradename。
+- S161 批准信和 SSED 仍未取得。常规 A/B PDF 路径没有返回有效文件，不能用原始 P150033B 代替 S161 临床证据。
 
-## 2. 已发现的临床试验入口（非批准试验）
-- NCT07356505：Efficacy and Safety of Micra AV2 Transcatheter Pacing System；RECRUITING；150 例；KU Leuven 申办。
-- NCT07344961：Determinates of Atrial Tracking and Prevalence of Atrial Fibrillation in the Micra AV2 (DANCE AFIB)；RECRUITING；50 例；Northwell Health 申办。
-- 这两项是 CT.gov 检索到的研究，不等同于 PMA 批准所依据的临床证据。
+## 官方适应证和禁忌证已补全到网页级
 
-## 3. 尚未核验
-- 20 维纵向内容仍在补齐：适应证/IFU、bench/工程验证、MAUDE、召回、专利、竞争产品、商业战略等；临床证据现状见 clinical-evidence-status.md（2026-12-20 PubMed 已核实 AV2 专属综述/建模/病例报告，仍无已完成的大规模 AV2 专属随机/长期对照结果；P150033 原始 SSED 为前代 Micra TPS，不可外推）。
-- 需取得 P150033 原始 SSED 与 S161 补充文件、Micra AV2 IFU、厂商官方产品页。
-- 需确认美国以外地区型号/配置与参考编号（UDI 描述含 US，当前仅锁定 US UDI）。
-- 需核对 is_combination_product 原始字段含义。
+M19 是 Medtronic 官方完整标签网页，不再只是搜索片段：
 
-## 4. 上市后（2026-12-19 更新）
-- MAUDE 品牌 `Micra AV2` total 3,438：Death 200、Injury 1,358、Malfunction 1,880；不是故障率/因果；抽样前100条型号 MC2AVR1 89/MC2AVR1-DELSYS 11。
-- 召回命中 Z-2127-2025/Z-2128-2025 为 SmartSync 软件错误 electrical reset 显示更正（组件含 Micra VR2 AV2 application D00U022），不是 AV2 植入本体召回。详见 postmarket-maude-recall.md。
+- MC2AVR1 用于 VDD 起搏；静息时提供 AV 同步，高活动时提供 VVIR 频率应答。
+- 适用于无 AF、伴阵发性 AF，或伴持续性 AF 但仍计划恢复窦律的阵发性/永久性高度 AV block 患者。
+- 仅设计用于右心室。AV 同步随患者状况和活动变化，高窦率时可能受限，不能写成持续双腔起搏。
+- 禁忌证涉及 7.8 mm／23 Fr 导入鞘或右侧植入条件、机械三尖瓣、其他植入器械干扰、12.5 cm 内遥测不足，以及肝素、接触材料、造影剂和激素相关风险。
+- 23 Fr 是导入鞘条件，不是 AV2 本体外径；本体外径另为 6.7 mm／20.1 Fr。
+- 网页标签不替代完整 IFU 或 MRI technical manual。
 
-## 5. IFU/规格（2026-12-19 片段）
-- 官方产品页片段：体积 0.8mL、质量1.75g、长度25.9mm、外径6.7mm/20.1Fr、电池Lithium-hybrid CFx silver vanadium oxide；官方规格片段：SureScan ≤3T incl low-field MRI；完整 IFU PDF 获取被 403/1105 拒绝，C级待人工复核。详见 ifu-specs.md。
+## AV2 相比旧 Micra AV 的四项算法变化
 
-## 6. 下一轮
-优先取得 P150033/S161 FDA 原始文件与 Micra AV2 IFU，建立适应证、临床与工程验证证据链；然后补齐 MAUDE/召回/专利/竞品。
+M20（PMC11781367）为 AV2 精确型号综述：
 
-## 竞品补充（2026-12-19）
-- Abbott AVEIR VR/AR/DR 为无导线起搏器同领域竞品（VR 2022、AR/DR 2023 公开信息）；AVEIR VR 代表 UDI 05415067034472、AR 05415067051189；不做跨试验疗效比较。详见 competitor-aveir.md。
+1. **Auto+ A3 Threshold**：用滤波后的真实 A3 振幅自动设置阈值，目标是高于 A3、低于 A7。
+2. **AV conduction mode switch**：低限频率由旧 AV 固定 40 bpm 改为 AV2 可编程 40–70 bpm，标称 50 bpm。
+3. **Auto PVAB**：上限跟踪由 115 提至 135 bpm；Min PVAB 可至 425 ms，PVAB switch rate 标称 90 bpm。425 ms 并非适合所有患者，需按 A2 时序验证。
+4. **自动心房感知设置**：更新 A3/A4 滤波和设置流程；综述转述首次随访手动编程需求减少超过 50%。
 
+这些段落的底层数据多处明确标为 Medtronic unpublished data。M20 是没有新临床数据的叙述性综述，因此上述内容用于工程分析，不构成 AV2 临床优效证据。
 
-## FLAGSHIP-002 第4轮前端交付（2026-12-19）
-- [research-package-v1.json](../../data/flagship/02-MICRA-AV2.research-package-v1.json)、[media-index.json](../../data/flagship/02-MICRA-AV2.media-index.json)、[publication-v1-zh.md](publication-v1-zh.md)、[publication-v1-en-summary.md](publication-v1-en-summary.md)。
+## 旧型号证据不外推
 
-## 6.1 20 分钟深读
-- 完整深读稿：[deep-read-20min.md](deep-read-20min.md)（S161、规格/寿命声明、legacy vs AV2 临床、MAUDE/软件召回边界、研发问题与未知项）。
+- P150033B 的 744／725／719 和 6 个月 adequate PCT 292/297＝98.3% 属于 2016 年 legacy Micra TPS，不是 AV2 结果。
+- M21（PMC10936979）的 11 人专家编程共识只适用于 MC1AVR1，文中明确 AV2 未被讨论。旧型号建议关闭 Auto A3 Threshold，不能直接套到已有 Auto+ A3 的 AV2。
+- 当前 6 篇 AV2 精确型号出版物包括综述、建模和病例报告；尚未建立大型随机或长期对照临床结局。NCT07356505 与 NCT07344961 的注册状态不等于结果。
 
-## 7. AV2 文献复核（2026-12-20）
-- PubMed E-utilities 检索（Micra AV2 / Micra AV II / MC2AVR1）核对到 AV2 专属文献：
-  - 2024 Heart International 综述：Advancements in Leadless Pacemakers: What the Second-generation Micra AV2 Brings to Cardiac Care（PMID 39885931；DOI 10.17925/HI.2024.18.2.3）
-  - 2025 Cardiovascular Engineering and Technology 虚拟患者建模：Atrioventricular Synchrony Algorithm Modeling of a Leadless Pacemaker Family（PMID 40425938；DOI 10.1007/s13239-025-00783-0）
-  - 2025 Future Cardiology 装置寿命建模：Device longevity of a leadless pacemaker family（PMID 40671373；DOI 10.1080/14796678.2025.2527466）
-  - 2025 HeartRhythm Case Reports 病例：Atrioventricular synchronous pacing using a transvenous right atrial lead and an atrial mechanical sensing leadless pacemaker（2025;11(7):621–625；DOI 10.1016/j.hrcr.2025.04.003；PMC12432903）
-  - 2026 Journal of Cardiology Cases：Leadless pacemaker tine fracture resulting in device migration to the pulmonary artery（PMID 42395938；DOI 10.1016/j.jccase.2026.04.003）
-  - 2026 EHJ Case Reports：In vivo endoscopic visualization of the Micra AV2 retrieval interface（PMID 42281567；DOI 10.1093/ehjcr/ytag399）
-- 结论边界：以上为综述、建模或单例病例报告，不能证明临床优效或计算发生率；未见已完成 AV2 专属大规模随机/长期前瞻性对照结果；正在进行的 NCT07356505 / NCT07344961 仍为 RECRUITING（注册不等于结果）；legacy Micra TPS 结果不外推。
+## 规格、寿命与上市后口径
+
+- 官方订购信息：0.8 mL、1.75 g、25.9 mm、6.7 mm／20.1 Fr；电池为 Lithium-hybrid CFx silver vanadium oxide。
+- 官方性能页另列 Volume 1 cc，与 0.8 mL 保留冲突；寿命按振幅和负载分档，不能把最佳设置写成所有患者的实测寿命。
+- M20 另转述 AV2 预测中位寿命 15.6 年、旧 AV 10.8 年，底层同样是厂商未发表模型。
+- MAUDE 3,438 是 2026-12-19/20 的 `Micra AV2` 品牌查询快照，不是 MC2AVR1 单 UDI 故障率；Death 是报告类型，不是因果裁定。
+- Z-2127-2025／Z-2128-2025 是 SmartSync 软件显示更正，组件含 Micra VR2 AV2 application D00U022，不是植入物本体召回。
+
+## 数据与阅读
+
+- [20 分钟深读](deep-read-20min.md)
+- [中文专业出版稿](publication-v1-zh.md)
+- [适应证与规格状态](ifu-specs.md)
+- [临床证据状态](clinical-evidence-status.md)
+- [产品主档](../../data/flagship/02-MICRA-AV2.json)
+- [研究包](../../data/flagship/02-MICRA-AV2.research-package-v1.json)
+- [研究与复现说明](../../../research/phase-ii-agent02/README.md)
+
+## 待补
+
+S161 批准信／SSED、完整 IFU 与 MRI 手册、AV2 算法独立临床验证、MC2AVR1 UDI/REF 级 MAUDE 审计、SmartSync 修复版本、专利、同口径竞品和 US/OUS 配置。

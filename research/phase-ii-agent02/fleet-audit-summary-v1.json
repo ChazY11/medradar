@@ -1,0 +1,31 @@
+{
+  "schema": "medradar.phase-ii.fleet-audit-summary.v1",
+  "generated_at": "2026-12-22T18:00:40Z",
+  "source_index": {"path": "docs/data/flagship-fleet/INDEX.json", "generated_at": "2026-12-21T18:22:04.225181+00:00", "declared_count": 200, "rows": 200},
+  "summary": {
+    "product_dossiers": 200, "research_packages": 200, "index_verified": 199, "draft_passed": 199, "draft_partial": 1,
+    "unreviewed_draft": 200, "founder_approved_auto_verified": 199, "founder_approved_draft_partial": 1,
+    "deep_research_completed": 0,
+    "deep_research_rule": "200/200 quality.review_status=unreviewed_draft，200/200 rd_questions为空，所有来源为C；故深度研究完成数记0，不把fleet_status=verified当深度完成。",
+    "pdf_present_recorded": 200, "text_extracted": 200, "local_source_pdfs_in_fleet_directory": 0, "pdf_candidate_generated": 200,
+    "udi_matched": 11, "udi_di_present": 11, "model_510k_present": 11, "parameters_present": 165, "components_present": 175,
+    "rd_questions_present": 0, "publication_candidates_present": 76, "trial_candidates_present": 49, "patent_candidates_present": 3,
+    "ocr_fully_extracted": 127, "sources_total": 1000, "parameters_total": 754, "verified_claims_total": 2353,
+    "parameter_coverage": 0.825, "udi_coverage": 0.055, "publication_candidate_coverage": 0.38,
+    "trial_candidate_coverage": 0.245, "patent_candidate_coverage": 0.015,
+    "checks_passed_distribution": {"10": 41, "11": 94, "12": 60, "13": 5},
+    "verification_rate_min": 0.7, "verification_rate_median": 0.944, "verification_rate_max": 1.0,
+    "all_source_rows_grade_C": true, "priority_manufacturer_matches": 17,
+    "agent02_scope_candidates_rule_based": 44, "agent01_candidates_rule_based": 34, "scope_review_required": 122
+  },
+  "duplicates": {"product_id": [], "slug": [], "udi_di": [], "k_numbers": []},
+  "quality_caveats": [
+    "fleet_status=verified与quality_verdict=draft_passed是批量草稿状态，不等于人工审核或深度研究完成。",
+    "200份PDF有读取和哈希记录，但fleet目录本身不含原始PDF；外部缓存是否仍可读取需另行验收。",
+    "publication/trial/patent为候选数量，不是型号级直接证据；没有候选不等于不存在。",
+    "参数和引文主要核对原文逐字存在性与页码，叙述摘要未逐句独立复核。",
+    "scope_rule_candidate只是关键词分派线索，不是医学品类最终判定；Agent 01/02边界需逐款复核。"
+  ],
+  "full_audit_generation": "python3 research/phase-ii-agent02/audit_fleet.py",
+  "priority_false_positive_example": {"file": "traumaguard-intra-abdominal-pressure-sensing-k260756", "priority_manufacturer_match": false, "reason": "bounded \\bBD\\b does not match abdominal"}
+}

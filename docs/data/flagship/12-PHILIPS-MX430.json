@@ -1,0 +1,212 @@
+{
+  "schema_version": "flagship-001.product.v1",
+  "generated_at": "2026-12-23T07:00:00+08:00",
+  "product_id": "FLAGSHIP-001-12",
+  "title_zh": "Philips IntelliVue MX430 模块化患者监护仪",
+  "title_en": "Philips IntelliVue MX430 Modular Patient Monitor",
+  "status": "New dossier: exact model 866061 and UDI locked; Rev.M.0/X3/M.04.00-149 separated; arrhythmia/NIBP bench studies, recall and speaker case recorded",
+  "identity": {
+    "manufacturer": "Philips Medizin Systeme Boeblingen GmbH / Philips",
+    "brand": "IntelliVue MX430",
+    "product_family": "IntelliVue MX patient monitors",
+    "specific_model": "866061",
+    "catalog_number": "866061",
+    "udi_di": "00884838057562",
+    "product_code": "MWI",
+    "regulatory_chain": [
+      "K161531 Rev.M.0",
+      "K182979 X3"
+    ],
+    "paper_tested_configuration": {
+      "model": "866061",
+      "software": "M.04.00-149",
+      "source_ids": [
+        "P04"
+      ]
+    },
+    "source_ids": [
+      "P01",
+      "P02",
+      "P03",
+      "P04"
+    ]
+  },
+  "regulatory": {
+    "current_identity": {
+      "catalog": "866061",
+      "udi_di": "00884838057562",
+      "source_ids": [
+        "P01"
+      ]
+    },
+    "rev_m0": {
+      "k": "K161531",
+      "changes": [
+        "Alarm Advisor",
+        "configurable QRS tone source"
+      ],
+      "source_ids": [
+        "P02"
+      ]
+    },
+    "x3": {
+      "k": "K182979",
+      "source_ids": [
+        "P03"
+      ]
+    },
+    "boundary": "K161531/K182979是监管版本链；M.04.00-149是论文受试软件，不与Rev.M.0、X3或MX850混写。MAUDE中的K090785字段不作为MX430专属清除依据。"
+  },
+  "sources": [
+    {
+      "id": "P01",
+      "title": "FDA recall Z-3249-2024 — IntelliVue MX400/MX430/MX450/MX500/MX550",
+      "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfres/res.cfm?id=209932",
+      "publisher": "FDA",
+      "grade": "A",
+      "evidence_grade": "A",
+      "type": "recall_original",
+      "note": "MX430 866061，UDI-DI 00884838057562。2024-08-30发起，Open, Classified；545台。仅2024-04-26后出货设备，接地螺栓断裂导致接地丧失；FDA determined cause Nonconforming Material/Component。"
+    },
+    {
+      "id": "P02",
+      "title": "FDA K161531 original 510(k) — IntelliVue Rev.M.0 Alarm Advisor",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf16/K161531.pdf",
+      "publisher": "FDA",
+      "grade": "A",
+      "evidence_grade": "A",
+      "type": "regulatory_original",
+      "note": "2016-07-01决定，含MX430。Rev.M.0新增Alarm Advisor与可配置QRS音源；Alarm Advisor不自动推荐或修改限值。功能/回归测试通过，无重大技术特性变化。"
+    },
+    {
+      "id": "P03",
+      "title": "FDA K182979 original 510(k) — IntelliVue X3 and MX100 platform",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf18/K182979.pdf",
+      "publisher": "FDA",
+      "grade": "A",
+      "evidence_grade": "A",
+      "type": "regulatory_original",
+      "note": "2019-11-19决定，含MX430与Multi-Measurement Module X3。用于平台代际区分，不把X3或MX850的变化直接归到M.04.00-149。"
+    },
+    {
+      "id": "P04",
+      "title": "PMC11096657 — six-monitor arrhythmia alarm comparison, IntelliVue MX430",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11096657/",
+      "publisher": "Journal of Clinical Monitoring and Computing / PubMed Central",
+      "grade": "B",
+      "evidence_grade": "B",
+      "type": "exact_model_bench_study",
+      "note": "MX430 M.04.00-149；QRS threshold 0.15 mV、ASY max 4 s、VT rate 100 bpm、VT length 6 PVCs。43/57 VT（75%）；304次高优先级假报警/205患者小时=1.48/h。GE资助及作者利益冲突；同步ECG回放。"
+    },
+    {
+      "id": "P05",
+      "title": "PMC12007952 — NIBP range and determination-time comparison, IntelliVue MX430",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12007952/",
+      "publisher": "Medical Devices: Evidence and Research / PubMed Central",
+      "grade": "B",
+      "evidence_grade": "B",
+      "type": "exact_model_bench_study",
+      "note": "MX430 determination time 48.88±3.03 s，median 50.56 [45.38–50.70]。30 mmHg收缩压和240 bpm各有一次失败。每型号仅一台、仿真研究、未评价准确性；GE资助。"
+    },
+    {
+      "id": "P06",
+      "title": "FDA MAUDE MDR 21112041 — MX430 speaker malfunction",
+      "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?mdrfoi__id=21112041&pc=MWI",
+      "publisher": "FDA",
+      "grade": "A",
+      "evidence_grade": "A",
+      "type": "maude_case_original",
+      "note": "866061，UDI 00884838057562。扬声器故障并显示speaker malfunction；厂商确认iv2-flex mechasy loudspeaker assembly需更换。事件时未用于患者，无不良事件报告。"
+    },
+    {
+      "id": "P07",
+      "title": "openFDA MAUDE exact-brand query INTELLIVUE MX430 PATIENT MONITOR",
+      "url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22INTELLIVUE%20MX430%20PATIENT%20MONITOR%22&limit=1",
+      "publisher": "FDA openFDA",
+      "grade": "B",
+      "evidence_grade": "B",
+      "type": "maude_query",
+      "note": "2026-12-09快照total=23。总数不是故障率，需逐条按UDI/型号/软件复核；扬声器个案是其中一条。"
+    },
+    {
+      "id": "P08",
+      "title": "Pioneer Biomedical MX430 technical specifications (third-party aftermarket page)",
+      "url": "https://patientmonitors.prescottsmed.com/product/mx430-intellivue-monitor/",
+      "publisher": "Pioneer Biomedical（非原厂）",
+      "grade": "D",
+      "evidence_grade": "D",
+      "type": "aftermarket_specification_candidate",
+      "note": "第三方规格候选：12英寸1280×800、约6.6 kg、<70 W、0–40°C、IP21、fanless、DVI-I/Ethernet/USB 2.0。仅作线索，未替代Philips原始IFU。"
+    }
+  ],
+  "open_items": [
+    "M.04.00-149原始IFU、发布说明和报警默认值/全部设置",
+    "论文受试MX430的序列号、导联、附件、原始事件与漏检记录",
+    "NIBP原始数据、袖带型号和多台设备重复验证；准确性而非仅出值",
+    "M.04与Rev.M.0/X3的实际技术变更和V&V资料",
+    "MAUDE按UDI/软件版本逐条审计、召回序列映射、专利和同口径竞品"
+  ],
+  "postmarket": {
+    "maude": {
+      "query": "device.brand_name:\"INTELLIVUE MX430 PATIENT MONITOR\"",
+      "total": 23,
+      "case": {
+        "mdr_report_key": "21112041",
+        "topic": "iv2-flex mechasy loudspeaker assembly defective; replaced; no patient adverse event",
+        "source_ids": [
+          "P06"
+        ]
+      },
+      "caveat": "23条为品牌查询快照，不是故障率；单例无患者不良事件不代表无风险"
+    },
+    "recalls": [
+      {
+        "number": "Z-3249-2024",
+        "initiated": "2024-08-30",
+        "posted": "2024-09-25",
+        "status": "Open, Classified",
+        "quantity": 545,
+        "scope": "仅2024-04-26后出货MX400–550；接地螺栓断裂，非所有M.04设备",
+        "fda_cause": "Nonconforming Material/Component",
+        "source_ids": [
+          "P01"
+        ]
+      }
+    ],
+    "source_ids": [
+      "P01",
+      "P06",
+      "P07"
+    ]
+  },
+  "recalls": [
+    {
+      "number": "Z-3249-2024",
+      "quantity": 545,
+      "status": "Open, Classified",
+      "source_ids": [
+        "P01"
+      ]
+    }
+  ],
+  "postmarket_maude": {
+    "query": "device.brand_name:\"INTELLIVUE MX430 PATIENT MONITOR\"",
+    "total": 23,
+    "caveat": "report counts not incidence; case review required",
+    "source_ids": [
+      "P07"
+    ]
+  },
+  "research_package_ref": "docs/data/flagship/12-PHILIPS-MX430.research-package-v1.json",
+  "media_index_ref": "docs/data/flagship/12-PHILIPS-MX430.media-index.json",
+  "conflicts": [
+    {
+      "topic": "M.04.00-149与Rev.M.0/X3",
+      "detail": "论文软件为M.04.00-149；K161531为Rev.M.0，K182979为X3。不能用Rev.M.0或X3变化解释论文结果，也不能把MX850规格移植到MX430。"
+    },
+    {
+      "topic": "MAUDE K090785字段",
+      "detail": "P06事件页含K090785，但该文件是另一MRI监护系统，不作为MX430专属清除依据；身份以866061/UDI及K161531/K182979为准。"
+    }
+  ]
+}

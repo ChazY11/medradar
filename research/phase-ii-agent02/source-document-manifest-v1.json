@@ -1,0 +1,30 @@
+{
+  "schema": "medradar.phase-ii.source-document-manifest.v1",
+  "generated_at": "2026-12-22T17:39:39Z",
+  "note": "原始PDF不复制进研究分支；此处保存公开URL、实测文件属性和页码。哈希只证明本轮读取版本，不表示来源永久不变。",
+  "documents": [
+    {
+      "source_id": "X13",
+      "url": "https://www.documents.philips.com/assets/Instruction%20for%20Use/20230125/a99d62a1c34246dbb4fbaf9500b943fa.pdf?feed=ifu_docs_feed",
+      "document_number": "453564967321",
+      "language": "fr",
+      "version": "P.0x.xx",
+      "pages": 598,
+      "bytes": 20673114,
+      "sha256": "b5c99e37f9cb56b23cde1ff1ca9729fbb9a7b0d405b0d9da33284790e6a13bd0",
+      "verified_physical_pages": [508, 510, 515, 520, 521, 524, 525]
+    },
+    {
+      "source_id": "X14",
+      "url": "https://santair.gr/wp-content/uploads/2021/01/MX750-MX850-Technical-Data-Sheet.pdf",
+      "document_number": "4522 991 51321",
+      "language": "en",
+      "version": "N.01 / SEP 2019",
+      "pages": 20,
+      "bytes": 2576746,
+      "sha256": "d4e5e372af40097b8a5a5906f6827b688cf1c6289e7d8e1490fceec46ae853c2",
+      "verified_physical_pages": [1, 4, 7, 11, 12, 20],
+      "hosting_boundary": "Philips为文件作者，Santair为第三方镜像；不是Philips官方托管URL。"
+    }
+  ]
+}

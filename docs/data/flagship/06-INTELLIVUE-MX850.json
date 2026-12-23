@@ -1,10 +1,10 @@
 {
   "schema_version": "flagship-001.product.v1",
-  "generated_at": "2026-12-19T08:06:29Z",
+  "generated_at": "2026-12-22T17:39:39Z",
   "product_id": "FLAGSHIP-001-06",
   "title_zh": "Philips IntelliVue MX850 床旁患者监护仪",
   "title_en": "Philips IntelliVue MX850 Bedside Patient Monitor",
-  "status": "specific model/UDI/510k locked; official snippets recorded; full IFU pending",
+  "status": "specific model/UDI/510(k) locked; official P.0x IFU and N.01 TDS page-level evidence recorded; direct MX850 algorithm validation not found",
   "identity": {
     "manufacturer": "Philips Medizin Systeme Böblingen GmbH",
     "brand": "IntelliVue Patient Monitor MX850",
@@ -13,22 +13,14 @@
     "udi_brand": "IntelliVue Patient Monitor MX850",
     "udi_model_string": "IntelliVue Patient Monitor MX850",
     "product_code": "MHX",
-    "k_numbers": [
-      "K210906",
-      "K231671",
-      "K221348",
-      "K251702"
-    ],
+    "k_numbers": ["K210906", "K231671", "K221348", "K251702"],
     "company_udi": "Philips Medizin Systeme Böblingen GmbH",
     "public_version_date": "2024-12-20",
     "mri_safety": "MR Unsafe",
     "is_sterile": false,
     "is_single_use": false,
     "is_rx": true,
-    "source_ids": [
-      "X01",
-      "X02"
-    ]
+    "source_ids": ["X01", "X02", "X08", "X10", "X11", "X12", "X13"]
   },
   "device_description_udi": "Optically-bonded 22 inch (547 mm) LCD (TFT) widescreen display with projected capacitive touch; compatible with measurement modules and servers; standard 100BaseT LAN, RS232, four USB ports, basic nurse call relay, analog ECG sync output; two MSL connectors for up to two FMX-4 module racks (parallel or serial); built-in front Contactless ID and Communication module using RFID",
   "specifications": {
@@ -37,229 +29,71 @@
     "display_type": "Full HD optically-bonded LCD TFT with projected capacitive touch (pCAP)",
     "waves_max": "16",
     "module_rack_slots": "up to 8 with 2 FMX-4 racks",
-    "weight": "max 11 kg (24.3 lb)",
-    "dimensions": "544 x 388 x 217 mm (21.4 x 15.3 x 8.5 in)",
+    "weight": "最大11 kg（含线缆管理；IFU p508）",
+    "dimensions": "544 × 388 × 217 mm（含线缆管理；IFU p508）",
     "ports": "100BaseT LAN, RS232, four USB, basic nurse call relay, analog ECG sync output, two MSL connectors",
-    "evidence_grade": "C (Philips official pages/IFU snippets; UDI description A)"
+    "evidence_grade": "A/B混合：精确型号官方IFU、FDA原件与TDS镜像逐项分级；详见research package",
+    "power": "平均功耗<200 W；100–240 V；1.9–0.9 A；50/60 Hz（IFU p515）",
+    "environment": "工作0–40°C，安装iPC时0–35°C；15–95%RH无凝露；IP21（IFU p510）",
+    "display_active_area": "476.6 × 268.1 mm；像素0.248 × 0.248 mm（IFU p525）"
   },
   "regulatory": {
     "k_numbers": [
-      {
-        "k": "K210906",
-        "date": "2021-10-07"
-      },
-      {
-        "k": "K231671",
-        "date": "2023-12-19"
-      },
-      {
-        "k": "K221348",
-        "date": "2023-02-03"
-      },
-      {
-        "k": "K251702",
-        "date": "2025-11-10"
-      }
+      {"k": "K210906", "date": "2021-10-07", "predicate": "MX800/FMS-4", "changes": "新电子元件、GUI、Electronic Strip Recording、Remote Applications HTML5/PDF；预期用途和基础技术不变", "source_id": "X08"},
+      {"k": "K231671", "date": "2023-12-19", "predicate": "K221348 MX750/MX850/FMX-4", "changes": "IntelliVue Software P.01；Philips 2021报警音、Visual Patient、报警设置授权、QRS/Pulse Tone、ECG导联图、Global Alarm Off视觉增强；无新硬件，测量性能不变", "source_id": "X11"},
+      {"k": "K221348", "date": "2023-02-03", "predicate": "K210906 MX750/MX850；参考K162603/K123043/K171121/K172890", "changes": "新增O3 867184、CO2 867185、SedLine 867186三个隔离数字接口插件；主机硬件不变；兼容Masimo O3、IRMA/ISA CO2和SedLine；测量原理与详细性能不变", "source_id": "X10"},
+      {"k": "K251702", "date": "2025-11-10", "predicate": "K231671 MX750/MX850/FMX-4；参考K180881 HemoSphere/FloTrac", "changes": "R.00.01；新增FloTrac插件867409；应用快捷访问、更多报警日志、禁用AlarmsOffAtStart配置、NBP默认值调整、扬声器故障视觉指示、更多报警限值传至中央站、临床分析框架；停止支持M1019A/M1013A/M1014A", "source_id": "X12"}
     ],
     "product_code": "MHX",
     "udi": "00884838070790",
     "model_510k": "866470"
   },
   "sources": [
-    {
-      "id": "X01",
-      "title": "openFDA UDI IntelliVue MX850",
-      "url": "https://api.fda.gov/device/udi.json?search=brand_name:IntelliVue+AND+device_description:MX850&limit=10",
-      "publisher": "FDA openFDA",
-      "grade": "A",
-      "note": "UDI 00884838070790; 22 inch optically-bonded display; MHX; MR Unsafe; non-sterile; not single-use; Rx; public version 2024-12-20",
-      "evidence_grade": "A"
-    },
-    {
-      "id": "X02",
-      "title": "openFDA 510(k) records K210906/K231671/K221348/K251702",
-      "url": "https://api.fda.gov/device/510k.json?search=device_name:MX850&limit=10",
-      "publisher": "FDA openFDA",
-      "grade": "A",
-      "note": "MX850 model 866470; dates 2021-10-07, 2023-12-19, 2023-02-03, 2025-11-10; MHX",
-      "evidence_grade": "A"
-    },
-    {
-      "id": "X03",
-      "title": "Philips IntelliVue MX850 official product page (Specifications section, acc.philips.no)",
-      "url": "https://acc.philips.no/healthcare/product/HC866470",
-      "publisher": "Philips (vendor)",
-      "grade": "C",
-      "note": "Fetched 2026-12-20 HTTP 200; previous acc.philips.co.uk URL returned not-found template; Specifications section lists 22in 1920x1080 pCAP, 16 waves max, up to 8 module slots with 2 FMX-4 racks, 2 independent displays, cybersecurity measures. 2026-12-20 official page fetch HTTP 200; specs include independent display count 2 (Active Display/XDS mix, LAN encrypted), native web app with/without iPC, encrypted video/alarms, RFID user auth, certificate node auth, network data/print reports/file system encryption, native Citrix client.",
-      "evidence_grade": "C"
-    },
-    {
-      "id": "X04",
-      "title": "openFDA MAUDE IntelliVue MX850 summary",
-      "url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22IntelliVue%20MX850%22",
-      "publisher": "FDA openFDA",
-      "grade": "B",
-      "note": "Injury1/Malfunction22/Death0; 866470 20 entries; brand-level",
-      "evidence_grade": "B"
-    },
-    {
-      "id": "X05",
-      "title": "openFDA Recall Z-0870-2026 IntelliVue MX850",
-      "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0870-2026%22&limit=1",
-      "publisher": "FDA openFDA",
-      "grade": "A",
-      "note": "cfres217184/res97917; 866470/UDI00884838070790; all serials; did not alarm; Use error; Open Classified; 1,913,441 units; initiated 2025-10-31",
-      "evidence_grade": "A"
-    },
-    {
-      "id": "X06",
-      "title": "Philips FSN 2025-094196 (Swedish) alarm-off risk",
-      "url": "https://www.lakemedelsverket.se/globalassets/dokument/medicinteknik/sakerhetsinformation-fran-tillverkare/2025-094196-philips-medizin-systeme-boblingen-gmbh-fsn.pdf",
-      "publisher": "Philips / Lakemedelsverket",
-      "grade": "A",
-      "note": "7 Nov 2025; indefinite alarm-off; complaints delayed treatment, serious injury/death reports; MX850 866470/UDI 00884838070790 affected"
-    },
-    {
-      "id": "X07",
-      "title": "Philips FSN 2026-069533 (Swedish) Active Display restart risk",
-      "url": "https://www.lakemedelsverket.se/globalassets/dokument/medicinteknik/sakerhetsinformation-fran-tillverkare/2026-069533-philips-medizin-systeme-boblingen-gmbh-fsn.pdf",
-      "publisher": "Philips / Lakemedelsverket",
-      "grade": "A",
-      "note": "25 Aug 2026; MX750/MX850 + AD75/AD85 on R.00.01/R.00.02; OCSP delay/no DNS causes repeated restart H 18112 21016; fix R.00.03 or later"
-    },
-    {
-      "id": "X08",
-      "title": "FDA K210906 510(k) clearance/summary (MX750/MX850/FMX-4)",
-      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf21/K210906.pdf",
-      "publisher": "FDA",
-      "grade": "A",
-      "note": "15 pages; p2-3: MX750/MX850/FMX-4 modifications of MX800/FMS-4; new electronics, GUI, Electronic Strip Recording, Remote Apps HTML5/PDF; intended use unchanged"
-    },
-    {
-      "id": "X09",
-      "title": "Philips Patient monitors IntelliVue MX750 / MX850 — Build the foundations for cybersecure remote monitoring and diagnosis (2 pages, Apr 2022; 4522 991 72911)",
-      "url": "https://www.documents.philips.com/assets/20220725/946406b871af493ab3ffaedd00de2907.pdf",
-      "publisher": "Philips (vendor)",
-      "grade": "C",
-      "note": "Official 2-page vendor brochure downloaded 2026-12-20 (2,827,270 bytes, 2 pages). p1-2 describe end-to-end encryption with PIC iX; remote connectivity via PIC iX Web/Mobile, XDS, Active Display, Philips Medical Tablet; interoperability IntelliBridge/Capsule; optional iPC Windows applications. Vendor claims; not independent security validation."
-    }
+    {"id": "X01", "title": "openFDA UDI IntelliVue MX850", "url": "https://api.fda.gov/device/udi.json?search=brand_name:IntelliVue+AND+device_description:MX850&limit=10", "publisher": "FDA openFDA", "grade": "A", "note": "UDI 00884838070790; 22 inch optically-bonded display; MHX; MR Unsafe; non-sterile; not single-use; Rx; public version 2024-12-20", "evidence_grade": "A"},
+    {"id": "X02", "title": "openFDA 510(k) records K210906/K231671/K221348/K251702", "url": "https://api.fda.gov/device/510k.json?search=device_name:MX850&limit=10", "publisher": "FDA openFDA", "grade": "A", "note": "MX850 model 866470; dates 2021-10-07, 2023-12-19, 2023-02-03, 2025-11-10; MHX", "evidence_grade": "A"},
+    {"id": "X03", "title": "Philips IntelliVue MX850 official product page (Specifications section, acc.philips.no)", "url": "https://acc.philips.no/healthcare/product/HC866470", "publisher": "Philips (vendor)", "grade": "C", "note": "Fetched 2026-12-20 HTTP 200; previous acc.philips.co.uk URL returned not-found template; Specifications section lists 22in 1920x1080 pCAP, 16 waves max, up to 8 module slots with 2 FMX-4 racks, 2 independent displays, cybersecurity measures. 2026-12-20 official page fetch HTTP 200; specs include independent display count 2 (Active Display/XDS mix, LAN encrypted), native web app with/without iPC, encrypted video/alarms, RFID user auth, certificate node auth, network data/print reports/file system encryption, native Citrix client.", "evidence_grade": "C"},
+    {"id": "X04", "title": "openFDA MAUDE IntelliVue MX850 summary", "url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22IntelliVue%20MX850%22", "publisher": "FDA openFDA", "grade": "B", "note": "Injury1/Malfunction22/Death0; 866470 20 entries; brand-level", "evidence_grade": "B"},
+    {"id": "X05", "title": "openFDA Recall Z-0870-2026 IntelliVue MX850", "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0870-2026%22&limit=1", "publisher": "FDA openFDA", "grade": "A", "note": "cfres217184/res97917; 866470/UDI00884838070790; all serials; did not alarm; Use error; Open Classified; 1,913,441 units; initiated 2025-10-31", "evidence_grade": "A"},
+    {"id": "X06", "title": "Philips FSN 2025-094196 (Swedish) alarm-off risk", "url": "https://www.lakemedelsverket.se/globalassets/dokument/medicinteknik/sakerhetsinformation-fran-tillverkare/2025-094196-philips-medizin-systeme-boblingen-gmbh-fsn.pdf", "publisher": "Philips / Lakemedelsverket", "grade": "A", "note": "7 Nov 2025; indefinite alarm-off; complaints delayed treatment, serious injury/death reports; MX850 866470/UDI 00884838070790 affected"},
+    {"id": "X07", "title": "Philips FSN 2026-069533 (Swedish) Active Display restart risk", "url": "https://www.lakemedelsverket.se/globalassets/dokument/medicinteknik/sakerhetsinformation-fran-tillverkare/2026-069533-philips-medizin-systeme-boblingen-gmbh-fsn.pdf", "publisher": "Philips / Lakemedelsverket", "grade": "A", "note": "25 Aug 2026; MX750/MX850 + AD75/AD85 on R.00.01/R.00.02; OCSP delay/no DNS causes repeated restart H 18112 21016; fix R.00.03 or later"},
+    {"id": "X08", "title": "FDA K210906 510(k) clearance/summary (MX750/MX850/FMX-4)", "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf21/K210906.pdf", "publisher": "FDA", "grade": "A", "note": "15 pages; p2-3: MX750/MX850/FMX-4 modifications of MX800/FMS-4; new electronics, GUI, Electronic Strip Recording, Remote Apps HTML5/PDF; intended use unchanged"},
+    {"id": "X09", "title": "Philips Patient monitors IntelliVue MX750 / MX850 — Build the foundations for cybersecure remote monitoring and diagnosis (2 pages, Apr 2022; 4522 991 72911)", "url": "https://www.documents.philips.com/assets/20220725/946406b871af493ab3ffaedd00de2907.pdf", "publisher": "Philips (vendor)", "grade": "C", "note": "Official 2-page vendor brochure downloaded 2026-12-20 (2,827,270 bytes, 2 pages). p1-2 describe end-to-end encryption with PIC iX; remote connectivity via PIC iX Web/Mobile, XDS, Active Display, Philips Medical Tablet; interoperability IntelliBridge/Capsule; optional iPC Windows applications. Vendor claims; not independent security validation."},
+    {"id": "X10", "title": "FDA K221348 510(k) clearance and summary — MX750/MX850", "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf22/K221348.pdf", "publisher": "FDA", "grade": "A", "evidence_grade": "A", "type": "regulatory_original", "note": "13页。物理页6为器械描述；物理页8（summary p4）为867184/867185/867186隔离数字接口及Masimo O3、IRMA/ISA CO2、SedLine兼容；物理页12-13为标准、非临床测试和无需新临床试验的边界。"},
+    {"id": "X11", "title": "FDA K231671 510(k) clearance and summary — IntelliVue Software P.01", "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/K231671.pdf", "publisher": "FDA", "grade": "A", "evidence_grade": "A", "type": "regulatory_original", "note": "13页。物理页8（summary p4）列P.01、Philips 2021报警音、Visual Patient、报警设置授权；物理页9称无新硬件且测量性能不变；物理页12-13列测试通过与无需临床试验。"},
+    {"id": "X12", "title": "FDA K251702 510(k) clearance and summary — IntelliVue Software R.00.01 and FloTrac", "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251702.pdf", "publisher": "FDA", "grade": "A", "evidence_grade": "A", "type": "regulatory_original", "note": "13页。物理页9-11（summary pp4-6）列R.00.01、FloTrac 867409、报警/日志/中央站变更及M1019A/M1013A/M1014A停止支持。物理页5的Indications for Use表与物理页9的摘要对院内转运表述冲突，原样保留。"},
+    {"id": "X13", "title": "Philips IntelliVue MX750/850 Instructions for Use — Version P, P.0x.xx (French)", "url": "https://www.documents.philips.com/assets/Instruction%20for%20Use/20230125/a99d62a1c34246dbb4fbaf9500b943fa.pdf?feed=ifu_docs_feed", "publisher": "Philips", "grade": "A", "evidence_grade": "A", "type": "manufacturer_ifu", "note": "Philips官方文档服务器，598页，文档号453564967321，法文。物理页508：MX850最大11kg、544×388×217mm；p510：环境与IP21；p515：电源；p520-521：主机接口、NFC与MSL；p525：显示。页码均为PDF物理页。"},
+    {"id": "X14", "title": "Philips IntelliVue MX750 and MX850 Technical Data Sheet — Release N.01", "url": "https://santair.gr/wp-content/uploads/2021/01/MX750-MX850-Technical-Data-Sheet.pdf", "publisher": "Philips（文件作者）；Santair（第三方镜像）", "grade": "B", "evidence_grade": "B", "type": "manufacturer_tds_mirror", "note": "20页，文档号4522 991 51321，SEP 2019，Release N.01。p1-3功能与适应证；p4-8模块；p11物理/电源/环境/显示；p12接口。第三方镜像不是Philips官方主机，已与官方P版IFU交叉核对关键物理规格。"},
+    {"id": "X15", "title": "Performance comparison of 6 in-hospital patient monitoring systems in the detection and alarm of ventricular cardiac arrhythmias", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11096657/", "publisher": "Cardiovascular Digital Health Journal / PMC", "grade": "C", "evidence_grade": "C", "type": "adjacent_model_bench_study", "note": "PMCID PMC11096657；PMID 38765622；DOI 10.1016/j.cvdhj.2024.02.002。研究对象是IntelliVue MX430（M.04.00-149），不是MX850。43/57（75%）VT事件检出，205患者小时中304次高严重度假报警（1.48/患者小时）；GE资助且有作者利益关系，不可外推至MX850。"},
+    {"id": "X16", "title": "Philips IntelliVue XDS Software Instructions for Use — 453665102911", "url": "https://www.documents.philips.com/assets/Instruction%20for%20Use/20250103/316a7c72c55548b39b93b25a007e5574.pdf?feed=ifu_docs_feed", "publisher": "Philips", "grade": "A", "evidence_grade": "A", "type": "manufacturer_ifu", "note": "40页。物理页7-10：MX850 N.01+最多两路XDS远程显示；XDS Database（X40）只保存数值、不保存波形，采样间隔2秒至1小时；安装和变更后需执行配置与系统验证测试。"}
   ],
-  "open_items": [
-    "full IFU/technical data original and page numbers",
-    "measurement modules and FMX-4 configuration",
-    "alarm/software versions",
-    "clinical/engineering validation",
-    "MAUDE/recalls",
-    "patents/competitors",
-    "commercial strategy"
-  ],
+  "open_items": ["英文版最新IFU及各市场配置差异", "R.00.03+实际修复验证、发布状态与医院装机版本", "MX850型号级独立算法/临床验证", "完整BOM、专利与竞品同口径矩阵", "K251702院内转运表述冲突需厂商澄清"],
   "postmarket": {
-    "maude": {
-      "query": "device.brand_name:\"IntelliVue MX850\"",
-      "total": 23,
-      "event_type": {
-        "Injury": 1,
-        "Malfunction": 22,
-        "Death": 0
-      },
-      "models": {
-        "866470": 20,
-        "INTELLIVUE PATIENT MONITOR MX850": 3
-      },
-      "caveat": "brand-level not failure rate; Death query no matches"
-    },
-    "recalls": [
-      {
-        "number": "Z-0870-2026",
-        "cfres_id": "217184",
-        "res_event_number": "97917",
-        "product": "IntelliVue Patient Monitor MX850, Product Number 866470",
-        "udi_di": "00884838070790",
-        "all_serials": true,
-        "reason": "Potential issue where the IntelliVue monitors did not alarm",
-        "root_cause": "Use error",
-        "status": "Open, Classified",
-        "initiated": "2025-10-31",
-        "posted": "2025-12-02",
-        "action": "URGENT Medical Device Correction notice dated 2025-10-31; distributors forward notice and collect response forms; consignees notify users and re-evaluate/reconfigure devices",
-        "quantity": "1,913,441 units",
-        "distribution": "Worldwide - US Nationwide and many countries"
-      }
-    ],
-    "sources": [
-      "X04",
-      "X05"
-    ],
+    "maude": {"query": "device.brand_name:\"IntelliVue MX850\"", "total": 23, "event_type": {"Injury": 1, "Malfunction": 22, "Death": 0}, "models": {"866470": 20, "INTELLIVUE PATIENT MONITOR MX850": 3}, "caveat": "brand-level not failure rate; Death query no matches"},
+    "recalls": [{"number": "Z-0870-2026", "cfres_id": "217184", "res_event_number": "97917", "product": "IntelliVue Patient Monitor MX850, Product Number 866470", "udi_di": "00884838070790", "all_serials": true, "reason": "Potential issue where the IntelliVue monitors did not alarm", "root_cause": "Use error", "status": "Open, Classified", "initiated": "2025-10-31", "posted": "2025-12-02", "action": "URGENT Medical Device Correction notice dated 2025-10-31; distributors forward notice and collect response forms; consignees notify users and re-evaluate/reconfigure devices", "quantity": "1,913,441 units", "distribution": "Worldwide - US Nationwide and many countries"}],
+    "sources": ["X04", "X05"],
     "safety_notices": [
-      {
-        "id": "FSN 2025-094196",
-        "date": "2025-11-07",
-        "topic": "indefinite alarm-off risk; complaints monitors did not alarm; delayed treatment; serious injury/death reports; affected MX850 866470",
-        "source": "X06"
-      },
-      {
-        "id": "FSN 2026-069533",
-        "date": "2026-08-25",
-        "topic": "MX750/MX850 with AD75/AD85 on R.00.01/R.00.02: repeated restart H 18112 21016 due to OCSP delay/no DNS; fix R.00.03+",
-        "source": "X07"
-      }
+      {"id": "FSN 2025-094196", "date": "2025-11-07", "topic": "indefinite alarm-off risk; complaints monitors did not alarm; delayed treatment; serious injury/death reports; affected MX850 866470", "source": "X06"},
+      {"id": "FSN 2026-069533", "date": "2026-08-25", "topic": "MX750/MX850 with AD75/AD85 on R.00.01/R.00.02: repeated restart H 18112 21016 due to OCSP delay/no DNS; fix R.00.03+", "source": "X07"}
     ]
   },
-  "postmarket_maude": {
-    "query": "device.brand_name:\"IntelliVue MX850\"",
-    "total": 23,
-    "event_type": {
-      "Injury": 1,
-      "Malfunction": 22,
-      "Death": 0
-    },
-    "models": {
-      "866470": 20,
-      "INTELLIVUE PATIENT MONITOR MX850": 3
-    },
-    "caveat": "brand-level not failure rate; Death query no matches"
-  },
-  "recalls": [
-    {
-      "number": "Z-0870-2026",
-      "cfres_id": "217184",
-      "res_event_number": "97917",
-      "product": "IntelliVue Patient Monitor MX850, Product Number 866470",
-      "udi_di": "00884838070790",
-      "all_serials": true,
-      "reason": "Potential issue where the IntelliVue monitors did not alarm",
-      "root_cause": "Use error",
-      "status": "Open, Classified",
-      "initiated": "2025-10-31",
-      "posted": "2025-12-02",
-      "action": "URGENT Medical Device Correction notice dated 2025-10-31; distributors forward notice and collect response forms; consignees notify users and re-evaluate/reconfigure devices",
-      "quantity": "1,913,441 units",
-      "distribution": "Worldwide - US Nationwide and many countries"
-    }
-  ],
-  "schema_normalization": {
-    "normalized_at": "2026-12-19",
-    "changes": [
-      "sources.evidence_grade mirrored from grade where missing",
-      "postmarket.maude mirrored to top-level postmarket_maude",
-      "postmarket.recalls mirrored to top-level recalls"
-    ],
-    "status": "expanded: regulatory, unknowns, conflicts added from verified dossier; other dimensions pending"
-  },
-  "unknowns": [
-    "full Philips IFU/technical data original pages",
-    "measurement modules and FMX-4 compatibility",
-    "software/alarm versions",
-    "clinical/engineering validation",
-    "patents",
-    "competitors"
-  ],
+  "postmarket_maude": {"query": "device.brand_name:\"IntelliVue MX850\"", "total": 23, "event_type": {"Injury": 1, "Malfunction": 22, "Death": 0}, "models": {"866470": 20, "INTELLIVUE PATIENT MONITOR MX850": 3}, "caveat": "brand-level not failure rate; Death query no matches"},
+  "recalls": [{"number": "Z-0870-2026", "cfres_id": "217184", "res_event_number": "97917", "product": "IntelliVue Patient Monitor MX850, Product Number 866470", "udi_di": "00884838070790", "all_serials": true, "reason": "Potential issue where the IntelliVue monitors did not alarm", "root_cause": "Use error", "status": "Open, Classified", "initiated": "2025-10-31", "posted": "2025-12-02", "action": "URGENT Medical Device Correction notice dated 2025-10-31; distributors forward notice and collect response forms; consignees notify users and re-evaluate/reconfigure devices", "quantity": "1,913,441 units", "distribution": "Worldwide - US Nationwide and many countries"}],
+  "schema_normalization": {"normalized_at": "2026-12-19", "changes": ["sources.evidence_grade mirrored from grade where missing", "postmarket.maude mirrored to top-level postmarket_maude", "postmarket.recalls mirrored to top-level recalls"], "status": "expanded: regulatory, unknowns, conflicts added from verified dossier; other dimensions pending"},
+  "unknowns": ["英文版最新IFU及各市场配置差异", "R.00.03+实际修复验证、发布状态与医院装机版本", "MX850型号级独立算法/临床验证", "完整BOM、专利与竞品同口径矩阵", "K251702院内转运表述冲突需厂商澄清"],
   "conflicts": [
-    {
-      "topic": "recall root cause",
-      "detail": "Z-0870-2026 root cause Use error; do not treat as hardware failure; 23 MAUDE reports not directly comparable"
-    }
+    {"topic": "recall root cause", "detail": "Z-0870-2026 root cause Use error; do not treat as hardware failure; 23 MAUDE reports not directly comparable"},
+    {"topic": "K251702院内转运适用性内部冲突", "detail": "物理页5 Indications for Use表写‘additionally intended for use in transport situations within hospital environments’，物理页9 510(k) Summary却写‘not intended for use in transport situations’；同一文件两处冲突，未获厂商澄清前不得写成可转运或不可转运的确定结论。"},
+    {"topic": "PMC11096657型号边界", "detail": "论文研究IntelliVue MX430 M.04.00-149，不是MX850；其75%灵敏度与1.48次/患者小时假报警仅能关联MX430，不能外推至MX850。"}
   ],
   "research_package_ref": "docs/data/flagship/06-INTELLIVUE-MX850.research-package-v1.json",
-  "media_index_ref": "docs/data/flagship/06-INTELLIVUE-MX850.media-index.json"
+  "media_index_ref": "docs/data/flagship/06-INTELLIVUE-MX850.media-index.json",
+  "ifu": {"status": "official_full_text_acquired", "language": "French", "version": "Version P / P.0x.xx", "document_number": "453564967321", "pages": 598, "source_id": "X13", "note": "官方全文为法文；中文内容为辅助翻译，英文原文/法文原件优先。"},
+  "coverage_matrix": [
+    {"source": "身份/UDI", "status": "connected_with_sources", "result": "866470 / 00884838070790 / MHX", "source_ids": ["X01", "X02"]},
+    {"source": "完整IFU", "status": "connected_with_sources", "result": "官方P.0x法文598页；页级参数", "source_ids": ["X13"]},
+    {"source": "监管变更", "status": "connected_with_sources", "result": "K210906/K221348/K231671/K251702原始PDF", "source_ids": ["X08", "X10", "X11", "X12"]},
+    {"source": "上市后", "status": "connected_with_sources", "result": "MAUDE品牌级计数、召回与两份FSN；非发生率", "source_ids": ["X04", "X05", "X06", "X07"]},
+    {"source": "型号级论文", "status": "absent_with_adjacent_model", "result": "MX850直接算法验证未找到；PMC11096657仅MX430", "source_ids": ["X15"]},
+    {"source": "专利", "status": "unknown", "result": "本轮未做产品级专利检索", "source_ids": []}
+  ]
 }

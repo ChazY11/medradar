@@ -1,0 +1,164 @@
+{
+  "schema_version": "flagship-001.product.v1",
+  "generated_at": "2026-12-23T07:30:00+08:00",
+  "product_id": "FLAGSHIP-001-13",
+  "title_zh": "Mindray ePM10 模块化患者监护仪",
+  "title_en": "Mindray ePM10 Modular Patient Monitor",
+  "status": "New dossier: ePM10 UDI and V2 locked; paper settings/results isolated; current family and later supplements separated; exact-brand MAUDE query negative",
+  "identity": {
+    "manufacturer": "Shenzhen Mindray Bio-Medical Electronics Co., Ltd.",
+    "brand": "ePM 10",
+    "product_family": "ePM Series Patient Monitors",
+    "specific_model": "ePM 10",
+    "udi_di": "06936415927196",
+    "product_code": "MHX",
+    "mri_safety": "MR Unsafe",
+    "sterile": false,
+    "single_use": false,
+    "paper_tested_configuration": {
+      "model": "ePM 10",
+      "software": "V2",
+      "source_ids": [
+        "E04"
+      ]
+    },
+    "source_ids": [
+      "E01",
+      "E02",
+      "E03",
+      "E04"
+    ]
+  },
+  "regulatory": {
+    "current_identity": {
+      "udi_di": "06936415927196",
+      "source_ids": [
+        "E01"
+      ]
+    },
+    "v2": {
+      "k": "K200015",
+      "decision_date": "2020-06-08",
+      "source_ids": [
+        "E03"
+      ]
+    },
+    "later_supplement": {
+      "k": "K260098",
+      "source_ids": [
+        "E07"
+      ]
+    },
+    "boundary": "K200015 V2是论文版本；K260098与当前ePM 10M/12M/15M为后续或并行产品，不能互相证明性能。"
+  },
+  "sources": [
+    {
+      "id": "E01",
+      "title": "openFDA UDI ePM 10 Patient Monitor — 06936415927196",
+      "url": "https://api.fda.gov/device/udi.json?search=identifiers.id:06936415927196&limit=1",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "evidence_grade": "A",
+      "type": "udi_registry",
+      "note": "ePM 10；UDI-DI 06936415927196；MHX；MR Unsafe；非无菌、非一次性；公开版本2021-11-10。"
+    },
+    {
+      "id": "E02",
+      "title": "FDA K191769 original 510(k) — ePM Series Patient Monitors",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf19/K191769.pdf",
+      "publisher": "FDA",
+      "grade": "A",
+      "evidence_grade": "A",
+      "type": "regulatory_original",
+      "note": "2019-10-31决定，覆盖ePM 10/ePM 12/ePM 15/ePM 10M/ePM 12M/ePM 15M。监测ECG、Resp、Temp、SpO2、PR、NIBP、IBP、PAWP、C.O.、CO2、O2和AG；PAWP仅成人/儿科，C.O.仅成人。"
+    },
+    {
+      "id": "E03",
+      "title": "FDA K200015 original 510(k) — ePM Series V2",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K200015.pdf",
+      "publisher": "FDA",
+      "grade": "A",
+      "evidence_grade": "A",
+      "type": "regulatory_original",
+      "note": "2020-06-08决定，与论文first approval date一致。增加新生儿心律失常适应证，保留PAWP/C.O.人群限制和医疗环境要求；非直升机运输、医院救护车或家庭使用。"
+    },
+    {
+      "id": "E04",
+      "title": "PMC11096657 — six-monitor arrhythmia alarm comparison, Mindray ePM10",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11096657/",
+      "publisher": "Journal of Clinical Monitoring and Computing / PubMed Central",
+      "grade": "B",
+      "evidence_grade": "B",
+      "type": "exact_model_bench_study",
+      "note": "ePM10 V2；QRS 0.15 mV、ASY 5 s、VT rate 100 bpm、VT length 6 PVCs。44/57 VT（77%）；324次高优先级假报警/205患者小时=1.58/h。GE资助及作者利益冲突；同步ECG回放。"
+    },
+    {
+      "id": "E05",
+      "title": "Mindray ePM 10M/12M/15M official product family page",
+      "url": "https://www.mindray.com/na/products/patient-monitoring/continuous-patient-monitoring/mid-low-acuity/epm-12m-10m/",
+      "publisher": "Mindray (vendor)",
+      "grade": "C",
+      "evidence_grade": "C",
+      "type": "official_product_family_page",
+      "note": "当前ePM 10M/12M/15M系列：3/5导联ECG、Masimo SpO2、NIBP、respiration、temperature；插拔式模块、IP44、 concealed handle、灵活安装。用于区分ePM10M与论文ePM10 V2，不能把当前家族配置直接套到论文。"
+    },
+    {
+      "id": "E06",
+      "title": "openFDA MAUDE exact-brand query ePM 10",
+      "url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22ePM%2010%22&limit=1",
+      "publisher": "FDA openFDA",
+      "grade": "B",
+      "evidence_grade": "B",
+      "type": "maude_query_negative",
+      "note": "精确品牌查询无匹配。查询阴性不是不存在证明，也不证明V2或其他版本无不良事件。"
+    },
+    {
+      "id": "E07",
+      "title": "FDA K260098 — ePM Series Patient Monitor current supplement",
+      "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K260098",
+      "publisher": "FDA",
+      "grade": "A",
+      "evidence_grade": "A",
+      "type": "regulatory_record",
+      "note": "当前ePM系列补充记录，含ePM 10/ePM 10A/ePM 10C/Guardian plus等。用于区分K200015 V2与后续系列，不用于解释V2论文结果。"
+    }
+  ],
+  "open_items": [
+    "ePM10 V2原始IFU、发布说明和完整报警默认值",
+    "论文受试序列号、导联、附件、原始事件与漏检记录",
+    "V2与K260098/ePM 10M的实际技术变更和V&V资料",
+    "MAUDE按UDI/软件版本逐条复核与召回地区核对",
+    "产品级专利、同口径竞品与原始物理规格"
+  ],
+  "postmarket": {
+    "maude": {
+      "query": "device.brand_name:\"ePM 10\"",
+      "result": "no matches in executed exact-brand query; not proof of absence",
+      "source_ids": [
+        "E06"
+      ]
+    },
+    "source_ids": [
+      "E06"
+    ]
+  },
+  "postmarket_maude": {
+    "query": "device.brand_name:\"ePM 10\"",
+    "result": "no matches in executed exact-brand query; not proof of absence",
+    "source_ids": [
+      "E06"
+    ]
+  },
+  "research_package_ref": "docs/data/flagship/13-MINDRAY-EPM10.research-package-v1.json",
+  "media_index_ref": "docs/data/flagship/13-MINDRAY-EPM10.media-index.json",
+  "conflicts": [
+    {
+      "topic": "V2与当前ePM系列",
+      "detail": "K200015 V2与论文绑定；K260098和ePM 10M/12M/15M为后续或并行配置，不能用当前家族页面参数解释V2论文结果。"
+    },
+    {
+      "topic": "MAUDE阴性",
+      "detail": "精确品牌查询无匹配仅说明该次查询结果，不证明无不良事件或无召回。"
+    }
+  ]
+}
