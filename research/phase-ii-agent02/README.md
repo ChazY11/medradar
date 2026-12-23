@@ -119,6 +119,16 @@ TriClip 主档、研究包和中文文档均为分文件更新；未部署、未
 - `python3 verifier/v25/verify.py`：16/16 通过；首次两项断言失败及最终通过均保留。
 - 完整 223 项测试为 205 passed / 8 skipped / 18 failed，与排除 MX430 后的受控基线完全相同，未新增失败节点。未部署、未生成 PDF。
 
+## 新建款：Mindray ePM10（2026-12-23）
+
+- 新建 7 条来源、12 项关键参数、1 篇精确型号台架论文。
+- 精确身份：ePM 10、UDI 06936415927196；K191769 基础平台与 K200015 V2 一致，K260098 和当前 ePM 10M/12M/15M 分开。
+- VT 检出 44/57（约77.2%），高优先级假报警 324/205h=1.58/h；分型 VT 36、VF/VT 106、NSVT 173、AVR 0、Asystole 9、VRUN 0。受试 QRS 0.15 mV、ASY 5 s、VT 100 bpm、6 PVCs。
+- 同步 ECG 回放，GE 资助并存在利益关系，不是临床结局。当前家族页面的模块和 IP44 不用于解释 V2。
+- 精确品牌 MAUDE 查询无匹配，只记录为查询阴性，不证明无事件。
+- `python3 verifier/v26/verify.py`：16/16 通过；首次一项断言失败及最终通过均保留。
+- 完整 223 项测试为 205 passed / 8 skipped / 18 failed，与排除 ePM10 后的受控基线完全相同，未新增失败节点。未部署、未生成 PDF。
+
 ## 全目录与线上口径
 
 项目有两套不能混算的资产：
@@ -161,7 +171,7 @@ TriClip 主档、研究包和中文文档均为分文件更新；未部署、未
 
 ## 下一轮任务
 
-五款升级与 B125M、MX430 新建档均已通过验收。下一步按 [research-queue-v1.json](research-queue-v1.json) 处理 Mindray ePM10，先锁定 FDA/UDI 与软件版本，再绑定论文 V2；同时保留所有既有产品的待补项，不把首轮升级写成最终完成。
+五款升级与 B125M、MX430、ePM10 新建档均已通过验收。下一步按 [research-queue-v1.json](research-queue-v1.json) 处理 Mindray iPM12，先锁定 FDA/UDI 与 V5.0，再绑定论文；同时保留所有既有产品的待补项，不把首轮升级写成最终完成。
 
 ## 复现
 
@@ -174,6 +184,7 @@ python3 research/phase-ii-agent02/upgrade_micra_av2.py
 python3 research/phase-ii-agent02/upgrade_triclip_g4.py
 python3 research/phase-ii-agent02/build_ge_b125m.py
 python3 research/phase-ii-agent02/build_philips_mx430.py
+python3 research/phase-ii-agent02/build_mindray_epm10.py
 python3 verifier/v19/verify.py
 python3 verifier/v20/verify.py
 python3 verifier/v21/verify.py
@@ -181,6 +192,7 @@ python3 verifier/v22/verify.py
 python3 verifier/v23/verify.py
 python3 verifier/v24/verify.py
 python3 verifier/v25/verify.py
+python3 verifier/v26/verify.py
 ```
 
 `upgrade_mx850.py` 可重复执行，按来源 ID、claim ID、文档 ID 和问题文本幂等更新，不重复追加记录。

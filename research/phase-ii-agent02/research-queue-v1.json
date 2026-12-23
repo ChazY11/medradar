@@ -67,7 +67,11 @@
     {
       "priority": 8,
       "product": "Mindray ePM10",
-      "reason": "PMC11096657 exact_model_direct；V2；与科曼监护业务直接相关"
+      "reason": "PMC11096657 exact_model_direct；V2；与科曼监护业务直接相关",
+      "action": "create_new_dossier",
+      "status": "verified_new_dossier",
+      "result": "0→7来源；0→12参数；UDI/V2锁定；44/57 VT、324/205h=1.58/h；当前家族和K260098隔离；MAUDE阴性",
+      "remaining": "V2原始IFU、受试序列号/附件、原始事件、多台准确度验证、UDI版本级MAUDE、专利"
     },
     {
       "priority": 9,

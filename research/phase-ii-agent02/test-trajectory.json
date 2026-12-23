@@ -159,6 +159,26 @@
       "skipped": 8,
       "failed": 18,
       "note": "no new failure node; same 18 failures as the controlled baseline excluding MX430"
+    },
+    {
+      "timestamp": "2026-12-22T21:10:00Z",
+      "command": "controlled baseline excluding Mindray ePM10 increment",
+      "exit_code": 1,
+      "collected": 223,
+      "passed": 205,
+      "skipped": 8,
+      "failed": 18,
+      "note": "ePM10 files temporarily moved out and restored; same 18 failures as current tree"
+    },
+    {
+      "timestamp": "2026-12-22T21:10:00Z",
+      "command": "current worktree with Mindray ePM10 new dossier: all 15 flagship test files",
+      "exit_code": 1,
+      "collected": 223,
+      "passed": 205,
+      "skipped": 8,
+      "failed": 18,
+      "note": "no new failure node; same 18 failures as the controlled baseline excluding ePM10"
     }
   ],
   "failure_groups": [
@@ -231,5 +251,20 @@
     },
     "new_failure_nodes": [],
     "note": "No new failure nodes after MX430; the three frontend-index failures already present from B125M remain pending"
+  },
+  "epm10_increment_followup": {
+    "collected": 223,
+    "current": {
+      "passed": 205,
+      "skipped": 8,
+      "failed": 18
+    },
+    "controlled_baseline_excluding_epm10": {
+      "passed": 205,
+      "skipped": 8,
+      "failed": 18
+    },
+    "new_failure_nodes": [],
+    "note": "No new failure nodes after ePM10; frontend-index work from B125M remains pending"
   }
 }
