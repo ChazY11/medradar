@@ -84,3 +84,18 @@ def test_new_kimi_flagships_are_on_index_page_one():
 def test_detail_page_category_matches_index_category_for_fleet():
     html = F.generic_product_html("clearsafe-closed-k261041")
     assert "产品类别</dt><dd>通用器械" in html and "旗舰技术档案 · 通用器械" in html
+
+
+def test_detail_has_related_flagships_in_same_category():
+    html = F.generic_product_html("clearsafe-closed-k261041")
+    assert "fp-related" in html and "同领域其他旗舰档案" in html
+    assert "领域：通用器械" in html
+    assert html.count('href="/flagship/') >= 5
+
+
+def test_detail_shows_all_approved_media_images():
+    html = F.generic_product_html("dexcom-g7-continuous-glucose-monitoring-k261402")
+    assert "fp-gallery-thumbs" in html
+    assert html.count("/flagship/assets/media/dexcom-g7-continuous-glucose-monitoring-k261402/") >= 2
+    one = F.generic_product_html("clearsafe-closed-k261041")
+    assert "fp-gallery-thumbs" not in one
