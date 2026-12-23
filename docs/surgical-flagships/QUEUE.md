@@ -53,7 +53,7 @@
 - 生产数据库：未写入。
 - 公共页面/部署：未修改、未部署。
 - 公共 PDF 产品清单：未修改；GEN11 4 页、Sonicision 7 4 页、ECHELON 3000 5 页本地评审 PDF 已完成全页视觉检查，不等于生产 PDF 已接入。
-- CI：14/15 通过。licence 与 rule-audit 初次失败后已补研究证据豁免和 RC-0010/GOV-0010 记录，复检通过。product workbench 另有一项 `main` 基线路由清单未纳入 #2235 新媒体路由，独立补丁 `ROUTE-TEST-FIX.patch` 已生成，未把该项写成通过。
+- CI：15/15 全部通过。licence 与 rule-audit 初次失败后已补研究证据豁免和 RC-0010/GOV-0010 记录并复检通过。product workbench 的 `main` 基线路由清单问题已由后续 main 提交修正；`ROUTE-TEST-FIX.patch` 仅保留为历史记录，不再需要手动应用。
 
 ## 质量指标
 

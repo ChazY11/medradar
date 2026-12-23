@@ -60,3 +60,6 @@ exit_code=0
 === 2026-12-23T03:07:01+08:00 CI trajectory ===
 initial_ci=9 pass / 5 fail / 1 running; licence_fix=pass; rule_audit_fix=pass; final_ci=14 pass / 1 pre-existing-main-route-test-fail
 local_route_test=pass; patch=docs/surgical-flagships/ROUTE-TEST-FIX.patch; production_templates_changed=false
+
+=== 2026-12-23T14:05:57+08:00 final CI recheck ===
+ci=15/15 pass; route_test_fixed_on_main=true; manual_patch_required=false
