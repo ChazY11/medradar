@@ -1,0 +1,238 @@
+{
+  "schema_version": "flagship-001.product.v1",
+  "generated_at": "2026-12-23T06:30:00+08:00",
+  "product_id": "FLAGSHIP-001-11",
+  "title_zh": "GE HealthCare B125M 模块化患者监护仪",
+  "title_en": "GE HealthCare B125M Modular Patient Monitor",
+  "status": "New dossier: VSP4 UDI and K242562 identity separated from VSP 3.0 paper configuration; direct bench evidence and recall/MAUDE boundaries recorded",
+  "identity": {
+    "manufacturer": "GE Medical Systems Information Technologies, Inc. / GE HealthCare",
+    "brand": "B125M",
+    "product_family": "B1x5M modular patient monitors",
+    "specific_model": "B125M VSP4 ATO MODEL",
+    "catalog_number": "6160000-104",
+    "udi_di": "00195278490247",
+    "pma_510k": "K242562",
+    "product_codes": [
+      "MHX",
+      "BZQ",
+      "CCK",
+      "CBR",
+      "CBS",
+      "CBQ",
+      "CCL",
+      "DXN",
+      "DQA",
+      "DRT",
+      "DSK",
+      "DSJ",
+      "DSI",
+      "MLD",
+      "OLT",
+      "OLW",
+      "OMC",
+      "ORT",
+      "KOI"
+    ],
+    "mri_safety": "MR Unsafe",
+    "sterile": false,
+    "single_use": false,
+    "rx": true,
+    "paper_tested_configuration": {
+      "model": "B125M",
+      "software": "EK-Pro v14 / VSP 3.0",
+      "us_availability": "not available in the U.S. and not 510(k) cleared per JB00339XE",
+      "source_ids": [
+        "G04",
+        "G05"
+      ]
+    },
+    "source_ids": [
+      "G01",
+      "G02",
+      "G03",
+      "G04",
+      "G05"
+    ]
+  },
+  "regulatory": {
+    "current_us_identity": {
+      "catalog": "6160000-104",
+      "udi_di": "00195278490247",
+      "k": "K242562",
+      "decision_date": "2025-07-09",
+      "source_ids": [
+        "G01",
+        "G03"
+      ]
+    },
+    "platform_origin": {
+      "k": "K213490",
+      "decision_date": "2022-04-01",
+      "predicate": "K201941 Monitor B125/B105",
+      "clinical_studies_required": false,
+      "source_ids": [
+        "G02"
+      ]
+    },
+    "boundary": "K242562/VSP4当前美国身份不等于论文VSP 3.0；监管演进、厂商配置和独立台架证据分别记录。"
+  },
+  "sources": [
+    {
+      "id": "G01",
+      "title": "openFDA UDI B125M VSP4 ATO MODEL — catalog 6160000-104",
+      "url": "https://api.fda.gov/device/udi.json?search=brand_name:B125M&limit=20",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "evidence_grade": "A",
+      "type": "udi_registry",
+      "note": "UDI-DI 00195278490247；B125M VSP4 ATO MODEL；catalog 6160000-104；K242562；MR Unsafe；Rx；非无菌、非一次性；公开版本2026-06-22。"
+    },
+    {
+      "id": "G02",
+      "title": "FDA K213490 original 510(k) — B1x5M/B1x5P platform",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf21/K213490.pdf",
+      "publisher": "FDA",
+      "grade": "A",
+      "evidence_grade": "A",
+      "type": "regulatory_original",
+      "note": "2022-04-01决定。包含B125M；以K201941 B125/B105为主predicate。新增NMT及软件/网络/网络安全变化；无临床研究表明实质等同；不用于MRI。"
+    },
+    {
+      "id": "G03",
+      "title": "FDA K242562 original 510(k) — B1x5M/B1x5P with BIS and software changes",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf24/K242562.pdf",
+      "publisher": "FDA",
+      "grade": "A",
+      "evidence_grade": "A",
+      "type": "regulatory_original",
+      "note": "2025-07-09决定。以K213490为主predicate。新增E-BIS及麻醉设备连接、EWS、独立低优先级报警设置、定制通知、NMT/呼吸报警UI、Venous Stasis、手势暂停、网络打印等；Trim-knob移除，显示不变。"
+    },
+    {
+      "id": "G04",
+      "title": "PMC11096657 — Comparative evaluation of arrhythmia alarms in six patient monitors",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11096657/",
+      "publisher": "Journal of Clinical Monitoring and Computing / PubMed Central",
+      "grade": "B",
+      "evidence_grade": "B",
+      "type": "exact_model_bench_study",
+      "note": "B125M受试配置为EK-Pro v14、VSP 3.0；Normal QRS threshold约0.3 mV、asystole delay 5 s、VT rate 100 bpm、VT length 6 PVCs。56/57 VT检出、20次高优先级假报警约0.10/患者小时。GE资助及作者利益冲突；同步ECG回放，不是临床结局。"
+    },
+    {
+      "id": "G05",
+      "title": "GE HealthCare B1x5M brochure JB00339XE — VSP 3.0 not available in the U.S.",
+      "url": "https://www.anandic.com/fileadmin/files/product/B1x5M_bro_EN.pdf",
+      "publisher": "GE HealthCare（文件作者）；Anandic（第三方镜像）",
+      "grade": "C",
+      "evidence_grade": "C",
+      "type": "manufacturer_brochure_mirror",
+      "note": "2020资料明确VSP 3.0 monitors are not available in the U.S. and are not 510(k) cleared。用于论文版本的地区/监管隔离，不把VSP3.0写成美国获批配置。"
+    },
+    {
+      "id": "G06",
+      "title": "GE HealthCare B1x5M official brochure JB00127XX v5",
+      "url": "https://www.gehealthcare.com/middle-east/-/jssmedia/gehc/uae/files/brochure-b1x5m--modular-monitorsv3-jb00127xxv5_may23.pdf?rev=-1",
+      "publisher": "GE HealthCare",
+      "grade": "C",
+      "evidence_grade": "C",
+      "type": "official_brochure",
+      "note": "B125M 12英寸、280×312×175 mm、≤4.2 kg、IP22；≤150 VA；典型配置电池>4小时；环境5–40°C；模块、显示与软件特性。厂商资料，非独立验证。"
+    },
+    {
+      "id": "G07",
+      "title": "FDA recall Z-0455-2026 — B1x5M/B1x5P battery population",
+      "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfres/res.cfm?id=216583",
+      "publisher": "FDA",
+      "grade": "A",
+      "evidence_grade": "A",
+      "type": "recall_original",
+      "note": "2025-09-26发起，2025-11-07发布；Open, Classified；7408台；部分电池失去保持电量和备电能力，可能导致监护中断；FDA determined cause Component change control；含纠正措施与运输中备用供电建议。"
+    },
+    {
+      "id": "G08",
+      "title": "openFDA MAUDE B125M brand query — one record snapshot",
+      "url": "https://api.fda.gov/device/event.json?search=device.brand_name:B125M&limit=1",
+      "publisher": "FDA openFDA",
+      "grade": "B",
+      "evidence_grade": "B",
+      "type": "maude_query",
+      "note": "2026-12-09数据库快照total=1。报告9710602-2025-03671涉及NIBP读数偏低及不必要用药叙述；无伤害；厂商未能复现且根因未确定。不是故障率，也不证明VSP3.0或VSP4的普遍性能。"
+    }
+  ],
+  "open_items": [
+    "论文受试B125M的序列号、完整附件/导联/参数模块与报警设置导出",
+    "VSP 3.0具体销售地区与最新IFU；VSP4独立算法性能验证",
+    "B125M原始IFU和K242562完整测试附件、网络安全与电池变更细节",
+    "MAUDE按UDI/REF/软件版本逐条审计与召回受影响电池型号映射",
+    "产品级专利、同口径竞品与B125M/VSP3.0/VSP4可比性矩阵"
+  ],
+  "postmarket": {
+    "maude": {
+      "query": "device.brand_name:B125M",
+      "total": 1,
+      "event_type": {
+        "Injury": 1
+      },
+      "case": {
+        "report_number": "9710602-2025-03671",
+        "topic": "NIBP低读数及不必要用药叙述；无伤害；厂商未复现；根因未确定",
+        "source_ids": [
+          "G08"
+        ]
+      },
+      "caveat": "单条品牌报告不是发生率或普遍性能；不能归到VSP3.0论文或VSP4全部设备。"
+    },
+    "recalls": [
+      {
+        "number": "Z-0455-2026",
+        "initiated": "2025-09-26",
+        "posted": "2025-11-07",
+        "status": "Open, Classified",
+        "quantity": 7408,
+        "reason": "部分电池失去保持电量和备电能力，可能导致监护中断",
+        "fda_cause": "Component change control",
+        "scope": "B1x5M/B1x5P多型号与批次，不自动等同VSP 3.0论文设备",
+        "source_ids": [
+          "G07"
+        ]
+      }
+    ],
+    "source_ids": [
+      "G07",
+      "G08"
+    ]
+  },
+  "recalls": [
+    {
+      "number": "Z-0455-2026",
+      "quantity": 7408,
+      "status": "Open, Classified",
+      "source_ids": [
+        "G07"
+      ]
+    }
+  ],
+  "postmarket_maude": {
+    "query": "device.brand_name:B125M",
+    "total": 1,
+    "event_type": {
+      "Injury": 1
+    },
+    "caveat": "report counts not incidence; one record is not proof of absence of other events",
+    "source_ids": [
+      "G08"
+    ]
+  },
+  "research_package_ref": "docs/data/flagship/11-GE-B125M.research-package-v1.json",
+  "media_index_ref": "docs/data/flagship/11-GE-B125M.media-index.json",
+  "conflicts": [
+    {
+      "topic": "VSP4当前美国身份与VSP3.0论文",
+      "detail": "G01/G03对应VSP4 ATO/K242562；论文G04为VSP 3.0，G05明确该版本不在美国销售且未获510(k)清除。不得把论文结果直接归到VSP4。"
+    },
+    {
+      "topic": "环境口径",
+      "detail": "G06厂商手册写工作5–40°C、储运−20–60°C；G01 UDI处理环境5–35°C、储存−20–70°C。按来源和版本分别保存，不合并成单一范围。"
+    }
+  ]
+}

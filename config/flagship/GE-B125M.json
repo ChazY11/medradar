@@ -1,0 +1,39 @@
+{
+  "seed_version": "flagship-001.seed.v1",
+  "slug": "GE-B125M",
+  "product_id": "FLAGSHIP-001-11",
+  "title_zh": "GE HealthCare B125M 模块化患者监护仪",
+  "title_en": "GE HealthCare B125M Modular Patient Monitor",
+  "device_type": "modular_patient_monitor",
+  "identity": {
+    "manufacturer": "GE Medical Systems Information Technologies, Inc. / GE HealthCare",
+    "brand": "B125M",
+    "family": "B1x5M modular patient monitors",
+    "product": "B125M VSP4 ATO MODEL",
+    "variant_label": "6160000-104",
+    "ref": "6160000-104",
+    "udi_di": "00195278490247",
+    "pma": "K242562",
+    "product_code": "MHX",
+    "system": "B1x5M modular patient monitors"
+  },
+  "negative_terms": [
+    "B105M",
+    "B155M",
+    "B125P"
+  ],
+  "other_observed_variants": [
+    "VSP 3.0 (paper-only, not U.S. cleared)"
+  ],
+  "acceptance": {
+    "required_identifiers": {
+      "ref": "6160000-104",
+      "udi_di": "00195278490247",
+      "pma": "K242562",
+      "product_code": "MHX"
+    }
+  },
+  "sources": [
+    "docs/data/flagship/11-GE-B125M.json"
+  ]
+}
