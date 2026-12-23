@@ -1,0 +1,94 @@
+{
+  "schema": "medradar.surgical-flagship.research.v1",
+  "generated_at": "2026-12-23T14:55:00+08:00",
+  "product_id": "SURG-TRIAD-001",
+  "slug": "forcetriad",
+  "title_zh": "Medtronic ForceTriad 综合电外科平台",
+  "title_en": "Medtronic ForceTriad Electrosurgical Generator",
+  "status": "batch_01_research_complete_not_ingested",
+  "identity": {
+    "manufacturer": "Covidien, formerly Valleylab",
+    "group": "Medtronic",
+    "brand": "ForceTriad",
+    "model": "ForceTriad / ForceTriad ZD / ForceTriad ZE",
+    "udi_map": {"ForceTriad ZD": "10884521129498", "ForceTriad": "10884524001531", "ForceTriad ZE": "10884521133310"},
+    "single_use": false,
+    "rx": true,
+    "mri_safety": "Labeling does not contain MRI Safety Information",
+    "current_status": "旧代平台；FT10 为后续产品，不能合并为同一型号"
+  },
+  "regulatory": [{"k_number": "K110268", "decision_date": "2011-05-31", "device_name": "ForceTriad Electrosurgical Generator", "product_codes": ["GEI", "KNS"], "regulation": "21 CFR 878.4400", "clearance_type": "Traditional", "source_id": "T01"}],
+  "system_components": [
+    {"component": "ForceTriad generator", "role": "单极、双极与 LigaSure 输出；Instant Response 闭环", "source_ids": ["T01"]},
+    {"component": "LigaSure instruments", "role": "兼容血管闭合器械，最高 7 mm 标签", "source_ids": ["T01"]},
+    {"component": "Bipolar resection activation kit", "role": "激活包、第三方 resectoscope 适配线缆和双脚踏", "source_ids": ["T01"]},
+    {"component": "Three touchscreens / serial port", "role": "三种模式显示与串口连接", "source_ids": ["T03"]}
+  ],
+  "key_parameters": [
+    {"claim_id": "TRIAD-C001", "parameter_name_zh": "平台输出模式", "parameter_name_en": "Platform output modes", "value": "单极、双极与 LigaSure 血管封闭输出", "unit": "text", "applies_to": "ForceTriad", "conditions": "K110268； electrically isolated microcontroller", "source_id": "T01", "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf11/K110268.pdf", "source_name": "FDA 510(k) K110268 — ForceTriad Electrosurgical Generator", "source_type": "510k_summary", "document_version": "K110268", "publication_date": "2011-05-31", "page_or_table": "510(k) Summary 1.4 — Device Description", "original_excerpt": "The ForceTriad is a full-featured electrosurgical generator with monopolar, bipolar, and LigaSure vessel sealing output modes.", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "通用电外科与血管封闭平台。"},
+    {"claim_id": "TRIAD-C002", "parameter_name_zh": "Instant Response 组织反馈", "parameter_name_en": "Instant Response feedback", "value": "持续测量组织阻抗并即时调整输出；官方比较页为 3,333 次/秒", "unit": "/s", "applies_to": "ForceTriad", "conditions": "K110268 与官方比较页；控制算法未公开", "source_id": "T01", "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf11/K110268.pdf", "source_name": "FDA 510(k) K110268 — ForceTriad Electrosurgical Generator", "source_type": "510k_summary", "document_version": "K110268", "publication_date": "2011-05-31", "page_or_table": "510(k) Summary 1.4 — Device Description", "original_excerpt": "Instant Response technology to constantly measure the electrical impedance of the tissue and instantaneously adjust the generator output to maintain the desired tissue effect.", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "输出控制主线，不能把频率当临床优效。"},
+    {"claim_id": "TRIAD-C003", "parameter_name_zh": "血管封闭标签", "parameter_name_en": "Vessel sealing indication", "value": "血管（含肺血管）和组织束至多且包括 7 mm", "unit": "mm", "applies_to": "ForceTriad + compatible instruments", "conditions": "K110268；开放与腹腔镜妇科等场景", "source_id": "T01", "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf11/K110268.pdf", "source_name": "FDA 510(k) K110268 — ForceTriad Electrosurgical Generator", "source_type": "510k_summary", "document_version": "K110268", "publication_date": "2011-05-31", "page_or_table": "510(k) Summary 1.5 — Intended Use", "original_excerpt": "All of the LigaSure instruments are capable of sealing vessels up to, and including, 7mm, and tissue bundles as large as can fit in the jaws of each instrument.", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "平台标签和器械适配边界。"},
+    {"claim_id": "TRIAD-C004", "parameter_name_zh": "双极切除输出", "parameter_name_en": "Bipolar resection output", "value": "双极切除输出最高 375 W；CUT 与 COAG 各 6 档；软件 3.30+", "unit": "W / version", "applies_to": "ForceTriad + compatible resectoscope", "conditions": "K110268；0.9% NaCl 灌注环境", "source_id": "T01", "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf11/K110268.pdf", "source_name": "FDA 510(k) K110268 — ForceTriad Electrosurgical Generator", "source_type": "510k_summary", "document_version": "K110268", "publication_date": "2011-05-31", "page_or_table": "510(k) Summary 1.6 — Technological Characteristics", "original_excerpt": "Six effect settings for both bipolar CUT and COAG effect modes, with an increased bipolar power output of up to 375; available starting in software version 3.30 and higher.", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "泌尿/宫腔镜双极切除和灌注条件下的功率设计。"},
+    {"claim_id": "TRIAD-C005", "parameter_name_zh": "机械规格", "parameter_name_en": "Dimensions and weight", "value": "45.7 × 50.8 × 25.4；13.6", "unit": "cm；kg", "applies_to": "ForceTriad", "conditions": "官方比较页：宽×深×高", "source_id": "T03", "source_url": "https://www.medtronic.com/animal-health/en-gb/products/electrosurgical-hardware/valleylab-ft10-energy-platform.html", "source_name": "Medtronic — FT10 versus ForceTriad specifications comparison", "source_type": "official_comparison_page", "document_version": "ForceTriad Service Manual 1004175 REV 09/2006", "publication_date": null, "page_or_table": "Specifications — ForceTriad Energy Platform", "original_excerpt": "Weight 13.6 kg; Width 45.7 cm; Height 25.4 cm; Depth 50.8 cm", "verification_status": "vendor_verified", "evidence_grade": "C", "engineering_relevance": "大型主机布局、散热与推车设计。"},
+    {"claim_id": "TRIAD-C006", "parameter_name_zh": "界面与连接", "parameter_name_en": "Interface and connectivity", "value": "三个触摸屏；串口连接；无 FT10 的单触屏/Ethernet/线缆补偿", "unit": "text", "applies_to": "ForceTriad", "conditions": "官方 FT10 对比页；功能代际边界", "source_id": "T03", "source_url": "https://www.medtronic.com/animal-health/en-gb/products/electrosurgical-hardware/valleylab-ft10-energy-platform.html", "source_name": "Medtronic — FT10 versus ForceTriad specifications comparison", "source_type": "official_comparison_page", "document_version": "ForceTriad Service Manual 1004175 REV 09/2006", "publication_date": null, "page_or_table": "Specifications — ForceTriad Energy Platform", "original_excerpt": "Three touch screens for each mode; Serial port connection; Bipolar cable compensation not available", "verification_status": "vendor_verified", "evidence_grade": "C", "engineering_relevance": "代际交互、数据接口和维护差异。"},
+    {"claim_id": "TRIAD-C007", "parameter_name_zh": "切割凝血原理", "parameter_name_en": "Cut and coagulation principle", "value": "RF 能量经器械产生切割、凝血和封闭；不同波形产生不同组织效应", "unit": "text", "applies_to": "ForceTriad", "conditions": "K110268；按模式与器械选择", "source_id": "T01", "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf11/K110268.pdf", "source_name": "FDA 510(k) K110268 — ForceTriad Electrosurgical Generator", "source_type": "510k_summary", "document_version": "K110268", "publication_date": "2011-05-31", "page_or_table": "510(k) Summary 1.4/1.5 — Device Description / Intended Use", "original_excerpt": "The concentration of energy at the tip of the instrument in conjunction with tissue characteristics produces heat; variations in waveform result in different surgical effects.", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "通用电切、电凝和血管封闭评价基线。"},
+    {"claim_id": "TRIAD-C008", "parameter_name_zh": "软件升级与激活包", "parameter_name_en": "Software activation kit", "value": "双极切除激活包、适配线缆与双脚踏；支持第三方 resectoscope", "unit": "text", "applies_to": "ForceTriad + activation kit", "conditions": "K110268；第三方器械兼容需按注册件", "source_id": "T01", "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf11/K110268.pdf", "source_name": "FDA 510(k) K110268 — ForceTriad Electrosurgical Generator", "source_type": "510k_summary", "document_version": "K110268", "publication_date": "2011-05-31", "page_or_table": "510(k) Summary 1.6 — Technological Characteristics", "original_excerpt": "The software modifications allow adaptor cables to be recognized by the ForceTriad generator through the LigaSure 2 port, for connection to a third party bipolar resectoscope.", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "第三方器械兼容、软件激活与接口管理。"},
+    {"claim_id": "TRIAD-C009", "parameter_name_zh": "耗材兼容示例", "parameter_name_en": "Consumable compatibility example", "value": "LigaSure curved jaw LF3225 可配 ForceTriad 软件 3.6+； reusable clamp + disposable electrode", "unit": "text", "applies_to": "LF3225 / LF3225C + ForceTriad", "conditions": "官方耗材技术表；不是全部 LigaSure 通用兼容声明", "source_id": "T06", "source_url": "https://www.medtronic.com/content/dam/medtronic-wide/public/western-europe/products/surgical-energy/vessel-sealing/ligasure-curved-jaw-lf3225-lf3225c-technical-sheet-en-gb.pdf", "source_name": "Medtronic — LigaSure curved jaw compatibility and RFID", "source_type": "official_consumable_sheet", "document_version": "LF3225/LF3225C Technical Sheet", "publication_date": null, "page_or_table": "Compatibility and connections", "original_excerpt": "Compatible with ForceTriad Energy Platform – software 3.6 or higher; single use LF3225, reusable clamp with disposable electrode.", "verification_status": "vendor_verified", "evidence_grade": "C", "engineering_relevance": "主机—耗材—软件版本与复用结构。"},
+    {"claim_id": "TRIAD-C010", "parameter_name_zh": "绝育相关禁忌", "parameter_name_en": "Sterilization limitation", "value": "LigaSure 组织融合未证明可用于输卵管绝育或输卵管凝固，不得用于这些操作", "unit": "text", "applies_to": "ForceTriad + LigaSure instruments", "conditions": "与具体耗材共同使用时的标签限制", "source_id": "T01", "source_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf11/K110268.pdf", "source_name": "FDA 510(k) K110268 — ForceTriad Electrosurgical Generator", "source_type": "510k_summary", "document_version": "K110268", "publication_date": "2011-05-31", "page_or_table": "510(k) Summary 1.5 — Intended Use", "original_excerpt": "The LigaSure tissue fusion function has not been shown to be effective for tubal sterilization or tubal coagulation for sterilization procedures. Do not use this function for these procedures.", "verification_status": "verified", "evidence_grade": "A", "engineering_relevance": "防止由血管封闭能力反推绝育用途。"}
+  ],
+  "technology_principle": {"generic_principle": "RF 能量与钳口压力产生切割、凝血及胶原/弹性蛋白重塑，形成血管封闭。", "product_specific_disclosed": "Instant Response 组织阻抗反馈、LigaSure 输出、双极切除 375 W、软件 3.30+ 与第三方 resectoscope 激活。", "not_disclosed": "阻抗—能量映射、密封终止判据、滤波和算法阈值。", "evidence_grade": "A（功能）/ UNKNOWN（算法）"},
+  "workflow": ["连接兼容器械，主机识别输出模式并监测组织阻抗。", "按单极/双极/LigaSure 或双极切除模式操作，使用相应脚踏与灌注条件。", "需要第三方 resectoscope 时使用激活包和指定适配线缆。", "按耗材复用规则处理，按版本维护软件并核对激活状态。"],
+  "generation_evolution": [
+    {"label": "K051644 / K070162", "relation": "前代 ForceTriad；K110268 为软件更新通知，非首次全平台上市", "source_ids": ["T01"]},
+    {"label": "K110268 software 3.30+", "relation": "新增双极切除、第三方 resectoscope 与 375 W 输出", "date": "2011-05-31", "source_id": "T01"},
+    {"label": "FT10 K151649", "relation": "后续平台；提高监测速度、改进 LigaSure、RFID 与界面", "date": "2015-09-10", "source_ids": ["T01"]}
+  ],
+  "compatible_consumables": [
+    {"family": "LigaSure instruments", "host": "ForceTriad", "compatibility_rule": "按具体耗材 IFU 与 ForceTriad 软件版本；LF3225 示例要求 3.6+", "source_ids": ["T01", "T06"]},
+    {"family": "Bipolar resectoscope", "host": "ForceTriad + activation kit", "compatibility_rule": "KSEA 指定第三方 resectoscope 和适配线缆，软件 3.30+", "source_ids": ["T01"]}
+  ],
+  "commercial_model": {"verified": "旧代综合主机与 LigaSure 耗材、双极切除激活包；支持指定第三方器械。", "not_verified": "主机与耗材当前采购价、在役软件版本、维护成本、单次手术成本和利润率。", "price_lead_handoff": "产业深度 Agent：按旧代主机、智能耗材、激活包、线缆与软件版本核价，不能把 FT10 价格当 ForceTriad 价格。"},
+  "literature": [],
+  "clinical_trials": [],
+  "premarket_verification": [
+    {"category": "软件验证", "evidence": "软件修改经验证满足接受标准；系统与附件级测试通过。", "source_ids": ["T01"], "status": "verified_regulatory"},
+    {"category": "临床前", "evidence": "猪模型（模拟前列腺）与活猪肾脏止血测试；结果满足实质等同。", "source_ids": ["T01"], "status": "verified_regulatory"}
+  ],
+  "postmarket": {
+    "maude": {"query": "device.brand_name:\"ForceTriad\"", "total_at_query": 760, "last_updated": "2026-12-09", "caveat": "品牌级报告计数，不是故障率或因果结论。", "source_ids": ["T04"]},
+    "recalls": {"query": "product_description:\"ForceTriad\"", "result": "HTTP 404 No matches found；仅限精确查询，不等于无召回。", "source_ids": ["T05"]}
+  },
+  "competitors": [
+    {"competitor": "Valleylab FT10", "status": "后续平台，监测频率、界面、RFID、软件升级和尺寸不同。"},
+    {"competitor": "Voyant EA030", "status": "不同厂商与器械内置软件模式，需同口径比较。"},
+    {"competitor": "Erbe VIO 300D / VIO 3", "status": "不同厂商，K190823 谓其 predicate；不能将 Erbe 参数混入 ForceTriad。"}
+  ],
+  "patent_candidates": [],
+  "public_price_leads": [],
+  "media_sources": [{"asset_id": "TRIAD-COMPARISON-PAGE", "source_id": "T03", "url": "https://www.medtronic.com/animal-health/en-gb/products/electrosurgical-hardware/valleylab-ft10-energy-platform.html", "caption": "FT10 与 ForceTriad 官方规格比较", "usage_rights": "仅记录原始链接；不复制图片进仓库。"}],
+  "rd_questions": [
+    {"question": "3,333/s 与 434,000/s 的采样差异会改变什么？", "current_evidence": "官方比较页给出频率差，未公开控制曲线或临床一致性。", "next_step": "同耗材同组织比较密封时间、热扩散和爆破压，区分监测性能与临床结局。"},
+    {"question": "双极切除与 LigaSure 封闭是不是同一输出？", "current_evidence": "K110268 明确 375 W 双极切除和软件 3.30+，并有独立激活包。", "next_step": "按 CUT/COAG 六档和灌注环境建测试，不把 375 W 写成全部模式输出。"},
+    {"question": "旧代兼容耗材如何核验？", "current_evidence": "LF3225 要求 ForceTriad 3.6+，其他耗材另有版本要求。", "next_step": "按耗材 IFU 建矩阵，不把 FT10 兼容清单回写到 ForceTriad。"}
+  ],
+  "unknowns": ["全部兼容耗材与激活件清单", "Instant Response 算法与输出曲线", "在役软件版本分布", "独立 ForceTriad 专属人体研究", "采购价与维护成本", "专利—产品对应关系"],
+  "conflicts": [
+    {"topic": "375 W 输出", "detail": "375 W 只用于双极切除特定条件，不是所有 LigaSure 模式的恒定功率。"},
+    {"topic": "旧代与新代", "detail": "ForceTriad 与 FT10 的监管身份、软件、兼容耗材和接口不同，不能合并。"}
+  ],
+  "sources": [
+    {"id": "T01", "title": "FDA 510(k) K110268 — ForceTriad Electrosurgical Generator", "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf11/K110268.pdf", "publisher": "FDA", "type": "510k_summary", "evidence_grade": "A", "note": "ForceTriad full platform, Instant Response, 7 mm, bipolar resection 375 W and software 3.30.", "document_version": "K110268", "publication_date": "2011-05-31", "origin": "new_public_research"},
+    {"id": "T02", "title": "openFDA UDI — ForceTriad exact brand records", "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:ForceTriad&limit=25", "publisher": "FDA openFDA", "type": "udi", "evidence_grade": "A", "note": "Three ForceTriad generator records: ZD, base and ZE; not kit/accessory identities.", "document_version": "openFDA last_updated 2026-12-01", "publication_date": "2026-12-01", "origin": "new_public_research"},
+    {"id": "T03", "title": "Medtronic — FT10 versus ForceTriad specifications comparison", "url": "https://www.medtronic.com/animal-health/en-gb/products/electrosurgical-hardware/valleylab-ft10-energy-platform.html", "publisher": "Medtronic", "type": "official_comparison_page", "evidence_grade": "C", "note": "ForceTriad 3,333/s, 13.6 kg and 45.7×25.4×50.8 cm; three touchscreens and serial connection.", "document_version": "ForceTriad Service Manual 1004175 REV 09/2006", "publication_date": null, "origin": "new_public_research"},
+    {"id": "T04", "title": "openFDA MAUDE — ForceTriad exact brand query", "url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22ForceTriad%22&limit=20", "publisher": "FDA openFDA", "type": "maude", "evidence_grade": "B", "note": "760 brand-level reports at execution; not incidence or causality; source last_updated 2026-12-09.", "document_version": "openFDA last_updated 2026-12-09", "publication_date": "2026-12-09", "origin": "new_public_research"},
+    {"id": "T05", "title": "openFDA Recall — ForceTriad exact product-description query", "url": "https://api.fda.gov/device/recall.json?search=product_description:%22ForceTriad%22&limit=20", "publisher": "FDA openFDA", "type": "recall_query", "evidence_grade": "B", "note": "HTTP 404 No matches found for this exact query; not proof of no recalls.", "document_version": "query executed 2026-12-23", "publication_date": "2026-12-23", "origin": "new_public_research"},
+    {"id": "T06", "title": "Medtronic — LigaSure curved jaw compatibility and RFID", "url": "https://www.medtronic.com/content/dam/medtronic-wide/public/western-europe/products/surgical-energy/vessel-sealing/ligasure-curved-jaw-lf3225-lf3225c-technical-sheet-en-gb.pdf", "publisher": "Medtronic", "type": "official_consumable_sheet", "evidence_grade": "C", "note": "ForceTriad software 3.6+; curved jaw 7 mm and reusable clamp with disposable electrode.", "document_version": "LF3225/LF3225C Technical Sheet", "publication_date": null, "origin": "new_public_research"}
+  ],
+  "coverage_matrix": [
+    {"dimension": "身份/监管/UDI", "status": "complete", "source_ids": ["T01", "T02"]},
+    {"dimension": "原理/结构/参数/耗材", "status": "complete_core_with_ifu_gap", "source_ids": ["T01", "T03", "T06"]},
+    {"dimension": "验证/上市后", "status": "initial_complete", "source_ids": ["T01", "T04", "T05"]},
+    {"dimension": "独立临床/专利/采购价", "status": "open_gap"}
+  ],
+  "integration_boundary": "Research-only additive files. No production database, public template, deployment or common PDF generator modified."
+}
