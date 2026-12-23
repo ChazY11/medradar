@@ -304,13 +304,16 @@ def _quality_gate(data):
 def _portfolio():
     data = _load("PORTFOLIO") or {}
     rows = [r for r in (data.get("rows") or []) if isinstance(r, dict)]
-    rows.extend(r for r in _FLEET_ROWS if isinstance(r, dict))
     # PHASE II: dossiers merged into docs/data/flagship but not listed in PORTFOLIO.json (Kimi 11/12/13)
-    # still get an index card and a route — SLUGS is the registry of flagship products.
+    # still get an index card and a route — SLUGS is the registry of flagship products. They sit right
+    # after the ten curated flagships (not after the 200-row fleet batch), so page 1 of the index shows
+    # them instead of burying them on page 9.
     _seen = {str(r.get("file") or "") for r in rows}
     for _fid in SLUGS:
-        if _fid not in _seen:
+        if _fid not in _seen and _fid not in _FLEET_IDS:
             rows.append({"file": _fid})
+            _seen.add(_fid)
+    rows.extend(r for r in _FLEET_ROWS if isinstance(r, dict) and str(r.get("file") or "") not in _seen)
     return rows
 
 def _company(data) -> str:
@@ -2376,7 +2379,7 @@ def generic_product_html(name: str) -> str:
     title_en = str(data.get("title_en") or pkg.get("title_en") or "")
     company_raw = ident.get("manufacturer") or _company(data)
     company = _company_label(company_raw)
-    category = _PRODUCT_CATEGORY.get(name, data.get("category") or "医疗器械")
+    category = category_for(name, ident) or data.get("category") or "医疗器械"
     is_fleet_partial = name in _FLEET_IDS and str(data.get("fleet_status") or "") == "partial"
     status_label = "批量核验 · 待补证" if is_fleet_partial else "已核实基础档案"
     sources = [s for s in (data.get("sources") or []) if isinstance(s, dict)]

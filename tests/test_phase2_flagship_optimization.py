@@ -69,3 +69,18 @@ def test_kimi_new_flagships_have_report_pdfs():
         assert p.read_bytes()[:5] == b"%PDF-"
     html = F.generic_product_html("11-GE-B125M")
     assert "/flagship/ge-b125m/report.pdf" in html
+
+
+def test_new_kimi_flagships_are_on_index_page_one():
+    p1 = F.index_html("", "", 1)
+    assert "/flagship/ge-b125m" in p1
+    assert "/flagship/philips-mx430" in p1
+    # 13 is still 研究更新中 — its card is on page 1 without a link
+    assert "MINDRAY" in p1.upper() or "ePM10" in p1 or "EPM10" in p1.upper()
+    order = [r.get("file") for r in F._portfolio()]
+    assert order.index("11-GE-B125M") < order.index("4dm-k260879")
+
+
+def test_detail_page_category_matches_index_category_for_fleet():
+    html = F.generic_product_html("clearsafe-closed-k261041")
+    assert "产品类别</dt><dd>通用器械" in html and "旗舰技术档案 · 通用器械" in html
