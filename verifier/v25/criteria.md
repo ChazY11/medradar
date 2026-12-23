@@ -13,7 +13,7 @@ Created 2026-12-23. v25 adds the second new dossier. It checks exact identity, s
 7. Third-party physical specifications remain D-grade candidates, not Philips-original IFU.
 8. Recall Z-3249-2024 preserves quantity, post-2024-04-26 scope, ground-bolt mechanism and nonconforming-material cause without generalizing to all M.04 devices.
 9. MAUDE total=23 and the speaker-assembly case are not represented as failure rates; no patient adverse event is distinguished from device malfunction.
-10. All structured source references resolve and the existing product structural gate passes.
+10. All structured source references resolve and the product structural gate passes.
 11. Queue and portfolio record the new dossier and do not claim production deployment.
 12. The build script is idempotent.
 13. The full 15-file flagship group records 223 tests, 205 passed, 8 skipped and 18 failed, with no new failure nodes compared to the controlled baseline excluding MX430.
