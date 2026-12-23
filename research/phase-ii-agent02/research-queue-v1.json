@@ -58,7 +58,11 @@
     {
       "priority": 7,
       "product": "Philips IntelliVue MX430",
-      "reason": "PMC11096657 exact_model_direct；M.04.00-149；需先建立FDA/UDI精确身份"
+      "reason": "PMC11096657 exact_model_direct；M.04.00-149；需先建立FDA/UDI精确身份",
+      "action": "create_new_dossier",
+      "status": "verified_new_dossier",
+      "result": "0→8来源；0→16参数；866061/UDI锁定；Rev.M.0/X3与M.04.00-149分层；VT/NIBP台架、召回和扬声器个案",
+      "remaining": "M.04.00-149原始IFU、受试序列号/附件、原始事件、多台准确度验证、UDI版本级MAUDE、专利"
     },
     {
       "priority": 8,

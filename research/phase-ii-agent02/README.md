@@ -108,6 +108,17 @@ TriClip 主档、研究包和中文文档均为分文件更新；未部署、未
 - `python3 verifier/v24/verify.py`：16/16 通过；首次两项断言失败及最终通过均保留。
 - 完整223项测试为205 passed / 8 skipped / 18 failed。排除B125M增量后恢复200/8/15；新增仅为3个前端索引待办节点，旧15个失败未变。未部署、未生成PDF。
 
+## 新建款：Philips IntelliVue MX430（2026-12-23）
+
+- 新建 8 条来源、16 项关键参数、2 篇精确型号台架论文。
+- 精确身份：866061、UDI 00884838057562；K161531 Rev.M.0 Alarm Advisor、K182979 X3 与论文 M.04.00-149 分开。
+- VT 检出 43/57（约75.4%），高优先级假报警 304/205h=1.48/h；分型 VT 5、VF/VT 1、NSVT 117、AVR 180、Asystole 1、VRUN 0。受试 QRS 0.15 mV、ASY 最大4 s、VT 100 bpm、6 PVCs。
+- NIBP 测定 48.88±3.03 s，median 50.56 s；30 mmHg 与 240 bpm 各一次失败。每台型号一台、仿真、未评价准确性，不写成测量误差。
+- 第三方物理规格只作 D 级候选；M.04.00-149 原始 IFU、序列号、附件和独立验证仍缺。
+- Z-3249-2024 接地召回 545 台，限 2024-04-26 后出货；MAUDE total=23 与 iv2-flex 扬声器组件个案均不作故障率。
+- `python3 verifier/v25/verify.py`：16/16 通过；首次两项断言失败及最终通过均保留。
+- 完整 223 项测试为 205 passed / 8 skipped / 18 failed，与排除 MX430 后的受控基线完全相同，未新增失败节点。未部署、未生成 PDF。
+
 ## 全目录与线上口径
 
 项目有两套不能混算的资产：
@@ -150,7 +161,7 @@ TriClip 主档、研究包和中文文档均为分文件更新；未部署、未
 
 ## 下一轮任务
 
-第一批五款升级已完成，B125M 新建档也已通过验收。下一步按 [research-queue-v1.json](research-queue-v1.json) 处理 Philips IntelliVue MX430，先建立 FDA/UDI 精确身份，再绑定论文 M.04.00-149；同时保留所有既有产品的待补项，不把首轮升级写成最终完成。
+五款升级与 B125M、MX430 新建档均已通过验收。下一步按 [research-queue-v1.json](research-queue-v1.json) 处理 Mindray ePM10，先锁定 FDA/UDI 与软件版本，再绑定论文 V2；同时保留所有既有产品的待补项，不把首轮升级写成最终完成。
 
 ## 复现
 
@@ -162,12 +173,14 @@ python3 research/phase-ii-agent02/upgrade_masimo_root.py
 python3 research/phase-ii-agent02/upgrade_micra_av2.py
 python3 research/phase-ii-agent02/upgrade_triclip_g4.py
 python3 research/phase-ii-agent02/build_ge_b125m.py
+python3 research/phase-ii-agent02/build_philips_mx430.py
 python3 verifier/v19/verify.py
 python3 verifier/v20/verify.py
 python3 verifier/v21/verify.py
 python3 verifier/v22/verify.py
 python3 verifier/v23/verify.py
 python3 verifier/v24/verify.py
+python3 verifier/v25/verify.py
 ```
 
 `upgrade_mx850.py` 可重复执行，按来源 ID、claim ID、文档 ID 和问题文本幂等更新，不重复追加记录。
