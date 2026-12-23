@@ -119,6 +119,26 @@
       "skipped": 8,
       "failed": 15,
       "note": "same 15 failure nodes as the controlled baseline that contained original TriClip data; no new failure node"
+    },
+    {
+      "timestamp": "2026-12-22T20:35:00Z",
+      "command": "controlled baseline excluding GE B125M increment",
+      "exit_code": 1,
+      "collected": 223,
+      "passed": 200,
+      "skipped": 8,
+      "failed": 15,
+      "note": "B125M files temporarily moved out and restored; same 15 baseline failure nodes"
+    },
+    {
+      "timestamp": "2026-12-22T20:35:00Z",
+      "command": "current worktree with GE B125M new dossier: all 15 flagship test files",
+      "exit_code": 1,
+      "collected": 223,
+      "passed": 205,
+      "skipped": 8,
+      "failed": 18,
+      "note": "only three new frontend-index failures; all 15 prior failure nodes unchanged"
     }
   ],
   "failure_groups": [
@@ -156,5 +176,25 @@
     },
     "same_failure_nodes": true,
     "baseline_scope": "controlled baseline before TriClip edits already contained original TriClip files"
+  },
+  "b125m_increment_followup": {
+    "collected": 223,
+    "current": {
+      "passed": 205,
+      "skipped": 8,
+      "failed": 18
+    },
+    "controlled_baseline_excluding_b125m": {
+      "passed": 200,
+      "skipped": 8,
+      "failed": 15
+    },
+    "new_failure_nodes": [
+      "tests.test_flagship_evidence::test_product_audit_covers_ten_products",
+      "tests.test_flagship_evidence::test_audit_includes_portfolio_and_image_registry",
+      "tests.test_flagship_evidence::test_products_index_is_frontend_ready"
+    ],
+    "baseline_failure_nodes_unchanged": true,
+    "note": "New dossier integration/index work is pending; production deployment is not claimed"
   }
 }

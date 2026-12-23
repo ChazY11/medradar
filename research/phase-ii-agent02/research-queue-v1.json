@@ -49,7 +49,11 @@
     {
       "priority": 6,
       "product": "GE HealthCare B125M",
-      "reason": "PMC11096657 exact_model_direct；EK-Pro v14/VSP 3.0；98%与0.10/患者小时仅限受试配置"
+      "reason": "PMC11096657 exact_model_direct；EK-Pro v14/VSP 3.0；98%与0.10/患者小时仅限受试配置",
+      "action": "create_new_dossier",
+      "status": "verified_new_dossier",
+      "result": "0→8来源；0→15参数；VSP4美国UDI/K242562与VSP 3.0论文隔离；56/57 VT、0.10/患者小时、物理/召回/MAUDE边界",
+      "remaining": "论文设备序列号/附件、VSP3地区IFU、VSP4独立验证、K242562测试附件、配置级上市后与专利"
     },
     {
       "priority": 7,

@@ -97,6 +97,17 @@ Micra 主档、研究包和中文文档均为分文件更新；未部署、未�
 
 TriClip 主档、研究包和中文文档均为分文件更新；未部署、未重生成生产 PDF。
 
+## 新建款：GE HealthCare B125M（2026-12-23）
+
+- 新建 8 条来源、15 项关键参数、1 篇精确型号台架论文。
+- 当前美国身份：VSP4 ATO、6160000-104、UDI 00195278490247、K242562、MR Unsafe。
+- 论文使用 EK-Pro v14／VSP 3.0，厂商资料明确该版本不在美国销售且未获 510(k) 清除；不得把论文归到 VSP4。
+- 台架结果：56/57 VT（约98.2%）、20次高优先级假报警约0.10/患者小时；分型VT 4、NSVT 11、AVR 3、Asystole 2。Normal QRS约0.3 mV、asystole 5 s、VT 100 bpm、VT length 6 PVCs。
+- 研究为同步ECG回放，GE资助并存在利益关系，不是临床结局。K242562新增E-BIS及麻醉/报警工作流，另列不用于解释论文。
+- 物理规格、模块、环境差异、Z-0455-2026电池召回（7408台）和一条MAUDE记录均按原始口径保存。
+- `python3 verifier/v24/verify.py`：16/16 通过；首次两项断言失败及最终通过均保留。
+- 完整223项测试为205 passed / 8 skipped / 18 failed。排除B125M增量后恢复200/8/15；新增仅为3个前端索引待办节点，旧15个失败未变。未部署、未生成PDF。
+
 ## 全目录与线上口径
 
 项目有两套不能混算的资产：
@@ -139,7 +150,7 @@ TriClip 主档、研究包和中文文档均为分文件更新；未部署、未
 
 ## 下一轮任务
 
-第一批已完成 5/5（MX850、Evita V800、Masimo Root 9695、Micra AV2、TriClip G4）。下一步按 [research-queue-v1.json](research-queue-v1.json) 优先评估 PMC11096657 直接受试型号，从 GE HealthCare B125M 开始建立新档案；同时保留五款既有产品的待补项，不把首轮升级写成最终完成。
+第一批五款升级已完成，B125M 新建档也已通过验收。下一步按 [research-queue-v1.json](research-queue-v1.json) 处理 Philips IntelliVue MX430，先建立 FDA/UDI 精确身份，再绑定论文 M.04.00-149；同时保留所有既有产品的待补项，不把首轮升级写成最终完成。
 
 ## 复现
 
@@ -150,11 +161,13 @@ python3 research/phase-ii-agent02/upgrade_evita.py
 python3 research/phase-ii-agent02/upgrade_masimo_root.py
 python3 research/phase-ii-agent02/upgrade_micra_av2.py
 python3 research/phase-ii-agent02/upgrade_triclip_g4.py
+python3 research/phase-ii-agent02/build_ge_b125m.py
 python3 verifier/v19/verify.py
 python3 verifier/v20/verify.py
 python3 verifier/v21/verify.py
 python3 verifier/v22/verify.py
 python3 verifier/v23/verify.py
+python3 verifier/v24/verify.py
 ```
 
 `upgrade_mx850.py` 可重复执行，按来源 ID、claim ID、文档 ID 和问题文本幂等更新，不重复追加记录。

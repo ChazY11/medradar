@@ -3,12 +3,12 @@
   "generated_at": "2026-12-22T19:57:04Z",
   "repository_head_at_branch_creation": "6980da1783980ee23e009eae670bcba9dc009f38",
   "summary": {
-    "main_product_dossiers": 10,
+    "main_product_dossiers": 11,
     "live_http_200": 10,
-    "in_scope": 8,
+    "in_scope": 9,
     "out_of_scope_agent01": 2,
     "complete_dossier": 1,
-    "verified_basic_dossier": 9,
+    "verified_basic_dossier": 10,
     "mx850_sources_after_upgrade": 16,
     "mx850_parameters_after_upgrade": 20,
     "evita_sources_after_upgrade": 14,
@@ -31,7 +31,11 @@
     "micra_av2_large_comparative_outcome_studies_established": 0,
     "triclip_g4_sources_after_upgrade": 16,
     "triclip_g4_parameters_after_upgrade": 19,
-    "triclip_g4_direct_model_publications": 4
+    "triclip_g4_direct_model_publications": 4,
+    "b125m_sources_after_upgrade": 8,
+    "b125m_parameters_after_upgrade": 15,
+    "b125m_direct_model_publications": 1,
+    "new_product_dossiers": 1
   },
   "count_clarification": {
     "founder_report": "约200款旗舰",
@@ -272,6 +276,29 @@
         "is_holding": false
       },
       "research_class": "verified_basic_dossier"
+    },
+    {
+      "file": "11-GE-B125M.json",
+      "product_id": "FLAGSHIP-001-11",
+      "title_zh": "GE HealthCare B125M 模块化患者监护仪",
+      "scope": "in_scope",
+      "category": "01 患者监护仪",
+      "sources": 8,
+      "key_parameters": 15,
+      "base_specification_fields": 0,
+      "fda_safety_or_premarket_records": 2,
+      "direct_model_papers": 1,
+      "unknowns": 5,
+      "live": {
+        "slug": "ge-b125m",
+        "url": "https://medradar.icu/flagship/ge-b125m",
+        "deployment": "not_deployed",
+        "http": null,
+        "note": "new research dossier; production route not probed or claimed"
+      },
+      "research_class": "verified_basic_dossier",
+      "tested_software": "EK-Pro v14 / VSP 3.0",
+      "current_us_software": "VSP4 ATO / K242562"
     }
   ]
 }
