@@ -158,6 +158,49 @@ def pricing_page(kind: str = "", maker: str = "", q: str = "") -> str:
     )
 
 
+_SURG_FLAG_DIR = Path(__file__).resolve().parents[2] / "docs" / "data" / "surgical-flagships"
+
+
+def _surgery_flagships_html() -> str:
+    """Kimi surgical-flagship research batch (PR #2237, 10 products) rendered as collapsible cards."""
+    files = sorted(_SURG_FLAG_DIR.glob("*.json")) if _SURG_FLAG_DIR.is_dir() else []
+    if not files:
+        return ""
+    cards = []
+    for fp in files:
+        try:
+            d = json.loads(fp.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            continue
+        if not isinstance(d, dict):
+            continue
+        ident = d.get("identity") if isinstance(d.get("identity"), dict) else {}
+        kps = [k for k in (d.get("key_parameters") or []) if isinstance(k, dict)]
+        srcs = [x for x in (d.get("sources") or []) if isinstance(x, dict)]
+        regs = [r for r in (d.get("regulatory") or []) if isinstance(r, dict)]
+        ks = " / ".join(str(r.get("k_number") or "") for r in regs if r.get("k_number"))
+        params = "；".join(
+            f"{k.get('parameter_name_zh') or k.get('parameter_name_en') or '参数'}：{k.get('value')}"
+            for k in kps[:2])
+        links = "".join(
+            f'<li><a href="{_e(x.get("url"))}" target="_blank" rel="noopener noreferrer">{_e(x.get("title") or x.get("id") or "来源")} ↗</a></li>'
+            for x in srcs[:3] if str(x.get("url") or "").startswith("http"))
+        cards.append(
+            '<details class="card" style="margin:10px 0"><summary><b>'
+            f'{_e(d.get("title_zh") or d.get("slug") or fp.stem)}</b>'
+            f'<span class="small muted"> · {_e(ident.get("manufacturer") or "")}'
+            f' · {len(srcs)} 条来源 · {len(kps)} 项参数</span></summary>'
+            f'<p class="small muted">{_e(d.get("title_en") or "")}</p>'
+            f'<p class="small"><b>注册证据</b>：{_e(ks or "—")} · <b>参数</b>：{_e(params or "—")}</p>'
+            + (f'<p class="small"><b>证据来源</b></p><ul class="small">{links}</ul>' if links else "")
+            + '</details>')
+    if not cards:
+        return ""
+    return ('<div class="showcase-section-kicker">外科旗舰技术档案（研究批次 2026-12-23 · 10 款）</div>'
+            '<p class="small muted">协作侧外科旗舰研究：每款含注册编号、关键参数、来源链接与证据边界（点开查看）。</p>'
+            + "".join(cards))
+
+
 def surgery_page() -> str:
     dirs = (_load("surgical-directions.json", {}) or {}).get("directions") or []
     deep = (_load("surgical-deep-dives.json", {}) or {}).get("products") or []
@@ -192,5 +235,6 @@ def surgery_page() -> str:
         '<div class="card" style="overflow-x:auto"><table><thead><tr><th>方向</th><th>类别</th><th>成熟度</th><th>主要玩家</th>'
         '<th>代表产品</th><th>FDA 码</th><th>技术焦点</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
         '<div class="showcase-section-kicker">首批深档（10 个产品/产品族）</div>' + "".join(cards) +
+        _surgery_flagships_html() +
         '<div class="dir-note"><a href="/claims">声明核查</a> · <a href="/pricing">价格记录</a> · <a href="/directory">产品与企业</a></div>'
     )
