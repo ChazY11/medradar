@@ -628,7 +628,19 @@ def _fleet_media_visual(slug: str, *, detail: bool = False):
         cap = str(im.get("caption_zh") or "官方产品图")
         page = str(im.get("source_page") or im.get("source_url") or "")
         if detail:
-            return ('<div class="fv-cover fv-official"><img class="fp-detail-cover fp-official-cover" src="' + _e(src) + '" alt="' + _e(alt) + '" loading="eager" decoding="async"><p class="fp-small fv-cover-caption">' + _e(cap) + (' <a href="' + _e(page) + '" target="_blank" rel="noopener noreferrer">官方来源 ↗</a>' if page else '') + '</p></div>')
+            # PHASE II: a handful of fleet media indexes carry two approved images — show both (main + thumbs)
+            # instead of silently dropping the second one.
+            thumbs = []
+            for _im in (idx.get("images") or []):
+                _rel = str((_im or {}).get("file") or "").strip() if isinstance(_im, dict) else ""
+                if not _rel or _rel == rel:
+                    continue
+                if not (_repo_root() / "docs" / "flagship-fleet" / str(slug) / _rel).is_file():
+                    continue
+                _name = Path(_rel).name
+                thumbs.append('<img src="/flagship/assets/media/' + _e(str(slug)) + '/' + _e(_name) + '" alt="' + _e(str(im.get("alt_zh") or im.get("caption_zh") or (_name + " 官方图"))) + '" loading="lazy" decoding="async" style="height:56px;width:auto;border:1px solid #d7e3f2;border-radius:3px;margin:6px 6px 0 0">')
+            _gal = ('<div class="fp-gallery-thumbs">' + "".join(thumbs) + '</div>') if thumbs else ''
+            return ('<div class="fv-cover fv-official"><img class="fp-detail-cover fp-official-cover" src="' + _e(src) + '" alt="' + _e(alt) + '" loading="eager" decoding="async">' + _gal + '<p class="fp-small fv-cover-caption">' + _e(cap) + (' <a href="' + _e(page) + '" target="_blank" rel="noopener noreferrer">官方来源 ↗</a>' if page else '') + '</p></div>')
         return '<img class="fp-cover-img fp-official-card" src="' + _e(src) + '" alt="' + _e(alt) + '" loading="lazy" decoding="async">'
     return None
 
@@ -2364,6 +2376,52 @@ def _g_page_locators(pkg):
         out += '<h3>官方记录页</h3><ul class="fp-unknowns">' + "".join(records) + "</ul>"
     return out or '<p class="fp-muted">当前技术档案尚未登记可用的 PDF 物理页定位；请以原始文件与官方记录页为准。</p>'
 
+_FLAGSHIP_CATALOG_CACHE: list | None = None
+
+
+def _flagship_catalog_meta() -> list:
+    """Every published flagship with slug/title/category, cached per process (used for related links)."""
+    global _FLAGSHIP_CATALOG_CACHE
+    if _FLAGSHIP_CATALOG_CACHE is not None:
+        return _FLAGSHIP_CATALOG_CACHE
+    out = []
+    try:
+        for r in _portfolio():
+            fid = str(r.get("file") or "")
+            slug = SLUGS.get(fid, "")
+            if not slug or not _is_published_fid(fid):
+                continue
+            data = _load(fid) or {}
+            pkg = _pkg(fid) or {}
+            ident = _identity(data) if isinstance(data, dict) else {}
+            if not ident and isinstance(pkg.get("identity"), dict):
+                ident = pkg.get("identity") or {}
+            title = str((r.get("title_zh") if isinstance(r, dict) else None) or data.get("title_zh") or pkg.get("title_zh") or fid)
+            out.append({"fid": fid, "slug": slug, "cat": category_for(fid, ident), "title": title,
+                        "curated": fid in _PRODUCT_CATEGORY})
+    except Exception:  # noqa: BLE001 - related links are additive
+        out = []
+    _FLAGSHIP_CATALOG_CACHE = out
+    return out
+
+
+def _related_flagships_html(name: str, category: str) -> str:
+    pairs = []
+    for m in _flagship_catalog_meta():
+        if m["fid"] == name or m["cat"] != category:
+            continue
+        pairs.append(m)
+    pairs.sort(key=lambda m: (0 if m["curated"] else 1, m["slug"]))
+    if not pairs:
+        return ""
+    items = "".join('<a class="fp-card" style="padding:10px 12px;display:block;text-decoration:none" href="/flagship/' + _e(m["slug"]) + '">'
+                    '<span class="fp-small" style="display:block;color:var(--fp-muted)">' + _e(m["cat"]) + '</span>'
+                    '<b style="font-size:14px">' + _e(_g_clip(m["title"], 44)) + ' →</b></a>' for m in pairs[:6])
+    return ('<section id="fp-related" style="margin:26px 0 0"><h2 style="font-size:20px">同领域其他旗舰档案</h2>'
+            '<p class="fp-small" style="color:var(--fp-muted)">领域：' + _e(category) + ' · 共 ' + str(len(pairs)) + ' 款其他已公开档案，按精选优先展示前 6 款</p>'
+            '<div class="fp-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px">' + items + '</div></section>')
+
+
 def generic_product_html(name: str) -> str:
     from .pages import layout
     data = _load(name)
@@ -2633,7 +2691,8 @@ def generic_product_html(name: str) -> str:
     sidebar = "".join(f'<a href="#{sid}">{_e(label)}</a>' for sid, _, _, label, _ in sections)
     toc = f'<aside class="fp-side" aria-label="本页目录"><b>本页目录</b>{sidebar}</aside>'
     body_parts = [_g_section(sid, kicker, heading, inner) for sid, kicker, heading, _, inner in sections]
-    body_sections = '<div class="fp-main" id="fp-main">' + "".join(body_parts) + '</div>'
+    body_sections = ('<div class="fp-main" id="fp-main">' + "".join(body_parts)
+                    + _related_flagships_html(name, category) + '</div>')
     content = (hero + f'<div class="fp-mobile-toc"><details><summary>本页目录 / 章节</summary>{sidebar}</details></div>'
                + '<div class="fp-layout">' + toc + body_sections + '</div>'
                + '<button type="button" id="fp-back-top" class="fp-back-top" aria-label="返回页面顶部">↑ 顶部</button>')
