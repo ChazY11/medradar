@@ -248,6 +248,10 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:24px 0 36px;colo
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* PHASE II (2026-12-23): touch-target hit areas — inline links 21–25px and daily <summary> 30px at 390px. */
+main a{padding-top:5px;padding-bottom:5px}
+main summary,details.reading-src>summary{padding-top:5px;padding-bottom:5px}
 """
 
 

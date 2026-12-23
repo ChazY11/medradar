@@ -1,0 +1,168 @@
+{
+  "schema": "medradar.phase2.claim-verification.v1",
+  "generated_at": "2026-12-23",
+  "claims": [
+    {
+      "id": "C-01",
+      "product": "Ethicon HARMONIC 1100",
+      "vendor_claim": "Energy 按钮可用于≤5 mm 血管；Advanced Hemostasis 按钮可用于≤7 mm 大血管",
+      "source": "FDA K200841 510(k) Summary Device Description (p1)",
+      "verify": "已被直接证据证实",
+      "evidence": "K200841 明确写出 Energy button ≤5mm；Energy with Advanced Hemostasis ≤7mm，并说明后者切割速度降低、止血优先。K254196 延续同一描述。",
+      "remaining": "需核对最新 IFU 与 K254196 适应证全文；5/7mm 是否适用于所有组织类型仍需原文。"
+    },
+    {
+      "id": "C-02",
+      "product": "Ethicon HARMONIC 1100",
+      "vendor_claim": "Adaptive Tissue Technology（ATT）可识别并监测器械、调节功率，并提供声音反馈",
+      "source": "FDA K121550（HARMONIC ACE + ATT, 2012）、K133314（HARMONIC FOCUS + ATT, 2013）510(k) Summary；K200841/K254196（HARMONIC 1100）",
+      "verify": "已被直接证据证实（机制/功能层面）",
+      "evidence": "K121550/K133314：ATT 是 power output algorithm；器械 EEPROM 存储识别/使用/操作参数，发生器读取；发生器监测刀头频率以判断热状态，与 EEPROM 值比较；当刀头与组织垫间组织极少/无组织时降低功率/电流并发出次级高频提示音。K200841/K254196 对 HARMONIC 1100 描述为发生器识别/监测器械、调制功率、提供声音反馈。",
+      "remaining": "响应曲线、频率/温度阈值、最大功率、GEN11 与早期 ATT 的版本差异未公开；需第三方实验与 Data on File。"
+    },
+    {
+      "id": "C-03",
+      "product": "Ethicon HARMONIC 1100",
+      "vendor_claim": "改良的 ATT 算法主动控制刀头热量，降低最高刀头温度，可能保护周围组织",
+      "source": "J&J MedTech 官方 HARMONIC 1100 页面（2026 检索）",
+      "verify": "有部分证据支持 / 厂商宣传成分",
+      "evidence": "监管摘要只描述 ATT 调节功率的功能；官方页面引用内部 memo（Windchill #500660262）支持温度声明，未提供公开实验数据。",
+      "remaining": "需要第三方热损伤实验、刀头温度测量、与竞品头对头；算法是否变更需版本说明。"
+    },
+    {
+      "id": "C-04",
+      "product": "Ethicon ENSEAL X1",
+      "vendor_claim": "可封合/离断≤7 mm 血管与血管束；杆可 360° 旋转",
+      "source": "FDA K201066 510(k) Summary Device Description & Indications",
+      "verify": "已被直接证据证实",
+      "evidence": "K201066 明确：vessels up to and including 7 mm；shaft can be rotated 360°；单患者使用；仅兼容 GEN11 软件 2016-1+。",
+      "remaining": "闭合时间、爆裂压、热扩散无公开数值；J&J 官方 page 403 需后续获取。"
+    },
+    {
+      "id": "C-05",
+      "product": "Covidien LigaSure Maryland",
+      "vendor_claim": "可封合≤7 mm 血管（Maryland Jaw LF19XX）",
+      "source": "FDA K170869/K261070；Stryker 再处理 LigaSure Maryland IFU CF-2080.1F Rev G",
+      "verify": "已被直接证据证实",
+      "evidence": "K170869/K261070 与再处理 IFU：LF1923/LF1937/LF1944 适用于≤7 mm 血管（动脉和静脉）、组织束、淋巴管；再处理 IFU 明确不得用于输卵管绝育/凝固、不得用于>7 mm 血管。",
+      "remaining": "不同亚型（Thoracic/XP/RAS）不能混用；需核对各型号适应证。"
+    },
+    {
+      "id": "C-06",
+      "product": "Covidien LigaSure RAS Maryland",
+      "vendor_claim": "封合≤7 mm 血管；爆裂压 360 mmHg（3 倍收缩压）",
+      "source": "Medtronic 官方 LigaSure RAS Maryland info sheet (加拿大)",
+      "verify": "7mm 已被直接证据证实（K261070 在案）；360 mmHg 仅存在厂商资料",
+      "evidence": "K261070（2026-09-15）确认 LigaSure RAS Maryland Jaw；360 mmHg 声明来自官方信息单并附引用，未见公开原始测试报告或独立研究。",
+      "remaining": "要求厂家提供测试方法（血管类型/压力/样本量）或做独立爆裂压测试。"
+    },
+    {
+      "id": "C-07",
+      "product": "Olympus THUNDERBEAT Type S",
+      "vendor_claim": "可封合/切割≤7 mm 血管、组织束与淋巴组织",
+      "source": "FDA K254056 510(k) Summary Device Description",
+      "verify": "已被直接证据证实",
+      "evidence": "K254056：Type S hand instrument ... sealing, cutting, grasping and dissecting vessels, tissue bundles, and lymphatic tissue up to 7mm；20/35/45cm。",
+      "remaining": "超声频率、双极功率、输出模式参数未公开。"
+    },
+    {
+      "id": "C-08",
+      "product": "Olympus THUNDERBEAT II",
+      "vendor_claim": "具备三种输出模式，新增 ULTRASONIC 模式，可用于需要无双极能量的精细分离",
+      "source": "Olympus 2025-10-21 新闻稿；FDA K252150 设备名",
+      "verify": "有部分证据支持",
+      "evidence": "K252150 设备名包含 THUNDERBEAT II Shears with Ultrasonic Mode；新闻稿称三种输出模式；尚未从 K252150 全文中逐项核实模式定义与适应证。",
+      "remaining": "提取 K252150 完整输出模式/适应证表；确认 7mm 封合是否适用于 II。"
+    },
+    {
+      "id": "C-09",
+      "product": "Covidien Signia Circular + Tri-Staple",
+      "vendor_claim": "首个覆盖消化道全程的 intelligent circular stapling option，提供 real-time intelligence 和更高精度",
+      "source": "Medtronic 2025-11-25 新闻稿",
+      "verify": "仅存在厂商宣传",
+      "evidence": "新闻稿为限范围上市（limited launch）；FDA 记录仅显示 Signia 圆形适配器（K182475/K240881）和 Tri-Staple 圆形钉仓（K221629/K253527）许可；未找到公开的传感/反馈机制或独立临床数据。",
+      "remaining": "“intelligence”的硬件/算法定义、是否有传感反馈、临床终点数据均需厂家技术资料。"
+    },
+    {
+      "id": "C-10",
+      "product": "Covidien Sonicision 7",
+      "vendor_claim": "无线（cordless）、电池供电超声分离器；发生器可复用 150 例、电池 200 例",
+      "source": "FDA K212301 510(k) Summary；Medtronic sustainability information sheet",
+      "verify": "无线/电池供电已被直接证据证实；150/200 次属厂商资料",
+      "evidence": "K212301：hand-held, battery-powered device；reusable generator + reusable battery + single-use dissector。150/200 次来自 Medtronic 官方 sustainability 表，不是监管结论。",
+      "remaining": "发生器和电池寿命需独立复核；与 HARMONIC/THUNDERBEAT 的独立对照缺失。"
+    },
+    {
+      "id": "C-11",
+      "product": "Ethicon ECHELON 3000/4000",
+      "vendor_claim": "最先进的手术吻合器；最安全的钉线；3D Stapling Technology 更均匀",
+      "source": "J&J MedTech ECHELON 3000 产品页 / ECHELON 4000 宣传",
+      "verify": "仅存在厂商宣传",
+      "evidence": "FDA K241629/K241630/K243276 确认 ECHELON 3000/4000/LINEAR 与 3D reloads 已获许可；未找到“最安全/最均匀”的独立随机对照或公开试验数据。",
+      "remaining": "要求厂家提供钉线漏/出血率的对照数据；独立验证 ECHELON 3D vs Tri-Staple vs SureForm。"
+    },
+    {
+      "id": "C-12",
+      "product": "CONMED AirSeal",
+      "vendor_claim": "无阀穿刺器设计保证连续 CO2 气流并同步排烟，提供稳定的气腹压力与清晰术野",
+      "source": "CONMED official eIFU AS-IFS-IFU-compressed.pdf；FDA K230239/K211104/K190303/K172516",
+      "verify": "有部分证据支持（厂商说明+监管许可）",
+      "evidence": "官方 IFU：用于内镜操作充气扩张、维持气密通道与排烟；设备测量腔内压与设定 nominal pressure 比较，自动放气降超压；压力上限 30 mmHg（腹镜），推荐 ≤15 mmHg（腹镜/结直肠/儿科）、≤10 mmHg（胸镜）；流量 4–10 L/min（腹镜/结直肠）、1–3 L/min（胸镜）；模式 AirSeal/Smoke Evacuation/Standard Insufflation/Pediatric AirSeal。",
+      "remaining": "IFU 为准；临床获益仍需独立 RCT/成本效果（现有 SR 结果混合）；2026 AirSeal ports 过压/放气召回后续。"
+    },
+    {
+      "id": "C-13",
+      "product": "Intuitive SureForm 30 Curved-Tip / Vessel Sealer Curved",
+      "vendor_claim": "机器人专用吻合器/血管闭合器；扩展 da Vinci 机器人手术器械组合",
+      "source": "FDA K263008/K241638/K222839/K250674",
+      "verify": "已被直接证据证实（许可与型号存在）",
+      "evidence": "K263008（2026-11-18）8mm SureForm 30 Curved-Tip；K250674（2025-06-13）Vessel Sealer Curved；K222839（2023-03-16）SureForm 45/60 等。",
+      "remaining": "使用次数/器械寿命、兼容系统矩阵、性能对照未公开。"
+    },
+    {
+      "id": "C-14",
+      "product": "Ethicon ECHELON 4000 / 3D",
+      "vendor_claim": "3D Stapling Technology；最安全的钉线（most secure staple line yet）",
+      "source": "J&J MedTech surgical stapling 页面（2026 检索）；FDA K241630",
+      "verify": "部分证据支持（结构层面）/ 厂商宣传（最安全）",
+      "evidence": "K241630：六排交错钉，第 1/2/5/6 排为 3D 钉，第 3/4 排为传统 2D B-form；钉线约 60mm、切割线约 57mm；未见独立对照的钉线漏/出血率数据支持“最安全”。",
+      "remaining": "要求厂家提供钉线漏/出血率的对照数据；核实 3D 钉成型几何与组织厚度匹配表；独立比较 ECHELON 3D vs Tri-Staple 2.0 vs SureForm。"
+    },
+    {
+      "id": "C-15",
+      "product": "CONMED AirSeal",
+      "vendor_claim": "连续压力调节与烟雾排出，改善腹腔镜手术结果",
+      "source": "CONMED 官方 FAQ；PubMed 42972336（2026 系统评价）、42260479（2026 RARP 回顾性）",
+      "verify": "有部分证据支持 / 不同研究结果存在差异",
+      "evidence": "系统评价 21 项研究（10 RCT/11 非随机，2,804 例）：部分疼痛指标改善（5 项肩痛、3 项 24h 总体疼痛）；18 项手术时长研究中 13 项未见缩短；住院时间相似、并发症相当；无成本效果分析。RARP 749 例回顾性：AirSeal 组手术时间 183 vs 217 min，高级别并发症更低。",
+      "remaining": "需要高质量 RCT 与成本效果研究；烟雾排出效率尚无统一独立测量；原厂召回（2026 AirSeal ports 过压/放气）需跟进。"
+    },
+    {
+      "id": "C-16",
+      "product": "Intuitive SureForm / EndoWrist Stapler",
+      "vendor_claim": "全腕式可关节机器人吻合器；多排交错钛钉；钉仓颜色对应不同钉腿长度/组织厚度",
+      "source": "FDA K222839；PMDA 添付文書 8mm SureForm 30 Reload（2026年1月第6版）",
+      "verify": "已被直接证据证实（结构层面）",
+      "evidence": "K222839：全腕式可关节、仅 da Vinci Xi/X；SureForm 60 6排90钉 2.5–4.6mm；45 6排66钉 2.0–4.6mm；8mm SureForm 30 4排34钉 2.0–3.5mm；Ti3Al2.5V。PMDA：成型钉高与未成型钉高（如60白2.5→1.0mm等）；禁忌含主动脉/可压缩实质脏器/坏死缺血/未控制主要血管/骨硬组织；兼容 Xi/X/5/SP。",
+      "remaining": "临床性能对比（vs ECHELON/Signia）与公开单价；钉仓相关召回（8mm 30 Curved-Tip 等）后的纠正措施需跟踪。"
+    },
+    {
+      "id": "C-17",
+      "product": "Ethicon ENSEAL X1",
+      "vendor_claim": "Powered by GEN11 Generator, Adaptive Tissue Technology continuously delivers energy intelligently and efficiently in ENSEAL X1 Tissue Sealers",
+      "source": "J&J MedTech ENSEAL X1 Straight Jaw 页面（2026 检索，脚注 β 引 Ethicon 数据档案 memo 500645881B / 173804-210414）；FDA K201066（2021-01-22）",
+      "verify": "仅存在厂商资料／待验证",
+      "evidence": "J&J 页面把 Adaptive Tissue Technology algorithm 与 GEN11 绑定并引用内部 Data on File；K201066 为 ENSEAL X1 Curved Jaw 25/37/45cm 的清关函/适应证，未提供阻抗、温度或能量控制算法细节；未找到独立论文/监管文件描述 ENSEAL X1 的具体控制算法。",
+      "remaining": "向厂家索取 Data on File 或能证明算法机制的公开资料；独立测量不同组织下输出功率/阻抗/温升；核对 GEN11 软件版本与 ATT 在 ENSEAL 中的具体实现。"
+    },
+    {
+      "id": "C-18",
+      "product": "Ethicon ENSEAL X1 Curved Jaw vs Medtronic LigaSure XP Maryland",
+      "vendor_claim": "Ethicon 称 ENSEAL X1 爆裂压较 LigaSure Maryland 高 22%（1,055 vs 862 mmHg）；Medtronic 称 LigaSure XP Maryland 较 ENSEAL X1 高 32%。",
+      "source": "J&J ENSEAL X1 官方页面脚注（Data on File 2021）；Medtronic LigaSure XP Maryland 宣传册（internal report RE00442444 Rev A, 2023-01-23）",
+      "verify": "厂商声明冲突 / 不可作为结论",
+      "evidence": "双方均为厂商内部台架/Data on File，未披露完整方法（血管口径、组织来源、盲法、统计）；两项声明方向相反。独立文献（PMID 22447285 猪模型）比较的是旧款 HARMONIC ACE/LigaSure 与新原型，不是这两款当代产品的直接对比。",
+      "remaining": "第三方统一台架（猪动脉 2–3/4–5/5–7mm、n≥30/档、盲法）复现；核对双方原始报告方法；不要用厂商数据做采购结论。"
+    }
+  ]
+}

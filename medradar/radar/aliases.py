@@ -65,14 +65,53 @@ def has_cjk(text: str) -> bool:
 
 
 def lookup(text: str) -> list[dict[str, Any]]:
-    """Aliases whose Chinese name appears in the query, longest match first."""
+    """Company aliases in the query, longest Chinese match first.
+
+    The classic ALIASES table is merged with entity_registry (Chinese short/full/former
+    names, English aliases, pinyin and near-miss spellings). Every hit carries the match
+    reason so the page can say why it answered with that company.
+    """
     query = str(text or "")
-    hits = []
+    hits: list[dict[str, Any]] = []
+    seen: set[tuple[str, str]] = set()
     for chinese, search_as, english in ALIASES:
         if chinese and chinese in query:
+            key = (chinese, search_as)
+            if key in seen:
+                continue
+            seen.add(key)
             hits.append({"chinese": chinese, "search_as": search_as, "english": english,
-                         "length": len(chinese)})
-    return sorted(hits, key=lambda item: -item["length"])
+                         "length": len(chinese), "matched_by": "中文名包含匹配"})
+    try:
+        from .entity_registry import match_company
+        for item in match_company(query):
+            key = (str(item.get("chinese") or ""), str(item.get("search_as") or ""))
+            if key in seen:
+                continue
+            seen.add(key)
+            hits.append(item)
+    except Exception:  # noqa: BLE001 - the classic table must keep working without the registry
+        pass
+    return sorted(hits, key=lambda item: (-int(item.get("score") or 0), -int(item.get("length") or 0)))
+
+
+def company_registered(store: Any, term: str) -> bool:
+    """Does the UDI register hold at least one company whose legal name contains `term`?
+
+    Used by the search router after an alias resolves: Comen, Dräger and many subsidiaries
+    are registered under a single legal name, so `_company_shaped` (which needs a family of
+    two prefix hits) sent them to a device page even though the company dossier existed.
+    """
+    text = str(term or "").strip()
+    if not text:
+        return False
+    try:
+        row = store.conn.execute(
+            "SELECT 1 FROM udi_company WHERE company_name LIKE ? COLLATE NOCASE LIMIT 1",
+            (f"%{text}%",)).fetchone()
+    except Exception:  # noqa: BLE001 - no register, no claim
+        return False
+    return row is not None
 
 
 #: Chinese names for the twenty-one medical specialties FDA classifies devices into. The English

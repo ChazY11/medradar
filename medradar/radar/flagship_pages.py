@@ -695,6 +695,10 @@ def _index_cards(rows, focus="", cat=""):
             tag = '<span class="fp-tag">研究更新中</span>'
             link = '<span class="fp-card-link fp-card-link--muted">尚未发布公开产品页</span>'
             cls = "fp-card fp-card--pending"
+        # PHASE II (research handoff): the fleet batch is an L1 automatic draft, never framed as expert-reviewed.
+        # The existing status tag keeps its wording (tests pin it); the level badge is added beside it.
+        if fid in _FLEET_IDS:
+            tag += '<span class="fp-tag">L1 · 自动核验草稿（未人工复核）</span>'
         visual = _card_visual(fid, slug=slug, title=title)
         model_txt = _g_model_text(ident)
         reg_txt = _clean(ident.get("k_numbers") or ident.get("k_number") or ident.get("pma") or "—")
@@ -2273,7 +2277,7 @@ def generic_product_html(name: str) -> str:
    <p class="fp-hero-company">{_e(company)}</p>
    <h1>{_e(title)}</h1>
    <p class="fp-sub">{_e(title_en)}</p>
-   <p class="fp-small" style="margin:4px 0 0">状态：<b>{_e(status_label)}</b> · 数据核验 {_e(verified)} · {len(sources)} 条原始来源 · 关键参数 {len(kp)} 项 · 技术档案完整保留证据边界</p>
+   <p class="fp-small" style="margin:4px 0 0">状态：<b>{_e(status_label)}</b>{' · <b>L1 · 自动核验草稿（未人工复核）</b>' if name in _FLEET_IDS else ''} · 数据核验 {_e(verified)} · {len(sources)} 条原始来源 · 关键参数 {len(kp)} 项 · 技术档案完整保留证据边界</p>
    <p class="fp-hero-one">{_e(hero_fact)}</p>
    <div class="fp-keygrid">{keygrid}</div>
    <div class="fp-actions"><a class="fp-btn" href="#fp-specs">查看技术参数</a><a class="fp-btn fp-btn--ghost" href="#fp-principle">工作原理与结构</a><a class="fp-btn fp-btn--ghost" href="#fp-evidence">原始证据中心</a><a class="fp-btn fp-btn--ghost" href="/flagship">返回旗舰中心</a><a class="fp-btn" href="/flagship/{_e(slug)}/report.pdf">下载中文报告 PDF ↓</a><button type="button" class="fp-btn fp-btn--ghost" onclick="window.print()">打印本页</button></div>
@@ -2660,6 +2664,15 @@ def redirect_for_device_query(query: str) -> str | None:
         return "/flagship/farawave-31mm"
     if "farawave" in ql and not any(x in ql for x in ("432","m402","nav")):
         return "/flagship?q=farawave-31mm"
+    # PHASE II (2026-12-23): 型号查询（Evita V800 等）在 UDI 注册库里没有同名登记时曾落到「没有找到」，
+    # 而旗舰技术档案里已有该型号。型号来自实体注册表的显式数据，不做猜测。
+    try:
+        from .entity_registry import match_product
+        hits = match_product(q)
+        if hits:
+            return str(hits[0]["href"])
+    except Exception:
+        pass
     return None
 
 def register(router: Any) -> None:
@@ -2694,8 +2707,12 @@ def register(router: Any) -> None:
         from fastapi import HTTPException
         if not re.fullmatch(r"[A-Za-z0-9._-]+", slug or "") or not re.fullmatch(r"[A-Za-z0-9._-]+", filename or ""):
             raise HTTPException(status_code=404, detail="asset not found")
-        p = Path(__file__).resolve().parents[2] / "docs" / "flagship-fleet" / slug / "assets" / filename
-        if not p.is_file():
+        # `.` is in the character class above, so `..` passes the regex. Measured 2026-12-22: slug=".." resolved
+        # to docs/assets/ASSETS.md and p.is_file() was True. Containment is checked on the resolved path instead.
+        root = (Path(__file__).resolve().parents[2] / "docs" / "flagship-fleet").resolve()
+        d = (root / slug / "assets").resolve()
+        p = (d / filename).resolve()
+        if d.parent.parent != root or p.parent != d or not p.is_file():
             raise HTTPException(status_code=404, detail="asset not found")
         media = "image/png" if filename.lower().endswith(".png") else ("image/webp" if filename.lower().endswith(".webp") else "image/jpeg")
         return FileResponse(str(p), media_type=media, headers={"Cache-Control": "public, max-age=86400"})

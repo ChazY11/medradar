@@ -73,7 +73,9 @@ def test_templates_include_required_labels():
 def test_extended_company_catalog_from_001a():
     ids = [c['id'] for c in mr.COMPANY_CATALOG]
     assert len(ids) == len(set(ids)) and len(ids) >= 100
-    assert len(mr.COMPANY_CATALOG) == 21 + len(mr.EXTRA_COMPANY_CATALOG)
+    # PHASE II (2026-12-23): the catalog also picks up companies from the shared entity registry
+    # (科曼, 开立, 联影 …) that are not in the 001A extra list, so it is a superset now.
+    assert len(mr.COMPANY_CATALOG) >= 21 + len(mr.EXTRA_COMPANY_CATALOG)
     # existing 001B IDs stay stable
     for cid in ('mindray','philips','ge_healthcare','medtronic','boston_scientific','abbott','dexcom','draeger','edwards','stryker','siemens_healthineers','bd','baxter','fresenius','masimo','terumo','asahi_int_ecc','microport','nihon_kohden','venus_medtech','peijia'):
         assert cid in ids

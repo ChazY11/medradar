@@ -26,6 +26,9 @@ NAV_MORE = (
     ("/areas", "技术领域", "areas"),
     ("/compare", "公司对比", "compare"),
     ("/lineage", "器械血缘", "lineage"),
+    ("/surgery", "外科频道", "surgery"),
+    ("/claims", "声明核查", "claims"),
+    ("/pricing", "价格记录", "pricing"),
     ("/trials", "在研试验", "trials"),
     ("/sources", "数据覆盖", "sources"),
     ("/radar", "实时雷达", "feed"),
@@ -159,6 +162,27 @@ def directory_body() -> str:
         f'<a class="dir-row" href="/company?q={quote(en)}"><span><b>{_e(cn)}</b><span class="en">{_e(en)}</span></span><span class="go">企业档案 →</span></a>'
         for cn, en in companies
     )
+    # PHASE II (2026-12-23): every company in the shared entity registry is browsable from /directory —
+    # the fixed 10 above were the only names a reader could click without typing.
+    try:
+        from .entity_registry import entities as _registry_entities
+        _seen_cn = {str(cn) for cn, _ in companies}
+        _extra_rows = []
+        for _rec in _registry_entities():
+            _zh = str(_rec["zh"][0])
+            if _zh in _seen_cn:
+                continue
+            _extra_rows.append(
+                f'<a class="dir-row" href="/search?q={quote(_zh)}"><span><b>{_e(_zh)}</b>'
+                f'<span class="en">{_e(_rec["en"][0])}</span></span><span class="go">检索档案 →</span></a>')
+        co_html += "".join(_extra_rows)
+    except Exception:  # noqa: BLE001 - a missing registry leaves the fixed list
+        pass
+    try:
+        from .product_lines import lines_directory_html as _lines_directory_html
+        lines_html = _lines_directory_html()
+    except Exception:  # noqa: BLE001 - a missing product-line map leaves the other sections
+        lines_html = ""
     return f"""
 <div class="dir-head">
   <div class="kicker">Products & Companies · 产品与企业</div>
@@ -169,10 +193,23 @@ def directory_body() -> str:
     <button type="submit">检索</button>
   </form>
 </div>
+<div class="showcase-section-kicker">按产品线浏览 · 中文研发导航</div>
+{lines_html}
 <div class="showcase-section-kicker">按产品品类 · FDA 产品码</div>
 <div class="dir-grid">{cat_html}</div>
 <div class="showcase-section-kicker">按企业 · 集团与法人档案</div>
 <div class="dir-list">{co_html}</div>
+<div class="showcase-section-kicker">按其他维度浏览</div>
+<div class="chips" style="margin-bottom:10px">
+<a class="chip" href="/areas">FDA 医学专业</a>
+<a class="chip" href="/flagship">旗舰产品系列</a>
+<a class="chip" href="/map">技术方向地图</a>
+<a class="chip" href="/answer?q=PMA">监管路径：PMA</a>
+<a class="chip" href="/answer?q=De%20Novo">监管路径：De Novo</a>
+<a class="chip" href="/answer?q=510(k)">监管路径：510(k)</a>
+<a class="chip" href="/answer?q=recall">监管路径：召回</a>
+<a class="chip" href="/daily">每日关注</a>
+</div>
 <div class="dir-note">没有找到你要的产品或企业？可以进入 <a href="/answer">四条线一起查</a>，或查看 <a href="/sources">数据覆盖</a> 了解每个来源覆盖了什么、还缺什么。研究内容在 <a href="/library">研究中心</a>。</div>
 """
 
