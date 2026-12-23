@@ -2,13 +2,16 @@
 
 MedRadar 大外科旗舰产品研究专项。首批目标是建立可复核、可接续的主机—耗材中文技术档案，不追求把尺寸变体凑成数量。
 
-## 首批三款
+## 首批与第二批共六款
 
 | 产品 | 研究价值 | 监管锚点 | 档案 |
 |---|---|---|---|
 | Ethicon GEN11 | HARMONIC + ENSEAL 双能量主机、软件与耗材生态 | K101990 / K141122 / K200841；UDI 20705036013959 | [中文深读](ethicon-gen11/README.md) · [JSON](../data/surgical-flagships/ethicon-gen11.json) |
 | Medtronic Sonicision 7 | 无线超声系统、7/5 mm 双模式、复用件与一次性刀头 | K212301；四种 SCD7A + SCG7 + SCBA | [中文深读](sonicision-7/README.md) · [JSON](../data/surgical-flagships/sonicision-7.json) |
 | Ethicon ECHELON 3000 | 电动吻合器、六型号、GST 钉仓与后续 4000 代际 | K213633 / K241629；NCT05519215 | [中文深读](echelon-3000/README.md) · [JSON](../data/surgical-flagships/echelon-3000.json) |
+| Valleylab LS10 | 单通道 LigaSure 主机、TissueFect、RFID 与成本线索 | K143654；2 个 UDI-DI；PMID 36843794 | [中文深读](valleylab-ls10/README.md) · [JSON](../data/surgical-flagships/valleylab-ls10.json) |
+| Erbe VIO 3 | 通用电外科、模块化 APC、VIO 3/3n 分代 | K190823 / K251108；双 GTIN | [中文深读](erbe-vio-3/README.md) · [JSON](../data/surgical-flagships/erbe-vio-3.json) |
+| Applied Voyant | 三模式主机、器械内置软件、Maryland/Open/Fine 耗材 | K252412 / K222284 / K202818 / K252740；6 个 UDI-DI | [中文深读](applied-voyant/README.md) · [JSON](../data/surgical-flagships/applied-voyant.json) |
 
 ## 读法
 
@@ -26,10 +29,10 @@ MedRadar 大外科旗舰产品研究专项。首批目标是建立可复核、�
 ## 验收
 
 ```bash
-python3 verifier/v18/verify.py
+python3 verifier/v19/verify.py
 ```
 
-验收历史位于 `verifier/runs/surgical-flagships-v18.log`，包括失败基线和最终复核。本轮为自审，不声称独立验收。
+验收历史位于 `verifier/runs/surgical-flagships-v18.log` 与 `verifier/runs/surgical-flagships-v19.log`，包括失败基线和最终复核。本轮为自审，不声称独立验收。
 
 ## 发布边界
 
