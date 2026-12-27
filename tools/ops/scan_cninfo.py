@@ -103,13 +103,23 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
 
+    # `report` 是失败账本：全部请求都失败时 `collect()` 返回空列表，和「今天真的没有器械公告」
+    # 长得一模一样；只有拿到分母与失败明细才能区分。见 cninfo.collect 的 docstring。
+    report: dict[str, object] = {}
     events = cninfo.collect(days=args.days, limit=args.limit, max_pages=args.pages,
                             workers=args.workers,
                             company_every=args.company_every,
                             cadence_path=(Path(os.environ.get("MEDRADAR_RADAR_DIR", "/srv/medradar/data/radar"))
-                                          / "cache" / "cadence.json"))
+                                          / "cache" / "cadence.json"),
+                            report=report)
+    failures = dict(report.get("failures") or {})
+    requests = int(report.get("requests") or 0)
     if cninfo.LAST_CADENCE_NOTE:
         print(f"  {cninfo.LAST_CADENCE_NOTE}")
+    for where, why in list(failures.items())[:6]:
+        print(f"    ! {where}：{why}")
+    if len(failures) > 6:
+        print(f"    ! …另有 {len(failures) - 6} 个请求失败")
     live = sum(1 for e in events if e.discovery_phase == "live")
     kinds: dict[str, int] = {}
     for event in events:
@@ -122,27 +132,47 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     from medradar.intelligence.events.store import EventStore
-
-    run_id = f"{SOURCE_ID}:{_now()}"
-    counts = record_observations(args.store, events, run_id=run_id)
-    print(f"  观测层: 新增 {counts['inserted']} · 已存在 {counts['updated']}")
-    with EventStore(args.store) as store:
-        result = store.upsert_many(dedupe(events), source_id=SOURCE_ID)
-        print(f"  事件层: 新增 {result['inserted']} · 更新 {result['updated']}")
-
     from medradar.radar.ledger import ObservationLedger
 
+    run_id = f"{SOURCE_ID}:{_now()}"
+    # 全部请求都失败 ≠ 看过了没有公告。巨潮第 174 轮见过 429，整站 500 也不是设想；
+    # 旧路径无条件 note_source_success，于是「读不到」被写成 consecutive_failures=0、found=0 的健康运行。
+    # 这正是 DATA_STRATEGY §2c 点名的静默零条。
+    unreadable = requests > 0 and len(failures) >= requests
+    # 台账先开：`observation` 表由 ObservationLedger 建（schema 的唯一来源）。先写观测再开台账，
+    # 在一个新库上会 `no such table: observation` 崩掉（scan_cn_media 在 /tmp 空库上实测过）。
     with ObservationLedger(args.store) as ledger:
+        # ensure_source 必须在 note_source_failure 之前：后者只 UPDATE source_state，
+        # 没有这一行时连续失败计数会加在一个不存在的源上。
         ledger.ensure_source(SOURCE_ID, label="巨潮资讯网 A 股公告（A 网络·中国）",
                              adapter_version="events/cninfo.py@174",
                              cadence_hours=6, access_state="ENABLED",
                              access_reason="cninfo full-text announcement query, no key required")
-        ledger.note_source_success(SOURCE_ID, run_id=run_id, observed_update=bool(counts["inserted"]))
-    print(f"  台账: 已登记 {SOURCE_ID} 并记一次成功")
+        if failures:
+            first = next(iter(failures.items()))
+            ledger.note_source_failure(
+                SOURCE_ID, run_id=run_id,
+                message=(f"{len(failures)}/{requests} 个请求失败；首个 {first[0]}: {first[1]}")[:500])
+        if unreadable:
+            print(f"  台账: {len(failures)}/{requests} 个请求全部失败 —— 记一次失败，不记成功")
+            return 1  # 非零退出：链上的 step 才会把它记成 ok=false / FAILED+1
+        counts = record_observations(args.store, events, run_id=run_id)
+        print(f"  观测层: 新增 {counts['inserted']} · 已存在 {counts['updated']}")
+        with EventStore(args.store) as store:
+            result = store.upsert_many(dedupe(events), source_id=SOURCE_ID)
+            print(f"  事件层: 新增 {result['inserted']} · 更新 {result['updated']}")
+        if failures:
+            # 部分失败：读到的那部分照常入库，但不宣称整体成功（不能把 consecutive_failures 清零）。
+            ledger.note_source_observed(SOURCE_ID, run_id=run_id)
+        else:
+            ledger.note_source_success(SOURCE_ID, run_id=run_id,
+                                       observed_update=bool(counts["inserted"]))
+    if failures:
+        print(f"  台账: 已登记 {SOURCE_ID}，{len(failures)}/{requests} 个请求失败、其余仍有产出")
+    else:
+        print(f"  台账: 已登记 {SOURCE_ID} 并记一次成功")
     return 0
 
 
 if __name__ == "__main__":
     sys.exit(main())
-    if cninfo.LAST_CADENCE_NOTE:
-        print(f"  {cninfo.LAST_CADENCE_NOTE}")

@@ -249,9 +249,11 @@ FAILURE_KIND_LABEL = {
 #: 于是这份映射成为**唯一来源**，运维工具反过来引用它，不再各存一份。
 NETWORKS: dict[str, list[str]] = {
     "A 商业与战略": ["sec_edgar", "hkex_news", "cninfo_announcements"],
+    # `cn_media_qixieke`（2026-12-19）：B 网络里第一条**中文**行业媒体。此前八条里七条是英文 RSS/厂商站，
+    # 中国器械行业的中文报道在这张图上等于空白。
     "B 媒体与长尾": ["draeger_official", "philips_official",
                      "news_medtechdive", "news_mdo", "news_prnews_health", "news_devicetalks", "news_mpo",
-                     "news_odt"],
+                     "news_odt", "cn_media_qixieke"],
     "C 监管": ["openfda_device", "openfda_recall", "openfda_pma", "openfda_maude",
                "openfda_510k", "mhra_alerts", "bfarm_fsn", "mhra_fsn", "fda_device_alerts"],
     "D 科研与临床": ["crossref", "openalex", "europepmc", "pubmed", "nih_reporter", "preprints"],

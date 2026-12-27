@@ -168,6 +168,14 @@ step fda_device_alerts "$PY" -m medradar.intelligence.events.scan_notices fda_de
 # Round 176: B 网络此前只有三个各自写死的抓取器（合计 13 条事件）。行业媒体 RSS 带真实 pubDate，
 # 这一路能算延迟。GDELT 对本出口 IP 持续 429（限流按 IP），MassDevice/Fierce 403/522——都不用。
 step rss_media "$PY" tools/ops/scan_rss_media.py --limit 30 --store "$DB"
+# 2026-12-19：B 网络此前只有英文 RSS（MPO/ODT/DeviceTalks）与三个厂商站，**中文行业媒体一条都没有**。
+# `medradar/intelligence/events/cn_media.py`（第 1358 号合入）能从器械之家首页取到 15 条中文标题、
+# 判出 5 条事件（美敦力 CEO 加大并购 / 影像巨头中国区裁员 / 迈瑞最新回应 / 佗道医疗牵手南大 / 器械巨头总部裁员），
+# 但扫描链里没有任何一步调用它——`radar.db` 里这条车道的事件数是 **0**。
+# 一个只在你手工 import 时才产出的解析器不是一条来源。接进同一个两小时节拍：
+# 首页 1 个请求 + 仅对命中交易词的 3–4 篇抓正文取日期（实测全程 ~6 秒）。
+# 时间口径：列表页没有时间，取不到正文日期就留空（精度 unknown），绝不拿今天顶上。
+step cn_media "$PY" tools/ops/scan_cn_media.py --limit 40 --store "$DB"
 cadence_gate news_mdo news && step news "$PY" tools/ops/scan_news_leads.py --store "$DB"
 # Round 128: D 网络（科研）此前"有数据无事件"。NIH 资助记录在观测表里本来就采着，这一步把它变成事件——
 # 谁拿到钱、做什么器械方向。窗口不做日期过滤：观测表里最新的一批就是新的，重复的由事件 id 幂等吃掉。

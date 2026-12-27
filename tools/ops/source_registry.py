@@ -52,6 +52,13 @@ EVENT_SOURCES = {
         "covers": "DeviceTalks RSS → B 网络（器械行业访谈/产业动态）",
         "evidence": "round 176 实测：feed 200、3 条条目；过滤后 2 条（Olympus Endotherapy GM、Zimmer Biomet AI/robotics）",
     },
+    "cn_media_qixieke": {
+        "adapter": "medradar/intelligence/events/cn_media.py + tools/ops/scan_cn_media.py",
+        "covers": "器械之家（qixieke.com）首页 → B 网络里第一条中文行业媒体（英文 RSS 之外的主动披露线索）",
+        "evidence": "2026-12-19 实测：首页 15 条中文标题、判出 5 条事件（美敦力 CEO 加大并购 / 影像巨头中国区裁员 / "
+                    "迈瑞最新回应 / 佗道医疗牵手南大 / 器械巨头总部裁员 304 人），其中 live 1 条；"
+                    "列表页没有时间，只对命中交易词的标题抓正文取日期，取不到就留空（精度 unknown）",
+    },
     "cninfo_announcements": {
         "adapter": "medradar/intelligence/events/cninfo.py + tools/ops/scan_cninfo.py",
         "covers": "巨潮资讯网 A 股公告 → A 网络里第一条中国来源（SEC 美国、披露易香港之外）",
