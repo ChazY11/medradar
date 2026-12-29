@@ -15,6 +15,7 @@ from pathlib import Path
 import sys
 
 from medradar.intelligence.events import cadence
+from medradar.intelligence.events.repair_debt import inspect_repair_debt
 
 
 def read_config(path: Path) -> dict | None:
@@ -53,6 +54,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config", default="deploy/intel/cadence.toml")
     parser.add_argument("--gate", default="",
                         help="给壳脚本用的闸门：读配置决定这个源本轮跑不跑。退出码 0=跑 · 3=跳过")
+    parser.add_argument("--store", default="", help="radar.db；repair-debt 探针只读此库")
+    parser.add_argument("--repair-debt", action="store_true",
+                        help="cadence 想跳过时检查可重建的存量债；有债则本轮强制跑并留痕")
     args = parser.parse_args(argv)
 
     path = cadence.store_path(args.base or None)
@@ -76,7 +80,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.gate:
         config = read_config(Path(args.config)) or {}
         every = int(config.get(args.gate, 1))
-        decision, note = cadence.should_run(args.gate, every=every, path=path)
+        force_reason = ""
+        if args.repair_debt and every > 1:
+            store = args.store or str(path.parent.parent / "radar.db")
+            try:
+                debt = inspect_repair_debt(store, args.gate)
+                if debt["repairable_rows"] > 0:
+                    rules = ",".join(f"{key}={value}" for key, value in debt["rules"].items())
+                    force_reason = f"{debt['repairable_rows']} rows; {rules}"
+            except Exception as exc:  # gate failure = run, matching the shell contract
+                force_reason = f"probe failed: {type(exc).__name__}"
+        decision, note = cadence.should_run(args.gate, every=every, path=path,
+                                             force_reason=force_reason)
         print(f"  {note}")
         return 0 if decision else 3
 

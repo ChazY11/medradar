@@ -68,6 +68,9 @@ PYEOF
 # 判定本身仍然只有一份实现（tools/ops/source_cadence.py → medradar/.../cadence.py）。
 #
 # 退出码 0 = 跑，3 = 跳过；其它码照旧视为失败（不要把它当成"跳过"吞掉）。
+# 降频只适用于常规发现；若库内存在确定性可重建的存量修复债（例如专利授权日
+# 已知但证据日期为空、NIH 项目号可派生但 stored canonical 为空），本轮强制跑，
+# 修清后自动恢复节奏。探针只读数据库，失败也照跑，不能把治理故障变成少采。
 cadence_gate() {
   name=$1
   # 账本按**步骤名**统计（step 的第一个参数），闸门按**配置名**判断（cadence.toml 的键）。
@@ -75,11 +78,15 @@ cadence_gate() {
   # 第 272 轮实测：跳过记录写成闸门名，于是 events_status 里 `news`/`patents` 仍然「停摆」。
   label=${2:-$1}
   "$PY" "$REL/tools/ops/source_cadence.py" --gate "$name" \
-      --config "$REL/deploy/intel/cadence.toml" >> "$WORK/cadence.log" 2>&1
+      --config "$REL/deploy/intel/cadence.toml" --store "$DB" --repair-debt >> "$WORK/cadence.log" 2>&1
   code=$?
   note=$(tail -1 "$WORK/cadence.log" 2>/dev/null || echo "")
   case "$code" in
-    0) return 0 ;;
+    0)
+      case "$note" in
+        *repair-debt*) echo "[$(date -Is)] cadence repair-debt override: $name · $note" ;;
+      esac
+      return 0 ;;
     3)
       SKIPPED=$((SKIPPED + 1))
       echo "[$(date -Is)] cadence skip: $name · $note"
