@@ -709,3 +709,18 @@ CSS = CSS + """
 .reading.daily-v3 .daily-item .daily-id{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg-soft);color:var(--fg-soft);font-family:var(--mono);font-size:.74rem;font-weight:700;line-height:1.6;letter-spacing:.01em;white-space:nowrap}
 @media (max-width:760px){.reading.daily-v3 .daily-item .daily-id{white-space:normal;overflow-wrap:anywhere}}
 """
+
+# PHASE III round 62: Daily 3.0 step 5 — collection-status and monitoring-coverage cards share one appendix frame.
+CSS = CSS + """
+.daily-v3-appendix{max-width:var(--measure);margin:22px auto 0;display:grid;gap:14px}
+.daily-v3-appendix>section.card{margin:0;border:1px solid var(--line);border-radius:13px;background:var(--card);padding:16px 18px;box-shadow:var(--shadow)}
+.daily-v3-appendix>section.card h2{margin:0 0 8px;padding:0;border:0;font-size:1rem;line-height:1.35;letter-spacing:.01em;color:var(--fg)}
+.daily-v3-appendix>section.card p.small{line-height:1.62}
+.daily-v3-appendix table.grid{width:100%;border-collapse:collapse;font-size:.86rem}
+.daily-v3-appendix table.grid th,.daily-v3-appendix table.grid td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.daily-v3-appendix table.grid tbody tr:last-child td{border-bottom:0}
+.daily-v3-appendix .daily-days{gap:5px}
+.daily-v3-appendix .daily-day{border-radius:999px}
+@media (max-width:760px){.daily-v3-appendix{max-width:none;margin-top:16px;gap:11px}.daily-v3-appendix>section.card{padding:12px 13px;border-radius:11px}}
+@media print{.daily-v3-appendix>section.card{box-shadow:none;break-inside:avoid}}
+"""
