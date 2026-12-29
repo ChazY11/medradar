@@ -176,7 +176,9 @@ class EventStore:
             return "inserted"
 
         # 同一笔事件的第二次发现：证据并集，置信度取高，**首见时间不后移**。
-        merged_evidence = _merge_json_list(existing["evidence_json"], payload["evidence"], key="url")
+        merged_evidence = _merge_json_list(
+            existing["evidence_json"], payload["evidence"], key="url", replace_fields=("published_at",)
+        )
 
         # Round 752 (EVOLUTION-002 R45). **`updated_at` must mean "the content changed", not "we looked again".**
         #
@@ -318,13 +320,15 @@ class EventStore:
         self.close()
 
 
-def _merge_json_list(left: str, right: Sequence[dict], *, key: str) -> str:
+def _merge_json_list(left: str, right: Sequence[dict], *, key: str,
+                     replace_fields: Sequence[str] = ()) -> str:
     """合并两个 JSON 数组，按 `key` 去重，保持先出现的顺序（证据不重复计数）。"""
     try:
         base = json.loads(left or "[]")
     except ValueError:
         base = []
     index = {str(item.get(key) or ""): i for i, item in enumerate(base) if isinstance(item, dict)}
+    authoritative = set(replace_fields)
     for item in right:
         marker = str(item.get(key) or "")
         if marker and marker in index:
@@ -334,6 +338,12 @@ def _merge_json_list(left: str, right: Sequence[dict], *, key: str) -> str:
             current = base[index[marker]]
             if isinstance(current, dict) and isinstance(item, dict):
                 for field, value in item.items():
+                    if field in authoritative:
+                        # Publication time is source-record metadata: a corrected adapter may
+                        # normalize its shape or clear a previously misused snapshot time.
+                        if field not in current or current.get(field) != value:
+                            current[field] = value
+                        continue
                     if value is None or not str(value).strip():
                         continue
                     existing = current.get(field)
