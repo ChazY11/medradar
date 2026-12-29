@@ -112,3 +112,17 @@ def test_cli_json_reports_dry_run(tmp_path, capsys):
     assert payload["mode"] == "dry-run" and payload["changed_entities"] == 4
     with pytest.raises(SystemExit):
         bf.main(["--db", str(db), "--apply"])
+
+
+def test_unknown_raw_falls_back_to_exact_curated_normalized_name_without_rewriting():
+    entities = [
+        {"name": "春立医疗", "raw": "688236 春立医疗", "role": "subject",
+         "identifier": None, "resolved_by": "verbatim"},
+        {"name": "Unknown", "raw": "Unknown Legal Entity", "role": "subject",
+         "identifier": None, "resolved_by": "verbatim"},
+    ]
+    enriched, changed = bf.enrich_entities(entities)
+    assert changed == [("subject", "chunli medical")]
+    assert enriched[0]["identifier"] == "chunli medical" and enriched[0]["resolved_by"] == "alias"
+    assert enriched[0]["raw"] == "688236 春立医疗" and enriched[0]["name"] == "春立医疗"
+    assert enriched[1] == entities[1]

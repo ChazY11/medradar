@@ -2,8 +2,10 @@
 """Backfill curated canonical identifiers onto existing intel_event company entities.
 
 This is deliberately narrow: only entities whose role is a company-like role, whose
-identifier is empty, and whose raw/name is already in the hand-curated
-``entity_alias.ALIASES`` table gain an identifier. Names, roles, event ids, titles,
+identifier is empty, and whose stored raw or normalized name exactly matches the
+hand-curated ``entity_alias.ALIASES`` table gain an identifier. Raw is checked first;
+the stored normalized name is checked when raw is empty or does not match. Names,
+roles, event ids, titles,
 timestamps and every other column remain unchanged. Unknown names stay verbatim.
 
 Default is read-only dry-run. Apply requires a new backup path; the SQLite backup is
@@ -47,6 +49,8 @@ def enrich_entities(entities: Any) -> tuple[Any, list[tuple[str, str]]]:
         if role in COMPANY_ROLES and not existing_id and resolution in ENRICHABLE_RESOLUTION:
             raw = str(item.get("raw") or "").strip()
             name = str(item.get("name") or "").strip()
+            # Exact curated lookup only: prefer the source raw literal, then the
+            # already-normalized stored name (e.g. HK listings with board/stock suffixes).
             candidate = raw if raw and is_known(raw) else (name if name and is_known(name) else "")
             if candidate:
                 key = canonical(candidate)
