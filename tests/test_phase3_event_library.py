@@ -125,6 +125,17 @@ def test_trace_marks_truncated_titles_with_an_ellipsis(tmp_path, monkeypatch):
     assert EL._clip_title("short title", 90) == "short title"
 
 
+def test_event_list_marks_truncated_summaries_with_an_ellipsis(tmp_path, monkeypatch):
+    _seed(tmp_path); monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    long_summary = "FDA 召回 · 原因：" + "长摘要" * 90
+    con = sqlite3.connect(tmp_path / "radar.db")
+    con.execute("UPDATE intel_event SET summary=? WHERE event_id='ev_other'", (long_summary,))
+    con.commit(); con.close()
+    html = EL.events_page(q="另一家公司")
+    assert long_summary[:180].rstrip() + "…" in html
+    assert EL._clip_title("short summary", 180) == "short summary"
+
+
 def test_numeric_payload_id_is_not_confused_by_substring_coincidences(tmp_path, monkeypatch):
     """Real prod data 2026-12-29: 100425 also substring-matched a Crossref DOI (…2026.100425) and a dialysis product
     code (100425-10-DEX100). A pure FDA payload id must resolve by exact ids only, and only identifier-shaped
