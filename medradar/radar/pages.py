@@ -1144,6 +1144,27 @@ def _looks_chinese(text: str) -> bool:
     return has_cjk(text)
 
 
+_ALIAS_REWRITE_REASONS = frozenset({"拼音匹配", "拼写近似匹配"})
+
+
+def _alias_rewrite_allowed(query: str, reason: str, *, allow_exact_english: bool = False) -> bool:
+    """May an alias lookup silently choose the record to open?
+
+    A contained English brand ("Mindray" inside "Mindray DS USA") is a search
+    suggestion, not authority to merge two legal entities.  P0 CUA-003 on
+    2026-12-29: the latter was rewritten to Shenzhen Mindray and then described
+    as a Chinese name.  Contained English stays in lookup() for display, but
+    only CJK input, pinyin/spelling recovery and (for unified search) an exact
+    English alias may choose the destination.  Unrecognised English legal names
+    keep their own query text.
+    """
+    if _looks_chinese(query):
+        return True
+    if reason in _ALIAS_REWRITE_REASONS:
+        return True
+    return allow_exact_english and reason == "英文名精确匹配"
+
+
 def _alias_note(chinese: str, english: str) -> str:
     """One line explaining that the query was translated, and that the table is not part of the register.
 
@@ -1152,9 +1173,13 @@ def _alias_note(chinese: str, english: str) -> str:
     """
     if not chinese or not english:
         return ""
-    return (f'<p class="small muted">你输入的是中文名「{esc(str(chinese)[:40])}」，'
+    if _looks_chinese(chinese):
+        return (f'<p class="small muted">你输入的是中文名「{esc(str(chinese)[:40])}」，'
+                f'注册表按英文法定名 <b>{esc(str(english)[:60])}</b> 查——'
+                '中文名对照只是方便输入，不是注册表内容，页面上所有数字都是那条英文记录的。</p>')
+    return (f'<p class="small muted">你输入的「{esc(str(chinese)[:40])}」是英文别名或拼音近似，'
             f'注册表按英文法定名 <b>{esc(str(english)[:60])}</b> 查——'
-            '中文名对照只是方便输入，不是注册表内容，页面上所有数字都是那条英文记录的。</p>')
+            '别名对照只是检索辅助，不是注册表内容，页面上所有数字都是那条英文记录的。</p>')
 
 
 def _cjk_hint(query: str, *, action: str) -> str:
@@ -4981,7 +5006,8 @@ def _brand_variants(name: str) -> set[str]:
 
 
 def _safety_events_in_ledger(brand: str, company: str = "",
-                              product_codes: Sequence[str] = ()) -> tuple[int, list[str]]:
+                              product_codes: Sequence[str] = (),
+                              *, with_records: bool = False) -> tuple[int, list[Any]]:
     """雷达流（intel_event）里与这台器械相关的安全事件：**(条数, 前 3 条标题)** —— 只读、失败返回 (0, [])。
 
     2026-12-14。`/device` 的「有没有安全信号」一直只穿参考库的失效索引；补进账本的那些事件之前只能在
@@ -5035,13 +5061,33 @@ def _safety_events_in_ledger(brand: str, company: str = "",
             # o.source_record_id = 'mdr:' || json_extract(intel_event.extra_json, …))` —— 相关子查询的
             # 连接键是表达式，走不了索引：342 条事件 × 87,396 条观测 = 3000 万行，设备页直接超时 120 秒。
             # 现在：一次取事件（342 行）→ 一次按编号取观测（走索引）→ 一次取 payload → 在内存里判。
+            # CUA-007 (2026-12-29): keep event identity so the device page can link each safety item
+            # to its full event record. Older minimal test ledgers may lack event_id/source_id; detect columns
+            # rather than failing the whole safety line on schema variance.
+            available = {str(row[1]) for row in connection.execute("PRAGMA table_info(intel_event)")}
+            columns = ["title", "extra_json", "first_detected_at"]
+            for optional in ("event_id", "source_id"):
+                if optional in available:
+                    columns.append(optional)
             events = connection.execute(
-                "SELECT title, extra_json, first_detected_at FROM intel_event"
+                "SELECT " + ", ".join(columns) + " FROM intel_event"
                 " WHERE event_type = 'safety_event'").fetchall()
             wanted: set[str] = set()
-            parsed_events: list[tuple[str, list[str], str]] = []
-            for title, extra, detected in events:
+            parsed_events: list[dict[str, str]] = []
+            for row in events:
+                title = str(row[0] or "")
+                extra = row[1]
+                detected = str(row[2] or "")
+                extra_index = 3
+                event_id = ""
+                source_id = ""
+                if "event_id" in columns:
+                    event_id = str(row[extra_index] or "")
+                    extra_index += 1
+                if "source_id" in columns:
+                    source_id = str(row[extra_index] or "")
                 keys: list[str] = []
+                identifier = ""
                 try:
                     data = json.loads(extra or "{}")
                 except ValueError:
@@ -5053,8 +5099,10 @@ def _safety_events_in_ledger(brand: str, company: str = "",
                     recall = str(data.get("recall_number") or "").strip()
                     if recall:
                         keys.append("recall:" + recall)
+                        identifier = recall
                 wanted.update(keys)
-                parsed_events.append((str(title or ""), keys, str(detected or "")))
+                parsed_events.append({"title": title, "keys": keys, "detected": detected,
+                                      "event_id": event_id, "source_id": source_id, "identifier": identifier})
             payload_by_id: dict[str, str] = {}
             if wanted:
                 placeholders = ",".join("?" for _ in wanted)
@@ -5074,9 +5122,11 @@ def _safety_events_in_ledger(brand: str, company: str = "",
             else:
                 key_to_obs = {}
 
-            matched: list[tuple[str, str]] = []
+            matched: list[dict[str, str]] = []
             lowered_candidates = [value.lower() for value in candidates]
-            for title, keys, detected in parsed_events:
+            for event_row in parsed_events:
+                title = event_row["title"]
+                keys = event_row["keys"]
                 hit = any(value in title.lower() for value in lowered_candidates)
                 if not hit and device_brand:
                     for key in keys:
@@ -5122,9 +5172,16 @@ def _safety_events_in_ledger(brand: str, company: str = "",
                             hit = True
                             break
                 if hit:
-                    matched.append((detected, " ".join(title.split())[:96]))
-            matched.sort(reverse=True)
-            return len(matched), [title for _, title in matched[:3]]
+                    display = " ".join(title.split())
+                    if len(display) > 180:
+                        display = display[:177] + "…"
+                    matched.append({"event_id": event_row["event_id"], "title": display,
+                                    "detected": event_row["detected"], "source_id": event_row["source_id"],
+                                    "identifier": event_row["identifier"]})
+            matched.sort(key=lambda row: (row["detected"], row["title"]), reverse=True)
+            if with_records:
+                return len(matched), matched[:3]
+            return len(matched), [row["title"] for row in matched[:3]]
         finally:
             connection.close()
     except Exception:  # noqa: BLE001 - a missing ledger is not a reason to fail the page
@@ -5173,25 +5230,41 @@ def _device_one_liner(head: Any, timeline: Any = None, *, failures: Any = None, 
     # 2026-12-14：这一句只穿了参考库的失效索引，**没穿雷达流的安全事件**。两处口径不同：
     # 失效索引按型号/品牌回填（reference_slim.db 的 maude_failure_index），安全事件是 intel_event。
     # 上一轮补进账本的 128 条观测只进了后者 —— 读者在设备页看不到，就会读成「这台没有安全信号」。
-    ledger_total, ledger_titles = _safety_events_in_ledger(
+    # CUA-007 (2026-12-29): keep the safety list visible by default, make every item a link to its
+    # full event record, and point the "all events" link at a filtered event-library query - not bare /daily.
+    ledger_total, ledger_events = _safety_events_in_ledger(
         str(getattr(head, "brand_name", "") or ""), str(getattr(head, "company_name", "") or ""),
-        tuple(getattr(head, "product_codes", None) or ()))
+        tuple(getattr(head, "product_codes", None) or ()), with_records=True)
     if ledger_total:
         safety += f"；<b>雷达流里另有 {n(ledger_total)} 条</b>相关安全事件"
-        if ledger_titles:
-            # 3.10/3.11：f-string 的表达式里不能有反斜杠 —— 先在循环里备好标签，再拼。
+        if ledger_events:
             parts: list[str] = []
-            for title in ledger_titles:
+            for event_row in ledger_events:
+                title = str(event_row.get("title") or "")
                 label = _event_kind_zh(title)
                 suffix = f' <span class="muted small">{esc(label)}</span>' if label else ""
-                parts.append(f"<li>{esc(title)}{suffix}</li>")
+                event_id = str(event_row.get("event_id") or "").strip()
+                if event_id:
+                    event_href = "/event-library/" + quote(event_id, safe="")
+                    shown = f'<a href="{esc(event_href)}">{esc(title)}</a>'
+                else:
+                    shown = esc(title)
+                identifier = str(event_row.get("identifier") or "").strip()
+                id_note = f' <span class="small muted">编号 {esc(identifier)}</span>' if identifier else ""
+                parts.append(f"<li>{shown}{suffix}{id_note}</li>")
             items = "".join(parts)
-            safety += ('<details><summary class="small">看是哪几条</summary>'
-                       f'<ul class="small" style="margin:2px 0 2px 18px">{items}</ul>'
-                       '<p class="small muted">按检测时间排的前几条 · <a href="/daily">看事件流</a></p>'
-                       '</details>')
+            filter_token = (str(getattr(head, "brand_name", "") or "").strip()
+                            or str(getattr(head, "company_name", "") or "").strip().split(",")[0].strip())
+            if filter_token:
+                filter_href = "/event-library?q=" + quote(filter_token, safe="")
+                filter_label = f"在完整事件库查看「{esc(filter_token)}」相关事件 →"
+            else:
+                filter_href, filter_label = "/event-library", "在完整事件库查看 →"
+            safety += (f'<ul class="small device-safety-list" style="margin:4px 0 2px 18px">{items}</ul>'
+                       f'<p class="small" style="margin:2px 0"><a href="{esc(filter_href)}">{filter_label}</a>'
+                       ' <span class="muted">· 按检测时间排的前几条</span></p>')
         else:
-            safety += ' <a href="/daily">看事件流</a>'
+            safety += ' <a href="/event-library">到完整事件库查看</a>'
 
     trials_count = int(getattr(trials, "trials", 0) or 0)
     trial_note = {"sponsor_group": "集团级", "sponsor_query": "公司级"}.get(
@@ -15335,7 +15408,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     from . import research_pages as _rp
                     research_href = (f"/research/{event_id}"
                                      if _rp.report(service.paths.ledger, event_id) is not None else "")
-                    return _intel.ledger_event_page(ledger_event, research_href=research_href)
+                    observation = _intel.ledger_event_observation(service.paths.ledger, ledger_event)
+                    return _intel.ledger_event_page(ledger_event, research_href=research_href, observation=observation)
                 return _intel.index_page(events, generated_at="", )
             store = None
             try:
@@ -15514,8 +15588,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         from .aliases import lookup as _alias_lookup
 
         hits = _alias_lookup(q)
-        if hits and (_looks_chinese(q) or str(hits[0].get("matched_by") or "") in (
-                "拼音匹配", "拼写近似匹配", "英文名包含匹配")):
+        if hits and _alias_rewrite_allowed(q, str(hits[0].get("matched_by") or "")):
             _target = str(hits[0].get("search_as") or q)
             if _target and _target.lower() != str(q).lower():
                 alias_from = str(q)
@@ -16704,6 +16777,16 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         if str(all_ or "").strip() in ("1", "true", "yes", "on"):
             return RedirectResponse(f"/answer?q={quote(text)}", status_code=303)
 
+        # CUA-002 (2026-12-29): official recall numbers and event ids are not device-registry lookups.
+        # Route them to the event-library identifier trace before any company/device fallback can claim a miss.
+        try:
+            from .event_library import unified_search_target as _event_identifier_target
+            _identifier_target = _event_identifier_target(text)
+            if _identifier_target:
+                return RedirectResponse(_identifier_target, status_code=303)
+        except Exception as error:  # noqa: BLE001 - additive routing must never break search
+            quiet.note("search_view@event_library", error)
+
         # A paper identifier is unambiguous: PMC ids, bare PMIDs, and DOIs.
         if _looks_like_paper_id(text):
             return RedirectResponse(f"/paper?id={quote(text)}", status_code=303)
@@ -16789,13 +16872,18 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 _reason = str(_first.get("matched_by") or "") if _first else ""
                 _cn_in = bool(_first) and (
                     _reason.startswith("中文名") or str(_first.get("chinese") or "") in text)
+                if _first and _reason == "英文名包含匹配":
+                    # P0 CUA-003: an English brand contained in a longer legal name
+                    # cannot choose another entity.  Send the raw query to /company,
+                    # which can honestly report a miss or a brief-only mention.
+                    return RedirectResponse(f"/company?q={quote(text)}", status_code=303)
                 # Round 2026-12-23 (PHASE II): Chinese aliases were the only keys the box understood.
                 # Pinyin (keman), near-miss spellings and English alias names (Comen Medical) now take
                 # the same lane, and a company the register holds under a single legal name (Comen →
                 # Shenzhen Comen Medical Instruments Co., Ltd.) reaches its company page instead of
                 # an arbitrary device brand page.
-                _alias_route = bool(_first) and (
-                    _cn_in or _reason in ("拼音匹配", "拼写近似匹配", "英文名精确匹配", "英文名包含匹配"))
+                _alias_route = bool(_first) and _alias_rewrite_allowed(
+                    text, _reason, allow_exact_english=True)
                 if _alias_route:
                     _english = str(_first.get("search_as") or "")
                     _matched_name = str(_first.get("matched_text") or _first.get("chinese") or "")
@@ -17328,4 +17416,3 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
 __all__ = ["CSS", "device_dossier", "esc", "gap_note", "landing", "layout", "map_page",
            "pages_router", "sources_page"]
-

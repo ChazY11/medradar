@@ -963,6 +963,63 @@ def _event_entities(text: Any) -> list[dict[str, Any]]:
     return [item for item in items if isinstance(item, dict) and str(item.get("name") or "").strip()]
 
 
+def _linked_recall_payload(radar: sqlite3.Connection, recall_no: str) -> tuple[dict[str, Any] | None, str]:
+    """Read the latest stored openFDA recall payload for an official recall number; fail soft on old schemas."""
+    token = str(recall_no or "").strip()
+    if not token:
+        return None, ""
+    try:
+        row = radar.execute(
+            "SELECT o.observation_id, v.payload FROM observation o"
+            " JOIN observation_version v ON v.version_id = o.latest_version_id"
+            " WHERE o.source = 'openfda_recall' AND (o.official_identifier = ? OR o.source_record_id = ?)"
+            " ORDER BY o.rowid DESC LIMIT 1", (token, "recall:" + token)).fetchone()
+    except sqlite3.Error:
+        return None, ""
+    if row is None:
+        return None, ""
+    try:
+        payload = json.loads(row[1] or "{}")
+    except (TypeError, ValueError):
+        return None, ""
+    if not isinstance(payload, dict):
+        return None, ""
+    returned = str(payload.get("product_res_number") or "").strip()
+    if returned and returned.upper() != token.upper():
+        return None, ""
+    return payload, str(row[0] or "")
+
+
+def _official_recall_facts(payload: Mapping[str, Any]) -> list[str]:
+    """Reader-facing facts from the stored FDA original wording; labels Chinese, long passages verbatim."""
+    def txt(key: str) -> str:
+        return _clean_control(" ".join(str(payload.get(key) or "").split()))
+    out: list[str] = []
+    brief: list[str] = []
+    for label, key in (("召回号", "product_res_number"), ("召回状态", "recall_status"), ("FDA事件号", "res_event_number"), ("CFRES", "cfres_id"), ("召回企业", "recalling_firm"), ("原因分类", "root_cause_description")):
+        value = txt(key)
+        if value:
+            brief.append(f"{label} {value}")
+    quantity = txt("product_quantity")
+    if quantity:
+        if quantity.isdigit():
+            quantity = f"{int(quantity):,}"
+        brief.append(f"涉及数量 {quantity}（FDA product_quantity）")
+    if brief:
+        out.append("FDA召回原文要点：" + "；".join(brief))
+    k_numbers = payload.get("k_numbers")
+    if isinstance(k_numbers, (list, tuple)) and k_numbers:
+        out.append("关联510(k)：" + "、".join(str(k) for k in k_numbers))
+    distribution = txt("distribution_pattern")
+    if distribution:
+        out.append("分发范围：" + distribution)
+    for label, key in (("受影响产品、型号与软件版本（FDA product_description 原文）", "product_description"), ("风险机制（FDA reason_for_recall 原文）", "reason_for_recall"), ("已通知的纠正措施（FDA action 原文）", "action")):
+        value = txt(key)
+        if value:
+            out.append(label + "：" + value)
+    return out
+
+
 def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str,
                    *, title: str = "") -> ResearchRecord:
     """Research record for a strategic event keyed by its event_id (acquisition / licensing / product launch).
@@ -1045,7 +1102,16 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
         event_source_url = _event_source_url(row["evidence_json"])
         if event_source_url:
             event_evidence["source_url"] = event_source_url
-        event_section = _section("event", "事件事实", PRESENT, facts=facts, evidence=[event_evidence])
+        event_evidence_items = [event_evidence]
+        if str(row["source_id"] or "") == "openfda_recall" and isinstance(event_extra, dict):
+            recall_no = str(event_extra.get("recall_number") or "").strip()
+            payload, observation_id = _linked_recall_payload(radar, recall_no)
+            if payload:
+                facts.extend(_official_recall_facts(payload))
+                event_evidence_items.append({"table": "observation_version", "key": observation_id,
+                                             "official_identifier": recall_no, "source": "openfda_recall",
+                                             "fields": ["product_quantity", "product_description", "reason_for_recall", "action", "recall_status", "distribution_pattern"]})
+        event_section = _section("event", "事件事实", PRESENT, facts=facts, evidence=event_evidence_items)
         issuer = str(event_extra.get("issuer") or "").strip() if isinstance(event_extra, dict) else ""
         company_hint = str(event_extra.get("company") or "").strip() if isinstance(event_extra, dict) else ""
         company_key = str(event_extra.get("company_key") or "").strip() if isinstance(event_extra, dict) else ""
@@ -1148,6 +1214,33 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
 
         regulatory = related("regulatory_approval", "related_regulatory", "相关监管活动", "监管审批事件")
         safety = related("safety_event", "related_safety", "相关安全信号", "安全事件")
+        # CUA-008 (2026-12-29): a safety-event record used to exclude itself from "related safety" and then
+        # report ABSENT when entity names did not match another row - contradicting its own event section.
+        # The current event is direct evidence for this section; other rows remain a separate name-match boundary.
+        if str(row["event_type"] or "") == "safety_event":
+            self_day = str(row["event_date"] or row["first_detected_at"] or "日期不明")
+            self_fact = f"本条事件本身即安全事件：{self_day} · {display_title[:100]} · 事件 {event_id}"
+            self_evidence: dict[str, Any] = {"table": "intel_event", "key": event_id,
+                                               "fields": ["event_type", "title", "event_date", "source_id"]}
+            if event_source_url:
+                self_evidence["source_url"] = event_source_url
+            if safety.status == PRESENT:
+                other_facts = list(safety.facts)
+                if other_facts:
+                    other_facts[0] = "除本条外，" + other_facts[0]
+                safety = _section("related_safety", "相关安全信号", PRESENT,
+                                  facts=[self_fact] + other_facts,
+                                  evidence=[self_evidence] + list(safety.evidence))
+            elif names:
+                safety = _section("related_safety", "相关安全信号", PRESENT,
+                                  facts=[self_fact,
+                                         "除本条外，按上述实体名称未匹配到其他安全事件（名称可能未对齐，这是名称匹配范围，不否定本条已记录的安全事实）"],
+                                  evidence=[self_evidence])
+            else:
+                safety = _section("related_safety", "相关安全信号", PRESENT,
+                                  facts=[self_fact,
+                                         "除本条外，该事件没有可用于检索其他安全事件的厂商或公司实体名（通告信息边界，不否定本条已记录的安全事实）"],
+                                  evidence=[self_evidence])
         company = None
         for entity in entities:
             role = str(entity.get("role") or "").lower()

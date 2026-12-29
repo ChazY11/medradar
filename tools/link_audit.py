@@ -8,8 +8,9 @@ believed they had searched. One instance was caught by hand; the class is checka
 
 What it checks
 --------------
-1. Every `@router.get("/path")` / `@router.post(...)` route in `medradar/radar/pages.py` and `medradar/radar/api.py`, and
-   the query-parameter names each one accepts (`name: ... = Query(...)`, plus path parameters from `{braces}`).
+1. Every `@router.get("/path")` / `@router.post(...)` route in `medradar/radar/pages.py`,
+   `medradar/radar/api.py` and `medradar/radar/event_library.py`, and the query-parameter names
+   each one accepts (`name: ... = Query(...)`, plus path parameters from `{braces}`).
 2. Every link target in `medradar/radar/gaps.py` (`GAP_ACTIONS`) and every literal `href="/route?..."` / f-string
    `href="/route?..."` in the page modules.
 3. A target whose path matches a route but whose query names are not accepted by that route is a **finding**.
@@ -35,6 +36,9 @@ from urllib.parse import parse_qsl, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = ("medradar/radar/pages.py", "medradar/radar/api.py", "medradar/radar/gaps.py")
+#: The event library is mounted alongside the page router and is linked from device pages. Teach the
+#: audit its routes without scanning its own helper-built hrefs (which use function calls for escaping).
+ROUTE_MODULES = (*MODULES, "medradar/radar/event_library.py")
 
 #: Routes mounted on the same app outside the radar routers. `/favicon.svg` is implemented by
 #: `medradar/product/api.py` (`@app.get("/favicon.svg")`) and is linked by every page head.
@@ -102,7 +106,7 @@ def audit() -> dict[str, Any]:
     known: dict[str, dict[str, Any]] = {}
     problems: list[dict[str, Any]] = []
     checked = 0
-    for module in MODULES:
+    for module in ROUTE_MODULES:
         path = ROOT / module
         if not path.is_file():
             continue

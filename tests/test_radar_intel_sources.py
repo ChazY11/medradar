@@ -15986,7 +15986,10 @@ def test_a_chinese_company_name_is_translated_by_the_search_box_not_by_the_reade
     assert "_alias_lookup(text)" in pages
         # PHASE II (2026-12-23): aliases also take pinyin, near-miss spellings and English alias names;
     # the route sets a stated reason and registered single-legal-name companies go to /company.
-    assert "_alias_route = bool(_first) and (" in pages
+    # CUA-003 replaced the inline reason tuple with one policy helper shared by company and
+    # unified search. The legacy literal above would pin the old implementation, not the rule.
+    assert "def _alias_rewrite_allowed(" in pages
+    assert "alias_route = bool(_first) and _alias_rewrite_allowed(" in pages
     assert "company_registered as _company_registered" in pages
     assert "_alias_q = (\"&alias=\" + quote(_alias_label)) if _alias_label else \"\"" in pages
     # Both destinations accept the marker, and the company cache key includes it.

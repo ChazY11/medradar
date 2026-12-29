@@ -160,3 +160,54 @@ def test_cross_source_same_recall_keeps_two_observations_one_event(tmp_path, mon
     # the complete event library still lists exactly one event for this recall number
     lib = EL.events_page(q="Z-0739-2027")
     assert "共 1 条匹配" in lib and lib.count("ev_eafbccc4d0e4f7f8364abbc4") >= 1
+def _search_client(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from medradar.radar.api import RadarService
+    from medradar.radar.pages import pages_router
+
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    return TestClient(pages_router(RadarService(str(tmp_path))), follow_redirects=False)
+
+
+def test_unified_search_routes_recall_number_to_event_trace(tmp_path, monkeypatch):
+    """CUA-002: /search?q=Z-0739-2027 answered 「没有找到」 after device lookup although the event library held it."""
+    _seed(tmp_path)
+    client = _search_client(tmp_path, monkeypatch)
+    r = client.get("/search", params={"q": "Z-0739-2027"})
+    assert r.status_code == 303
+    assert r.headers["location"] == "/event-library/trace?q=Z-0739-2027"
+    final = client.get(r.headers["location"])
+    assert final.status_code == 200
+    assert "追踪：Z-0739-2027" in final.text
+    assert "已进入每日精选" in final.text
+    assert "ev_eafbccc4d0e4f7f8364abbc4" in final.text
+    assert "Mindray" in final.text
+
+
+def test_unified_search_normalises_recall_identifier_spelling(tmp_path, monkeypatch):
+    _seed(tmp_path)
+    client = _search_client(tmp_path, monkeypatch)
+    for q in ("z-0739-2027", "recall:Z-0739-2027", "  Z-0739-2027  "):
+        r = client.get("/search", params={"q": q})
+        assert r.status_code == 303, q
+        assert r.headers["location"] == "/event-library/trace?q=Z-0739-2027", q
+
+
+def test_unified_search_routes_event_id_to_trace(tmp_path, monkeypatch):
+    _seed(tmp_path)
+    client = _search_client(tmp_path, monkeypatch)
+    r = client.get("/search", params={"q": "ev_eafbccc4d0e4f7f8364abbc4"})
+    assert r.status_code == 303
+    assert r.headers["location"] == "/event-library/trace?q=ev_eafbccc4d0e4f7f8364abbc4"
+
+
+def test_unified_search_keeps_device_identifiers_on_existing_route(tmp_path, monkeypatch):
+    """K / P numbers and ordinary words are not event ids; their device lookup must stay intact."""
+    _seed(tmp_path)
+    client = _search_client(tmp_path, monkeypatch)
+    for q in ("K250854", "P230035", "Medtronic"):
+        r = client.get("/search", params={"q": q})
+        assert r.status_code == 303, q
+        assert not r.headers["location"].startswith("/event-library"), (q, r.headers["location"])
+    r = client.get("/search", params={"q": "K250854"})
+    assert r.headers["location"].startswith("/device?query=K250854"), r.headers["location"]

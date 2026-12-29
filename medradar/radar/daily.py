@@ -519,6 +519,9 @@ def _judgement_block(item: Mapping[str, Any]) -> str:
                 head = ('<p class="small muted"><b>这一句不采用</b>：我们原先写「未披露金额」，'
                         '原文里没有这个说法。</p>')
             out += head
+        elif dropped.startswith("官方召回原文"):
+            out += ('<p class="small muted"><b>这一句不采用</b>：官方召回原文已经说明具体失效原因或措施，'
+                    '原先那句仍把它写成未知——以原文为准。</p>')
         else:
             out += ('<p class="small muted"><b>这一句不采用</b>：我们原先写的那句里，'
                     f'<b>{esc(dropped)}</b> 在标题里没有。</p>')

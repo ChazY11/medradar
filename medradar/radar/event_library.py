@@ -15,6 +15,7 @@ from __future__ import annotations
 import html as _html
 import json
 import os
+import re
 import sqlite3
 from pathlib import Path
 from typing import Any
@@ -81,6 +82,30 @@ def _connect() -> sqlite3.Connection | None:
 def _daily_dir() -> Path:
     root = os.environ.get("MEDRADAR_RADAR_DIR", "") or str(Path(__file__).resolve().parents[2] / "data" / "radar")
     return Path(root) / "daily"
+
+
+#: Unified-search identifiers with a dedicated audit page.  Narrow on purpose: device clearance / PMA / DUNS
+#: queries must keep their existing /device routes; only recall numbers and internal event ids are claimed here.
+_RECALL_ID_RE = re.compile(r"^(?:recall:)?(Z-\d{4}-\d{4})$", re.I)
+_EVENT_ID_RE = re.compile(r"^ev_[A-Za-z0-9_-]{6,}$", re.I)
+
+
+def unified_search_target(q: Any) -> str | None:
+    """Return the identifier-trace route for an official recall number or event id (CUA-002).
+
+    The unified box used to send `Z-0739-2027` to `/device`, which only reads the UDI register and answered
+    「没有找到」 while the full event library held the recall.  Identifier-shaped queries belong to the
+    event-library trace, which explains store → admission → event → daily honestly.  K / P numbers, DUNS
+    and ordinary words are deliberately left on their existing routes.
+    """
+    text = " ".join(str(q or "").split())
+    recall = _RECALL_ID_RE.fullmatch(text)
+    if recall:
+        token = recall.group(1).upper()
+        return "/event-library/trace?q=" + quote(token, safe="")
+    if _EVENT_ID_RE.fullmatch(text):
+        return "/event-library/trace?q=" + quote(text.lower(), safe="")
+    return None
 
 
 def _qs(q="", source="", kind="", days=0, page=0) -> str:
