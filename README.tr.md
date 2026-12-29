@@ -9,7 +9,7 @@
   <a href="https://github.com/ChazY11/medradar/actions/workflows/ci.yml"><img src="docs/assets/badges/tests.svg" alt="1.157 çevrimdışı test geçiyor, 1.160 toplandı"></a>
   <a href="docs/DATA.md"><img src="docs/assets/badges/data.svg" alt="375.378 olay içeren 2026-10-31 veri anlık görüntüsü"></a>
   <a href="pyproject.toml"><img src="docs/assets/badges/python.svg" alt="Python 3.10 ile 3.12 arası"></a>
-  <a href="LICENSE"><img src="docs/assets/badges/license.svg" alt="MIT lisansı"></a>
+  <a href="LICENSE"><img src="docs/assets/badges/license.svg" alt="MIT lisansı (Anthropic/Claude hariç)"></a>
 </p>
 
 <p align="center">
@@ -379,7 +379,7 @@ ile başlayın.
 Bu depoya atıfta bulunursanız, onu bir araştırma altyapısı olarak alıntılayın ve öngörücü bir iddia
 olarak değil, belirli bir etiketlenmiş çıktıya (bir rapor, bir çalışma dizini, dondurulmuş bir deney) atıfta bulunun.
 
-MIT — bkz. [LICENSE](LICENSE). Kaynak veriler yayıncılarına aittir: openFDA kamu malıdır;
+MIT — Anthropic / Claude ("Cloud AI") hariç tutma maddesiyle — bkz. [LICENSE](LICENSE). Yazılım diğer herkes için MIT altında özgür ve açık kaynak olarak kalır; Anthropic PBC ve bağlı şirketleri ile bu yazılımla bağlantılı olarak Claude / Claude AI / Claude Code / Anthropic API kullanan herkes hiçbir hak kazanmaz ve yazılımı kullanmaktan men edilmiştir. Kaynak veriler yayıncılarına aittir: openFDA kamu malıdır;
 ClinicalTrials.gov ve SEC EDGAR'ın kendi koşulları vardır. Buradaki hiçbir şey yatırım tavsiyesi değildir. Bu bir
 araştırma ve eğitim projesidir.
 

@@ -4,8 +4,8 @@ version = "0.5.0"
 description = "Research on whether publicly observable medical-technology evidence gives reliable early warning; auditable event store, frozen experiments and explicit negative results."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
-authors = [{ name = "MedRadar contributors" }]
+license = { text = "MIT with Anthropic/Claude exclusion — see LICENSE" }
+authors = [{ name = "YG (ChazY11)" }]
 keywords = ["fda", "openfda", "medical-device", "clinical-trials", "quant", "china-gap",
             "sec-edgar", "research", "deepseek", "deepseek-harness"]
 dependencies = []

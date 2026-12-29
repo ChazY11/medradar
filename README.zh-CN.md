@@ -9,7 +9,7 @@
   <a href="https://github.com/ChazY11/medradar/actions/workflows/ci.yml"><img src="docs/assets/badges/tests.svg" alt="1,157 项离线测试通过（共收集 1,160 项）"></a>
   <a href="docs/DATA.md"><img src="docs/assets/badges/data.svg" alt="数据快照 2026-10-31，375,378 条事件"></a>
   <a href="pyproject.toml"><img src="docs/assets/badges/python.svg" alt="Python 3.10 至 3.12"></a>
-  <a href="LICENSE"><img src="docs/assets/badges/license.svg" alt="MIT 许可证"></a>
+  <a href="LICENSE"><img src="docs/assets/badges/license.svg" alt="MIT 许可证（含 Anthropic/Claude 排除条款）"></a>
 </p>
 
 <p align="center">
@@ -299,7 +299,7 @@ python experiments/reverse_rd_v2/run_v2.py --db data/medradar.sqlite --holdouts 
 如需引用本仓库，请把它作为研究基础设施来引用，并引用具体的带标签产物（某份报告、某个研究目录、
 某个冻结实验），而不是作为预测结论。
 
-MIT —— 见 [LICENSE](LICENSE)。原始数据归其发布方所有：openFDA 属公有领域；ClinicalTrials.gov 与
+MIT（附 **Anthropic / Claude（“Cloud AI”）排除条款**）—— 见 [LICENSE](LICENSE)。本软件对其他人继续以 MIT 开源；但 Anthropic 公司及其关联方、雇员、代理，以及任何使用 Claude / Claude AI / Claude Code / Anthropic API 等 Anthropic 产品或服务来接触、操作本软件的个人或实体，均不在授权范围内，禁止访问、复制、运行、修改、分发或使用本软件。原始数据归其发布方所有：openFDA 属公有领域；ClinicalTrials.gov 与
 SEC EDGAR 各有自己的条款。本项目不构成投资建议，是研究与教育项目。
 
 <p align="center"><sub>数据快照 2026-10-31 · 包版本 v0.5.0 · MIT · <a href="README.md">English</a> · <a href="docs/INDEX.md">文档索引</a></sub></p>
