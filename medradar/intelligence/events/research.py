@@ -75,26 +75,37 @@ def _importance(amount: float | None) -> float:
     return 0.40
 
 
-def observations(db: str, *, source: str = SOURCE_ID, limit: int = 500) -> list[dict]:
-    """读该来源最新的观测及其 payload。只读，不改库。"""
+# 第 208 轮：**按公告日排，不按采集时间排**。
+# 实测（tc 2026-12-09）：这条道有 5,402 条观测、近 3 天进了 110 条，采集完全正常，
+# 但事件停在 2026-09-17 达 83 天。原因不是上游没数据——全库 `award_notice_date` 最新到 **2026-11-18**，
+# 有 5 条记录的公告日比事件的最后一条还新。它们采集于 2026-11-24，而旧排序取的是
+# `first_observed_at DESC` 的前 N 条；窗口被 2026-12-08 采集的「无日期」记录（最近 120 条里 104 条）
+# 占满，那 5 条**永远排不进去**——不管跑多少轮、limit 调多大。这是个死循环，不是慢。
+def observations(db: str, *, source: str = SOURCE_ID, limit: int | None = None) -> list[dict]:
+    """读该来源观测及其 payload。只读；省略 limit 扫描全部，显式正数保留为有界抽样。
+
+    2026-12-30 生产只读：5,418 条观测按公告日排序取最新400条，只有106条通过器械相关过滤，
+    生产已有186个distinct project key中有80个在该窗口外；全量可得到1,086个合格项目。
+    固定 top-N 会永久饿死较旧或公告日较早的合格资助，不能作为完整覆盖。
+    """
+    if limit is not None and limit <= 0:
+        return []
     conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=60)
     try:
-        rows = conn.execute(
+        sql = (
             "SELECT o.observation_id, o.source_record_id, o.record_type, o.title, o.source_url, o.first_observed_at,"
             " (SELECT payload FROM observation_version v WHERE v.observation_id = o.observation_id"
             "  ORDER BY v.version_seq DESC LIMIT 1) AS p"
-            # 第 208 轮：**按公告日排，不按采集时间排**。
-    # 实测（tc 2026-12-09）：这条道有 5,402 条观测、近 3 天进了 110 条，采集完全正常，
-    # 但事件停在 2026-09-17 达 83 天。原因不是上游没数据——全库 `award_notice_date` 最新到 **2026-11-18**，
-    # 有 5 条记录的公告日比事件的最后一条还新。它们采集于 2026-11-24，而旧排序取的是
-    # `first_observed_at DESC` 的前 N 条；窗口被 2026-12-08 采集的「无日期」记录（最近 120 条里 104 条）
-    # 占满，那 5 条**永远排不进去**——不管跑多少轮、limit 调多大。这是个死循环，不是慢。
-    " FROM observation o WHERE o.source = ?"
-    " ORDER BY COALESCE(json_extract(p, '$.award_notice_date'),"
-    "                   json_extract(p, '$.project_start_date'), '') DESC,"
-    "          o.first_observed_at DESC LIMIT ?",
-            (source, int(limit)),
-        ).fetchall()
+            " FROM observation o WHERE o.source = ?"
+            " ORDER BY COALESCE(json_extract(p, '$.award_notice_date'),"
+            "                   json_extract(p, '$.project_start_date'), '') DESC,"
+            "          o.first_observed_at DESC, o.observation_id DESC"
+        )
+        args: list[object] = [source]
+        if limit is not None:
+            sql += " LIMIT ?"
+            args.append(int(limit))
+        rows = conn.execute(sql, args).fetchall()
     finally:
         conn.close()
     out: list[dict] = []
@@ -174,7 +185,7 @@ def event_from_grant(item: dict) -> Event | None:
     )
 
 
-def collect(db: str, *, limit: int = 500) -> tuple[list[Event], dict[str, str]]:
+def collect(db: str, *, limit: int | None = None) -> tuple[list[Event], dict[str, str]]:
     """返回（事件, 失败）。失败按原因归类，不吞。"""
     failures: dict[str, str] = {}
     events: list[Event] = []
