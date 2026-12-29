@@ -546,10 +546,10 @@ def _rebuild_record(ledger: ObservationLedger, observation_id: str,
             "product_hint": payload.get("device_name") or payload.get("trade_name"),
             "product_identifier": head.get("official_identifier"),
         })
-    elif source == "openfda_recall":
+    elif source in ("openfda_recall", "openfda_enforcement"):
         from .recall import RECALL_EVENT_IDENTIFIER, RECALL_PRODUCT_IDENTIFIER
 
-        event_id = str(payload.get("res_event_number") or "").strip()
+        event_id = str(payload.get("res_event_number") or payload.get("event_id") or "").strip()
         identifiers = [(RECALL_PRODUCT_IDENTIFIER, str(head.get("official_identifier") or ""))]
         if event_id:
             identifiers.append((RECALL_EVENT_IDENTIFIER, event_id))

@@ -67,6 +67,34 @@
       }
     },
     {
+      "id": "openfda_enforcement",
+      "display_name": "FDA device enforcement reports (openFDA)",
+      "kind": "api",
+      "record_types": ["regulatory_record"],
+      "adapter": "openfda_enforcement",
+      "enabled": true,
+      "access": {
+        "verification": "ENABLED",
+        "read_path": "https://api.fda.gov/device/enforcement.json",
+        "robots": "not applicable: documented public API host route",
+        "evidence": "docs/radar/OPENFDA_ENFORCEMENT.md"
+      },
+      "licence": {
+        "name": "openFDA terms of service; U.S. Government work, public domain",
+        "url": "https://open.fda.gov/terms/",
+        "redistribution": "Enforcement-report rows are public domain; MedRadar stores the official recall and event identifiers, classification, product description, reason for recall, dates and the openFDA row URL with attribution."
+      },
+      "cadence_hours": 24,
+      "cadence_basis": "openFDA publishes a weekly enforcement report; a 24h check notices a new official version without polling an unchanged dataset.",
+      "incremental": "report_date window with a 30-day overlap (first ordinary run: 90 days); explicit backfill partitions by calendar year because the endpoint starts 2012 and each year is below openFDA's skip ceiling",
+      "reuses": "medradar.data_pipeline.openfda (URL construction), medradar.data_pipeline.model.SOURCES (endpoint + official URL), medradar.radar.recall identifiers and screening rule",
+      "queries": {
+        "window": "report_date:[watermark - 30d TO today], sorted ascending, pages of 999",
+        "backfill": "report_date:[YYYY0101 TO YYYY1231] for 2012..current year, only when origin is BACKFILLED",
+        "note": "recall_number is one FDA product recall; event_id equals the recall endpoint's res_event_number. The same FDA_RECALL_PRODUCT/FDA_RECALL_EVENT identifiers are written so the event layer joins the independent observations; this source never overwrites openfda_recall."
+      }
+    },
+    {
       "id": "openfda_maude",
       "display_name": "FDA device adverse events (MAUDE, openFDA)",
       "kind": "api",

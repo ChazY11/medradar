@@ -16,6 +16,7 @@ from .maude import MaudeAdapter
 from .nih_reporter import NihReporterAdapter
 from .openalex import OpenAlexAdapter
 from .openfda import OpenFDAAdapter
+from .openfda_enforcement import OpenFDAEnforcementAdapter
 from .openfda_recall import OpenFDARecallAdapter
 from .pma import PmaAdapter
 from .philips import PhilipsAdapter
@@ -27,6 +28,7 @@ FACTORIES: dict[str, Callable[[Any], Any]] = {
     "openfda_device": lambda taxonomy: OpenFDAAdapter(taxonomy),
     "openfda_recall": lambda taxonomy: OpenFDARecallAdapter(taxonomy),
     "openfda_maude": lambda taxonomy: MaudeAdapter(taxonomy),
+    "openfda_enforcement": lambda taxonomy: OpenFDAEnforcementAdapter(taxonomy),
     "openfda_pma": lambda taxonomy: PmaAdapter(taxonomy),
     "pubmed": lambda taxonomy: PubMedAdapter(taxonomy),
     "europepmc": lambda taxonomy: EuropePmcAdapter(taxonomy),
@@ -50,6 +52,9 @@ DEFAULT_ORDER: tuple[str, ...] = (
     # MAUDE is the only public corpus of free-text failure narratives, and the only lane that
     # can attribute a failure to a device model. Same host and budget as the recall channel.
     "openfda_maude",
+    # Enforcement Reports are the FDA's classified recall report (Class I/II/III). They are a
+    # separate observation source joined to the recall lane by FDA_RECALL_PRODUCT/EVENT.
+    "openfda_enforcement",
     "pubmed",
     # Europe PMC is the first source here that publishes a real per-record public instant, so
     # it runs before Crossref: a record from it can support a point-in-time statement.
@@ -98,6 +103,7 @@ __all__ = [
     "MaudeAdapter",
     "NihReporterAdapter",
     "OpenFDAAdapter",
+    "OpenFDAEnforcementAdapter",
     "OpenFDARecallAdapter",
     "PhilipsAdapter",
     "PubMedAdapter",
