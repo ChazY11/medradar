@@ -62,3 +62,22 @@ def test_no_live_samples_says_unknown_not_zero(tmp_path):
     assert data["live"] == 0 and data["live_within_24h"] == 0
     assert data["live_within_24h_pct"] is None and data["live_24h_target_met"] is None
     assert "24h内 —（无live样本）" in block(db)
+
+
+def test_date_only_publications_report_bounds_and_exact_timestamp_diagnostic(tmp_path):
+    rows = [_row(f"exact{i}", "openfda_recall", "2026-12-10T08:00:00+00:00", "2026-12-10T09:00:00+00:00") for i in range(18)]
+    rows.append(_row("exact_over", "openfda_recall", "2026-12-10T08:00:00+00:00", "2026-12-11T09:00:00+00:00"))
+    # Date-only source time: midnight convention yields34h; true time-of-day is unknown.
+    rows.append(("date_only", "fda_device_alerts", "2026-12-10", "2026-12-10", "2026-12-11T10:00:00+00:00", "live", "date only", "{}"))
+    db = _ledger(tmp_path / "radar.db", rows)
+    data = summary(db)
+    assert data["live"] == 20 and data["live_within_24h"] == 18 and data["live_over_24h"] == 2
+    assert data["live_24h_target_met"] is False, "conservative gate stays failed"
+    assert data["live_exact_time_rows"] == 19 and data["live_exact_time_within_24h"] == 18
+    assert data["live_exact_time_pct"] == 94.74
+    assert data["live_date_only_rows"] == 1 and data["live_date_only_over_24h_conservative"] == 1
+    assert data["live_within_24h_best_case"] == 19
+    assert data["live_within_24h_pct_bounds"] == [90.0, 95.0]
+    rendered = block(db)
+    assert "精确时间戳 18/19（94.74%）" in rendered
+    assert "仅日期 1 条（按UTC零点保守计1条>24h，日内时刻未知）" in rendered

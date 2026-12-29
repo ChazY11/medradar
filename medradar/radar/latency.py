@@ -117,6 +117,8 @@ def summary(db: str | Any, *, top_sources: int = 4) -> dict[str, Any]:
     after_detection: list[dict[str, Any]] = []
     offsets = _declared_offsets()
     per_source: dict[str, list[float]] = {}
+    live_exact: list[float] = []
+    live_date_only: list[float] = []
     for row in rows:
         # The disclosure clock: for a procurement award `event_date` is the contract start, which can be years
         # before the award was published (measured R29: three such rows produced a 35,250 h "latency").
@@ -156,13 +158,22 @@ def summary(db: str | Any, *, top_sources: int = 4) -> dict[str, Any]:
         # Same rounding rule as the instrument: `measure()` stores each sample at 2 decimals and takes the median
         # of those. Measured: without this, 12% of two-row samples print a median 0.01 h apart from the CLI on
         # the *same* ledger - two numbers with one name, which is the bug this file is being fixed for.
-        bucket.append(round(hours, 2))
+        rounded_hours = round(hours, 2)
+        bucket.append(rounded_hours)
+        if bucket is live:
+            raw_source_time = row["source_published_at"] or row["event_date"]
+            has_time_of_day = isinstance(raw_source_time, str) and ("T" in raw_source_time or ":" in raw_source_time)
+            (live_exact if has_time_of_day else live_date_only).append(rounded_hours)
 
     ranked = sorted(((source, sorted(values)) for source, values in per_source.items()),
                     key=lambda item: median(item[1]))[:top_sources]
     fastest = [(source, round(median(values), 2)) for source, values in ranked]
     within_24h = sum(1 for hours in live if hours <= 24.0)
     within_24h_raw = (100.0 * within_24h / len(live)) if live else None
+    exact_within = sum(1 for hours in live_exact if hours <= 24.0)
+    date_only_over = sum(1 for hours in live_date_only if hours > 24.0)
+    best_within = within_24h + date_only_over
+    best_pct = (100.0 * best_within / len(live)) if live else None
     return {
         "available": True,
         "events": len(rows),
@@ -174,6 +185,13 @@ def summary(db: str | Any, *, top_sources: int = 4) -> dict[str, Any]:
         "live_within_24h_pct": round(within_24h_raw, 2) if within_24h_raw is not None else None,
         "live_24h_target_pct": LIVE_24H_TARGET_PCT,
         "live_24h_target_met": (within_24h_raw >= LIVE_24H_TARGET_PCT) if within_24h_raw is not None else None,
+        "live_exact_time_rows": len(live_exact),
+        "live_exact_time_within_24h": exact_within,
+        "live_exact_time_pct": round(100.0 * exact_within / len(live_exact), 2) if live_exact else None,
+        "live_date_only_rows": len(live_date_only),
+        "live_date_only_over_24h_conservative": date_only_over,
+        "live_within_24h_best_case": best_within,
+        "live_within_24h_pct_bounds": [round(within_24h_raw, 2), round(best_pct, 2)] if live else None,
         "backfill": len(backfill),
         "backfill_median_hours": round(median(backfill), 2) if backfill else None,
         "clock_disagreements": negatives,
@@ -265,6 +283,13 @@ def block(db: str | Any) -> str:
         attainment = (f" · 24h内 {within_24h}/{data.get('live')}（{within_pct:.2f}%，{target_text}）")
     else:
         attainment = " · 24h内 —（无live样本）"
+    precision_note = ""
+    if data.get("live_exact_time_rows"):
+        precision_note += (f" · 精确时间戳 {data.get('live_exact_time_within_24h')}/{data.get('live_exact_time_rows')}"
+                           f"（{data.get('live_exact_time_pct'):.2f}%）")
+    if data.get("live_date_only_rows"):
+        precision_note += (f" · 仅日期 {data.get('live_date_only_rows')} 条（按UTC零点保守计"
+                           f"{data.get('live_date_only_over_24h_conservative')}条>24h，日内时刻未知）")
     backfill_median = data.get("backfill_median_hours")
     backfill_text = f"{backfill_median:,.0f} 小时" if backfill_median is not None else "—"
     fastest = " · ".join(f"{source} {hours:.2f}h" for source, hours in data.get("fastest_sources") or [])
@@ -300,7 +325,7 @@ def block(db: str | Any) -> str:
     return (
         '<div class="card" style="margin:16px 0;padding:10px 12px">'
         f'<b>发现时延</b>：实时发现（live）中位 <b>{live_text}</b>（p90 {p90_text}，'
-        f'{data.get("live")} 条{attainment}）· 补课（backfill）中位 {backfill_text}（{data.get("backfill")} 条）'
+        f'{data.get("live")} 条{attainment}{precision_note}）· 补课（backfill）中位 {backfill_text}（{data.get("backfill")} 条）'
         f'{negative_note}'
         f'{ingest_line}'
         f'<div class="small muted">最快的来源：{fastest or "—"}。'
