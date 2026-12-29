@@ -2345,8 +2345,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
     )
     body = (
         f'<div class="reading daily-v3">{_reading}</div>'
-        + _sources_block(payload, date)
-        + _coverage_block(root=root)
+        + f'<div class="daily-v3-appendix">{_sources_block(payload, date)}{_coverage_block(root=root)}</div>'
         + '<p class="small muted"><a href="/intel">深度报道与并购分析 →</a></p>'
     )
     # Round 547. The only page that ships a script. `layout` emits nothing when `scripts` is empty, so every other

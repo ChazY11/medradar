@@ -142,6 +142,23 @@ def test_daily_card_shows_official_identifier_chip_when_present():
     assert "@media (max-width:760px){.reading.daily-v3 .daily-item .daily-id{white-space:normal;overflow-wrap:anywhere}}" in css
 
 
+def test_v3_appendix_wraps_collection_and_coverage_cards_with_unified_frame():
+    html = _page([_item("Recall A", 5, event_id="ev_abc123456789")])
+    assert '<div class="daily-v3-appendix">' in html
+    # both cards live inside the appendix wrapper, before the deep-report link
+    start = html.index('<div class="daily-v3-appendix">')
+    end = html.index('深度报道与并购分析', start)
+    appendix = html[start:end]
+    assert "监测范围" in appendix and "这一天的采集状态" in appendix
+    css = theme.CSS
+    assert ".daily-v3-appendix{max-width:var(--measure);margin:22px auto 0;display:grid;gap:14px}" in css
+    assert ".daily-v3-appendix>section.card{margin:0;border:1px solid var(--line);border-radius:13px;background:var(--card);padding:16px 18px;box-shadow:var(--shadow)}" in css
+    assert ".daily-v3-appendix>section.card h2{margin:0 0 8px;padding:0;border:0;font-size:1rem;line-height:1.35;letter-spacing:.01em;color:var(--fg)}" in css
+    assert ".daily-v3-appendix table.grid th,.daily-v3-appendix table.grid td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}" in css
+    assert "@media (max-width:760px){.daily-v3-appendix{max-width:none;margin-top:16px;gap:11px}.daily-v3-appendix>section.card{padding:12px 13px;border-radius:11px}}" in css
+    assert "@media print{.daily-v3-appendix>section.card{box-shadow:none;break-inside:avoid}}" in css
+
+
 def test_cover_marks_truncated_long_titles_with_an_ellipsis():
     long_title = "FDA 召回：" + "Very long wire title about a monitoring system " * 4
     html = _page([_item(long_title, 5, event_id="ev_long123456789")])
