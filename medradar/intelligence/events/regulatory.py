@@ -308,7 +308,7 @@ def _events_from_maude(rows: Iterable[dict], *, window: int) -> list[Event]:
             summary=f"FDA MAUDE 不良事件报告 · 类型 {kind or '未列'}",
             entities=[_manufacturer_entity(maker, "（无厂商）")],
             evidence=[Evidence(url=BASE.format(endpoint="event") + f"?search=mdr_report_key:{key}",
-                               source_type="openfda_maude", published_at=received,
+                               source_type="openfda_maude", published_at=_iso_date(received),
                                quote=f"mdr_report_key={key} date_received={received}",
                                location="openFDA device/event")],
             # MAUDE 的 `date_received` 是紧凑 `20260907`，其余源是 ISO `2026-11-20`。写库前统一成 ISO——

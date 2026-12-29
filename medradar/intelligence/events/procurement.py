@@ -129,7 +129,7 @@ def collect(db: str | Path, *, limit: int = 200, since: str | None = None) -> li
             evidence=[Evidence(
                 url=str(row.get("source_url") or ""),
                 source_type="usaspending",
-                published_at=str(row.get("available_at") or "") or None,
+                published_at=_fpds_modified(row),
                 quote=(f"Award {row.get('procurement_id')} · {buyer} · {_money(value)}"
                        + (f" · {category}" if category else "")),
                 location="spending_by_award",
