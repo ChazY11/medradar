@@ -38,8 +38,10 @@ ExecStartPre=-/bin/sh -c 'for i in $(seq 1 30); do curl -sf -o /dev/null http://
 Nice=10
 IOSchedulingClass=idle
 IOSchedulingPriority=7
-ExecStart=/srv/medradar/radar-venv/bin/python /srv/medradar/radar/releases/intel-v4-202611231850/tools/warm_pages.py --jobs 4
+ExecStart=/srv/medradar/radar-venv/bin/python /srv/medradar/radar/releases/intel-v4-202611231850/tools/warm_pages.py --jobs 2
 # Round 132：4 路并行。串行 18 页在冷态下要 3–6 分钟，而每次 web 重启都会杀掉重来——于是永远热不了。
+# 2026-12-29 (Round 29): the live unit was throttled to --jobs 2 on 2026-12-23 on this 2-vCPU box (web pages must stay
+# responsive while warm runs). That edit lived only in /etc; it is recorded here so deploy_drift sees live == repo.
 TimeoutStartSec=300
 Nice=10
 IOSchedulingClass=idle

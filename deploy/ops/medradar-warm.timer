@@ -26,7 +26,9 @@ OnBootSec=10min
 # Eleven windows of up to five minutes a day, against eleven readers who would otherwise pay ten
 # seconds each. That is the whole justification for the five-minute period, and it is a measurement
 # rather than a guess.
-OnUnitActiveSec=5min
+# 2026-12-29: live timer was throttled to 4min (from 5min) on 2026-12-23 on the loaded 2-vCPU box; recorded here so
+# repo == live. 4*60 = 240 s is still inside SNAPSHOT_CACHE_TTL_SECONDS (600 s), so the warm still fires before expiry.
+OnUnitActiveSec=4min
 AccuracySec=2min
 # A single missed tick must not stack up a queue of warm-ups.
 Persistent=false
