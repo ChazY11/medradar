@@ -21,8 +21,8 @@ def _item(title, importance, *, fresh=True, kind="product_recall", event_id="ev_
     return row
 
 
-def _page(items, date="2026-12-29"):
-    payload = {"date": date, "generated_at": "x", "method": "m", "sources": [], "backfilled": False, "run_date": date,
+def _page(items, date="2026-12-29", sources=None):
+    payload = {"date": date, "generated_at": "x", "method": "m", "sources": sources or [], "backfilled": False, "run_date": date,
                "counts": {"items": len(items), "linked_to_register": 0, "with_archive_reading": 0, "repeats": sum(1 for i in items if i.get("repeat_of"))},
                "items": items}
     return daily.page(date, payload, dates=[date], today=date)
@@ -157,6 +157,23 @@ def test_v3_appendix_wraps_collection_and_coverage_cards_with_unified_frame():
     assert ".daily-v3-appendix table.grid th,.daily-v3-appendix table.grid td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}" in css
     assert "@media (max-width:760px){.daily-v3-appendix{max-width:none;margin-top:16px;gap:11px}.daily-v3-appendix>section.card{padding:12px 13px;border-radius:11px}}" in css
     assert "@media print{.daily-v3-appendix>section.card{box-shadow:none;break-inside:avoid}}" in css
+
+
+def test_v3_appendix_source_table_overrides_the_global_grid_class():
+    # The site-wide `.grid` helper is a six-column CSS grid. A <table class="grid">
+    # inherited display:grid and collapsed into a one-character-wide column on
+    # production (visible Chrome walkthrough, 2026-12-30). The appendix table
+    # must opt back into native table layout.
+    css = theme.CSS
+    assert ".grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:0 0 10px}" in css
+    rule = ".daily-v3-appendix table.grid{display:table;width:100%;border-collapse:collapse;font-size:.86rem;margin:0;gap:0;grid-template-columns:none}"
+    assert rule in css
+    html = _page([_item("Recall A", 5, event_id="ev_abc123456789")], sources=[
+        {"source": "openfda_recall", "ok": True, "items": 51, "newest": "2026-12-22"},
+    ])
+    appendix = html[html.index('<div class="daily-v3-appendix">'):html.index('深度报道与并购分析')]
+    assert '<table class="grid"><thead><tr><th>源</th><th>状态</th><th>结果</th></tr></thead>' in appendix
+    assert "51 条" in appendix and "最新 <b>2026-12-22</b>" in appendix
 
 
 def test_cover_marks_truncated_long_titles_with_an_ellipsis():
