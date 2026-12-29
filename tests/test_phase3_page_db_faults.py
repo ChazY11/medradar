@@ -125,6 +125,15 @@ def test_answer_read_failure_is_not_turned_into_four_empty_lanes(tmp_path, monke
     assert "四条线都没有命中" not in body and "没有命中" not in body
 
 
+def test_product_code_read_failure_is_not_reported_as_an_unknown_code_or_missed_snapshot(tmp_path, monkeypatch):
+    client = _broken_client(tmp_path, monkeypatch)
+    response = client.get("/code", params={"code": "FPA"})
+    assert response.status_code == 200
+    body = response.text
+    assert "产品码读不出来" in body and "读库失败" in body and "OperationalError" in body and MALFORMED in body
+    assert "在分类库里没有记录" not in body and "按这个码也数不到注册器械" not in body
+
+
 def test_healthy_store_control_renders_the_company_normally(tmp_path, monkeypatch):
     _tiny_reference(tmp_path)
     client = TestClient(create_app(radar_dir=tmp_path), raise_server_exceptions=False)

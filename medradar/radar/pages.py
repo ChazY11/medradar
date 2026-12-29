@@ -5571,6 +5571,7 @@ def code_page(code: str, store: Any = None, from_category: str = "") -> str:
             quiet.note("code_page@1300", error)
             return ""
     rows: dict[str, Any] = {}
+    read_error = ""
     try:
         row = store.conn.execute(
             "SELECT device_name, medical_specialty, regulation_number, device_class FROM product_code_class "
@@ -5665,6 +5666,9 @@ def code_page(code: str, store: Any = None, from_category: str = "") -> str:
             (want,)).fetchall()
     except Exception as error:  # noqa: BLE001 - the page renders with what it has
         quiet.note("code_page@1310", error)
+        # PHASE III round 51: remember WHY rows is empty. A broken store used to fall into the "no such code /
+        # snapshot missed it" paragraph below, i.e. a failed read was reported as a claim about the FDA register.
+        read_error = f"{type(error).__name__}: {str(error)[:120]}"
     try:
         if closed:
             store.close()
@@ -5672,6 +5676,10 @@ def code_page(code: str, store: Any = None, from_category: str = "") -> str:
         pass
 
     if not rows.get("devices") and not rows.get("name"):
+        if read_error:
+            return ('<div class="gap"><b>产品码读不出来。</b>读库失败：'
+                    f'<code>{esc(read_error)}</code>。这不是「码写错了」或「快照没抓到这个码」，'
+                    '而是当前读不到参考库；请稍后重试，若持续出现请报告这条错误。</div>')
         return (f'<p class="small muted">产品码 <code>{esc(want)}</code> 在分类库里没有记录，'
                 '按这个码也数不到注册器械——要么码写错了，要么这份快照没抓到这个码。</p>')
     leaders = "".join(
