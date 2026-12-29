@@ -28,7 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from medradar.intelligence.events.window import LIVE_WINDOW_HOURS, phase_of_hours  # noqa: E402
+from medradar.intelligence.events.window import LIVE_WINDOW_HOURS, phase_for_event  # noqa: E402
 
 #: 这些源的披露时间由监管流程决定，不是我们发现得慢。标注出来，避免把结构性滞后算成雷达的问题。
 STRUCTURALLY_LATE = {
@@ -133,6 +133,7 @@ def main(argv: list[str] | None = None) -> int:
     monitoring_since = _monitoring_since(Path(args.ledger))
     per: dict[str, dict] = {}
     all_hours: list[float] = []
+    all_live = 0
     eligible_hours: list[float] = []
     eligible_rows: list[tuple[str, float]] = []
     for source, published_raw, detected_raw in rows:
@@ -150,7 +151,9 @@ def main(argv: list[str] | None = None) -> int:
             continue
         bucket = per.setdefault(str(source), {"hours": [], "live": 0, "backfill": 0})
         bucket["hours"].append(hours)
-        bucket[phase_of_hours(hours)] += 1
+        phase = phase_for_event(source, hours)
+        bucket[phase] += 1
+        all_live += int(phase == "live")
         all_hours.append(hours)
         # 监控开始之后才发布的披露，才是"我们多快"的分母；之前的都是回填。
         if monitoring_since is not None and published >= monitoring_since:
@@ -173,13 +176,13 @@ def main(argv: list[str] | None = None) -> int:
     summary = {
         "monitoring_since": monitoring_since.isoformat(timespec="seconds") if monitoring_since else None,
         "eligible_events": len(eligible_hours),
-        "eligible_live": sum(1 for h in eligible_hours if h <= LIVE_WINDOW_HOURS),
+        "eligible_live": sum(1 for source, hours in eligible_rows if phase_for_event(source, hours) == "live"),
         "eligible_median_hours": round(_percentile(eligible_hours, 0.5), 2) if eligible_hours else None,
         "events_total": total,
         "with_timestamps": len(all_hours),
         "live_window_hours": LIVE_WINDOW_HOURS,
-        "live": sum(1 for h in all_hours if h <= LIVE_WINDOW_HOURS),
-        "backfill": sum(1 for h in all_hours if h > LIVE_WINDOW_HOURS),
+        "live": all_live,
+        "backfill": len(all_hours) - all_live,
         "median_hours": round(_percentile(all_hours, 0.5), 2) if all_hours else None,
         "sources": per,
     }

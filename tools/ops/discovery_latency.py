@@ -134,9 +134,6 @@ def measure(db: str, *, phase: str | None = None) -> dict:
         sql = ("SELECT event_id, source_id, source_published_at, event_date, first_detected_at,"
                f" discovery_phase, title{extra_select} FROM intel_event")
         params: tuple = ()
-        if phase:
-            sql += " WHERE discovery_phase = ?"
-            params = (phase,)
         rows = connection.execute(sql, params).fetchall()
     finally:
         connection.close()
@@ -150,8 +147,8 @@ def measure(db: str, *, phase: str | None = None) -> dict:
     unmeasured = 0
     corrected_rows: list[dict] = []
     after_detection: list[dict] = []
+    from medradar.intelligence.events.window import phase_for_event
     for row in rows:
-        phases[row["discovery_phase"]] += 1
         # The disclosure clock, not the event clock: `event_date` for a procurement award is the contract start,
         # which can be years before the award was published (measured: three such rows produced a 35,250 h "latency").
         hours = _hours(row["source_published_at"] or row["event_date"], row["first_detected_at"])
@@ -168,11 +165,15 @@ def measure(db: str, *, phase: str | None = None) -> dict:
                                        "raw_hours": round(hours, 2), "corrected_hours": round(corrected, 2),
                                        "offset_hours": offset})
                 hours = corrected
+        effective_phase = phase_for_event(row["source_id"], hours)
+        phases[effective_phase] += 1
+        if phase and effective_phase != phase:
+            continue
         per_source[row["source_id"]].append(hours)
         item = {"event_id": row["event_id"], "source": row["source_id"], "hours": round(hours, 2),
                 "published": str(row["source_published_at"] or row["event_date"])[:19],
                 "detected": str(row["first_detected_at"])[:19], "title": (row["title"] or "")[:70],
-                "phase": row["discovery_phase"]}
+                "phase": effective_phase}
         if hours < 0:
             if "extra_json" in row.keys() and _is_fpds_lower_bound(row["source_id"], row["extra_json"]):
                 after_detection.append({**item, "basis": "lower_bound_from_fpds_last_modified"})
@@ -191,7 +192,7 @@ def measure(db: str, *, phase: str | None = None) -> dict:
     # 所以 LIVE 的统计排除它们、单独列出；总数与剔除数都印出来，不隐藏。
     live = [row["hours"] for row in samples if row["phase"] == "live" and row["hours"] >= 0]
     live_all = [row["hours"] for row in samples if row["phase"] == "live"]
-    backfill = [row["hours"] for row in samples if row["phase"] == "backfill"]
+    backfill = [row["hours"] for row in samples if row["phase"] == "backfill" and row["hours"] >= 0]
     return {
         "events": len(rows),
         "phases": dict(phases),

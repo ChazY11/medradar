@@ -28,7 +28,7 @@ from .integrity import EventTitleSubjectMismatch, require_title_names_subject
 from .schema import Event, canonical_event_id
 
 #: 超过这个窗口才发现，就不是"实时发现"，而是回头补课。
-from .window import LIVE_WINDOW_HOURS, phase_of_hours  # noqa: F401 - 判据唯一来源在 window.py
+from .window import LIVE_WINDOW_HOURS, phase_for_event, phase_of_hours  # noqa: F401 - 判据唯一来源在 window.py
 
 
 
@@ -272,12 +272,13 @@ class EventStore:
         `first_detected_at - source_published_at <= LIVE_WINDOW_HOURS`，永远可复算，与查询时刻无关。
         """
         out: list[float] = []
-        sql = "SELECT source_published_at, first_detected_at FROM intel_event WHERE source_published_at IS NOT NULL AND first_detected_at IS NOT NULL"
+        sql = ("SELECT source_id, source_published_at, first_detected_at FROM intel_event"
+               " WHERE source_published_at IS NOT NULL AND first_detected_at IS NOT NULL")
         params: tuple = ()
-        for row in self.connection.execute(sql, params):
+        for source_id, published_raw, detected_raw in self.connection.execute(sql, params):
             try:
-                published = datetime.fromisoformat(str(row[0]).replace("Z", "+00:00"))
-                detected = datetime.fromisoformat(str(row[1]).replace("Z", "+00:00"))
+                published = datetime.fromisoformat(str(published_raw).replace("Z", "+00:00"))
+                detected = datetime.fromisoformat(str(detected_raw).replace("Z", "+00:00"))
             except ValueError:
                 continue
             if published.tzinfo is None:
@@ -287,7 +288,7 @@ class EventStore:
             hours = (detected - published).total_seconds() / 3600.0
             if hours < 0:
                 continue
-            if phase and phase_of_hours(hours) != phase:
+            if phase and phase_for_event(source_id, hours) != phase:
                 continue
             out.append(hours)
         return sorted(out)
@@ -295,14 +296,14 @@ class EventStore:
     def recompute_phases(self) -> int:
         """把 `discovery_phase` 列按时间戳重算一遍。列仍给页面读，但**判据只有一处**（`phase_of_hours`）。"""
         rows = self.connection.execute(
-            "SELECT event_id, source_published_at, first_detected_at FROM intel_event").fetchall()
+            "SELECT event_id, source_id, source_published_at, first_detected_at FROM intel_event").fetchall()
         changed = 0
-        for event_id, published_raw, detected_raw in rows:
+        for event_id, source_id, published_raw, detected_raw in rows:
             published, detected = _moment(published_raw), _moment(detected_raw)
             if published is None or detected is None:
                 phase = "backfill"
             else:
-                phase = phase_of_hours((detected - published).total_seconds() / 3600.0)
+                phase = phase_for_event(source_id, (detected - published).total_seconds() / 3600.0)
             self.connection.execute(
                 "UPDATE intel_event SET discovery_phase = ? WHERE event_id = ? AND discovery_phase != ?",
                 (phase, event_id, phase))

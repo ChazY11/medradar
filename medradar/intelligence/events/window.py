@@ -13,7 +13,20 @@ from __future__ import annotations
 
 LIVE_WINDOW_HOURS = 48
 
+#: Current-snapshot backfill lanes. The source timestamp may be recent (for
+#: procurement it is the FPDS last-modified lower bound), but these records
+#: existed before we went looking. They are never evidence of real-time
+#: discovery and must never enter the live speed denominator.
+SNAPSHOT_BACKFILL_SOURCES = frozenset({"usaspending_procurement", "uspto_patents"})
+
 
 def phase_of_hours(hours: float) -> str:
     """按发布到发现的小时数判相位。判据只有一条线，写在一处。"""
     return "live" if hours <= LIVE_WINDOW_HOURS else "backfill"
+
+
+def phase_for_event(source_id: object, hours: float) -> str:
+    """Effective phase for a lane: snapshot backfill stays backfill regardless of recency."""
+    if str(source_id or "") in SNAPSHOT_BACKFILL_SOURCES:
+        return "backfill"
+    return phase_of_hours(hours)
