@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """D 网络扫描：把观测表里的科研记录变成事件。
 
-    python tools/ops/scan_research.py --limit 500 --store /srv/medradar/data/radar/radar.db
+    python tools/ops/scan_research.py --store /srv/medradar/data/radar/radar.db
     python tools/ops/scan_research.py --dry --limit 20          # 只看抽出来的事件
 
-只读观测表、只写事件库；幂等（同一项目重复运行只会更新）。
+只读观测表、只写事件库；幂等（同一项目重复运行只会更新）。省略 --limit 扫描全部观测；
+显式 --limit 保留为有界抽样，不能用于声称完整覆盖。
 """
 from __future__ import annotations
 
@@ -21,7 +22,8 @@ from medradar.intelligence.events.schema import dedupe, link_deal_states  # noqa
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="scan_research")
     parser.add_argument("--db", default="/srv/medradar/data/radar/radar.db")
-    parser.add_argument("--limit", type=int, default=500, help="读多少条最新观测")
+    parser.add_argument("--limit", type=int, default=None,
+                        help="optional bounded sample over observations; omit to scan every observation")
     parser.add_argument("--store", default="", help="事件库路径（写入）")
     parser.add_argument("--dry", action="store_true", help="只看结果，不写库")
     args = parser.parse_args(argv)

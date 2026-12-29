@@ -177,7 +177,12 @@ step rss_media "$PY" tools/ops/scan_rss_media.py --limit 30 --store "$DB"
 cadence_gate news_mdo news && step news "$PY" tools/ops/scan_news_leads.py --store "$DB"
 # Round 128: D 网络（科研）此前"有数据无事件"。NIH 资助记录在观测表里本来就采着，这一步把它变成事件——
 # 谁拿到钱、做什么器械方向。窗口不做日期过滤：观测表里最新的一批就是新的，重复的由事件 id 幂等吃掉。
-cadence_gate nih_grants && step nih_grants "$PY" tools/ops/scan_research.py --db "$DB" --limit 400 --store "$DB"
+# 2026-12-30: `--limit 400` was a fixed top-N of raw observations before the
+# device-title filter. Production had 5,418 observations; top400 yielded only
+#106 eligible projects while the full set yielded1,086. Of the186 distinct
+# projects already present in events,80 were outside top400. The scheduled
+# lane must scan every observation; an explicit --limit remains available.
+cadence_gate nih_grants && step nih_grants "$PY" tools/ops/scan_research.py --db "$DB" --store "$DB"
 # Round 161: F 网络（产业活动）此前只有一个能手工跑通的采集器，**没有任何东西定时跑它**——第 159 轮回填了 181 条，
 # 然后数据就停在那里。一个只在你手动输入命令时才更新的源，不是雷达。这里接进同一个两小时节拍：
 # 先采集 USAspending（30 天窗口，1 页，够便宜），再把它变成观测与事件。
