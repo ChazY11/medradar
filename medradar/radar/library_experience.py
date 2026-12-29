@@ -226,9 +226,9 @@ LIBRARY_CSS += r"""
 @media (max-width: 760px) {
   .mr-library { font-size: 16px; padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   .mr-library__shell { padding: 0 20px; }
-  .mr-library__utility { min-height: 56px; gap: 8px; }
+  .mr-library__utility { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 56px; padding: 10px 0; }
   .mr-library__utility > a { white-space: nowrap; font-size: 12px; }
-  .mr-library__utility-meta { max-width: 38%; overflow: hidden; font-size: 11px; white-space: nowrap; text-overflow: ellipsis; }
+  .mr-library__utility-meta { max-width: none; overflow: visible; font-size: 11px; white-space: normal; text-overflow: clip; line-height: 1.4; text-align: left; }
   .mr-library__index-hero { grid-template-columns: minmax(0, 1fr); gap: 48px; padding-top: 40px; padding-bottom: 40px; }
   .mr-library__display { font-size: 43px; line-height: 1.16; }
   .mr-library__lede { margin-top: 20px; font-size: 16px; }

@@ -70,3 +70,10 @@ def test_production_shell_overrides_stay_inside_library_namespace():
         assert selector in css
     assert "position: static; z-index: auto" in css
     assert not re.search(r"(^|\})\s*(?:\.report-head|details|\.chip|\.lede)\s*\{", css)
+
+
+def test_mobile_library_utility_shows_full_meta_instead_of_truncating():
+    css = experience.LIBRARY_CSS
+    assert ".mr-library__utility-meta { max-width: 38%; overflow: hidden; font-size: 11px; white-space: nowrap; text-overflow: ellipsis; }" not in css
+    assert ".mr-library__utility { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 56px; padding: 10px 0; }" in css
+    assert ".mr-library__utility-meta { max-width: none; overflow: visible; font-size: 11px; white-space: normal; text-overflow: clip; line-height: 1.4; text-align: left; }" in css
