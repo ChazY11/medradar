@@ -263,6 +263,38 @@ def _daily_hits(token: str) -> list[tuple[str, list[str]]]:
     return out
 
 
+def _related_tokens(token: str, obs: list[sqlite3.Row], events: list[sqlite3.Row]) -> list[str]:
+    """Identifiers reachable from a matched record.
+
+    Real Chrome experience (2026-12-29): clicking "追踪此事件编号" on a detail page queries q=ev_..., but the daily
+    brief item carries a different event_id and the observation row is keyed by the recall number. Tracing the
+    event id alone therefore said "未进每日精选" for an event that was in the 2026-12-29 brief. A matched record
+    names its identifiers (observation.official_identifier / source_record_id, event title / evidence quote);
+    follow those so every layer is checked by the numbers that actually join them. Correspondence only - no
+    entity merging is implied.
+    """
+    import re as _re
+    out: list[str] = []
+
+    def add(value: Any) -> None:
+        text = str(value or "").strip()
+        if len(text) >= 4 and text.lower() != token.lower() and text not in out:
+            out.append(text)
+
+    for o in obs:
+        add(o["official_identifier"])
+        sr = str(o["source_record_id"] or "")
+        if ":" in sr:
+            add(sr.split(":", 1)[1])
+    for e in events:
+        blob = str(e["title"] or "") + " " + str(e["evidence_json"] or "")
+        for m in _re.findall(r"[A-Z]{1,3}-\d{3,6}(?:-\d{3,6})+", blob):
+            add(m)
+        for m in _re.findall(r"(?:product_res_number|recall_number|res_event_number|cfres_id|k_number|pma_number)[:=]([A-Za-z0-9-]{4,})", blob):
+            add(m)
+    return out[:4]
+
+
 def trace_page(q: str = "") -> str:
     """Layer: audit trace for any number (recall no / event id / cfres id) through store → admission → event → daily."""
     from .pages import layout
@@ -279,10 +311,23 @@ def trace_page(q: str = "") -> str:
     if con is None:
         body = '<h1>编号追踪</h1><div class="gap">radar.db 暂时无法读取——此结果不代表事件不存在。</div>'
         return layout(title="事件编号追踪 · MedRadar", body=body, active="daily")
+    related: list[str] = []
     try:
-        obs = _match_observations(con, token)
-        events = _match_events(con, token)
-        admissions = {}
+        obs = list(_match_observations(con, token))
+        events = list(_match_events(con, token))
+        related = _related_tokens(token, obs, events)
+        seen_o = {str(o["observation_id"]) for o in obs}
+        seen_e = {str(e["event_id"]) for e in events}
+        for t in related:
+            for o in _match_observations(con, t):
+                if str(o["observation_id"]) not in seen_o:
+                    seen_o.add(str(o["observation_id"]))
+                    obs.append(o)
+            for e in _match_events(con, t):
+                if str(e["event_id"]) not in seen_e:
+                    seen_e.add(str(e["event_id"]))
+                    events.append(e)
+        admissions: dict[str, Any] = {}
         for o in obs[:12]:
             try:
                 admissions[o["observation_id"]] = con.execute(
@@ -292,8 +337,17 @@ def trace_page(q: str = "") -> str:
                 pass
     finally:
         con.close()
-    daily = _daily_hits(token)
+    daily_map: dict[str, list[str]] = {}
+    for src in [token] + related:
+        for day, hits in _daily_hits(src):
+            bucket = daily_map.setdefault(day, [])
+            for h in hits:
+                if h not in bucket:
+                    bucket.append(h)
+    daily = sorted(daily_map.items())
     steps = []
+    if related:
+        steps.append(("关联编号", True, "由命中记录解析出：" + "、".join(related) + "；以下各层按这些编号一并核对（只做编号对应，不合并实体）"))
     steps.append(("1 · 采集入库 observation", bool(obs), f"命中 {len(obs)} 条" if obs else "未找到匹配的观察记录（可能未采集、编号写法不同，或不在本库范围）"))
     if obs:
         for o in obs[:6]:
@@ -324,7 +378,6 @@ def trace_page(q: str = "") -> str:
             ' <a class="chip" href="/event-library">回完整事件库</a></form>'
             + rows + ev_links)
     return layout(title=f"编号追踪 {token} · MedRadar", body=body, active="daily")
-
 
 def event_detail_page(event_id: str) -> str | None:
     from .pages import layout

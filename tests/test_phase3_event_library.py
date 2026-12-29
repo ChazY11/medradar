@@ -77,6 +77,34 @@ def test_trace_walks_observation_admission_event_daily(tmp_path, monkeypatch):
 
 
 def test_trace_accepts_fda_record_id_through_payload_fields(tmp_path, monkeypatch):
+    """Round 6 real Chrome finding: an FDA record/event number (224189 / 100425) that matches an observation must
+    follow that observation's official identifier (Z-0739-2027) into daily; calling it "未进每日精选" was wrong."""
     _seed(tmp_path); monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
-    assert "已入库但未进每日精选" in EL.trace_page(q="224189")
-    assert "已入库但未进每日精选" in EL.trace_page(q="100425")
+    for q in ("224189", "100425"):
+        html = EL.trace_page(q=q)
+        assert "已进入每日精选" in html, q
+        assert "关联编号" in html and "Z-0739-2027" in html and "2026-12-26" in html
+        assert "未进每日精选" not in html.replace("已入库但未进每日精选", "")
+
+
+def test_trace_from_event_id_reaches_its_observation_and_daily_brief(tmp_path, monkeypatch):
+    """Real Chrome 2026-12-29: the detail page's "追踪此事件编号" link passes ev_...; the daily item carries a
+    different event_id, so substring-only lookup concluded "已入库但未进每日精选" for an event in the brief."""
+    _seed(tmp_path); monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    html = EL.trace_page(q="ev_eafbccc4d0e4f7f8364abbc4")
+    assert "已进入每日精选" in html
+    assert "关联编号" in html and "Z-0739-2027" in html
+    assert "openfda_recall · Z-0739-2027" in html          # observation found through the identifier
+    assert "FEED / HIGH_RELEVANCE" in html                 # admission record found too
+    assert "2026-12-26" in html
+    # an event with no identifiers in title/evidence stays a clean "未进每日精选" rather than inventing a link
+    lonely = EL.trace_page(q="ev_other")
+    assert "已入库但未进每日精选" in lonely and "关联编号" not in lonely
+
+
+def test_trace_times_are_beijing_and_have_no_raw_offset(tmp_path, monkeypatch):
+    _seed(tmp_path); monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    html = EL.trace_page(q="Z-0739-2027")
+    assert "首次观察 2026-12-25 19:43（北京时间）" in html
+    assert "首次发现 2026-12-25 16:36（北京时间）" in html
+    assert "+00:00" not in html
