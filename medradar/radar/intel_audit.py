@@ -92,7 +92,12 @@ def classify_failure_text(text: str) -> str:
                             "jsondecodeerror", "decode error", "unmarshal", "xml parse", "解析")):
         return "parse_error"
     if any(k in m for k in ("ratelimited", "rate limit", "rate_limit", "429", "too many requests", "http 4", "http 5",
-                            "bad request", "forbidden", "unauthorized", "status code", "api error", "refused:", "http_error")):
+                            "bad request", "forbidden", "unauthorized", "status code", "api error", "refused:", "http_error",
+                            # Round 32: real upstream texts from the radar's own ledgers. "TransientHttpError: 503 Service
+                            # Unavailable" (europepmc) and "502 Bad Gateway" used to fall through to needs_review although
+                            # they are textbook API/upstream failures; 24h outage simulations expect api_error.
+                            "transienthttperror", "service unavailable", "bad gateway", "gateway timeout",
+                            "internal server error", " 502", " 503", " 504")):
         return "api_error"
     if any(k in m for k in ("timeout", "timed out", "urlerror", "connection reset", "connection refused", "connectionerror",
                             "connection aborted", "name or service not known", "getaddrinfo", "dns", "ssl", "tls",
