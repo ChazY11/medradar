@@ -59,6 +59,36 @@ def _integrity(path: Path) -> str:
         connection.close()
 
 
+def _cleanup_empty_sidecars(path: Path) -> None:
+    """Remove the empty SQLite sidecars left by read-only verification of a backup.
+
+    Only exact ``<path>-wal/-shm/-journal`` siblings are considered. A non-empty
+    WAL is never deleted: those frames may still be needed to recover the copy.
+    """
+    wal = Path(f"{path}-wal")
+    try:
+        if wal.exists() and wal.stat().st_size > 0:
+            return
+    except OSError:
+        return
+    for suffix in ("-wal", "-shm", "-journal"):
+        side = Path(f"{path}{suffix}")
+        try:
+            side.unlink()
+        except FileNotFoundError:
+            pass
+        except OSError:
+            pass
+
+
+def _table_count(path: Path, table: str) -> int:
+    connection = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True, timeout=30)
+    try:
+        return int(connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0])
+    finally:
+        connection.close()
+
+
 @dataclass
 class BackupResult:
     destination: Path
@@ -123,15 +153,16 @@ def backup(paths: RadarPaths | None = None, *, destination: str | Path | None = 
         if _integrity(human_copy) != "ok":
             human_copy = None
         else:
-            human_counts = {table: int(human_copy_stats) for table, human_copy_stats in (
-                (name, sqlite3.connect(f"file:{human_copy.as_posix()}?mode=ro", uri=True)
-                 .execute(f"SELECT COUNT(*) FROM {name}").fetchone()[0])
-                for name in ("watchlist", "review", "audit")
-                if _has_table(human_copy, name))}
+            human_counts = {name: _table_count(human_copy, name)
+                            for name in ("watchlist", "review", "audit")
+                            if _has_table(human_copy, name)}
     verified = integrity == "ok" and all(
         counts[key] >= source_counts[key] for key in ("observation", "observation_version")
     )
     temporary.replace(final_path)
+    _cleanup_empty_sidecars(temporary)
+    if human_copy is not None:
+        _cleanup_empty_sidecars(human_copy)
 
     manifest = {
         "kind": "radar-ledger-backup",
