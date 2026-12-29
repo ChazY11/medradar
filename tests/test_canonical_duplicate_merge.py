@@ -1,9 +1,12 @@
 """Phase III audit 009: safe canonical merge retargets research refs before deleting losers."""
 from __future__ import annotations
 import json, sqlite3
+import sys
 import pytest
+from medradar.intelligence.events import dedupe
 from medradar.intelligence.events.dedupe import apply_plan, plan
 from medradar.intelligence.events.schema import canonical_event_id
+from tools.ops.merge_canonical_event_duplicates import main as merge_main
 
 def _fixture(path):
     con = sqlite3.connect(path)
@@ -53,6 +56,8 @@ def test_apply_backs_up_then_merges_evidence_and_retargets_refs(tmp_path):
     out=apply_plan(con,plan_data=plan(con),backup_path=backup)
     assert backup.exists() and sqlite3.connect(backup).execute("SELECT COUNT(*) FROM intel_event").fetchone()[0]==7
     assert out["merged_groups"]==2 and out["deleted_excess_events"]==2 and out["skipped_groups"]==1
+    assert out["backup_quick_check"]=="ok"
+    assert sqlite3.connect(backup).execute("PRAGMA quick_check").fetchone()[0]=="ok"
     assert out["tasks_collapsed_into_existing"]==1 and out["tasks_retargeted"]==1 and out["reports_remapped"]==3
     assert {r[0] for r in con.execute("SELECT event_id FROM intel_event")} == {"ev_old","ev_k0","ev_hk","ev_sec","ev_other"}
     survivor=dict(con.execute("SELECT * FROM intel_event WHERE event_id=?",("ev_old",)).fetchone())
@@ -83,3 +88,39 @@ def test_human_resolution_chooses_authoritative_row_but_keeps_earliest_discovery
     assert row["event_id"]=="ev_sec" and row["source_id"]=="sec_edgar" and row["title"]=="SEC different title"
     assert row["first_detected_at"]=="2026-12-01T00:00:00+00:00"  # discovery history from the other row is preserved
     con.close()
+
+
+def test_failed_backup_integrity_check_blocks_every_write(tmp_path, monkeypatch):
+    p=tmp_path/"radar.db"; _fixture(p); con=sqlite3.connect(p)
+    plan_data=plan(con)
+    backup=tmp_path/"bad-check.sqlite"
+    monkeypatch.setattr(dedupe, "_sqlite_quick_check", lambda _path: "*** in database main ***")
+    with pytest.raises(RuntimeError, match="backup quick_check failed"):
+        apply_plan(con, plan_data=plan_data, backup_path=backup)
+    assert backup.exists(), "the raw backup is kept for inspection"
+    assert con.execute("SELECT COUNT(*) FROM intel_event").fetchone()[0]==7
+    assert not con.in_transaction
+    con.close()
+
+
+def test_active_transaction_is_rejected_before_backup_or_delete(tmp_path):
+    p=tmp_path/"radar.db"; _fixture(p); con=sqlite3.connect(p)
+    con.execute("BEGIN")
+    backup=tmp_path/"must-not-exist.sqlite"
+    with pytest.raises(RuntimeError, match="no active transaction"):
+        apply_plan(con, backup_path=backup)
+    assert not backup.exists()
+    assert con.execute("SELECT COUNT(*) FROM intel_event").fetchone()[0]==7
+    con.rollback()
+    con.close()
+
+
+def test_cli_rejects_backup_without_apply(tmp_path, monkeypatch):
+    p=tmp_path/"radar.db"; _fixture(p)
+    backup=tmp_path/"must-not-be-created.sqlite"
+    monkeypatch.setattr(sys, "argv", ["merge_canonical_event_duplicates.py",
+                                      "--store", str(p), "--backup", str(backup)])
+    with pytest.raises(SystemExit) as exc:
+        merge_main()
+    assert exc.value.code==2 and not backup.exists()
+    assert sqlite3.connect(p).execute("SELECT COUNT(*) FROM intel_event").fetchone()[0]==7

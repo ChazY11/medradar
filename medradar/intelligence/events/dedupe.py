@@ -28,6 +28,17 @@ def _now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
+def _sqlite_quick_check(path: str | Path) -> str:
+    """Read-only integrity verdict for a just-created backup."""
+    resolved = Path(path).resolve()
+    con = sqlite3.connect(f"file:{resolved.as_posix()}?mode=ro", uri=True)
+    try:
+        rows = [str(row[0]) for row in con.execute("PRAGMA quick_check")]
+        return "; ".join(rows) if rows else "no-result"
+    finally:
+        con.close()
+
+
 def _norm_title(value: Any) -> str:
     return re.sub(r"\s+", " ", str(value or "")).strip()
 
@@ -147,6 +158,8 @@ def apply_plan(connection: sqlite3.Connection, *, plan_data: dict[str, Any] | No
     backup = Path(backup_path)
     if backup.exists():
         raise FileExistsError(f"backup path already exists: {backup}")
+    if getattr(connection, "in_transaction", False):
+        raise RuntimeError("apply requires a connection with no active transaction")
     backup.parent.mkdir(parents=True, exist_ok=True)
     p = plan_data or plan(connection)
     bconn = sqlite3.connect(backup)
@@ -154,8 +167,12 @@ def apply_plan(connection: sqlite3.Connection, *, plan_data: dict[str, Any] | No
         connection.backup(bconn)
     finally:
         bconn.close()
+    backup_check = _sqlite_quick_check(backup)
+    if backup_check != "ok":
+        raise RuntimeError(f"backup quick_check failed: {backup_check}")
     now = _now()
-    counts = {"merged_groups": 0, "deleted_excess_events": 0, "tasks_retargeted": 0,
+    counts = {"backup_quick_check": backup_check,
+              "merged_groups": 0, "deleted_excess_events": 0, "tasks_retargeted": 0,
               "tasks_collapsed_into_existing": 0, "reports_remapped": 0,
               "canonical_ids_filled": 0, "safe_groups": len(p["_safe"]),
               "manual_resolved_groups": len(p.get("_resolved", [])),
@@ -190,6 +207,7 @@ def apply_plan(connection: sqlite3.Connection, *, plan_data: dict[str, Any] | No
             survivor_related[sid] = merged_related
 
     try:
+        connection.execute("BEGIN IMMEDIATE")
         for key, rows in p["_safe"]:
             survivor = rows[0]
             sid = survivor["event_id"]
