@@ -36,7 +36,7 @@ def _merge_evidence(rows: list[sqlite3.Row]) -> str:
             seen.add(key); out.append(item)
     return json.dumps(out, ensure_ascii=False)
 
-def plan(connection: sqlite3.Connection) -> dict[str, Any]:
+def plan(connection: sqlite3.Connection, manual_resolutions: dict[str, str] | None = None) -> dict[str, Any]:
     """Read-only plan. Computes canonical from extra_json when stored value is NULL."""
     connection.row_factory = sqlite3.Row
     groups: dict[str, list[sqlite3.Row]] = defaultdict(list)
@@ -55,7 +55,8 @@ def plan(connection: sqlite3.Connection) -> dict[str, Any]:
             groups[key].append(row)
         else:
             null_keys += 1
-    safe, review = [], []
+    safe, review, resolved = [], [], []
+    manual = {str(k): str(v) for k, v in (manual_resolutions or {}).items()}
     for key, rows in groups.items():
         if len(rows) < 2:
             continue
@@ -64,12 +65,19 @@ def plan(connection: sqlite3.Connection) -> dict[str, Any]:
         ordered = sorted(rows, key=lambda r: (str(r["first_detected_at"] or ""), r["event_id"]))
         if len(sources) == 1 and len(titles) == 1:
             safe.append((key, ordered))
+        elif key in manual and manual[key] in {r["event_id"] for r in ordered}:
+            # Human review explicitly chose the authoritative/most complete row. It becomes the
+            # survivor content; first_detected_at is still min() over every merged row below.
+            chosen = next(r for r in ordered if r["event_id"] == manual[key])
+            safe.append((key, [chosen] + [r for r in ordered if r["event_id"] != chosen["event_id"]]))
+            resolved.append({"canonical_key": key, "chosen_event_id": chosen["event_id"]})
         else:
             review.append({"canonical_key": key, "sources": sorted(sources), "distinct_titles": len(titles),
                            "event_ids": [r["event_id"] for r in ordered]})
     return {"canonical_groups": sum(1 for rows in groups.values() if rows), "null_canonical_rows": null_keys,
             "safe_groups": len(safe), "safe_excess_rows": sum(len(rows)-1 for _, rows in safe),
-            "manual_review_groups": review, "_safe": safe}
+            "manual_resolved_groups": len(resolved), "manual_review_groups": review,
+            "_resolved": resolved, "_safe": safe}
 
 def apply_plan(connection: sqlite3.Connection, *, plan_data: dict[str, Any] | None = None,
                backup_path: str | Path | None = None) -> dict[str, Any]:
@@ -89,7 +97,8 @@ def apply_plan(connection: sqlite3.Connection, *, plan_data: dict[str, Any] | No
     now = _now()
     counts = {"merged_groups": 0, "deleted_excess_events": 0, "tasks_retargeted": 0,
               "tasks_collapsed_into_existing": 0, "reports_remapped": 0,
-              "canonical_ids_filled": 0, "safe_groups": len(p["_safe"]), "skipped_groups": len(p["manual_review_groups"])}
+              "canonical_ids_filled": 0, "safe_groups": len(p["_safe"]), "manual_resolved_groups": len(p.get("_resolved", [])),
+              "skipped_groups": len(p["manual_review_groups"])}
     try:
         for key, rows in p["_safe"]:
             survivor = rows[0]; sid = survivor["event_id"]; losers = rows[1:]
