@@ -345,7 +345,7 @@ first. Start at [CONTRIBUTING.md](CONTRIBUTING.md) and
 If you cite this repository, cite it as research infrastructure and cite a specific tagged artefact
 (a report, a study directory, a frozen experiment), not as a predictive claim.
 
-MIT — see [LICENSE](LICENSE). Source data belongs to its publishers: openFDA is public domain;
+MIT with an **Anthropic / Claude ("Cloud AI") exclusion** — see [LICENSE](LICENSE). The software stays free and open source under MIT for everyone else; Anthropic PBC and its affiliates, and anyone using Claude / Claude AI / Claude Code / the Anthropic API in connection with this software, are not granted any rights and are prohibited from using it. Source data belongs to its publishers: openFDA is public domain;
 ClinicalTrials.gov and SEC EDGAR have their own terms. Nothing here is investment advice. This is a
 research and education project.
 
