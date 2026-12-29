@@ -908,7 +908,8 @@ def source_openfda_recall(since: str, until: str | None = None) -> list[dict[str
         if recall_no:
             _seen_recalls.add(recall_no)
         firm = str(data.get("recalling_firm") or "").strip()
-        reason = str(data.get("reason_for_recall") or "").strip()
+        full_reason = str(data.get("reason_for_recall") or "").strip()
+        reason = full_reason
         # Keep the reader-facing string short: FDA's reason text runs to several hundred characters.
         if len(reason) > 90:
             reason = reason[:90].rstrip() + "…"
@@ -939,6 +940,12 @@ def source_openfda_recall(since: str, until: str | None = None) -> list[dict[str
             "published_raw": (posted or str(published_at or seen_at or "")[:10]),
             "identifier": f"recall:{oid or title}",
             "product_code": str(data.get("product_code") or ""),
+            # CUA-012: keep the official source facts available to the editorial input and grounding guard.
+            "source_reason_for_recall": full_reason,
+            "source_action": str(data.get("action") or "").strip(),
+            "source_root_cause_description": str(data.get("root_cause_description") or "").strip(),
+            "source_product_quantity": str(data.get("product_quantity") or "").strip(),
+            "source_product_description": str(data.get("product_description") or "").strip(),
         }))
     out.sort(key=lambda t: (t[0], t[1]), reverse=True)
     return [item for _, _, item in out][:RECALL_SURFACE]
@@ -1865,6 +1872,11 @@ def normalise(items: Iterable[dict[str, Any]], names: dict[str, str]) -> list[di
             merged[key] = item
             continue
         record["also_reported_by"].append(item["source"])
+        # CUA-012: a duplicate row from another lane must not discard official recall facts.
+        for _official_key in ("source_reason_for_recall", "source_action", "source_root_cause_description",
+                              "source_product_quantity", "source_product_description"):
+            if not record.get(_official_key) and item.get(_official_key):
+                record[_official_key] = item[_official_key]
         if item["url"] not in [s["url"] for s in record["sources"]]:
             record["sources"].append({"name": item["source"], "url": item["url"]})
     return list(merged.values())
@@ -1913,6 +1925,35 @@ def model_name(env_file: str = "/srv/medradar/.env") -> str:
     return "deepseek-flash"
 
 
+def _editorial_evidence(item: Mapping[str, Any]) -> str:
+    """Source text the editorial model may rely on and the grounding guard accepts (CUA-012)."""
+    parts = [str(item.get(k) or "") for k in ("title", "summary", "source")]
+    for key in ("source_reason_for_recall", "source_action", "source_root_cause_description",
+                "source_product_quantity", "source_product_description"):
+        value = str(item.get(key) or "").strip()
+        if value:
+            parts.append(value)
+    return " ".join(parts)
+
+
+def _model_payload_item(index: int, item: Mapping[str, Any]) -> dict[str, Any]:
+    """One compact model input row; official recall details are included when the collector stored them."""
+    row: dict[str, Any] = {"i": index, "title": item.get("title", ""),
+                           "summary": str(item.get("summary") or "")[:220],
+                           "source": item.get("source", "")}
+    for key, label, limit in (
+        ("source_reason_for_recall", "official_reason_for_recall", 1600),
+        ("source_action", "official_action_taken", 2200),
+        ("source_root_cause_description", "official_root_cause", 200),
+        ("source_product_quantity", "official_product_quantity", 40),
+        ("source_product_description", "official_product_description", 900),
+    ):
+        text = " ".join(str(item.get(key) or "").split())
+        if text:
+            row[label] = text[:limit]
+    return row
+
+
 def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
                     batch: int = 20, timeout: int = 90) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Classify and summarise in Chinese with DeepSeek, one batched request per 20 items.
@@ -1937,14 +1978,10 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
     # `还不知道的：Merit交易金额与审批条件未披露` with `unknown_dropped: None`.
     #
     # One snapshot per item, taken before any chunk is sent.
-    _pristine = {index: " ".join([str(row.get("title") or ""), str(row.get("summary") or ""),
-                                  str(row.get("source") or "")])
-                 for index, row in enumerate(items)}
+    _pristine = {index: _editorial_evidence(row) for index, row in enumerate(items)}
     for start in range(0, len(items), batch):
         chunk = items[start:start + batch]
-        payload = [{"i": start + offset, "title": item.get("title", ""),
-                    "summary": (item.get("summary") or "")[:220],
-                    "source": item.get("source", "")} for offset, item in enumerate(chunk)]
+        payload = [_model_payload_item(start + offset, item) for offset, item in enumerate(chunk)]
         instruction = (
             "你是医疗器械行业情报编辑。对下面每一条，给出五个字段："
             "kind（只能是 merger / approval / clinical / regulatory / clearance / trial / adverse_event / other 之一）、"
@@ -1971,7 +2008,10 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
             "不能引入标题没有的公司、数字或监管程序。这会被印成「分析判断」。）、"
             "unknown（30 个汉字以内，**要判断它的影响还缺什么**——例如「未披露交易金额」「未说明产品是否已在中国注册」。"
             "如果你从标题就能确定影响，写「」空串。这会被印成「还不知道的」。）。"
-            "不要编造标题里没有的事实。只输出 JSON：{\"items\":[{\"i\":序号,\"kind\":\"…\","
+            "若条目附带 official_reason_for_recall / official_action_taken / official_root_cause / official_product_quantity / official_product_description，"
+            "这些是已采集的官方原文事实：why 与 unknown 必须据此判断；不得把原文已经说明的失效机制、原因、措施或数量写成「未说明/未披露/未知」。"
+            "unknown 只写这些原文确实尚未回答的影响边界（例如实际患者伤害报告数、是否已在中国注册）。"
+            "不要编造标题和已给官方字段里没有的事实。只输出 JSON：{\"items\":[{\"i\":序号,\"kind\":\"…\","
             "\"summary\":\"…\",\"importance\":整数,\"why\":\"…\",\"unknown\":\"…\"}]}"
         )
         body = json.dumps({
@@ -2038,9 +2078,7 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
             # Round 443b: even that was not enough, because it was a snapshot **per call** - an item appearing in both
             # chunks got its second snapshot after the first chunk's model summary had already been written. Use the
             # one-per-item snapshot taken before any chunk was sent.
-            original_text = _pristine.get(index) or " ".join(
-                [str(target.get("title") or ""), str(target.get("summary") or ""),
-                 str(target.get("source") or "")])
+            original_text = _pristine.get(index) or _editorial_evidence(target)
             kind = str(answer.get("kind") or "").strip()
             if kind in allowed:
                 target["kind"] = kind
@@ -2094,6 +2132,10 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
                     totals["dropped_contradicted"] = int(totals.get("dropped_contradicted") or 0) + 1
                     target["unknown_dropped"] = "源里写着金额，模型仍说未披露"[:60]
                     gap = ""
+                if gap and _contradicted_recall_gap(gap, target):
+                    totals["dropped_contradicted_recall"] = int(totals.get("dropped_contradicted_recall") or 0) + 1
+                    target["unknown_dropped"] = "官方召回原文已说明具体失效原因与措施，模型仍写成未知"[:60]
+                    gap = ""
             if why:
                 target["analysis"] = why[:80]
             if gap:
@@ -2145,6 +2187,24 @@ def _contradicted_gap(gap: str, source_text: str) -> bool:
     if "未披露" not in claim and "未说明" not in claim and "未知" not in claim:
         return False
     return bool(_MONEY_FIGURE.search(str(source_text or "")))
+
+
+#: CUA-012: a gap denying a mechanism the official recall reason already explains is a wrong claim about
+#: the source, not a genuine unknown. Scope stays narrow: only explicit mechanism/failure denial phrases,
+#: only when a substantive official reason_for_recall was collected. Real unknowns (e.g. actual injury
+#: report counts or registration status) survive.
+_RECALL_MECHANISM_DENIALS = ("具体失效", "失效机制", "风险机制", "具体故障", "故障机制", "具体原因", "失效原因", "风险原因")
+_GAP_ABSENCE_WORDS = ("未说明", "未披露", "未知", "不明", "没有说明", "未提及")
+
+
+def _contradicted_recall_gap(gap: Any, item: Mapping[str, Any]) -> bool:
+    claim = str(gap or "")
+    reason = str(item.get("source_reason_for_recall") or "").strip()
+    if len(reason) < 40:
+        return False
+    if not any(term in claim for term in _RECALL_MECHANISM_DENIALS):
+        return False
+    return any(word in claim for word in _GAP_ABSENCE_WORDS)
 
 
 def _ungrounded(claim: str, source_text: str) -> list[str]:
@@ -2432,7 +2492,7 @@ def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | 
         method = ("DeepSeek 分类与摘要：模型判定事件类别、写 25 字以内中文摘要、给 1-5 的重要性分。"
                   "去重按标识符（K 号 / P 号 / NCT / accession）否则按标题归一，并与往期简报的索引比对，"
                   "旧事件标注首次出现在哪一天，排在所有新事件之后。"
-                  "模型只看到标题与来源摘要，看不到也改不了 URL——链接永远来自采集到的原文。")
+                  "模型看到标题、来源摘要，以及采集到时附带的官方召回原因/措施原文；看不到也改不了 URL——链接永远来自采集到的原文。")
     else:
         method = ("规则筛选：事件类别由标题与摘要里的词判定；去重按标识符（K 号 / P 号 / NCT / accession）"
                   "否则按标题归一；排序先按类别，再按同一事件被多少来源报道，再按时间。"
