@@ -76,6 +76,17 @@ def _hours(published: str | None, detected: str | None) -> float | None:
     return (end - start).total_seconds() / 3600.0
 
 
+def _is_fpds_lower_bound(source_id: object, extra_json: object) -> bool:
+    if str(source_id or "") != "usaspending_procurement":
+        return False
+    try:
+        extra = json.loads(str(extra_json or "{}"))
+    except (TypeError, ValueError):
+        return False
+    return (isinstance(extra, dict)
+            and extra.get("latency_basis") == "lower_bound_from_fpds_last_modified")
+
+
 def _percentile(values: list[float], share: float) -> float:
     if not values:
         return 0.0
@@ -118,8 +129,10 @@ def measure(db: str, *, phase: str | None = None) -> dict:
     connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=30)
     connection.row_factory = sqlite3.Row
     try:
+        columns = {str(col[1]) for col in connection.execute("PRAGMA table_info(intel_event)")}
+        extra_select = ", extra_json" if "extra_json" in columns else ""
         sql = ("SELECT event_id, source_id, source_published_at, event_date, first_detected_at,"
-               " discovery_phase, title FROM intel_event")
+               f" discovery_phase, title{extra_select} FROM intel_event")
         params: tuple = ()
         if phase:
             sql += " WHERE discovery_phase = ?"
@@ -136,6 +149,7 @@ def measure(db: str, *, phase: str | None = None) -> dict:
     _OFFSETS = _declared_offsets()
     unmeasured = 0
     corrected_rows: list[dict] = []
+    after_detection: list[dict] = []
     for row in rows:
         phases[row["discovery_phase"]] += 1
         # The disclosure clock, not the event clock: `event_date` for a procurement award is the contract start,
@@ -160,7 +174,10 @@ def measure(db: str, *, phase: str | None = None) -> dict:
                 "detected": str(row["first_detected_at"])[:19], "title": (row["title"] or "")[:70],
                 "phase": row["discovery_phase"]}
         if hours < 0:
-            negative.append(item)
+            if "extra_json" in row.keys() and _is_fpds_lower_bound(row["source_id"], row["extra_json"]):
+                after_detection.append({**item, "basis": "lower_bound_from_fpds_last_modified"})
+            else:
+                negative.append(item)
         samples.append(item)
 
     def summary(values: list[float]) -> dict:
@@ -190,6 +207,7 @@ def measure(db: str, *, phase: str | None = None) -> dict:
         # 于是文本报告那段是死代码、--json 也看不到哪些行被改过。
         "corrected": corrected_rows,
         "negative": sorted(negative, key=lambda item: item["hours"]),
+        "source_timestamps_after_detection": sorted(after_detection, key=lambda item: item["hours"]),
         "fastest": sorted(samples, key=lambda item: item["hours"])[:10],
         "by_network": by_network(samples),
     }
@@ -223,6 +241,13 @@ def main(argv: list[str] | None = None) -> int:
         print("  **负时延 %d 条**（我们先看见、它后被发布）——纠正后仍为负，说明时钟真的错位了：" % len(report["negative"]))
         for item in report["negative"]:
             print("   %7.2fh  %-22s 发布 %s 看见 %s" % (item["hours"], item["source"], item["published"], item["detected"]))
+    if report.get("source_timestamps_after_detection"):
+        print()
+        print("  **来源记录修改时间晚于首次观测 %d 条**（FPDS last_modified 下界，不是时钟故障；不计入 live 中位）："
+              % len(report["source_timestamps_after_detection"]))
+        for item in report["source_timestamps_after_detection"]:
+            print("   %7.2fh  %-22s 记录时间 %s 首次观测 %s" % (
+                item["hours"], item["source"], item["published"], item["detected"]))
     if report.get("corrected"):
         print()
         print("  **已按源声明时区纠正 %d 条旧行**（数据未被改写，只在读数时修正）：" % len(report["corrected"]))
