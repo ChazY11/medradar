@@ -293,11 +293,14 @@ TAB=$(printf '\t')
 while IFS="$TAB" read -r spec query; do
   [ -z "$spec" ] && continue
   echo "[$(date -Is)]   field: $spec"
-  "$PY" "$REL/tools/fulltext.py" --source europepmc --query "$query" --limit 120 --out "$OUT" \
-  # Specialty names can contain "/" (Obstetrics/Gynecology): never use them raw in a filename,
-  # or the redirect fails before fulltext.py runs and the night records a false stored=0 failure.
+  # Specialty names can contain "/" (Obstetrics/Gynecology): never use them raw in a filename, or the redirect fails
+  # before fulltext.py runs and the night records a false stored=0 failure. The path must be computed BEFORE the
+  # command: these two lines used to sit inside the backslash-continued fulltext.py invocation, so the continuation
+  # ended at the first comment and "--reference" ran as a command. Measured 2026-12-29 on tc (nightly.jsonl):
+  # papers:Obstetrics/Gynecology, Radiology, Neurology -> "stored=0 · 失败：…/preprint_nightly.sh: 301: --reference: not found".
   _spec_file=$(printf '%s' "$spec" | tr -c 'A-Za-z0-9_.-' '_')
   _papers_log="$WORK/step_papers_${_spec_file}.log"
+  "$PY" "$REL/tools/fulltext.py" --source europepmc --query "$query" --limit 120 --out "$OUT" \
     --reference "${MEDRADAR_REFERENCE_DB}" --specialty "$spec" > "$_papers_log" 2>&1 ; ST=$?
   tail -6 "$_papers_log"
       # 第 277 轮实测：Europe PMC 对这三个 query 返回 503 Search service is temporarily unavailable，
