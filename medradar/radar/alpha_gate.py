@@ -61,6 +61,8 @@ PUBLIC_PAGES = frozenset({"/", "/device", "/device/", "/map", "/map/",
                   "/answer", "/answer/",
                   # Operator state: gated like everything else, and linked from /sources.
                   "/ops", "/ops/",
+                  # PHASE III (2026-12-29): internal intelligence audit centre - reaches the route, which enforces its own token.
+                  "/ops/intel-audit",
                   # Round 177: a product code is the FDA's own analytic unit, so it got a page - and the gate must know it.
                   "/code", "/code/",
                   # Round 305: the ten groups on one screen, drawn by the browser. **Without this line the page

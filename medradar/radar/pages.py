@@ -17161,6 +17161,12 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
     except Exception as _error:  # noqa: BLE001 - the event library must not break other routes
         quiet.note("pages_router@event_library", _error)
 
+    try:
+        from .intel_audit import register as _register_intel_audit
+        _register_intel_audit(router)
+    except Exception as _error:  # noqa: BLE001 - the internal audit centre must not break other routes
+        quiet.note("pages_router@intel_audit", _error)
+
     @router.get("/demo", response_class=HTMLResponse)
     def demo_view() -> Any:
         """Guided SHOWCASE-002 demo page; real products and production pages only."""
