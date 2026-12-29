@@ -132,3 +132,31 @@ def test_numeric_payload_id_is_not_confused_by_substring_coincidences(tmp_path, 
     assert "已进入每日精选" in html and "Z-0739-2027" in html
     assert "Z-0992-2026" not in html and "DOI" not in html and "Diasol" not in html
     assert "关联编号" in html
+
+
+def test_cross_source_same_recall_keeps_two_observations_one_event(tmp_path, monkeypatch):
+    """Round 34 fault simulation (cross-source update): the same recall Z-0739-2027 is also reported by a second
+    source (a BfArM safety notice whose title names the recall number). Tracing the number must list BOTH
+    observations, keep ONE intel_event, and still reach the daily brief; the event library must not duplicate
+    the event just because two sources mention it."""
+    _seed(tmp_path); monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    con = sqlite3.connect(tmp_path / "radar.db")
+    con.execute("INSERT INTO observation_version VALUES (?,?)", ("vb", json.dumps({"title": "BfArM notice Z-0739-2027"})))
+    con.execute("INSERT INTO observation VALUES (?,?,?,?,?,?,?,?,?,?)",
+                ("obs_bfarm", "bfarm_fsn", "bfarm:FSN-0739", "field_notice", "FSN-0739",
+                 "Shenzhen Mindray BeneVision CMS recall Z-0739-2027 — German safety notice",
+                 "https://example.test/bfarm/FSN-0739", "2026-12-28T09:00:00+00:00", "2026-12-27", "vb"))
+    con.commit(); con.close()
+    html = EL.trace_page(q="Z-0739-2027")
+    assert "已进入每日精选" in html
+    assert "命中 2 条" in html                                   # openfda_recall + bfarm_fsn observations
+    assert "openfda_recall · Z-0739-2027" in html
+    assert "bfarm_fsn · FSN-0739" in html
+    assert "ev_other" not in html                                # the unrelated event never joins the trace
+    import re as _re
+    _plain = " ".join(_re.sub(r"<[^>]+>", " ", html).split())
+    assert "生成事件 intel_event 命中 1 条" in _plain     # two sources did not duplicate the event
+    assert "命中日期：2026-12-26" in html or "2026-12-26" in html
+    # the complete event library still lists exactly one event for this recall number
+    lib = EL.events_page(q="Z-0739-2027")
+    assert "共 1 条匹配" in lib and lib.count("ev_eafbccc4d0e4f7f8364abbc4") >= 1
