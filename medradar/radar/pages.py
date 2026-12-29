@@ -17064,6 +17064,12 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
     except Exception as _error:  # noqa: BLE001 - other routes must still mount
         quiet.note("pages_router@flagship", _error)
 
+    try:
+        from .event_library import register as _register_event_library
+        _register_event_library(router)
+    except Exception as _error:  # noqa: BLE001 - the event library must not break other routes
+        quiet.note("pages_router@event_library", _error)
+
     @router.get("/demo", response_class=HTMLResponse)
     def demo_view() -> Any:
         """Guided SHOWCASE-002 demo page; real products and production pages only."""
