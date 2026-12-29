@@ -16660,7 +16660,7 @@ def test_the_reference_backup_has_a_timer_and_the_checker_reads_like_the_page():
     service = (root / "deploy" / "ops" / "medradar-reference-backup.service").read_text(encoding="utf-8")
     assert "backup_reference.py" in service and "--keep 1" in service
     # One copy, because two plus the live 2.9 GB store do not fit.
-    assert "TimeoutStartSec=45min" in service
+    assert "TimeoutStartSec=90min" in service  # Round 18: 3.6GB online copy was killed at 45min; retention still --keep 1
 
     audit = (root / "tools" / "preprints_audit.py").read_text(encoding="utf-8").replace("\r\n", "\n")
     assert 'entry.get("excerpt")' in audit
