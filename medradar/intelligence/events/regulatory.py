@@ -78,24 +78,46 @@ def _query(endpoint: str, date_field: str, start: date, end: date, *, limit: int
     return list(payload.get("results") or [])
 
 
+def _paged_rows(endpoint: str, date_field: str, start: date, end: date, page_limit: int) -> list[dict]:
+    """Fetch one bounded window, paging until the API page is short or the safety cap is hit."""
+    rows = []
+    skip = 0
+    # Page the whole window; a single 50-row page used to skip everything older than the newest 50.
+    while len(rows) < 5000 and skip <= 25000:
+        page = _query(endpoint, date_field, start, end, limit=page_limit, skip=skip)
+        if not page:
+            break
+        rows.extend(page)
+        if len(page) < page_limit:
+            break
+        skip += len(page)
+    return rows
+
+
 def collect_endpoint(endpoint: str, date_field: str, *, days: int = 7, limit: int = 50,
-                     today: date | None = None) -> WindowResult:
-    """按窗口阶梯取数，返回记录与实际使用的窗口、以及数据前沿。"""
+                     today: date | None = None, since: date | None = None,
+                     until: date | None = None) -> WindowResult:
+    """按窗口阶梯取数，返回记录与实际使用的窗口、以及数据前沿。
+
+    Deliberate historical backfill can pass an explicit inclusive ``since``/``until``
+    window. In that mode no roll-forward widening happens: an empty answer means the
+    requested history had no rows, not that a newer window should be substituted.
+    """
+    page_limit = min(max(1, int(limit)), 999)
+    if since is not None:
+        end = until or today or datetime.now(timezone.utc).date()
+        if since > end:
+            raise ValueError(f"since {since.isoformat()} is after until {end.isoformat()}")
+        rows = _paged_rows(endpoint, date_field, since, end, page_limit)
+        dates = sorted(str(row.get(date_field) or "") for row in rows)
+        return WindowResult(endpoint=endpoint, rows=rows, window_days=(end - since).days + 1,
+                            frontier=dates[-1] if dates and dates[-1] else None)
+    if until is not None:
+        raise ValueError("until requires an explicit since")
     end = today or datetime.now(timezone.utc).date()
     for window in (days, *[w for w in WINDOWS if w > days]):
         start = end - timedelta(days=window)
-        page_limit = min(max(1, int(limit)), 999)
-        rows = []
-        skip = 0
-        # Page the whole window; a single 50-row page used to skip everything older than the newest 50.
-        while len(rows) < 5000 and skip <= 25000:
-            page = _query(endpoint, date_field, start, end, limit=page_limit, skip=skip)
-            if not page:
-                break
-            rows.extend(page)
-            if len(page) < page_limit:
-                break
-            skip += len(page)
+        rows = _paged_rows(endpoint, date_field, start, end, page_limit)
         if rows:
             stamp = date_field
             dates = sorted(str(row.get(stamp) or "") for row in rows)
@@ -295,12 +317,14 @@ _BUILDERS = {
 }
 
 
-def collect(*, days: int = 7, limit: int = 50, today: date | None = None) -> tuple[list[Event], list[WindowResult]]:
-    """取三张监管表的增量。返回（事件, 每个表的窗口与前沿）。"""
+def collect(*, days: int = 7, limit: int = 50, today: date | None = None,
+            since: date | None = None, until: date | None = None) -> tuple[list[Event], list[WindowResult]]:
+    """取监管表增量；显式 since/until 用于可复跑的定向历史回填。"""
     events: list[Event] = []
     windows: list[WindowResult] = []
     for endpoint, date_field, _type, _conf, _imp in SOURCES:
-        result = collect_endpoint(endpoint, date_field, days=days, limit=limit, today=today)
+        result = collect_endpoint(endpoint, date_field, days=days, limit=limit, today=today,
+                                  since=since, until=until)
         windows.append(result)
         builder = _BUILDERS[endpoint]
         events.extend(builder(result.rows, window=result.window_days))
