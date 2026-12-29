@@ -188,3 +188,32 @@ def test_a_backup_carries_the_human_store_because_it_is_not_derivable(tmp_path: 
         assert restored.execute("SELECT status FROM review").fetchone()[0] == "CONFIRMED"
     finally:
         restored.close()
+
+
+def test_a_successful_backup_leaves_no_partial_or_empty_sqlite_sidecars(tmp_path: Path):
+    from medradar.radar.human import HumanStore
+
+    root = _seed(tmp_path)
+    radar_dir = root
+    store = HumanStore(str(radar_dir / "human.db"))
+    store.save_watchlist("Recalls", {"source": "openfda_recall"})
+    store.close()
+    out = tmp_path / "backups"
+    result = backup(radar_paths(root), destination=out, keep=2, log=lambda _m: None)
+    assert result.manifest["verified"] is True
+    leftovers = [p.name for p in out.iterdir()
+                 if ".partial" in p.name or p.name.endswith(("-wal", "-shm", "-journal"))]
+    assert leftovers == []
+
+
+def test_sidecar_cleanup_never_deletes_a_nonempty_wal(tmp_path: Path):
+    from medradar.radar.backup import _cleanup_empty_sidecars
+
+    db = tmp_path / "copy.db"
+    db.write_bytes(b"main")
+    wal = Path(f"{db}-wal")
+    shm = Path(f"{db}-shm")
+    wal.write_bytes(b"frames that still matter")
+    shm.write_bytes(b"")
+    _cleanup_empty_sidecars(db)
+    assert wal.is_file() and db.is_file()
