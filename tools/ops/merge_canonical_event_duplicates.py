@@ -19,6 +19,8 @@ def main() -> int:
     args = ap.parse_args()
     if args.apply and not args.backup:
         ap.error("--apply requires --backup NEW_PATH")
+    if args.backup and not args.apply:
+        ap.error("--backup requires --apply")
     con = sqlite3.connect(("file:" + str(Path(args.store).resolve()) + "?mode=ro") if not args.apply else args.store)
     con.row_factory = sqlite3.Row
     decisions = {}
