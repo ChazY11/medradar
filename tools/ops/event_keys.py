@@ -93,6 +93,12 @@ def record_key(evidence: str, title: str, source_id: str) -> tuple[str | None, s
         slug = _slug(url)
         if slug:
             return "HealthCanada", slug
+    if (source_id == "medwatch_alerts"
+            or "/medical-devices/safety-communications/" in url
+            or "/medical-devices/letters-health-care-providers/" in url):
+        slug = _slug(url)
+        if slug:
+            return "MedWatch", slug
     if source_id == "ansm_alerts" or "ansm.sante.fr/actualites/" in url:
         slug = _slug(url)
         if slug:

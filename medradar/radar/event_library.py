@@ -31,6 +31,7 @@ _SOURCE_LABEL = {
     "openfda_maude": "FDA MAUDE", "openfda_device": "FDA 设备", "uspto_patents": "USPTO 专利",
     "bfarm_fsn": "德国 BfArM 安全通告", "mhra_fsn": "英国 MHRA 安全通告",
     "ansm_alerts": "法国 ANSM 安全决定",
+    "medwatch_alerts": "FDA MedWatch 器械安全通讯",
     "cninfo_announcements": "巨潮公告", "usaspending_procurement": "USAspending 采购",
     "nih_reporter": "NIH RePORTER", "sec_edgar": "SEC EDGAR", "news_prnews_health": "PR Newswire",
 }
