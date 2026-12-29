@@ -1,0 +1,100 @@
+"""PHASE III Round 46: Daily Intelligence 3.0 briefing cover (.dv3-hero).
+
+The cover is additive: it reads the same payload and _score helpers as the list, states the day verdict first,
+shows four readings, the top three fresh rows and the intelligence-layer chips. These tests pin the verdict
+branches, the readings, the ranking/anchor links, the mobile CSS hook, and that the cover renders before the list.
+"""
+from __future__ import annotations
+
+import sys
+
+sys.path.insert(0, ".")
+from medradar.radar import daily, theme  # noqa: E402
+
+
+def _item(title, importance, *, fresh=True, kind="product_recall", event_id="ev_abc123456789", published="2026-12-29T01:00:00+00:00"):
+    row = {"kind": kind, "title": title, "summary": "s", "importance": importance,
+           "sources": [{"name": "FDA", "url": "https://example.test/" + event_id}],
+           "published_raw": published, "also_reported_by": [], "url": "https://example.test/a", "event_id": event_id}
+    if not fresh:
+        row["repeat_of"] = "2026-12-20"
+    return row
+
+
+def _page(items, date="2026-12-29"):
+    payload = {"date": date, "generated_at": "x", "method": "m", "sources": [], "backfilled": False, "run_date": date,
+               "counts": {"items": len(items), "linked_to_register": 0, "with_archive_reading": 0, "repeats": sum(1 for i in items if i.get("repeat_of"))},
+               "items": items}
+    return daily.page(date, payload, dates=[date], today=date)
+
+
+def test_cover_verdict_readings_and_ranking_for_a_day_with_fresh_important_news():
+    old = _item("Old important recall", 5, fresh=False, event_id="ev_old123456789")
+    low = _item("Routine clearance", 2, kind="clearance", event_id="ev_low123456789", published="2026-12-29T03:00:00+00:00")
+    a = _item("Recall A", 5, event_id="ev_abc123456789")
+    b = _item("Recall B", 4, event_id="ev_def987654321")
+    html = _page([low, old, b, a])
+    assert '<section class="dv3-hero" id="daily-v3"' in html
+    assert "MEDRADAR DAILY · 3.0" in html
+    assert "今天有 2 条重要新事" in html
+    assert "全天采集 4 条；4 分及以上的重要变化 3 条，其中 1 条是往期也报过的" in html
+    # four readings: total / fresh / important / repeats
+    for label in ("全天采集", "其中新收", "重要（≥4 分）", "其中往期"):
+        assert label in html
+    assert '<div class="dv3-kpi"><b>4</b><span>全天采集</span></div>' in html
+    assert '<div class="dv3-kpi"><b>3</b><span>其中新收</span></div>' in html  # low + Recall A + Recall B
+    assert '<div class="dv3-kpi dv3-hot"><b>3</b><span>重要（≥4 分）</span></div>' in html
+    assert '<div class="dv3-kpi"><b>1</b><span>其中往期</span></div>' in html
+
+
+def test_cover_focus_lists_only_fresh_rows_highest_score_first_with_anchors():
+    old = _item("Old important recall", 5, fresh=False, event_id="ev_old123456789")
+    low = _item("Routine clearance", 2, kind="clearance", event_id="ev_low123456789")
+    a = _item("Recall A", 5, event_id="ev_abc123456789")
+    b = _item("Recall B", 4, event_id="ev_def987654321")
+    html = _page([low, old, b, a])
+    focus = html[html.index('<div class="dv3-focus">'):html.index("</section>", html.index('<div class="dv3-focus">'))]
+    assert "今日先看 · 新收条目按重要度" in focus
+    assert "Old important recall" not in focus  # repeats do not take the fastest route
+    assert focus.index("Recall A") < focus.index("Recall B") < focus.index("Routine clearance")
+    assert 'href="#eev_abc1234"' in focus and 'href="#eev_def9876"' in focus  # event_id[:10], same anchor as _item
+    assert "重要度 5/5" in focus and "重要度 4/5" in focus and "重要度 2/5" in focus
+    assert focus.count("<li>") == 3
+
+
+def test_cover_quiet_day_verdicts_and_no_focus_when_everything_is_a_repeat():
+    only_repeats = _page([_item("Old A", 5, fresh=False), _item("Old B", 3, fresh=False, event_id="ev_old223456789")])
+    assert "今天没有新事" in only_repeats
+    assert '<div class="dv3-focus">' not in only_repeats
+    mixed = _page([_item("Old important", 5, fresh=False), _item("Routine new", 1, event_id="ev_new123456789")])
+    assert "今天没有重要的新事" in mixed
+    assert "Routine new" in mixed
+    routine = _page([_item("Routine new", 1, event_id="ev_new123456789")])
+    assert "今天以常规更新为主" in routine
+    empty = _page([])
+    assert "这一天没有采到条目" in empty
+    assert '<div class="dv3-focus">' not in empty
+
+
+def test_cover_chips_layers_and_renders_between_title_and_list():
+    html = _page([_item("Recall A", 5, event_id="ev_abc123456789")])
+    for label, href in (("完整事件库", "/event-library"), ("编号追踪", "/event-library/trace"),
+                        ("我的雷达", "#my-radar-root"), ("近 7 天", "/daily/window?days=7"), ("近 30 天", "/daily/window?days=30")):
+        assert f'<a class="dv3-chip" href="{href}">{label}</a>' in html
+    assert html.index('<h1>每日情报') < html.index('id="daily-v3"') < html.index('id="daily-list"')
+    # scoped CSS is in the deployed theme, including the phone layout and print rule
+    assert ".dv3-hero{" in theme.CSS and ".dv3-kpis{display:grid;grid-template-columns:repeat(4" in theme.CSS
+    assert "@media (max-width:760px)" in theme.CSS and ".dv3-focus li{flex-wrap:wrap;min-width:0}" in theme.CSS
+    assert "@media print{.dv3-hero{box-shadow:none;break-inside:avoid}}" in theme.CSS
+    # mobile overflow guard: chips/sub must shrink inside the 390px column (measured in Chrome headless, 2026-12-29)
+    assert ".dv3-top>div{min-width:0;max-width:100%}" in theme.CSS
+    assert ".dv3-chips{width:100%;max-width:100%;justify-content:flex-start}" in theme.CSS
+
+
+def test_cover_marks_truncated_long_titles_with_an_ellipsis():
+    long_title = "FDA 召回：" + "Very long wire title about a monitoring system " * 4
+    html = _page([_item(long_title, 5, event_id="ev_long123456789")])
+    focus = html[html.index('<div class="dv3-focus">'):html.index("</section>", html.index('<div class="dv3-focus">'))]
+    assert focus.count("…</a>") == 1
+    assert "Very long wire title about a monitoring sy…</a>" in focus
+    assert long_title not in focus  # the full 190+ char wire title is not dumped into the cover

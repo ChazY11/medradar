@@ -1769,6 +1769,93 @@ def _editor_notes(*blocks: str, headline: str = "", warning: str = "") -> str:
     return out
 
 
+def _daily_v3_hero(date: str, items: Sequence[Mapping[str, Any]], counts: Mapping[str, Any], *,
+                   has_my_radar: bool = False) -> str:
+    """Daily Intelligence 3.0 briefing cover (PHASE III round 46).
+
+    The page already knows the day's verdict and counts, but they were spread across the editor notes, the
+    headline, the filter bar and the list.  This renders ONE cover above them: verdict first, four comparable
+    readings, three fastest ways into the day's fresh items, and the four intelligence layers as one-tap chips.
+    It is additive and reads the same payload/score helpers as the list below, so no number has a second basis.
+    """
+    rows = list(items or [])
+    total = _count(counts.get("items"), len(rows))
+    fresh = [row for row in rows if not row.get("repeat_of")]
+    important = [row for row in rows if _score(row) >= _IMPORTANT_AT]
+    important_fresh = [row for row in important if not row.get("repeat_of")]
+    repeats = [row for row in rows if row.get("repeat_of")]
+    if not rows:
+        verdict = "这一天没有采到条目"
+        sub = "空的原因是下方采集状态里的失败记录，不是行业没有事情发生。"
+    elif not fresh:
+        verdict = "今天没有新事"
+        sub = (f"今天 {n(total)} 条都是往期已经报过的；每条在下方标了首次出现的日期，顺序是类别优先，不是新闻先后。")
+    elif important_fresh:
+        overlap = len(important) - len(important_fresh)
+        verdict = f"今天有 {n(len(important_fresh))} 条重要新事"
+        sub = (f"全天采集 {n(total)} 条；{n(_IMPORTANT_AT)} 分及以上的重要变化 {n(len(important))} 条"
+               + (f"，其中 {n(overlap)} 条是往期也报过的" if overlap else "") + "。")
+    elif not important:
+        verdict = "今天以常规更新为主"
+        sub = f"新收 {n(len(fresh))} 条都未达到 {n(_IMPORTANT_AT)} 分重要线；全量条目与出处见下方清单。"
+    else:
+        verdict = "今天没有重要的新事"
+        sub = (f"全天 {n(total)} 条里，重要变化 {n(len(important))} 条均已在往期出现；"
+               f"新收的 {n(len(fresh))} 条都不在重要档。")
+    try:
+        weekday = _WEEKDAY[dt.date.fromisoformat(date).weekday()]
+    except ValueError:
+        weekday = ""
+    date_line = esc(date) + (f" · {weekday}" if weekday else "")
+    chips = [("/event-library", "完整事件库"), ("/event-library/trace", "编号追踪")]
+    if has_my_radar:
+        chips.append(("#my-radar-root", "我的雷达"))
+    chips += [("/daily/window?days=7", "近 7 天"), ("/daily/window?days=30", "近 30 天")]
+    chip_html = "".join(f'<a class="dv3-chip" href="{href}">{esc(label)}</a>' for href, label in chips)
+    kpis = (
+        (total, "全天采集", ""),
+        (len(fresh), "其中新收", ""),
+        (len(important), f"重要（≥{_IMPORTANT_AT} 分）", " dv3-hot" if important else ""),
+        (len(repeats), "其中往期", ""),
+    )
+    kpi_html = "".join(
+        f'<div class="dv3-kpi{cls}"><b>{n(value)}</b><span>{esc(label)}</span></div>' for value, label, cls in kpis)
+    # Fastest way in: fresh rows, highest score first; ties keep the list's category order, then oldest publish date.
+    ranked = sorted(fresh, key=lambda row: (-_score(row), KIND_ORDER.get(str(row.get("kind") or row.get("event_type") or ""), 50),
+                                             str(row.get("published_raw") or row.get("event_date") or "")))
+    focus_html = ""
+    focus_rows: list[str] = []
+    for rank, row in enumerate(ranked):
+        title = str(row.get("title_zh") or row.get("title_cn") or row.get("title") or "").strip()
+        if not title:
+            continue
+        kind = str(row.get("kind") or row.get("event_type") or "")
+        kind_zh = KIND_LABEL.get(kind, kind)
+        anchor = str(row.get("event_id") or "")[:10]
+        # Long wire titles (FDA recall descriptions run past 150 characters): keep the cover to at most ~3 lines and
+        # mark the cut with an ellipsis instead of stopping mid-word without one (seen in the 1440px Chrome check).
+        title_short = title[:96].rstrip() + "…" if len(title) > 97 else title
+        title_html = (f'<a href="#e{esc(anchor)}">{esc(title_short)}</a>' if anchor else f'<span>{esc(title_short)}</span>')
+        focus_rows.append(
+            f'<li><span class="dv3-focus-rank">{rank + 1}</span>'
+            + (f'<span class="dv3-focus-kind">{esc(kind_zh)}</span>' if kind_zh else "")
+            + title_html + f'<span class="dv3-focus-score">重要度 {_score(row)}/5</span></li>')
+        if len(focus_rows) >= 3:
+            break
+    if focus_rows:
+        focus_html = ('<div class="dv3-focus"><p class="dv3-focus-title">今日先看 · 新收条目按重要度</p>'
+                      '<ol>' + "".join(focus_rows) + '</ol></div>')
+    return ('<section class="dv3-hero" id="daily-v3" aria-label="每日情报 3.0 速览">'
+            '<div class="dv3-top"><div>'
+            '<p class="dv3-kicker">MEDRADAR DAILY · 3.0</p>'
+            f'<p class="dv3-date">{date_line}</p>'
+            f'<h2 class="dv3-verdict">{esc(verdict)}</h2>'
+            f'<p class="dv3-sub">{esc(sub)}</p></div>'
+            f'<nav class="dv3-chips" aria-label="情报层级入口">{chip_html}</nav></div>'
+            f'<div class="dv3-kpis" role="group" aria-label="今日读数">{kpi_html}</div>'
+            + focus_html + '</section>')
+
+
 def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] = (), only: str = "",
          layout: Any = None, crumbs: Any = None, root: Path | None = None,
          today: str | None = None) -> str:
@@ -2231,6 +2318,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
     _reading = (
         crumbs([("首页", "/"), ("每日情报", "/daily"), (date, "")])
         + f'<h1>每日情报 · {esc(date)}</h1>'
+        + _daily_v3_hero(date, _day_items, counts, has_my_radar=bool(_mr_html))
         + _notes
         + _mr_html
         + _filter_line
