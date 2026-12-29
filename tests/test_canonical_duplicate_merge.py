@@ -70,3 +70,16 @@ def test_apply_backs_up_then_merges_evidence_and_retargets_refs(tmp_path):
     again=apply_plan(con,backup_path=tmp_path/"before2.sqlite")
     assert again["safe_groups"]==0 and again["deleted_excess_events"]==0 and again["skipped_groups"]==1
     con.close()
+
+def test_human_resolution_chooses_authoritative_row_but_keeps_earliest_discovery(tmp_path):
+    p=tmp_path/"radar.db"; _fixture(p); con=sqlite3.connect(p); con.row_factory=sqlite3.Row
+    key=canonical_event_id({"k_number":"K999999"})
+    decisions={key:"ev_sec"}  # reviewed: SEC record is authoritative, HKEX row was misrouted
+    pdata=plan(con,manual_resolutions=decisions)
+    assert pdata["manual_resolved_groups"]==1 and len(pdata["manual_review_groups"])==0 and pdata["safe_groups"]==3
+    out=apply_plan(con,plan_data=pdata,backup_path=tmp_path/"manual-before.sqlite")
+    assert out["manual_resolved_groups"]==1 and out["deleted_excess_events"]==3
+    row=con.execute("SELECT * FROM intel_event WHERE canonical_event_id=?",(key,)).fetchone()
+    assert row["event_id"]=="ev_sec" and row["source_id"]=="sec_edgar" and row["title"]=="SEC different title"
+    assert row["first_detected_at"]=="2026-12-01T00:00:00+00:00"  # discovery history from the other row is preserved
+    con.close()
