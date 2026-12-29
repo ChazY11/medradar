@@ -39,7 +39,10 @@ def _fixture(path: Path) -> str:
 def test_later_fpds_modification_is_separate_from_clock_disagreements_and_excluded_from_speed(tmp_path: Path):
     db = _fixture(tmp_path / "radar.db")
     data = summary(db)
-    assert data["live"] == 2 and data["live_median_hours"] == 2.0
+    # Only the 2h recall is a live disclosure. Both procurement rows are
+    # current-snapshot backfill, even when their computed latency is positive.
+    assert data["live"] == 1 and data["live_median_hours"] == 2.0
+    assert data["backfill"] == 1
     assert data["clock_disagreements"] == 1
     assert data["corrected_rows"] == 0
     special = data["source_timestamps_after_detection"]
@@ -54,7 +57,8 @@ def test_later_fpds_modification_is_separate_from_clock_disagreements_and_exclud
 def test_cli_instrument_uses_the_same_classification(tmp_path: Path):
     db = _fixture(tmp_path / "radar.db")
     report = measure(db)
-    assert report["live"]["events"] == 2 and report["live"]["median_hours"] == 2.0
+    assert report["live"]["events"] == 1 and report["live"]["median_hours"] == 2.0
+    assert report["backfill"]["events"] == 1, "positive procurement stays in backfill; negative lower-bound row is excluded from speed"
     assert [item["event_id"] for item in report["negative"]] == ["p_unexplained"]
     special = report["source_timestamps_after_detection"]
     assert [item["event_id"] for item in special] == ["p_revised"]

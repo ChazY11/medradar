@@ -27,6 +27,8 @@ from datetime import datetime, timedelta, timezone
 from statistics import median
 from typing import Any
 
+from ..intelligence.events.window import phase_for_event
+
 
 def _moment(value: str | None) -> datetime | None:
     """An aware timestamp, or None. A naive value is read as UTC, which is how the ledger stores it."""
@@ -143,7 +145,12 @@ def summary(db: str | Any, *, top_sources: int = 4) -> dict[str, Any]:
                 negatives += 1
                 continue
         per_source.setdefault(str(row["source_id"]), []).append(hours)
-        bucket = live if row["discovery_phase"] == "live" else backfill
+        # Stored discovery_phase is not authoritative for speed: a current
+        # snapshot (procurement/patents) can have a recent source timestamp
+        # yet was backfilled, never discovered live. Apply the same lane policy
+        # as phase recomputation so `/ops` stays truthful even before the next
+        # phases run rewrites the stored column.
+        bucket = live if phase_for_event(row["source_id"], hours) == "live" else backfill
         # Same rounding rule as the instrument: `measure()` stores each sample at 2 decimals and takes the median
         # of those. Measured: without this, 12% of two-row samples print a median 0.01 h apart from the CLI on
         # the *same* ledger - two numbers with one name, which is the bug this file is being fixed for.
