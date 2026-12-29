@@ -25,6 +25,7 @@ import base64
 import json
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -47,6 +48,22 @@ MD_COUNT = re.compile(r"<!--\s*medradar-count:\s*(\d+)\s*-->")
 
 PAGE_MARK = re.compile(r'<meta\s+name="medradar-count"\s+content="(\d+)"')
 
+#: ExportBudget answers 429 + Retry-After when another export holds the one
+#: concurrency slot. A self-check that reports that as a parity finding turns
+#: the site's honest backpressure into a false red; retry a bounded number of
+#: times, honouring the server delay when it gives one.
+MAX_429_RETRIES = 4
+
+
+def _retry_after(headers: dict[str, str], attempt: int) -> float:
+    for key, value in headers.items():
+        if key.lower() == "retry-after":
+            try:
+                return min(max(float(value), 0.05), 30.0)
+            except (TypeError, ValueError):
+                break
+    return min(2.0 ** attempt, 8.0)
+
 
 def _request(url: str, auth: str, timeout: float) -> tuple[int, dict[str, str], bytes]:
     # Round 39: say who we are. This tool checks the site from the same host, so round 23's per-client budget treated a sweep of 36 exports as one
@@ -62,12 +79,22 @@ def _request(url: str, auth: str, timeout: float) -> tuple[int, dict[str, str], 
         return error.code, dict(error.headers or {}), error.read() or b""
 
 
+def _request_with_retry(url: str, auth: str, timeout: float) -> tuple[int, dict[str, str], bytes]:
+    """One request with bounded backoff for HTTP 429 only."""
+    for attempt in range(MAX_429_RETRIES + 1):
+        status, headers, body = _request(url, auth, timeout)
+        if status != 429 or attempt >= MAX_429_RETRIES:
+            return status, headers, body
+        time.sleep(_retry_after(headers, attempt))
+    raise AssertionError("unreachable")
+
+
 def audit(base: str, auth: str, *, timeout: float = 120.0) -> dict[str, Any]:
     findings: list[dict[str, Any]] = []
     checked = 0
     for kind, export_path, page_path, _unused in CASES:
         try:
-            status, headers, _body = _request(base.rstrip("/") + export_path, auth, timeout)
+            status, headers, _body = _request_with_retry(base.rstrip("/") + export_path, auth, timeout)
         except (urllib.error.URLError, OSError, TimeoutError) as error:
             return {"verdict": "unknown", "reason": f"{kind}: 取不到（{type(error).__name__}）",
                     "findings": [], "checked": checked}
@@ -99,7 +126,7 @@ def audit(base: str, auth: str, *, timeout: float = 120.0) -> dict[str, Any]:
                 continue
         checked += 1
         try:
-            _status, _headers, page_body = _request(base.rstrip("/") + page_path, auth, timeout)
+            _status, _headers, page_body = _request_with_retry(base.rstrip("/") + page_path, auth, timeout)
         except (urllib.error.URLError, OSError, TimeoutError):
             continue
         marks = PAGE_MARK.findall(page_body.decode("utf-8", "replace"))
