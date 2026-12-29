@@ -42,7 +42,9 @@ TARGETS: dict[str, str] = {
     "09996": "沛嘉醫療",
     "02190": "歸創通橋",
     "02160": "心通醫療",
-    "09997": "康基醫療",
+    # 09997 康基醫療（Kangji Medical Holdings）已于 2025-12 完成私有化并撤销上市地位；HKEX prefix.do 对
+    # 09997 / 9997 / 康基醫療 都返回 stockInfo: []。把它留在 TARGETS 里会让每轮 collect 都记 1/10 失败，
+    # scan_hkex 于是永远走 note_source_failure、consecutive_failures 累积 118、无一次 success（见 Phase III 审计）。
     "01789": "愛康醫療",
     "01858": "春立醫療",
     "06699": "時代天使",
