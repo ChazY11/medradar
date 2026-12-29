@@ -243,7 +243,10 @@ def test_a_second_export_is_refused_at_once_instead_of_queueing_behind_the_first
         await send({"type": "http.response.start", "status": 200, "headers": []})
         await send({"type": "http.response.body", "body": b"rows"})
 
-    budget = ExportBudget(slow_app)
+    # This test isolates the concurrency rule (a released slot can be reused at once);
+    # the production default five-second machine cooldown is covered by
+    # tests/test_global_export_budget.py.
+    budget = ExportBudget(slow_app, cooldown_seconds=0)
 
     async def call(path: str) -> tuple[int | None, bytes]:
         messages: list[dict] = []
