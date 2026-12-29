@@ -43,10 +43,12 @@ def save(path: Path, state: dict) -> bool:
         return False
 
 
-def should_run(name: str, *, every: int, path: Path) -> tuple[bool, str]:
+def should_run(name: str, *, every: int, path: Path, force_reason: str = "") -> tuple[bool, str]:
     """推进一轮并判定。返回的说明**必须能被打印出来**——跳过不允许静默。
 
     `every=1` 永远跑；`every=3` 在第 3、6、9… 轮跑，其余跳过。计数从第 1 轮开始。
+    `force_reason` 是确定性存量修复债：仍推进轮次，但本轮强制跑并留痕；下一次
+    正常判定会清除该字段，恢复原节奏。
     """
     if every <= 1:
         return True, f"{name}：每轮都跑（未启用节奏）"
@@ -58,15 +60,19 @@ def should_run(name: str, *, every: int, path: Path) -> tuple[bool, str]:
     except (TypeError, ValueError):
         current = 0
     current += 1
-    decision = (current % every) == 0
+    forced_reason = str(force_reason or "").strip()
+    decision = True if forced_reason else (current % every) == 0
     state[name] = {
         "round": current,
         "last_decision": "run" if decision else "skip",
         "last_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
     }
+    if forced_reason:
+        state[name]["forced_reason"] = forced_reason
     saved = save(path, state)
     note = (f"{name}：第 {current} 轮，每 {every} 轮一次 → "
             + ("**跑**" if decision else "跳过")
+            + (f"（repair-debt 绕过：{forced_reason}）" if forced_reason else "")
             + ("" if saved else "（计数器写不进去：本次判定只对这一次有效）"))
     return decision, note
 
