@@ -1,0 +1,98 @@
+"""PHASE III round 48: page-level database read failure simulation.
+
+Inject a reference store whose connection raises sqlite3.OperationalError("database disk image is malformed")
+while the routes are being registered, then call the pages through FastAPI TestClient. Before this fix:
+  * /company?q=<individual> returned 200 「没有这家公司」 (a claim about the register built from a failed read)
+  * /compare?q=<individual> returned 200 「没有可比的公司」
+After the fix all three surfaces say 「…读不出来 / 读库失败：OperationalError: database disk image is malformed」,
+name the store path, and never turn a failed read into "not found". A healthy-store control still renders normally.
+"""
+from __future__ import annotations
+
+import sqlite3
+
+import pytest
+
+try:
+    from fastapi.testclient import TestClient
+except ImportError as error:  # pragma: no cover - optional web stack
+    raise pytest.skip("optional FastAPI web stack is not installed", allow_module_level=True) from error
+
+from medradar.product.api import create_app
+from medradar.radar import reference
+
+ACME = "Acme Medical Inc."
+MALFORMED = "database disk image is malformed"
+
+
+def _tiny_reference(tmp_path):
+    con = sqlite3.connect(tmp_path / "reference.db")
+    con.executescript("""
+        CREATE TABLE udi_company(company_name TEXT, labeler_duns TEXT, device_count INTEGER);
+        CREATE TABLE udi_device(device_key TEXT, company_name TEXT);
+        CREATE TABLE pma_approval(pma_number TEXT);
+    """)
+    con.execute("INSERT INTO udi_company VALUES (?, '1', 1)", (ACME,))
+    con.execute("INSERT INTO udi_device VALUES ('k1', ?)", (ACME,))
+    con.commit()
+    con.close()
+
+
+class _BrokenConn:
+    def execute(self, *args, **kwargs):
+        raise sqlite3.OperationalError(MALFORMED)
+
+    def executescript(self, *args, **kwargs):
+        raise sqlite3.OperationalError(MALFORMED)
+
+
+class _BrokenStore:
+    conn = _BrokenConn()
+
+    def close(self):
+        pass
+
+
+def _broken_client(tmp_path, monkeypatch):
+    _tiny_reference(tmp_path)
+    # pages.register does `from .reference import UdiReference` while routes are registered, so patch BEFORE create_app.
+    monkeypatch.setattr(reference, "UdiReference", lambda path: _BrokenStore())
+    return TestClient(create_app(radar_dir=tmp_path), raise_server_exceptions=False)
+
+
+def test_company_individual_read_failure_is_reported_not_turned_into_not_found(tmp_path, monkeypatch):
+    client = _broken_client(tmp_path, monkeypatch)
+    response = client.get("/company", params={"q": ACME})
+    assert response.status_code == 200
+    body = response.text
+    assert "公司页读不出来" in body and "读库失败" in body and "OperationalError" in body and MALFORMED in body
+    assert "reference.db" in body and "← 回到查询" in body
+    assert "没有找到" not in body and "没有这家公司" not in body
+
+
+def test_company_group_read_failure_stays_an_honest_error_page(tmp_path, monkeypatch):
+    client = _broken_client(tmp_path, monkeypatch)
+    body = client.get("/company", params={"q": "强生"}).text
+    assert "集团页读不出来" in body and "读库失败" in body and "OperationalError" in body
+    assert "0 个注册名" not in body and "没有找到" not in body
+
+
+@pytest.mark.parametrize("query", [ACME, "强生"])
+def test_compare_read_failure_is_reported_not_turned_into_no_comparable_companies(tmp_path, monkeypatch, query):
+    client = _broken_client(tmp_path, monkeypatch)
+    response = client.get("/compare", params={"q": query})
+    assert response.status_code == 200
+    body = response.text
+    assert "公司对比读不出来" in body and "读库失败" in body and "OperationalError" in body and MALFORMED in body
+    assert "没有可比的公司" not in body and "没有找到" not in body
+
+
+def test_healthy_store_control_renders_the_company_normally(tmp_path, monkeypatch):
+    _tiny_reference(tmp_path)
+    client = TestClient(create_app(radar_dir=tmp_path), raise_server_exceptions=False)
+    response = client.get("/company", params={"q": ACME})
+    assert response.status_code == 200
+    body = response.text
+    # The tiny fixture has only three tables, so the dossier legitimately names missing tables; what matters is that
+    # the page itself rendered normally and did not hit the injected store failure page.
+    assert ACME in body and "公司页读不出来" not in body and "database disk image is malformed" not in body

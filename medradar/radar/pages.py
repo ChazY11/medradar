@@ -11526,6 +11526,9 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any],
     except Exception as error:  # noqa: BLE001
         quiet.note("_company_data@1864", error)
         row = None
+        # PHASE III round 48 (page DB fault simulation): a failed read is NOT a missing company. Callers use this
+        # marker to show an honest "读库失败" page instead of "没有这家公司" (which is a claim about the register).
+        out["lookup_error"] = f"{type(error).__name__}: {str(error)[:120]}"
     if row is None:
         return out
 
@@ -15486,6 +15489,14 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                               body=gap_note("device_not_in_udi_register"), active="company")
             try:
                 data = _company_data(store, q, snapshot=_snapshot(), duns=duns)
+                if not data.get("found") and data.get("lookup_error"):
+                    # PHASE III round 48: simulated sqlite OperationalError on udi_company used to fall through to
+                    # 「没有这家公司」 with HTTP 200. Say what failed (type + first 120 chars), like the group route.
+                    return layout(title="公司页读不出来 · MedRadar", active="company",
+                                  body=('<h1>公司页读不出来</h1>'
+                                        f'<p class="lede">读库失败：<code>{esc(str(data["lookup_error"]))}</code></p>'
+                                        f'<p class="small muted">库路径：<code>{esc(str(service.paths.reference))}</code></p>'
+                                        '<p class="small muted"><a href="/">← 回到查询</a></p>'))
                 if alias_from:
                     data["alias_from"] = alias_from
                 # Round 622. The 未找到 branch needs the ledger to say 「this register has not got it, but the
@@ -15610,7 +15621,15 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
                         _cmp_group = _cmp_groups_mod.by_key(str(name))
                         if _cmp_group is not None:
-                            _joined = _cmp_groups_mod.summary(store, _cmp_group)
+                            try:
+                                _joined = _cmp_groups_mod.summary(store, _cmp_group)
+                            except Exception as error:  # noqa: BLE001 - page-level DB read failure: say so, never 500 or a zero column
+                                quiet.note("render@compare", error)
+                                return layout(title="公司对比读不出来 · MedRadar", active="company",
+                                              body=('<h1>公司对比读不出来</h1>'
+                                                    f'<p class="lede">读库失败：<code>{esc(type(error).__name__)}: {esc(str(error)[:120])}</code></p>'
+                                                    f'<p class="small muted">库路径：<code>{esc(str(service.paths.reference))}</code></p>'
+                                                    '<p class="small muted"><a href="/compare">← 回到对比</a></p>'))
                             data.append({
                                 "found": True,
                                 "company_name": f"{_cmp_group.label}（{len(_joined['entities'])} 个法人）",
@@ -15638,6 +15657,13 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                             continue
                         data.append(_company_data(store, name, snapshot=snapshot))
                         data[-1]["level"] = "entity"
+                        if not data[-1].get("found") and data[-1].get("lookup_error"):
+                            # PHASE III round 48: a broken reference store made /compare print 「没有可比的公司」.
+                            return layout(title="公司对比读不出来 · MedRadar", active="company",
+                                          body=('<h1>公司对比读不出来</h1>'
+                                                f'<p class="lede">读库失败：<code>{esc(str(data[-1]["lookup_error"]))}</code></p>'
+                                                f'<p class="small muted">库路径：<code>{esc(str(service.paths.reference))}</code></p>'
+                                                '<p class="small muted"><a href="/compare">← 回到对比</a></p>'))
                 # Round 332. **Every column states which basis it was counted on.** Measured on the deployed
                 # service: `/compare?q=Medtronic,Abbott` printed 「美敦力（14 个法人）98,258 对 ABBOTT 14（7018.4
                 # 倍）」 - one column resolved to the group and the other to a single legal entity, and the
