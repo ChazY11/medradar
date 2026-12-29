@@ -136,13 +136,34 @@ def _store_fingerprint(db: str) -> str:
     return f"{os.path.realpath(db)}|{stat.st_mtime_ns}|{stat.st_size}"
 
 
+MAX_429_RETRIES = 4
+
+
+def _retry_after(headers: object, attempt: int) -> float:
+    value = None
+    if headers is not None and hasattr(headers, "get"):
+        value = headers.get("Retry-After") or headers.get("retry-after")
+    try:
+        if value is not None:
+            return min(max(float(value), 0.05), 30.0)
+    except (TypeError, ValueError):
+        pass
+    return min(2.0 ** attempt, 8.0)
+
+
 def _fetch(base: str, path: str, timeout: float = 90.0) -> str | None:
     request = urllib.request.Request(base.rstrip("/") + path, headers=SELFCHECK_HEADERS)
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            return response.read().decode("utf-8", "replace")
-    except (urllib.error.URLError, OSError, TimeoutError):
-        return None
+    for attempt in range(MAX_429_RETRIES + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                return response.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as error:
+            if error.code != 429 or attempt >= MAX_429_RETRIES:
+                return None
+            time.sleep(_retry_after(error.headers, attempt))
+        except (urllib.error.URLError, OSError, TimeoutError):
+            return None
+    return None
 
 
 def _plain(html: str) -> str:
