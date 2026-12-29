@@ -59,8 +59,13 @@ PROBES: tuple[tuple[str, str, str], ...] = (
     ("reported", "官方自报合计", "after"),
 )
 
+#: Round 44: this must stay in step with medradar.radar.groups.GROUPS. PHASE II (2026-12-23) added Abiomed (2022)
+#: and Shockwave (2024) to the J&J group basis; this duplicate list was left behind and reported the page's 23 legal
+#: names / 42,605 devices / 195,087 failures as mismatches against the stale 21 / 42,430 / 187,953. The parity test
+#: tests/test_basis_check_follows_group_basis.py pins these patterns to the page definition.
 GROUPS: dict[str, tuple[str, ...]] = {
-    "强生": ("%DEPUY%", "%ETHICON%", "%BIOSENSE%", "%CERENOVUS%", "%JOHNSON%", "%MENTOR%"),
+    "强生": ("%DEPUY%", "%ETHICON%", "%BIOSENSE%", "%CERENOVUS%", "%JOHNSON%", "%MENTOR%",
+             "%ABIOMED%", "%SHOCKWAVE%"),
     "美敦力": ("%MEDTRONIC%", "%COVIDIEN%"),
     "波士顿科学": ("%BOSTON SCIENTIFIC%",),
 }
@@ -234,6 +239,48 @@ def _store_numbers(conn: sqlite3.Connection, group: str, patterns: tuple[str, ..
 
     return {"entities": len(names), "devices": int(device_rows or 0), "patents": int(patents or 0),
             "studies": studies, "reported": reported, "clearances": clearances, "failures": failures}
+
+
+def _answer_trial_counts(conn: sqlite3.Connection, text: str = "Medtronic") -> tuple[int, int]:
+    """(distinct NCT, raw rows) for the trial lane of /answer?q=Medtronic, on the page's own basis.
+
+    Round 44. answer.py expands a company query through scholar_terms.expand_query: for "Medtronic" the single
+    group [["Medtronic", "美敦力"]] is matched with OR over title / lead_sponsor / interventions / query_key.
+    This checker kept the older title-and-lead_sponsor-only LIKE '%MEDTRONIC%' predicate and called the page's
+    Scholar-expanded 1,686 studies / 1,848 rows / 162 merged wrong (it computed 964 / 1,105 / 141). The expansion
+    is the page's documented basis (the page even prints which groups it used), so the checker reproduces it
+    from the same function. A tiny fixture without the interventions column falls back to the simple predicate.
+    """
+    groups: list[list[str]] = []
+    try:
+        from medradar.radar.scholar_terms import expand_query
+        expanded = expand_query(text)
+        if isinstance(expanded, dict) and expanded.get("concepts") and expanded.get("groups"):
+            groups = [list(group) for group in expanded["groups"] if group]
+    except Exception:  # noqa: BLE001 - no expansion available: use the unexpanded predicate below
+        groups = []
+    if groups:
+        clauses: list[str] = []
+        params: list[str] = []
+        for group in groups:
+            ors: list[str] = []
+            for term in group:
+                for column in ("title", "lead_sponsor", "interventions", "query_key"):
+                    ors.append(f"{column} LIKE ?")
+                    params.append(f"%{term}%")
+            clauses.append("(" + " OR ".join(ors) + ")")
+        try:
+            row = conn.execute(
+                "SELECT COUNT(DISTINCT nct_id), COUNT(*) FROM trial WHERE " + " AND ".join(clauses),
+                tuple(params)).fetchone()
+            return int(row[0] or 0), int(row[1] or 0)
+        except sqlite3.Error:
+            pass  # fixture without interventions: fall through to the unexpanded title/sponsor predicate
+    pattern = "%MEDTRONIC%"
+    row = conn.execute(
+        "SELECT COUNT(DISTINCT nct_id), COUNT(*) FROM trial WHERE title LIKE ? OR lead_sponsor LIKE ?",
+        (pattern, pattern)).fetchone()
+    return int(row[0] or 0), int(row[1] or 0)
 
 
 def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
@@ -678,14 +725,10 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
     # distinction the constitution is built on (「行数 ≠ 记录数」) was asserted by the page and verified by nobody.
     _answer_html = fetch_raw("/answer?q=Medtronic")
     if _answer_html is not None:
-        _pattern = "%MEDTRONIC%"
         try:
-            _rows = int(conn.execute(
-                "SELECT COUNT(*) FROM trial WHERE title LIKE ? OR lead_sponsor LIKE ?",
-                (_pattern, _pattern)).fetchone()[0] or 0)
-            _distinct = int(conn.execute(
-                "SELECT COUNT(DISTINCT nct_id) FROM trial WHERE title LIKE ? OR lead_sponsor LIKE ?",
-                (_pattern, _pattern)).fetchone()[0] or 0)
+            # Round 44: the page counts on the Scholar-expanded basis (see _answer_trial_counts); the old
+            # title/lead_sponsor-only predicate reported 964 / 1,105 / 141 against the page's 1,686 / 1,848 / 162.
+            _distinct, _rows = _answer_trial_counts(conn)
         except sqlite3.Error:
             _rows = _distinct = -1
             skipped.append({"group": "/answer", "why": "trial 表读不出"})
@@ -875,13 +918,7 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
     text = fetch_plain("/answer?q=Medtronic")
     if text is None:
         return {"verdict": "unknown", "reason": "页面取不到（/answer?q=Medtronic）", "checks": checks}
-    pattern = "%MEDTRONIC%"
-    distinct = int(conn.execute(
-        "SELECT COUNT(DISTINCT nct_id) FROM trial WHERE title LIKE ? OR lead_sponsor LIKE ?",
-        (pattern, pattern)).fetchone()[0] or 0)
-    rows = int(conn.execute(
-        "SELECT COUNT(*) FROM trial WHERE title LIKE ? OR lead_sponsor LIKE ?",
-        (pattern, pattern)).fetchone()[0] or 0)
+    distinct, rows = _answer_trial_counts(conn)
     merged = rows - distinct
     for label, regex, want in (("试验(NCT)", r"按 NCT 去重：([\d,]+) 个试验", distinct),
                                ("试验(行)", r"表里是 ([\d,]+) 行", rows),
