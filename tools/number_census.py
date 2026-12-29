@@ -93,6 +93,45 @@ REGISTRY: dict[str, tuple[str, str]] = {
     "392": ("derived", "地址首次可用中位秒数，读 entry_first_ok.jsonl"),
     "33": ("derived", "等待占寿命的百分比，由两份文件算出"),
     "689": ("derived", "检索命中总数（按尝试累计）"),
+    # --- Round 43 (2026-12-30)：三页实时计数随夜间抓取/判定增长后新出现的 33 个值。它们不是新主张，而是**已知量的新读数**：
+    # 旧值（如 51,572 → 51,701、991 → 1,081）已在 REGISTRY；这里按同一口径逐个说明来源。基线自 2026-12-19 未更新，
+    # 值变化后棘轮把新读数当成了未解释数字。来源逐条对应 /sources、/preprints、/ops 的渲染函数。
+    # /sources：专利线规模与缺口折算（pages.py 专利缺口卡片 + 能力计数）
+    "265": ("measured", "专利线已覆盖的受让人数：bulk_patent_assignee 去重 assignee 数（/sources 实时统计，随夜间抓取增长）"),
+    "235": ("derived", "受让人目标 500 − 已覆盖 265 = 235（/sources 专利缺口折算）"),
+    "51701": ("measured", "已归档的 510(k) 批文正文份数：corpus510k 语料文件数（前值 51,572，随归档增长）"),
+    "1081": ("measured", "Google Patents 分批抓取覆盖的专利数：bulk_patent 行数（前值 991）"),
+    "492": ("derived", "按实测密度补齐缺口还要抓的家数 companies_needed = max(int(need_records / per_org), need_orgs)（pages.py 折算成夜晚），随缺口变化"),
+    "164": ("derived", "492 家 ÷ 每晚 3 家（NIGHTLY_COMPANIES）= 164 晚（pages.py 折算成夜晚）"),
+    "113": ("measured", "CHOICE SPINE 的专利检索命中行数，来自 /sources 申请人检索结果表"),
+    "09997": ("external", "港交所股票代码 09997.HK 康基醫療，是公司标识符不是统计量"),
+    # /preprints：某级来源条数（pages.py 这一级共 N 条 / 摘要来源分项）
+    "198": ("measured", "预印本 medrxiv 这一级的条数，来自该级查询结果行数（pages.py /preprints 分组计数）"),
+    # /ops：数据表行数、入口探测、召回范围、准入判定（admission_current）、证据对账、能力计数、时延统计
+    "2957": ("measured", "bulk_patent_assignee 的总行数，来自 /ops 数据表行数统计（其中 1,050 为真实申请人记录）"),
+    "1201": ("measured", "入口探测：地址启用后首次可用的最长耗时（秒），来自 entry_first_ok.jsonl 实测样本"),
+    "172": ("measured", "召回源范围外条数，来自 /ops 召回覆盖卡片（在范围 4 条 · 范围外 172 条）"),
+    "109295": ("measured", "准入判定已判定观测总数，来自 admission_current 决策表（/ops 准入判定卡片）"),
+    "51455": ("measured", "准入判定 FEED（进事件流）条数，来自 admission_current（/ops 准入判定卡片）"),
+    "942": ("measured", "准入判定 REVIEW（进复核队列）条数，来自 admission_current（/ops 准入判定卡片）"),
+    "56898": ("measured", "准入判定 EXCLUDED（被挡）条数，来自 admission_current（/ops 准入判定卡片）"),
+    "55022": ("measured", "准入判定档位 LOW_RELEVANCE 条数，来自 admission_current（/ops 准入判定卡片）"),
+    "1876": ("measured", "准入判定档位 IRRELEVANT 条数，来自 admission_current（/ops 准入判定卡片）"),
+    "28646": ("measured", "准入判定被挡原因计数（前 5 之一：no monitoring-technology signal…），来自 admission_current"),
+    "12493": ("measured", "准入判定被挡原因计数（前 5 之一：clinical application…），来自 admission_current"),
+    "11728": ("measured", "准入判定被挡原因计数（前 5 之一：clinical question…），来自 admission_current"),
+    "5763": ("measured", "准入判定被挡原因计数（前 5 之一：record type …），来自 admission_current"),
+    "5418": ("measured", "准入判定被挡原因计数（前 5 之一：…has no qualification rule），来自 admission_current"),
+    "354265": ("external", "被挡示例观测的 Article Number（厂商文献编号），是标识符不是统计量"),
+    "1242": ("measured", "证据对账：安全事件总条数，来自 /ops 对账卡片实时统计（radar 事件与底层观测配对）"),
+    "199": ("measured", "证据对账：对不上底层观测的条数（安全事件 1,242 − 能对上 1,043），来自 /ops 对账卡片"),
+    "195087": ("judged", "上一次自检 basis check 报出的页面端差异数（导出 CSV · 强生 · failures：页面 195,087 · 库 187,953），是自检结果被印回 /ops，不是站点统计"),
+    "187953": ("judged", "同上：自检 basis check 的库端 187,953 条失效记录（/ops 回显的已知口径欠账）"),
+    "65516": ("measured", "能力计数：血缘边数，来自 /ops 夜间能力计数（lineage 表）"),
+    "278": ("measured", "时延统计：实时发现（live）的样本条数，来自 /ops 时延统计（latency.py）"),
+    "1011": ("measured", "时延统计：补课（backfill）中位时延（小时），来自 /ops 时延统计（latency.py）"),
+    "3998": ("measured", "时延统计：补课（backfill）的样本条数，来自 /ops 时延统计（latency.py）"),
+    "208": ("measured", "时延统计：更早的旧记录（补课）的样本条数，来自 /ops 时延统计（latency.py）"),
 }
 
 #: Numbers that are structural rather than informative: years, ports, percentages, HTTP codes, sizes of code spans.
