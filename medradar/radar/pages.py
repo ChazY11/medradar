@@ -15798,6 +15798,20 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             return HTMLResponse(layout(title="设备库不存在 · MedRadar",
                                        body=gap_note("device_not_in_udi_register"),
                                        active="device"), status_code=503)
+        try:
+            # PHASE III round 52: with a malformed reference file the compare exporter still emitted a 200 CSV with
+            # ONLY the header row — an artefact that travels and says the companies have no data. Probe first and
+            # refuse with 503 + a named error instead of producing an empty-looking download.
+            store.conn.execute("SELECT 1 FROM udi_device LIMIT 1").fetchone()
+        except Exception as error:  # noqa: BLE001 - exporter must fail loudly, never emit header-only
+            quiet.note("download@db", error)
+            store.close()
+            return HTMLResponse(layout(title="导出失败 · MedRadar", active="device",
+                                       body=('<h1>导出失败：读库失败</h1>'
+                                             f'<p class="lede"><code>{esc(type(error).__name__)}: {esc(str(error)[:120])}</code></p>'
+                                             f'<p class="small muted">库路径：<code>{esc(str(service.paths.reference))}</code></p>'
+                                             '<p class="small muted">没有生成文件——请稍后重试；若持续出现请报告这条错误。</p>'
+                                             '<p class="small muted"><a href="/">← 回到首页</a></p>')), status_code=503)
         # Counts the export knows about its own payload; the shared Response turns them into headers so a checker can
         # compare them with the page's <meta> instead of parsing prose (round 44).
         _rows_header: dict[str, str] = {}
@@ -16255,6 +16269,18 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             if store is None:
                 return layout(title="设备库不存在 · MedRadar",
                               body=gap_note("device_index_absent"), active="device")
+            try:
+                # PHASE III round 52: paper_record/paper_terms swallowed the malformed-store error deeper in the
+                # stack and /paper ended as a JSON 500. Probe once and give the reader a named error page instead.
+                store.conn.execute("SELECT 1 FROM paper_term LIMIT 1").fetchone()
+            except Exception as error:  # noqa: BLE001
+                quiet.note("render@paper_db", error)
+                store.close()
+                return layout(title="论文页读不出来 · MedRadar", active="device",
+                              body=('<h1>论文页读不出来</h1>'
+                                    f'<p class="lede">读库失败：<code>{esc(type(error).__name__)}: {esc(str(error)[:120])}</code></p>'
+                                    f'<p class="small muted">库路径：<code>{esc(str(service.paths.reference))}</code></p>'
+                                    '<p class="small muted"><a href="/preprints">← 回到论文索引</a></p>'))
             try:
                 record = paper_record(store, id)
                 # Not an identifier: try the title. Measured 6 ms over 5,485 titles.
@@ -17076,9 +17102,16 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         from . import watch_pages
 
         def render() -> str:
-            return layout(title="研发方向简报 · MedRadar",
-                          body=watch_pages.index_body(str(service.paths.ledger)),
-                          active="feed",
+            try:
+                body = watch_pages.index_body(str(service.paths.ledger))
+            except Exception as error:  # noqa: BLE001 - PHASE III round 52: missing/corrupt radar ledger used to be a JSON 500
+                quiet.note("render@watch", error)
+                return layout(title="研发方向简报读不出来 · MedRadar", active="feed",
+                              body=('<h1>研发方向简报读不出来</h1>'
+                                    f'<p class="lede">读库失败：<code>{esc(type(error).__name__)}: {esc(str(error)[:120])}</code></p>'
+                                    f'<p class="small muted">台账路径：<code>{esc(str(service.paths.ledger))}</code></p>'
+                                    '<p class="small muted"><a href="/">← 回到首页</a></p>'))
+            return layout(title="研发方向简报 · MedRadar", body=body, active="feed",
                           meta='<meta name="medradar-page" content="watch-index">')
 
         return HTMLResponse(cached("watch:index", PAGE_TTL, render))

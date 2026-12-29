@@ -134,6 +134,33 @@ def test_product_code_read_failure_is_not_reported_as_an_unknown_code_or_missed_
     assert "在分类库里没有记录" not in body and "按这个码也数不到注册器械" not in body
 
 
+def test_compare_export_refuses_with_503_instead_of_emitting_a_header_only_csv(tmp_path, monkeypatch):
+    client = _broken_client(tmp_path, monkeypatch)
+    response = client.get("/download", params={"kind": "compare", "format": "csv", "q": ACME})
+    assert response.status_code == 503
+    body = response.text
+    assert "导出失败：读库失败" in body and "OperationalError" in body and MALFORMED in body
+    assert "company,duns,devices" not in body  # no empty-looking artefact left behind
+
+
+def test_paper_read_failure_is_a_named_page_not_a_json_500(tmp_path, monkeypatch):
+    client = _broken_client(tmp_path, monkeypatch)
+    response = client.get("/paper", params={"id": "PMC10002348"})
+    assert response.status_code == 200
+    body = response.text
+    assert "论文页读不出来" in body and "读库失败" in body and "OperationalError" in body and MALFORMED in body
+    assert "internal_error" not in body
+
+
+def test_watch_missing_or_corrupt_ledger_is_a_named_page_not_a_json_500(tmp_path, monkeypatch):
+    client = _broken_client(tmp_path, monkeypatch)
+    response = client.get("/watch")
+    assert response.status_code == 200
+    body = response.text
+    assert "研发方向简报读不出来" in body and "读库失败" in body and "台账路径" in body
+    assert "internal_error" not in body
+
+
 def test_healthy_store_control_renders_the_company_normally(tmp_path, monkeypatch):
     _tiny_reference(tmp_path)
     client = TestClient(create_app(radar_dir=tmp_path), raise_server_exceptions=False)
