@@ -14709,6 +14709,19 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     body=(f'<h1>这台部署没有设备库</h1>'
                           + gap_note("device_not_in_udi_register")),
                     active="device")
+            try:
+                # PHASE III round 49 (page DB fault simulation): with a malformed reference file the timeline builder
+                # swallowed the sqlite error and the page told the reader 「注册表里没有这个号码」. A one-row probe
+                # tells a broken store apart from an absent device; the cost is one indexed read on the normal path.
+                store.conn.execute("SELECT 1 FROM udi_device LIMIT 1").fetchone()
+            except Exception as error:  # noqa: BLE001 - a failed read must be named, never rendered as absence
+                quiet.note("render@device_db", error)
+                store.close()
+                return layout(title="设备页读不出来 · MedRadar", active="device",
+                              body=('<h1>设备页读不出来</h1>'
+                                    f'<p class="lede">读库失败：<code>{esc(type(error).__name__)}: {esc(str(error)[:120])}</code></p>'
+                                    f'<p class="small muted">库路径：<code>{esc(str(service.paths.reference))}</code></p>'
+                                    '<p class="small muted"><a href="/">← 回到查询</a></p>'))
             corpus = service.paths.corpus
             timeline = timeline_cached(query, width, 1)
             # A Chinese company name used to dead-end: the page knew the mapping (it printed 试试：Medtronic
@@ -15185,8 +15198,18 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         Round 80: `q` is accepted because every action link this site emitted used it. Without it the filter was dropped
         and the reader landed on the whole list, believing they had searched.
         """
-        return HTMLResponse(cached(f"trials:{limit}:{dir}:{q}:{scope}:{condition}", PAGE_TTL,
-                                   lambda: trials_page(limit, dir, q, scope, condition)))
+        def render_trials() -> str:
+            try:
+                return trials_page(limit, dir, q, scope, condition)
+            except Exception as error:  # noqa: BLE001 - PHASE III round 49: broken reference DB must not be a JSON 500
+                quiet.note("render@trials", error)
+                return layout(title="在研试验读不出来 · MedRadar", active="trials",
+                              body=('<h1>在研试验读不出来</h1>'
+                                    f'<p class="lede">读库失败：<code>{esc(type(error).__name__)}: {esc(str(error)[:120])}</code></p>'
+                                    f'<p class="small muted">库路径：<code>{esc(str(service.paths.reference))}</code></p>'
+                                    '<p class="small muted"><a href="/">← 回到首页</a></p>'))
+
+        return HTMLResponse(cached(f"trials:{limit}:{dir}:{q}:{scope}:{condition}", PAGE_TTL, render_trials))
 
     @router.get("/lineage", response_class=HTMLResponse)
     def lineage_view(q: str = Query("", max_length=12)) -> Any:

@@ -87,6 +87,25 @@ def test_compare_read_failure_is_reported_not_turned_into_no_comparable_companie
     assert "没有可比的公司" not in body and "没有找到" not in body
 
 
+def test_device_read_failure_is_reported_not_turned_into_unknown_clearance(tmp_path, monkeypatch):
+    client = _broken_client(tmp_path, monkeypatch)
+    response = client.get("/device", params={"query": "K250854"})
+    assert response.status_code == 200
+    body = response.text
+    assert "设备页读不出来" in body and "读库失败" in body and "OperationalError" in body and MALFORMED in body
+    assert "reference.db" in body and "← 回到查询" in body
+    assert "没有找到" not in body and "注册表里没有这个号码" not in body
+
+
+def test_trials_read_failure_is_an_honest_page_not_a_json_500(tmp_path, monkeypatch):
+    client = _broken_client(tmp_path, monkeypatch)
+    response = client.get("/trials")
+    assert response.status_code == 200
+    body = response.text
+    assert "在研试验读不出来" in body and "读库失败" in body and "OperationalError" in body and MALFORMED in body
+    assert "internal_error" not in body and "没有找到" not in body
+
+
 def test_healthy_store_control_renders_the_company_normally(tmp_path, monkeypatch):
     _tiny_reference(tmp_path)
     client = TestClient(create_app(radar_dir=tmp_path), raise_server_exceptions=False)
