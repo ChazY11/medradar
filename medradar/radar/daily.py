@@ -2331,7 +2331,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         + listing
     )
     body = (
-        f'<div class="reading">{_reading}</div>'
+        f'<div class="reading daily-v3">{_reading}</div>'
         + _sources_block(payload, date)
         + _coverage_block(root=root)
         + '<p class="small muted"><a href="/intel">深度报道与并购分析 →</a></p>'

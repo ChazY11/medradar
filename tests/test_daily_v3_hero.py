@@ -91,6 +91,20 @@ def test_cover_chips_layers_and_renders_between_title_and_list():
     assert ".dv3-chips{width:100%;max-width:100%;justify-content:flex-start}" in theme.CSS
 
 
+def test_v3_scope_class_and_list_card_css_are_scoped_to_the_daily_reading_column():
+    html = _page([_item("Recall A", 5, event_id="ev_abc123456789")])
+    assert '<div class="reading daily-v3">' in html
+    assert '<div class="reading">' not in html
+    css = theme.CSS
+    assert ".reading.daily-v3 .daily-item{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:12px" in css
+    assert ".reading.daily-v3 .daily-item.daily-hot{border-left-color:var(--accent)}" in css
+    assert ".reading.daily-v3 .daily-item.daily-repeat{opacity:1;background:var(--card-soft)}" in css
+    assert ".reading.daily-v3 .daily-item .daily-kind{display:inline-block" in css
+    assert ".reading.daily-v3 .daily-item .daily-judgement{background:var(--bg-soft)" in css
+    assert ".reading.daily-v3 .daily-item{padding:12px 13px 11px;border-radius:10px;margin-bottom:11px}" in css
+    assert "@media print{.reading.daily-v3 .daily-item{box-shadow:none;break-inside:avoid}}" in css
+
+
 def test_cover_marks_truncated_long_titles_with_an_ellipsis():
     long_title = "FDA 召回：" + "Very long wire title about a monitoring system " * 4
     html = _page([_item(long_title, 5, event_id="ev_long123456789")])

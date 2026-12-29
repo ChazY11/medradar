@@ -152,7 +152,7 @@ def test_the_banner_states_the_fact_and_not_a_cause():
         assert guess not in banner
 
 
-def test_historical_brief_does_not_claim_to_be_the_newest_brief():
+def test_historical_brief_does_not_claim_to_be_the_newest_brief(monkeypatch):
     """PRODUCT-STABILITY-001 #002: viewing /daily/2026-12-19 while 2026-12-20 exists must not compare 12-19 to today.
 
     Measured production 2026-12-20: /daily/2026-12-20 is correct, /daily/2026-12-19 claimed 「最新一份不是今天的…
@@ -168,5 +168,13 @@ def test_historical_brief_does_not_claim_to_be_the_newest_brief():
     assert "最新一份不是今天的" not in page
     # The newest brief itself still carries the staleness warning when it is older than today.
     latest = dict(payload, date="2026-12-19", run_date="2026-12-19")
+    # The banner deliberately stays silent between 00:00 and 04:30 (before the 04:31 timer; see _staleness_banner).
+    # This test is about a brief that is one day stale AFTER the timer hour, so pin the wall clock instead of depending
+    # on when pytest runs (it passed at 23:50 and failed at 00:08 on the same code).
+    class _AfterTimer(daily.dt.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 12, 20, 9, 0, 0)
+    monkeypatch.setattr(daily.dt, "datetime", _AfterTimer)
     newest_page = daily.page("2026-12-19", latest, dates=["2026-12-19"], today="2026-12-20")
     assert "最新一份不是今天的" in newest_page

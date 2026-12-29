@@ -656,3 +656,23 @@ CSS = CSS + """
 }
 @media print{.dv3-hero{box-shadow:none;break-inside:avoid}}
 """
+
+# PHASE III round 58: Daily Intelligence 3.0 step 2 — list rows become readable cards inside .reading.daily-v3 only.
+CSS = CSS + """
+.reading.daily-v3 .daily-item{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:12px;padding:16px 18px 14px;margin:0 0 14px;box-shadow:var(--shadow);transition:border-color .15s ease,box-shadow .15s ease}
+.reading.daily-v3 .daily-item:hover{border-color:var(--line-strong);box-shadow:var(--shadow-hover)}
+.reading.daily-v3 .daily-item.daily-hot{border-left-color:var(--accent)}
+.reading.daily-v3 .daily-item.daily-calm{border-left-color:var(--line-strong)}
+.reading.daily-v3 .daily-item.daily-repeat{opacity:1;background:var(--card-soft)}
+.reading.daily-v3 .daily-item .daily-kind{display:inline-block;margin:0 0 8px;padding:2px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font-size:.74rem;font-weight:700;letter-spacing:.02em;line-height:1.6}
+.reading.daily-v3 .daily-item .daily-kind:empty{display:none}
+.reading.daily-v3 .daily-item .daily-judgement{background:var(--bg-soft);border-radius:8px;padding:8px 11px;margin:0 0 9px;color:var(--fg-soft)}
+.reading.daily-v3 .daily-item .daily-evidence{color:var(--muted)}
+.reading.daily-v3 .daily-item .small{line-height:1.62}
+.reading.daily-v3 .daily-item a{overflow-wrap:anywhere}
+@media (max-width:760px){
+  .reading.daily-v3 .daily-item{padding:12px 13px 11px;border-radius:10px;margin-bottom:11px}
+  .reading.daily-v3 .daily-item h3{font-size:1.04rem}
+}
+@media print{.reading.daily-v3 .daily-item{box-shadow:none;break-inside:avoid}}
+"""
