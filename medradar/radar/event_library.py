@@ -212,7 +212,7 @@ def events_page(q: str = "", source: str = "", kind: str = "", days: int = 0, pa
             url = ""
         src = _SOURCE_LABEL.get(str(r["source_id"] or ""), str(r["source_id"] or "—"))
         typ = _EVENT_TYPE_LABEL.get(str(r["event_type"] or ""), str(r["event_type"] or "—"))
-        summ = (str(r["summary"] or "") or "").replace("\n", " ")[:180]
+        summ = _clip_title((str(r["summary"] or "") or "").replace("\n", " "), 180)
         cards.append(
             '<article class="card" style="margin:10px 0;padding:12px 14px">'
             f'<div class="small muted">{_e(typ)} · {_e(src)} · 首次发现 {_e(_when(r["first_detected_at"]))}'
