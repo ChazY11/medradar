@@ -75,6 +75,12 @@ EVENT_SOURCES = {
         "covers": "FDA 早期警示和召回确认通告，按专页区分状态，与召回产品记录分别计数",
         "evidence": "2026-12-12 只读回放，近 21 天列表中 2 条早期警示和 9 条召回确认通告；仅有日期",
     },
+    "ansm_alerts": {
+        "adapter": "medradar/intelligence/events/field_notices.py · ANSM actualités catégorie 94",
+        "covers": "法国 ANSM 医疗器械/IVD 监管决定（暂停、撤回、限制使用、废止等），按 /actualites/<slug> 归并",
+        "evidence": "2026-12-29 tc 实测：分类 94 共 47 条 4 页（2017-03-14..2026-04-30），14 条/页；"
+                    "列表 PUBLIÉ LE 为发布日期，标题中的决定日期不是发布日期，不从标题推断事故或企业身份",
+    },
     "mhra_alerts": {
         "adapter": "medradar/intelligence/events/mhra.py + tools/ops/scan_mhra.py",
         "covers": "英国 MHRA 医疗器械安全通告 → C 网络里第一条非美国来源",

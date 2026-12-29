@@ -6,6 +6,7 @@ risk or a manufacturer's identity from a product name. No PDFs are mirrored.
 """
 from __future__ import annotations
 
+import html
 import http.client
 import json
 import re
@@ -30,10 +31,13 @@ UK_SEARCH = ("https://www.gov.uk/api/search.json?filter_organisations=medicines-
              "&filter_format=medical_safety_alert&order=-public_timestamp&count=100&fields=title%2Clink%2Cpublic_timestamp")
 FDA_LIST = ("https://www.fda.gov/medical-devices/medical-device-safety/"
             "medical-device-recalls-and-early-alerts")
+ANSM_LIST = "https://ansm.sante.fr/actualites/?filter%5Bcategories%5D%5B%5D=94"
+ANSM_MAX_PAGES = 50
 LABELS = {
     "bfarm_fsn": "德国 BfArM",
     "mhra_fsn": "英国 MHRA",
     "fda_device_alerts": "美国 FDA",
+    "ansm_alerts": "法国 ANSM",
 }
 
 
@@ -103,7 +107,8 @@ class Notice:
             # There is no known incident date. Do not invent one to make a join.
             entities=[Entity(label, "regulator"), Entity(self.key, "notice", raw=self.reference)],
             evidence=[Evidence(self.url, self.source, self.published, self.quote[:200], self.location)],
-            regions=[{"bfarm_fsn": "DE", "mhra_fsn": "GB", "fda_device_alerts": "US"}[self.source]],
+            regions=[{"bfarm_fsn": "DE", "mhra_fsn": "GB", "fda_device_alerts": "US",
+                      "ansm_alerts": "FR"}[self.source]],
             source_published_at=self.published, first_detected_at=_utc(now),
             discovery_phase=phase_of_hours(age.total_seconds() / 3600) if age >= timedelta(0) else "backfill",
             confidence=0.9, importance=0.7,
@@ -226,6 +231,49 @@ def fda(data: bytes) -> list[Notice]:
     return rows
 
 
+def ansm(data: bytes, *, allow_empty: bool = False) -> list[Notice]:
+    """ANSM category 94 (medical devices / IVDs) publication listing.
+
+    Measured 2026-12-29: 47 notices over 4 pages (2017-03-14 .. 2026-04-30), 14 per page on
+    pages 1-3 and 5 on page 4. A notice anchor has class ``news-item``, a ``title``, a local
+    ``/actualites/<slug>`` href and inner ``PUBLIÉ LE dd/mm/yyyy`` (some also show a separate
+    ``MIS À JOUR LE`` date). The first date is the listing publication date; never infer an
+    incident date or a manufacturer from the title.
+    """
+    text = data.decode("utf-8", "replace")
+    rows: list[Notice] = []
+    for chunk in re.findall(
+        r'<a\b[^>]*class="[^"]*news-item[^"]*"[^>]*>.*?</a>', text, re.I | re.S
+    ):
+        href_match = re.search(r'\bhref="([^"]+)"', chunk, re.I)
+        title_match = re.search(r'\btitle="([^"]*)"', chunk, re.I)
+        if not href_match or not title_match:
+            raise ValueError("ANSM notice anchor missing href or title")
+        href = html.unescape(href_match.group(1)).strip()
+        title = _clean(html.unescape(title_match.group(1)))
+        if not re.fullmatch(r"/actualites/[a-z0-9][a-z0-9-]*", href):
+            raise ValueError("unexpected ANSM notice link: " + href[:120])
+        if not title:
+            raise ValueError("missing ANSM notice title")
+        inner = html.unescape(re.sub(r"<[^>]+>", " ", chunk))
+        date_match = re.search(r"PUBLI[\u00c9E] LE\s+(\d{2}/\d{2}/\d{4})", inner, re.I)
+        if not date_match:
+            raise ValueError("missing ANSM publication date")
+        try:
+            published = datetime.strptime(date_match.group(1), "%d/%m/%Y").date().isoformat()
+        except ValueError as error:
+            raise ValueError("invalid ANSM publication date") from error
+        slug = href.rsplit("/", 1)[-1]
+        rows.append(Notice(
+            "ansm_alerts", slug, "医疗器械监管决定", title, "", published,
+            "https://ansm.sante.fr" + href, title, "ANSM actualités · catégorie 94",
+            language="fr",
+        ))
+    if not rows and not allow_empty:
+        raise ValueError("ANSM returned no device notices; check category 94 listing shape")
+    return rows
+
+
 def collect(source: str, *, now: datetime, days: int, get=fetch) -> list[Notice]:
     cutoff = (now - timedelta(days=days)).date().isoformat()
     if source == "bfarm_fsn":
@@ -243,6 +291,16 @@ def collect(source: str, *, now: datetime, days: int, get=fetch) -> list[Notice]
                 stream.extend(mhra_week(get("https://www.gov.uk/api/content" + path), path))
     elif source == "fda_device_alerts":
         stream = fda(get(FDA_LIST))
+    elif source == "ansm_alerts":
+        stream = []
+        for page in range(1, ANSM_MAX_PAGES + 1):
+            url = ANSM_LIST + (("&page=" + str(page)) if page > 1 else "")
+            rows = ansm(get(url), allow_empty=page > 1)
+            if not rows:
+                break
+            stream.extend(rows)
+            if min(row.published[:10] for row in rows) < cutoff:
+                break
     else:
         raise ValueError("unknown regulator")
     # Keep both languages for the evidence trail. The writer collapses references.

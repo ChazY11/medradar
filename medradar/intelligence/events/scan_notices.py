@@ -101,7 +101,10 @@ def scan(source: str, *, days: int, db: Path | None = None, get=fetch, now=None)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", choices=sorted(LABELS))
-    parser.add_argument("--days", type=int, default=21, choices=range(1, 43))
+    # Some first-party regulators publish device decisions sparsely: ANSM category 94's whole
+    # public archive was 47 notices over 2017-2026 (measured 2026-12-29), far outside 21 days.
+    # Keep the 21-day default for weekly feeds; allow a long explicit window for ANSM.
+    parser.add_argument("--days", type=int, default=21, choices=range(1, 3651))
     parser.add_argument("--store", type=Path)
     parser.add_argument("--dry", action="store_true")
     args = parser.parse_args()

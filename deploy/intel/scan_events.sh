@@ -164,6 +164,9 @@ step health_canada "$PY" tools/ops/scan_health_canada.py --store "$DB" --days 18
 step bfarm_fsn "$PY" -m medradar.intelligence.events.scan_notices bfarm_fsn --store "$DB"
 step mhra_fsn "$PY" -m medradar.intelligence.events.scan_notices mhra_fsn --store "$DB"
 step fda_device_alerts "$PY" -m medradar.intelligence.events.scan_notices fda_device_alerts --store "$DB"
+# ANSM category 94 is a sparse first-party archive (47 device/IVD decisions over 2017-2026,
+# measured 2026-12-29): use a long window, otherwise the default 21 days would always be empty.
+step ansm_alerts "$PY" -m medradar.intelligence.events.scan_notices ansm_alerts --days 3650 --store "$DB"
 # Round 170/171: C 网络此前全部是美国 FDA。MHRA 是第一条非美国监管来源，且给的是真实发布时间。
 # Round 176: B 网络此前只有三个各自写死的抓取器（合计 13 条事件）。行业媒体 RSS 带真实 pubDate，
 # 这一路能算延迟。GDELT 对本出口 IP 持续 429（限流按 IP），MassDevice/Fierce 403/522——都不用。
@@ -218,4 +221,3 @@ grep -E "监控起点|中位|说不了" "$WORK/latency.log" 2>/dev/null | head -
 echo "[$(date -Is)] events done: $((TOTAL - FAILED))/$TOTAL sources ok · ${SKIPPED} skipped by cadence (${TOTAL} ran, ${SKIPPED} not due)"
 [ "$FAILED" -lt "$TOTAL" ] || exit 1
 exit 0
-
