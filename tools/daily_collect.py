@@ -512,16 +512,14 @@ CLEARANCE_LOOKBACK_DAYS = 30
 MHRA_LOOKBACK_DAYS = 7
 MHRA_SURFACE = 20
 HEALTH_CANADA_LOOKBACK_DAYS = 7
-#: Round 573. Measured 2026-12-09: 29 recall rows in the last 7 days, i.e. ~4 a day — but the rows cluster: AVID
-#: Medical filed 3 in one day and Abbott 2, so the raw count overstates the number of *distinct events*.
-#:
-#: Reading the query is only half the lane. The store returns 40 rows over 8 days, and appending all of them would
-#: take the brief from 38 items to 78 — a page that answers 「昨天发生了什么」 with 40 recall notices is not a brief.
-#: So: **one row per firm per day** (a company with four recalls has one problem, not four), and at most
-#: RECALL_SURFACE firms. Six is chosen against the day's other lanes — ten 510(k) clearances already sit at the
-#: low-value end, and recalls are the risk reading a merger is judged against.
+#: P0 (2026-12-29, Z-0739-2027). The earlier design deduped by recalling_firm and stopped at six firms ordered by
+#: first_observed_at DESC. In the 12-22..12-29 window 24 firms had recalls and Mindray DS USA (BeneVision CMS,
+#: Z-0739-2027, posted 2026-12-22, first observed 2026-12-25T11:43:50Z, admission FEED / HIGH_RELEVANCE 9.5) ranked
+#: 16th, so it never reached the brief on any day. One firm can have several distinct recalls (recall number,
+#: product, date, reason differ) and all of them are kept. Now: dedupe by recall number, never by firm; order by
+#: FDA's own event_date_posted (newest first); RECALL_SURFACE is only a guard, not an editorial cut.
 RECALL_LOOKBACK_DAYS = 7
-RECALL_SURFACE = 6
+RECALL_SURFACE = 200
 #: PHASE II: MAUDE reports arrive late (date_received lags the event), so a brief looks back 14 days;
 #: one row per manufacturer+brand family, top 4 families, scanning at most this many report rows.
 MAUDE_LOOKBACK_DAYS = 30
@@ -880,10 +878,9 @@ def source_openfda_recall(since: str, until: str | None = None) -> list[dict[str
     if end_exclusive:
         sql += " AND o.first_observed_at < ?"
         params.append(end_exclusive)
-    sql += " ORDER BY o.first_observed_at DESC LIMIT ?"
-    params.append(RECALL_SURFACE * 8)
-    out: list[dict[str, Any]] = []
-    _seen_firms: set[str] = set()
+    sql += " ORDER BY o.first_observed_at DESC"
+    out: list[tuple[str, str, dict[str, Any]]] = []
+    _seen_recalls: set[str] = set()
     try:
         conn = _sqlite3.connect(f"file:{store}?mode=ro", uri=True)
         try:
@@ -899,22 +896,19 @@ def source_openfda_recall(since: str, until: str | None = None) -> list[dict[str
             continue
         if not isinstance(data, dict):
             continue
-        firm = str(data.get("recalling_firm") or "").strip()
-        # One row per firm: a company with four recalls in a week has one problem, and a brief that lists all four
-        # teaches the reader nothing the first row did not. The key is the firm name as FDA writes it.
-        _firm_key = firm.upper()
-        if _firm_key and _firm_key in _seen_firms:
+        # P0 2026-12-29: dedupe by the recall number, not by the firm. Two recalls from one firm are two events.
+        recall_no = str(data.get("product_res_number") or oid or "").strip().upper()
+        if recall_no and recall_no in _seen_recalls:
             continue
         # `product_description` is a multi-line serialisation — 「GENERAL PACK;\nModel/Catalog Number: …」.
         # The first line is the product; the rest is model codes, which the page does not need to identify it.
         product = str(data.get("product_description") or "").split("\n")[0].strip().rstrip(";").strip()
-        reason = str(data.get("reason_for_recall") or "").strip()
         if not product:
             continue
-        if _firm_key:
-            _seen_firms.add(_firm_key)
-        if len(_seen_firms) > RECALL_SURFACE:
-            break
+        if recall_no:
+            _seen_recalls.add(recall_no)
+        firm = str(data.get("recalling_firm") or "").strip()
+        reason = str(data.get("reason_for_recall") or "").strip()
         # Keep the reader-facing string short: FDA's reason text runs to several hundred characters.
         if len(reason) > 90:
             reason = reason[:90].rstrip() + "…"
@@ -934,7 +928,7 @@ def source_openfda_recall(since: str, until: str | None = None) -> list[dict[str
         title = f"FDA 召回：{product}"[:300]
         if firm:
             title = f"FDA 召回：{firm} — {product}"[:300]
-        out.append({
+        out.append((posted, str(seen_at or ""), {
             "kind": "regulatory",
             "source": "FDA 召回",
             "url": detail_url,
@@ -945,8 +939,9 @@ def source_openfda_recall(since: str, until: str | None = None) -> list[dict[str
             "published_raw": (posted or str(published_at or seen_at or "")[:10]),
             "identifier": f"recall:{oid or title}",
             "product_code": str(data.get("product_code") or ""),
-        })
-    return out
+        }))
+    out.sort(key=lambda t: (t[0], t[1]), reverse=True)
+    return [item for _, _, item in out][:RECALL_SURFACE]
 
 
 def source_openfda_maude(since: str, until: str | None = None) -> list[dict[str, Any]]:
