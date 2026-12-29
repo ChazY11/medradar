@@ -748,6 +748,52 @@ class HardeningTests(unittest.TestCase):
                             (k2["recorded_at"], k2["seq"]))
 
 
+class IdempotencyLookupIndexTests(unittest.TestCase):
+    """Duplicate retries must not rescan the whole append-only version table."""
+
+    def _plan(self, store: TKGStore, table: str) -> str:
+        sql = (
+            f"SELECT recorded_at, seq FROM {table} WHERE idempotency_key = ? "
+            "ORDER BY recorded_at DESC, seq DESC LIMIT 1"
+        )
+        rows = store.conn.execute("EXPLAIN QUERY PLAN " + sql, ("k1",)).fetchall()
+        return " | ".join(str(row[-1]) for row in rows)
+
+    def test_duplicate_lookup_uses_idempotency_index_without_temp_sort(self) -> None:
+        store = TKGStore(":memory:", clock=make_clock(dt(0)))
+        store.add_node("company", "ACME", {"v": 1}, valid_from="2020-01-01",
+                       **EVIDENCE, idempotency_key="k1")
+        for table, index in (("nodes", "idx_nodes_idempotency"),
+                             ("edges", "idx_edges_idempotency")):
+            plan = self._plan(store, table)
+            self.assertIn(index, plan)
+            self.assertIn("SEARCH", plan)
+            self.assertNotIn(f"SCAN {table}", plan)
+            self.assertNotIn("TEMP B-TREE", plan)
+
+    def test_existing_store_gets_the_missing_indexes_when_reopened(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "tkg.sqlite"
+            store = TKGStore(path)
+            store.conn.executescript(
+                "DROP INDEX idx_nodes_idempotency;"
+                "DROP INDEX idx_edges_idempotency;"
+            )
+            store.conn.commit()
+            store.close()
+
+            reopened = TKGStore(path)
+            try:
+                for table, index in (("nodes", "idx_nodes_idempotency"),
+                                     ("edges", "idx_edges_idempotency")):
+                    plan = self._plan(reopened, table)
+                    self.assertIn(index, plan)
+                    self.assertNotIn("TEMP B-TREE", plan)
+                    self.assertNotIn(f"SCAN {table}", plan)
+            finally:
+                reopened.close()
+
+
 # ---------------------------------------------------- schema versioning (integration)
 LEGACY_SCHEMA_1_DDL = """
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);

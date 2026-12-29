@@ -106,6 +106,10 @@ CREATE TABLE IF NOT EXISTS nodes (
     FOREIGN KEY (node_type, node_id) REFERENCES entities(node_type, node_id)
 );
 CREATE INDEX IF NOT EXISTS idx_nodes_recorded ON nodes(recorded_at);
+-- Duplicate retries look one key up and return its latest revision. Without
+-- this index SQLite scans the whole nodes table and sorts it for every
+-- duplicate shared assertion (measured: ~30s per observation on production).
+CREATE INDEX IF NOT EXISTS idx_nodes_idempotency ON nodes(idempotency_key, recorded_at DESC, seq DESC);
 
 CREATE TABLE IF NOT EXISTS edges (
     edge_type      TEXT NOT NULL,
@@ -132,6 +136,7 @@ CREATE TABLE IF NOT EXISTS edges (
     FOREIGN KEY (dst_type, dst_id) REFERENCES entities(node_type, node_id)
 );
 CREATE INDEX IF NOT EXISTS idx_edges_recorded ON edges(recorded_at);
+CREATE INDEX IF NOT EXISTS idx_edges_idempotency ON edges(idempotency_key, recorded_at DESC, seq DESC);
 
 CREATE TABLE IF NOT EXISTS idempotency (
     idempotency_key TEXT PRIMARY KEY,
