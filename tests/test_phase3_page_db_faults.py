@@ -10,13 +10,16 @@ name the store path, and never turn a failed read into "not found". A healthy-st
 from __future__ import annotations
 
 import sqlite3
+import unittest
 
 import pytest
 
 try:
     from fastapi.testclient import TestClient
-except ImportError as error:  # pragma: no cover - optional web stack
-    raise pytest.skip("optional FastAPI web stack is not installed", allow_module_level=True) from error
+except ImportError as error:  # pragma: no cover - optional web stack (CI offline suites have no FastAPI)
+    # Same module-level skip form as tests/test_company_route_identity.py: pytest treats a bare pytest.skip at
+    # import time as a collection error, while unittest.SkipTest makes the whole module skippable.
+    raise unittest.SkipTest("optional FastAPI web stack is not installed") from error
 
 from medradar.product.api import create_app
 from medradar.radar import reference
