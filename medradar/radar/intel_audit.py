@@ -140,10 +140,20 @@ def classify_source(row: Mapping[str, Any], run: Mapping[str, Any] | None, new_o
         return "coverage_unknown", "source_state 没有检查/成功/运行记录，无法判断是否仍在采集"
     if consec > 0 or outcome in ("FAILED", "PARTIAL") or status in ("FAILED", "PARTIAL"):
         c = _counters((run or {}).get("counters_json"))
-        blob = " ".join([str(row["last_failure_message"] or ""), outcome, status, str(c.get("error") or ""), _errors_text((run or {}).get("errors_json"))])
+        state_msg = str(row["last_failure_message"] or "").strip()
+        run_err = str(c.get("error") or "").strip()
+        err_text = _errors_text((run or {}).get("errors_json"))
+        blob = " ".join([state_msg, outcome, status, run_err, err_text])
         state = classify_failure_text(blob)
-        msg = str(row["last_failure_message"] or "").strip() or f"outcome={outcome or '—'} status={status or '—'}"
-        return state, f"{msg[:180]}（连续失败 {consec} 次；最近失败 {_fmt(row['last_failure_at'])}）"
+        msg = state_msg or f"outcome={outcome or '—'} status={status or '—'}"
+        reason = f"{msg[:180]}（连续失败 {consec} 次；最近失败 {_fmt(row['last_failure_at'])}）"
+        # The latest run's own errors can be more specific than source_state.last_failure_message. Production
+        # 2026-12-29: OpenAlex's state message was a 429, while its latest sync_run carried RECORD_ERROR
+        # "OperationalError: database or disk is full" from the disk-full night - the DB state is the news.
+        hint = run_err or err_text
+        if hint and classify_failure_text(hint) == state and classify_failure_text(msg) != state:
+            reason = f"{msg[:110]}；最近运行错误：{hint[:130]}（连续失败 {consec} 次）"
+        return state, reason
     if checked_age is not None and checked_age > max(3 * cadence, 24.0):
         return "stopped", f"最近一次检查在 {checked_age:.1f} 小时前，超过 3×节奏（{cadence:g}h）——没有调度或调度一直没跑"
     base_age = success_age if success_age is not None else checked_age

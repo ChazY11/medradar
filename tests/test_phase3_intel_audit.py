@@ -54,6 +54,10 @@ def _db(root: Path) -> Path:
     run("parse_s", status="FAILED")
     src("db_s", consec=1, outcome="FAILED", msg="sqlite3.OperationalError: database is locked")
     run("db_s", status="FAILED")
+    # state message says rate limit, but the newest run's own errors say the DB refused writes: DB error wins and
+    # the reason must cite the run error (OpenAlex production case 2026-12-29).
+    src("db_from_run_s", consec=5, outcome="PARTIAL", msg="query:wearable_sensing: RateLimited: 429 Too Many Requests")
+    run("db_from_run_s", status="PARTIAL", errors=[{"kind": "RECORD_ERROR", "message": "OperationalError: database or disk is full"}])
     src("blocked_s", access="BLOCKED", consec=1998, outcome="FAILED", msg="Refused: 403 Forbidden")
     src("disabled_s", enabled=0, checked=None, success=None, outcome=None)
     src("stale_s", cadence=3, checked="2026-12-26T12:00:00+00:00", success="2026-12-26T12:00:00+00:00", outcome=None)
@@ -66,21 +70,22 @@ def _db(root: Path) -> Path:
 
 def test_state_machine_covers_all_ten_states(tmp_path):
     snap = IA.snapshot(_db(tmp_path), now=NOW)
-    assert snap["error"] == "" and snap["total"] == 13
+    assert snap["error"] == "" and snap["total"] == 14
     got = {s["source_id"]: s["state"] for s in snap["sources"]}
     assert got == {
         "new_ok": "healthy_new", "idle_ok": "healthy_idle", "new_obs_s": "healthy_new",
         "delayed_s": "delayed", "net_s": "network_error", "api_s": "api_error", "parse_s": "parse_error",
-        "db_s": "db_error", "blocked_s": "stopped", "disabled_s": "stopped", "stale_s": "stopped",
+        "db_s": "db_error", "db_from_run_s": "db_error", "blocked_s": "stopped", "disabled_s": "stopped", "stale_s": "stopped",
         "unknown_s": "coverage_unknown", "review_s": "needs_review",
     }
     assert set(IA.STATE_LABELS) == set(snap["summary"]) and len(IA.STATE_LABELS) == 10
-    assert sum(snap["summary"].values()) == 13
+    assert sum(snap["summary"].values()) == 14 and snap["summary"]["db_error"] == 2
     assert snap["summary"]["healthy_new"] == 2 and snap["summary"]["stopped"] == 3
     by = {s["source_id"]: s for s in snap["sources"]}
     assert by["net_s"]["failures_24h"] == 2 and "Connection reset" in by["net_s"]["reason"]
     assert by["new_obs_s"]["new_obs_24h"] == 1 and by["new_obs_s"]["records_new"] is None
     assert by["blocked_s"]["reason"].startswith("access_state=BLOCKED")
+    assert "database or disk is full" in by["db_from_run_s"]["reason"] and "最近运行错误" in by["db_from_run_s"]["reason"]
     # problems are listed before healthy sources
     states = [s["state"] for s in snap["sources"]]
     assert states.index("db_error") < states.index("stopped") < states.index("healthy_new")
