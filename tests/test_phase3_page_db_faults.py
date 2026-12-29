@@ -106,6 +106,25 @@ def test_trials_read_failure_is_an_honest_page_not_a_json_500(tmp_path, monkeypa
     assert "internal_error" not in body and "没有找到" not in body
 
 
+def test_areas_malformed_db_is_not_diagnosed_as_a_moved_column_or_rebuild(tmp_path, monkeypatch):
+    client = _broken_client(tmp_path, monkeypatch)
+    response = client.get("/areas")
+    assert response.status_code == 200
+    body = response.text
+    assert "技术领域读不出来" in body and "读库失败" in body and MALFORMED in body and "reference.db" in body
+    assert "通常是表结构变了" not in body and "重建一次可修好" not in body
+
+
+def test_answer_read_failure_is_not_turned_into_four_empty_lanes(tmp_path, monkeypatch):
+    client = _broken_client(tmp_path, monkeypatch)
+    response = client.get("/answer", params={"q": "K250854"})
+    assert response.status_code == 200
+    body = response.text
+    assert "检索读不出来" in body and "读库失败" in body and "OperationalError" in body and MALFORMED in body
+    assert "reference.db" in body
+    assert "四条线都没有命中" not in body and "没有命中" not in body
+
+
 def test_healthy_store_control_renders_the_company_normally(tmp_path, monkeypatch):
     _tiny_reference(tmp_path)
     client = TestClient(create_app(radar_dir=tmp_path), raise_server_exceptions=False)

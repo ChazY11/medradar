@@ -16366,6 +16366,17 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     from .materialised import table_status
 
                     state = table_status(store, "specialty_stats")
+                    # PHASE III round 50: read_specialties() and table_status() catch the sqlite error themselves, so
+                    # the malformed-file case arrives here (not at the outer except). It is not a moved column: name it.
+                    _state_err = str(state.get("error") or "")
+                    _low = _state_err.lower()
+                    if any(_token in _low for _token in ("malformed", "not a database", "disk i/o", "encrypted", "corrupt")):
+                        quiet.note("render@areas_db", _state_err)
+                        return layout(title="技术领域读不出来 · MedRadar", active="areas",
+                                      body=('<h1>技术领域读不出来</h1>'
+                                            f'<p class="lede">读库失败：<code>{esc(_state_err[:140])}</code></p>'
+                                            f'<p class="small muted">库路径：<code>{esc(str(service.paths.reference))}</code></p>'
+                                            '<p class="small muted"><a href="/">← 回到首页</a></p>'))
                     data["gap"] = ("specialty_stats_absent" if not state.get("present")
                                    else "specialty_stats_unreadable")
                     data["gap_detail"] = str(state.get("error") or "")
@@ -16386,6 +16397,16 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 # "还没有生成" is only true when the table is absent. Audit 14 broke the store by renaming a
                 # column: the table was there, the read failed, and this branch told the reader to run a tool
                 # that would not have helped.
+                # PHASE III round 50: a malformed/encrypted/not-a-database file is NOT a moved column. The
+                # rebuild hint was wrong for it; name the read failure and the store instead.
+                _low = str(error).lower()
+                if any(_token in _low for _token in ("malformed", "not a database", "disk i/o", "encrypted", "corrupt")):
+                    quiet.note("render@areas_db", error)
+                    return layout(title="技术领域读不出来 · MedRadar", active="areas",
+                                  body=('<h1>技术领域读不出来</h1>'
+                                        f'<p class="lede">读库失败：<code>{esc(type(error).__name__)}: {esc(str(error)[:120])}</code></p>'
+                                        f'<p class="small muted">库路径：<code>{esc(str(service.paths.reference))}</code></p>'
+                                        '<p class="small muted"><a href="/">← 回到首页</a></p>'))
                 from .materialised import table_status
 
                 state = table_status(store, "specialty_stats")
@@ -16918,15 +16939,24 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
         def render() -> str:
             result: dict[str, Any] = {"query": text, "lanes": [], "available": bool(text)}
-            try:
-                store = _store()
-                if store is not None:
-                    try:
-                        result = search(store, text)
-                    finally:
-                        store.close()
-            except Exception as error:  # noqa: BLE001 - the page says so instead of failing
-                quiet.note("answer_view", error)
+            store = _store()
+            if store is not None:
+                try:
+                    # PHASE III round 50: answer.search() catches a failure inside every lane (by design, so one
+                    # bad lane cannot empty the page). With a malformed reference file that made /answer print
+                    # 「四条线都没有命中」 for a K number that is in the register. Probe the store once and name
+                    # the read failure instead of turning it into four empty lanes.
+                    store.conn.execute("SELECT 1 FROM udi_device LIMIT 1").fetchone()
+                    result = search(store, text)
+                except Exception as error:  # noqa: BLE001 - the page says so instead of failing
+                    quiet.note("answer_view", error)
+                    return layout(title="检索读不出来 · MedRadar", active="search",
+                                  body=('<h1>检索读不出来</h1>'
+                                        f'<p class="lede">读库失败：<code>{esc(type(error).__name__)}: {esc(str(error)[:120])}</code></p>'
+                                        f'<p class="small muted">库路径：<code>{esc(str(service.paths.reference))}</code></p>'
+                                        '<p class="small muted"><a href="/">← 回到首页</a></p>'))
+                finally:
+                    store.close()
             page = answer_page(result, alias_from=alias)
             try:
                 from .flagship_pages import inject_flagship_search_suggestions
