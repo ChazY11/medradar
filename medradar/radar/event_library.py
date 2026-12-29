@@ -19,6 +19,28 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
+from datetime import datetime as _datetime, timedelta as _timedelta, timezone as _timezone
+
+_CST = _timezone(_timedelta(hours=8))
+
+
+def _when(value: Any, *, zone: bool = False) -> str:
+    """A timestamp a reader can compare with the rest of the page: Beijing time, minute precision.
+
+    Raw DB values are UTC ISO strings like 2026-12-25T08:36:39+00:00; the brief shows Beijing dates elsewhere,
+    so the detail/trace pages convert instead of printing the raw offset. Date-only values pass through.
+    """
+    s = str(value or "").strip()
+    if not s:
+        return "—"
+    try:
+        d = _datetime.fromisoformat(s.replace("Z", "+00:00"))
+    except ValueError:
+        return s[:19]
+    if d.tzinfo is None:
+        return d.strftime("%Y-%m-%d %H:%M")
+    d = d.astimezone(_CST)
+    return d.strftime("%Y-%m-%d %H:%M") + ("（北京时间）" if zone else "")
 
 _EVENT_TYPE_LABEL = {
     "safety_event": "安全事件", "regulatory_approval": "批文/获批", "patent": "专利",
@@ -152,7 +174,7 @@ def events_page(q: str = "", source: str = "", kind: str = "", days: int = 0, pa
         summ = (str(r["summary"] or "") or "").replace("\n", " ")[:180]
         cards.append(
             '<article class="card" style="margin:10px 0;padding:12px 14px">'
-            f'<div class="small muted">{_e(typ)} · {_e(src)} · 首次发现 {_e(str(r["first_detected_at"] or "")[:19])}'
+            f'<div class="small muted">{_e(typ)} · {_e(src)} · 首次发现 {_e(_when(r["first_detected_at"]))}'
             f' · 官方发布 {_e(str(r["source_published_at"] or r["event_date"] or "—")[:10])}</div>'
             f'<h3 style="margin:4px 0;font-size:16px"><a href="/event-library/{_e(r["event_id"])}">{_e(r["title"])}</a></h3>'
             + (f'<p class="small" style="margin:2px 0">{_e(summ)}</p>' if summ else "")
@@ -279,11 +301,11 @@ def trace_page(q: str = "") -> str:
             adm_txt = (f"准入 {adm['tier']} / {adm['category']} / score {adm['score']} / decision {adm['decision']}" if adm else "无准入记录")
             steps.append((f"    {o['source']} · {o['official_identifier'] or o['source_record_id']}",
                           True,
-                          f"首次观察 {str(o['first_observed_at'] or '')[:19]} · 官方发布 {o['published_at'] or '—'} · {adm_txt} · 标题：{str(o['title'] or '')[:90]}"))
+                          f"首次观察 {_when(o['first_observed_at'], zone=True)} · 官方发布 {o['published_at'] or '—'} · {adm_txt} · 标题：{str(o['title'] or '')[:90]}"))
     steps.append(("2 · 生成事件 intel_event", bool(events), f"命中 {len(events)} 条" if events else "未找到事件记录（观察存在但未生成事件，或编号只出现在观察 payload 中）"))
     for e in events[:6]:
         steps.append((f"    {e['event_id']} · {e['event_type']} · {e['status']}", True,
-                      f"首次发现 {str(e['first_detected_at'] or '')[:19]} · 官方发布 {e['source_published_at'] or e['event_date'] or '—'} · {str(e['title'] or '')[:100]}"))
+                      f"首次发现 {_when(e['first_detected_at'], zone=True)} · 官方发布 {e['source_published_at'] or e['event_date'] or '—'} · {str(e['title'] or '')[:100]}"))
     steps.append(("3 · 进入每日精选 daily", bool(daily), ("命中日期：" + "、".join(d for d, _ in daily)) if daily else "未出现在任何一天每日精选（每日精选有篇幅/规则限制，完整记录请见 /event-library）"))
     for day, hits in daily:
         steps.append((f"    {day}", True, "；".join(hits[:3])))
@@ -329,8 +351,8 @@ def event_detail_page(event_id: str) -> str | None:
             f'<tr><th>类型 / 来源</th><td>{_e(_EVENT_TYPE_LABEL.get(str(r.get("event_type")), r.get("event_type")))} · {_e(_SOURCE_LABEL.get(str(r.get("source_id")), r.get("source_id")))}</td></tr>'
             f'<tr><th>事件日期</th><td>{_e(r.get("event_date"))}</td></tr>'
             f'<tr><th>官方发布</th><td>{_e(r.get("source_published_at"))}</td></tr>'
-            f'<tr><th>MedRadar 首次发现</th><td>{_e(r.get("first_detected_at"))}</td></tr>'
-            f'<tr><th>最后核实</th><td>{_e(r.get("last_verified_at"))}</td></tr>'
+            f'<tr><th>MedRadar 首次发现</th><td>{_e(_when(r.get("first_detected_at"), zone=True))}</td></tr>'
+            f'<tr><th>最后核实</th><td>{_e(_when(r.get("last_verified_at"), zone=True))}</td></tr>'
             '</tbody></table>'
             + (f'<h3>原始证据</h3><ul>{evid}</ul>' if evid else "")
             + f'<p class="small muted"><a href="/event-library/trace?q={quote(str(r.get("event_id") or ""))}">追踪此事件编号 →</a> · <a href="/event-library">回完整事件库</a></p></div>')
