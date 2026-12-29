@@ -2641,7 +2641,7 @@ def test_the_pages_router_mounts_at_the_site_root():
                                       # PHASE II: product-line navigation, claims verification, price records, surgery channel.
                                       "/line", "/claims", "/pricing", "/surgery",
                                       # PHASE III (2026-12-29): full event library + identifier trace.
-                                      "/events", "/events/trace", "/events/{event_id}",
+                                      "/event-library", "/event-library/trace", "/event-library/{event_id}",
                                       # Round 359: the daily brief.
                                       "/daily", "/daily/{date}",
                                       # PHASE II: 近 7 / 30 天聚合视图（注册在 /daily/{date} 之前）. 

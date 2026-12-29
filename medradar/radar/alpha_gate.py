@@ -56,7 +56,7 @@ PUBLIC_PAGES = frozenset({"/", "/device", "/device/", "/map", "/map/",
 # /search is a redirector the front page posts to; without it the one-box front door 401s.
 "/search", "/search/",
                   # PHASE III (2026-12-29): full event library + identifier trace (P0 recall audit).
-                  "/events", "/events/",
+                  "/event-library", "/event-library/",
                   # Round 63: the four-lane answer page the one box can hand off to.
                   "/answer", "/answer/",
                   # Operator state: gated like everything else, and linked from /sources.
@@ -190,7 +190,7 @@ OPEN_PATHS = frozenset({"/healthz"})
 #: Read-only API namespaces. Everything not listed here is invisible.
 # Round 392: the one stylesheet. Without this prefix every page loads unstyled, because the
 # gate 404s unlisted paths on purpose.
-PUBLIC_PREFIXES = ("/api/radar/", "/api/scholar/", "/intel/", "/daily/", "/events/", "/voices/", "/static/", "/research/", "/library/", "/watch/", "/flagship/")  # 情报台的单条报道路径；渲染器自己会 404 到索引页，不泄漏任何未发布记录
+PUBLIC_PREFIXES = ("/api/radar/", "/api/scholar/", "/intel/", "/daily/", "/event-library/", "/voices/", "/static/", "/research/", "/library/", "/watch/", "/flagship/")  # 情报台的单条报道路径；渲染器自己会 404 到索引页，不泄漏任何未发布记录
 #: Vite emits a flat build: index-<hash>.js / index-<hash>.css next to index.html.
 PUBLIC_ASSET = re.compile(r"^/index-[A-Za-z0-9_-]+\.(?:js|css)$")
 SAFE_METHODS = frozenset({"GET", "HEAD"})
@@ -269,7 +269,7 @@ def verify_password(password: str, encoded: str) -> bool:
 #: alpha only serves the Radar pages, so GET redirects to the live feed. These paths are public
 #: product routes, not secrets, so naming them here reveals nothing.
 LEGACY_PAGES = frozenset({
-    "/brief", "/organizations", "/compare", "/sources", "/data-status",
+    "/brief", "/organizations", "/events", "/compare", "/sources", "/data-status",
     "/devices", "/review",
 })
 
@@ -278,7 +278,7 @@ def legacy_redirect_target(path: str) -> str | None:
     """A path that should 302 to the live feed, or ``None``."""
     if path in LEGACY_PAGES:
         return "/radar"
-    if path.startswith(("/organizations/", "/devices/")):
+    if path.startswith(("/organizations/", "/events/", "/devices/")):
         return "/radar"
     return None
 

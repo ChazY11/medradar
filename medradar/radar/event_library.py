@@ -8,7 +8,7 @@ only six firms. A reader who wants "every event we hold" or "did MedRadar ever s
 had no page to ask. These routes read radar.db directly (intel_event / observation / admission) and
 never drop rows because of a digest quota.
 
-Routes: GET /events (library, filters, pagination), GET /events/trace?q=..., GET /events/{event_id}.
+Routes: GET /event-library (library, filters, pagination), GET /event-library/trace?q=..., GET /event-library/{event_id}.
 """
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ def _qs(q="", source="", kind="", days=0, page=0) -> str:
     if kind: parts.append("kind=" + quote(kind))
     if days: parts.append("days=" + str(int(days)))
     if page and int(page) > 0: parts.append("page=" + str(int(page)))
-    return "/events?" + "&".join(parts) if parts else "/events"
+    return "/event-library?" + "&".join(parts) if parts else "/event-library"
 
 
 def _pager(cur: int, total: int, q, source, kind, days) -> str:
@@ -154,7 +154,7 @@ def events_page(q: str = "", source: str = "", kind: str = "", days: int = 0, pa
             '<article class="card" style="margin:10px 0;padding:12px 14px">'
             f'<div class="small muted">{_e(typ)} · {_e(src)} · 首次发现 {_e(str(r["first_detected_at"] or "")[:19])}'
             f' · 官方发布 {_e(str(r["source_published_at"] or r["event_date"] or "—")[:10])}</div>'
-            f'<h3 style="margin:4px 0;font-size:16px"><a href="/events/{_e(r["event_id"])}">{_e(r["title"])}</a></h3>'
+            f'<h3 style="margin:4px 0;font-size:16px"><a href="/event-library/{_e(r["event_id"])}">{_e(r["title"])}</a></h3>'
             + (f'<p class="small" style="margin:2px 0">{_e(summ)}</p>' if summ else "")
             + (f'<p class="small" style="margin:2px 0"><a href="{_e(url)}" target="_blank" rel="noopener noreferrer">原始证据 ↗</a></p>' if url else "")
             + '</article>')
@@ -169,16 +169,16 @@ def events_page(q: str = "", source: str = "", kind: str = "", days: int = 0, pa
         '<p class="lede">这里列出 MedRadar 已入库的<b>全部事件</b>，不受每日精选篇幅、同厂去重或展示配额限制——'
         '每日精选看不到的事件，在这里按时间、来源、类型、关键词都能找到，并可点开看原始证据。</p>'
         f'<p class="small muted">共 {total} 条匹配 · 每页 {per} 条 · 按 MedRadar 首次发现时间倒序</p></div>'
-        '<form class="card" method="get" action="/events" role="search" style="display:flex;flex-wrap:wrap;gap:8px;padding:12px">'
+        '<form class="card" method="get" action="/event-library" role="search" style="display:flex;flex-wrap:wrap;gap:8px;padding:12px">'
         f'<input type="search" name="q" value="{_e(q)}" placeholder="召回号 / 事件号 / 企业 / 标题，如 Z-0739-2027" aria-label="搜索事件" style="min-width:240px">'
         f'<select name="source" aria-label="按来源"><option value="">全部来源</option>{src_opts}</select>'
         f'<select name="kind" aria-label="按类型"><option value="">全部类型</option>{kind_opts}</select>'
         f'<select name="days" aria-label="按时间"><option value="0">全部时间（默认）</option>{day_opts}</select>'
         '<button type="submit">筛选事件</button>'
-        f'<a class="chip" href="/events/trace?q={quote(q or "")}">按编号追踪状态 →</a>'
+        f'<a class="chip" href="/event-library/trace?q={quote(q or "")}">按编号追踪状态 →</a>'
         '</form>'
         + _pager(page, pages, q, source, kind, days)
-        + ("".join(cards) if cards else '<div class="gap">没有匹配的事件。可清空筛选重试，或用 <a href="/events/trace">编号追踪</a> 核对某个编号是否入库。</div>')
+        + ("".join(cards) if cards else '<div class="gap">没有匹配的事件。可清空筛选重试，或用 <a href="/event-library/trace">编号追踪</a> 核对某个编号是否入库。</div>')
         + _pager(page, pages, q, source, kind, days)
     )
     return layout(title="完整事件库 · MedRadar", body=body, active="daily")
@@ -249,7 +249,7 @@ def trace_page(q: str = "") -> str:
         body = ('<div class="dir-head"><div class="kicker">Event trace · 编号追踪</div><h1>按编号追踪</h1>'
                 '<p class="lede">输入召回号（Z-0739-2027）、FDA 事件号（100425）、FDA Record ID（224189）或事件编号，'
                 '逐层查看：是否入库、是否准入、是否生成事件、是否进入日报，以及在哪一步被过滤。</p></div>'
-                '<form class="card" method="get" action="/events/trace" role="search" style="padding:12px">'
+                '<form class="card" method="get" action="/event-library/trace" role="search" style="padding:12px">'
                 '<input type="search" name="q" placeholder="Z-0739-2027 / 100425 / 224189 / ev_..." aria-label="编号">'
                 '<button type="submit">追踪</button></form>')
         return layout(title="事件编号追踪 · MedRadar", body=body, active="daily")
@@ -284,7 +284,7 @@ def trace_page(q: str = "") -> str:
     for e in events[:6]:
         steps.append((f"    {e['event_id']} · {e['event_type']} · {e['status']}", True,
                       f"首次发现 {str(e['first_detected_at'] or '')[:19]} · 官方发布 {e['source_published_at'] or e['event_date'] or '—'} · {str(e['title'] or '')[:100]}"))
-    steps.append(("3 · 进入每日精选 daily", bool(daily), ("命中日期：" + "、".join(d for d, _ in daily)) if daily else "未出现在任何一天每日精选（每日精选有篇幅/规则限制，完整记录请见 /events）"))
+    steps.append(("3 · 进入每日精选 daily", bool(daily), ("命中日期：" + "、".join(d for d, _ in daily)) if daily else "未出现在任何一天每日精选（每日精选有篇幅/规则限制，完整记录请见 /event-library）"))
     for day, hits in daily:
         steps.append((f"    {day}", True, "；".join(hits[:3])))
     badge = "已进入每日精选" if daily else ("已入库但未进每日精选" if (obs or events) else "库内未发现")
@@ -292,14 +292,14 @@ def trace_page(q: str = "") -> str:
                    for title, ok, detail in steps)
     ev_links = ""
     if events:
-        ev_links = '<p class="small">查看事件详情：' + " · ".join(f'<a href="/events/{_e(e["event_id"])}">{_e(e["event_id"])}</a>' for e in events[:6]) + '</p>'
+        ev_links = '<p class="small">查看事件详情：' + " · ".join(f'<a href="/event-library/{_e(e["event_id"])}">{_e(e["event_id"])}</a>' for e in events[:6]) + '</p>'
     if obs:
         ev_links += '<p class="small">原始记录：' + " · ".join(f'<a href="{_e(o["source_url"])}" target="_blank" rel="noopener noreferrer">{_e(o["official_identifier"] or o["source_record_id"])} ↗</a>' for o in obs[:6] if str(o["source_url"] or "").startswith("http")) + '</p>'
     body = (f'<div class="dir-head"><div class="kicker">Event trace · 编号追踪</div><h1>追踪：{_e(token)}</h1>'
             f'<p class="lede">结论：<b>{_e(badge)}</b></p></div>'
-            '<form class="card" method="get" action="/events/trace" role="search" style="padding:12px">'
+            '<form class="card" method="get" action="/event-library/trace" role="search" style="padding:12px">'
             f'<input type="search" name="q" value="{_e(token)}" aria-label="编号"><button type="submit">追踪</button>'
-            ' <a class="chip" href="/events">回完整事件库</a></form>'
+            ' <a class="chip" href="/event-library">回完整事件库</a></form>'
             + rows + ev_links)
     return layout(title=f"编号追踪 {token} · MedRadar", body=body, active="daily")
 
@@ -333,7 +333,7 @@ def event_detail_page(event_id: str) -> str | None:
             f'<tr><th>最后核实</th><td>{_e(r.get("last_verified_at"))}</td></tr>'
             '</tbody></table>'
             + (f'<h3>原始证据</h3><ul>{evid}</ul>' if evid else "")
-            + f'<p class="small muted"><a href="/events/trace?q={quote(str(r.get("event_id") or ""))}">追踪此事件编号 →</a> · <a href="/events">回完整事件库</a></p></div>')
+            + f'<p class="small muted"><a href="/event-library/trace?q={quote(str(r.get("event_id") or ""))}">追踪此事件编号 →</a> · <a href="/event-library">回完整事件库</a></p></div>')
     return layout(title=f"{r.get('title')} · 事件库", body=body, active="daily")
 
 
@@ -342,20 +342,20 @@ def register(router: Any) -> None:
     from fastapi.responses import HTMLResponse
     from starlette.responses import Response
 
-    @router.get("/events", response_class=HTMLResponse)
+    @router.get("/event-library", response_class=HTMLResponse)
     def events_view(q: str = Query("", max_length=120), source: str = Query("", max_length=60),
                     kind: str = Query("", max_length=60), days: int = Query(0, ge=0, le=3650),
                     page: int = Query(1, ge=1, le=10000)) -> Any:
         return HTMLResponse(events_page(q=q, source=source, kind=kind, days=days, page=page))
 
-    @router.get("/events/trace", response_class=HTMLResponse)
+    @router.get("/event-library/trace", response_class=HTMLResponse)
     def events_trace_view(q: str = Query("", max_length=120)) -> Any:
         return HTMLResponse(trace_page(q=q))
 
-    @router.get("/events/{event_id}", response_class=HTMLResponse)
+    @router.get("/event-library/{event_id}", response_class=HTMLResponse)
     def event_detail_view(event_id: str) -> Any:
         html = event_detail_page(event_id)
         if html is None:
-            return Response('<h1>事件未找到</h1><p>该事件编号不在完整事件库中。<a href="/events">回事件库</a></p>',
+            return Response('<h1>事件未找到</h1><p>该事件编号不在完整事件库中。<a href="/event-library">回事件库</a></p>',
                             status_code=404, media_type="text/html; charset=utf-8")
         return HTMLResponse(html)
