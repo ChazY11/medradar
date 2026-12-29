@@ -132,7 +132,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--store", default="", help="写入 radar.db（观测 + 事件，幂等）")
     parser.add_argument("--intel-db", default="/srv/medradar/data/radar/data/medradar.sqlite",
                         help="采集器写的库（只读打开）")
-    parser.add_argument("--limit", type=int, default=200, help="最多取多少条采购")
+    parser.add_argument("--limit", type=int, default=None,
+                        help="optional bounded sample; omit to scan every eligible award")
     parser.add_argument("--since", default="", help="只看该日期之后开始的合同（YYYY-MM-DD）")
     parser.add_argument("--dry", action="store_true", help="只打印")
     args = parser.parse_args(argv)
@@ -167,7 +168,7 @@ def main(argv: list[str] | None = None) -> int:
 
     with ObservationLedger(args.store) as ledger:
         ledger.ensure_source(SOURCE_ID, label="USAspending 联邦采购合同（F 产业活动）",
-                             adapter_version="events/procurement.py@159",
+                             adapter_version="events/procurement.py@160-full-window",
                              cadence_hours=24, access_state="ENABLED",
                              access_reason="public API, no key required")
         ledger.note_source_success(SOURCE_ID, run_id=run_id, observed_update=bool(counts["inserted"]))

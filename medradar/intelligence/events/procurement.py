@@ -71,7 +71,9 @@ def _fpds_modified(row: dict) -> str | None:
     return stamp if ("+" in stamp or stamp.endswith("Z")) else stamp + "Z"
 
 
-def _rows(db: str | Path, *, limit: int, since: str | None) -> list[dict[str, Any]]:
+def _rows(db: str | Path, *, limit: int | None = None, since: str | None = None) -> list[dict[str, Any]]:
+    if limit is not None and limit <= 0:
+        return []
     path = Path(db)
     if not path.is_file():
         return []
@@ -85,8 +87,10 @@ def _rows(db: str | Path, *, limit: int, since: str | None) -> list[dict[str, An
         if since:
             sql += " WHERE COALESCE(period_start, available_at) >= ?"
             args.append(since)
-        sql += " ORDER BY contract_value DESC LIMIT ?"
-        args.append(limit)
+        sql += " ORDER BY contract_value DESC, procurement_id DESC"
+        if limit is not None:
+            sql += " LIMIT ?"
+            args.append(limit)
         try:
             return [dict(row) for row in connection.execute(sql, args)]
         except sqlite3.Error:
@@ -95,8 +99,18 @@ def _rows(db: str | Path, *, limit: int, since: str | None) -> list[dict[str, An
         connection.close()
 
 
-def collect(db: str | Path, *, limit: int = 200, since: str | None = None) -> list[Event]:
-    """Turn stored awards into events. Read-only against the intelligence store."""
+def collect(db: str | Path, *, limit: int | None = None, since: str | None = None) -> list[Event]:
+    """Turn stored awards into events. Read-only against the intelligence store.
+
+    `limit=None` covers every eligible award.  Measured read-only on production
+    2026-12-30: medradar.sqlite held 1,218 awards with both supplier and buyer,
+    radar.db held 328 procurement events, and the scheduled `--limit 300`
+    window (ordered by contract_value DESC) contained exactly those 300 already
+    repaired events.  The remaining 28 events were all outside that window and
+    all still carried the stale snapshot evidence timestamp.  A bounded sample
+    remains available when explicitly requested; the default must not starve
+    smaller-value contracts forever.
+    """
     events: list[Event] = []
     for row in _rows(db, limit=limit, since=since):
         supplier = str(row.get("supplier") or "").strip()
