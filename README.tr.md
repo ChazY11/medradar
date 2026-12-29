@@ -217,8 +217,8 @@ sonuç aynı gün kamuya açık zaman varsayımına dayanır ve **bir zaman nokt
 
 - **Piyasadan Ar-Ge'ye (12 aylık ufuk).** Eklenen hiçbir kaynak saptanabilir bir sıralama kazancı üretmez:
   marjinal PR-AUC finansal −0.0013, piyasa −0.0015, yayın −0.0001, tüm kaynaklar −0.0068. Model çift başına
-temel oranı zar zor geçer — AP 0.7935'e karşı 0.7913, Δ +0.0022, %95 GA [−0.032, +0.037]. Daha fazla veri
-sıralamayı değil kalibrasyonu iyileştirir (ECE 0.0811 → 0.0628). Dondurulmuş çıktılar:
+  temel oranı zar zor geçer — AP 0.7935'e karşı 0.7913, Δ +0.0022, %95 GA [−0.032, +0.037]. Daha fazla veri
+  sıralamayı değil kalibrasyonu iyileştirir (ECE 0.0811 → 0.0628). Dondurulmuş çıktılar:
   [`experiments/reverse_rd_v1/`](experiments/reverse_rd_v1/) · [`experiments/reverse_rd_v2/`](experiments/reverse_rd_v2/).
 - **Erken sinyal çalışması (beş firma).** Faz 0 **CONDITIONAL-GO** döndürdü, ancak öncü süre kapısı —
   *değişiklik daha önce saptanabilir miydi?* — **NO-GO** döndürdü.
