@@ -48,6 +48,7 @@ LANE = {
     "health_canada": "health_canada",
     "fda_device_alerts": "fda_device_alerts",
     "ansm_alerts": "ansm_alerts",
+    "medwatch_alerts": "medwatch_alerts",
 }
 
 

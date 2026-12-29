@@ -81,6 +81,12 @@ EVENT_SOURCES = {
         "evidence": "2026-12-29 tc 实测：分类 94 共 47 条 4 页（2017-03-14..2026-04-30），14 条/页；"
                     "列表 PUBLIÉ LE 为发布日期，标题中的决定日期不是发布日期，不从标题推断事故或企业身份",
     },
+    "medwatch_alerts": {
+        "adapter": "medradar/intelligence/events/field_notices.py · FDA MedWatch Safety Alerts RSS",
+        "covers": "MedWatch RSS 中独有的器械安全通讯与医护人员信（排除已被 fda_device_alerts 覆盖的早期警示/召回页，及食品药品通用召回）",
+        "evidence": "2026-12-29 tc 实测 20 条：15 条与生产已有 fda_device_alerts 链接重合，3 条为通用召回，"
+                    "2 条独有器械条目（Shark CryoGlow LED 面罩安全通讯、输液泵输液管医护人员信）；pubDate 真实时刻",
+    },
     "mhra_alerts": {
         "adapter": "medradar/intelligence/events/mhra.py + tools/ops/scan_mhra.py",
         "covers": "英国 MHRA 医疗器械安全通告 → C 网络里第一条非美国来源",

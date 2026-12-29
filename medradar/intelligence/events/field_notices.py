@@ -33,11 +33,21 @@ FDA_LIST = ("https://www.fda.gov/medical-devices/medical-device-safety/"
             "medical-device-recalls-and-early-alerts")
 ANSM_LIST = "https://ansm.sante.fr/actualites/?filter%5Bcategories%5D%5B%5D=94"
 ANSM_MAX_PAGES = 50
+MEDWATCH_RSS = ("https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/"
+                "medwatch/rss.xml")
+#: MedWatch RSS mixes device early alerts (already covered by ``fda_device_alerts``) with
+#: device safety communications and provider letters (the two unique device channels below),
+#: plus general food/drug recalls. Only the two unique device paths are admitted here.
+MEDWATCH_DEVICE_PREFIXES = {
+    "/medical-devices/safety-communications/": "安全通讯",
+    "/medical-devices/letters-health-care-providers/": "医护人员信件",
+}
 LABELS = {
     "bfarm_fsn": "德国 BfArM",
     "mhra_fsn": "英国 MHRA",
     "fda_device_alerts": "美国 FDA",
     "ansm_alerts": "法国 ANSM",
+    "medwatch_alerts": "FDA MedWatch",
 }
 
 
@@ -108,7 +118,7 @@ class Notice:
             entities=[Entity(label, "regulator"), Entity(self.key, "notice", raw=self.reference)],
             evidence=[Evidence(self.url, self.source, self.published, self.quote[:200], self.location)],
             regions=[{"bfarm_fsn": "DE", "mhra_fsn": "GB", "fda_device_alerts": "US",
-                      "ansm_alerts": "FR"}[self.source]],
+                      "ansm_alerts": "FR", "medwatch_alerts": "US"}[self.source]],
             source_published_at=self.published, first_detected_at=_utc(now),
             discovery_phase=phase_of_hours(age.total_seconds() / 3600) if age >= timedelta(0) else "backfill",
             confidence=0.9, importance=0.7,
@@ -274,6 +284,55 @@ def ansm(data: bytes, *, allow_empty: bool = False) -> list[Notice]:
     return rows
 
 
+def medwatch(data: bytes) -> list[Notice]:
+    """Device-unique channels of FDA's MedWatch Safety Alerts RSS.
+
+    Measured 2026-12-29: 20 feed items. 15 pointed at ``/medical-devices/medical-device-recalls-
+    and-early-alerts/`` and are already ingested by ``fda_device_alerts``; three were general
+    ``/safety/recalls-market-withdrawals-safety-alerts/`` items (mixed food/drug/consumer); the
+    two unique device items were one safety communication and one provider letter. Excluding the
+    already-covered early-alert path is deliberate cross-channel dedupe, not a silent drop.
+
+    A valid feed with zero unique-device items is a quiet result. A feed with no ``item`` at
+    all, a missing title/link/pubDate or a non-FDA host is a shape error and raises.
+    """
+    if b"<!DOCTYPE" in data.upper():
+        raise ValueError("unexpected DTD in MedWatch feed")
+    root = ElementTree.fromstring(data)
+    items: list[dict[str, str]] = []
+    for node in root.iter():
+        if node.tag.split("}")[-1] != "item":
+            continue
+        items.append({child.tag.split("}")[-1]: (child.text or "").strip() for child in node})
+    if not items:
+        raise ValueError("MedWatch feed has no items")
+    rows: list[Notice] = []
+    for item in items:
+        title = _clean(item.get("title") or "")
+        link = html.unescape(item.get("link") or "").strip()
+        raw_published = item.get("pubDate") or ""
+        if not title or not link or not raw_published:
+            raise ValueError("MedWatch item missing title, link or pubDate")
+        parts = urlsplit(link)
+        if parts.scheme not in ("http", "https") or parts.netloc.lower() not in ("www.fda.gov", "fda.gov"):
+            raise ValueError("unexpected MedWatch notice host")
+        kind = next((value for prefix, value in MEDWATCH_DEVICE_PREFIXES.items()
+                     if parts.path.startswith(prefix)), None)
+        if kind is None:
+            # Known non-unique channels (early alerts / general recalls) are intentionally skipped.
+            continue
+        slug = parts.path.rstrip("/").rsplit("/", 1)[-1]
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", slug):
+            raise ValueError("missing or invalid MedWatch notice slug")
+        when = _utc(parsedate_to_datetime(raw_published))
+        url = "https://www.fda.gov" + parts.path
+        rows.append(Notice(
+            "medwatch_alerts", slug, kind, title, "", when, url, title,
+            "MedWatch RSS · " + kind, language="en",
+        ))
+    return rows
+
+
 def collect(source: str, *, now: datetime, days: int, get=fetch) -> list[Notice]:
     cutoff = (now - timedelta(days=days)).date().isoformat()
     if source == "bfarm_fsn":
@@ -301,6 +360,8 @@ def collect(source: str, *, now: datetime, days: int, get=fetch) -> list[Notice]
             stream.extend(rows)
             if min(row.published[:10] for row in rows) < cutoff:
                 break
+    elif source == "medwatch_alerts":
+        stream = medwatch(get(MEDWATCH_RSS))
     else:
         raise ValueError("unknown regulator")
     # Keep both languages for the evidence trail. The writer collapses references.
