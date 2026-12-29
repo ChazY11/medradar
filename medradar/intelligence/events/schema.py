@@ -75,6 +75,7 @@ def canonical_event_id(extra: Any) -> str:
     nct = text("nct_id")
     accession = text("accession")
     notice = text("notice_id")
+    announcement = text("announcement_id")
     if k:
         basis = "510k:" + k
     elif pma:
@@ -93,6 +94,12 @@ def canonical_event_id(extra: Any) -> str:
         # in extra_json.notice_id. Without it canonical_event_id was empty and the
         # same manufacturer FSN could exist twice under old event-id schemes.
         basis = "notice:" + notice
+    elif announcement:
+        # CNINFO rows carry the exchange announcement id. Event.event_id already
+        # includes it, but legacy rows created before that scheme cannot match the
+        # new event_id. Keep the official id in the canonical identity so a
+        # backfilled legacy row and a newly scanned row resolve to the same event.
+        basis = "announcement:" + announcement
     else:
         return ""
     return "cev_" + hashlib.sha256(basis.encode("utf-8")).hexdigest()[:24]
