@@ -15,8 +15,10 @@ Group=medradar
 Environment=HOME=/srv/medradar
 WorkingDirectory=/srv/medradar
 ExecStart=/srv/medradar/radar-venv/bin/python /srv/medradar/radar/releases/intel-v4-202611231850/tools/backup_reference.py --keep 1 --json
-# Deep verification on this database takes ~10 minutes; the ceiling leaves room for a slower disk without ever looking hung.
-TimeoutStartSec=45min
+# Deep verification on this database takes ~10 minutes; the copy itself is 3.6 GB. Measured on tc: the 2026-12-27 02:53 run was killed at
+# 45min (Result=timeout, status 15) while the box was under disk pressure / 2-vCPU load; read/write of the full copy plus verification can
+# exceed 45 minutes on a slow night. 90min leaves headroom without hanging forever. Disk still decides whether the copy fits; prune keeps 1.
+TimeoutStartSec=90min
 Nice=10
 IOSchedulingClass=idle
 # A failed backup must be red, not silent: the tool exits 1 when the copy does not verify.
