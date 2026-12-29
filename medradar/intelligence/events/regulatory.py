@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from typing import Iterable
 
+from .entity_alias import canonical, is_known
 from .schema import Entity, Event, Evidence
 
 USER_AGENT = "MedRadar research (founder@medradar.icu)"
@@ -149,6 +150,21 @@ def _phase(published: str | None) -> str:
     return "live" if (datetime.now(timezone.utc) - moment).total_seconds() <= 48 * 3600 else "backfill"
 
 
+def _manufacturer_entity(name: str | None, fallback: str) -> Entity:
+    """Attach a canonical identifier only when the curated alias table knows this name.
+
+    Keep the source name and role unchanged so Event.event_id remains stable. Unknown or
+    subsidiary-specific names stay verbatim: a shared brand prefix is not proof that an
+    arbitrary legal entity is the same organization.
+    """
+    raw = str(name or "").strip()
+    label = raw or fallback
+    if raw and is_known(raw):
+        return Entity(name=label, role="manufacturer", raw=raw,
+                      identifier=canonical(raw), resolved_by="alias")
+    return Entity(name=label, role="manufacturer", raw=raw)
+
+
 def _events_from_510k(rows: Iterable[dict], *, window: int) -> list[Event]:
     out = []
     for row in rows:
@@ -171,7 +187,7 @@ def _events_from_510k(rows: Iterable[dict], *, window: int) -> list[Event]:
             event_type="regulatory_approval",
             title=title,
             summary=summary,
-            entities=[Entity(name=applicant or "（无申请人）", role="manufacturer", raw=applicant)],
+            entities=[_manufacturer_entity(applicant, "（无申请人）")],
             evidence=[Evidence(url=BASE.format(endpoint="510k") + f"?search=k_number:{number}", source_type="openfda_510k",
                                published_at=decided, quote=f"k_number={number} decision_date={decided}",
                                location="openFDA device/510k")],
@@ -213,7 +229,7 @@ def _events_from_pma(rows: Iterable[dict], *, window: int) -> list[Event]:
             event_type="other" if is_notice else "regulatory_approval",
             title=title,
             summary=summary,
-            entities=[Entity(name=applicant or "（无申请人）", role="manufacturer", raw=applicant)],
+            entities=[_manufacturer_entity(applicant, "（无申请人）")],
             evidence=[Evidence(url=BASE.format(endpoint="pma") + f"?search=pma_number:{number}",
                                source_type="openfda_pma",
                                published_at=decided,
@@ -255,7 +271,7 @@ def _events_from_recall(rows: Iterable[dict], *, window: int) -> list[Event]:
             event_type="safety_event",
             title=f"{firm} 召回 {product[:56]}（{number}）",
             summary=f"FDA 召回 · 原因：{row.get('root_cause_description') or '未列'} · {product[:120]}",
-            entities=[Entity(name=firm or "（无企业名）", role="manufacturer", raw=firm)],
+            entities=[_manufacturer_entity(firm, "（无企业名）")],
             evidence=[Evidence(url=BASE.format(endpoint="recall") + f"?search=product_res_number:{number}",
                                source_type="openfda_recall", published_at=published,
                                quote=(f"product_res_number={number}"
@@ -290,7 +306,7 @@ def _events_from_maude(rows: Iterable[dict], *, window: int) -> list[Event]:
             event_type="safety_event",
             title=f"{maker or '（无厂商）'} MDR {key}（{kind or '不良事件'}）",
             summary=f"FDA MAUDE 不良事件报告 · 类型 {kind or '未列'}",
-            entities=[Entity(name=maker or "（无厂商）", role="manufacturer", raw=maker)],
+            entities=[_manufacturer_entity(maker, "（无厂商）")],
             evidence=[Evidence(url=BASE.format(endpoint="event") + f"?search=mdr_report_key:{key}",
                                source_type="openfda_maude", published_at=received,
                                quote=f"mdr_report_key={key} date_received={received}",
