@@ -324,11 +324,24 @@ def _merge_json_list(left: str, right: Sequence[dict], *, key: str) -> str:
         base = json.loads(left or "[]")
     except ValueError:
         base = []
-    seen = {str(item.get(key) or "") for item in base if isinstance(item, dict)}
+    index = {str(item.get(key) or ""): i for i, item in enumerate(base) if isinstance(item, dict)}
     for item in right:
         marker = str(item.get(key) or "")
-        if marker and marker in seen:
+        if marker and marker in index:
+            # Same evidence URL seen again: keep the existing record, but fill fields
+            # that were previously unknown/empty (e.g. patent evidence published_at
+            # was None). Never overwrite an already-recorded non-empty value.
+            current = base[index[marker]]
+            if isinstance(current, dict) and isinstance(item, dict):
+                for field, value in item.items():
+                    if value is None or not str(value).strip():
+                        continue
+                    existing = current.get(field)
+                    if (field not in current or existing is None
+                            or (isinstance(existing, str) and not existing.strip())):
+                        current[field] = value
             continue
         base.append(item)
-        seen.add(marker)
+        if marker:
+            index[marker] = len(base) - 1
     return json.dumps(base, ensure_ascii=False)

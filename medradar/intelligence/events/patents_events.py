@@ -146,7 +146,7 @@ def collect(db: str | Path, *, limit: int = 400, since: str | None = None,
             evidence=[Evidence(
                 url=f"https://patents.google.com/patent/{patent_id}",
                 source_type="patent_registry",
-                published_at=None,
+                published_at=date,
                 quote=f"{patent_id} · {title or '（无标题）'} · applicant={owner}",
                 location="bulk_patent+bulk_patent_assignee",
             )],
