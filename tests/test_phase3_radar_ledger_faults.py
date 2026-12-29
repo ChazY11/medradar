@@ -45,6 +45,16 @@ def test_event_trace_corrupt_ledger_is_a_read_failure_not_out_of_library(tmp_pat
     assert "库内未发现" not in body and "internal_error" not in body
 
 
+def test_radar_page_corrupt_ledger_names_the_failure_instead_of_no_changes(tmp_path, monkeypatch):
+    client = _corrupt_ledger_client(tmp_path, monkeypatch)
+    response = client.get("/radar")
+    assert response.status_code == 200
+    body = response.text
+    assert "雷达台账读不出来" in body and "读不到雷达台账：DatabaseError" in body
+    assert "不代表没有变化记录" in body and "也不是在产出的源为 0" in body
+    assert "还没有任何变化记录" not in body and "internal_error" not in body
+
+
 def test_event_detail_corrupt_ledger_is_a_read_failure_not_404_unknown_event(tmp_path, monkeypatch):
     client = _corrupt_ledger_client(tmp_path, monkeypatch)
     response = client.get("/event-library/ev_test123")

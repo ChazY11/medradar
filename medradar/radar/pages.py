@@ -14219,6 +14219,17 @@ def radar_page(*, feed: Mapping[str, Any], stats: Mapping[str, Any],
     avoid.
     """
     items = feed.get("items") or []
+    _feed_note = str(feed.get("note") or "").strip()
+    if _feed_note.startswith("读不到雷达台账"):
+        # PHASE III round 55: radar_view caught the corrupt-ledger error into feed.note, but this renderer never
+        # printed the note — the page showed 「— 观测总数 … 还没有任何变化记录」 for an unreadable ledger. That is a
+        # claim about the world built from a failed read. Name the failure and keep the absence distinction.
+        _err_html = ('<div class="gap"><b>雷达台账读不出来。</b>'
+                     f'{esc(_feed_note)}。这是读取失败，<b>不代表没有变化记录</b>，也不是在产出的源为 0；请稍后重试。</div>')
+        return layout(title="实时雷达读不出来 · MedRadar",
+                      body=_crumbs([("首页", "/"), ("数据覆盖", "/sources"), ("实时雷达", "")])
+                           + '<h1>实时雷达</h1>' + _err_html,
+                      active="feed")
 
     def stamp(value: Any) -> str:
         return str(value or "")[:19].replace("T", " ")
