@@ -160,6 +160,14 @@ def events_page(q: str = "", source: str = "", kind: str = "", days: int = 0, pa
             tuple(params) + (per, (page - 1) * per)).fetchall()
         sources = [r[0] for r in con.execute("SELECT source_id, COUNT(*) c FROM intel_event GROUP BY 1 ORDER BY c DESC LIMIT 24")]
         kinds = [r[0] for r in con.execute("SELECT event_type, COUNT(*) c FROM intel_event GROUP BY 1 ORDER BY c DESC")]
+    except sqlite3.Error as error:
+        # PHASE III round 54 (radar ledger fault simulation): sqlite3.connect() is lazy, so a corrupt/encrypted
+        # radar.db got past _connect() and raised from the first SELECT → JSON 500. Name the read failure and keep
+        # the crucial distinction: an unreadable ledger is not evidence that no event exists.
+        body = ('<h1>完整事件库</h1><div class="gap"><b>radar.db 读不出来。</b>'
+                f'读库失败：<code>{_e(type(error).__name__)}: {_e(str(error)[:120])}</code>。'
+                '事件库当前不可用，<b>不表示没有事件</b>；请稍后重试。</div>')
+        return layout(title="完整事件库 · MedRadar", body=body, active="daily")
     finally:
         con.close()
     cards = []
@@ -239,10 +247,15 @@ def _match_observations(con: sqlite3.Connection, token: str) -> list[sqlite3.Row
             add(con.execute(f"SELECT {cols} FROM observation WHERE source_record_id LIKE ? LIMIT 12", (like,)).fetchall())
             if len(rows) < 12:
                 add(con.execute(f"SELECT {cols} FROM observation WHERE title LIKE ? LIMIT 12", (like,)).fetchall())
-    except Exception:
+    except Exception as first_error:
         try:
             add(con.execute(f"SELECT {cols} FROM observation WHERE official_identifier = ? OR source_record_id LIKE ? OR title LIKE ? LIMIT 12",
                             (token, like, like)).fetchall())
+        except sqlite3.Error:
+            # PHASE III round 54: do not turn an unreadable ledger into 「未找到观察记录」. Let trace_page render
+            # the named read-failure page. (A missing optional column still falls back above; only a sqlite
+            # failure on both paths is raised.)
+            raise first_error
         except Exception:
             return rows
     if len(rows) < 12 and numeric:
@@ -254,6 +267,8 @@ def _match_observations(con: sqlite3.Connection, token: str) -> list[sqlite3.Row
                 " WHERE o.source = 'openfda_recall'"
                 " AND (json_extract(v.payload, '$.cfres_id') = ? OR json_extract(v.payload, '$.res_event_number') = ?)"
                 " LIMIT 12", (token, token)).fetchall())
+        except sqlite3.Error:
+            raise
         except Exception:
             pass
     return rows[:12]
@@ -267,6 +282,8 @@ def _match_events(con: sqlite3.Connection, token: str) -> list[sqlite3.Row]:
             " WHERE event_id = ? OR lower(title) LIKE ? OR lower(COALESCE(summary,'')) LIKE ?"
             " OR lower(COALESCE(evidence_json,'')) LIKE ? LIMIT 12",
             (token, like, like, like)).fetchall()
+    except sqlite3.Error:
+        raise  # PHASE III round 54: unreadable ledger is a read failure, not an empty event match
     except Exception:
         return []
 
@@ -374,6 +391,13 @@ def trace_page(q: str = "") -> str:
                     (o["observation_id"],)).fetchone()
             except Exception:
                 pass
+    except sqlite3.Error as error:
+        # PHASE III round 54: corrupt radar.db raised from _match_observations → JSON 500. Say the ledger is
+        # unreadable; never claim the identifier is absent when the lookup itself failed.
+        body = ('<h1>编号追踪</h1><div class="gap"><b>radar.db 读不出来。</b>'
+                f'读库失败：<code>{_e(type(error).__name__)}: {_e(str(error)[:120])}</code>。'
+                '这次追踪没有完成，<b>不代表该编号不存在或没有入库</b>；请稍后重试。</div>')
+        return layout(title="事件编号追踪 · MedRadar", body=body, active="daily")
     finally:
         con.close()
     daily_map: dict[str, list[str]] = {}
@@ -424,7 +448,14 @@ def event_detail_page(event_id: str) -> str | None:
     if con is None:
         return None
     try:
-        row = con.execute("SELECT * FROM intel_event WHERE event_id = ?", (event_id,)).fetchone()
+        try:
+            row = con.execute("SELECT * FROM intel_event WHERE event_id = ?", (event_id,)).fetchone()
+        except sqlite3.Error as error:
+            # PHASE III round 54: unreadable ledger must not become the route's 404 「事件未找到」.
+            return layout(title="事件库读不出来 · MedRadar", active="daily",
+                          body=('<h1>事件库读不出来</h1><div class="gap"><b>radar.db 读不出来。</b>'
+                                f'读库失败：<code>{_e(type(error).__name__)}: {_e(str(error)[:120])}</code>。'
+                                '这是读取失败，<b>不代表该事件不存在</b>；请稍后重试。</div>'))
     finally:
         con.close()
     if row is None:
