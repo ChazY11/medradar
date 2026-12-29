@@ -186,8 +186,14 @@ procurement_lane() {
   MEDRADAR_HOME="${MEDRADAR_HOME:-$RADAR}" "$PY" -m medradar.intelligence.pipeline collect \
     --source procurement --start-date "$(date -d '30 days ago' +%Y-%m-%d)" --max-pages 1
   MEDRADAR_HOME="${MEDRADAR_HOME:-$RADAR}" "$PY" tools/ops/scan_procurement.py \
-    --intel-db "${MEDRADAR_HOME:-$RADAR}/data/medradar.sqlite" --limit 300 --store "$DB"
+    --intel-db "${MEDRADAR_HOME:-$RADAR}/data/medradar.sqlite" --store "$DB"
 }
+# 2026-12-30: `--limit 300` was a contract-value top-N window, not a complete
+# scan. medradar.sqlite held 1,218 eligible awards and radar.db held 328
+# procurement events; the newest write fix repaired the 300 inside the window,
+# while all 28 outside it kept the stale snapshot evidence timestamp forever.
+# The scheduled lane must cover every eligible award; --limit remains an
+# explicit operator choice for a bounded sample.
 step procurement procurement_lane
 # Round 162: E 网络（知识产权）此前**没有任何来源**——参考库里有 990 件授权，没人把它们变成事件，
 # 而增量的上游（Google Patents XHR）当下返回 503。这里先用已有数据兑现它，并且只认 `applicant`：
