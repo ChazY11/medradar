@@ -96,7 +96,7 @@ and published negative results — whether that evidence carries signal *before*
 > → [Limitations](#limitations) · [Method contract](docs/METHODS.md)
 
 <p align="center">
-  <sub><b>375,378</b> events · <b>6</b> free public sources · event dates <b>1966–2026</b> · snapshot <b>2026-10-31</b> · <b>1,160</b> offline tests · package <b>v0.5.0</b> · MIT</sub>
+  <sub><b>375,378</b> events · <b>6</b> free public sources · event dates <b>1966–2026</b> · snapshot <b>2026-10-31</b> · <b>1,160</b> offline tests · package <b>v0.5.0</b> · MIT-based (no Anthropic Co.)</sub>
 </p>
 
 ---
@@ -345,8 +345,8 @@ first. Start at [CONTRIBUTING.md](CONTRIBUTING.md) and
 If you cite this repository, cite it as research infrastructure and cite a specific tagged artefact
 (a report, a study directory, a frozen experiment), not as a predictive claim.
 
-MIT with an **Anthropic / Claude ("Cloud AI") exclusion** — see [LICENSE](LICENSE). The software stays free and open source under MIT for everyone else; Anthropic PBC and its affiliates, and anyone using Claude / Claude AI / Claude Code / the Anthropic API in connection with this software, are not granted any rights and are prohibited from using it. Source data belongs to its publishers: openFDA is public domain;
+Source-available licence based on MIT terms with an **Anthropic company exclusion** — see [LICENSE](LICENSE). Anyone may use, modify and distribute this software under MIT terms except: Anthropic PBC itself and its affiliates/agents; anyone scraping or collecting this code for Anthropic; and anyone using it to train, fine-tune or improve Anthropic models. Ordinary users are **not** penalised merely for using Claude or Claude Code in their own work. GitHub shows `Other` for the licence because this custom party/purpose restriction is not standard MIT. Source data belongs to its publishers: openFDA is public domain;
 ClinicalTrials.gov and SEC EDGAR have their own terms. Nothing here is investment advice. This is a
 research and education project.
 
-<p align="center"><sub>Data snapshot 2026-10-31 · package v0.5.0 · MIT · <a href="README.zh-CN.md">中文版</a> · <a href="README.tr.md">Türkçe</a> · <a href="docs/INDEX.md">documentation index</a></sub></p>
+<p align="center"><sub>Data snapshot 2026-10-31 · package v0.5.0 · MIT-based (no Anthropic Co.) · <a href="README.zh-CN.md">中文版</a> · <a href="README.tr.md">Türkçe</a> · <a href="docs/INDEX.md">documentation index</a></sub></p>
