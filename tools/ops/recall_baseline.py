@@ -16,17 +16,25 @@
 样本自己的一行写坏了（`date` 不是日期、`company_any`/`product_any` 不是可检索词表）不会中断整轮：
 该行从相应分母中剔除并印出 id。
 
-**样本本身是 C 级证据。** `RECALL_BASELINE_V0.json` 里的日期与表述由本会话凭公开知识整理，
-**没有逐条核一手公告**。「我们发现了吗」是 A 级（可查库复现）；「这件事发生在那个日期」是 C 级（待核）。
+**样本日期已经核过一手来源，判定就贴在那一行上。** 「我们发现了吗」是 A 级（可查库复现）；「这件事发生在
+那个日期」原本是 C 级（`RECALL_BASELINE_V0.json` 由公开知识整理）。`tools/ops/recall_baseline_verify.py` 现在逐行
+把样本日期拿去问 openFDA，产物落在 `docs/radar/RECALL_BASELINE_V0_VERIFICATION.json`
+（2026-12-22：日期一致 5 · 漂移 3 · 来源答不了 2）。本工具把这些判定**贴回对应的样本行**，命中与未命中都贴：
+`ge-carescape-2023` 的日期与最近的一手记录差 **−261 天**，那一行印的「另一件事」说的是**样本日期**，不是我们的覆盖。
+
+**只在产物仍关于这份样本时才贴**：产物的 sha256 与磁盘上的样本不符，就一条都不贴并印出「已过期」——否则
+旧判定会盖在新样本上，正是这层核验要防的错误。判定只关于**样本日期**，不关于我们有没有发现。
 
 只读。用法：
 
     python tools/ops/recall_baseline.py --baseline docs/radar/RECALL_BASELINE_V0.json
     python tools/ops/recall_baseline.py --baseline … --json
+    python tools/ops/recall_baseline.py --verification docs/radar/RECALL_BASELINE_V0_VERIFICATION.json
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sqlite3
 import statistics
@@ -40,6 +48,10 @@ DEFAULT_BASELINE = "/srv/medradar/radar/app/docs/radar/RECALL_BASELINE_V0.json"
 #: How close the world's own date has to be before a hit counts as **this** event.
 #: EVOLUTION-002 R20 measured the difference this threshold makes: keyword coverage 8/10, same event 1/10.
 SAME_EVENT_DAYS = 90
+
+#: The primary-source date verification of the sample (`recall_baseline_verify.py` writes it) sits next to the
+#: sample with this suffix: it is a statement **about that sample file**, so the two travel together.
+VERIFICATION_SUFFIX = "_VERIFICATION.json"
 
 
 def _ro(db: str) -> sqlite3.Connection:
@@ -101,6 +113,66 @@ def _nearest_date(dates, sample: datetime | None) -> tuple[datetime | None, str 
         if sample is None:
             break  # no sample date: the first usable date, in the declared order
     return nearest, nearest_basis
+
+
+def _sample_sha256(path: str) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 16), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _sample_verification(baseline_path: str, verification_path: str | None = None) -> dict:
+    """What a primary source said about each **sample date** - attached only while it is about this sample.
+
+    The discovery rate's denominator is the hand-typed `date` in each sample row. `recall_baseline_verify.py`
+    asked openFDA about every row and its 2026-12-22 artifact returned **5 confirmed / 3 drifted / 2
+    unverifiable**: `ge-carescape-2023` is -261 days from the nearest primary record and `medtronic-hawkone-2024`
+    is -956. For those rows 「另一件事」 judges the **sample date**, not our coverage - and until now the report
+    printed that verdict with no sign that the date it rests on disagrees with the regulator's own record.
+
+    **Matching sha256 or nothing.** A verification written before the sample was edited is a statement about the
+    **old** sample; labelling today's rows with its verdicts would launder exactly the error this is meant to
+    expose, so a mismatch attaches no verdicts and says so (`stale`). No artifact at all is also fine: the report
+    then behaves exactly as before.
+    """
+    path = (Path(verification_path) if verification_path
+            else Path(baseline_path).with_name(Path(baseline_path).stem + VERIFICATION_SUFFIX))
+    out: dict = {"artifact": None, "checked_at": None, "counts": {}, "verdicts": {},
+                 "stale": False, "sample_sha256": None}
+    if not path.is_file():
+        return out
+    out["artifact"] = str(path)
+    try:
+        artifact = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        out["unusable"] = f"{type(exc).__name__}: {exc}"
+        return out
+    if not isinstance(artifact, dict):
+        out["unusable"] = f"top level is {type(artifact).__name__}, not an object"
+        return out
+    out["sample_sha256"] = _sample_sha256(baseline_path)
+    declared = (artifact.get("sample") or {}).get("sha256")
+    if declared != out["sample_sha256"]:
+        out["stale"] = True
+        out["declared_sha256"] = declared
+        return out
+    verdicts: dict[str, dict] = {}
+    for row in artifact.get("events") or []:
+        if not isinstance(row, dict) or not row.get("id"):
+            continue
+        witness = row.get("witness")
+        verdicts[str(row["id"])] = {
+            "verdict": row.get("verdict"),
+            "drift_days": row.get("drift_days"),
+            "record_id": witness.get("record_id") if isinstance(witness, dict) else None,
+            "source": row.get("source"),
+        }
+    out["checked_at"] = artifact.get("checked_at")
+    out["counts"] = artifact.get("summary") or {}
+    out["verdicts"] = verdicts
+    return out
 
 
 def _matched_words(title: str, company_any: list[str],
@@ -389,13 +461,21 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
             "date_agrees_with_world": same_event}
 
 
-def run(db: str, baseline_path: str) -> dict:
+def run(db: str, baseline_path: str, verification_path: str | None = None) -> dict:
     baseline = json.loads(Path(baseline_path).read_text(encoding="utf-8"))
     connection = _ro(db)
     try:
         results = [search(connection, event) for event in baseline["events"]]
     finally:
         connection.close()
+    verification = _sample_verification(baseline_path, verification_path)
+    verdicts = verification.pop("verdicts", {})
+    for item in results:
+        # The verdict is about the **sample row's date**, not about our coverage, so it travels with the row in
+        # both directions: 「另一件事」 on a row whose sample date is 261 days off the primary record is saying
+        # 「我们判错了」, not 「我们漏了」 - and nothing in the row itself said which of the two it was.
+        item["verification"] = verdicts.get(str(item.get("id")))
+    verification["attached"] = sum(1 for item in results if item["verification"])
     found = [item for item in results if item["found"]]
     same_event = [item for item in results if item.get("same_event")]
     latencies = [item["latency_days"] for item in same_event if item.get("latency_days") is not None]
@@ -415,6 +495,9 @@ def run(db: str, baseline_path: str) -> dict:
             if words:
                 shared[str(event.get("id"))] = words
     return {"baseline": baseline_path,
+            # What a primary source said about each **sample date**, attached only while the artifact's sha256
+            # still matches the sample on disk (`_sample_verification`).
+            "sample_verification": verification,
             # The match is corpus-wide by design (see `search`). Stated instead of a window the code never applied.
             "match_scope": "corpus-wide",
             "same_event_days": SAME_EVENT_DAYS,
@@ -450,6 +533,32 @@ def run(db: str, baseline_path: str) -> dict:
             "results": results}
 
 
+def _verification_note(item: dict) -> str:
+    """What the primary source said about this row's **sample date** - empty when no verdict is attached.
+
+    Printed on every row that has one, hit or miss: a drifted date changes how the row's verdict reads whether
+    the corpus found it or not.
+    """
+    verdict = item.get("verification")
+    if not verdict:
+        return ""
+    name = verdict.get("verdict")
+    drift = verdict.get("drift_days")
+    record = verdict.get("record_id")
+    if name == "drifted" and drift is not None:
+        witness = f"，记录 {record}" if record else ""
+        return f" · 一手来源 样本日期漂移 {drift:+d} 天{witness}"
+    if name == "confirmed":
+        return f" · 一手来源 样本日期吻合（记录 {record}）" if record else " · 一手来源 样本日期吻合"
+    if name == "unverifiable":
+        return " · 一手来源 未核（样本行没有声明一手来源）"
+    if name == "not_found":
+        return " · 一手来源 查询 0 条命中（可能字段名写错）"
+    if name == "error":
+        return " · 一手来源 取数失败（这次没有答案）"
+    return f" · 一手来源 {name}"
+
+
 def _miss_note(item: dict) -> str:
     """The tail of a 「未发现」 line: **which** word list failed, and one example title as evidence.
 
@@ -482,15 +591,35 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--db", default=DEFAULT_DB)
     parser.add_argument("--baseline", default=DEFAULT_BASELINE)
+    parser.add_argument("--verification", default=None,
+                        help="一手来源核验产物；默认取样本旁边的 <样本名>_VERIFICATION.json")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
-    report = run(args.db, args.baseline)
+    report = run(args.db, args.baseline, args.verification)
     if args.json:
         print(json.dumps(report, indent=2, ensure_ascii=False))
         return 0
     print(f"漏报基准 v0 · {report['events']} 条外部已知事件 · "
           f"全库匹配（不按时间窗口过滤）· 同一件事判定 ±{report['same_event_days']} 天")
+    verification = report["sample_verification"]
+    if verification.get("unusable"):
+        print(f"一手来源核验产物不可用（{verification['artifact']}）：{verification['unusable']}——"
+              f"本次报告不贴任何日期判定")
+    elif verification.get("stale"):
+        print(f"一手来源核验**已过期**（{verification['artifact']}）——"
+              f"产物记的是 sha {(verification.get('declared_sha256') or '—')[:12]}，"
+              f"样本现在是 {(verification.get('sample_sha256') or '—')[:12]}："
+              f"它说的是**旧**样本，本次不贴任何日期判定；重跑 "
+              f"python tools/ops/recall_baseline_verify.py")
+    elif verification.get("artifact"):
+        counts = verification.get("counts") or {}
+        parts = [f"{name} {counts.get(name, 0)}" for name in
+                 ("confirmed", "drifted", "unverifiable", "not_found", "error")]
+        print(f"一手来源核验（{verification.get('checked_at') or '时间未记'}）"
+              f"已贴到 {verification['attached']}/{report['events']} 条样本行："
+              + " · ".join(parts)
+              + "   ← 判定只关于**样本日期**与一手记录是否吻合，不关于我们有没有发现")
     denominator_note = ""
     exclude_parts = []
     if report["sample_date_invalid"]:
@@ -593,12 +722,13 @@ def main(argv: list[str] | None = None) -> int:
             if item.get("matched_company") and item.get("matched_product"):
                 words = f" · 词 {item['matched_company']} ∩ {item['matched_product']}"
             print(f"  ✓ {item['id']:<26} {best['kind']:<11} {best['source']:<20} "
-                  f"世界日期 {world:<10} {late} · {agrees}{words} · {best['title'][:36]}")
+                  f"世界日期 {world:<10} {late} · {agrees}{words}{_verification_note(item)}"
+                  f" · {best['title'][:36]}")
         elif item.get("sample_date_invalid"):
             print(f"  ✗ {item['id']:<26} 未发现 · 样本日期不可用（这条未计入发现率分母）"
-                  f"{_miss_note(item)}")
+                  f"{_miss_note(item)}{_verification_note(item)}")
         else:
-            print(f"  ✗ {item['id']:<26} 未发现{_miss_note(item)}")
+            print(f"  ✗ {item['id']:<26} 未发现{_miss_note(item)}{_verification_note(item)}")
     print("\n「未发现」是覆盖面的陈述，不是错误；要把它变成漏报率，需要逐条核一手来源并配人工标注。")
     return 0
 

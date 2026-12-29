@@ -1,0 +1,219 @@
+{
+  "schema": "medradar.recall_baseline_verification.v0",
+  "checked_at": "2026-12-22T17:35:06Z",
+  "sample": {
+    "path": "docs/radar/RECALL_BASELINE_V0.json",
+    "sha256": "8aae9407c585260c9403b47175e702b7e75560f62a7d8b7ab6238ff77b2a92d0",
+    "compiled_at": "2026-12-11",
+    "events": 10
+  },
+  "same_event_days": 90,
+  "what": "每条样本行声明的 openFDA 查询，其最近的一条记录离样本日期多少天。只判日期，不判「是不是同一件事」；见证记录的器械描述写在 witness.text 里，product_words_matched 说明样本的产品词有没有出现在那段字里。",
+  "summary": {
+    "events": 10,
+    "confirmed": 5,
+    "drifted": 3,
+    "not_found": 0,
+    "unverifiable": 2,
+    "error": 0
+  },
+  "events": [
+    {
+      "id": "bsx-axonics-2024",
+      "kind": "acquisition",
+      "sample_date": "2024-01-08",
+      "verdict": "unverifiable",
+      "reason": "样本行没有声明一手来源（verify）",
+      "query": null,
+      "records": 0,
+      "witness": null,
+      "drift_days": null,
+      "product_words_matched": []
+    },
+    {
+      "id": "bsx-silkroad-2024",
+      "kind": "acquisition",
+      "sample_date": "2024-06-18",
+      "verdict": "unverifiable",
+      "reason": "样本行没有声明一手来源（verify）",
+      "query": null,
+      "records": 0,
+      "witness": null,
+      "drift_days": null,
+      "product_words_matched": []
+    },
+    {
+      "id": "medtronic-hawkone-2024",
+      "kind": "safety_event",
+      "sample_date": "2024-09-01",
+      "source": "openfda_device_recall",
+      "query": "product_description:\"HawkOne\"",
+      "records": 2,
+      "verdict": "drifted",
+      "reason": "最近的一手记录离样本日期 -956 天（容差 ±90 天）",
+      "drift_days": -956,
+      "witness": {
+        "record_id": "89229",
+        "date": "2022-01-19",
+        "field": "event_date_posted",
+        "firm": "ev3 Inc.",
+        "text": "Medtronic HawkOne Directional Atherectomy System, Catalog numbers H1-M and H1-M-INT., Multi-vessel, 6F (2.2 mm) Recommended sheath, 0.014\" (0.36 mm) Compatible "
+      },
+      "product_words_matched": [
+        "HawkOne",
+        "atherectomy"
+      ]
+    },
+    {
+      "id": "philips-respironics-2021",
+      "kind": "safety_event",
+      "sample_date": "2021-06-14",
+      "source": "openfda_device_recall",
+      "query": "recalling_firm:\"Philips\" AND product_description:\"DreamStation\"",
+      "records": 6,
+      "verdict": "confirmed",
+      "reason": "最近的一手记录离样本日期 +0 天（容差 ±90 天）",
+      "drift_days": 0,
+      "witness": {
+        "record_id": "88058",
+        "date": "2021-06-14",
+        "field": "event_date_initiated",
+        "firm": "Philips Respironics, Inc.",
+        "text": "DreamStation ASV, DreamStation ST, AVAPS, SystemOne ASV4, C-Series ASV, C-Series S/T and AVAPS, OmniLab Advanced+ Continuous Ventilator, Non-life Supporting\n\nTh"
+      },
+      "product_words_matched": [
+        "ventilator",
+        "DreamStation"
+      ]
+    },
+    {
+      "id": "abbott-heartmate3-2024",
+      "kind": "safety_event",
+      "sample_date": "2024-03-01",
+      "source": "openfda_device_recall",
+      "query": "product_description:\"HeartMate\"",
+      "records": 36,
+      "verdict": "confirmed",
+      "reason": "最近的一手记录离样本日期 +0 天（容差 ±90 天）",
+      "drift_days": 0,
+      "witness": {
+        "record_id": "94232",
+        "date": "2024-03-01",
+        "field": "event_date_initiated",
+        "firm": "Thoratec Corp.",
+        "text": "Thoratec HeartMate 3, LVAS Implant Kit, REF:106524US, Sterile EO, RxOnly"
+      },
+      "product_words_matched": [
+        "HeartMate"
+      ]
+    },
+    {
+      "id": "masimo-rad97-2024",
+      "kind": "safety_event",
+      "sample_date": "2024-05-01",
+      "source": "openfda_device_recall",
+      "query": "recalling_firm:\"Masimo\"",
+      "records": 16,
+      "verdict": "confirmed",
+      "reason": "最近的一手记录离样本日期 -19 天（容差 ±90 天）",
+      "drift_days": -19,
+      "witness": {
+        "record_id": "94170",
+        "date": "2024-04-12",
+        "field": "event_date_posted",
+        "firm": "Masimo Corporation",
+        "text": "Masimo Rad-G, Pulse Oximeter with temperature (W/Sensor), REF:9210, Rx Only,"
+      },
+      "product_words_matched": [
+        "pulse oximeter"
+      ]
+    },
+    {
+      "id": "getinge-hamilton-2024",
+      "kind": "safety_event",
+      "sample_date": "2024-02-01",
+      "source": "openfda_device_recall",
+      "query": "product_description:\"HAMILTON\"",
+      "records": 51,
+      "verdict": "drifted",
+      "reason": "最近的一手记录离样本日期 +104 天（容差 ±90 天）",
+      "drift_days": 104,
+      "witness": {
+        "record_id": "94671",
+        "date": "2024-05-15",
+        "field": "event_date_initiated",
+        "firm": "Hamilton Medical AG",
+        "text": "Ventilator HAMILTON-C6, PN: 160021"
+      },
+      "product_words_matched": [
+        "ventilator",
+        "HAMILTON-C"
+      ]
+    },
+    {
+      "id": "medtronic-minimed780g-2023",
+      "kind": "regulatory_approval",
+      "sample_date": "2023-04-21",
+      "source": "openfda_device_pma",
+      "query": "trade_name:\"780G\"",
+      "records": 21,
+      "verdict": "confirmed",
+      "reason": "最近的一手记录离样本日期 +0 天（容差 ±90 天）",
+      "drift_days": 0,
+      "witness": {
+        "record_id": "P160017",
+        "date": "2023-04-21",
+        "field": "decision_date",
+        "firm": "Medtronic Minimed, Inc.",
+        "text": "MiniMed 780G System · Automated insulin dosing device system, single hormonal control"
+      },
+      "product_words_matched": [
+        "780G",
+        "MiniMed"
+      ]
+    },
+    {
+      "id": "edwards-pascal-2022",
+      "kind": "regulatory_approval",
+      "sample_date": "2022-09-01",
+      "source": "openfda_device_pma",
+      "query": "trade_name:\"PASCAL\"",
+      "records": 35,
+      "verdict": "confirmed",
+      "reason": "最近的一手记录离样本日期 +13 天（容差 ±90 天）",
+      "drift_days": 13,
+      "witness": {
+        "record_id": "P220003",
+        "date": "2022-09-14",
+        "field": "decision_date",
+        "firm": "Edwards Lifesciences, LLC",
+        "text": "PASCAL Precision Transcatheter Valve Repair System · Mitral valve repair devices"
+      },
+      "product_words_matched": [
+        "PASCAL",
+        "mitral"
+      ]
+    },
+    {
+      "id": "ge-carescape-2023",
+      "kind": "safety_event",
+      "sample_date": "2023-03-01",
+      "source": "openfda_device_recall",
+      "query": "product_description:\"CARESCAPE\"",
+      "records": 65,
+      "verdict": "drifted",
+      "reason": "最近的一手记录离样本日期 -261 天（容差 ±90 天）",
+      "drift_days": -261,
+      "witness": {
+        "record_id": "90242",
+        "date": "2022-06-13",
+        "field": "event_date_posted",
+        "firm": "GE Healthcare, LLC",
+        "text": "CARESCAPE Central Station (CSCS) V2, Model numbers 2082278-001 and 2082279-001.\n\nUpdate 3/10/2023:  The following FRU and display part numbers have been added a"
+      },
+      "product_words_matched": [
+        "CARESCAPE"
+      ]
+    }
+  ]
+}
