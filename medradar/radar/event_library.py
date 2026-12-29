@@ -207,27 +207,49 @@ def events_page(q: str = "", source: str = "", kind: str = "", days: int = 0, pa
 
 
 def _match_observations(con: sqlite3.Connection, token: str) -> list[sqlite3.Row]:
+    """Find observations by official identifier / record id / title, then (for pure numbers only) FDA payload ids.
+
+    Performance (2026-12-29): the first version always ran one JOIN over all 109,839 observation_version rows with
+    json_extract(payload) - 1.4-2.1 s per call, multiplied by every related identifier, and production
+    /event-library/trace took 22-70 s. The official identifier is indexed (2 ms) and the payload ids only exist on
+    openfda_recall rows (6,952 of 100,904), so numeric tokens are the only ones that touch payload, restricted to
+    that source (0.65 s); everything else never joins observation_version.
+    """
+    cols = "observation_id, source, source_record_id, record_type, official_identifier, title, source_url, first_observed_at, published_at"
     like = "%" + token.replace("%", "").replace("_", "") + "%"
     rows: list[sqlite3.Row] = []
+    seen: set[str] = set()
+
+    def add(found: list[sqlite3.Row]) -> None:
+        for r in found:
+            oid = str(r["observation_id"])
+            if oid not in seen and len(rows) < 12:
+                seen.add(oid)
+                rows.append(r)
+
     try:
-        rows = con.execute(
-            "SELECT o.observation_id, o.source, o.source_record_id, o.record_type, o.official_identifier, o.title,"
-            " o.source_url, o.first_observed_at, o.published_at FROM observation o"
-            " JOIN observation_version v ON v.version_id = o.latest_version_id"
-            " WHERE o.official_identifier = ? OR o.source_record_id LIKE ? OR o.title LIKE ?"
-            " OR json_extract(v.payload, '$.cfres_id') = ? OR json_extract(v.payload, '$.res_event_number') = ?"
-            " LIMIT 12", (token, like, like, token, token)).fetchall()
+        add(con.execute(f"SELECT {cols} FROM observation WHERE official_identifier = ? LIMIT 12", (token,)).fetchall())
+        add(con.execute(f"SELECT {cols} FROM observation WHERE source_record_id LIKE ? LIMIT 12", (like,)).fetchall())
+        if len(rows) < 12:
+            add(con.execute(f"SELECT {cols} FROM observation WHERE title LIKE ? LIMIT 12", (like,)).fetchall())
     except Exception:
         try:
-            rows = con.execute(
-                "SELECT observation_id, source, source_record_id, record_type, official_identifier, title,"
-                " source_url, first_observed_at, published_at FROM observation"
-                " WHERE official_identifier = ? OR source_record_id LIKE ? OR title LIKE ? LIMIT 12",
-                (token, like, like)).fetchall()
+            add(con.execute(f"SELECT {cols} FROM observation WHERE official_identifier = ? OR source_record_id LIKE ? OR title LIKE ? LIMIT 12",
+                            (token, like, like)).fetchall())
         except Exception:
-            rows = []
-    return rows
-
+            return rows
+    if len(rows) < 12 and token.isdigit() and len(token) >= 4:
+        try:
+            add(con.execute(
+                "SELECT o.observation_id, o.source, o.source_record_id, o.record_type, o.official_identifier, o.title,"
+                " o.source_url, o.first_observed_at, o.published_at FROM observation o"
+                " JOIN observation_version v ON v.version_id = o.latest_version_id"
+                " WHERE o.source = 'openfda_recall'"
+                " AND (json_extract(v.payload, '$.cfres_id') = ? OR json_extract(v.payload, '$.res_event_number') = ?)"
+                " LIMIT 12", (token, token)).fetchall())
+        except Exception:
+            pass
+    return rows[:12]
 
 def _match_events(con: sqlite3.Connection, token: str) -> list[sqlite3.Row]:
     like = "%" + token.replace("%", "").replace("_", "") + "%"
