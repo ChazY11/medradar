@@ -15,7 +15,9 @@ Rules are source-specific and never invent a missing time:
 Unknown shapes, missing prerequisite fields and unrelated sources stay untouched.
 Default mode opens SQLite read-only and reports projected post-state. Apply requires
 a new backup path; the backup is completed before one transaction changes only
-evidence_json, content_signature (cleared for re-signing) and updated_at.
+evidence_json, content_signature (cleared for re-signing) and updated_at. Before
+any write, the completed backup must pass PRAGMA quick_check=ok. After commit a
+read-only second pass proves idempotence; any remaining planned change is an error.
 """
 from __future__ import annotations
 
@@ -33,6 +35,16 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 def _now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+
+
+def _sqlite_quick_check(path: str | Path) -> str:
+    resolved = Path(path).resolve()
+    con = sqlite3.connect(f"file:{resolved.as_posix()}?mode=ro", uri=True)
+    try:
+        rows = [str(row[0]) for row in con.execute("PRAGMA quick_check")]
+        return "; ".join(rows) if rows else "no-result"
+    finally:
+        con.close()
 
 
 def _filled(value: Any) -> bool:
@@ -104,6 +116,8 @@ def run(db: str | Path, *, apply: bool = False, backup: str | Path | None = None
         "dated_complete_events_before": 0, "dated_complete_events_after_projected": 0,
         "procurement_exact_mismatch_events_before": 0, "procurement_exact_mismatch_events_after_projected": 0,
         "procurement_date_mismatch_events_before": 0, "procurement_date_mismatch_events_after_projected": 0,
+        "backup_path": None, "backup_quick_check": None,
+        "second_pass_changed_events": None, "second_pass_changed_items": None, "idempotent": None,
     }
     try:
         rows = con.execute(
@@ -117,6 +131,11 @@ def run(db: str | Path, *, apply: bool = False, backup: str | Path | None = None
                 con.backup(bconn)
             finally:
                 bconn.close()
+            backup_check = _sqlite_quick_check(backup_path)
+            if backup_check != "ok":
+                raise RuntimeError(f"backup quick_check failed: {backup_check}")
+            result["backup_path"] = str(backup_path)
+            result["backup_quick_check"] = backup_check
             con.execute("BEGIN IMMEDIATE")
         try:
             for row in rows:
@@ -235,6 +254,17 @@ def run(db: str | Path, *, apply: bool = False, backup: str | Path | None = None
     finally:
         con.close()
 
+    if apply:
+        second = run(path, apply=False)
+        result["second_pass_changed_events"] = second["changed_events"]
+        result["second_pass_changed_items"] = second["changed_items"]
+        result["idempotent"] = second["changed_events"] == 0 and second["changed_items"] == 0
+        if not result["idempotent"]:
+            raise RuntimeError(
+                "post-apply idempotence check failed: "
+                f"{second['changed_events']} events / {second['changed_items']} items still change"
+            )
+
     result["by_rule"] = dict(rules)
     result["sample_changes"] = samples
     result.update(dict(counters))
@@ -252,6 +282,8 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     if args.apply and not args.backup:
         ap.error("--apply requires --backup NEW_PATH")
+    if args.backup and not args.apply:
+        ap.error("--backup requires --apply")
     result = run(args.db, apply=args.apply, backup=args.backup)
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=1))
@@ -268,6 +300,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  procurement mismatches (exact/date): "
               f"{result['procurement_exact_mismatch_events_before']}/{result['procurement_date_mismatch_events_before']} -> "
               f"{result['procurement_exact_mismatch_events_after_projected']}/{result['procurement_date_mismatch_events_after_projected']}")
+        if result["mode"] == "apply":
+            print(f"  backup quick_check: {result['backup_quick_check']} · "
+                  f"second pass changed {result['second_pass_changed_events']} events / "
+                  f"{result['second_pass_changed_items']} items · idempotent={result['idempotent']}")
     return 0
 
 

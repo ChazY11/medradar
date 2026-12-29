@@ -101,6 +101,9 @@ def test_apply_backs_up_first_changes_only_target_rows_and_is_idempotent(tmp_pat
     r = bf.run(db, apply=True, backup=backup)
     assert backup.is_file() and r["changed_events"] == 3 and r["changed_items"] == 4
     assert r["content_signatures_cleared_for_resign"] == 3 and r["apply_timestamp_utc"]
+    assert r["backup_quick_check"] == "ok" and r["backup_path"] == str(backup.resolve())
+    assert r["second_pass_changed_events"] == r["second_pass_changed_items"] == 0
+    assert r["idempotent"] is True
     assert _rows(backup) == old
     new = _rows(db)
 
@@ -143,3 +146,18 @@ def test_cli_json_reports_dry_run_and_apply_requires_backup(tmp_path, capsys):
     assert payload["mode"] == "dry-run" and payload["changed_events"] == 3
     with pytest.raises(SystemExit):
         bf.main(["--db", str(db), "--apply"])
+    with pytest.raises(SystemExit):
+        bf.main(["--db", str(db), "--backup", str(tmp_path / "unused.sqlite")])
+    assert not (tmp_path / "unused.sqlite").exists()
+
+
+def test_failed_backup_integrity_check_blocks_apply_and_preserves_database(tmp_path, monkeypatch):
+    db = tmp_path / "radar.db"
+    _fixture(db)
+    before = db.read_bytes()
+    backup = tmp_path / "before.db"
+    monkeypatch.setattr(bf, "_sqlite_quick_check", lambda _path: "*** in database main ***")
+    with pytest.raises(RuntimeError, match="backup quick_check failed"):
+        bf.run(db, apply=True, backup=backup)
+    assert backup.is_file(), "raw backup stays available for inspection"
+    assert db.read_bytes() == before, "no evidence/signature/timestamp may change"
