@@ -1148,6 +1148,33 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
 
         regulatory = related("regulatory_approval", "related_regulatory", "相关监管活动", "监管审批事件")
         safety = related("safety_event", "related_safety", "相关安全信号", "安全事件")
+        # CUA-008 (2026-12-29): a safety-event record used to exclude itself from "related safety" and then
+        # report ABSENT when entity names did not match another row - contradicting its own event section.
+        # The current event is direct evidence for this section; other rows remain a separate name-match boundary.
+        if str(row["event_type"] or "") == "safety_event":
+            self_day = str(row["event_date"] or row["first_detected_at"] or "日期不明")
+            self_fact = f"本条事件本身即安全事件：{self_day} · {display_title[:100]} · 事件 {event_id}"
+            self_evidence: dict[str, Any] = {"table": "intel_event", "key": event_id,
+                                               "fields": ["event_type", "title", "event_date", "source_id"]}
+            if event_source_url:
+                self_evidence["source_url"] = event_source_url
+            if safety.status == PRESENT:
+                other_facts = list(safety.facts)
+                if other_facts:
+                    other_facts[0] = "除本条外，" + other_facts[0]
+                safety = _section("related_safety", "相关安全信号", PRESENT,
+                                  facts=[self_fact] + other_facts,
+                                  evidence=[self_evidence] + list(safety.evidence))
+            elif names:
+                safety = _section("related_safety", "相关安全信号", PRESENT,
+                                  facts=[self_fact,
+                                         "除本条外，按上述实体名称未匹配到其他安全事件（名称可能未对齐，这是名称匹配范围，不否定本条已记录的安全事实）"],
+                                  evidence=[self_evidence])
+            else:
+                safety = _section("related_safety", "相关安全信号", PRESENT,
+                                  facts=[self_fact,
+                                         "除本条外，该事件没有可用于检索其他安全事件的厂商或公司实体名（通告信息边界，不否定本条已记录的安全事实）"],
+                                  evidence=[self_evidence])
         company = None
         for entity in entities:
             role = str(entity.get("role") or "").lower()
