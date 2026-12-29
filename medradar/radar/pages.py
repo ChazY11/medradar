@@ -5571,6 +5571,7 @@ def code_page(code: str, store: Any = None, from_category: str = "") -> str:
             quiet.note("code_page@1300", error)
             return ""
     rows: dict[str, Any] = {}
+    read_error = ""
     try:
         row = store.conn.execute(
             "SELECT device_name, medical_specialty, regulation_number, device_class FROM product_code_class "
@@ -5665,6 +5666,9 @@ def code_page(code: str, store: Any = None, from_category: str = "") -> str:
             (want,)).fetchall()
     except Exception as error:  # noqa: BLE001 - the page renders with what it has
         quiet.note("code_page@1310", error)
+        # PHASE III round 51: remember WHY rows is empty. A broken store used to fall into the "no such code /
+        # snapshot missed it" paragraph below, i.e. a failed read was reported as a claim about the FDA register.
+        read_error = f"{type(error).__name__}: {str(error)[:120]}"
     try:
         if closed:
             store.close()
@@ -5672,6 +5676,10 @@ def code_page(code: str, store: Any = None, from_category: str = "") -> str:
         pass
 
     if not rows.get("devices") and not rows.get("name"):
+        if read_error:
+            return ('<div class="gap"><b>产品码读不出来。</b>读库失败：'
+                    f'<code>{esc(read_error)}</code>。这不是「码写错了」或「快照没抓到这个码」，'
+                    '而是当前读不到参考库；请稍后重试，若持续出现请报告这条错误。</div>')
         return (f'<p class="small muted">产品码 <code>{esc(want)}</code> 在分类库里没有记录，'
                 '按这个码也数不到注册器械——要么码写错了，要么这份快照没抓到这个码。</p>')
     leaders = "".join(
@@ -11526,6 +11534,9 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any],
     except Exception as error:  # noqa: BLE001
         quiet.note("_company_data@1864", error)
         row = None
+        # PHASE III round 48 (page DB fault simulation): a failed read is NOT a missing company. Callers use this
+        # marker to show an honest "读库失败" page instead of "没有这家公司" (which is a claim about the register).
+        out["lookup_error"] = f"{type(error).__name__}: {str(error)[:120]}"
     if row is None:
         return out
 
@@ -14706,6 +14717,19 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     body=(f'<h1>这台部署没有设备库</h1>'
                           + gap_note("device_not_in_udi_register")),
                     active="device")
+            try:
+                # PHASE III round 49 (page DB fault simulation): with a malformed reference file the timeline builder
+                # swallowed the sqlite error and the page told the reader 「注册表里没有这个号码」. A one-row probe
+                # tells a broken store apart from an absent device; the cost is one indexed read on the normal path.
+                store.conn.execute("SELECT 1 FROM udi_device LIMIT 1").fetchone()
+            except Exception as error:  # noqa: BLE001 - a failed read must be named, never rendered as absence
+                quiet.note("render@device_db", error)
+                store.close()
+                return layout(title="设备页读不出来 · MedRadar", active="device",
+                              body=('<h1>设备页读不出来</h1>'
+                                    f'<p class="lede">读库失败：<code>{esc(type(error).__name__)}: {esc(str(error)[:120])}</code></p>'
+                                    f'<p class="small muted">库路径：<code>{esc(str(service.paths.reference))}</code></p>'
+                                    '<p class="small muted"><a href="/">← 回到查询</a></p>'))
             corpus = service.paths.corpus
             timeline = timeline_cached(query, width, 1)
             # A Chinese company name used to dead-end: the page knew the mapping (it printed 试试：Medtronic
@@ -15182,8 +15206,18 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         Round 80: `q` is accepted because every action link this site emitted used it. Without it the filter was dropped
         and the reader landed on the whole list, believing they had searched.
         """
-        return HTMLResponse(cached(f"trials:{limit}:{dir}:{q}:{scope}:{condition}", PAGE_TTL,
-                                   lambda: trials_page(limit, dir, q, scope, condition)))
+        def render_trials() -> str:
+            try:
+                return trials_page(limit, dir, q, scope, condition)
+            except Exception as error:  # noqa: BLE001 - PHASE III round 49: broken reference DB must not be a JSON 500
+                quiet.note("render@trials", error)
+                return layout(title="在研试验读不出来 · MedRadar", active="trials",
+                              body=('<h1>在研试验读不出来</h1>'
+                                    f'<p class="lede">读库失败：<code>{esc(type(error).__name__)}: {esc(str(error)[:120])}</code></p>'
+                                    f'<p class="small muted">库路径：<code>{esc(str(service.paths.reference))}</code></p>'
+                                    '<p class="small muted"><a href="/">← 回到首页</a></p>'))
+
+        return HTMLResponse(cached(f"trials:{limit}:{dir}:{q}:{scope}:{condition}", PAGE_TTL, render_trials))
 
     @router.get("/lineage", response_class=HTMLResponse)
     def lineage_view(q: str = Query("", max_length=12)) -> Any:
@@ -15486,6 +15520,14 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                               body=gap_note("device_not_in_udi_register"), active="company")
             try:
                 data = _company_data(store, q, snapshot=_snapshot(), duns=duns)
+                if not data.get("found") and data.get("lookup_error"):
+                    # PHASE III round 48: simulated sqlite OperationalError on udi_company used to fall through to
+                    # 「没有这家公司」 with HTTP 200. Say what failed (type + first 120 chars), like the group route.
+                    return layout(title="公司页读不出来 · MedRadar", active="company",
+                                  body=('<h1>公司页读不出来</h1>'
+                                        f'<p class="lede">读库失败：<code>{esc(str(data["lookup_error"]))}</code></p>'
+                                        f'<p class="small muted">库路径：<code>{esc(str(service.paths.reference))}</code></p>'
+                                        '<p class="small muted"><a href="/">← 回到查询</a></p>'))
                 if alias_from:
                     data["alias_from"] = alias_from
                 # Round 622. The 未找到 branch needs the ledger to say 「this register has not got it, but the
@@ -15610,7 +15652,15 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
                         _cmp_group = _cmp_groups_mod.by_key(str(name))
                         if _cmp_group is not None:
-                            _joined = _cmp_groups_mod.summary(store, _cmp_group)
+                            try:
+                                _joined = _cmp_groups_mod.summary(store, _cmp_group)
+                            except Exception as error:  # noqa: BLE001 - page-level DB read failure: say so, never 500 or a zero column
+                                quiet.note("render@compare", error)
+                                return layout(title="公司对比读不出来 · MedRadar", active="company",
+                                              body=('<h1>公司对比读不出来</h1>'
+                                                    f'<p class="lede">读库失败：<code>{esc(type(error).__name__)}: {esc(str(error)[:120])}</code></p>'
+                                                    f'<p class="small muted">库路径：<code>{esc(str(service.paths.reference))}</code></p>'
+                                                    '<p class="small muted"><a href="/compare">← 回到对比</a></p>'))
                             data.append({
                                 "found": True,
                                 "company_name": f"{_cmp_group.label}（{len(_joined['entities'])} 个法人）",
@@ -15638,6 +15688,13 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                             continue
                         data.append(_company_data(store, name, snapshot=snapshot))
                         data[-1]["level"] = "entity"
+                        if not data[-1].get("found") and data[-1].get("lookup_error"):
+                            # PHASE III round 48: a broken reference store made /compare print 「没有可比的公司」.
+                            return layout(title="公司对比读不出来 · MedRadar", active="company",
+                                          body=('<h1>公司对比读不出来</h1>'
+                                                f'<p class="lede">读库失败：<code>{esc(str(data[-1]["lookup_error"]))}</code></p>'
+                                                f'<p class="small muted">库路径：<code>{esc(str(service.paths.reference))}</code></p>'
+                                                '<p class="small muted"><a href="/compare">← 回到对比</a></p>'))
                 # Round 332. **Every column states which basis it was counted on.** Measured on the deployed
                 # service: `/compare?q=Medtronic,Abbott` printed 「美敦力（14 个法人）98,258 对 ABBOTT 14（7018.4
                 # 倍）」 - one column resolved to the group and the other to a single legal entity, and the
@@ -15741,6 +15798,20 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             return HTMLResponse(layout(title="设备库不存在 · MedRadar",
                                        body=gap_note("device_not_in_udi_register"),
                                        active="device"), status_code=503)
+        try:
+            # PHASE III round 52: with a malformed reference file the compare exporter still emitted a 200 CSV with
+            # ONLY the header row — an artefact that travels and says the companies have no data. Probe first and
+            # refuse with 503 + a named error instead of producing an empty-looking download.
+            store.conn.execute("SELECT 1 FROM udi_device LIMIT 1").fetchone()
+        except Exception as error:  # noqa: BLE001 - exporter must fail loudly, never emit header-only
+            quiet.note("download@db", error)
+            store.close()
+            return HTMLResponse(layout(title="导出失败 · MedRadar", active="device",
+                                       body=('<h1>导出失败：读库失败</h1>'
+                                             f'<p class="lede"><code>{esc(type(error).__name__)}: {esc(str(error)[:120])}</code></p>'
+                                             f'<p class="small muted">库路径：<code>{esc(str(service.paths.reference))}</code></p>'
+                                             '<p class="small muted">没有生成文件——请稍后重试；若持续出现请报告这条错误。</p>'
+                                             '<p class="small muted"><a href="/">← 回到首页</a></p>')), status_code=503)
         # Counts the export knows about its own payload; the shared Response turns them into headers so a checker can
         # compare them with the page's <meta> instead of parsing prose (round 44).
         _rows_header: dict[str, str] = {}
@@ -16199,6 +16270,18 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 return layout(title="设备库不存在 · MedRadar",
                               body=gap_note("device_index_absent"), active="device")
             try:
+                # PHASE III round 52: paper_record/paper_terms swallowed the malformed-store error deeper in the
+                # stack and /paper ended as a JSON 500. Probe once and give the reader a named error page instead.
+                store.conn.execute("SELECT 1 FROM paper_term LIMIT 1").fetchone()
+            except Exception as error:  # noqa: BLE001
+                quiet.note("render@paper_db", error)
+                store.close()
+                return layout(title="论文页读不出来 · MedRadar", active="device",
+                              body=('<h1>论文页读不出来</h1>'
+                                    f'<p class="lede">读库失败：<code>{esc(type(error).__name__)}: {esc(str(error)[:120])}</code></p>'
+                                    f'<p class="small muted">库路径：<code>{esc(str(service.paths.reference))}</code></p>'
+                                    '<p class="small muted"><a href="/preprints">← 回到论文索引</a></p>'))
+            try:
                 record = paper_record(store, id)
                 # Not an identifier: try the title. Measured 6 ms over 5,485 titles.
                 title_matches = []
@@ -16317,6 +16400,17 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     from .materialised import table_status
 
                     state = table_status(store, "specialty_stats")
+                    # PHASE III round 50: read_specialties() and table_status() catch the sqlite error themselves, so
+                    # the malformed-file case arrives here (not at the outer except). It is not a moved column: name it.
+                    _state_err = str(state.get("error") or "")
+                    _low = _state_err.lower()
+                    if any(_token in _low for _token in ("malformed", "not a database", "disk i/o", "encrypted", "corrupt")):
+                        quiet.note("render@areas_db", _state_err)
+                        return layout(title="技术领域读不出来 · MedRadar", active="areas",
+                                      body=('<h1>技术领域读不出来</h1>'
+                                            f'<p class="lede">读库失败：<code>{esc(_state_err[:140])}</code></p>'
+                                            f'<p class="small muted">库路径：<code>{esc(str(service.paths.reference))}</code></p>'
+                                            '<p class="small muted"><a href="/">← 回到首页</a></p>'))
                     data["gap"] = ("specialty_stats_absent" if not state.get("present")
                                    else "specialty_stats_unreadable")
                     data["gap_detail"] = str(state.get("error") or "")
@@ -16337,6 +16431,16 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 # "还没有生成" is only true when the table is absent. Audit 14 broke the store by renaming a
                 # column: the table was there, the read failed, and this branch told the reader to run a tool
                 # that would not have helped.
+                # PHASE III round 50: a malformed/encrypted/not-a-database file is NOT a moved column. The
+                # rebuild hint was wrong for it; name the read failure and the store instead.
+                _low = str(error).lower()
+                if any(_token in _low for _token in ("malformed", "not a database", "disk i/o", "encrypted", "corrupt")):
+                    quiet.note("render@areas_db", error)
+                    return layout(title="技术领域读不出来 · MedRadar", active="areas",
+                                  body=('<h1>技术领域读不出来</h1>'
+                                        f'<p class="lede">读库失败：<code>{esc(type(error).__name__)}: {esc(str(error)[:120])}</code></p>'
+                                        f'<p class="small muted">库路径：<code>{esc(str(service.paths.reference))}</code></p>'
+                                        '<p class="small muted"><a href="/">← 回到首页</a></p>'))
                 from .materialised import table_status
 
                 state = table_status(store, "specialty_stats")
@@ -16869,15 +16973,24 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
         def render() -> str:
             result: dict[str, Any] = {"query": text, "lanes": [], "available": bool(text)}
-            try:
-                store = _store()
-                if store is not None:
-                    try:
-                        result = search(store, text)
-                    finally:
-                        store.close()
-            except Exception as error:  # noqa: BLE001 - the page says so instead of failing
-                quiet.note("answer_view", error)
+            store = _store()
+            if store is not None:
+                try:
+                    # PHASE III round 50: answer.search() catches a failure inside every lane (by design, so one
+                    # bad lane cannot empty the page). With a malformed reference file that made /answer print
+                    # 「四条线都没有命中」 for a K number that is in the register. Probe the store once and name
+                    # the read failure instead of turning it into four empty lanes.
+                    store.conn.execute("SELECT 1 FROM udi_device LIMIT 1").fetchone()
+                    result = search(store, text)
+                except Exception as error:  # noqa: BLE001 - the page says so instead of failing
+                    quiet.note("answer_view", error)
+                    return layout(title="检索读不出来 · MedRadar", active="search",
+                                  body=('<h1>检索读不出来</h1>'
+                                        f'<p class="lede">读库失败：<code>{esc(type(error).__name__)}: {esc(str(error)[:120])}</code></p>'
+                                        f'<p class="small muted">库路径：<code>{esc(str(service.paths.reference))}</code></p>'
+                                        '<p class="small muted"><a href="/">← 回到首页</a></p>'))
+                finally:
+                    store.close()
             page = answer_page(result, alias_from=alias)
             try:
                 from .flagship_pages import inject_flagship_search_suggestions
@@ -16989,9 +17102,16 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         from . import watch_pages
 
         def render() -> str:
-            return layout(title="研发方向简报 · MedRadar",
-                          body=watch_pages.index_body(str(service.paths.ledger)),
-                          active="feed",
+            try:
+                body = watch_pages.index_body(str(service.paths.ledger))
+            except Exception as error:  # noqa: BLE001 - PHASE III round 52: missing/corrupt radar ledger used to be a JSON 500
+                quiet.note("render@watch", error)
+                return layout(title="研发方向简报读不出来 · MedRadar", active="feed",
+                              body=('<h1>研发方向简报读不出来</h1>'
+                                    f'<p class="lede">读库失败：<code>{esc(type(error).__name__)}: {esc(str(error)[:120])}</code></p>'
+                                    f'<p class="small muted">台账路径：<code>{esc(str(service.paths.ledger))}</code></p>'
+                                    '<p class="small muted"><a href="/">← 回到首页</a></p>'))
+            return layout(title="研发方向简报 · MedRadar", body=body, active="feed",
                           meta='<meta name="medradar-page" content="watch-index">')
 
         return HTMLResponse(cached("watch:index", PAGE_TTL, render))
