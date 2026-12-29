@@ -18,7 +18,15 @@ from __future__ import annotations
 
 import threading
 import time
+import os
+import tempfile
+from pathlib import Path
 from typing import Any, Callable
+
+try:  # POSIX cross-process lock; Windows keeps the per-worker semaphore only.
+    import fcntl
+except ImportError:  # pragma: no cover - exercised on Windows CI
+    fcntl = None  # type: ignore[assignment]
 
 #: 导出类路径前缀。只挡这些，别的一律直通。
 EXPORT_PREFIXES = ("/download",)
@@ -31,7 +39,7 @@ class ExportBudget:
     """ASGI 中间件：限制同时进行的导出数量，超出的立刻得到 429。"""
 
     def __init__(self, app: Callable, *, limit: int = MAX_CONCURRENT_EXPORTS,
-                 retry_after: int = 5) -> None:
+                 retry_after: int = 5, lock_path: str | Path | None = None) -> None:
         self.app = app
         self._slots = threading.BoundedSemaphore(limit)
         self._limit = limit
@@ -40,6 +48,47 @@ class ExportBudget:
         self._lock = threading.Lock()
         self.refused = 0
         self.served = 0
+        self._global_fds: list[int] = []
+        if lock_path is None:
+            configured = str(os.environ.get("MEDRADAR_EXPORT_LOCK_FILE") or "").strip()
+            if configured:
+                lock_path = Path(configured)
+            else:
+                uid = os.getuid() if hasattr(os, "getuid") else 0
+                lock_path = Path(tempfile.gettempdir()) / f"medradar-export-{uid}.lock"
+        self._lock_path = Path(lock_path) if str(lock_path) else None
+
+    def _acquire_global(self) -> bool:
+        """One export for the whole machine, even across uvicorn workers.
+
+        The in-process semaphore allowed one export per worker, so a crawler
+        rotating client IPs could occupy both CPU-heavy exports at once. A
+        non-blocking flock is shared by every worker process (POSIX only).
+        Lock-file errors fail open to the existing per-worker semaphore.
+        """
+        if fcntl is None or self._lock_path is None:
+            return True
+        try:
+            fd = os.open(str(self._lock_path), os.O_CREAT | os.O_RDWR, 0o600)
+        except OSError:
+            return True
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            os.close(fd)
+            return False
+        self._global_fds.append(fd)
+        return True
+
+    def _release_global(self) -> None:
+        if not self._global_fds:
+            return
+        fd = self._global_fds.pop()
+        try:
+            if fcntl is not None:
+                fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
 
     @staticmethod
     def _is_export(path: str) -> bool:
@@ -54,6 +103,30 @@ class ExportBudget:
             with self._lock:
                 self.refused += 1
                 active = self._active
+            await self._refuse(send, active)
+            return
+        if not self._acquire_global():
+            self._slots.release()
+            with self._lock:
+                self.refused += 1
+                active = self._active or 1
+            await self._refuse(send, active)
+            return
+
+        with self._lock:
+            self._active += 1
+        started = time.time()
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            self._release_global()
+            with self._lock:
+                self._active -= 1
+                self.served += 1
+                _ = started
+            self._slots.release()
+
+    async def _refuse(self, send: Callable, active: int) -> None:
             body = (
                 f"上一次导出还在跑（同时 {active} 个）。导出是现算的、每个要几秒 CPU，"
                 f"这台机器的规则是一次只跑 {self._limit} 个——排队会让所有人都变慢，所以这里直接说不。\n"
@@ -64,19 +137,6 @@ class ExportBudget:
                                     (b"retry-after", str(self._retry_after).encode()),
                                     (b"cache-control", b"no-store")]})
             await send({"type": "http.response.body", "body": body})
-            return
-
-        with self._lock:
-            self._active += 1
-        started = time.time()
-        try:
-            await self.app(scope, receive, send)
-        finally:
-            with self._lock:
-                self._active -= 1
-                self.served += 1
-                _ = started
-            self._slots.release()
 
     def stats(self) -> dict[str, int]:
         with self._lock:
