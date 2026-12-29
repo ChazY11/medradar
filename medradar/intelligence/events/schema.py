@@ -74,6 +74,7 @@ def canonical_event_id(extra: Any) -> str:
     res = text("res_event_number")
     nct = text("nct_id")
     accession = text("accession")
+    notice = text("notice_id")
     if k:
         basis = "510k:" + k
     elif pma:
@@ -87,6 +88,11 @@ def canonical_event_id(extra: Any) -> str:
         basis = "nct:" + nct
     elif accession:
         basis = "accession:" + accession
+    elif notice:
+        # MAT-005 (2026-12-29): MHRA FSN rows carry the official notice reference
+        # in extra_json.notice_id. Without it canonical_event_id was empty and the
+        # same manufacturer FSN could exist twice under old event-id schemes.
+        basis = "notice:" + notice
     else:
         return ""
     return "cev_" + hashlib.sha256(basis.encode("utf-8")).hexdigest()[:24]
