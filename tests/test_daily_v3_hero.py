@@ -123,6 +123,25 @@ def test_v3_themes_the_always_visible_personalised_control_surface():
     assert "@media (max-width:760px){.reading.daily-v3 .mr-root{padding:10px 11px;border-radius:11px}}" in css
 
 
+def test_daily_card_shows_official_identifier_chip_when_present():
+    recalled = dict(_item("FDA 召回：Mindray BeneVision", 4, kind="product_recall", event_id="ev_recall123456"),
+                    identifier="recall:Z-0739-2027")
+    html = _page([recalled])
+    assert '<div class="daily-tags"><p class="daily-kind">' in html
+    assert '<span class="daily-id" title="官方编号 recall:Z-0739-2027">编号 Z-0739-2027</span>' in html
+    # Items without an identifier keep the plain kind paragraph; no empty chip / wrapper is invented.
+    plain = _page([_item("Recall without identifier", 5, event_id="ev_plain123456")])
+    assert 'class="daily-id"' not in plain and 'class="daily-tags"' not in plain
+    # Other identifier kinds (SEC accession, filing UUID, title-like strings) must not become chips on every row.
+    for other in ("sec:1225748384", "806d8f77-10dd-4e05-bfa7-20aa71335b43", "時代天使：關於某項交易的公告"):
+        page = _page([dict(_item("Other item", 3, event_id="ev_other123456"), identifier=other)])
+        assert 'class="daily-id"' not in page and 'class="daily-tags"' not in page, other
+    css = theme.CSS
+    assert ".reading.daily-v3 .daily-item .daily-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}" in css
+    assert ".reading.daily-v3 .daily-item .daily-id{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg-soft);color:var(--fg-soft);font-family:var(--mono);font-size:.74rem;font-weight:700;line-height:1.6;letter-spacing:.01em;white-space:nowrap}" in css
+    assert "@media (max-width:760px){.reading.daily-v3 .daily-item .daily-id{white-space:normal;overflow-wrap:anywhere}}" in css
+
+
 def test_cover_marks_truncated_long_titles_with_an_ellipsis():
     long_title = "FDA 召回：" + "Very long wire title about a monitoring system " * 4
     html = _page([_item(long_title, 5, event_id="ev_long123456789")])

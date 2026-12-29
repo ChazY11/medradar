@@ -701,3 +701,11 @@ CSS = CSS + """
 .reading.daily-v3 .mr-root .mr-pills .mr-btn{border-radius:999px}
 @media (max-width:760px){.reading.daily-v3 .mr-root{padding:10px 11px;border-radius:11px}}
 """
+
+# PHASE III round 60: official identifier chip next to the kind pill on Daily 3.0 cards (e.g. recall Z-0739-2027).
+CSS = CSS + """
+.reading.daily-v3 .daily-item .daily-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
+.reading.daily-v3 .daily-item .daily-tags .daily-kind{margin:0}
+.reading.daily-v3 .daily-item .daily-id{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg-soft);color:var(--fg-soft);font-family:var(--mono);font-size:.74rem;font-weight:700;line-height:1.6;letter-spacing:.01em;white-space:nowrap}
+@media (max-width:760px){.reading.daily-v3 .daily-item .daily-id{white-space:normal;overflow-wrap:anywhere}}
+"""

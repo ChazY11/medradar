@@ -816,8 +816,21 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
     _company = str(item.get("company") or item.get("entity_name") or "").strip()
     _data = (f' data-imp="{_imp}" data-fresh="{_fresh}" data-kind="{esc(kind)}"'
              f' data-line="{esc(_line_id)}" data-company="{esc(_company)}"')
-    _head = (f'<p class="daily-kind">{esc(KIND_LABEL.get(kind, kind))}</p>'
-             f'<h3>{esc(item.get("title"))}</h3>'
+    # PHASE III round 60: the daily item already carries the official identifier (e.g. recall:Z-0739-2027). Show
+    # its plain form as a chip on the card so the recall number is visible in the brief list itself, not only in the
+    # payload / platform safety lane / event library. Unknown or absent identifiers change nothing.
+    _raw_ident = str(item.get("identifier") or "").strip()
+    _ident_chip = ""
+    # Only recall numbers get the chip. The identifier field is also populated for SEC accessions, filing UUIDs and
+    # even title-like strings (measured 49 chips on 2026-12-29, some 36-char UUIDs) — a chip on every row is noise.
+    if _raw_ident.lower().startswith("recall:"):
+        _plain_ident = _raw_ident.split(":", 1)[1]
+        _ident_chip = (f'<span class="daily-id" title="官方编号 {esc(_raw_ident)}">'
+                       f'编号 {esc(_plain_ident)}</span>')
+    _kind_tag = f'<p class="daily-kind">{esc(KIND_LABEL.get(kind, kind))}</p>'
+    _tags = f'<div class="daily-tags">{_kind_tag}{_ident_chip}</div>' if _ident_chip else _kind_tag
+    _head = (_tags
+             + f'<h3>{esc(item.get("title"))}</h3>'
              + (f'<p class="small">{esc(summary)}</p>' if summary else ""))
     _body = (stage_line
              + judgement
