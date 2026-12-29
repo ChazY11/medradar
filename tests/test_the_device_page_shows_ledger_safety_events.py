@@ -76,7 +76,10 @@ def test_a_device_level_match_comes_through_the_observation_payload(tmp_path, mo
     assert titles and "50641741" in titles[0]
 
 
-def test_a_recall_matches_on_the_products_code(tmp_path, monkeypatch):
+def test_a_recall_matches_on_the_products_code_only_for_the_same_company(tmp_path, monkeypatch):
+    """Round 13 (real Chrome /device?query=K250854): a product code is a category (MHX = many patient monitors),
+    not this device. Comen's page listed Advanced Instrumentations' recall and BfArM Shenzhen Mindray notices as
+    related safety events. The payload's own firm must name this company for a same-code recall to count."""
     connection = sqlite3.connect(tmp_path / "radar.db")
     connection.executescript(
         """
@@ -84,16 +87,43 @@ def test_a_recall_matches_on_the_products_code(tmp_path, monkeypatch):
         CREATE TABLE observation (observation_id TEXT, source_record_id TEXT);
         CREATE TABLE observation_version (observation_id TEXT, payload TEXT);
         INSERT INTO observation VALUES ('o2', 'recall:Z-0316-2027');
-        INSERT INTO observation_version VALUES ('o2', '{"product_code": "OUR"}');
+        INSERT INTO observation_version VALUES ('o2', '{"product_code": "OUR", "recalling_firm": "Acme Medical, Inc."}');
         INSERT INTO intel_event VALUES ('safety_event', '某召回 Z-0316-2027',
             '{"recall_number": "Z-0316-2027"}', '2026-12-10T00:00:00+00:00');
+        INSERT INTO observation VALUES ('o3', 'recall:Z-9999-2027');
+        INSERT INTO observation_version VALUES ('o3', '{"product_code": "OUR", "recalling_firm": "Globex Corporation"}');
+        INSERT INTO intel_event VALUES ('safety_event', '另一召回 Z-9999-2027',
+            '{"recall_number": "Z-9999-2027"}', '2026-12-11T00:00:00+00:00');
+        INSERT INTO observation VALUES ('o4', 'recall:Z-8888-2027');
+        INSERT INTO observation_version VALUES ('o4', '{"product_code": "OUR"}');
+        INSERT INTO intel_event VALUES ('safety_event', '无厂商字段召回 Z-8888-2027',
+            '{"recall_number": "Z-8888-2027"}', '2026-12-12T00:00:00+00:00');
         """
     )
     connection.commit()
     connection.close()
     monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
-    assert _safety_events_in_ledger("", "", product_codes=("OUR",))[0] == 1
-    assert _safety_events_in_ledger("", "", product_codes=("XYZ",))[0] == 0
+    total, titles = _safety_events_in_ledger("Acme Monitor X1", "Acme Medical, Inc.", product_codes=("OUR",))
+    assert total == 1 and "Z-0316-2027" in titles[0]          # only Acme's own recall
+    assert _safety_events_in_ledger("", "", product_codes=("OUR",))[0] == 0   # no company -> cannot attribute
+    assert _safety_events_in_ledger("Globex Monitor", "Globex Corporation", product_codes=("OUR",))[0] == 1
+    assert _safety_events_in_ledger("Acme Monitor X1", "Acme Medical, Inc.", product_codes=("XYZ",))[0] == 0
+
+
+def test_a_city_word_in_a_company_name_does_not_pull_in_another_shenzhen_company(tmp_path, monkeypatch):
+    """Real Chrome 2026-12-29, Comen K250854: first word "Shenzhen" matched BfArM titles for Shenzhen Mindray.
+    The distinctive token is COMEN; a Mindray notice is not Comen's device event."""
+    _ledger(tmp_path, [
+        "德国 BfArM · 现场安全通告 · Shenzhen Mindray Bio-Medical Electronics Co., Ltd. · Central Monitoring System",
+        "Advanced Instrumentations, Inc. 召回 Patient Monitor MHX（Z-0711-2026）",
+        "Shenzhen Comen Medical Instruments Co.,Ltd 召回 Patient Monitor（Z-2201-2026）",
+    ])
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    total, titles = _safety_events_in_ledger("Multi-parameter Patient Monitor (N10)", "Shenzhen Comen Medical Instruments Co.,Ltd", product_codes=("MHX",))
+    assert total == 1, titles
+    assert "Comen" in titles[0] and "Mindray" not in " ".join(titles) and "Advanced" not in " ".join(titles)
+    # the same city prefix with a different distinctive token does not match Comen's event either
+    assert _safety_events_in_ledger("Central Monitoring System", "Shenzhen Mindray Bio-Medical Electronics Co., Ltd.")[0] == 1
 
 
 def test_a_brand_with_a_model_suffix_still_matches(tmp_path, monkeypatch):
