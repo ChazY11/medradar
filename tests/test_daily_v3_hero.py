@@ -91,6 +91,57 @@ def test_cover_chips_layers_and_renders_between_title_and_list():
     assert ".dv3-chips{width:100%;max-width:100%;justify-content:flex-start}" in theme.CSS
 
 
+def test_v3_scope_class_and_list_card_css_are_scoped_to_the_daily_reading_column():
+    html = _page([_item("Recall A", 5, event_id="ev_abc123456789")])
+    assert '<div class="reading daily-v3">' in html
+    assert '<div class="reading">' not in html
+    css = theme.CSS
+    assert ".reading.daily-v3 .daily-item{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:12px" in css
+    assert ".reading.daily-v3 .daily-item.daily-hot{border-left-color:var(--accent)}" in css
+    assert ".reading.daily-v3 .daily-item.daily-repeat{opacity:1;background:var(--card-soft)}" in css
+    assert ".reading.daily-v3 .daily-item .daily-kind{display:inline-block" in css
+    assert ".reading.daily-v3 .daily-item .daily-judgement{background:var(--bg-soft)" in css
+    assert ".reading.daily-v3 .daily-item{padding:12px 13px 11px;border-radius:10px;margin-bottom:11px}" in css
+    assert "@media print{.reading.daily-v3 .daily-item{box-shadow:none;break-inside:avoid}}" in css
+
+
+def test_v3_filter_bar_is_a_themed_control_surface_scoped_to_daily():
+    css = theme.CSS
+    assert ".reading.daily-v3 .daily-filter{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow);gap:8px}" in css
+    assert '.reading.daily-v3 .daily-filter button[aria-pressed="true"]{font-weight:700;box-shadow:inset 0 0 0 1px var(--accent)}' in css
+    assert '.reading.daily-v3 .daily-filter-tools input[type="search"],.reading.daily-v3 .daily-filter-tools select{border-radius:999px;background:var(--bg-soft);border-color:var(--line)}' in css
+    assert ".reading.daily-v3 .daily-filter-count{background:var(--accent-soft);color:var(--accent-ink);font-weight:700;border-radius:999px;padding:2px 10px}" in css
+    assert ".reading.daily-v3 details.editor-notes>summary{font-weight:600;color:var(--fg-soft)}" in css
+
+
+def test_v3_themes_the_always_visible_personalised_control_surface():
+    css = theme.CSS
+    assert ".reading.daily-v3 .mr-root{display:block;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin:14px 0 12px;box-shadow:var(--shadow)}" in css
+    assert ".reading.daily-v3 .mr-root .mr-tabs{display:inline-flex;gap:4px;padding:4px;background:var(--bg-soft);border:1px solid var(--line);border-radius:11px;max-width:100%}" in css
+    assert '.reading.daily-v3 .mr-root .mr-tabs .mr-btn[aria-pressed="true"]' in css
+    assert '.reading.daily-v3 .mr-root .mr-searchbar input[type="search"],.reading.daily-v3 .mr-root .mr-searchbar select{border-radius:999px;background:var(--bg-soft);border-color:var(--line);color:var(--fg)}' in css
+    assert "@media (max-width:760px){.reading.daily-v3 .mr-root{padding:10px 11px;border-radius:11px}}" in css
+
+
+def test_daily_card_shows_official_identifier_chip_when_present():
+    recalled = dict(_item("FDA 召回：Mindray BeneVision", 4, kind="product_recall", event_id="ev_recall123456"),
+                    identifier="recall:Z-0739-2027")
+    html = _page([recalled])
+    assert '<div class="daily-tags"><p class="daily-kind">' in html
+    assert '<span class="daily-id" title="官方编号 recall:Z-0739-2027">编号 Z-0739-2027</span>' in html
+    # Items without an identifier keep the plain kind paragraph; no empty chip / wrapper is invented.
+    plain = _page([_item("Recall without identifier", 5, event_id="ev_plain123456")])
+    assert 'class="daily-id"' not in plain and 'class="daily-tags"' not in plain
+    # Other identifier kinds (SEC accession, filing UUID, title-like strings) must not become chips on every row.
+    for other in ("sec:1225748384", "806d8f77-10dd-4e05-bfa7-20aa71335b43", "時代天使：關於某項交易的公告"):
+        page = _page([dict(_item("Other item", 3, event_id="ev_other123456"), identifier=other)])
+        assert 'class="daily-id"' not in page and 'class="daily-tags"' not in page, other
+    css = theme.CSS
+    assert ".reading.daily-v3 .daily-item .daily-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}" in css
+    assert ".reading.daily-v3 .daily-item .daily-id{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg-soft);color:var(--fg-soft);font-family:var(--mono);font-size:.74rem;font-weight:700;line-height:1.6;letter-spacing:.01em;white-space:nowrap}" in css
+    assert "@media (max-width:760px){.reading.daily-v3 .daily-item .daily-id{white-space:normal;overflow-wrap:anywhere}}" in css
+
+
 def test_cover_marks_truncated_long_titles_with_an_ellipsis():
     long_title = "FDA 召回：" + "Very long wire title about a monitoring system " * 4
     html = _page([_item(long_title, 5, event_id="ev_long123456789")])
