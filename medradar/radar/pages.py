@@ -9862,7 +9862,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
         for item in ((data.get("pma") or {}).get("recent") or []))
     pma_method = (data.get("pma") or {}).get("method")
     pma_note = ""
-    if pma_rows and pma_method == "first-word":
+    if pma_rows and pma_method in ("first-word", "distinctive-word"):
         pma_note = (f'<p class="muted small">按申请人名称里的「'
                     f'{esc((data.get("pma") or {}).get("applicant") or "")}」做包含匹配——'
                     f'这是同一集团下的多个法人，不是这一个实体的精确统计。'
@@ -11341,6 +11341,31 @@ def _prefix_extends(exact_name: str, exact_devices: int,
     return int(bigger_devices or 0) > 2 * int(exact_devices or 0)
 
 
+# PHASE III (2026-12-29, P0 企业错误归属): PMA rows have no DUNS, so a company is matched by applicant
+# name. Exact match first; when that fails, the old fallback took words[0] (>=5 chars) and LIKE'd it — for
+# "Shenzhen Comen Medical Instruments Co., Ltd." that was "Shenzhen", which pulled in OrbusNeich Medical
+# (Shenzhen) Co., Ltd.'s P200041 Scoreflex catheter. A city / legal-form / generic industry word is not an
+# identity token; skip them and use the first distinctive word (COMEN, ZIMMER, ABBOTT …) instead.
+_PMA_GENERIC_TOKENS = frozenset("""
+SHENZHEN SHANGHAI BEIJING GUANGZHOU GUANGDONG JIANGSU ZHEJIANG SHANDONG SICHUAN HANGZHOU SUZHOU NANJING
+WUHAN TIANJIN CHONGQING XIAMEN CHANGSHA HENAN HUBEI HUNAN FUJIAN ANHUI SHAANXI JILIN LIAONING YUNNAN
+HAINAN GANSU QINGHAI NINGXIA XINJIANG TIBET INNER MONGOLIA CHINA USA UNITED STATES UK EUROPE EUROPEAN
+ASIA ASIAN GLOBAL INTERNATIONAL MEDICAL MEDICALS HEALTH HEALTHCARE DEVICE DEVICES TECHNOLOGY TECHNOLOGIES
+TECH SCIENCE SCIENTIFIC PHARMA PHARMACEUTICAL PHARMACEUTICALS BIOTECH BIOTECHNOLOGY BIOLOGICAL BIOLOGICS
+GROUP HOLDING HOLDINGS INDUSTRIES INDUSTRY CO CORP CORPORATION COMPANY INC LTD LIMITED LLC GMBH PLC LP
+SA SAS BV AG SPA AB OY NV AS KK PTY
+""".split())
+
+
+def _pma_distinctive_token(name: str) -> str:
+    import re as _re
+    for token in _re.findall(r"[A-Za-z][A-Za-z0-9&-]*", str(name or "")):
+        up = token.strip("-&").upper()
+        if len(up) >= 4 and up not in _PMA_GENERIC_TOKENS:
+            return up
+    return ""
+
+
 def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any],
                   duns: str = "") -> dict[str, Any]:
     """Everything the company page shows, in one place, with each absence named."""
@@ -11478,12 +11503,13 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any],
     if has_pma:
         pma_gap = "no_pma_for_this_applicant"
         candidate = name
-        for attempt in ("exact", "first-word"):
-            if attempt == "first-word":
-                words = name.replace(",", " ").split()
-                candidate = words[0] if words and len(words[0]) >= 5 else ""
+        method = "exact"
+        for attempt in ("exact", "distinctive-word"):
+            if attempt == "distinctive-word":
+                candidate = _pma_distinctive_token(name)
                 if not candidate:
                     break
+                method = "distinctive-word"
             try:
                 if attempt == "exact":
                     where = "UPPER(applicant) = UPPER(?)"
@@ -11498,7 +11524,7 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any],
                     continue
                 pma = {
                     "count": total,
-                    "method": attempt,
+                    "method": method,
                     "applicant": candidate,
                     "recent": [
                         {"pma_number": str(row[0]), "supplement": str(row[1] or ""),
