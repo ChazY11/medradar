@@ -22,8 +22,8 @@ def test_global_export_lock_is_shared_by_independent_budget_instances(tmp_path):
         await send({"type": "http.response.start", "status": 200, "headers": []})
         await send({"type": "http.response.body", "body": b"rows"})
 
-    worker_a = export_budget.ExportBudget(slow_app, lock_path=lock)
-    worker_b = export_budget.ExportBudget(slow_app, lock_path=lock)
+    worker_a = export_budget.ExportBudget(slow_app, lock_path=lock, cooldown_seconds=0)
+    worker_b = export_budget.ExportBudget(slow_app, lock_path=lock, cooldown_seconds=0)
 
     async def call(budget, path: str):
         messages: list[dict] = []
@@ -55,3 +55,41 @@ def test_global_export_lock_is_shared_by_independent_budget_instances(tmp_path):
     assert page_status == 200
     assert entered.count("/download") == 2  # first request + the later request after release
     assert after_status == 200
+
+
+def test_global_cooldown_refuses_immediate_second_export_then_allows_after_wait(tmp_path):
+    lock = tmp_path / "cooldown.lock"
+
+    async def fast_export(scope, receive, send):
+        await asyncio.sleep(0.04)
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"rows"})
+
+    budget = export_budget.ExportBudget(fast_export, lock_path=lock, cooldown_seconds=0.25, retry_after=1)
+
+    async def call(path: str):
+        messages: list[dict] = []
+
+        async def receive():
+            return {"type": "http.request", "body": b"", "more_body": False}
+
+        async def send(message):
+            messages.append(message)
+
+        scope = {"type": "http", "method": "GET", "path": path, "headers": [], "client": ("203.0.113.7", 1)}
+        await budget(scope, receive, send)
+        status = next((m["status"] for m in messages if m["type"] == "http.response.start"), None)
+        body = b"".join(m.get("body", b"") for m in messages if m["type"] == "http.response.body")
+        return status, body
+
+    async def scenario():
+        first, _ = await call("/download")
+        second, second_body = await call("/download")
+        page, _ = await call("/healthz")
+        await asyncio.sleep(0.3)
+        third, _ = await call("/download")
+        return first, second, second_body, page, third
+
+    first, second, second_body, page, third = asyncio.run(scenario())
+    assert first == 200 and page == 200 and third == 200
+    assert second == 429 and "冷却".encode() in second_body

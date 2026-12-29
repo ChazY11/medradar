@@ -19,6 +19,7 @@ from __future__ import annotations
 import threading
 import time
 import os
+import math
 import tempfile
 from pathlib import Path
 from typing import Any, Callable
@@ -39,7 +40,8 @@ class ExportBudget:
     """ASGI 中间件：限制同时进行的导出数量，超出的立刻得到 429。"""
 
     def __init__(self, app: Callable, *, limit: int = MAX_CONCURRENT_EXPORTS,
-                 retry_after: int = 5, lock_path: str | Path | None = None) -> None:
+                 retry_after: int = 5, lock_path: str | Path | None = None,
+                 cooldown_seconds: float = 5.0) -> None:
         self.app = app
         self._slots = threading.BoundedSemaphore(limit)
         self._limit = limit
@@ -49,6 +51,7 @@ class ExportBudget:
         self.refused = 0
         self.served = 0
         self._global_fds: list[int] = []
+        self._cooldown_seconds = max(0.0, float(cooldown_seconds))
         if lock_path is None:
             configured = str(os.environ.get("MEDRADAR_EXPORT_LOCK_FILE") or "").strip()
             if configured:
@@ -69,7 +72,14 @@ class ExportBudget:
         if fcntl is None or self._lock_path is None:
             return True
         try:
-            fd = os.open(str(self._lock_path), os.O_CREAT | os.O_RDWR, 0o600)
+            try:
+                fd = os.open(str(self._lock_path), os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o600)
+                try:
+                    os.utime(self._lock_path, (0, 0))
+                except OSError:
+                    pass
+            except FileExistsError:
+                fd = os.open(str(self._lock_path), os.O_RDWR)
         except OSError:
             return True
         try:
@@ -80,12 +90,26 @@ class ExportBudget:
         self._global_fds.append(fd)
         return True
 
-    def _release_global(self) -> None:
+    def _cooldown_remaining(self) -> float:
+        if fcntl is None or self._lock_path is None or self._cooldown_seconds <= 0:
+            return 0.0
+        try:
+            age = time.time() - self._lock_path.stat().st_mtime
+        except OSError:
+            return 0.0
+        return max(0.0, self._cooldown_seconds - age)
+
+    def _release_global(self, *, mark_cooldown: bool = True) -> None:
         if not self._global_fds:
             return
         fd = self._global_fds.pop()
         try:
             if fcntl is not None:
+                if mark_cooldown and self._cooldown_seconds > 0 and self._lock_path is not None:
+                    try:
+                        os.utime(self._lock_path, None)
+                    except OSError:
+                        pass
                 fcntl.flock(fd, fcntl.LOCK_UN)
         finally:
             os.close(fd)
@@ -112,6 +136,14 @@ class ExportBudget:
                 active = self._active or 1
             await self._refuse(send, active)
             return
+        remaining = self._cooldown_remaining()
+        if remaining > 0:
+            self._release_global(mark_cooldown=False)
+            self._slots.release()
+            with self._lock:
+                self.refused += 1
+            await self._refuse_cooldown(send, remaining)
+            return
 
         with self._lock:
             self._active += 1
@@ -127,16 +159,29 @@ class ExportBudget:
             self._slots.release()
 
     async def _refuse(self, send: Callable, active: int) -> None:
-            body = (
-                f"上一次导出还在跑（同时 {active} 个）。导出是现算的、每个要几秒 CPU，"
-                f"这台机器的规则是一次只跑 {self._limit} 个——排队会让所有人都变慢，所以这里直接说不。\n"
-                f"请在 {self._retry_after} 秒后重试；页面与 /healthz 不受影响。\n"
-            ).encode("utf-8")
-            await send({"type": "http.response.start", "status": 429,
-                        "headers": [(b"content-type", b"text/plain; charset=utf-8"),
-                                    (b"retry-after", str(self._retry_after).encode()),
-                                    (b"cache-control", b"no-store")]})
-            await send({"type": "http.response.body", "body": body})
+        body = (
+            f"上一次导出还在跑（同时 {active} 个）。导出是现算的、每个要几秒 CPU，"
+            f"这台机器的规则是一次只跑 {self._limit} 个——排队会让所有人都变慢，所以这里直接说不。\n"
+            f"请在 {self._retry_after} 秒后重试；页面与 /healthz 不受影响。\n"
+        ).encode("utf-8")
+        await self._send_429(send, body, self._retry_after)
+
+    async def _refuse_cooldown(self, send: Callable, remaining: float) -> None:
+        wait = max(1, int(math.ceil(remaining)))
+        body = (
+            f"上一次导出刚刚完成，这台机器在两次重导出之间冷却 {self._cooldown_seconds:g} 秒，"
+            "避免轮换 IP 持续占满 CPU。\n"
+            f"请在 {wait} 秒后重试；页面与 /healthz 不受影响。\n"
+        ).encode("utf-8")
+        await self._send_429(send, body, wait)
+
+    @staticmethod
+    async def _send_429(send: Callable, body: bytes, retry_after: int | str) -> None:
+        await send({"type": "http.response.start", "status": 429,
+                    "headers": [(b"content-type", b"text/plain; charset=utf-8"),
+                                (b"retry-after", str(retry_after).encode()),
+                                (b"cache-control", b"no-store")]})
+        await send({"type": "http.response.body", "body": body})
 
     def stats(self) -> dict[str, int]:
         with self._lock:
