@@ -110,6 +110,21 @@ def test_trace_times_are_beijing_and_have_no_raw_offset(tmp_path, monkeypatch):
     assert "+00:00" not in html
 
 
+def test_trace_marks_truncated_titles_with_an_ellipsis(tmp_path, monkeypatch):
+    _seed(tmp_path); monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    long_obs = ("BeneVision Central Monitoring System (CMS) / Distributed Monitoring System (DMS); "
+                "Model/Catalog Number: " + "X" * 80)
+    long_event = "Mindray DS USA, Inc. 召回 " + "Y" * 120 + "（Z-0739-2027）"
+    con = sqlite3.connect(tmp_path / "radar.db")
+    con.execute("UPDATE observation SET title=? WHERE official_identifier='Z-0739-2027'", (long_obs,))
+    con.execute("UPDATE intel_event SET title=? WHERE event_id='ev_eafbccc4d0e4f7f8364abbc4'", (long_event,))
+    con.commit(); con.close()
+    html = EL.trace_page(q="Z-0739-2027")
+    assert long_obs[:90].rstrip() + "…" in html
+    assert long_event[:100].rstrip() + "…" in html
+    assert EL._clip_title("short title", 90) == "short title"
+
+
 def test_numeric_payload_id_is_not_confused_by_substring_coincidences(tmp_path, monkeypatch):
     """Real prod data 2026-12-29: 100425 also substring-matched a Crossref DOI (…2026.100425) and a dialysis product
     code (100425-10-DEX100). A pure FDA payload id must resolve by exact ids only, and only identifier-shaped

@@ -64,6 +64,12 @@ def _e(v: Any) -> str:
     return _html.escape("" if v is None else str(v), quote=True)
 
 
+def _clip_title(value: Any, limit: int) -> str:
+    """Trim a long title for the trace view and say honestly that it was cut."""
+    text = str(value or "")
+    return text if len(text) <= limit else text[:limit].rstrip() + "…"
+
+
 def _db_path() -> Path:
     root = os.environ.get("MEDRADAR_RADAR_DIR", "") or str(Path(__file__).resolve().parents[2] / "data" / "radar")
     return Path(root) / "radar.db"
@@ -443,11 +449,11 @@ def trace_page(q: str = "") -> str:
             adm_txt = (f"准入 {adm['tier']} / {adm['category']} / score {adm['score']} / decision {adm['decision']}" if adm else "无准入记录")
             steps.append((f"    {o['source']} · {o['official_identifier'] or o['source_record_id']}",
                           True,
-                          f"首次观察 {_when(o['first_observed_at'], zone=True)} · 官方发布 {o['published_at'] or '—'} · {adm_txt} · 标题：{str(o['title'] or '')[:90]}"))
+                          f"首次观察 {_when(o['first_observed_at'], zone=True)} · 官方发布 {o['published_at'] or '—'} · {adm_txt} · 标题：{_clip_title(o['title'], 90)}"))
     steps.append(("2 · 生成事件 intel_event", bool(events), f"命中 {len(events)} 条" if events else "未找到事件记录（观察存在但未生成事件，或编号只出现在观察 payload 中）"))
     for e in events[:6]:
         steps.append((f"    {e['event_id']} · {e['event_type']} · {e['status']}", True,
-                      f"首次发现 {_when(e['first_detected_at'], zone=True)} · 官方发布 {e['source_published_at'] or e['event_date'] or '—'} · {str(e['title'] or '')[:100]}"))
+                      f"首次发现 {_when(e['first_detected_at'], zone=True)} · 官方发布 {e['source_published_at'] or e['event_date'] or '—'} · {_clip_title(e['title'], 100)}"))
     steps.append(("3 · 进入每日精选 daily", bool(daily), ("命中日期：" + "、".join(d for d, _ in daily)) if daily else "未出现在任何一天每日精选（每日精选有篇幅/规则限制，完整记录请见 /event-library）"))
     for day, hits in daily:
         steps.append((f"    {day}", True, "；".join(hits[:3])))
