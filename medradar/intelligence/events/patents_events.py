@@ -88,9 +88,18 @@ def _connect(db: str | Path) -> sqlite3.Connection:
     return connection
 
 
-def collect(db: str | Path, *, limit: int = 400, since: str | None = None,
+def collect(db: str | Path, *, limit: int | None = None, since: str | None = None,
             company_filter: str | None = None) -> list[Event]:
-    """One event per (patent, real assignee). Read-only against the reference store."""
+    """One event per (patent, real assignee). Read-only against the reference store.
+
+    `limit=None` returns every eligible applicant row.  A top-N cap is not a
+    complete scan: measured 2026-12-30, the reference held 1,130 eligible rows
+    while the scheduled `LIMIT 400` window reached only 378 of the 413 events
+    already in radar.db; 35 older events sat outside it and kept a null
+    evidence publication date even after the writer was corrected.  Keep an
+    explicit limit available for callers that ask for a bounded sample, but
+    never make the scheduled lane silently starve older rows.
+    """
     marks = ",".join("?" * len(REAL_ASSIGNEE_TYPES))
     sql = (
         "SELECT p.patent_id, p.title, p.patent_date, a.organization, a.organization_norm "
@@ -104,8 +113,13 @@ def collect(db: str | Path, *, limit: int = 400, since: str | None = None,
     if company_filter:
         sql += " AND (a.organization LIKE ? OR a.organization_norm LIKE ?)"
         args.extend([f"%{company_filter}%", f"%{company_filter.upper()}%"])
-    sql += " ORDER BY p.patent_date DESC LIMIT ?"
-    args.append(limit)
+    # Stable tie-breakers make an explicit LIMIT deterministic as well.
+    sql += " ORDER BY p.patent_date DESC, p.patent_id DESC, a.organization DESC"
+    if limit is not None:
+        if limit <= 0:
+            return []
+        sql += " LIMIT ?"
+        args.append(limit)
 
     events: list[Event] = []
     connection = _connect(db)

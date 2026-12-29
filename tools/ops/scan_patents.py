@@ -118,7 +118,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="scan_patents")
     parser.add_argument("--store", default="", help="写入 radar.db（观测 + 事件，幂等）")
     parser.add_argument("--reference-db", default="/srv/medradar/reference_slim.db")
-    parser.add_argument("--limit", type=int, default=400)
+    parser.add_argument("--limit", type=int, default=None,
+                        help="optional bounded sample; omit to scan every eligible applicant row")
     parser.add_argument("--since", default="")
     parser.add_argument("--company", default="")
     parser.add_argument("--dry", action="store_true")
@@ -163,7 +164,7 @@ def main(argv: list[str] | None = None) -> int:
 
     with ObservationLedger(args.store) as ledger:
         ledger.ensure_source(SOURCE_ID, label="USPTO/Google Patents 授权（E 知识产权）",
-                             adapter_version="events/patents_events.py@162",
+                             adapter_version="events/patents_events.py@163-full-window",
                              cadence_hours=24, access_state="ENABLED",
                              access_reason="bulk patent table; incremental upstream currently 503")
         ledger.note_source_success(SOURCE_ID, run_id=run_id, observed_update=bool(counts["inserted"]))
