@@ -50,7 +50,12 @@ PAGE_SIZE = 200
 #: free key raises it to $1/day. Eight queries at two pages each is 16 requests (~$0.016), which
 #: leaves the shared budget for anything else on this host. A deeper lane needs the key.
 MAX_RESULTS_PER_SCOPE = 400
-WINDOW_OVERLAP_DAYS = 14
+#: Phase III (2026-12-29, source audit). The free OpenAlex tier is ~100 requests/day for the host IP and
+#: each day is 8 queries (one per QUERIES entry). A 14-day overlap alone is 112 requests, so every run spent
+#: its whole budget on days already covered, got 429 before reaching the watermark day, and the merged
+#: watermark (max of completed scope watermarks) never moved past 2026-12-09 — 991 consecutive failures.
+#: Two days of overlap is 16 requests, leaving 8/day for new days: a 21-day backlog drains in ~3 runs.
+WINDOW_OVERLAP_DAYS = 2
 
 #: Days per scope. Measured 2026-12-05 on the four shipped queries: a **90-day** window holds
 #: 4,721 / 4,932 / 8,997 / 8,343 works, and the free API returns **200 of them** with
@@ -110,14 +115,25 @@ class OpenAlexAdapter:
         """
         # `_window` returns ISO strings, not dates - it exists to build the query parameter.
         start, end = self._window(ctx)
-        scopes: list[Scope] = []
+        days: list[date] = []
         day = date.fromisoformat(start)
         last = date.fromisoformat(end)
         while day <= last:
-            for query in self.queries:
-                scopes.append(Scope(f"query:{query['id']}:{day.isoformat()}"))
+            days.append(day)
             day += timedelta(days=WINDOW_DAYS)
-        return scopes
+        # Phase III (2026-12-29): put days at/after the watermark first. The engine merges the watermark as
+        # max(watermark_before, completed scope watermarks); with the old ascending order a rate-limited run
+        # only ever completed the overlap days (<= watermark_before), so the watermark could never advance.
+        wm = normalize_moment(ctx.watermark)[0] if ctx.watermark else None
+        wm_day = None
+        if wm:
+            try:
+                wm_day = date.fromisoformat(wm[:10])
+            except ValueError:
+                wm_day = None
+        if wm_day is not None:
+            days = [d for d in days if d >= wm_day] + [d for d in days if d < wm_day]
+        return [Scope(f"query:{query['id']}:{d.isoformat()}") for d in days for query in self.queries]
 
     def _window(self, ctx: CollectContext) -> tuple[str, str]:
         end = utc_today()
