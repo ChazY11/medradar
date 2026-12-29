@@ -997,3 +997,9 @@ def test_my_radar_mobile_banner_buttons_are_44px_and_external_links_use_noreferr
     assert ".mr-banner .mr-btn{min-height:44px}" in assets.STYLE
     assert "noopener noreferrer nofollow" in assets.SCRIPT
     assert "noopener nofollow" not in assets.SCRIPT
+
+
+def test_payload_carries_identifier_for_safety_list():
+    it = {'event_id': 'e1', 'kind': 'regulatory', 'title': 'FDA 召回：Mindray DS USA — BeneVision', 'summary': '软件设计', 'company': 'Mindray DS USA', 'importance': 5, 'identifier': 'recall:Z-0739-2027'}
+    p = mr.build_payload(date='2026-12-29', shown=[it], day_total=1, visible_total=1, only='', dates=['2026-12-29'])
+    assert p['items'][0]['identifier'] == 'recall:Z-0739-2027'
