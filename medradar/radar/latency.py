@@ -21,6 +21,7 @@ is absent is worse than one that prints a dash.
 """
 from __future__ import annotations
 
+import json
 import sqlite3
 from datetime import datetime, timedelta, timezone
 from statistics import median
@@ -77,6 +78,16 @@ def _declared_offsets() -> dict[str, int]:
     return dict(SOURCE_TZ)
 
 
+def _fpds_last_modified_lower_bound(extra_json: object) -> bool:
+    """A negative against this explicit, timezone-aware source timestamp is not a clock bug."""
+    try:
+        extra = json.loads(str(extra_json or "{}"))
+    except (TypeError, ValueError):
+        return False
+    return (isinstance(extra, dict)
+            and extra.get("latency_basis") == "lower_bound_from_fpds_last_modified")
+
+
 def summary(db: str | Any, *, top_sources: int = 4) -> dict[str, Any]:
     """The latency picture for one ledger. Never raises for a missing file or table."""
     try:
@@ -85,9 +96,11 @@ def summary(db: str | Any, *, top_sources: int = 4) -> dict[str, Any]:
         return {"available": False, "reason": "ledger not readable"}
     connection.row_factory = sqlite3.Row
     try:
+        columns = {str(col[1]) for col in connection.execute("PRAGMA table_info(intel_event)")}
+        extra_select = ", extra_json" if "extra_json" in columns else ""
         rows = connection.execute(
             "SELECT source_id, source_published_at, event_date, first_detected_at, discovery_phase"
-            " FROM intel_event").fetchall()
+            f"{extra_select} FROM intel_event").fetchall()
     except sqlite3.Error:
         return {"available": False, "reason": "intel_event not readable"}
     finally:
@@ -97,6 +110,7 @@ def summary(db: str | Any, *, top_sources: int = 4) -> dict[str, Any]:
     backfill: list[float] = []
     negatives = 0
     corrected: list[dict[str, Any]] = []
+    after_detection: list[dict[str, Any]] = []
     offsets = _declared_offsets()
     per_source: dict[str, list[float]] = {}
     for row in rows:
@@ -116,6 +130,15 @@ def summary(db: str | Any, *, top_sources: int = 4) -> dict[str, Any]:
                                   "corrected_hours": round(hours + float(offset), 2),
                                   "offset_hours": offset})
                 hours = hours + float(offset)
+            elif (str(row["source_id"]) == "usaspending_procurement"
+                  and "extra_json" in row.keys()
+                  and _fpds_last_modified_lower_bound(row["extra_json"])):
+                # FPDS last_modified is a record timestamp, not an immutable disclosure time. A later source
+                # revision can legitimately be after our first capture; it is not a clock disagreement and it
+                # still cannot be used to claim a negative (sub-zero) discovery latency.
+                after_detection.append({"source": str(row["source_id"]), "raw_hours": round(hours, 2),
+                                        "basis": "lower_bound_from_fpds_last_modified"})
+                continue
             else:
                 negatives += 1
                 continue
@@ -141,6 +164,8 @@ def summary(db: str | Any, *, top_sources: int = 4) -> dict[str, Any]:
         # 纠正过的旧行必须报出来（回了多少条、原始值是多少），否则「页面上的中位变了」无法解释。
         "corrected": corrected,
         "corrected_rows": len(corrected),
+        "source_timestamps_after_detection": after_detection,
+        "source_timestamps_after_detection_rows": len(after_detection),
         "fastest_sources": fastest,
     }
 
@@ -222,6 +247,10 @@ def block(db: str | Any) -> str:
     negatives = int(data.get("clock_disagreements") or 0)
     negative_note = (f' · <span class="muted">{negatives} 条时钟不一致（负时延，不计入中位）</span>'
                      if negatives else "")
+    after_detection = int(data.get("source_timestamps_after_detection_rows") or 0)
+    if after_detection:
+        negative_note += (f' · <span class="muted">{after_detection} 条来源记录修改时间晚于首次观测'
+                          '（FPDS last_modified 下界，不是时钟故障；不计入中位）</span>')
     # 纠正过的旧行也要说出口：中位里进了几条、按哪个偏移纠正的。不报出来，读者无法解释这一格与上次的差别。
     corrected = int(data.get("corrected_rows") or 0)
     if corrected:
