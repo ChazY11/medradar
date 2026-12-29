@@ -99,6 +99,55 @@ DEFAULT_PAGES: tuple[tuple[str, str], ...] = (
 )
 
 
+#: The radar web service's cgroup. `memory.high` is its soft ceiling; when
+#: MemoryCurrent sits close to it the kernel is already reclaiming on allocations.
+#: On 2026-12-30 the timer ran during a rotating-IP crawl and both uvicorn workers
+#: were respawned inside the run while MemoryCurrent stayed near 96% of high.
+DEFAULT_WEB_MEMORY_CGROUP = "/sys/fs/cgroup/system.slice/medradar-radar-web.service"
+
+
+def _read_cgroup_number(path: Path) -> int | None:
+    """Read one integer cgroup v2 file; 'max', missing or malformed means unknown."""
+    try:
+        text = path.read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+    if not text or text == "max":
+        return None
+    try:
+        return int(text)
+    except ValueError:
+        return None
+
+
+def pressure_reason(memory_cgroup: str | Path = DEFAULT_WEB_MEMORY_CGROUP,
+                    ratio: float = 0.85) -> str | None:
+    """Return why this warm tick should yield the machine to readers, or None.
+
+    Warm-up is an optimisation for the next reader. It must not push the web
+    workers over their memory ceiling while they are already serving traffic.
+    The gate is read-only and fails open: no cgroup, no numeric ceiling, a
+    disabled ratio (<= 0) or an unreadable file all mean 'go ahead and warm'.
+    """
+    if ratio <= 0:
+        return None
+    root = Path(memory_cgroup)
+    current = _read_cgroup_number(root / "memory.current")
+    if current is None:
+        return None
+    ceiling = _read_cgroup_number(root / "memory.high")
+    if ceiling is None:
+        ceiling = _read_cgroup_number(root / "memory.max")
+    if ceiling is None or ceiling <= 0:
+        return None
+    used = current / ceiling
+    if used < ratio:
+        return None
+    return (f"web memory {current / 1048576:.0f}MB is {used:.0%} of ceiling "
+            f"{ceiling / 1048576:.0f}MB (threshold {ratio:.0%}); "
+            "skipping warm-up so readers keep the machine")
+
+
 def daily_pages() -> tuple[tuple[str, str], ...]:
     """The brief is the most-read page: measured cold /daily 15.1 s, /daily/<date> 11.8 s on 2 vCPU.
 
@@ -203,7 +252,28 @@ def main(argv: list[str] | None = None) -> int:
     # already-warm worker and pays the cold render on the other. --check stays single-pass (serial, honest).
     parser.add_argument("--repeat", type=int, default=2,
                         help="warm passes per run (default 2 for the two uvicorn workers; --check uses 1)")
+    # 2026-12-30: during the rotating-IP crawl the periodic warm pushed the web
+    # workers to memory.high and both were respawned mid-run. A warm tick that
+    # skips under pressure costs only a cold page later; one that starves the
+    # readers costs availability. --check measures latency and is never skipped.
+    parser.add_argument("--memory-cgroup",
+                        default=os.environ.get("MEDRADAR_WARM_WEB_CGROUP") or DEFAULT_WEB_MEMORY_CGROUP,
+                        help="web service cgroup watched for memory pressure")
+    parser.add_argument("--pressure-ratio", type=float, default=0.85,
+                        help="skip warm when memory.current reaches this fraction of memory.high; 0 disables")
+    parser.add_argument("--ignore-pressure", action="store_true",
+                        help="warm even when the memory guard would skip")
     args = parser.parse_args(argv)
+
+    if not args.check and not args.ignore_pressure:
+        reason = pressure_reason(args.memory_cgroup, args.pressure_ratio)
+        if reason:
+            if args.json:
+                print(json.dumps({"skipped": reason, "pages": [], "budget": args.budget},
+                                 ensure_ascii=False, indent=2))
+            else:
+                print(f"  [skip] {reason}")
+            return 0
 
     auth = ""
     if args.auth_file:
