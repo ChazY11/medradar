@@ -635,7 +635,10 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                 expected = int(spec_conn.execute(
                     f"SELECT COALESCE(SUM(specs), 0) FROM spec_counts WHERE identifier IN ({marks})",
                     submissions).fetchone()[0] or 0)
-                match = re.search(r"<b>([\d,]+)</b>\s*<span>规格条目</span>", device_html)
+                # Round 38: the device one-liner replaced the old spec card. Production markup is now「<b>221</b> 条规格。」;
+                # the stale card regex found nothing and reported three false "页面上没解析到规格卡" mismatches.
+                match = (re.search(r"<b>([\d,]+)</b>\s*<span>规格条目</span>", device_html)
+                         or re.search(r"<b>([\d,]+)</b>\s*条规格", device_html))
                 got = _num(match.group(1)) if match else None
                 checks.append({"group": f"/device · {di}", "quantity": "规格条目",
                                "page": got, "store": expected, "ok": got == expected,
