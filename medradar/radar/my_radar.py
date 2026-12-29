@@ -476,6 +476,8 @@ def build_payload(*, date: str, shown: Sequence[Mapping[str, Any]], day_total: i
             "title": str(item.get("title") or ""), "summary": str(item.get("summary") or ""),
             "analysis": str(item.get("analysis") or ""), "unknown": str(item.get("unknown") or ""),
             "published_raw": str(item.get("published_raw") or ""), "url": url, "sources": sources,
+            # PHASE III (2026-12-29): the safety list must show the recall / event identifier (Z-0739-2027).
+            "identifier": str(item.get("identifier") or ""),
             "domain_ids": domain_ids, "tech_ids": tech_ids, "tech_labels": tech_labels,
             "technology_ids_001a": tech_a_ids, "technology_labels_001a": tech_a_labels,
             "product_ids": product_ids_for_text(text),

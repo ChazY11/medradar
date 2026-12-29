@@ -162,3 +162,37 @@ def test_a_city_word_cannot_be_the_pma_group_match():
     assert "不是这一个实体的精确统计" in html
     from medradar.radar.pages import _pma_distinctive_token
     assert _pma_distinctive_token("Shenzhen Comen Medical Instruments Co., Ltd.") != "SHENZHEN"
+
+
+def test_company_510k_linkage_matches_normalised_applicant_only(tmp_path, monkeypatch):
+    """P0 2026-12-29: K250854 belongs to Shenzhen Comen Medical Instruments (radar 510(k) observation) while
+    udi_premarket has no row; a Shenzhen-prefixed other applicant (OrbusNeich) must not match."""
+    import json, sqlite3
+    con = sqlite3.connect(tmp_path / "radar.db")
+    con.execute("CREATE TABLE observation (observation_id TEXT, source TEXT, source_record_id TEXT, official_identifier TEXT, source_url TEXT, latest_version_id TEXT)")
+    con.execute("CREATE TABLE observation_version (version_id TEXT, payload TEXT)")
+    rows = [
+        ("K250854", "Shenzhen Comen Medical Instruments Co.,Ltd", "Multi-parameter Patient Monitor (N10); (N12); (N15)"),
+        ("K191106", "Shenzhen Comen Medical Instruments Co.,Ltd", "C50 and C80 Multi-parameter Patient Monitor"),
+        ("P200041X", "OrbusNeich Medical (Shenzhen) Co., Ltd.", "Scoreflex NC Scoring PTCA Catheter"),
+    ]
+    for i, (k, applicant, device) in enumerate(rows):
+        payload = json.dumps({"k_number": k, "applicant": applicant, "device_name": device, "decision_date": "2025-12-17", "product_code": "MHX"})
+        con.execute("INSERT INTO observation VALUES (?,?,?,?,?,?)", (f"o{i}", "openfda_device", f"510k:{k}", k, "https://example.test", f"v{i}"))
+        con.execute("INSERT INTO observation_version VALUES (?,?)", (f"v{i}", payload))
+    con.commit(); con.close()
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    from medradar.radar import pages as P
+    P._RADAR_510K_CACHE["index"] = None
+    got = P._company_510k("Shenzhen Comen Medical Instruments Co., Ltd.")
+    assert set(got) == {"K250854", "K191106"}
+    assert "P200041X" not in got
+    assert P._company_510k("OrbusNeich Medical (Shenzhen) Co., Ltd.") == {"P200041X": got.get("P200041X") or P._company_510k("OrbusNeich Medical (Shenzhen) Co., Ltd.")["P200041X"]}
+
+
+def test_company_page_renders_510k_block():
+    html = company_page(data={"found": True, "company_name": "Shenzhen Comen Medical Instruments Co., Ltd.",
+                              "k510_count": 2, "k510_recent": [
+                                  {"k_number": "K250854", "device_name": "Multi-parameter Patient Monitor", "decision_date": "2025-12-17", "product_code": "MHX"}],
+                              "pma": {"count": 0, "recent": [], "method": None}, "pma_gap": "no_pma_for_this_applicant"})
+    assert "1c · 510(k) 批文" in html and "K250854" in html and "规范化后完全一致" in html

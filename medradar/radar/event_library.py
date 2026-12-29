@@ -19,6 +19,28 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
+from datetime import datetime as _datetime, timedelta as _timedelta, timezone as _timezone
+
+_CST = _timezone(_timedelta(hours=8))
+
+
+def _when(value: Any, *, zone: bool = False) -> str:
+    """A timestamp a reader can compare with the rest of the page: Beijing time, minute precision.
+
+    Raw DB values are UTC ISO strings like 2026-12-25T08:36:39+00:00; the brief shows Beijing dates elsewhere,
+    so the detail/trace pages convert instead of printing the raw offset. Date-only values pass through.
+    """
+    s = str(value or "").strip()
+    if not s:
+        return "—"
+    try:
+        d = _datetime.fromisoformat(s.replace("Z", "+00:00"))
+    except ValueError:
+        return s[:19]
+    if d.tzinfo is None:
+        return d.strftime("%Y-%m-%d %H:%M")
+    d = d.astimezone(_CST)
+    return d.strftime("%Y-%m-%d %H:%M") + ("（北京时间）" if zone else "")
 
 _EVENT_TYPE_LABEL = {
     "safety_event": "安全事件", "regulatory_approval": "批文/获批", "patent": "专利",
@@ -153,7 +175,7 @@ def events_page(q: str = "", source: str = "", kind: str = "", days: int = 0, pa
         summ = (str(r["summary"] or "") or "").replace("\n", " ")[:180]
         cards.append(
             '<article class="card" style="margin:10px 0;padding:12px 14px">'
-            f'<div class="small muted">{_e(typ)} · {_e(src)} · 首次发现 {_e(str(r["first_detected_at"] or "")[:19])}'
+            f'<div class="small muted">{_e(typ)} · {_e(src)} · 首次发现 {_e(_when(r["first_detected_at"]))}'
             f' · 官方发布 {_e(str(r["source_published_at"] or r["event_date"] or "—")[:10])}</div>'
             f'<h3 style="margin:4px 0;font-size:16px"><a href="/event-library/{_e(r["event_id"])}">{_e(r["title"])}</a></h3>'
             + (f'<p class="small" style="margin:2px 0">{_e(summ)}</p>' if summ else "")
@@ -186,27 +208,54 @@ def events_page(q: str = "", source: str = "", kind: str = "", days: int = 0, pa
 
 
 def _match_observations(con: sqlite3.Connection, token: str) -> list[sqlite3.Row]:
+    """Find observations by official identifier / record id / title, then (for pure numbers only) FDA payload ids.
+
+    Performance (2026-12-29): the first version always ran one JOIN over all 109,839 observation_version rows with
+    json_extract(payload) - 1.4-2.1 s per call, multiplied by every related identifier, and production
+    /event-library/trace took 22-70 s. The official identifier is indexed (2 ms) and the payload ids only exist on
+    openfda_recall rows (6,952 of 100,904), so numeric tokens are the only ones that touch payload, restricted to
+    that source (0.65 s); everything else never joins observation_version.
+    """
+    cols = "observation_id, source, source_record_id, record_type, official_identifier, title, source_url, first_observed_at, published_at"
     like = "%" + token.replace("%", "").replace("_", "") + "%"
     rows: list[sqlite3.Row] = []
+    seen: set[str] = set()
+
+    def add(found: list[sqlite3.Row]) -> None:
+        for r in found:
+            oid = str(r["observation_id"])
+            if oid not in seen and len(rows) < 12:
+                seen.add(oid)
+                rows.append(r)
+
+    numeric = token.isdigit() and len(token) >= 4
     try:
-        rows = con.execute(
-            "SELECT o.observation_id, o.source, o.source_record_id, o.record_type, o.official_identifier, o.title,"
-            " o.source_url, o.first_observed_at, o.published_at FROM observation o"
-            " JOIN observation_version v ON v.version_id = o.latest_version_id"
-            " WHERE o.official_identifier = ? OR o.source_record_id LIKE ? OR o.title LIKE ?"
-            " OR json_extract(v.payload, '$.cfres_id') = ? OR json_extract(v.payload, '$.res_event_number') = ?"
-            " LIMIT 12", (token, like, like, token, token)).fetchall()
+        add(con.execute(f"SELECT {cols} FROM observation WHERE official_identifier = ? LIMIT 12", (token,)).fetchall())
+        if not numeric:
+            # Substring search is for names / recall numbers (Z-0739-2027, K250854, ev_...). A pure number is an FDA
+            # payload id (cfres_id / res_event_number): LIKE '%100425%' also matched a Crossref DOI
+            # (10.1016/j.apro.2026.100425) and a dialysis product code (100425-10-DEX100) - unrelated records.
+            add(con.execute(f"SELECT {cols} FROM observation WHERE source_record_id LIKE ? LIMIT 12", (like,)).fetchall())
+            if len(rows) < 12:
+                add(con.execute(f"SELECT {cols} FROM observation WHERE title LIKE ? LIMIT 12", (like,)).fetchall())
     except Exception:
         try:
-            rows = con.execute(
-                "SELECT observation_id, source, source_record_id, record_type, official_identifier, title,"
-                " source_url, first_observed_at, published_at FROM observation"
-                " WHERE official_identifier = ? OR source_record_id LIKE ? OR title LIKE ? LIMIT 12",
-                (token, like, like)).fetchall()
+            add(con.execute(f"SELECT {cols} FROM observation WHERE official_identifier = ? OR source_record_id LIKE ? OR title LIKE ? LIMIT 12",
+                            (token, like, like)).fetchall())
         except Exception:
-            rows = []
-    return rows
-
+            return rows
+    if len(rows) < 12 and numeric:
+        try:
+            add(con.execute(
+                "SELECT o.observation_id, o.source, o.source_record_id, o.record_type, o.official_identifier, o.title,"
+                " o.source_url, o.first_observed_at, o.published_at FROM observation o"
+                " JOIN observation_version v ON v.version_id = o.latest_version_id"
+                " WHERE o.source = 'openfda_recall'"
+                " AND (json_extract(v.payload, '$.cfres_id') = ? OR json_extract(v.payload, '$.res_event_number') = ?)"
+                " LIMIT 12", (token, token)).fetchall())
+        except Exception:
+            pass
+    return rows[:12]
 
 def _match_events(con: sqlite3.Connection, token: str) -> list[sqlite3.Row]:
     like = "%" + token.replace("%", "").replace("_", "") + "%"
@@ -242,6 +291,48 @@ def _daily_hits(token: str) -> list[tuple[str, list[str]]]:
     return out
 
 
+def _related_tokens(token: str, obs: list[sqlite3.Row], events: list[sqlite3.Row]) -> list[str]:
+    """Identifiers reachable from a matched record.
+
+    Real Chrome experience (2026-12-29): clicking "追踪此事件编号" on a detail page queries q=ev_..., but the daily
+    brief item carries a different event_id and the observation row is keyed by the recall number. Tracing the
+    event id alone therefore said "未进每日精选" for an event that was in the 2026-12-29 brief. A matched record
+    names its identifiers (observation.official_identifier / source_record_id, event title / evidence quote);
+    follow those so every layer is checked by the numbers that actually join them. Correspondence only - no
+    entity merging is implied.
+
+    Only identifier-shaped tokens are followed: a DOI or a free-text company name is a search hit, not a key that
+    joins records (100425 also substring-matched a Crossref DOI and a product code).
+    """
+    import re as _re
+    ident = _re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{3,}$")
+
+    def looks_like_id(value: str) -> bool:
+        return bool(ident.match(value)) and not value.lower().startswith("doi")
+
+    if not looks_like_id(token):
+        return []
+    out: list[str] = []
+
+    def add(value: Any) -> None:
+        text = str(value or "").strip()
+        if looks_like_id(text) and text.lower() != token.lower() and text not in out:
+            out.append(text)
+
+    for o in obs:
+        add(o["official_identifier"])
+        sr = str(o["source_record_id"] or "")
+        if ":" in sr:
+            add(sr.split(":", 1)[1])
+    for e in events:
+        blob = str(e["title"] or "") + " " + str(e["evidence_json"] or "")
+        for m in _re.findall(r"[A-Z]{1,3}-\d{3,6}(?:-\d{3,6})+", blob):
+            add(m)
+        for m in _re.findall(r"(?:product_res_number|recall_number|res_event_number|cfres_id|k_number|pma_number)[:=]([A-Za-z0-9-]{4,})", blob):
+            add(m)
+    return out[:4]
+
+
 def trace_page(q: str = "") -> str:
     """Layer: audit trace for any number (recall no / event id / cfres id) through store → admission → event → daily."""
     from .pages import layout
@@ -258,10 +349,23 @@ def trace_page(q: str = "") -> str:
     if con is None:
         body = '<h1>编号追踪</h1><div class="gap">radar.db 暂时无法读取——此结果不代表事件不存在。</div>'
         return layout(title="事件编号追踪 · MedRadar", body=body, active="daily")
+    related: list[str] = []
     try:
-        obs = _match_observations(con, token)
-        events = _match_events(con, token)
-        admissions = {}
+        obs = list(_match_observations(con, token))
+        events = list(_match_events(con, token))
+        related = _related_tokens(token, obs, events)
+        seen_o = {str(o["observation_id"]) for o in obs}
+        seen_e = {str(e["event_id"]) for e in events}
+        for t in related:
+            for o in _match_observations(con, t):
+                if str(o["observation_id"]) not in seen_o:
+                    seen_o.add(str(o["observation_id"]))
+                    obs.append(o)
+            for e in _match_events(con, t):
+                if str(e["event_id"]) not in seen_e:
+                    seen_e.add(str(e["event_id"]))
+                    events.append(e)
+        admissions: dict[str, Any] = {}
         for o in obs[:12]:
             try:
                 admissions[o["observation_id"]] = con.execute(
@@ -271,8 +375,17 @@ def trace_page(q: str = "") -> str:
                 pass
     finally:
         con.close()
-    daily = _daily_hits(token)
+    daily_map: dict[str, list[str]] = {}
+    for src in [token] + related:
+        for day, hits in _daily_hits(src):
+            bucket = daily_map.setdefault(day, [])
+            for h in hits:
+                if h not in bucket:
+                    bucket.append(h)
+    daily = sorted(daily_map.items())
     steps = []
+    if related:
+        steps.append(("关联编号", True, "由命中记录解析出：" + "、".join(related) + "；以下各层按这些编号一并核对（只做编号对应，不合并实体）"))
     steps.append(("1 · 采集入库 observation", bool(obs), f"命中 {len(obs)} 条" if obs else "未找到匹配的观察记录（可能未采集、编号写法不同，或不在本库范围）"))
     if obs:
         for o in obs[:6]:
@@ -280,11 +393,11 @@ def trace_page(q: str = "") -> str:
             adm_txt = (f"准入 {adm['tier']} / {adm['category']} / score {adm['score']} / decision {adm['decision']}" if adm else "无准入记录")
             steps.append((f"    {o['source']} · {o['official_identifier'] or o['source_record_id']}",
                           True,
-                          f"首次观察 {str(o['first_observed_at'] or '')[:19]} · 官方发布 {o['published_at'] or '—'} · {adm_txt} · 标题：{str(o['title'] or '')[:90]}"))
+                          f"首次观察 {_when(o['first_observed_at'], zone=True)} · 官方发布 {o['published_at'] or '—'} · {adm_txt} · 标题：{str(o['title'] or '')[:90]}"))
     steps.append(("2 · 生成事件 intel_event", bool(events), f"命中 {len(events)} 条" if events else "未找到事件记录（观察存在但未生成事件，或编号只出现在观察 payload 中）"))
     for e in events[:6]:
         steps.append((f"    {e['event_id']} · {e['event_type']} · {e['status']}", True,
-                      f"首次发现 {str(e['first_detected_at'] or '')[:19]} · 官方发布 {e['source_published_at'] or e['event_date'] or '—'} · {str(e['title'] or '')[:100]}"))
+                      f"首次发现 {_when(e['first_detected_at'], zone=True)} · 官方发布 {e['source_published_at'] or e['event_date'] or '—'} · {str(e['title'] or '')[:100]}"))
     steps.append(("3 · 进入每日精选 daily", bool(daily), ("命中日期：" + "、".join(d for d, _ in daily)) if daily else "未出现在任何一天每日精选（每日精选有篇幅/规则限制，完整记录请见 /event-library）"))
     for day, hits in daily:
         steps.append((f"    {day}", True, "；".join(hits[:3])))
@@ -303,7 +416,6 @@ def trace_page(q: str = "") -> str:
             ' <a class="chip" href="/event-library">回完整事件库</a></form>'
             + rows + ev_links)
     return layout(title=f"编号追踪 {token} · MedRadar", body=body, active="daily")
-
 
 def event_detail_page(event_id: str) -> str | None:
     from .pages import layout
@@ -330,8 +442,8 @@ def event_detail_page(event_id: str) -> str | None:
             f'<tr><th>类型 / 来源</th><td>{_e(_EVENT_TYPE_LABEL.get(str(r.get("event_type")), r.get("event_type")))} · {_e(_SOURCE_LABEL.get(str(r.get("source_id")), r.get("source_id")))}</td></tr>'
             f'<tr><th>事件日期</th><td>{_e(r.get("event_date"))}</td></tr>'
             f'<tr><th>官方发布</th><td>{_e(r.get("source_published_at"))}</td></tr>'
-            f'<tr><th>MedRadar 首次发现</th><td>{_e(r.get("first_detected_at"))}</td></tr>'
-            f'<tr><th>最后核实</th><td>{_e(r.get("last_verified_at"))}</td></tr>'
+            f'<tr><th>MedRadar 首次发现</th><td>{_e(_when(r.get("first_detected_at"), zone=True))}</td></tr>'
+            f'<tr><th>最后核实</th><td>{_e(_when(r.get("last_verified_at"), zone=True))}</td></tr>'
             '</tbody></table>'
             + (f'<h3>原始证据</h3><ul>{evid}</ul>' if evid else "")
             + f'<p class="small muted"><a href="/event-library/trace?q={quote(str(r.get("event_id") or ""))}">追踪此事件编号 →</a> · <a href="/event-library">回完整事件库</a></p></div>')

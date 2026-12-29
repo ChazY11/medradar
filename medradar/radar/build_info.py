@@ -30,6 +30,21 @@ def _radar_root() -> Path:
     return Path(os.environ.get("MEDRADAR_RADAR_ROOT") or "/srv/medradar/radar")
 
 
+def _newest_source_mtime(release: Path) -> float | None:
+    """Newest mtime among the release's own .py files (skipping __pycache__); None when there is none."""
+    newest: float | None = None
+    for path in release.rglob("*.py"):
+        if "__pycache__" in path.parts:
+            continue
+        try:
+            stamp = path.stat().st_mtime
+        except OSError:
+            continue
+        if newest is None or stamp > newest:
+            newest = stamp
+    return newest
+
+
 def read(*, root: Path | None = None, now: float | None = None) -> dict[str, Any]:
     """The stamp, the release age, and the last recorded consistency check."""
     base = root or _radar_root()
@@ -44,7 +59,12 @@ def read(*, root: Path | None = None, now: float | None = None) -> dict[str, Any
     try:
         target = (base / "app").resolve()
         out["release"] = target.name
-        out["age_seconds"] = stamp - target.stat().st_mtime
+        # PHASE III (2026-12-29, real Chrome experience): the release directory's mtime only moves when an entry is
+        # created, so file-level hot deploys (cp + restart) left the footer saying "部署 7 天前" for code written
+        # minutes ago. deploy_stamp.py --check already measures the newest source mtime; the footer now uses the
+        # same subject. No readable .py falls back to the directory mtime.
+        newest = _newest_source_mtime(target)
+        out["age_seconds"] = stamp - (newest if newest is not None else target.stat().st_mtime)
     except OSError:
         pass
     state_file = Path(os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar") / "deploy_state.json"

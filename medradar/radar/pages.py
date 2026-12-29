@@ -9840,6 +9840,22 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
         if official_rows
         else gap_note(data.get("official_gap") or "officials_not_imported", where=str(name)))
 
+    _k510_rows = data.get("k510_recent") or []
+    if _k510_rows:
+        _k510_tr = "".join(
+            f'<tr><td><a href="/answer?q={quote(str(k.get("k_number") or ""))}">{esc(str(k.get("k_number") or ""))}</a></td>'
+            f'<td>{esc(str(k.get("device_name") or "")[:80])}</td>'
+            f'<td>{esc(str(k.get("decision_date") or "")[:10])}</td>'
+            f'<td>{esc(str(k.get("product_code") or ""))}</td></tr>'
+            for k in _k510_rows if isinstance(k, dict))
+        _k510_block = (
+            '<h3 id="s1c">1c · 510(k) 批文（雷达 FDA 观测库）</h3>'
+            f'<p class="muted small">来源：radar.db 的 openFDA 510(k) 观测，按<b>申请人名称规范化后完全一致</b>匹配本公司名'
+            f'（共 {int(data.get("k510_count") or len(_k510_rows))} 件，列出最近 {len(_k510_rows)} 件；批文号可点开查详情）。</p>'
+            '<div class="card"><table><thead><tr><th>K 号</th><th>器械</th><th>批准日</th><th>产品码</th></tr></thead>'
+            '<tbody>' + _k510_tr + '</tbody></table></div>')
+    else:
+        _k510_block = ""
     _pma = data.get("pma") or {}
     pma_share_note = ""
     if _pma.get("share") is not None and _pma.get("library_total"):
@@ -10059,6 +10075,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
 「补遗」是批准之后的一次变更申请，同一个 PMA 号下会有很多条。</p>
 {pma_share_note}
 {pma_html}
+{_k510_block}
 
 <h2>2 · 它在哪些技术方向上有公开证据</h2>
 <p class="muted small">来自科技地图：每个方向一条，点进去看具体出处。</p>
@@ -11366,6 +11383,68 @@ def _pma_distinctive_token(name: str) -> str:
     return ""
 
 
+_RADAR_510K_CACHE: dict[str, Any] = {"path": "", "index": None}
+
+
+def _norm_company_name(value: Any) -> str:
+    import re as _re
+    return _re.sub(r"[^A-Za-z0-9]+", "", str(value or "")).upper()
+
+
+def _radar_510k_index() -> dict[str, dict[str, dict[str, Any]]]:
+    """PHASE III (2026-12-29): udi_premarket is a stale 20,112-row slice (only 5,634 submission numbers) and has no
+    K250854 for Shenzhen Comen. The radar DB holds the openFDA 510(k) observations. Index them by normalised
+    applicant (punctuation/spacing-insensitive, exact after normalisation — no first-word matching)."""
+    import json as _json
+    import os as _os
+    import sqlite3 as _sqlite3
+    from pathlib import Path as _Path
+    root = _os.environ.get("MEDRADAR_RADAR_DIR", "") or str(_Path(__file__).resolve().parents[2] / "data" / "radar")
+    db = _Path(root) / "radar.db"
+    key = str(db)
+    if _RADAR_510K_CACHE["index"] is not None and _RADAR_510K_CACHE["path"] == key:
+        return _RADAR_510K_CACHE["index"]
+    idx: dict[str, dict[str, dict[str, Any]]] = {}
+    try:
+        if db.is_file():
+            con = _sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=5)
+            try:
+                rows = con.execute(
+                    "SELECT o.official_identifier, o.source_url, v.payload FROM observation o"
+                    " JOIN observation_version v ON v.version_id = o.latest_version_id"
+                    " WHERE o.source = 'openfda_device' AND o.source_record_id LIKE '510k:%'").fetchall()
+            finally:
+                con.close()
+            for ident, url, payload in rows:
+                try:
+                    d = _json.loads(payload) if isinstance(payload, str) else (payload or {})
+                except Exception:
+                    continue
+                if not isinstance(d, dict):
+                    continue
+                k = str(d.get("k_number") or ident or "").strip().upper()
+                norm = _norm_company_name(d.get("applicant"))
+                if not k or not norm:
+                    continue
+                idx.setdefault(norm, {})[k] = {
+                    "k_number": k,
+                    "device_name": str(d.get("device_name") or ""),
+                    "decision_date": str(d.get("decision_date") or ""),
+                    "product_code": str(d.get("product_code") or ""),
+                    "applicant": str(d.get("applicant") or ""),
+                    "source_url": str(url or ""),
+                }
+    except Exception:  # noqa: BLE001 - absent radar DB is an empty index, never a page error
+        idx = {}
+    _RADAR_510K_CACHE["path"] = key
+    _RADAR_510K_CACHE["index"] = idx
+    return idx
+
+
+def _company_510k(company_name: str) -> dict[str, dict[str, Any]]:
+    return _radar_510k_index().get(_norm_company_name(company_name), {})
+
+
 def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any],
                   duns: str = "") -> dict[str, Any]:
     """Everything the company page shows, in one place, with each absence named."""
@@ -11481,6 +11560,18 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any],
     out["clearances"] = scalar(
         "SELECT COUNT(DISTINCT submission_number) FROM udi_premarket WHERE labeler_duns = ?",
         (duns,))
+    # PHASE III (2026-12-29, P0 科曼): udi_premarket lacks K250854 (and most recent 510(k)s). Add 510(k)
+    # clearances from the radar DB's openFDA 510(k) observations where the normalised applicant equals the
+    # normalised company name (Shenzhen Comen ... Co.,Ltd == Co., Ltd.). Count and list stay traceable to K numbers.
+    _k510 = {}
+    try:
+        _k510 = _company_510k(name)
+    except Exception:  # noqa: BLE001
+        _k510 = {}
+    if _k510:
+        out["k510_count"] = len(_k510)
+        out["k510_recent"] = sorted(_k510.values(), key=lambda x: str(x.get("decision_date") or ""), reverse=True)[:10]
+        out["clearances"] = max(int(out.get("clearances") or 0), len(_k510))
     # "0 批文" here means "no 510(k) in our table carries this DUNS", not "this company has no clearances".
     # We hold no independent 510(k) applicant index to check that against, so the distinction cannot be
     # resolved - only stated. Measured on AMERICAN BREAST CARE, L.P.: 40 registered devices, 0 linked.

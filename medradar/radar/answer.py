@@ -15,6 +15,7 @@ company finds hundreds. Each lane therefore reports what it searched and how muc
 
 from __future__ import annotations
 
+import json
 from typing import Any, Mapping
 
 from . import quiet
@@ -101,6 +102,39 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
                                         "href": f"/device?q={_q(number)}"})
                 except Exception as error:  # noqa: BLE001
                     quiet.note("answer_devices_knum", error)
+            if not id_rows:
+                # PHASE III (2026-12-29, real Chrome): clicking K250854 on the Comen company page led here and the
+                # page said "四条线都没有命中", while /device?query=K250854 answered with the device and udi_premarket
+                # is a stale slice without this clearance. The radar DB's openFDA 510(k) observations do hold it;
+                # look the identifier up there by exact official_identifier (indexed), same source as the company table.
+                try:
+                    from . import event_library as _event_library
+
+                    _rcon = _event_library._connect()
+                    if _rcon is not None:
+                        try:
+                            for _off, _payload, _url in _rcon.execute(
+                                    "SELECT o.official_identifier, v.payload, o.source_url FROM observation o"
+                                    " JOIN observation_version v ON v.version_id = o.latest_version_id"
+                                    " WHERE o.official_identifier = ? AND o.source = 'openfda_device' LIMIT ?",
+                                    (identifier, sample)).fetchall():
+                                try:
+                                    _d = json.loads(_payload or "{}")
+                                except Exception:  # noqa: BLE001 - unreadable payload still names the number
+                                    _d = {}
+                                _name = str(_d.get("device_name") or _off or "")
+                                _bits = [str(_d.get("applicant") or "").strip()]
+                                if _d.get("decision_date"):
+                                    _bits.append("批准日 " + str(_d.get("decision_date"))[:10])
+                                if _d.get("product_code"):
+                                    _bits.append("产品码 " + str(_d.get("product_code")))
+                                _bits.append("510(k) 批文 · 雷达 FDA 观测库")
+                                id_rows.append({"title": _name, "extra": " · ".join(b for b in _bits if b),
+                                                "href": f"/device?query={_q(_d.get('k_number') or _off or identifier)}"})
+                        finally:
+                            _rcon.close()
+                except Exception as error:  # noqa: BLE001 - identifier lookup is a bonus, not a requirement
+                    quiet.note("answer_devices_radar510k", error)
         # Chinese company aliases (飞利浦 → Philips, 美敦力 → Medtronic) and query text inside
         # a mixed phrase (「美敦力吻合器」) cannot match English UDI rows with a raw LIKE.
         alias_names: list[tuple[str, str]] = []
