@@ -100,18 +100,26 @@ def is_recall_payload(payload: Mapping[str, Any] | None) -> bool:
     """True when a regulatory_record payload is an FDA recall row.
 
     The discriminator is the source's own event number. It is stable content, so a rule
-    change can never make a 510(k) look like a recall.
+    change can never make a 510(k) look like a recall. Enforcement-report rows (Phase III)
+    carry ``event_id`` and ``recall_number`` instead of ``res_event_number`` and
+    ``product_res_number``; measured 2026-12-29 on Z-0635-2027, both pairs are the same
+    FDA event/product identifiers, so they are screened by the same recall rule.
     """
-    return bool((payload or {}).get("res_event_number"))
+    data = payload or {}
+    if data.get("res_event_number"):
+        return True
+    return bool(data.get("event_id") and data.get("recall_number") and data.get("classification"))
 
 
 def recall_event_id(payload: Mapping[str, Any] | None) -> str | None:
-    value = str((payload or {}).get("res_event_number") or "").strip()
+    data = payload or {}
+    value = str(data.get("res_event_number") or data.get("event_id") or "").strip()
     return value or None
 
 
 def recall_product_id(payload: Mapping[str, Any] | None) -> str | None:
-    value = str((payload or {}).get("product_res_number") or "").strip()
+    data = payload or {}
+    value = str(data.get("product_res_number") or data.get("recall_number") or "").strip()
     return value or None
 
 

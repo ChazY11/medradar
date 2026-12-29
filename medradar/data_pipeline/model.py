@@ -98,6 +98,13 @@ class SourceSpec:
             if cfres:
                 return "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm?id=" + urllib.parse.quote(cfres)
             return "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm"
+        if self.source_id == "openfda_enforcement":
+            # The openFDA row query is the verifiable public record; accessdata FDA pages were not
+            # reachable from the collector host (anti-bot countdown), so do not ship an unverified link.
+            return "https://api.fda.gov/device/enforcement.json?" + urllib.parse.urlencode({
+                "search": 'recall_number:"' + str(official_id) + '"',
+                "limit": 1,
+            })
         if self.source_id == "openfda_classification":
             return "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPCD/classification.cfm"
         return "https://open.fda.gov/"
@@ -155,6 +162,18 @@ SOURCES: dict[str, SourceSpec] = {
         official_frequency="Weekly (openFDA declared)",
         licence="Public domain / openFDA terms",
         note="Recall records expose event_date_posted; that is a publication date, not a record revision timestamp.",
+    ),
+    "openfda_enforcement": SourceSpec(
+        source_id="openfda_enforcement",
+        endpoint="/device/enforcement.json",
+        display_name="FDA device enforcement reports",
+        event_types=("recall",),
+        scope_field="recalling_firm",
+        date_field="report_date",
+        check_interval_hours=24,
+        official_frequency="Weekly enforcement report (openFDA)",
+        licence="Public domain / openFDA terms",
+        note="report_date is FDA's enforcement-report publication date; recall_initiation_date is the firm's action date; classification is FDA's Class I/II/III.",
     ),
     "openfda_classification": SourceSpec(
         source_id="openfda_classification",
