@@ -227,18 +227,23 @@ def _match_observations(con: sqlite3.Connection, token: str) -> list[sqlite3.Row
                 seen.add(oid)
                 rows.append(r)
 
+    numeric = token.isdigit() and len(token) >= 4
     try:
         add(con.execute(f"SELECT {cols} FROM observation WHERE official_identifier = ? LIMIT 12", (token,)).fetchall())
-        add(con.execute(f"SELECT {cols} FROM observation WHERE source_record_id LIKE ? LIMIT 12", (like,)).fetchall())
-        if len(rows) < 12:
-            add(con.execute(f"SELECT {cols} FROM observation WHERE title LIKE ? LIMIT 12", (like,)).fetchall())
+        if not numeric:
+            # Substring search is for names / recall numbers (Z-0739-2027, K250854, ev_...). A pure number is an FDA
+            # payload id (cfres_id / res_event_number): LIKE '%100425%' also matched a Crossref DOI
+            # (10.1016/j.apro.2026.100425) and a dialysis product code (100425-10-DEX100) - unrelated records.
+            add(con.execute(f"SELECT {cols} FROM observation WHERE source_record_id LIKE ? LIMIT 12", (like,)).fetchall())
+            if len(rows) < 12:
+                add(con.execute(f"SELECT {cols} FROM observation WHERE title LIKE ? LIMIT 12", (like,)).fetchall())
     except Exception:
         try:
             add(con.execute(f"SELECT {cols} FROM observation WHERE official_identifier = ? OR source_record_id LIKE ? OR title LIKE ? LIMIT 12",
                             (token, like, like)).fetchall())
         except Exception:
             return rows
-    if len(rows) < 12 and token.isdigit() and len(token) >= 4:
+    if len(rows) < 12 and numeric:
         try:
             add(con.execute(
                 "SELECT o.observation_id, o.source, o.source_record_id, o.record_type, o.official_identifier, o.title,"
@@ -294,13 +299,23 @@ def _related_tokens(token: str, obs: list[sqlite3.Row], events: list[sqlite3.Row
     names its identifiers (observation.official_identifier / source_record_id, event title / evidence quote);
     follow those so every layer is checked by the numbers that actually join them. Correspondence only - no
     entity merging is implied.
+
+    Only identifier-shaped tokens are followed: a DOI or a free-text company name is a search hit, not a key that
+    joins records (100425 also substring-matched a Crossref DOI and a product code).
     """
     import re as _re
+    ident = _re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{3,}$")
+
+    def looks_like_id(value: str) -> bool:
+        return bool(ident.match(value)) and not value.lower().startswith("doi")
+
+    if not looks_like_id(token):
+        return []
     out: list[str] = []
 
     def add(value: Any) -> None:
         text = str(value or "").strip()
-        if len(text) >= 4 and text.lower() != token.lower() and text not in out:
+        if looks_like_id(text) and text.lower() != token.lower() and text not in out:
             out.append(text)
 
     for o in obs:

@@ -108,3 +108,27 @@ def test_trace_times_are_beijing_and_have_no_raw_offset(tmp_path, monkeypatch):
     assert "首次观察 2026-12-25 19:43（北京时间）" in html
     assert "首次发现 2026-12-25 16:36（北京时间）" in html
     assert "+00:00" not in html
+
+
+def test_numeric_payload_id_is_not_confused_by_substring_coincidences(tmp_path, monkeypatch):
+    """Real prod data 2026-12-29: 100425 also substring-matched a Crossref DOI (…2026.100425) and a dialysis product
+    code (100425-10-DEX100). A pure FDA payload id must resolve by exact ids only, and only identifier-shaped
+    values may be followed as related keys."""
+    _seed(tmp_path); monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    con = sqlite3.connect(tmp_path / "radar.db"); con.row_factory = sqlite3.Row
+    con.execute("INSERT INTO observation_version VALUES (?,?)", ("v2", json.dumps({"title": "x"})))
+    con.execute("INSERT INTO observation VALUES (?,?,?,?,?,?,?,?,?,?)",
+                ("doirow", "crossref", "doi:10.1016/j.apro.2026.100425", "publication",
+                 "DOI:10.1016/j.apro.2026.100425", "PROMIS Pain Interference", "https://doi.org/x", "2026-12-12T01:18:20+00:00", "2026-12", "v2"))
+    con.execute("INSERT INTO observation VALUES (?,?,?,?,?,?,?,?,?,?)",
+                ("dialrow", "openfda_recall", "recall:Z-0992-2026", "recall",
+                 "Z-0992-2026", "Diasol 100425-10-DEX100 Liquid Concentrate", "https://x/2", "2026-12-20T00:00:00+00:00", "2026-12-20", "v2"))
+    con.commit(); con.close()
+    con2 = sqlite3.connect(tmp_path / "radar.db"); con2.row_factory = sqlite3.Row
+    obs = EL._match_observations(con2, "100425")
+    ids = [o["observation_id"] for o in obs]
+    assert ids == ["76613cc8ff749377b616faad20fe5e1d"], ids     # only the payload res_event_number match
+    html = EL.trace_page(q="100425")
+    assert "已进入每日精选" in html and "Z-0739-2027" in html
+    assert "Z-0992-2026" not in html and "DOI" not in html and "Diasol" not in html
+    assert "关联编号" in html
