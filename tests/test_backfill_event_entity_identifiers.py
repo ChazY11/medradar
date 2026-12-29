@@ -21,7 +21,7 @@ def _fixture(path):
             {"name": "Medtronic, Inc.", "raw": "Medtronic, Inc.", "role": "manufacturer", "identifier": None, "resolved_by": "verbatim"},
             {"name": "FDA", "raw": "FDA", "role": "regulator", "identifier": None, "resolved_by": "verbatim"}), "{}", "old"),
         ("ev2", "unknown subsidiary", _entities(
-            {"name": "Medtronic Xomed, Inc.", "raw": "Medtronic Xomed, Inc.", "role": "manufacturer", "identifier": None, "resolved_by": "verbatim"}), "{}", "old"),
+            {"name": "Uncharted Surgical Robotics, Inc.", "raw": "Uncharted Surgical Robotics, Inc.", "role": "manufacturer", "identifier": None, "resolved_by": "verbatim"}), "{}", "old"),
         ("ev3", "already identified", _entities(
             {"name": "Medtronic", "raw": "Medtronic", "role": "manufacturer", "identifier": "custom", "resolved_by": "mapping"}), "{}", "old"),
         ("ev4", "deal", _entities(
