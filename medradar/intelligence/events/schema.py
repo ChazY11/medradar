@@ -76,6 +76,7 @@ def canonical_event_id(extra: Any) -> str:
     accession = text("accession")
     notice = text("notice_id")
     announcement = text("announcement_id")
+    project = text("project_num")
     if k:
         basis = "510k:" + k
     elif pma:
@@ -100,6 +101,11 @@ def canonical_event_id(extra: Any) -> str:
         # new event_id. Keep the official id in the canonical identity so a
         # backfilled legacy row and a newly scanned row resolve to the same event.
         basis = "announcement:" + announcement
+    elif project:
+        # NIH RePORTER rows carry the official project/award number. It is already
+        # part of Event.event_id; keeping it canonical lets legacy rows from an
+        # earlier id scheme be recognized without merging different projects.
+        basis = "nih_project:" + project
     else:
         return ""
     return "cev_" + hashlib.sha256(basis.encode("utf-8")).hexdigest()[:24]
