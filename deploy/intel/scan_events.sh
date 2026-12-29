@@ -192,7 +192,13 @@ step procurement procurement_lane
 # Round 162: E 网络（知识产权）此前**没有任何来源**——参考库里有 990 件授权，没人把它们变成事件，
 # 而增量的上游（Google Patents XHR）当下返回 503。这里先用已有数据兑现它，并且只认 `applicant`：
 # `query_matched` 行是**我们的检索词**，不是权利人（实测 1,366 行，会把 Salix 的专利算到 Medtronic 头上）。
-cadence_gate uspto_patents patents && step patents "$PY" tools/ops/scan_patents.py --limit 400 --store "$DB"
+# 2026-12-30: `--limit 400` was a sliding top-N window, not a complete scan.
+# The reference held 1,130 eligible applicant rows; radar.db held 413 events,
+# and 35 older events were already outside the newest 400.  Those 35 kept a
+# null evidence publication date even after the writer was corrected.  The
+# scheduled lane must cover every eligible applicant row; an explicit --limit
+# remains available for an operator who deliberately wants a bounded sample.
+cadence_gate uspto_patents patents && step patents "$PY" tools/ops/scan_patents.py --store "$DB"
 
 # Round 167: 公司的跨源索引——294 家公司有事件，只有 5 家跨 ≥2 个网络（Boston Scientific 横跨 A/B/C/E/F 共 21 条）。
 step company_index "$PY" tools/ops/company_index.py --write
