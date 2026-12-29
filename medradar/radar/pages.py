@@ -16728,6 +16728,16 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         if str(all_ or "").strip() in ("1", "true", "yes", "on"):
             return RedirectResponse(f"/answer?q={quote(text)}", status_code=303)
 
+        # CUA-002 (2026-12-29): official recall numbers and event ids are not device-registry lookups.
+        # Route them to the event-library identifier trace before any company/device fallback can claim a miss.
+        try:
+            from .event_library import unified_search_target as _event_identifier_target
+            _identifier_target = _event_identifier_target(text)
+            if _identifier_target:
+                return RedirectResponse(_identifier_target, status_code=303)
+        except Exception as error:  # noqa: BLE001 - additive routing must never break search
+            quiet.note("search_view@event_library", error)
+
         # A paper identifier is unambiguous: PMC ids, bare PMIDs, and DOIs.
         if _looks_like_paper_id(text):
             return RedirectResponse(f"/paper?id={quote(text)}", status_code=303)
