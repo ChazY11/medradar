@@ -1,0 +1,248 @@
+{
+  "schema": "medradar.visual-document-library.product.v1",
+  "generated_at": "2026-12-23T01:40:00+08:00",
+  "product": {
+    "product_id": "FLAGSHIP-001-06",
+    "slug": "intellivue-mx850",
+    "formal_name": "Philips IntelliVue MX850 床旁患者监护仪",
+    "manufacturer": "Philips",
+    "model": "866470 / UDI 00884838070790",
+    "product_series": "IntelliVue MX850",
+    "product_page": "/flagship/intellivue-mx850"
+  },
+  "baseline_refs": {
+    "media_index": "docs/data/flagship/06-INTELLIVUE-MX850.media-index.json",
+    "image_registry": "docs/data/flagship/FLAGSHIP-002.real-product-images-v1.json"
+  },
+  "rights_policy": {
+    "default": "source_link_only",
+    "rule": "Public readability and an existing local mirror do not establish redistribution permission. A founder note is not a manufacturer licence.",
+    "allowed_new_local_assets": 0,
+    "new_source_pdfs_committed": 0
+  },
+  "visual_assets": [
+    {
+      "asset_id": "VDL-MX850-IMG-001",
+      "product_id": "FLAGSHIP-001-06",
+      "accurate_model": "实际为 MX750，禁止用于 MX850",
+      "manufacturer": "Philips",
+      "source_page_url": "https://www.usa.philips.com/healthcare/product/HC866470/mx850-bedside-patient-monitor/xupkrn",
+      "direct_resource_url": "https://images.philips.com/is/image/philipsconsumer/7a1df1a54ca4420a9c76aa8b00db4b44",
+      "description_zh": "该图右下角机身标签为 MX750；它是现有 MX850 登记表主图的错误证据。",
+      "image_category": "wrong_model_evidence",
+      "related_parts": ["MX750 主机"],
+      "applicable_product_version": "非 MX850",
+      "retrieved_at": "2026-12-23T01:40:00+08:00",
+      "original_dimensions": {"width": 400, "height": 266},
+      "source_document": {"url": "https://www.usa.philips.com/healthcare/product/HC866470/mx850-bedside-patient-monitor/xupkrn", "physical_page": null, "figure_or_table": null, "sha256": null},
+      "licence_and_display_status": "do_not_use_wrong_model",
+      "verification_status": "wrong_model_confirmed_visually",
+      "file_sha256": "e5dc1dbe40479f575298266e402507b476569c83b86992f5e1c495bfb07a9a82",
+      "local_path_in_existing_repo": "/flagship/assets/intellivue-mx850-official.jpg",
+      "alt_zh": "该图右下角机身标签为 MX750；它是现有 MX850 登记表主图的错误证据。",
+      "notes": "2026-12-23 下载为 400×266；现有登记表另记录本地 1400×933 版本，二者不能混写哈希。",
+      "probe_history": [{"date": "2026-12-23", "status": "HTTP 200", "bytes": 9534}]
+    },
+    {
+      "asset_id": "VDL-MX850-IMG-002",
+      "product_id": "FLAGSHIP-001-06",
+      "accurate_model": "实际为 MX750，禁止用于 MX850",
+      "manufacturer": "Philips",
+      "source_page_url": "https://www.usa.philips.com/healthcare/product/HC866470/mx850-bedside-patient-monitor/xupkrn",
+      "direct_resource_url": "https://images.philips.com/is/image/philipsconsumer/5ee0ec7c2b504c84a8f4ab0a010b56ff?wid=1024&$jpglarge$",
+      "description_zh": "该图右下角清楚显示 MX750，不得作为 MX850 正面主图。",
+      "image_category": "wrong_model_evidence",
+      "related_parts": ["MX750 主机"],
+      "applicable_product_version": "非 MX850",
+      "retrieved_at": "2026-12-23T01:40:00+08:00",
+      "original_dimensions": {"width": 1024, "height": 682},
+      "source_document": {"url": "https://www.usa.philips.com/healthcare/product/HC866470/mx850-bedside-patient-monitor/xupkrn", "physical_page": null, "figure_or_table": null, "sha256": null},
+      "licence_and_display_status": "do_not_use_wrong_model",
+      "verification_status": "wrong_model_confirmed_visually",
+      "file_sha256": "010e080be12efa8afd5539cdf0e0a95f22220f1482d791f7a4e060396cfebfec",
+      "local_path_in_existing_repo": null,
+      "alt_zh": "该图右下角清楚显示 MX750，不得作为 MX850 正面主图。",
+      "notes": "来源页面关联不构成型号证明。",
+      "probe_history": [{"date": "2026-12-23", "status": "HTTP 200"}]
+    },
+    {
+      "asset_id": "VDL-MX850-IMG-003",
+      "product_id": "FLAGSHIP-001-06",
+      "accurate_model": "MX850 866470",
+      "manufacturer": "Philips",
+      "source_page_url": "https://www.usa.philips.com/healthcare/product/HC866470/mx850-bedside-patient-monitor/xupkrn",
+      "direct_resource_url": "https://www.documents.philips.com/assets/20200818/d0cca619e3354e7badeeac1b00f32609.pdf",
+      "description_zh": "官方宣传册第 3 页右下产品图，图注明确为 22 英寸 IntelliVue MX850。",
+      "image_category": "official_front_product_image",
+      "related_parts": ["MX850 主机", "22 英寸 pCAP 显示屏"],
+      "applicable_product_version": "Release R；文件代码 00000574-00-00 SEP 2024",
+      "retrieved_at": "2026-12-23T01:40:00+08:00",
+      "original_dimensions": {"width": null, "height": null},
+      "source_document": {"url": "https://www.documents.philips.com/assets/20200818/d0cca619e3354e7badeeac1b00f32609.pdf", "physical_page": 3, "figure_or_table": "右下产品图及图注", "sha256": "3d0340ca9e796c2d88193968f918d798bed4dfe9e9be39907c4506f93a018cec"},
+      "licence_and_display_status": "source_link_only",
+      "verification_status": "model_label_verified_in_official_pdf",
+      "file_sha256": null,
+      "local_path_in_existing_repo": null,
+      "alt_zh": "官方宣传册第 3 页右下产品图，图注明确为 22 英寸 IntelliVue MX850。",
+      "notes": "推荐替换错误主图的正式来源入口；原始独立图片尺寸与哈希尚未登记，不得伪造。",
+      "probe_history": []
+    },
+    {
+      "asset_id": "VDL-MX850-IMG-004",
+      "product_id": "FLAGSHIP-001-06",
+      "accurate_model": "MX750/MX850 家族",
+      "manufacturer": "Philips",
+      "source_page_url": "https://www.usa.philips.com/healthcare/product/HC866470/mx850-bedside-patient-monitor/xupkrn",
+      "direct_resource_url": "https://www.documents.philips.com/assets/20200818/d0cca619e3354e7badeeac1b00f32609.pdf",
+      "description_zh": "该页展示 Horizon Trends、Alarm Advisor、Visual Patient Avatar、Advanced Event Surveillance、ST Map 与 car seat testing 界面。",
+      "image_category": "display_and_clinical_ui",
+      "related_parts": ["监护软件界面"],
+      "applicable_product_version": "Release R；功能与配置相关",
+      "retrieved_at": "2026-12-23T01:40:00+08:00",
+      "original_dimensions": {"width": null, "height": null},
+      "source_document": {"url": "https://www.documents.philips.com/assets/20200818/d0cca619e3354e7badeeac1b00f32609.pdf", "physical_page": 3, "figure_or_table": "第 3 页六个界面图", "sha256": "3d0340ca9e796c2d88193968f918d798bed4dfe9e9be39907c4506f93a018cec"},
+      "licence_and_display_status": "source_link_only",
+      "verification_status": "official_pdf_visually_reviewed",
+      "file_sha256": null,
+      "local_path_in_existing_repo": null,
+      "alt_zh": "该页展示 Horizon Trends、Alarm Advisor、Visual Patient Avatar、Advanced Event Surveillance、ST Map 与 car seat testing 界面。",
+      "notes": "家族级界面资料，不宣称每项功能在所有配置可用。",
+      "probe_history": []
+    },
+    {
+      "asset_id": "VDL-MX850-IMG-005",
+      "product_id": "FLAGSHIP-001-06",
+      "accurate_model": "MX850 页面关联；图内未见型号标签",
+      "manufacturer": "Philips",
+      "source_page_url": "https://www.usa.philips.com/healthcare/product/HC866470/mx850-bedside-patient-monitor/xupkrn",
+      "direct_resource_url": "https://images.philips.com/is/image/philipsconsumer/bca4d50fd57744b0ae24afcd0111ae32?wid=1024&$jpglarge$",
+      "description_zh": "该图展示 Visual Patient Avatar 与常规波形、数值同屏的监护界面。",
+      "image_category": "display_ui",
+      "related_parts": ["Visual Patient Avatar", "显示屏"],
+      "applicable_product_version": "以 MX850 官方页面为准；具体软件版本未标",
+      "retrieved_at": "2026-12-23T01:40:00+08:00",
+      "original_dimensions": {"width": 1024, "height": 576},
+      "source_document": {"url": "https://www.usa.philips.com/healthcare/product/HC866470/mx850-bedside-patient-monitor/xupkrn", "physical_page": null, "figure_or_table": null, "sha256": null},
+      "licence_and_display_status": "source_link_only",
+      "verification_status": "official_source_verified_model_not_visible",
+      "file_sha256": "f09fa16a9f99b12783d3804786e03de94d2a88395d0a096eb594ba02b6b407b8",
+      "local_path_in_existing_repo": null,
+      "alt_zh": "该图展示 Visual Patient Avatar 与常规波形、数值同屏的监护界面。",
+      "notes": "",
+      "probe_history": []
+    },
+    {
+      "asset_id": "VDL-MX850-IMG-006",
+      "product_id": "FLAGSHIP-001-06",
+      "accurate_model": "MX850 页面关联；图内未见型号标签",
+      "manufacturer": "Philips",
+      "source_page_url": "https://www.usa.philips.com/healthcare/product/HC866470/mx850-bedside-patient-monitor/xupkrn",
+      "direct_resource_url": "https://images.philips.com/is/image/philipsconsumer/f9d65f52df5443e195e0b02300f80ec7?wid=1024&$jpglarge$",
+      "description_zh": "该图展示 Alarm Advisor 报警管理建议界面。",
+      "image_category": "display_ui",
+      "related_parts": ["Alarm Advisor", "显示屏"],
+      "applicable_product_version": "以 MX850 官方页面为准；具体软件版本未标",
+      "retrieved_at": "2026-12-23T01:40:00+08:00",
+      "original_dimensions": {"width": 1024, "height": 853},
+      "source_document": {"url": "https://www.usa.philips.com/healthcare/product/HC866470/mx850-bedside-patient-monitor/xupkrn", "physical_page": null, "figure_or_table": null, "sha256": null},
+      "licence_and_display_status": "source_link_only",
+      "verification_status": "official_source_verified_model_not_visible",
+      "file_sha256": "0aabb82f0625ad94f9511e5af9aef4643b4d0a9f477a711036c9c011f15ecb50",
+      "local_path_in_existing_repo": null,
+      "alt_zh": "该图展示 Alarm Advisor 报警管理建议界面。",
+      "notes": "",
+      "probe_history": []
+    },
+    {
+      "asset_id": "VDL-MX850-IMG-007",
+      "product_id": "FLAGSHIP-001-06",
+      "accurate_model": "IntelliVue Active Display；AD75/AD85 分开核验",
+      "manufacturer": "Philips",
+      "source_page_url": "https://www.usa.philips.com/healthcare/product/HC866470/mx850-bedside-patient-monitor/xupkrn",
+      "direct_resource_url": "https://images.philips.com/is/image/philipsconsumer/4fc55a7082374e4bbce3aa8b00de27ba?wid=1024&$jpglarge$",
+      "description_zh": "该图展示配套 IntelliVue Active Display 的外观与界面，不作为 MX850 主机图。",
+      "image_category": "accessory_display",
+      "related_parts": ["Active Display"],
+      "applicable_product_version": "AD75/AD85 与软件版本须按具体配置",
+      "retrieved_at": "2026-12-23T01:40:00+08:00",
+      "original_dimensions": {"width": 1024, "height": 682},
+      "source_document": {"url": "https://www.usa.philips.com/healthcare/product/HC866470/mx850-bedside-patient-monitor/xupkrn", "physical_page": null, "figure_or_table": null, "sha256": null},
+      "licence_and_display_status": "source_link_only",
+      "verification_status": "official_accessory_source_verified",
+      "file_sha256": "eaa52fae2bfaf8a8e7b4ef0edc2230f5c17657bb99db480edb73dcef4671c262",
+      "local_path_in_existing_repo": null,
+      "alt_zh": "该图展示配套 IntelliVue Active Display 的外观与界面，不作为 MX850 主机图。",
+      "notes": "",
+      "probe_history": []
+    },
+    {
+      "asset_id": "VDL-MX850-IMG-008",
+      "product_id": "FLAGSHIP-001-06",
+      "accurate_model": "MX750/MX850 Release P.0 onwards",
+      "manufacturer": "Philips",
+      "source_page_url": "https://www.usa.philips.com/healthcare/product/HC866470/mx850-bedside-patient-monitor/xupkrn",
+      "direct_resource_url": "https://www.documents.philips.com/assets/Instruction%20for%20Use/20230405/c980e678eb7a44a9826eafdb00e607af.pdf?feed=ifu_docs_feed",
+      "description_zh": "Quick Guide 第 1 页展示 FMX-4、ECG、SpO2、NBP 与压力线缆的基本连接关系。",
+      "image_category": "measurement_connection_guide",
+      "related_parts": ["FMX-4", "测量线缆"],
+      "applicable_product_version": "Release P.0 onwards；2022-02",
+      "retrieved_at": "2026-12-23T01:40:00+08:00",
+      "original_dimensions": {"width": null, "height": null},
+      "source_document": {"url": "https://www.documents.philips.com/assets/Instruction%20for%20Use/20230405/c980e678eb7a44a9826eafdb00e607af.pdf?feed=ifu_docs_feed", "physical_page": 1, "figure_or_table": "Setting up the measurements", "sha256": "78c5af51da18ea6033c69bd03b4158c345bdf49c873bffc31ddba0e1ff8b25a7"},
+      "licence_and_display_status": "source_link_only",
+      "verification_status": "official_pdf_text_and_page_verified",
+      "file_sha256": null,
+      "local_path_in_existing_repo": null,
+      "alt_zh": "Quick Guide 第 1 页展示 FMX-4、ECG、SpO2、NBP 与压力线缆的基本连接关系。",
+      "notes": "Quick Guide 明确声明不能替代完整 IFU。",
+      "probe_history": []
+    }
+  ],
+  "documents": [
+    {
+      "document_id": "MX850-OFFICIAL-PAGE", "document_type": "official_product_page", "title": "IntelliVue MX850 Bedside Patient Monitor", "document_version": "current page", "applicable_model_scope": "866470", "source_page_url": "https://www.usa.philips.com/healthcare/product/HC866470/mx850-bedside-patient-monitor/xupkrn", "direct_resource_url": "https://www.usa.philips.com/healthcare/product/HC866470/mx850-bedside-patient-monitor/xupkrn", "retrieved_at": "2026-12-23T01:40:00+08:00", "http_or_reader_status": "web readable 2026-12-23", "page_count": null, "file_sha256": null, "key_locators": [], "display_status": "source_link_only", "notes": "规格与文档入口；相关产品区的 MX750 图片不能冒充 MX850。"
+    },
+    {
+      "document_id": "MX850-BROCHURE-00000574", "document_type": "product_brochure", "title": "Expand your view — IntelliVue MX750 and MX850", "document_version": "00000574-00-00 SEP 2024 / Release R", "applicable_model_scope": "MX750/MX850；型号图注分开", "source_page_url": "https://www.usa.philips.com/healthcare/product/HC866470/mx850-bedside-patient-monitor/xupkrn", "direct_resource_url": "https://www.documents.philips.com/assets/20200818/d0cca619e3354e7badeeac1b00f32609.pdf", "retrieved_at": "2026-12-23T01:40:00+08:00", "http_or_reader_status": "HTTP 200", "page_count": 5, "file_sha256": "3d0340ca9e796c2d88193968f918d798bed4dfe9e9be39907c4506f93a018cec",
+      "key_locators": [
+        {"label_zh": "MX750 与 MX850 型号产品图", "physical_page": 3, "printed_page": null, "section": null, "deep_link": "https://www.documents.philips.com/assets/20200818/d0cca619e3354e7badeeac1b00f32609.pdf#page=3"},
+        {"label_zh": "临床工作流与配套方案", "physical_page": 4, "printed_page": null, "section": null, "deep_link": "https://www.documents.philips.com/assets/20200818/d0cca619e3354e7badeeac1b00f32609.pdf#page=4"}
+      ], "display_status": "source_link_only", "notes": ""
+    },
+    {
+      "document_id": "MX850-QUICK-P0", "document_type": "quick_reference_guide", "title": "IntelliVue Patient Monitor MX750/MX850 Quick Guide", "document_version": "Release P.0 onwards / 453665000851 / 2022-02", "applicable_model_scope": "MX750/MX850", "source_page_url": "https://www.usa.philips.com/healthcare/product/HC866470/mx850-bedside-patient-monitor/xupkrn", "direct_resource_url": "https://www.documents.philips.com/assets/Instruction%20for%20Use/20230405/c980e678eb7a44a9826eafdb00e607af.pdf?feed=ifu_docs_feed", "retrieved_at": "2026-12-23T01:40:00+08:00", "http_or_reader_status": "HTTP 200", "page_count": 2, "file_sha256": "78c5af51da18ea6033c69bd03b4158c345bdf49c873bffc31ddba0e1ff8b25a7",
+      "key_locators": [
+        {"label_zh": "测量连接与触摸屏", "physical_page": 1, "printed_page": null, "section": null, "deep_link": "https://www.documents.philips.com/assets/Instruction%20for%20Use/20230405/c980e678eb7a44a9826eafdb00e607af.pdf?feed=ifu_docs_feed#page=1"},
+        {"label_zh": "Active Display、NBP、患者管理", "physical_page": 2, "printed_page": null, "section": null, "deep_link": "https://www.documents.philips.com/assets/Instruction%20for%20Use/20230405/c980e678eb7a44a9826eafdb00e607af.pdf?feed=ifu_docs_feed#page=2"}
+      ], "display_status": "source_link_only", "notes": "不是完整 IFU。"
+    },
+    {
+      "document_id": "K210906", "document_type": "fda_510k", "title": "IntelliVue MX750/MX850/FMX-4 510(k)", "document_version": "Software Revision N.01 in summary", "applicable_model_scope": "MX750/MX850/FMX-4", "source_page_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID=K210906", "direct_resource_url": "https://www.accessdata.fda.gov/cdrh_docs/pdf21/K210906.pdf", "retrieved_at": "2026-12-23T01:40:00+08:00", "http_or_reader_status": "web reader readable; direct curl returned HTTP 404 in this environment", "page_count": null, "file_sha256": null,
+      "key_locators": [{"label_zh": "Device Description 与 MX750/MX850 尺寸差异", "physical_page": null, "printed_page": "510(k) Summary 3 of 10", "section": "Section 4", "deep_link": "https://www.accessdata.fda.gov/cdrh_docs/pdf21/K210906.pdf"}], "display_status": "source_link_only", "notes": "现有档案 pages=15 与物理页定位待复核；不根据网页结构伪造 PDF 物理页或哈希。"
+    },
+    {
+      "document_id": "MX850-IFU-VN-MIRROR", "document_type": "ifu_public_mirror", "title": "IntelliVue MX750/MX850 Instructions for Use", "document_version": "mirror version not rechecked", "applicable_model_scope": "MX750/MX850", "source_page_url": "https://imda.moh.gov.vn/", "direct_resource_url": "https://imda.moh.gov.vn/documents/10182/49018439/upload_00030358_1700639335070.pdf?version=1.0&fileId=49044031", "retrieved_at": "2026-12-23T01:40:00+08:00", "http_or_reader_status": "existing record HTTP 403; full text not used", "page_count": null, "file_sha256": null, "key_locators": [], "display_status": "source_link_only", "notes": "完整 IFU 仍为缺口。"
+    },
+    {
+      "document_id": "MX850-UDI", "document_type": "udi_registry", "title": "AccessGUDID IntelliVue MX850", "document_version": "public version 2024-12-20", "applicable_model_scope": "866470 / 00884838070790", "source_page_url": "https://accessgudid.nlm.nih.gov/devices/00884838070790", "direct_resource_url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00884838070790&limit=1", "retrieved_at": "2026-12-23T01:40:00+08:00", "http_or_reader_status": null, "page_count": null, "file_sha256": null, "key_locators": [], "display_status": "source_link_only", "notes": ""
+    },
+    {
+      "document_id": "FSN-2025-094196", "document_type": "field_safety_notice", "title": "Philips alarm-off risk FSN", "document_version": "2025-11-07 / 2025-CC-HPM-033", "applicable_model_scope": "MX850 866470 included", "source_page_url": "https://www.lakemedelsverket.se/", "direct_resource_url": "https://www.lakemedelsverket.se/globalassets/dokument/medicinteknik/sakerhetsinformation-fran-tillverkare/2025-094196-philips-medizin-systeme-boblingen-gmbh-fsn.pdf", "retrieved_at": "2026-12-23T01:40:00+08:00", "http_or_reader_status": null, "page_count": null, "file_sha256": null,
+      "key_locators": [{"label_zh": "受影响型号与报警关闭风险", "physical_page": 1, "printed_page": null, "section": null, "deep_link": "https://www.lakemedelsverket.se/globalassets/dokument/medicinteknik/sakerhetsinformation-fran-tillverkare/2025-094196-philips-medizin-systeme-boblingen-gmbh-fsn.pdf#page=1"}], "display_status": "source_link_only", "notes": ""
+    },
+    {
+      "document_id": "FSN-2026-069533", "document_type": "field_safety_notice", "title": "Philips Active Display repeated restart FSN", "document_version": "2026-08-25", "applicable_model_scope": "MX750/MX850 + AD75/AD85; R.00.01/R.00.02", "source_page_url": "https://www.lakemedelsverket.se/", "direct_resource_url": "https://www.lakemedelsverket.se/globalassets/dokument/medicinteknik/sakerhetsinformation-fran-tillverkare/2026-069533-philips-medizin-systeme-boblingen-gmbh-fsn.pdf", "retrieved_at": "2026-12-23T01:40:00+08:00", "http_or_reader_status": null, "page_count": null, "file_sha256": null, "key_locators": [], "display_status": "source_link_only", "notes": ""
+    },
+    {
+      "document_id": "MX850-CYBER-BROCHURE", "document_type": "official_brochure", "title": "MX750/MX850 cybersecure remote monitoring", "document_version": "4522 991 72911 APR 2022", "applicable_model_scope": "MX750/MX850", "source_page_url": "https://www.usa.philips.com/healthcare/product/HC866470/mx850-bedside-patient-monitor/xupkrn", "direct_resource_url": "https://www.documents.philips.com/assets/20220725/946406b871af493ab3ffaedd00de2907.pdf", "retrieved_at": "2026-12-23T01:40:00+08:00", "http_or_reader_status": null, "page_count": 2, "file_sha256": null, "key_locators": [], "display_status": "source_link_only", "notes": "厂商声明，不是独立安全认证。"
+    }
+  ],
+  "priority_actions": [
+    {"priority": "P0", "action": "从前端与图片登记表移除两条 MX750 主图的 MX850 用法；以 VDL-MX850-IMG-003 的官方页级入口作为正确替代。", "owner": "工程建设 Agent"},
+    {"priority": "P0", "action": "增加回归测试：任何 MX850 主图若来源或视觉标签为 MX750 必须失败。", "owner": "QA"},
+    {"priority": "P1", "action": "向 Philips 取得公开产品站/研究数据库本地展示授权；此前仅保留来源链接。", "owner": "资料维护"},
+    {"priority": "P1", "action": "重新获取 K210906 原始 PDF 并修正 pages=15 与物理页定位。", "owner": "技术整合 Agent"},
+    {"priority": "P2", "action": "取得完整 IFU/TDS；Quick Guide 不升级标记为完整说明书。", "owner": "资料维护"}
+  ],
+  "statistics": {"visual_asset_entries": 8, "document_entries": 9, "wrong_model_entries": 2, "new_local_images": 0, "new_local_pdfs": 0}
+}

@@ -1,0 +1,3 @@
+# Large derived inventories are rebuilt by verifier/vdl-v18/verify.py.
+completeness-inventory.json
+completeness-inventory.csv

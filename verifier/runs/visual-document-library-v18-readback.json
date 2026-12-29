@@ -1,0 +1,27 @@
+{
+  "schema": "medradar.visual-document-library.remote-readback.v1",
+  "branch": "kimi/visual-document-library",
+  "readback_commit": "5626062dee992a277afb6e4ee6d9fdbbd95eaae4",
+  "verified_at": "2026-12-22T17:59:25.076983+00:00",
+  "exact_git_blob_matches": [
+    "docs/visual-document-library/.gitignore",
+    "docs/visual-document-library/INTEGRATION.md",
+    "docs/visual-document-library/README.md",
+    "docs/visual-document-library/baseline-summary.json",
+    "docs/visual-document-library/tools/build_inventory.py",
+    "docs/visual-document-library/tools/build_priority_manifests.py",
+    "verifier/v18/verify.py",
+    "verifier/v18/acceptance.md",
+    "verifier/README.md",
+    "verifier/runs/visual-document-library-v18.log"
+  ],
+  "semantic_json_readback": [
+    "docs/visual-document-library/products/intellivue-mx850.json",
+    "docs/visual-document-library/products/evita-v800.json",
+    "docs/visual-document-library/products/farawave-31mm.json"
+  ],
+  "equivalent_tree_verifier": {"exit_code": 0, "checks_total": 143, "checks_passed": 143, "checks_failed": 0},
+  "transport_boundary": "Raw download failed for 9 paths. Exact blob identities and full product JSON were read through the repository API; the equivalent-tree run is not represented as a successful all-file raw download.",
+  "deployment": "not_deployed",
+  "main_modified": false
+}
