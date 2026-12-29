@@ -47,6 +47,7 @@ LANE = {
     "bfarm_fsn": "bfarm_fsn",
     "health_canada": "health_canada",
     "fda_device_alerts": "fda_device_alerts",
+    "ansm_alerts": "ansm_alerts",
 }
 
 
