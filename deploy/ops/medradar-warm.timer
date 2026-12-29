@@ -26,9 +26,12 @@ OnBootSec=10min
 # Eleven windows of up to five minutes a day, against eleven readers who would otherwise pay ten
 # seconds each. That is the whole justification for the five-minute period, and it is a measurement
 # rather than a guess.
-# 2026-12-29: live timer was throttled to 4min (from 5min) on 2026-12-23 on the loaded 2-vCPU box; recorded here so
-# repo == live. 4*60 = 240 s is still inside SNAPSHOT_CACHE_TTL_SECONDS (600 s), so the warm still fires before expiry.
-OnUnitActiveSec=4min
+# 2026-12-30: on the loaded 2-vCPU box the warm took 175 s and the live 4min period kept the
+# workers above 70% CPU almost continuously (one /healthz call timed out at 8 s). A drop-in
+# attempting to set 15min without clearing the inherited value left BOTH timers active, so it
+# still fired every 4min. The live drop-in now resets the list (`OnUnitActiveSec=`) and sets 9min.
+# 9*60 = 540 s stays inside SNAPSHOT_CACHE_TTL_SECONDS (600 s) while cutting warm frequency by 55%.
+OnUnitActiveSec=9min
 AccuracySec=2min
 # A single missed tick must not stack up a queue of warm-ups.
 Persistent=false
