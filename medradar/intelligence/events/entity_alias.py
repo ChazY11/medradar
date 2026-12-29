@@ -52,6 +52,48 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "drager": ("德尔格", "德爾格", "dräger"),
 }
 
+#: Extend only already-established event canonical keys from the hand-curated
+#: ``config/companies_device.json`` roster. The roster explicitly documents
+#: parent -> subsidiary aliases (openFDA stores many legal entities for one group).
+#: This is exact registry data, not prefix/fuzzy matching. The other registry companies
+#: are intentionally not introduced here yet: adding a brand-new canonical key is a
+#: separate identity-policy change. Duplicate spellings are ignored case-insensitively.
+_DEVICE_REGISTRY_CANONICAL: dict[str, str] = {
+    "medtronic": "medtronic",
+    "johnson_johnson_medtech": "johnson & johnson",
+    "abbott": "abbott",
+    "boston_scientific": "boston scientific",
+    "stryker": "stryker",
+    "zimmer_biomet": "zimmer biomet",
+    "edwards_lifesciences": "edwards lifesciences",
+    "siemens_healthineers": "siemens healthineers",
+    "philips": "philips",
+    "ge_healthcare": "ge healthcare",
+    "bd": "becton dickinson",
+}
+
+
+def _augment_aliases_from_device_registry() -> None:
+    from ...config import load_companies
+
+    by_key = {str(company.get("key") or ""): company for company in load_companies("device").all()}
+    for registry_key, canonical_key in _DEVICE_REGISTRY_CANONICAL.items():
+        company = by_key.get(registry_key)
+        if company is None:
+            raise ValueError(f"curated device registry is missing company key {registry_key!r}")
+        existing = {canonical_key.lower(), *(str(value).strip().lower() for value in ALIASES[canonical_key])}
+        extras: list[str] = []
+        for value in [company.get("name_en") or "", *(company.get("aliases") or [])]:
+            normalized = str(value).strip().lower()
+            if normalized and normalized not in existing:
+                extras.append(normalized)
+                existing.add(normalized)
+        if extras:
+            ALIASES[canonical_key] = (*ALIASES[canonical_key], *extras)
+
+
+_augment_aliases_from_device_registry()
+
 #: 名称里可以安全去掉的公司后缀（中英文）。只去掉形态，不改名。
 _SUFFIX = re.compile(
     r"(\b(co|corp|corporation|company|inc|incorporated|ltd|limited|llc|plc|ag|sa|nv|bv|gmbh|holdings?|group|technolog(y|ies)|"

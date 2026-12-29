@@ -39,16 +39,39 @@ def test_curated_known_manufacturer_gets_identifier_without_renaming(label, buil
 def test_unknown_subsidiary_or_suffix_variant_stays_verbatim(label, builder, row, expected_id):
     changed = dict(row)
     if label == "510k":
-        changed["applicant"] = "Medtronic Sofamor Danek USA, Inc."
+        changed["applicant"] = "Uncharted Surgical Robotics Corporation"
     elif label == "pma":
         changed["applicant"] = "Proverum, Ltd."
     elif label == "recall":
-        changed["recalling_firm"] = "Medtronic Xomed, Inc."
+        changed["recalling_firm"] = "Unknown Recalling Devices, Inc."
     else:
         changed["device"] = [{"manufacturer_d_name": "Proverum, Ltd."}]
     entity = _one(builder, changed).entities[0]
     assert entity.identifier is None and entity.resolved_by == "verbatim"
     assert entity.name == entity.raw
+
+
+@pytest.mark.parametrize("label,builder,row,expected_id,subsidiary", [
+    ("510k-minimed", _events_from_510k, dict(CASES[0][2]), "medtronic", "Medtronic MiniMed, Inc."),
+    ("pma-ethicon", _events_from_pma, dict(CASES[1][2]), "johnson & johnson", "ETHICON, INC."),
+    ("recall-xomed", _events_from_recall, dict(CASES[2][2]), "medtronic", "Medtronic Xomed, Inc."),
+    ("maude-covidien", _events_from_maude, dict(CASES[3][2]), "medtronic", "Covidien LP"),
+])
+def test_curated_registry_subsidiaries_map_to_parent_without_renaming(label, builder, row, expected_id, subsidiary):
+    if label.startswith("510k"):
+        row["applicant"] = subsidiary
+    elif label.startswith("pma"):
+        row["applicant"] = subsidiary
+    elif label.startswith("recall"):
+        row["recalling_firm"] = subsidiary
+    else:
+        row["device"] = [{"manufacturer_d_name": subsidiary}]
+    event = _one(builder, row)
+    entity = event.entities[0]
+    assert entity.identifier == expected_id and entity.resolved_by == "alias"
+    assert entity.name == entity.raw == subsidiary
+    legacy = replace(event, entities=[Entity(name=subsidiary, role="manufacturer", raw=subsidiary)])
+    assert event.event_id == legacy.event_id
 
 
 def test_missing_manufacturer_keeps_existing_fallback_name():
