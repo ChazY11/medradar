@@ -217,6 +217,21 @@ VOLATILE_CONTEXT = (
     # 于是这条棘轮每晚都会因为"新数字"报红（2026-12-05 实测：`nih_reporter OK 0 101.0`）。模式带上后面的 ISO 时间戳，
     # 只匹配这一列，不会误伤别的数字。
     (re.compile(r"\bOK\s+\d+\s+\d+(?:\.\d+)?\s+\d{4}-\d{2}-\d{2}T"), "源健康表里的单次运行耗时（秒），每次运行都变"),
+    # PHASE III round 73: the /ops admission, evidence-reconciliation and latency counters are live aggregates over
+    # radar.db. Round 43 registered their values, but the next events run moved them again (13 "new" numbers on
+    # 2026-12-30 00:54). Recognise these sentences by shape so a growing table does not fail the ratchet every night.
+    (re.compile(r"已判定\s+[\d,]+\s+条观测"), "/ops 准入判定已判定观测总数，随每次判定运行增长"),
+    (re.compile(r"进事件流（FEED）\s*[\d,]+"), "/ops 准入判定 FEED 条数，随观测增长"),
+    (re.compile(r"进复核队列（REVIEW）\s*[\d,]+"), "/ops 准入判定 REVIEW 条数，随观测增长"),
+    (re.compile(r"被挡（EXCLUDED）\s*[\d,]+"), "/ops 准入判定 EXCLUDED 条数，随观测增长"),
+    (re.compile(r"(?:LOW_RELEVANCE|HIGH_RELEVANCE|IRRELEVANT|NEEDS_REVIEW)）\s*[\d,]+"), "/ops 准入判定档位计数，随观测增长"),
+    (re.compile(r"——\s*[\d,]+\s*条\s+[A-Za-z]"), "/ops 准入判定被挡原因计数（前 5），随观测增长"),
+    (re.compile(r"安全事件\s+[\d,]+\s+条"), "/ops 证据对账安全事件总数，随事件增长"),
+    (re.compile(r"能对上底层观测\s+[\d,]+\s+条"), "/ops 证据对账能对上观测数，随事件增长"),
+    (re.compile(r"对不上\s+[\d,]+\s+条"), "/ops 证据对账对不上观测数，随事件增长"),
+    (re.compile(r"p90\s+[\d.]+h，\s*[\d,]+\s*条"), "/ops 时延统计 live 样本数，随事件增长"),
+    (re.compile(r"补课（backfill）中位\s+[\d,]+\s*小时（\s*[\d,]+\s*条）"), "/ops 时延统计 backfill 中位/样本数，随事件增长"),
+    (re.compile(r"更早的旧记录（补课）中位\s+[\d,]+\s*小时（\s*[\d,]+\s*条）"), "/ops 时延统计旧记录中位/样本数，随事件增长"),
 )
 
 
