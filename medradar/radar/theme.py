@@ -616,7 +616,8 @@ CSS = CSS + "\ninput[type=search]:focus-visible,input[type=text]:focus-visible{o
 # PHASE III round 46: Daily Intelligence 3.0 briefing cover. Scoped under .dv3-* so no other page or existing daily
 # element changes; colours come from the light/dark theme variables above. Mobile: 2x2 readings, chips wrap.
 CSS = CSS + """
-.dv3-hero{margin:14px 0 20px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);box-shadow:var(--shadow)}
+.dv3-hero{max-width:100%;margin:14px 0 20px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);box-shadow:var(--shadow)}
+.dv3-top>div{min-width:0;max-width:100%}
 .dv3-top{display:flex;gap:18px;justify-content:space-between;align-items:flex-start;padding:18px 20px 16px;background:linear-gradient(135deg,var(--accent-soft),var(--card) 72%);border-bottom:1px solid var(--line)}
 .dv3-kicker{margin:0 0 4px;font-size:.72rem;letter-spacing:.12em;font-weight:700;color:var(--accent-ink)}
 .dv3-date{margin:0;font-size:.84rem;color:var(--muted)}
@@ -643,13 +644,14 @@ CSS = CSS + """
 .dv3-focus-score{flex:0 0 auto;font-size:.74rem;color:var(--muted);font-variant-numeric:tabular-nums}
 @media (max-width:760px){
   .dv3-top{flex-direction:column;gap:10px;padding:14px 14px 12px}
-  .dv3-chips{justify-content:flex-start}
+  .dv3-chips{width:100%;max-width:100%;justify-content:flex-start}
+  .dv3-sub{max-width:100%}
   .dv3-verdict{font-size:1.2rem}
   .dv3-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dv3-kpi:nth-child(2){border-right:0}
   .dv3-kpi:nth-child(-n+2){border-bottom:1px solid var(--line)}
-  .dv3-focus{padding:10px 14px 12px}
-  .dv3-focus li{flex-wrap:wrap}
+  .dv3-focus{max-width:100%;padding:10px 14px 12px;overflow-wrap:anywhere}
+  .dv3-focus li{flex-wrap:wrap;min-width:0}
   .dv3-focus a,.dv3-focus li>span:not(.dv3-focus-rank):not(.dv3-focus-kind):not(.dv3-focus-score){flex-basis:100%}
 }
 @media print{.dv3-hero{box-shadow:none;break-inside:avoid}}

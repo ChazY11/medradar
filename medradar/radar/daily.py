@@ -1832,7 +1832,10 @@ def _daily_v3_hero(date: str, items: Sequence[Mapping[str, Any]], counts: Mappin
         kind = str(row.get("kind") or row.get("event_type") or "")
         kind_zh = KIND_LABEL.get(kind, kind)
         anchor = str(row.get("event_id") or "")[:10]
-        title_html = (f'<a href="#e{esc(anchor)}">{esc(title[:110])}</a>' if anchor else f'<span>{esc(title[:110])}</span>')
+        # Long wire titles (FDA recall descriptions run past 150 characters): keep the cover to at most ~3 lines and
+        # mark the cut with an ellipsis instead of stopping mid-word without one (seen in the 1440px Chrome check).
+        title_short = title[:96].rstrip() + "…" if len(title) > 97 else title
+        title_html = (f'<a href="#e{esc(anchor)}">{esc(title_short)}</a>' if anchor else f'<span>{esc(title_short)}</span>')
         focus_rows.append(
             f'<li><span class="dv3-focus-rank">{rank + 1}</span>'
             + (f'<span class="dv3-focus-kind">{esc(kind_zh)}</span>' if kind_zh else "")

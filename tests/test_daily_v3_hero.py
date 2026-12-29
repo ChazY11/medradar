@@ -84,5 +84,17 @@ def test_cover_chips_layers_and_renders_between_title_and_list():
     assert html.index('<h1>每日情报') < html.index('id="daily-v3"') < html.index('id="daily-list"')
     # scoped CSS is in the deployed theme, including the phone layout and print rule
     assert ".dv3-hero{" in theme.CSS and ".dv3-kpis{display:grid;grid-template-columns:repeat(4" in theme.CSS
-    assert "@media (max-width:760px)" in theme.CSS and ".dv3-focus li{flex-wrap:wrap}" in theme.CSS
+    assert "@media (max-width:760px)" in theme.CSS and ".dv3-focus li{flex-wrap:wrap;min-width:0}" in theme.CSS
     assert "@media print{.dv3-hero{box-shadow:none;break-inside:avoid}}" in theme.CSS
+    # mobile overflow guard: chips/sub must shrink inside the 390px column (measured in Chrome headless, 2026-12-29)
+    assert ".dv3-top>div{min-width:0;max-width:100%}" in theme.CSS
+    assert ".dv3-chips{width:100%;max-width:100%;justify-content:flex-start}" in theme.CSS
+
+
+def test_cover_marks_truncated_long_titles_with_an_ellipsis():
+    long_title = "FDA 召回：" + "Very long wire title about a monitoring system " * 4
+    html = _page([_item(long_title, 5, event_id="ev_long123456789")])
+    focus = html[html.index('<div class="dv3-focus">'):html.index("</section>", html.index('<div class="dv3-focus">'))]
+    assert focus.count("…</a>") == 1
+    assert "Very long wire title about a monitoring sy…</a>" in focus
+    assert long_title not in focus  # the full 190+ char wire title is not dumped into the cover
