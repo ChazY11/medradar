@@ -5245,7 +5245,8 @@ def _device_one_liner(head: Any, timeline: Any = None, *, failures: Any = None, 
                 suffix = f' <span class="muted small">{esc(label)}</span>' if label else ""
                 event_id = str(event_row.get("event_id") or "").strip()
                 if event_id:
-                    shown = f'<a href="/event-library/{esc(quote(event_id, safe=""))}">{esc(title)}</a>'
+                    event_href = "/event-library/" + quote(event_id, safe="")
+                    shown = f'<a href="{esc(event_href)}">{esc(title)}</a>'
                 else:
                     shown = esc(title)
                 identifier = str(event_row.get("identifier") or "").strip()
