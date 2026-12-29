@@ -105,6 +105,24 @@ def test_v3_scope_class_and_list_card_css_are_scoped_to_the_daily_reading_column
     assert "@media print{.reading.daily-v3 .daily-item{box-shadow:none;break-inside:avoid}}" in css
 
 
+def test_v3_filter_bar_is_a_themed_control_surface_scoped_to_daily():
+    css = theme.CSS
+    assert ".reading.daily-v3 .daily-filter{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow);gap:8px}" in css
+    assert '.reading.daily-v3 .daily-filter button[aria-pressed="true"]{font-weight:700;box-shadow:inset 0 0 0 1px var(--accent)}' in css
+    assert '.reading.daily-v3 .daily-filter-tools input[type="search"],.reading.daily-v3 .daily-filter-tools select{border-radius:999px;background:var(--bg-soft);border-color:var(--line)}' in css
+    assert ".reading.daily-v3 .daily-filter-count{background:var(--accent-soft);color:var(--accent-ink);font-weight:700;border-radius:999px;padding:2px 10px}" in css
+    assert ".reading.daily-v3 details.editor-notes>summary{font-weight:600;color:var(--fg-soft)}" in css
+
+
+def test_v3_themes_the_always_visible_personalised_control_surface():
+    css = theme.CSS
+    assert ".reading.daily-v3 .mr-root{display:block;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin:14px 0 12px;box-shadow:var(--shadow)}" in css
+    assert ".reading.daily-v3 .mr-root .mr-tabs{display:inline-flex;gap:4px;padding:4px;background:var(--bg-soft);border:1px solid var(--line);border-radius:11px;max-width:100%}" in css
+    assert '.reading.daily-v3 .mr-root .mr-tabs .mr-btn[aria-pressed="true"]' in css
+    assert '.reading.daily-v3 .mr-root .mr-searchbar input[type="search"],.reading.daily-v3 .mr-root .mr-searchbar select{border-radius:999px;background:var(--bg-soft);border-color:var(--line);color:var(--fg)}' in css
+    assert "@media (max-width:760px){.reading.daily-v3 .mr-root{padding:10px 11px;border-radius:11px}}" in css
+
+
 def test_cover_marks_truncated_long_titles_with_an_ellipsis():
     long_title = "FDA 召回：" + "Very long wire title about a monitoring system " * 4
     html = _page([_item(long_title, 5, event_id="ev_long123456789")])

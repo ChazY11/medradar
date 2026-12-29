@@ -676,3 +676,28 @@ CSS = CSS + """
 }
 @media print{.reading.daily-v3 .daily-item{box-shadow:none;break-inside:avoid}}
 """
+
+# PHASE III round 59: Daily Intelligence 3.0 step 3 — the daily filter bar reads as one control surface.
+CSS = CSS + """
+.reading.daily-v3 .daily-filter{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow);gap:8px}
+.reading.daily-v3 .daily-filter button[aria-pressed="true"]{font-weight:700;box-shadow:inset 0 0 0 1px var(--accent)}
+.reading.daily-v3 .daily-filter-tools{gap:8px}
+.reading.daily-v3 .daily-filter-tools input[type="search"],.reading.daily-v3 .daily-filter-tools select{border-radius:999px;background:var(--bg-soft);border-color:var(--line)}
+.reading.daily-v3 .daily-filter-tools input[type="search"]{padding:7px 14px}
+.reading.daily-v3 .daily-filter-tools select{padding:7px 12px}
+.reading.daily-v3 .daily-filter-count{background:var(--accent-soft);color:var(--accent-ink);font-weight:700;border-radius:999px;padding:2px 10px}
+.reading.daily-v3 details.editor-notes>summary{font-weight:600;color:var(--fg-soft)}
+"""
+
+# PHASE III round 59b: the always-visible personalised control surface (my_radar mounts into .mr-root and sets
+# body.mr-enhanced, which hides .daily-filter). These higher-specificity rules scope to .reading.daily-v3 only.
+CSS = CSS + """
+.reading.daily-v3 .mr-root{display:block;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin:14px 0 12px;box-shadow:var(--shadow)}
+.reading.daily-v3 .mr-root .mr-tabs{display:inline-flex;gap:4px;padding:4px;background:var(--bg-soft);border:1px solid var(--line);border-radius:11px;max-width:100%}
+.reading.daily-v3 .mr-root .mr-tabs .mr-btn{min-height:38px;padding:6px 14px;border-color:transparent;background:transparent;color:var(--fg-soft);border-radius:8px;font-weight:600}
+.reading.daily-v3 .mr-root .mr-tabs .mr-btn[aria-pressed="true"],.reading.daily-v3 .mr-root .mr-tabs .mr-btn[aria-selected="true"],.reading.daily-v3 .mr-root .mr-tabs .mr-btn.mr-on{background:var(--accent);border-color:var(--accent);color:#fff}
+.reading.daily-v3 .mr-root .mr-banner{border:1px solid var(--line);background:var(--bg-soft);border-radius:11px}
+.reading.daily-v3 .mr-root .mr-searchbar input[type="search"],.reading.daily-v3 .mr-root .mr-searchbar select{border-radius:999px;background:var(--bg-soft);border-color:var(--line);color:var(--fg)}
+.reading.daily-v3 .mr-root .mr-pills .mr-btn{border-radius:999px}
+@media (max-width:760px){.reading.daily-v3 .mr-root{padding:10px 11px;border-radius:11px}}
+"""
