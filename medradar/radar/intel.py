@@ -407,6 +407,47 @@ def ledger_event(ledger_path: str | Path, event_id: str) -> dict[str, Any] | Non
         connection.close()
 
 
+def ledger_event_observation(ledger_path: str | Path, event: Mapping[str, Any]) -> dict[str, Any]:
+    """Load the latest linked openFDA recall payload for one ledger event, or {} when unavailable.
+
+    The intel_event.extra_json carries only a thin index of the original recall record. Quantitative and
+    free-text fields (product_quantity, reason_for_recall, action, product_description, recall_status)
+    live in observation_version.payload. Read-only, exact official identifier only; never guess a link.
+    """
+    if str(event.get("source_id") or "").strip().lower() != "openfda_recall":
+        return {}
+    try:
+        extra = json.loads(event.get("extra_json") or "{}")
+    except (TypeError, ValueError):
+        extra = {}
+    token = str((extra.get("recall_number") or extra.get("product_res_number") or "") if isinstance(extra, dict) else "").strip()
+    if not token:
+        return {}
+    try:
+        connection = sqlite3.connect(f"file:{ledger_path}?mode=ro", uri=True, timeout=10)
+    except sqlite3.Error:
+        return {}
+    try:
+        row = connection.execute(
+            "SELECT v.payload FROM observation o JOIN observation_version v"
+            " ON v.version_id = o.latest_version_id"
+            " WHERE o.source = 'openfda_recall' AND (o.official_identifier = ? OR o.source_record_id = ?)"
+            " ORDER BY o.rowid DESC LIMIT 1", (token, "recall:" + token)).fetchone()
+        if row is None:
+            return {}
+        payload = json.loads(row[0])
+        if not isinstance(payload, dict):
+            return {}
+        returned = str(payload.get("product_res_number") or "").strip()
+        if returned and returned.upper() != token.upper():
+            return {}
+        return payload
+    except (sqlite3.Error, TypeError, ValueError):
+        return {}
+    finally:
+        connection.close()
+
+
 def _ledger_json_list(text: Any) -> list[dict[str, Any]]:
     try:
         value = json.loads(text or "[]")
@@ -427,7 +468,18 @@ _INTEL_ROLE_LABELS = {"subject": "主体", "target": "对象", "acquirer": "收�
 _INTEL_FIELD_LABELS = {"news_id": "新闻编号", "announcement_id": "公告编号", "stock_code": "股票代码",
                        "language": "语言", "file_type": "文件类型", "award_amount_usd": "奖励金额（美元）",
                        "agency": "机构", "document_id": "文件编号", "accession_number": "文件编号",
-                       "form_type": "表格类型", "cik": "CIK", "ticker": "股票代码", "source_url": "原文链接"}
+                       "form_type": "表格类型", "cik": "CIK", "ticker": "股票代码", "source_url": "原文链接",
+                       # CUA-009: recall fields are domain facts, not anonymous supplemental fields.
+                       "recall_number": "召回号", "product_res_number": "召回号", "res_event_number": "FDA事件号",
+                       "recall_event_number": "FDA事件号", "cfres_id": "FDA记录ID（CFRES）",
+                       "product_quantity": "涉及数量（FDA product_quantity）", "product": "受影响产品",
+                       "product_description": "受影响产品、型号与版本", "root_cause": "原因分类",
+                       "root_cause_description": "原因分类", "reason_for_recall": "风险机制（FDA原文）",
+                       "action": "已通知措施（FDA原文）", "recall_status": "召回状态",
+                       "distribution_pattern": "分发范围", "event_date_initiated": "启动日期",
+                       "event_date_posted": "公告日期", "event_date_terminated": "终止日期",
+                       "k_numbers": "关联510(k)", "product_code": "产品码", "window_days": "采集检索窗口（天）",
+                       "state": "州/地区", "city": "城市", "openfda_device": "器械分类信息"}
 
 
 def _intel_is_code(value: Any) -> bool:
@@ -467,7 +519,74 @@ def _intel_value_text(key: Any, value: Any) -> str:
     return str(value)
 
 
-def ledger_event_page(event: Mapping[str, Any], *, research_href: str = "", layout: Any = None) -> str:
+def _recall_payload_html(payload: Mapping[str, Any]) -> str:
+    """Render official recall facts with Chinese labels while preserving English source wording."""
+    if not isinstance(payload, Mapping) or not payload:
+        return ""
+    def value(key: str) -> Any:
+        raw = payload.get(key)
+        return "" if raw in (None, "", [], {}) else raw
+    rows: list[tuple[str, str]] = []
+    for label, key in (
+        ("召回号", "product_res_number"), ("召回状态", "recall_status"), ("FDA事件号", "res_event_number"),
+        ("FDA记录ID（CFRES）", "cfres_id"), ("召回企业", "recalling_firm"),
+        ("启动日期", "event_date_initiated"), ("公告日期", "event_date_posted"),
+        ("终止日期", "event_date_terminated"), ("原因分类", "root_cause_description"),
+    ):
+        raw = value(key)
+        if raw != "":
+            rows.append((label, esc(str(raw).strip())))
+    quantity = value("product_quantity")
+    if quantity != "":
+        qtext = str(quantity).strip()
+        if qtext.isdigit():
+            qtext = f"{int(qtext):,}"
+        rows.append(("涉及数量（FDA product_quantity）", esc(qtext)))
+    for label, key in (("分发范围", "distribution_pattern"), ("产品码", "product_code")):
+        raw = value(key)
+        if raw != "":
+            rows.append((label, esc(str(raw).strip())))
+    k_numbers = value("k_numbers")
+    if k_numbers != "":
+        ktext = "、".join(str(x) for x in k_numbers) if isinstance(k_numbers, (list, tuple)) else str(k_numbers)
+        if ktext.strip():
+            rows.append(("关联510(k)", esc(ktext.strip())))
+    def block(raw: Any, *, bullet: bool = False, semicolons: bool = False) -> str:
+        text = str(raw or "").strip()
+        if bullet:
+            parts = [p.strip() for p in re.split(r"\s+-\s+(?=[A-Z])", text) if p.strip()]
+            return "<br>• ".join(esc(p) for p in parts)
+        if semicolons:
+            parts = [p.strip() for p in text.split(";") if p.strip()]
+            return ";<br>".join(esc(p) for p in parts)
+        return "<br>".join(esc(p) for p in text.splitlines() if p.strip())
+    long_blocks: list[tuple[str, str]] = []
+    product_description = value("product_description") or value("product")
+    if product_description != "":
+        long_blocks.append(("受影响产品、型号与软件版本（FDA product_description 原文）", block(product_description, semicolons=True)))
+    reason = value("reason_for_recall")
+    if reason != "":
+        long_blocks.append(("风险机制（FDA reason_for_recall 原文）", block(reason)))
+    action = value("action")
+    if action != "":
+        long_blocks.append(("已通知的纠正措施（FDA action 原文）", block(action, bullet=True)))
+    if not rows and not long_blocks:
+        return ""
+    parts = ['<section class="card"><h2>召回详情 · FDA 原文字段</h2>']
+    if rows:
+        parts.append('<ul class="small" style="line-height:1.65;margin:4px 0 8px 18px">'
+                     + "".join(f"<li><b>{esc(label)}：</b>{text}</li>" for label, text in rows) + "</ul>")
+    for label, html_text in long_blocks:
+        parts.append(f'<h3 style="margin:10px 0 3px;font-size:15px">{esc(label)}</h3>')
+        parts.append(f'<p class="small" style="margin:2px 0 8px;line-height:1.65">{html_text}</p>')
+    if value("code_info") != "":
+        parts.append('<p class="small muted">逐台型号/序列号/UDI 明细保留在原始 FDA 记录，本页不堆叠长列表；以上长段均为对应官方英文字段原文。</p>')
+    parts.append("</section>")
+    return "".join(parts)
+
+
+def ledger_event_page(event: Mapping[str, Any], *, research_href: str = "", layout: Any = None,
+                      observation: Mapping[str, Any] | None = None) -> str:
     """Minimal event page for an intel_event ledger row (research records link to these ids)."""
     from . import pages as _pages
 
@@ -512,12 +631,20 @@ def ledger_event_page(event: Mapping[str, Any], *, research_href: str = "", layo
         evidence_items.append(f'<li>{esc(quote_text)} {link}</li>')
     evidence_html = (('<section class="card"><h2>一手证据</h2><ul>' + "".join(evidence_items) + '</ul></section>')
                      if evidence_items else '')
+    # CUA-009: the original recall payload carries quantity / mechanism / actions; show it as labelled
+    # official prose instead of dumping anonymous extra_json pairs. Absent payload falls back to old fields.
+    recall_html = _recall_payload_html(observation) if isinstance(observation, Mapping) else ""
+    covered = ({"recall_number", "product_res_number", "product", "product_description", "root_cause",
+                "root_cause_description", "event_date_initiated", "event_date_posted", "recall_event_number",
+                "res_event_number", "cfres_id"} if recall_html else set())
     extra_fields = ""
     if isinstance(extra_obj, dict) and extra_obj:
-        pairs = [f"{esc(_intel_field_label(key))}：{esc(_intel_value_text(key, value))}"
-                 for key, value in list(extra_obj.items())[:12] if value not in (None, "", [], {})]
+        items = [(key, value) for key, value in extra_obj.items()
+                 if value not in (None, "", [], {}) and str(key).lower() not in covered][:12]
+        pairs = [f"{esc(_intel_field_label(key))}：{esc(_intel_value_text(key, value))}" for key, value in items]
         if pairs:
-            extra_fields = '<section class="card"><h2>关键字段</h2><p class="small">' + " · ".join(pairs) + '</p></section>'
+            heading = "采集字段" if recall_html else "关键字段"
+            extra_fields = f'<section class="card"><h2>{heading}</h2><p class="small">' + " · ".join(pairs) + '</p></section>'
     body = (f'<p class="small muted" data-event-id="{esc(event_id)}">事件研究'
             + (f' · <a href="{esc(research_href)}">查看研究记录 →</a>' if research_href else '')
             + (f' · <a href="{esc(kind_href)}">同类事件研究 →</a>' if kind_href else '')
@@ -526,7 +653,7 @@ def ledger_event_page(event: Mapping[str, Any], *, research_href: str = "", layo
             + '<section class="card"><h2>事件台账</h2><ul>'
             + "".join(f'<li>{esc(fact)}</li>' for fact in facts)
             + '</ul></section>'
-            + entity_html + evidence_html + extra_fields
+            + recall_html + entity_html + evidence_html + extra_fields
             + '<p class="small muted"><a href="/intel">← 情报台</a> · <a href="/research">研究记录</a></p>')
     return layout(title=f'{title} · 情报台 · MedRadar', body=body, active="intel")
 

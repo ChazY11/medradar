@@ -15407,7 +15407,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     from . import research_pages as _rp
                     research_href = (f"/research/{event_id}"
                                      if _rp.report(service.paths.ledger, event_id) is not None else "")
-                    return _intel.ledger_event_page(ledger_event, research_href=research_href)
+                    observation = _intel.ledger_event_observation(service.paths.ledger, ledger_event)
+                    return _intel.ledger_event_page(ledger_event, research_href=research_href, observation=observation)
                 return _intel.index_page(events, generated_at="", )
             store = None
             try:
