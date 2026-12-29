@@ -29,6 +29,8 @@ from typing import Any
 
 from ..intelligence.events.window import phase_for_event
 
+LIVE_24H_TARGET_PCT = 95.0
+
 
 def _moment(value: str | None) -> datetime | None:
     """An aware timestamp, or None. A naive value is read as UTC, which is how the ledger stores it."""
@@ -159,12 +161,19 @@ def summary(db: str | Any, *, top_sources: int = 4) -> dict[str, Any]:
     ranked = sorted(((source, sorted(values)) for source, values in per_source.items()),
                     key=lambda item: median(item[1]))[:top_sources]
     fastest = [(source, round(median(values), 2)) for source, values in ranked]
+    within_24h = sum(1 for hours in live if hours <= 24.0)
+    within_24h_raw = (100.0 * within_24h / len(live)) if live else None
     return {
         "available": True,
         "events": len(rows),
         "live": len(live),
         "live_median_hours": round(median(live), 2) if live else None,
         "live_p90_hours": round(_p90(live), 2) if live else None,
+        "live_within_24h": within_24h,
+        "live_over_24h": len(live) - within_24h,
+        "live_within_24h_pct": round(within_24h_raw, 2) if within_24h_raw is not None else None,
+        "live_24h_target_pct": LIVE_24H_TARGET_PCT,
+        "live_24h_target_met": (within_24h_raw >= LIVE_24H_TARGET_PCT) if within_24h_raw is not None else None,
         "backfill": len(backfill),
         "backfill_median_hours": round(median(backfill), 2) if backfill else None,
         "clock_disagreements": negatives,
@@ -248,6 +257,14 @@ def block(db: str | Any) -> str:
     live_text = f"{live_median:.2f} 小时" if live_median is not None else "—"
     p90 = data.get("live_p90_hours")
     p90_text = f"{p90:.1f}h" if p90 is not None else "—"
+    within_24h = data.get("live_within_24h")
+    within_pct = data.get("live_within_24h_pct")
+    target_met = data.get("live_24h_target_met")
+    if within_pct is not None:
+        target_text = "达到95%目标" if target_met else "未达95%目标"
+        attainment = (f" · 24h内 {within_24h}/{data.get('live')}（{within_pct:.2f}%，{target_text}）")
+    else:
+        attainment = " · 24h内 —（无live样本）"
     backfill_median = data.get("backfill_median_hours")
     backfill_text = f"{backfill_median:,.0f} 小时" if backfill_median is not None else "—"
     fastest = " · ".join(f"{source} {hours:.2f}h" for source, hours in data.get("fastest_sources") or [])
@@ -283,7 +300,7 @@ def block(db: str | Any) -> str:
     return (
         '<div class="card" style="margin:16px 0;padding:10px 12px">'
         f'<b>发现时延</b>：实时发现（live）中位 <b>{live_text}</b>（p90 {p90_text}，'
-        f'{data.get("live")} 条）· 补课（backfill）中位 {backfill_text}（{data.get("backfill")} 条）'
+        f'{data.get("live")} 条{attainment}）· 补课（backfill）中位 {backfill_text}（{data.get("backfill")} 条）'
         f'{negative_note}'
         f'{ingest_line}'
         f'<div class="small muted">最快的来源：{fastest or "—"}。'
