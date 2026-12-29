@@ -52,12 +52,12 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "drager": ("德尔格", "德爾格", "dräger"),
 }
 
-#: Extend only already-established event canonical keys from the hand-curated
-#: ``config/companies_device.json`` roster. The roster explicitly documents
-#: parent -> subsidiary aliases (openFDA stores many legal entities for one group).
-#: This is exact registry data, not prefix/fuzzy matching. The other registry companies
-#: are intentionally not introduced here yet: adding a brand-new canonical key is a
-#: separate identity-policy change. Duplicate spellings are ignored case-insensitively.
+#: Already-established event canonical keys for registry companies whose display name
+#: changed during curation. The remaining registry companies keep their normalized
+#: ``name_en`` as a new group canonical key. The hand-curated
+#: ``config/companies_device.json`` roster explicitly documents parent -> subsidiary
+#: aliases (openFDA stores many legal entities for one group). This is exact registry
+#: data, not prefix/fuzzy matching; duplicate spellings are ignored case-insensitively.
 _DEVICE_REGISTRY_CANONICAL: dict[str, str] = {
     "medtronic": "medtronic",
     "johnson_johnson_medtech": "johnson & johnson",
@@ -73,17 +73,34 @@ _DEVICE_REGISTRY_CANONICAL: dict[str, str] = {
 }
 
 
+def _registry_name_key(value: str) -> str:
+    text = re.sub(r"[^0-9a-z\u4e00-\u9fff ]+", " ", str(value or "").strip().lower())
+    return " ".join(text.split())
+
+
 def _augment_aliases_from_device_registry() -> None:
     from ...config import load_companies
 
-    by_key = {str(company.get("key") or ""): company for company in load_companies("device").all()}
-    for registry_key, canonical_key in _DEVICE_REGISTRY_CANONICAL.items():
-        company = by_key.get(registry_key)
-        if company is None:
+    companies = load_companies("device").all()
+    by_key = {str(company.get("key") or ""): company for company in companies}
+    for registry_key in _DEVICE_REGISTRY_CANONICAL:
+        if registry_key not in by_key:
             raise ValueError(f"curated device registry is missing company key {registry_key!r}")
+    for company in companies:
+        registry_key = str(company.get("key") or "")
+        canonical_key = _DEVICE_REGISTRY_CANONICAL.get(registry_key)
+        if canonical_key is None:
+            canonical_key = _registry_name_key(str(company.get("name_en") or ""))
+        if not canonical_key:
+            raise ValueError(f"curated device registry company {registry_key!r} has no usable name")
+        if canonical_key not in ALIASES:
+            ALIASES[canonical_key] = ()
         existing = {canonical_key.lower(), *(str(value).strip().lower() for value in ALIASES[canonical_key])}
         extras: list[str] = []
-        for value in [company.get("name_en") or "", *(company.get("aliases") or [])]:
+        raw_values = [company.get("name_en") or "", *(company.get("aliases") or [])]
+        if registry_key not in _DEVICE_REGISTRY_CANONICAL:
+            raw_values.append(registry_key.replace("_", " "))
+        for value in raw_values:
             normalized = str(value).strip().lower()
             if normalized and normalized not in existing:
                 extras.append(normalized)
