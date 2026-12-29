@@ -2631,7 +2631,7 @@ def test_the_pages_router_mounts_at_the_site_root():
     # Round 305 added /groups: the ten compared on one screen, drawn by the browser. It is also in the gate
     # allowlist - a route the gate does not list answers 404 to everyone, which is how /areas was invisible for
     # twenty minutes after it shipped.
-    assert sorted(paths) == sorted(["/", "/device", "/sources", "/ops", "/preprints", "/lineage", "/trials", "/topic",
+    assert sorted(paths) == sorted(["/", "/device", "/sources", "/ops", "/ops/intel-audit", "/preprints", "/lineage", "/trials", "/topic",
                                     "/company", "/compare", "/download", "/paper", "/areas", "/area",
                                     "/search", "/radar", "/map", "/answer", "/code",
                                       "/person", "/groups",
