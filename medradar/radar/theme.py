@@ -716,7 +716,7 @@ CSS = CSS + """
 .daily-v3-appendix>section.card{margin:0;border:1px solid var(--line);border-radius:13px;background:var(--card);padding:16px 18px;box-shadow:var(--shadow)}
 .daily-v3-appendix>section.card h2{margin:0 0 8px;padding:0;border:0;font-size:1rem;line-height:1.35;letter-spacing:.01em;color:var(--fg)}
 .daily-v3-appendix>section.card p.small{line-height:1.62}
-.daily-v3-appendix table.grid{width:100%;border-collapse:collapse;font-size:.86rem}
+.daily-v3-appendix table.grid{display:table;width:100%;border-collapse:collapse;font-size:.86rem;margin:0;gap:0;grid-template-columns:none}
 .daily-v3-appendix table.grid th,.daily-v3-appendix table.grid td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .daily-v3-appendix table.grid tbody tr:last-child td{border-bottom:0}
 .daily-v3-appendix .daily-days{gap:5px}
