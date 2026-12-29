@@ -1819,7 +1819,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
     _upto = [d for d in dates if d <= date]
     _r7 = list(reversed(_upto[:7]))
     _r30 = list(reversed(_upto[:30]))
-    _range_nav = ('<p class="small muted"><a href="/daily/window?days=7"><b>近 7 天聚合</b></a> · <a href="/daily/window?days=30"><b>近 30 天聚合</b></a><br>近 7 天：'
+    _range_nav = ('<p class="small muted"><a href="/daily/window?days=7"><b>近 7 天聚合</b></a> · <a href="/daily/window?days=30"><b>近 30 天聚合</b></a> · <a href="/event-library"><b>完整事件库</b></a> · <a href="/event-library/trace">按编号追踪</a><br>近 7 天：'
                   + " ".join(f'<a href="/daily/{esc(d)}">{esc(d[5:])}</a>' for d in _r7)
                   + ' · 近 30 天：'
                   + " ".join(f'<a href="/daily/{esc(d)}">{esc(d[5:])}</a>' for d in _r30) + '</p>')

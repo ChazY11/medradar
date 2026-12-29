@@ -1,0 +1,82 @@
+"""PHASE III P0 (2026-12-29): complete event library + identifier trace.
+
+Z-0739-2027 was ingested on 2026-12-25 but never reached the daily brief because of the recall lane quota.
+/events must list it regardless of any daily quota, and /events/trace must walk observation → admission →
+intel_event → daily and say which step it reached.
+"""
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+
+from medradar.radar import event_library as EL
+
+
+def _seed(root: Path) -> None:
+    con = sqlite3.connect(root / "radar.db")
+    con.execute("CREATE TABLE observation (observation_id TEXT, source TEXT, source_record_id TEXT, record_type TEXT,"
+                " official_identifier TEXT, title TEXT, source_url TEXT, first_observed_at TEXT, published_at TEXT, latest_version_id TEXT)")
+    con.execute("CREATE TABLE observation_version (version_id TEXT, payload TEXT)")
+    con.execute("CREATE TABLE observation_admission (observation_id TEXT, tier TEXT, category TEXT, score REAL, decision TEXT, reasons TEXT)")
+    con.execute("CREATE TABLE intel_event (event_id TEXT, event_type TEXT, status TEXT, title TEXT, summary TEXT,"
+                " event_date TEXT, event_date_precision TEXT, source_published_at TEXT, first_detected_at TEXT,"
+                " last_verified_at TEXT, discovery_phase TEXT, confidence REAL, importance REAL, source_id TEXT,"
+                " entities_json TEXT, evidence_json TEXT, technology_tags_json TEXT, regions_json TEXT,"
+                " related_events_json TEXT, extra_json TEXT, updated_at TEXT, content_signature TEXT, canonical_event_id TEXT)")
+    payload = {"recalling_firm": "Mindray DS USA, Inc.", "product_res_number": "Z-0739-2027",
+               "product_description": "BeneVision Central Monitoring System (CMS) / Distributed Monitoring System (DMS)",
+               "reason_for_recall": "Software design", "cfres_id": "224189", "res_event_number": "100425",
+               "event_date_initiated": "2026-11-16", "event_date_posted": "2026-12-22"}
+    con.execute("INSERT INTO observation VALUES (?,?,?,?,?,?,?,?,?,?)",
+                ("76613cc8ff749377b616faad20fe5e1d", "openfda_recall", "recall:Z-0739-2027", "recall",
+                 "Z-0739-2027", "BeneVision CMS/DMS", "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm?id=224189",
+                 "2026-12-25T11:43:50+00:00", "2026-12-22", "v1"))
+    con.execute("INSERT INTO observation_version VALUES (?,?)", ("v1", json.dumps(payload)))
+    con.execute("INSERT INTO observation_admission VALUES (?,?,?,?,?,?)",
+                ("76613cc8ff749377b616faad20fe5e1d", "FEED", "HIGH_RELEVANCE", 9.5, "admit", "focused company"))
+    con.execute("INSERT INTO intel_event (event_id,event_type,status,title,summary,event_date,source_published_at,"
+                "first_detected_at,last_verified_at,importance,source_id,evidence_json) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                ("ev_eafbccc4d0e4f7f8364abbc4", "safety_event", "completed",
+                 "Mindray DS USA, Inc. 召回 BeneVision Central Monitoring System (CMS) / Distributed（Z-0739-2027）",
+                 "FDA 召回 · 原因：Software design", "2026-11-16", "2026-12-22",
+                 "2026-12-25T08:36:39+00:00", "2026-12-29T04:37:50+00:00", 9.0, "openfda_recall",
+                 json.dumps([{"url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm?id=224189"}])))
+    con.execute("INSERT INTO intel_event (event_id,event_type,status,title,summary,event_date,source_published_at,"
+                "first_detected_at,source_id,evidence_json) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                ("ev_other", "safety_event", "completed", "另一家公司召回", "", "2026-12-20", "2026-12-20",
+                 "2026-12-21T08:00:00+00:00", "openfda_recall", "[]"))
+    con.commit(); con.close()
+    daily = root / "daily"; daily.mkdir()
+    (daily / "2026-12-26.json").write_text(json.dumps({"date": "2026-12-26", "items": [
+        {"identifier": "recall:Z-0739-2027", "title": "FDA 召回：Mindray DS USA — BeneVision", "kind": "regulatory"}]}), encoding="utf-8")
+    (daily / "2026-12-27.json").write_text(json.dumps({"date": "2026-12-27", "items": [
+        {"identifier": "recall:Z-1111-2027", "title": "FDA 召回：Other", "kind": "regulatory"}]}), encoding="utf-8")
+
+
+def test_event_library_lists_the_mindray_recall_regardless_of_daily_quota(tmp_path, monkeypatch):
+    _seed(tmp_path); monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    html = EL.events_page(q="Z-0739-2027")
+    assert "完整事件库" in html and "BeneVision" in html and "ev_eafbccc4d0e4f7f8364abbc4" in html
+    assert "共 1 条匹配" in html
+    by_source = EL.events_page(source="openfda_recall")
+    assert "BeneVision" in by_source and "共 2 条匹配" in by_source
+    assert "另一家公司召回" not in EL.events_page(q="Z-0739-2027")
+
+
+def test_trace_walks_observation_admission_event_daily(tmp_path, monkeypatch):
+    _seed(tmp_path); monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    html = EL.trace_page(q="Z-0739-2027")
+    assert "已进入每日精选" in html
+    assert "命中 1 条" in html and "FEED / HIGH_RELEVANCE" in html
+    assert "2026-12-26" in html and "ev_eafbccc4d0e4f7f8364abbc4" in html
+    # a recall number that was ingested but never in the daily brief
+    html2 = EL.trace_page(q="Z-9999-2027")
+    assert "库内未发现" in html2
+    assert "不代表" not in html2  # no false claim of absence beyond the store
+
+
+def test_trace_accepts_fda_record_id_through_payload_fields(tmp_path, monkeypatch):
+    _seed(tmp_path); monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    assert "已入库但未进每日精选" in EL.trace_page(q="224189")
+    assert "已入库但未进每日精选" in EL.trace_page(q="100425")
