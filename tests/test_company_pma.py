@@ -144,3 +144,21 @@ def test_compare_does_not_print_an_unread_pma_as_zero():
     html = compare_page(companies=_pair(pma={}, pma_gap="pma_table_unreadable"))
     assert "未测到" in html
     assert ">0<" not in html
+
+
+def test_pma_distinctive_token_skips_city_and_legal_words():
+    from medradar.radar.pages import _pma_distinctive_token
+    assert _pma_distinctive_token("Shenzhen Comen Medical Instruments Co., Ltd.") == "COMEN"
+    assert _pma_distinctive_token("OrbusNeich Medical (Shenzhen) Co., Ltd.") == "ORBUSNEICH"
+    assert _pma_distinctive_token("Zimmer Biomet") == "ZIMMER"
+    assert _pma_distinctive_token("Medtronic") == "MEDTRONIC"
+    assert _pma_distinctive_token("B. Braun Melsungen AG") == "BRAUN"
+    assert _pma_distinctive_token("Shenzhen Medical Co., Ltd.") == ""
+
+
+def test_a_city_word_cannot_be_the_pma_group_match():
+    """P0 2026-12-29: Shenzhen Comen must never match OrbusNeich (Shenzhen) P200041 on the city word."""
+    html = _page({"count": 2, "method": "distinctive-word", "applicant": "COMEN", "recent": ROWS})
+    assert "不是这一个实体的精确统计" in html
+    from medradar.radar.pages import _pma_distinctive_token
+    assert _pma_distinctive_token("Shenzhen Comen Medical Instruments Co., Ltd.") != "SHENZHEN"
