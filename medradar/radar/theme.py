@@ -612,3 +612,45 @@ form.library-filters button{padding:12px 20px}
 
 # Round 70/200: keep keyboard focus ring visible on search/text inputs (theme focus rule had outline:none).
 CSS = CSS + "\ninput[type=search]:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}\n"
+
+# PHASE III round 46: Daily Intelligence 3.0 briefing cover. Scoped under .dv3-* so no other page or existing daily
+# element changes; colours come from the light/dark theme variables above. Mobile: 2x2 readings, chips wrap.
+CSS = CSS + """
+.dv3-hero{margin:14px 0 20px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);box-shadow:var(--shadow)}
+.dv3-top{display:flex;gap:18px;justify-content:space-between;align-items:flex-start;padding:18px 20px 16px;background:linear-gradient(135deg,var(--accent-soft),var(--card) 72%);border-bottom:1px solid var(--line)}
+.dv3-kicker{margin:0 0 4px;font-size:.72rem;letter-spacing:.12em;font-weight:700;color:var(--accent-ink)}
+.dv3-date{margin:0;font-size:.84rem;color:var(--muted)}
+.dv3-verdict{margin:4px 0;font-size:1.35rem;line-height:1.3;color:var(--fg);font-weight:750}
+.dv3-sub{margin:0;font-size:.88rem;line-height:1.55;color:var(--fg-soft);max-width:46em}
+.dv3-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.dv3-chip{display:inline-block;padding:4px 10px;border:1px solid var(--line-strong);border-radius:999px;font-size:.78rem;line-height:1.5;color:var(--accent-ink);background:var(--card);text-decoration:none;white-space:nowrap}
+.dv3-chip:hover{text-decoration:none;border-color:var(--accent);box-shadow:var(--shadow-hover)}
+.dv3-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.dv3-kpi{padding:12px 16px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:1px}
+.dv3-kpi:last-child{border-right:0}
+.dv3-kpi b{font-size:1.5rem;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--fg)}
+.dv3-kpi span{font-size:.76rem;color:var(--muted)}
+.dv3-kpi.dv3-hot b{color:var(--accent)}
+.dv3-focus{padding:12px 20px 14px}
+.dv3-focus-title{margin:0 0 6px;font-size:.78rem;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+.dv3-focus ol{list-style:none;margin:0;padding:0}
+.dv3-focus li{display:flex;align-items:baseline;gap:8px;padding:5px 0;border-top:1px dashed var(--line);font-size:.9rem;line-height:1.5}
+.dv3-focus li:first-child{border-top:0}
+.dv3-focus-rank{flex:0 0 auto;font-size:.72rem;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:999px;padding:0 7px;line-height:1.6}
+.dv3-focus-kind{flex:0 0 auto;font-size:.74rem;color:var(--muted);white-space:nowrap}
+.dv3-focus a,.dv3-focus li>span:not(.dv3-focus-rank):not(.dv3-focus-kind):not(.dv3-focus-score){flex:1 1 auto;color:var(--fg);font-weight:600;text-decoration:none;min-width:0}
+.dv3-focus a:hover{color:var(--accent);text-decoration:underline}
+.dv3-focus-score{flex:0 0 auto;font-size:.74rem;color:var(--muted);font-variant-numeric:tabular-nums}
+@media (max-width:760px){
+  .dv3-top{flex-direction:column;gap:10px;padding:14px 14px 12px}
+  .dv3-chips{justify-content:flex-start}
+  .dv3-verdict{font-size:1.2rem}
+  .dv3-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dv3-kpi:nth-child(2){border-right:0}
+  .dv3-kpi:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .dv3-focus{padding:10px 14px 12px}
+  .dv3-focus li{flex-wrap:wrap}
+  .dv3-focus a,.dv3-focus li>span:not(.dv3-focus-rank):not(.dv3-focus-kind):not(.dv3-focus-score){flex-basis:100%}
+}
+@media print{.dv3-hero{box-shadow:none;break-inside:avoid}}
+"""
