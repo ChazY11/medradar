@@ -11,7 +11,7 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 import sys
 from pathlib import Path
 
@@ -30,10 +30,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--store", default="", help="写入 radar.db（幂等）")
     parser.add_argument("--days", type=int, default=7, help="首选窗口；无数据自动放宽")
     parser.add_argument("--limit", type=int, default=999, help="每页条数上限（窗口内自动翻页；默认999）")
+    parser.add_argument("--since", help="显式历史回填起点 YYYY-MM-DD（含）；不回退到更大的滚动窗口")
+    parser.add_argument("--until", help="显式历史回填终点 YYYY-MM-DD（含）；须与 --since 同用")
     parser.add_argument("--dry", action="store_true", help="只打印")
     args = parser.parse_args(argv)
 
-    events, windows = regulatory.collect(days=args.days, limit=args.limit)
+    try:
+        since = date.fromisoformat(args.since) if args.since else None
+        until = date.fromisoformat(args.until) if args.until else None
+    except ValueError:
+        parser.error("--since/--until must be YYYY-MM-DD")
+    if until is not None and since is None:
+        parser.error("--until requires --since")
+    if since is not None and until is not None and since > until:
+        parser.error("--since must be on or before --until")
+
+    events, windows = regulatory.collect(days=args.days, limit=args.limit, since=since, until=until)
     print("  各表的窗口与数据前沿:")
     for window in windows:
         frontier = window.frontier or "（无记录）"
