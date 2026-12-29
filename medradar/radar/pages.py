@@ -1144,6 +1144,27 @@ def _looks_chinese(text: str) -> bool:
     return has_cjk(text)
 
 
+_ALIAS_REWRITE_REASONS = frozenset({"拼音匹配", "拼写近似匹配"})
+
+
+def _alias_rewrite_allowed(query: str, reason: str, *, allow_exact_english: bool = False) -> bool:
+    """May an alias lookup silently choose the record to open?
+
+    A contained English brand ("Mindray" inside "Mindray DS USA") is a search
+    suggestion, not authority to merge two legal entities.  P0 CUA-003 on
+    2026-12-29: the latter was rewritten to Shenzhen Mindray and then described
+    as a Chinese name.  Contained English stays in lookup() for display, but
+    only CJK input, pinyin/spelling recovery and (for unified search) an exact
+    English alias may choose the destination.  Unrecognised English legal names
+    keep their own query text.
+    """
+    if _looks_chinese(query):
+        return True
+    if reason in _ALIAS_REWRITE_REASONS:
+        return True
+    return allow_exact_english and reason == "英文名精确匹配"
+
+
 def _alias_note(chinese: str, english: str) -> str:
     """One line explaining that the query was translated, and that the table is not part of the register.
 
@@ -1152,9 +1173,13 @@ def _alias_note(chinese: str, english: str) -> str:
     """
     if not chinese or not english:
         return ""
-    return (f'<p class="small muted">你输入的是中文名「{esc(str(chinese)[:40])}」，'
+    if _looks_chinese(chinese):
+        return (f'<p class="small muted">你输入的是中文名「{esc(str(chinese)[:40])}」，'
+                f'注册表按英文法定名 <b>{esc(str(english)[:60])}</b> 查——'
+                '中文名对照只是方便输入，不是注册表内容，页面上所有数字都是那条英文记录的。</p>')
+    return (f'<p class="small muted">你输入的「{esc(str(chinese)[:40])}」是英文别名或拼音近似，'
             f'注册表按英文法定名 <b>{esc(str(english)[:60])}</b> 查——'
-            '中文名对照只是方便输入，不是注册表内容，页面上所有数字都是那条英文记录的。</p>')
+            '别名对照只是检索辅助，不是注册表内容，页面上所有数字都是那条英文记录的。</p>')
 
 
 def _cjk_hint(query: str, *, action: str) -> str:
@@ -15514,8 +15539,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         from .aliases import lookup as _alias_lookup
 
         hits = _alias_lookup(q)
-        if hits and (_looks_chinese(q) or str(hits[0].get("matched_by") or "") in (
-                "拼音匹配", "拼写近似匹配", "英文名包含匹配")):
+        if hits and _alias_rewrite_allowed(q, str(hits[0].get("matched_by") or "")):
             _target = str(hits[0].get("search_as") or q)
             if _target and _target.lower() != str(q).lower():
                 alias_from = str(q)
@@ -16789,13 +16813,18 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 _reason = str(_first.get("matched_by") or "") if _first else ""
                 _cn_in = bool(_first) and (
                     _reason.startswith("中文名") or str(_first.get("chinese") or "") in text)
+                if _first and _reason == "英文名包含匹配":
+                    # P0 CUA-003: an English brand contained in a longer legal name
+                    # cannot choose another entity.  Send the raw query to /company,
+                    # which can honestly report a miss or a brief-only mention.
+                    return RedirectResponse(f"/company?q={quote(text)}", status_code=303)
                 # Round 2026-12-23 (PHASE II): Chinese aliases were the only keys the box understood.
                 # Pinyin (keman), near-miss spellings and English alias names (Comen Medical) now take
                 # the same lane, and a company the register holds under a single legal name (Comen →
                 # Shenzhen Comen Medical Instruments Co., Ltd.) reaches its company page instead of
                 # an arbitrary device brand page.
-                _alias_route = bool(_first) and (
-                    _cn_in or _reason in ("拼音匹配", "拼写近似匹配", "英文名精确匹配", "英文名包含匹配"))
+                _alias_route = bool(_first) and _alias_rewrite_allowed(
+                    text, _reason, allow_exact_english=True)
                 if _alias_route:
                     _english = str(_first.get("search_as") or "")
                     _matched_name = str(_first.get("matched_text") or _first.get("chinese") or "")
@@ -17328,4 +17357,3 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
 __all__ = ["CSS", "device_dossier", "esc", "gap_note", "landing", "layout", "map_page",
            "pages_router", "sources_page"]
-
