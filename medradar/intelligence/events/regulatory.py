@@ -134,12 +134,21 @@ def _events_from_510k(rows: Iterable[dict], *, window: int) -> list[Event]:
         device = str(row.get("device_name") or "").strip()
         number = str(row.get("k_number") or "").strip()
         decided = str(row.get("decision_date") or "").strip()
+        code = str(row.get("decision_code") or "").strip()
         if not number or not decided:
             continue
+        # openFDA's device/510k feed also carries De Novo grants (k_number DEN*, decision_code DENG).
+        # CUA matrix 2026-12-29: DEN260005 was published as a 510(k) clearance. Keep the grant visible
+        # as a marketing authorization but name its actual pathway.
+        is_denovo = code.upper() == "DENG" or number.upper().startswith("DEN")
+        title = (f"{applicant} 获 FDA De Novo 授权 {number}：{device[:60]}" if is_denovo
+                 else f"{applicant} 获 510(k) 清关 {number}：{device[:60]}")
+        summary = ((f"FDA De Novo grant · {row.get('clearance_type') or ''} · {device[:120]}") if is_denovo
+                   else f"FDA 510(k) clearance · {row.get('clearance_type') or ''} · {device[:120]}")
         out.append(Event(
             event_type="regulatory_approval",
-            title=f"{applicant} 获 510(k) 清关 {number}：{device[:60]}",
-            summary=f"FDA 510(k) clearance · {row.get('clearance_type') or ''} · {device[:120]}",
+            title=title,
+            summary=summary,
             entities=[Entity(name=applicant or "（无申请人）", role="manufacturer", raw=applicant)],
             evidence=[Evidence(url=BASE.format(endpoint="510k") + f"?search=k_number:{number}", source_type="openfda_510k",
                                published_at=decided, quote=f"k_number={number} decision_date={decided}",
@@ -148,6 +157,7 @@ def _events_from_510k(rows: Iterable[dict], *, window: int) -> list[Event]:
             status="completed", confidence=0.90, importance=0.55,
             discovery_phase=_phase(decided),
             extra={"k_number": number, "window_days": window, "device_name": device,
+                   "decision_code": code or None, "pathway": "de_novo" if is_denovo else "510k",
                    "product_code": str(row.get("product_code") or "").strip().upper() or None},
         ))
     return out
@@ -163,14 +173,24 @@ def _events_from_pma(rows: Iterable[dict], *, window: int) -> list[Event]:
         supplement = str(row.get("supplement_number") or "").strip()
         decided = str(row.get("decision_date") or "").strip()
         code = str(row.get("decision_code") or "").strip()
+        supplement_type = str(row.get("supplement_type") or "").strip()
         if not number or not decided:
             continue
         label = f"{number}" + (f"/{supplement}" if supplement else "")
+        # OK30 / 30-Day Notice is a manufacturing-change notification, not a PMA approval.
+        # Matrix audit 2026-12-29: 63/97 PMA rows in the window were OK30 and all 63 were told
+        # they had "获 PMA 批准". Do not let the feed's row shape redefine the regulatory action.
+        is_notice = code.upper() == "OK30" or supplement_type.lower() == "30-day notice"
+        title = (f"{applicant} PMA 30 天变更通知 {label}（非批准）：{trade[:60]}" if is_notice
+                 else f"{applicant} 获 PMA 批准 {label}：{trade[:60]}")
+        summary = ((f"FDA PMA 30-Day Notice · decision code {code or 'OK30'} · 非批准 · {trade[:120]}")
+                   if is_notice else
+                   (f"FDA PMA decision {code or '（未给决定码）'} · {trade[:120]}"
+                    + (f" · 补充 {supplement}" if supplement else "")))
         out.append(Event(
-            event_type="regulatory_approval",
-            title=f"{applicant} 获 PMA 批准 {label}：{trade[:60]}",
-            summary=(f"FDA PMA decision {code or '（未给决定码）'} · {trade[:120]}"
-                     + (f" · 补充 {supplement}" if supplement else "")),
+            event_type="other" if is_notice else "regulatory_approval",
+            title=title,
+            summary=summary,
             entities=[Entity(name=applicant or "（无申请人）", role="manufacturer", raw=applicant)],
             evidence=[Evidence(url=BASE.format(endpoint="pma") + f"?search=pma_number:{number}",
                                source_type="openfda_pma",
@@ -178,10 +198,12 @@ def _events_from_pma(rows: Iterable[dict], *, window: int) -> list[Event]:
                                quote=f"pma_number={number} decision_date={decided} decision_code={code}",
                                location="openFDA device/pma")],
             event_date=decided, event_date_precision="day", source_published_at=decided,
-            status="completed", confidence=0.90, importance=0.65,
+            status="completed", confidence=0.90, importance=0.35 if is_notice else 0.65,
             discovery_phase=_phase(decided),
             extra={"pma_number": number, "supplement_number": supplement or None,
-                   "decision_code": code or None, "window_days": window, "trade_name": trade,
+                   "decision_code": code or None, "supplement_type": supplement_type or None,
+                   "regulatory_action": "30day_notice" if is_notice else "approval",
+                   "window_days": window, "trade_name": trade,
                    "product_code": str(row.get("product_code") or "").strip().upper() or None},
         ))
     return out
