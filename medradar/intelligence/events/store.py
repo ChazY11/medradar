@@ -124,7 +124,10 @@ class EventStore:
             require_title_names_subject(event.event_id, event.title, event.entities)
         payload = event.to_dict()
         canonical = canonical_event_id(payload.get("extra") or {})
-        select_existing = "SELECT event_id, first_detected_at, evidence_json, confidence, importance, content_signature FROM intel_event WHERE "
+        select_existing = (
+            "SELECT event_id, first_detected_at, evidence_json, confidence, importance, "
+            "content_signature, canonical_event_id, extra_json FROM intel_event WHERE "
+        )
         existing = self.connection.execute(
             select_existing + "event_id = ?", (payload["event_id"],)
         ).fetchone()
@@ -132,6 +135,25 @@ class EventStore:
             existing = self.connection.execute(
                 select_existing + "canonical_event_id = ?", (canonical,)
             ).fetchone()
+        if existing is None and canonical:
+            # Deployments predating the canonical key have rows whose stored
+            # canonical_event_id is NULL/empty. Their old event_id may no longer
+            # match the current schema. Learn the official key from same-source
+            # legacy candidates so the next scan heals in place instead of adding
+            # another duplicate. Earliest row wins if several legacy copies exist.
+            legacy_rows = self.connection.execute(
+                select_existing + "source_id = ? AND (canonical_event_id IS NULL OR canonical_event_id = '') "
+                "ORDER BY first_detected_at, event_id",
+                (source_id,),
+            ).fetchall()
+            for legacy in legacy_rows:
+                try:
+                    legacy_extra = json.loads(legacy["extra_json"] or "{}")
+                except (TypeError, ValueError):
+                    legacy_extra = {}
+                if canonical_event_id(legacy_extra) == canonical:
+                    existing = legacy
+                    break
         if existing is not None:
             payload["event_id"] = existing["event_id"]
         now = _now()
@@ -198,8 +220,14 @@ class EventStore:
             confidence=max(float(existing["confidence"] or 0), float(payload["confidence"] or 0)),
             importance=max(float(existing["importance"] or 0), float(payload["importance"] or 0)))
         if signature_now == existing["content_signature"]:
-            self.connection.execute(
-                "UPDATE intel_event SET last_verified_at=? WHERE event_id=?", (now, payload["event_id"]))
+            if canonical and not str(existing["canonical_event_id"] or "").strip():
+                self.connection.execute(
+                    "UPDATE intel_event SET last_verified_at=?, canonical_event_id=? WHERE event_id=?",
+                    (now, canonical, payload["event_id"]),
+                )
+            else:
+                self.connection.execute(
+                    "UPDATE intel_event SET last_verified_at=? WHERE event_id=?", (now, payload["event_id"]))
             self.connection.commit()
             return "verified"
         self.connection.execute(
@@ -222,7 +250,8 @@ class EventStore:
                 max(float(existing["importance"] or 0), float(payload["importance"] or 0)),
                 merged_evidence,
                 json.dumps(payload["related_events"], ensure_ascii=False),
-                json.dumps(payload["extra"], ensure_ascii=False), now, signature_now, canonical, payload["event_id"],
+                json.dumps(payload["extra"], ensure_ascii=False), now, signature_now,
+                canonical or str(existing["canonical_event_id"] or ""), payload["event_id"],
             ),
         )
         self.connection.commit()
