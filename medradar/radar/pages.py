@@ -4990,8 +4990,10 @@ def _safety_events_in_ledger(brand: str, company: str = "",
     现在三条路一起查（按事件编号去 join 观测，再读该观测的 payload）：
       1. 事件标题里的公司名 / 品牌名（原有，≥6 字符）；
       2. MAUDE 事件引用的 MDR 号 → 观测 payload 的 `brand_name` 与这台器械的品牌名**完全相同**；
-      3. 召回事件引用的 recall 号 → 观测 payload 的 `product_code` 在这台器械的产品码里。
-    第 2、3 条是**器械级**的：同一家公司下别的器械不算进来。
+      3. 召回事件引用的 recall 号 → 观测 payload 的 `product_code` 在这台器械的产品码里，**并且**
+         payload 的厂商/公司字段命中本公司的 distinctive token（或完整名）。产品码是全类别（MHX 有上千种
+         患者监护仪），单凭同码会把竞争对手的召回算到这台器械头上。
+    第 2、3 条是**器械级**的：同一家公司下别的器械不算进来；别的公司的同码器械更不算。
     """
     import os
     import sqlite3
@@ -5002,10 +5004,17 @@ def _safety_events_in_ledger(brand: str, company: str = "",
     candidates += [" ".join(str(company or "").split(",")[0].split())]
     # 还要试**第一个词**：事件标题写「Medtronic · …」，公司名却是「MEDTRONIC SOFAMOR DANEK」。
     # 只有当第一个词本身够长（≥6）时才用，两个词的短名不猜。
-    first_word = str(company or "").split()[0] if str(company or "").split() else ""
-    if len(first_word) >= 6:
-        candidates.append(first_word)
+    # PHASE III (Round 13, real Chrome on /device?query=K250854): first_word for "Shenzhen Comen Medical Instruments
+    # Co.,Ltd" was "Shenzhen", which matched every BfArM title merely naming Shenzhen ("Shenzhen Mindray ...") and
+    # showed a competitor's notices as this device's safety events. Use the distinctive company token (COMEN,
+    # MINDRAY, ...) - the same rule as the PMA applicant fix - and never a city / legal-form / generic word.
+    distinctive = _pma_distinctive_token(company)
+    if len(distinctive) >= 4:
+        candidates.append(distinctive)
     candidates = [value for value in dict.fromkeys(candidates) if len(value) >= 6]
+    org_tokens = [value.lower() for value in candidates if value]
+    if distinctive:
+        org_tokens.append(distinctive.lower())
 
     import json
     import os
@@ -5099,7 +5108,17 @@ def _safety_events_in_ledger(brand: str, company: str = "",
                         except ValueError:
                             continue
                         code = str(parsed.get("product_code") or "").strip().upper()
-                        if code and code in codes:
+                        if not (code and code in codes):
+                            continue
+                        # A product code is a category, not this device. Production 2026-12-29: Comen's K250854
+                        # page listed Advanced Instrumentations' (another firm) MHX patient-monitor recall and
+                        # BfArM notices for Shenzhen Mindray. Require the payload's own firm fields to name this
+                        # company before a same-code event can count. A payload with no firm field cannot prove
+                        # company identity and is not counted on this path.
+                        org = " ".join(str(parsed.get(key) or "") for key in (
+                            "recalling_firm", "manufacturer", "manufacturer_name", "company", "company_name",
+                            "firm", "applicant", "marketed_by", "establishment_name", "responsible_party")).lower()
+                        if org and any(tok in org for tok in org_tokens):
                             hit = True
                             break
                 if hit:
