@@ -816,8 +816,16 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
     _company = str(item.get("company") or item.get("entity_name") or "").strip()
     _data = (f' data-imp="{_imp}" data-fresh="{_fresh}" data-kind="{esc(kind)}"'
              f' data-line="{esc(_line_id)}" data-company="{esc(_company)}"')
+    _identifier = str(item.get("identifier") or "").strip()
+    _id_prefix, _, _id_value = _identifier.partition(":")
+    # PHASE III CUA-011: the recall number is a first-class citation, not a hidden
+    # payload key. Only display known official reference prefixes; source-internal
+    # UUID/composite keys stay available to search but are not printed as IDs.
+    reference = (f'<p class="small daily-ref"><b>召回号</b> {esc(_id_value)}</p>'
+                 if _id_prefix.lower() == "recall" and _id_value else "")
     _head = (f'<p class="daily-kind">{esc(KIND_LABEL.get(kind, kind))}</p>'
              f'<h3>{esc(item.get("title"))}</h3>'
+             + reference
              + (f'<p class="small">{esc(summary)}</p>' if summary else ""))
     _body = (stage_line
              + judgement

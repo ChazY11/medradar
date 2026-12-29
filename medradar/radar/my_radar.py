@@ -464,7 +464,7 @@ def build_payload(*, date: str, shown: Sequence[Mapping[str, Any]], day_total: i
         if not url:
             for s in sources:
                 if s["url"]: url = s["url"]; break
-        text = " ".join(str(item.get(k) or "") for k in ("title", "summary", "analysis", "unknown", "company", "entity_name", "source"))
+        text = " ".join(str(item.get(k) or "") for k in ("title", "summary", "analysis", "unknown", "company", "entity_name", "source", "identifier"))
         items.append({
             "index": idx, "id": str(item.get("event_id") or f"item-{idx}"),
             "kind": str(item.get("kind") or "other"),
@@ -703,7 +703,7 @@ def build_history_payload(*, days: int = 7, end: str | None = None, root: Path |
         pfm = product_family_matches_for_item(raw)
         product_codes = [str(m.get("product_code")) for m in pfm if m.get("product_code")]
         fam_names = [str(m.get(k)) for m in pfm for k in ("family_name_zh", "family_name_en", "catalog_name_zh") if m.get(k)]
-        meta = [title, summary, str(raw.get("analysis") or ""), str(raw.get("unknown") or "")] + company_names + product_codes + fam_names + tech_labels + tech_a_labels
+        meta = [title, summary, str(raw.get("analysis") or ""), str(raw.get("unknown") or ""), str(raw.get("identifier") or "")] + company_names + product_codes + fam_names + tech_labels + tech_a_labels
         meta += [_domain_label.get(str(x), "") for x in domain_ids] + [EVENT_LABEL.get(event_type, "")]
         sources = raw.get("sources") if isinstance(raw.get("sources"), list) else []
         url = str(raw.get("url") or "")
@@ -731,6 +731,7 @@ def build_history_payload(*, days: int = 7, end: str | None = None, root: Path |
             "event_tags": event_tags, "event_type": event_type,
             "event_type_label": EVENT_LABEL.get(event_type, "其他行业新闻"),
             "importance": importance, "fresh": not is_repeat, "url": url, "published_raw": str(raw.get("published_raw") or ""),
+            "identifier": str(raw.get("identifier") or ""),
             "search_text": _norm(" ".join(str(x) for x in meta if str(x).strip())),
         })
     out.sort(key=lambda x: (str(x.get("date") or ""), int(x.get("importance") or 0)), reverse=True)
