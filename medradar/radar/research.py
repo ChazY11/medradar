@@ -503,6 +503,26 @@ def _display_quote(value: object) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def _event_when_label(event_date: Any, source_published_at: Any = "", first_detected_at: Any = "") -> str:
+    """Date shown for a related event, naming the provenance when the event date itself is not recorded.
+
+    Production 2026-12-31: all 247 BfArM/MHRA/ANSM/FDA-alert/MedWatch safety events with an empty
+    ``event_date`` already had ``source_published_at``. Printing "日期不明" hid a known publication
+    date. Publication and first-detection dates are not the regulator's event date, so they carry an
+    explicit label instead of being promoted to one.
+    """
+    event = str(event_date or "").strip()
+    if event:
+        return event
+    for value, label in ((source_published_at, "发布于"), (first_detected_at, "首次发现")):
+        text = str(value or "").strip()
+        if not text:
+            continue
+        matched = re.match(r"^(\d{4}-\d{2}-\d{2})", text)
+        return f"{label} {matched.group(1) if matched else text[:10]}"
+    return "日期不明"
+
+
 def _spec_values(subject: str) -> tuple[list[str], str, str, int, list[dict[str, Any]], int, list[dict[str, Any]], int]:
     """(值+单位+章节 的示例, 第一条原句, 状态)。
 
@@ -1075,8 +1095,10 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
     store = _ro(reference_db)
     radar = _ro(radar_db)
     try:
+        event_columns = {str(col[1]) for col in radar.execute("PRAGMA table_info(intel_event)")}
+        published_col = "source_published_at" if "source_published_at" in event_columns else "NULL"
         row = radar.execute(
-            "SELECT event_id, event_type, status, title, summary, event_date, first_detected_at,"
+            f"SELECT event_id, event_type, status, title, summary, event_date, {published_col} AS source_published_at, first_detected_at,"
             " source_id, importance, entities_json, evidence_json, extra_json"
             " FROM intel_event WHERE event_id = ?", (event_id,)).fetchone()
         if row is None:
@@ -1210,15 +1232,16 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                 return _section(section_id, section_title, UNKNOWN,
                                 gap="该事件只有监管机构/通告号，没有可用的厂商或公司实体名；"
                                     "无法按实体名检索相关活动（这是通告信息边界，不是匹配失败）")
-            matches: dict[str, tuple[str, str]] = {}
+            matches: dict[str, tuple[str, str, str]] = {}
             matched_name = ""
             matched_names: list[str] = []
             for name in names[:4]:
                 like = f"%{name}%"
                 rows = radar.execute(
-                    "SELECT event_id, event_date, title FROM intel_event WHERE event_type = ? AND event_id != ?"
+                    f"SELECT event_id, event_date, {published_col} AS source_published_at, first_detected_at, title FROM intel_event"
+                    " WHERE event_type = ? AND event_id != ?"
                     " AND (title LIKE ? OR entities_json LIKE ?)"
-                    " ORDER BY COALESCE(event_date, first_detected_at) DESC",
+                    f" ORDER BY COALESCE(event_date, {published_col}, first_detected_at) DESC",
                     (event_type, event_id, like, like)).fetchall()
                 if not rows:
                     continue
@@ -1229,10 +1252,12 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                 for match in rows:
                     eid = str(match["event_id"] or "")
                     if eid and eid not in matches:
-                        matches[eid] = (str(match["event_date"] or ""), str(match["title"] or ""))
+                        sort_key = str(match["event_date"] or match["source_published_at"] or match["first_detected_at"] or "")
+                        when = _event_when_label(match["event_date"], match["source_published_at"], match["first_detected_at"])
+                        matches[eid] = (sort_key, when, str(match["title"] or ""))
             total = len(matches)
-            hits = [f"{date or '日期不明'} · {title[:100]} · 事件 {eid}"
-                    for eid, (date, title) in sorted(
+            hits = [f"{when} · {title[:100]} · 事件 {eid}"
+                    for eid, (_sort_key, when, title) in sorted(
                         matches.items(), key=lambda kv: kv[1][0] or "", reverse=True)]
             if not total:
                 return _section(section_id, section_title, ABSENT,
@@ -1263,7 +1288,7 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
         # report ABSENT when entity names did not match another row - contradicting its own event section.
         # The current event is direct evidence for this section; other rows remain a separate name-match boundary.
         if str(row["event_type"] or "") == "safety_event":
-            self_day = str(row["event_date"] or row["first_detected_at"] or "日期不明")
+            self_day = _event_when_label(row["event_date"], row["source_published_at"], row["first_detected_at"])
             self_fact = f"本条事件本身即安全事件：{self_day} · {display_title[:100]} · 事件 {event_id}"
             self_evidence: dict[str, Any] = {"table": "intel_event", "key": event_id,
                                                "fields": ["event_type", "title", "event_date", "source_id"]}
