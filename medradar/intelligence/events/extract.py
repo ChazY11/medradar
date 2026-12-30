@@ -122,7 +122,9 @@ def _clean_target(raw: str) -> str:
     # noncontrolling/its remaining interests are also ownership descriptions,
     # not target names.  Keep the entity after of/in and trim only explicit
     # trailing legal prose or a cash amount, never ordinary words such as
-    # "of" / "for" inside a company name.
+    # "of" / "for" inside a company name.  Cash amounts may carry a disclosure
+    # qualifier ("for approximately $ 2", "for cash consideration of $ ..."):
+    # trim only when the clause actually ends in a literal dollar amount.
     interest_prefix = (
         r"(?:all\s+(?:of\s+(?:the\s+|its\s+)?)?)?(?:the\s+|its\s+)?(?:entire\s+)?"
         r"(?:remaining\s+|outstanding\s+)*(?:noncontrolling\s+)?(?:[\d.]+\s*%\s+)?"
@@ -135,7 +137,9 @@ def _clean_target(raw: str) -> str:
     if shares:
         name = shares.group(1).strip(" ,.;:")
         name = re.split(r"\s+(?:pursuant|as part of|subject to|which|that)\b", name, maxsplit=1)[0]
-        name = re.split(r"\s+for\s+\$", name, maxsplit=1)[0]
+        name = re.split(
+            r"\s+for\s+(?:(?:approximately|about|around|up\s+to|at\s+least|consideration|cash|total|of)\s+)*\$",
+            name, maxsplit=1, flags=re.IGNORECASE)[0]
         return name.strip(" ,.;:")
     if re.match(r"^" + interest_prefix + interest_kind + r"$", text, re.IGNORECASE):
         return ""
