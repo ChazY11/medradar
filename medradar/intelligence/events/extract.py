@@ -123,13 +123,24 @@ _PREPOSITIONAL_TARGET = re.compile(r"^(?:from|by|of|to|for|with|at|in|on)\s+", r
 # "Year ended March 31, 2024 Acquisition We acquired ...".  A heading-led pronoun
 # is not a company name; skipping it is safer than emitting the period-end as date.
 _NARRATIVE_LEAD = re.compile(r"^(?:acquisitions?|purchases?|mergers?|dispositions?)\b", re.IGNORECASE)
+# Real-estate parcels are not medical-industry M&A signals.  Measured production
+# 2026-12-30: TransMedics' "acquired two parcels adjacent to the Premises ... from
+# the Landlord" became "TransMedics 收购 two parcels adjacent".  Require a counted
+# land unit so a company such as "Parcel Genomics Inc." is never touched.
+_REAL_ESTATE_TARGET = re.compile(
+    r"^(?:approximately\s+|about\s+|adjacent\s+)?"
+    r"(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+(?:\.\d+)?)\s+"
+    r"(?:parcels?|acres?|hectares?|tracts?)\b",
+    re.IGNORECASE,
+)
 
 
 def _is_non_entity_target(value: str) -> bool:
     text = re.sub(r"\s+", " ", str(value or "")).strip(" ,.;:")
     return (text.casefold() in _GENERIC_TARGETS
             or bool(_ACCOUNTING_TARGET.search(text))
-            or bool(_PREPOSITIONAL_TARGET.search(text)))
+            or bool(_PREPOSITIONAL_TARGET.search(text))
+            or bool(_REAL_ESTATE_TARGET.search(text)))
 
 
 def _norm_for_filer(value: str) -> str:
