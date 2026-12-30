@@ -452,6 +452,13 @@ def _unreadable_clause_reason(clause: str) -> str:
       with at least two question marks standing in for letters. The second arm deliberately excludes
       ordinary compact dimensions/model codes (``137mm x125mm x 94mm JN - 163B``) and unit tables such
       as ``M -130, M -180A:3J/cm 2 M -300`` that otherwise have the same fragment shape.
+    * fragmented spaced-letter ciphers: another broken font map separates most letters but leaves
+      short adjacent fragments and stray glyph punctuation. K260769 still published 11 voltage/time/
+      volume values from clauses such as ``H YLFH $ S S 7 K H 0 & X WLOL]H``. The existing rule misses
+      them because only 58–71% of alphabetic runs are single letters. Require at least 30 runs, >=95%
+      uppercase letters, >=55% single-letter runs, >=80% runs at most two letters, mean run length
+      <=2, vowels (including y) <=22%, and at least one unrecognised glyph. These thresholds leave all
+      other 1,970 accepted parameters in the frozen 175-report replay unchanged.
 
     Returns a reason, or ``""`` for clauses that pass. This is a display/extraction guard, not OCR recovery;
     decoded text should be supplied to the extractor whenever the source can be recovered.
@@ -493,6 +500,23 @@ def _unreadable_clause_reason(clause: str) -> str:
             )
             if rare_glyph or fragment_only:
                 return "garbled text: substitution-coded word fragments"
+    if len(alpha_runs) >= 30:
+        letters_raw = "".join(alpha_runs)
+        letters = letters_raw.lower()
+        single_fraction = sum(len(word) == 1 for word in alpha_runs) / len(alpha_runs)
+        short_fraction = sum(len(word) <= 2 for word in alpha_runs) / len(alpha_runs)
+        mean_length = len(letters_raw) / len(alpha_runs)
+        uppercase_fraction = sum(ch.isupper() for ch in letters_raw) / len(letters_raw)
+        vowel_fraction = sum(ch in "aeiouy" for ch in letters) / len(letters)
+        if (
+            noise >= 1
+            and uppercase_fraction >= 0.95
+            and single_fraction >= 0.55
+            and short_fraction >= 0.80
+            and mean_length <= 2.0
+            and vowel_fraction <= 0.22
+        ):
+            return "garbled text: fragmented spaced-letter cipher"
     return ""
 
 
