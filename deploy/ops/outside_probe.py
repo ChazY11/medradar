@@ -23,6 +23,7 @@ Standard library only.
 Exit codes: 0 healthy, 1 a failure state (consecutive_failures reached), 2 usage.
 """
 
+import http.client
 import json
 import socket
 import ssl
@@ -208,39 +209,47 @@ def judge(cfg, host):
 
         records.append(rec)
 
-    # Warm pass: reused connection, to separate setup from server time.
+    # Warm pass: one pre-connected TLS session, timed to response headers. http.client frames
+    # each response and response.read() drains the full body before the next request; reading
+    # only until the first header terminator left body bytes for the next route, whose recv then
+    # returned them in ~0 ms. That made later warm_ms values look fast while measuring nothing.
+    conn = None
     try:
-        ctx = ssl.create_default_context()
-        sock = socket.create_connection((host, 443), timeout=cfg["timeout_s"])
-        tls = ctx.wrap_socket(sock, server_hostname=host)
+        context = ssl.create_default_context()
+        conn = http.client.HTTPSConnection(host, timeout=cfg["timeout_s"], context=context)
+        conn.connect()
         try:
             for route in cfg["routes"]:
+                if conn.sock is None:
+                    failures.append("warm pass connection closed before %s" % route)
+                    break
                 t0 = time.perf_counter()
-                req = ("GET %s HTTP/1.1\r\nHost: %s\r\n"
-                       "User-Agent: medradar-outside/1 (availability probe)\r\n"
-                       "Connection: keep-alive\r\n\r\n" % (route, host))
-                tls.sendall(req.encode())
-                buf = b""
-                while b"\r\n\r\n" not in buf:
-                    piece = tls.recv(65536)
-                    if not piece:
-                        break
-                    buf += piece
+                conn.request("GET", route, headers={
+                    "User-Agent": "medradar-outside/1 (availability probe)",
+                    "Accept": "text/html",
+                    "Connection": "keep-alive",
+                })
+                response = conn.getresponse()
                 ttfb = (time.perf_counter() - t0) * 1000
+                body = response.read()
                 verdict = "ok"
+                if not (200 <= response.status < 400):
+                    verdict = "bad_warm"
+                    failures.append("%s warm answered %s" % (route, response.status))
                 if ttfb / 1000.0 > cfg["warm_max_s"]:
-                    verdict = "slow_warm"
+                    if verdict == "ok":
+                        verdict = "slow_warm"
                     failures.append("%s warm %.2fs > %.1fs"
                                     % (route, ttfb / 1000.0, cfg["warm_max_s"]))
                 records.append({"at": now(), "route": route, "kind": "warm",
-                                "ttfb_ms": round(ttfb), "bytes": len(buf),
-                                "verdict": verdict})
+                                "status": response.status, "ttfb_ms": round(ttfb),
+                                "bytes": len(body), "verdict": verdict})
+                if response.will_close or conn.sock is None:
+                    failures.append("warm pass connection closed after %s" % route)
+                    break
         finally:
-            try:
-                tls.close()
-            except OSError:
-                pass
-    except OSError as exc:
+            conn.close()
+    except (OSError, http.client.HTTPException) as exc:
         failures.append("warm pass failed: %s" % exc)
 
     return records, failures

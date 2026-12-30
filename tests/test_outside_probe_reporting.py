@@ -64,24 +64,40 @@ def test_payload_bounds_remote_issue_text_and_keeps_first_cold_sample():
     assert body["routes"]["/"]["status"] == 200 and body["routes"]["/"]["last_ms"] == 111
 
 
-def test_judge_marks_slow_warm_record_and_keeps_its_exact_budget_failure(monkeypatch):
-    class FakeTLS:
-        def __init__(self):
-            self.buffer = b""
+def test_judge_reads_full_warm_bodies_then_marks_slow_exact_budget_failure(monkeypatch):
+    bodies = {"/areas": b"a" * 100, "/": b"b" * 40}
+    seen = {"reads": [], "conn": None}
 
-        def sendall(self, data):
-            self.buffer = b"HTTP/1.1 200 OK\\r\\nContent-Length: 0\\r\\n\\r\\n"
+    class FakeWarmResponse:
+        def __init__(self, route):
+            self.route = route
+            self.status = 200
+            self.will_close = False
 
-        def recv(self, size):
-            chunk, self.buffer = self.buffer, b""
-            return chunk
+        def read(self):
+            seen["reads"].append(self.route)
+            return bodies[self.route]
+
+    class FakeHTTPSConnection:
+        def __init__(self, host, timeout=None, context=None):
+            self.host, self.timeout, self.context = host, timeout, context
+            self.sock = None
+            self.requests = []
+            self.closed = False
+            seen["conn"] = self
+
+        def connect(self):
+            self.sock = object()
+
+        def request(self, method, route, headers=None):
+            self.requests.append((method, route, headers))
+
+        def getresponse(self):
+            return FakeWarmResponse(self.requests[-1][1])
 
         def close(self):
-            pass
-
-    class FakeContext:
-        def wrap_socket(self, sock, server_hostname=None):
-            return FakeTLS()
+            self.closed = True
+            self.sock = None
 
     def fake_cold(host, path, timeout):
         return {"ok": True, "stage": "http", "status": 200, "text": "", "ttfb_ms": 300,
@@ -90,17 +106,28 @@ def test_judge_marks_slow_warm_record_and_keeps_its_exact_budget_failure(monkeyp
 
     ticks = iter([0.0, 1.25, 1.25, 1.55])
     monkeypatch.setattr(probe, "tcp_tls_get", fake_cold)
-    monkeypatch.setattr(probe.socket, "create_connection", lambda *a, **k: object())
-    monkeypatch.setattr(probe.ssl, "create_default_context", lambda: FakeContext())
+    monkeypatch.setattr(probe.ssl, "create_default_context", lambda: "test-context")
+    monkeypatch.setattr(probe.http.client, "HTTPSConnection", FakeHTTPSConnection)
     monkeypatch.setattr(probe.time, "perf_counter", lambda: next(ticks))
     cfg = {"routes": ["/areas", "/"], "timeout_s": 25.0, "warm_max_s": 1.0,
            "cold_max_s": {"/areas": 2.5, "/": 2.5}, "cert_warn_days": 30, "must_say": {}}
     records, failures = probe.judge(cfg, "example.invalid")
     warm = [record for record in records if record["kind"] == "warm"]
-    assert [(item["route"], item["ttfb_ms"], item["verdict"]) for item in warm] == [
-        ("/areas", 1250, "slow_warm"), ("/", 300, "ok"),
+    assert [(item["route"], item["ttfb_ms"], item["bytes"], item["status"], item["verdict"])
+            for item in warm] == [
+        ("/areas", 1250, 100, 200, "slow_warm"), ("/", 300, 40, 200, "ok"),
     ]
     assert failures == ["/areas warm 1.25s > 1.0s"]
+    conn = seen["conn"]
+    assert conn.host == "example.invalid" and conn.timeout == 25.0 and conn.context == "test-context"
+    assert conn.closed is True
+    assert seen["reads"] == ["/areas", "/"]
+    assert conn.requests == [
+        ("GET", "/areas", {"User-Agent": "medradar-outside/1 (availability probe)",
+                           "Accept": "text/html", "Connection": "keep-alive"}),
+        ("GET", "/", {"User-Agent": "medradar-outside/1 (availability probe)",
+                      "Accept": "text/html", "Connection": "keep-alive"}),
+    ]
     payload = probe.beacon_payload({"last_run": "2026-12-30T16:51:48Z", "streak": 1}, records, failures)
     assert payload["issues"] == failures
     assert payload["routes"]["/areas"]["warm_ms"] == 1250
@@ -108,6 +135,56 @@ def test_judge_marks_slow_warm_record_and_keeps_its_exact_budget_failure(monkeyp
     assert all(item["status"] == 200 for item in payload["routes"].values())
     assert payload["failing"] is None
 
+
+def test_warm_pass_flags_non_success_and_closed_connection_instead_of_claiming_ok(monkeypatch):
+    seen = {"conn": None, "reads": 0}
+
+    class FakeResponse:
+        status = 503
+        will_close = False
+
+        def read(self):
+            seen["reads"] += 1
+            return b"unavailable"
+
+    class FakeConn:
+        def __init__(self, *args, **kwargs):
+            self.sock = None
+            self.requests = []
+            seen["conn"] = self
+
+        def connect(self):
+            self.sock = object()
+
+        def request(self, method, route, headers=None):
+            self.requests.append(route)
+
+        def getresponse(self):
+            response = FakeResponse()
+            response.will_close = len(self.requests) == 1
+            return response
+
+        def close(self):
+            self.sock = None
+
+    def fake_cold(host, path, timeout):
+        return {"ok": True, "stage": "http", "status": 200, "text": "", "ttfb_ms": 100,
+                "total_ms": 120, "dns_ms": 1, "tcp_ms": 2, "tls_ms": 3,
+                "bytes": 10, "cert_days": 60}
+
+    monkeypatch.setattr(probe, "tcp_tls_get", fake_cold)
+    monkeypatch.setattr(probe.http.client, "HTTPSConnection", FakeConn)
+    ticks = iter([0.0, 0.1, 0.1])
+    monkeypatch.setattr(probe.time, "perf_counter", lambda: next(ticks))
+    cfg = {"routes": ["/", "/ops"], "timeout_s": 25.0, "warm_max_s": 1.0,
+           "cold_max_s": {"/": 2.5, "/ops": 20.0}, "cert_warn_days": 30, "must_say": {}}
+    records, failures = probe.judge(cfg, "example.invalid")
+    warm = [record for record in records if record["kind"] == "warm"]
+    assert [(item["route"], item["status"], item["bytes"], item["verdict"]) for item in warm] == [
+        ("/", 503, 11, "bad_warm"),
+    ]
+    assert failures == ["/ warm answered 503", "warm pass connection closed after /"]
+    assert seen["conn"].requests == ["/"] and seen["reads"] == 1
 
 class _Response:
     status = 200
@@ -145,3 +222,63 @@ def test_authenticated_post_serializes_the_new_evidence_without_network(tmp_path
     assert captured["body"]["issues"] == issues
     assert captured["body"]["routes"]["/ops"]["warm_ms"] == 1119
     assert captured["body"]["failing"] is None
+
+
+def test_warm_pass_uses_real_keep_alive_http_framing_and_reads_each_full_body(monkeypatch):
+    import http.client
+    import http.server
+    import threading
+
+    bodies = {"/": b"root" * 10000, "/areas": b"A" * 128,
+              "/sources": b"S" * 32000, "/ops": b"O" * 64}
+    requests_seen = []
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            requests_seen.append(self.path)
+            body = bodies[self.path]
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    worker = threading.Thread(target=server.serve_forever, daemon=True)
+    worker.start()
+    port = server.server_address[1]
+
+    def factory(host, timeout=None, context=None):
+        return http.client.HTTPConnection("127.0.0.1", port, timeout=timeout)
+
+    def fake_cold(host, path, timeout):
+        return {"ok": True, "stage": "http", "status": 200, "text": "", "ttfb_ms": 50,
+                "total_ms": 60, "dns_ms": 1, "tcp_ms": 2, "tls_ms": 3,
+                "bytes": 10, "cert_days": 60}
+
+    monkeypatch.setattr(probe, "tcp_tls_get", fake_cold)
+    monkeypatch.setattr(probe.http.client, "HTTPSConnection", factory)
+    cfg = {"routes": ["/", "/areas", "/sources", "/ops"], "timeout_s": 10.0,
+           "warm_max_s": 10.0, "cold_max_s": {"/": 2.5, "/areas": 2.5, "/sources": 2.5, "/ops": 20.0},
+           "cert_warn_days": 30, "must_say": {}}
+    try:
+        records, failures = probe.judge(cfg, "127.0.0.1")
+    finally:
+        server.shutdown()
+        server.server_close()
+        worker.join(timeout=5)
+    warm = [record for record in records if record["kind"] == "warm"]
+    assert failures == []
+    assert requests_seen == ["/", "/areas", "/sources", "/ops"]
+    assert [(item["route"], item["status"], item["bytes"], item["verdict"]) for item in warm] == [
+        ("/", 200, 40000, "ok"), ("/areas", 200, 128, "ok"),
+        ("/sources", 200, 32000, "ok"), ("/ops", 200, 64, "ok"),
+    ]
+    payload = probe.beacon_payload({"last_run": "2026-12-30T17:12:12Z", "streak": 0}, records, failures)
+    assert payload["issues"] == []
+    assert [payload["routes"][route]["warm_ms"] for route in cfg["routes"]] == [item["ttfb_ms"] for item in warm]
