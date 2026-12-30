@@ -72,7 +72,11 @@ MemoryMax=1100M
 # 连打 20 次 /healthz 最长 10.0 秒，watchdog 判死并重启，3 小时重启 22 次——重启后 warm 又被拉起，
 # 冷页再次抢核，形成"重启→变冷→更慢→再重启"的闭环。给到 1.5 核，是让 0.49 的稳态之上留出一次突发。
 CPUQuota=150%
-TasksMax=48
+# 2026-12-30: 48 was below two uvicorn workers' own AnyIO thread pools under a
+# burst. Measured: pids.peak=48, pids.events max=22, 20+ requests hit
+# "RuntimeError: can't start new thread" and returned 500, then one worker died.
+# 256 leaves room for 2 workers x (~40 blocking threads + loop/helper threads).
+TasksMax=256
 OOMPolicy=stop
 
 NoNewPrivileges=yes
