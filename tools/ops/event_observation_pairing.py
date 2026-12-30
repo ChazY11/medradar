@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Do events pair with observations - and when they do not, is it the key or the coverage?
 
-R128 gave 331 of 342 safety events a record key. This uses those keys to ask what the pairing actually says, and — more
-usefully — **why the unpaired ones are unpaired**: a key that does not exist in the other lane is a different defect from a
-key space that never overlaps.
+R128 gave 331 of 342 safety events a record key. This tool answers what the pairing actually says, and — more
+usefully — **which source lanes hold the remaining gaps**. It is the command-line counterpart of the `/ops`
+evidence-reconciliation block and deliberately uses the same extractors and matching rules as that page.
 
 实测 2026-12-13：
 
@@ -19,8 +19,9 @@ openfda_maude 观测 34,722 条，official_identifier 位数 3–8（样本 131 
 **所以 MAUDE 的 129 条不是「键写错了」，是两批次覆盖的年代不同**：观测是从老记录开始铺的（3–5 位键），
 事件是 2026 年的新报告（8 位键）。**同一个来源、同一个字段、不同的时间带。**
 
-判据：配对只按「键出现在观测的 `source_record_id` 里」，不做模糊；未配对的再分两类——**该来源在观测里一条都没有**
-（覆盖缺口）与**有但键不同**（键空间不同），两者的修法相反。
+判据：编号按来源自身写法解析并**精确**匹配 `source_record_id`；编号落空时，再按去掉 query/fragment
+后的证据 URL 匹配 `observation.source_url`。后者是必要的：不少来源在观测侧使用内部数字/UUID，事件只有 URL。
+未配对的仍保留来源与对应观测车道行数，用于区分采集缺口与键空间问题。
 
 用法：
     python tools/ops/event_observation_pairing.py
@@ -54,7 +55,11 @@ LANE = {
 
 def pairing(radar: str = DEFAULT_RADAR, *, event_type: str = "safety_event") -> dict:
     sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[2]))
-    from tools.ops.event_keys import record_key
+    # These are the exact helpers used by `_backing_block` on `/ops`.  Keeping one
+    # implementation is deliberate: the old CLI used its own broad substring
+    # lookup, had no URL fallback, and reported 978/317 while production showed
+    # 1094/201 (now 1096/199 after the URL-pool truncation fix in PR2343).
+    from medradar.radar.pages import _event_keys, _evidence_urls, _observation_ids, _plain_url
 
     connection = sqlite3.connect(f"file:{radar}?mode=ro", uri=True, timeout=30)
     connection.row_factory = sqlite3.Row
@@ -64,28 +69,81 @@ def pairing(radar: str = DEFAULT_RADAR, *, event_type: str = "safety_event") -> 
             (event_type,)).fetchall()
         paired: Counter = Counter()
         unpaired: Counter = Counter()
-        lane_rows: dict[str, int] = {}
+        wanted: set[str] = set()
+        keys: list[tuple[str, str] | None] = []
+        urls_per_event: list[list[str]] = []
+        url_pool: list[str] = []
         for event in events:
             source = str(event["source_id"] or "")
-            scheme, key = record_key(str(event["evidence_json"] or ""), str(event["title"] or ""), source)
-            if not key:
-                unpaired["(no key)"] += 1
-                continue
-            hit = connection.execute(
-                "SELECT 1 FROM observation WHERE source_record_id LIKE ? LIMIT 1",
-                ("%" + key + "%",)).fetchone()
-            if hit:
-                paired[scheme] += 1
-                continue
-            unpaired[scheme] += 1
-            lane = LANE.get(source)
-            if lane and lane not in lane_rows:
-                lane_rows[lane] = connection.execute(
-                    "SELECT count(*) FROM observation WHERE source = ?", (lane,)).fetchone()[0]
-        return {"event_type": event_type, "events": len(events),
-                "paired": dict(paired.most_common()), "paired_total": sum(paired.values()),
-                "unpaired": dict(unpaired.most_common()), "unpaired_total": sum(unpaired.values()),
-                "lane_rows": lane_rows}
+            evidence = str(event["evidence_json"] or "")
+            head, value = _event_keys(evidence, str(event["title"] or ""), source)
+            if head and value:
+                wanted.update(_observation_ids(value, head))
+                keys.append((head, value))
+            else:
+                keys.append(None)
+            found_urls = _evidence_urls(evidence)
+            urls_per_event.append(found_urls)
+            url_pool.extend(found_urls)
+
+        found_ids: set[str] = set()
+        if wanted:
+            placeholders = ",".join("?" for _ in wanted)
+            for (record,) in connection.execute(
+                    f"SELECT source_record_id FROM observation WHERE source_record_id IN ({placeholders})",
+                    tuple(wanted)):
+                found_ids.add(str(record))
+
+        found_urls: set[str] = set()
+        pool = list(dict.fromkeys(url_pool))
+        if pool:
+            try:
+                # Same bounded batches as the page: 128 bases * two predicates =
+                # 256 parameters, below legacy SQLite's 999-parameter limit.
+                for start in range(0, len(pool), 128):
+                    chunk = pool[start:start + 128]
+                    conditions = " OR ".join(["source_url = ?", "source_url LIKE ?"] * len(chunk))
+                    params: list[str] = []
+                    for candidate in chunk:
+                        params.extend([candidate, candidate + "#%"])
+                    for (record,) in connection.execute(
+                            f"SELECT source_url FROM observation WHERE {conditions}", tuple(params)):
+                        found_urls.add(_plain_url(str(record)))
+            except sqlite3.Error:
+                # Older ledgers may lack source_url.  Match the page's fallback
+                # to exact-ID pairing rather than hiding the whole result.
+                found_urls = set()
+
+        paired_by_method: Counter = Counter()
+        unpaired_unkeyed = 0
+        lane_rows: dict[str, int] = {}
+        for index, event in enumerate(events):
+            source = str(event["source_id"] or "")
+            key = keys[index]
+            by_id = bool(key) and any(candidate in found_ids for candidate in _observation_ids(key[1], key[0]))
+            by_url = any(candidate in found_urls for candidate in urls_per_event[index])
+            label = source or "未知来源"
+            if by_id or by_url:
+                paired[label] += 1
+                paired_by_method["both" if by_id and by_url else "id_only" if by_id else "url_only"] += 1
+            else:
+                unpaired[label] += 1
+                if key is None:
+                    unpaired_unkeyed += 1
+                lane = LANE.get(source)
+                if lane and lane not in lane_rows:
+                    lane_rows[lane] = connection.execute(
+                        "SELECT count(*) FROM observation WHERE source = ?", (lane,)).fetchone()[0]
+        return {
+            "event_type": event_type, "events": len(events),
+            "paired": dict(paired.most_common()), "paired_total": sum(paired.values()),
+            "unpaired": dict(unpaired.most_common()), "unpaired_total": sum(unpaired.values()),
+            "unpaired_unkeyed": unpaired_unkeyed,
+            "paired_by_method": {name: paired_by_method.get(name, 0) for name in ("id_only", "url_only", "both")},
+            "keyed_events": sum(item is not None for item in keys),
+            "unkeyed_events": sum(item is None for item in keys),
+            "lane_rows": lane_rows,
+        }
     finally:
         connection.close()
 
@@ -107,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
     if data["lane_rows"]:
         print(f"  未配对来源对应的观测车道现有行数: {data['lane_rows']}")
         print("   → 车道有行却配不上 = 键空间/时间带不同；车道零行 = 覆盖缺口")
-    print("  注：只按「键出现在观测的 source_record_id 里」配对，不做模糊匹配。")
+    print("  注：编号按来源自身写法精确匹配；编号落空时按证据 URL 与观测 source_url 匹配。")
     return 0
 
 
