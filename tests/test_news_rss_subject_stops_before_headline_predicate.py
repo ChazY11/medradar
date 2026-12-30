@@ -52,3 +52,25 @@ def test_non_matching_title_keeps_placeholder_instead_of_fabricating_a_subject()
     }])[0]
     assert event.entities[0].name == "（标题未给出主体）"
     assert event.entities[0].raw == ""
+
+
+@pytest.mark.parametrize(("title", "expected"), [
+    ("Innogen's Efsubaglutide Alfa Once-Every-Two-Weeks Dosing Regimen Approved in China", "Innogen"),
+    ("ADC Therapeutics' Licensing Partner, Tanabe Pharma, Receives Acceptance", "ADC Therapeutics"),
+    ("Johnson & Johnson’s MONARCH Platform Launches in the United States", "Johnson & Johnson"),
+    ("Johnson & Johnson's MONARCH Platform Launches in the United States", "Johnson & Johnson"),
+    ("O'Reilly Medical Announces a New Monitoring Platform", "O'Reilly Medical"),
+])
+def test_possessive_tokens_are_cleaned_without_breaking_internal_apostrophes(title, expected):
+    assert _headline_subject(title) == expected
+
+
+def test_curly_possessive_in_lead_event_keeps_full_company_subject():
+    event = lead_events([{
+        "source_id": "news_prnews_health",
+        "title": "Johnson & Johnson’s MONARCH Platform Launches for Urology",
+        "link": "https://example.invalid/jj-curly", "published": "2026-12-30T00:00:00+00:00", "summary": "",
+    }])[0]
+    assert event.entities[0].role == "subject"
+    assert event.entities[0].name == "Johnson & Johnson"
+    assert event.confidence == 0.30
