@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import threading
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 #: How many expensive queries one client may make back to back.
@@ -102,6 +103,20 @@ class Budget:
 
 #: The process-wide budget. One instance, because the cost it protects is the process's CPU.
 SEARCH_BUDGET = Budget()
+
+
+def is_scanning_request(path: str, params: Mapping[str, str]) -> bool:
+    """Return whether a public request can run the full-registry device scan.
+
+    The /device page accepts both its documented ``query`` parameter and the
+    ``q`` alias that its own canonical links use.  Budget only the spelling
+    with ``query`` and a scraper can switch one character to avoid the tighter
+    scan budget.  Both spellings name the same scan and spend the same token.
+    Other pages (including /healthz) and an empty /device landing stay free.
+    """
+    if path.startswith("/device"):
+        return "q" in params or "query" in params
+    return path == "/download" and "q" in params
 
 
 #: Header an in-process checker may send to opt out of the budget.
