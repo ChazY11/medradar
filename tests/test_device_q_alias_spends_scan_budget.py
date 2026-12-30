@@ -17,6 +17,13 @@ def test_both_device_scan_spellings_are_budgeted():
         assert is_scanning_request(path, {"q": "", "query": ""}) is True
 
 
+def test_json_api_device_projections_spend_the_same_scan_budget():
+    for path in ("/api/radar/device", "/api/radar/device/", "/api/radar/device/view"):
+        assert is_scanning_request(path, {"q": "K250854"}) is True
+        assert is_scanning_request(path, {"query": "K250854"}) is True
+        assert is_scanning_request(path, {}) is False
+
+
 def test_health_landing_and_unrelated_queries_stay_free():
     assert is_scanning_request("/healthz", {}) is False
     assert is_scanning_request("/device", {}) is False
