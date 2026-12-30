@@ -54,6 +54,12 @@ def _extract(text: str, acquirer: str = "Example Holdings Inc."):
         "NMP",
         "its remaining interest in NMP",
     ),
+    (
+        "On March 18, 2026, the Company acquired the stock of Intelerad for approximately $ 2.",
+        "GE HealthCare",
+        "Intelerad",
+        "the stock of Intelerad for approximately $ 2",
+    ),
 ])
 def test_ownership_descriptions_resolve_to_the_company(text, acquirer, target, raw):
     events = _extract(text, acquirer)
@@ -77,6 +83,15 @@ def test_company_name_words_of_and_for_are_not_over_trimmed(text, expected):
     events = _extract(text)
     assert len(events) == 1
     assert events[0].entities[1].name == expected
+
+
+def test_share_purchase_strips_disclosed_cash_consideration_but_keeps_the_company():
+    event = _extract(
+        "On May 1, 2026, we completed our acquisition of all of the outstanding shares of "
+        "Acme Holdings for cash consideration of approximately $ 250 million.")[0]
+    assert event.entities[1].name == "Acme Holdings"
+    assert event.entities[1].raw.startswith("all of the outstanding shares of Acme Holdings for cash consideration of approximately $ 25")
+    assert event.entities[1].raw.endswith("$ 25")
 
 
 @pytest.mark.parametrize("target", [
