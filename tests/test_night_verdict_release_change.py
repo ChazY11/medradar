@@ -32,6 +32,26 @@ def test_a_release_change_makes_the_run_invalid_not_failed(tmp_path):
     assert "跨了一次发布" in result["reason"]
 
 
+def test_invalid_cli_explains_release_crossing_in_the_last_line_selfcheck_keeps(tmp_path, capsys):
+    """Measured selfcheck showed only '不是 ok 的步骤：release', hiding why exit3 was unknown."""
+    now = datetime.now(timezone.utc)
+    at = lambda minutes: (now - timedelta(minutes=minutes)).isoformat()  # noqa: E731
+    _write(tmp_path / "nightly.jsonl", [
+        {"at": at(30), "step": "release", "ok": False, "run": "r-cli", "status": "warn",
+         "note": "运行期间部署变了：a → b"},
+        {"at": at(5), "step": "done", "ok": True, "run": "r-cli", "note": "9 records"},
+    ])
+    assert night_verdict.main(["--dir", str(tmp_path)]) == 3
+    lines = [line.strip() for line in capsys.readouterr().out.splitlines() if line.strip()]
+    assert lines[-1] == night_verdict.verdict(tmp_path)["reason"]
+    assert "跨了一次发布" in lines[-1] and "重跑一次才知道" in lines[-1]
+    assert "不是 ok 的步骤：release" in lines
+    # JSON callers still get the structured verdict only.
+    assert night_verdict.main(["--dir", str(tmp_path), "--json"]) == 3
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["verdict"] == "invalid" and payload["failed"] == ["release"]
+
+
 def test_plain_failures_still_fail(tmp_path):
     now = datetime.now(timezone.utc)
     at = lambda minutes: (now - timedelta(minutes=minutes)).isoformat()  # noqa: E731
