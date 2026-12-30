@@ -123,15 +123,16 @@ class MaudeAdapter:
         if skip >= self.max_rows:
             return Page(records=[], next_cursor=None, watermark=ctx.watermark,
                         note=f"row cap {self.max_rows} reached; resume in a later cycle")
+        end = utc_today().isoformat()
         if scope.scope_id == "recent":
             # 近期车道：窗口固定在最近 RECENT_DAYS 天、**倒序**取最新的报告。
             # 它不推进水位（水位属于历史回填），只保证「昨天发生的」今天就在库里。
-            end = utc_today().isoformat()
             since = (utc_today() - timedelta(days=RECENT_DAYS)).isoformat()
             descending = True
-        since = _window_start(ctx.watermark)
-        end = utc_today().isoformat()
-        descending = False
+        else:
+            # 历史回填车道：从水位往后（升序）推。
+            since = _window_start(ctx.watermark)
+            descending = False
         # Round 117：这里曾连续失败 **692 次**，原因是 watermark 已经走到（或越过）今天，于是窗口变成
         # `[20261207 TO 20261206]` —— 一个倒置区间，openFDA 判 **400 Bad Request**。区间为空时不该发请求：
         # 没有新窗口就是"没有新记录"，不是"这个源坏了"。
