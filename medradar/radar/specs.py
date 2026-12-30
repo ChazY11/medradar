@@ -393,19 +393,21 @@ _SHIFTED_FONT_WORDS = frozenset("""
     image in is laser length level loads made medical modality name net non
     not number of on operating or output over performance power predicate pressure
     product pulse rate reference regulation safety same seat security single
-    size specifies specification stability stepping subject support temperature the
-    therapy this through time to tolerance tomography type use used using verified
+    plasma samples size specifies specification stability stepping stored study subject support
+    temperature term the therapy this through time to tolerance tomography type use used using verified
     was we weight width with within
 """.split())
-_SHIFTED_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9])[A-Za-z0-9]{2,}(?![A-Za-z0-9])")
+_SHIFTED_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9])[A-Za-z0-9\\]{2,}(?![A-Za-z0-9])")
 
 
 def _shifted_font_words(clause: str) -> set[str]:
     """Distinct common English words recovered by reversing a +29 shift on alphabetic tokens.
 
     This is a *withholding* detector, not OCR recovery: it never edits the displayed source sentence or
-    adds a decoded value. Pure numeric tokens are ignored. One accidental short-code hit is possible, so
-    callers require at least two distinct words before treating the clause as mixed shifted-font text.
+    adds a decoded value. Pure numeric tokens are ignored. Tokens retain backslashes because the encoded
+    lowercase ``y`` maps onto ``\\\\`` (e.g. ``VWDELOLW\\\\`` recalls ``Stability``); splitting it off lost
+    the whole word. One accidental short-code hit is possible, so callers require at least two distinct
+    words before treating the clause as mixed shifted-font text.
     """
     found: set[str] = set()
     for token in _SHIFTED_TOKEN_RE.findall(str(clause or "")):

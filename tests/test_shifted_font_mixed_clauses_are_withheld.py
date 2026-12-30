@@ -10,6 +10,10 @@ SEAT_DEPTH = (
     "7KH\x03 SUHGLFDWH\x03 GHYLFH¶V\x03 VHDW\x03 GHSWK\x03 LV\x03 not publicly available."
 )
 WEIGHT = "7KH VXEMHFW GHYLFH¶V EDWWHU\\ ZHLJKV 1.8 kg."
+STORAGE_STABILITY = (
+    "x Long-WHUP VWDELOLW\\ VWXG\\ IRU SODVPD VDPSOHV VWRUHG DW -80°C "
+    "is still in process and is currently at 6 months."
+)
 
 
 def test_actual_k260664_shifted_seat_clause_withholds_both_numeric_candidates():
@@ -30,6 +34,18 @@ def test_actual_k260664_shifted_seat_clause_withholds_both_numeric_candidates():
 def test_shifted_phrase_with_only_one_readable_number_is_still_withheld_not_decoded_as_fact():
     diagnostics: dict = {}
     assert specs.extract_parameters(WEIGHT, diagnostics=diagnostics) == []
+    assert diagnostics["excluded_unreadable"] == 1
+    assert {item["why"] for item in diagnostics["unreadable_examples"]} == {
+        "garbled text: shifted-font words"
+    }
+
+
+def test_backslash_encoded_y_is_kept_inside_the_shifted_word_not_treated_as_a_boundary():
+    assert _shift_chars("VWDELOLW\\") == "stability"
+    words = specs._shifted_font_words(STORAGE_STABILITY)
+    assert {"term", "stability", "study", "for", "plasma", "samples", "stored"} <= words
+    diagnostics: dict = {}
+    assert specs.extract_parameters(STORAGE_STABILITY, diagnostics=diagnostics) == []
     assert diagnostics["excluded_unreadable"] == 1
     assert {item["why"] for item in diagnostics["unreadable_examples"]} == {
         "garbled text: shifted-font words"
