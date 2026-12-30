@@ -46,13 +46,38 @@ def test_filer_clause_with_we_is_not_dropped_by_lowercase_guard():
     assert keep.entities[1].name == "Harbor Robotics Ltd"
 
 
-def test_subordinate_clauses_resolve_to_real_actor_instead_of_being_dropped():
+def test_subordinate_clause_resolves_to_real_third_party_actor():
     third = _extract("On February 12, 2021, pursuant to which Longview acquired Butterfly Network, Inc.")[0]
     assert third.entities[0].name == "Longview"
     assert third.entities[1].name == "Butterfly Network"
-    prior = _extract("For the nine months ended September 30, 2026, compared to the same period in 2025. We acquired the IRRA flow product in connection with our prior acquisition of IRRAS.")[0]
-    assert prior.entities[0].name == "Example Holdings Inc."
-    assert prior.entities[1].name == "the IRRA flow product"
+
+
+def test_product_obtained_through_prior_acquisition_is_not_a_new_period_end_deal():
+    """Measured production ev_e106: the IRRA flow product came with the Q4 2025 IRRAS acquisition.
+
+    The preceding comparison is for nine months ended September 30, 2026; that fiscal period-end is not
+    the transaction date of a new acquisition. Reject this prior-acquisition narrative, not the real IRRAS deal.
+    """
+    production = (
+        "The increase is driven primarily by additional revenues due to sales of the 29 IRRA flow product as well as "
+        "the introduction of our 3.0 operating room navigation software, which has positively impacted procedural "
+        "volumes in the operating room during the nine months ended September 30, 2026, compared to the same period "
+        "in 2025. We acquired the IRRA flow product in connection with our acquisition of IRRAS in the fourth "
+        "quarter of 2025."
+    )
+    assert _extract(production) == []
+    assert _extract(
+        "For the nine months ended September 30, 2026, compared to the same period in 2025. We acquired the "
+        "IRRA flow product in connection with our prior acquisition of IRRAS.") == []
+
+
+def test_compared_period_clause_without_prior_acquisition_reference_still_recovers_filer():
+    event = _extract(
+        "For the nine months ended September 30, 2026, compared to the same period in 2025. "
+        "We acquired Harbor Robotics Ltd.")[0]
+    assert event.entities[0].name == "Example Holdings Inc."
+    assert event.entities[1].name == "Harbor Robotics Ltd"
+    assert event.status == "completed"
 
 
 def test_membership_interest_purchase_recovers_the_real_company():
