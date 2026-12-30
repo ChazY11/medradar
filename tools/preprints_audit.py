@@ -71,51 +71,39 @@ def recompute(radar_dir: str) -> dict[str, int]:
         return {}
     rows = payload.get("rows") if isinstance(payload, dict) else payload
     rows = [row for row in (rows or []) if isinstance(row, dict)]
-    try:
-        cache = json.loads((base / "paper_abstracts.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        cache = {}
-    cache = cache if isinstance(cache, dict) else {}
+    # Round 222: the fixture files are inputs, not the page's answer. Use the same reader as
+    # `medradar.radar.pages`: `lookup` ignores positive abstracts whose fetched_at_epoch is past
+    # CACHE_TTL_SECONDS (30 days) and `lookup_absent` recognises a dated no_abstract marker.
+    # Measured on the production cache 2026-12-31: this function's private raw-dict loop read
+    # 145 expired positives as downgraded (443 / unseen 0 / notices 9), while the page correctly
+    # showed 298 / unseen 145 / notices 6. The page was right; the auditor was measuring a
+    # different corpus. Reading through the shared functions makes both sides move together.
+    from medradar.radar.paper_abstract import (
+        load as _load_abstracts,
+        lookup as _lookup_abstract,
+        lookup_absent as _lookup_absent,
+        notice_kind,
+    )
 
-    def positive(ident: str, doi: str) -> bool:
-        for key in (ident, doi):
-            if key and isinstance(cache.get(key), dict) and (cache[key].get("abstract") or "").strip():
-                return True
-        return False
-
-    def marked(ident: str, doi: str) -> bool:
-        for key in (ident, doi):
-            entry = cache.get(key) if key else None
-            if isinstance(entry, dict) and entry.get("no_abstract"):
-                return True
-        return False
-
-    from medradar.radar.paper_abstract import notice_kind
+    cache = _load_abstracts(base)
 
     # Round 19: an excerpt of open full text is a different level of downgrade from an author abstract, and the page says so with its own
-    # number (215 作者摘要 + 118 只节选 + 12 未查 = 345). This auditor counted all 333 as abstracts and scanned excerpt body text for
-    # retraction phrases - the same two errors the page fixed in round 14, still live one level down. Page and checker must read the same
-    # corpus the same way or the checker measures a different page.
+    # number (215 作者摘要 + 118 只节选 + 12 未查 = 345). Page and checker must read the same corpus the same way or the checker
+    # measures a different page. `lookup` already enforces the TTL and skips no_abstract entries.
     downgraded = absent = notices = excerpts = 0
     for row in rows:
         ident, doi = str(row.get("identifier") or ""), str(row.get("doi") or "")
-        if positive(ident, doi):
-            entry = None
-            for key in (ident, doi):
-                candidate = cache.get(key) if key else None
-                if isinstance(candidate, dict) and str(candidate.get("abstract") or "").strip():
-                    entry = candidate
-                    break
-            if isinstance(entry, dict) and entry.get("excerpt"):
+        entry = _lookup_abstract(cache, identifier=ident, doi=doi)
+        if entry:
+            if entry.get("excerpt"):
                 excerpts += 1
                 continue
             downgraded += 1
             # Of the downgraded, how many are a retraction or withdrawal notice rather than an abstract. Round 130: the page
             # said 「215 条已降级」 and 9 of those are notices - true as a count, misleading as a description.
-            text = str(entry.get("abstract") or "") if isinstance(entry, dict) else ""
-            if notice_kind(text):
+            if notice_kind(entry.get("abstract")):
                 notices += 1
-        elif marked(ident, doi):
+        elif _lookup_absent(cache, identifier=ident, doi=doi):
             absent += 1
     return {"total": len(rows), "downgraded": downgraded, "absent": absent, "excerpts": excerpts,
             "unseen": max(0, len(rows) - downgraded - excerpts - absent), "notices": notices}
