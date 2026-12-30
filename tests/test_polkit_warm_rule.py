@@ -37,17 +37,19 @@ def test_the_rule_ships_with_the_repository():
     assert RULE.is_file(), "a new box would refuse the warm-up start with no rule in the repo"
 
 
-def test_the_rule_names_the_one_unit_and_the_one_verb():
+def test_the_rule_names_the_two_units_and_the_one_verb():
     text = RULE.read_text(encoding="utf-8")
-    assert 'action.lookup("unit") == "medradar-warm.service"' in text
-    assert 'action.lookup("verb") == "start"' in text
-    assert 'subject.user == "medradar"' in text
+    assert 'var unit = action.lookup("unit");' in text
+    assert 'unit == "medradar-warm.service" || unit == "medradar-map.service"' in text
+    assert 'action.lookup("verb") != "start"' in text
+    assert 'subject.user != "medradar"' in text
 
 
 def test_the_rule_is_scoped_to_that_unit_not_to_unit_management():
     """A grant of manage-units to medradar would let a compromised web process stop anything."""
     text = RULE.read_text(encoding="utf-8")
     assert "medradar-warm.service" in text
+    assert "medradar-map.service" in text
     # No wildcard, no bare action grant, no other unit named.
     assert '"*"' not in text
     assert "polkit.Result.YES;" in text

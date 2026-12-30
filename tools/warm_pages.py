@@ -19,6 +19,7 @@ import argparse
 import os
 import base64
 import json
+import math
 import sys
 import time
 import urllib.error
@@ -103,7 +104,18 @@ DEFAULT_PAGES: tuple[tuple[str, str], ...] = (
 #: MemoryCurrent sits close to it the kernel is already reclaiming on allocations.
 #: On 2026-12-30 the timer ran during a rotating-IP crawl and both uvicorn workers
 #: were respawned inside the run while MemoryCurrent stayed near 96% of high.
+#: `memory.current` also charges reclaimable file cache and therefore tracks the
+#: soft ceiling even after pressure has fallen.  When raw usage is high, require
+#: both a low non-cache working set and low cgroup memory PSI before warming.
+#: Missing/malformed stat or PSI keeps the original fail-closed skip.
 DEFAULT_WEB_MEMORY_CGROUP = "/sys/fs/cgroup/system.slice/medradar-radar-web.service"
+
+#: Memory PSI ("some" = at least one task stalled on memory) thresholds for warm.
+#: Evidence 2026-12-30: during pressure some avg10 was ~19-33% and avg60 ~16-23%;
+#: after recovery, with warm still skipping on file cache, avg10 was 0.14-0.96%
+#: and avg60 1.33-2.04%.  Both signals must be low before bypassing raw usage.
+WARM_PSI_SOME_AVG10_LIMIT = 3.0
+WARM_PSI_SOME_AVG60_LIMIT = 8.0
 
 
 def _read_cgroup_number(path: Path) -> int | None:
@@ -120,14 +132,63 @@ def _read_cgroup_number(path: Path) -> int | None:
         return None
 
 
+def _read_cgroup_stat(path: Path, key: str) -> int | None:
+    """Read one non-negative integer from a cgroup v2 `memory.stat` file."""
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return None
+    for line in lines:
+        parts = line.split()
+        if len(parts) != 2 or parts[0] != key:
+            continue
+        try:
+            value = int(parts[1])
+        except ValueError:
+            return None
+        return value if value >= 0 else None
+    return None
+
+
+def _read_memory_psi_some(path: Path) -> tuple[float, float] | None:
+    """Return finite (avg10, avg60) from the `some` line of memory.pressure."""
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return None
+    for line in lines:
+        fields = line.split()
+        if not fields or fields[0] != "some":
+            continue
+        values: dict[str, float] = {}
+        try:
+            for field in fields[1:]:
+                name, sep, raw = field.partition("=")
+                if sep and name in {"avg10", "avg60"}:
+                    values[name] = float(raw)
+        except ValueError:
+            return None
+        if "avg10" in values and "avg60" in values and all(math.isfinite(value) for value in values.values()):
+            return values["avg10"], values["avg60"]
+        return None
+    return None
+
+
 def pressure_reason(memory_cgroup: str | Path = DEFAULT_WEB_MEMORY_CGROUP,
-                    ratio: float = 0.85) -> str | None:
+                    ratio: float = 0.85, *,
+                    psi_avg10_limit: float = WARM_PSI_SOME_AVG10_LIMIT,
+                    psi_avg60_limit: float = WARM_PSI_SOME_AVG60_LIMIT) -> str | None:
     """Return why this warm tick should yield the machine to readers, or None.
 
     Warm-up is an optimisation for the next reader. It must not push the web
     workers over their memory ceiling while they are already serving traffic.
-    The gate is read-only and fails open: no cgroup, no numeric ceiling, a
-    disabled ratio (<= 0) or an unreadable file all mean 'go ahead and warm'.
+    Raw `memory.current / ceiling` includes reclaimable file cache. If that raw
+    ratio reaches the threshold, treat the cgroup as safe to warm only when the
+    non-cache working set (`current - memory.stat.file`) is below the same ratio
+    AND memory PSI `some` avg10/avg60 are below their limits. High PSI or a high
+    non-cache working set keeps the skip. If stat/PSI cannot be read or parsed,
+    retain the original raw-ratio skip. No cgroup, no numeric ceiling, or a
+    disabled ratio (<= 0) still means 'go ahead and warm'.
     """
     if ratio <= 0:
         return None
@@ -143,9 +204,30 @@ def pressure_reason(memory_cgroup: str | Path = DEFAULT_WEB_MEMORY_CGROUP,
     used = current / ceiling
     if used < ratio:
         return None
+    raw_reason = (f"web memory {current / 1048576:.0f}MB is {used:.0%} of ceiling "
+                  f"{ceiling / 1048576:.0f}MB (threshold {ratio:.0%}); "
+                  "skipping warm-up so readers keep the machine")
+    file_bytes = _read_cgroup_stat(root / "memory.stat", "file")
+    psi = _read_memory_psi_some(root / "memory.pressure")
+    if file_bytes is None or file_bytes > current or psi is None:
+        return raw_reason
+    avg10, avg60 = psi
+    working_set = max(0, current - file_bytes)
+    working_set_used = working_set / ceiling
+    if working_set_used < ratio and avg10 < psi_avg10_limit and avg60 < psi_avg60_limit:
+        return None
+    causes = []
+    if working_set_used >= ratio:
+        causes.append(f"working set {working_set / 1048576:.0f}MB is {working_set_used:.0%} "
+                      f"of ceiling (threshold {ratio:.0%})")
+    if avg10 >= psi_avg10_limit or avg60 >= psi_avg60_limit:
+        causes.append(f"PSI exceeds limits avg10<{psi_avg10_limit:g}% avg60<{psi_avg60_limit:g}%")
     return (f"web memory {current / 1048576:.0f}MB is {used:.0%} of ceiling "
-            f"{ceiling / 1048576:.0f}MB (threshold {ratio:.0%}); "
-            "skipping warm-up so readers keep the machine")
+            f"{ceiling / 1048576:.0f}MB, file cache {file_bytes / 1048576:.0f}MB, "
+            f"working set {working_set / 1048576:.0f}MB ({working_set_used:.0%}), "
+            f"memory PSI some avg10={avg10:g}% avg60={avg60:g}%; "
+            + "; ".join(causes)
+            + "; skipping warm-up so readers keep the machine")
 
 
 def daily_pages() -> tuple[tuple[str, str], ...]:
