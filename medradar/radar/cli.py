@@ -21,27 +21,16 @@ from .health import detection_latency, source_status, system_status
 from .ledger import ObservationLedger
 from .paths import radar_paths
 from .records import ORIGIN_BACKFILLED, ORIGIN_LIVE, PHASE_LABELS_EN
-from .research import ensure_research_tables, event_research, refresh_reports, research_subject, save_report
+from .research import (
+    RESEARCH_RETRY_DELAYS as _RESEARCH_RETRY_DELAYS,
+    RESEARCH_TRANSIENT_SQLITE_MARKERS as _RESEARCH_TRANSIENT_SQLITE_MARKERS,
+    ensure_research_tables, event_research, refresh_reports, research_subject, save_report,
+)
 from .research_tasks import candidates as research_candidates
 from .research_tasks import statistics as research_statistics
 from . import research_queue
 from .scheduler import RadarScheduler, build_fetcher
 from .taxonomy import TaxonomyError, load_taxonomy
-
-
-# A research pass runs as a long-lived local worker while other radar writers may be rotating WAL files,
-# checkpointing or briefly holding a schema lock.  These SQLite errors were observed as transient on tc
-# (2026-12-30 09:39 CST: one task hit ``unable to open database file`` after 111 successes; the same
-# event then built its record normally as user medradar).  Retry only the original task in-process;
-# queue.attempts is not consumed by these short retries, and a persistent error still fails the batch.
-_RESEARCH_TRANSIENT_SQLITE_MARKERS = (
-    "unable to open database file",
-    "database is locked",
-    "database table is locked",
-    "database schema is locked",
-    "disk i/o error",
-)
-_RESEARCH_RETRY_DELAYS = (0.1, 0.5, 1.5)
 
 
 def _print_json(value: Any) -> None:
