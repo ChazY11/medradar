@@ -10,10 +10,12 @@ deployed extractor only on each row's already-stored summary.
 
 A row is repairable only when that replay yields one unique semantic event
 (duplicate regex matches for the same parties collapse), its date and status
-match the stored row, at least one party name stays unchanged, both new names
-occur verbatim in the stored summary, and at least one stored evidence quote
-supports that summary.  Rows that no longer extract are reported for a later
-retirement decision; this tool never deletes them or rewrites their status.
+match the stored row, at least one party name stays unchanged, every changed
+party name occurs verbatim in the stored summary, and at least one stored
+evidence quote supports that summary.  An unchanged normalized filer anchor
+need not appear verbatim: a filing can say "the Company" while metadata already
+stores the proper filer name.  Rows that no longer extract are reported for a
+later retirement decision; this tool never deletes them or rewrites their status.
 
 Default is a read-only plan.  A real write requires --apply and a new --backup
 path.  It creates a complete SQLite backup, verifies quick_check, and updates
@@ -206,7 +208,11 @@ def build_plan(db_path: str | Path) -> dict[str, Any]:
             excluded["no_anchor_party"] += 1
             continue
         summary_norm = _norm(row["summary"])
-        if not all(_norm(new_by_role[role].name) in summary_norm for role in ("acquirer", "target")):
+        changed_roles = {
+            role for role in ("acquirer", "target")
+            if old_pairs[role] != new_pairs[role]
+        }
+        if not all(_norm(new_by_role[role].name) in summary_norm for role in changed_roles):
             excluded["ungrounded_party"] += 1
             continue
         if not _summary_supported(str(row["summary"]), evidence):
