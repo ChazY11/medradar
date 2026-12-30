@@ -142,8 +142,12 @@ def main(argv: list[str] | None = None) -> int:
         if args.radar_dir:
             os.environ[ENV_RADAR_DIR] = str(args.radar_dir)
         print(f"workers: {args.workers}")
+        from .worker_supervisor import install_worker_supervisor_diagnostics, worker_run_options
+
+        install_worker_supervisor_diagnostics()
         uvicorn.run("medradar.product.web:make_app", factory=True, host=args.host,
-                    port=args.port, log_level="info", workers=args.workers)
+                    port=args.port, log_level="info", workers=args.workers,
+                    **worker_run_options())
         return 0
 
     from .api import create_app
