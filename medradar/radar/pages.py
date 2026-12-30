@@ -40,6 +40,14 @@ import time
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+# FastAPI resolves postponed annotations against module globals. `Request` used to be imported only
+# inside pages_router(), so annotating a handler with it made /ops a 422 query-parameter error.
+# Keep the real type available where the app runs; offline page tests can import without FastAPI.
+try:
+    from fastapi import Request as _FastApiRequest
+except ImportError:  # pragma: no cover - exercised by the offline suite without the web stack
+    _FastApiRequest = Any  # type: ignore[misc,assignment]
+
 # The technology map is served from a written snapshot, not from a rendered-page cache: the live call walks
 # 122k nodes and took over two minutes cold, so `tools/build_map.py` writes it and the nightly refreshes it.
 # Two unused symbols lived here for months after that change (_MAP_CACHE, _MAP_TTL); audit 13 removed them, since
@@ -15209,7 +15217,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         return HTMLResponse(cached("sources", PAGE_TTL, render))
 
     @router.get("/ops", response_class=HTMLResponse)
-    def ops_view(request: Request) -> Any:
+    def ops_view(request: _FastApiRequest) -> Any:
         """Operator state: deployed commit, self-check verdict, materialised tables, nightly run, dataset ages."""
 
         def render() -> str:
