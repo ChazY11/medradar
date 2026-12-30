@@ -2506,25 +2506,44 @@ def _deploy_block(state: Mapping[str, Any]) -> str:
     if short:
         parts.append(f"正在跑的是 <code>{esc(short)}</code>"
                      + (f"（{esc(str(state.get('release') or ''))}，部署于{age_text}）" if state.get("release") else ""))
+    facts: list[str] = []
     if drift is None:
-        parts.append("还没有记录到与仓库的一致性检查")
+        facts.append("没有记录到与仓库的一致性检查")
     elif int(drift) == 0:
-        parts.append("部署文件与仓库一致")
+        facts.append("部署文件与仓库一致")
     else:
-        parts.append(f"<b>与仓库有 {int(drift)} 处差异</b>——下次重建会丢掉这些改动")
+        facts.append(f"<b>与仓库有 {int(drift)} 处差异</b>——下次重建会丢掉这些改动")
     report = state.get("selfcheck") or {}
     if isinstance(report, dict) and report.get("total"):
         total, failed = int(report.get("total") or 0), int(report.get("failed") or 0)
         skipped = int(report.get("skipped") or 0)
         if failed == 0:
-            parts.append(f"自检 {total} 项全部通过"
+            facts.append(f"自检 {total} 项全部通过"
                          + (f"（{skipped} 项跳过）" if skipped else ""))
         else:
             names = "、".join(str(name) for name in (report.get("failed_names") or [])[:3])
-            parts.append(f"<b>自检有 {failed} 项失败</b>"
+            facts.append(f"<b>自检有 {failed} 项失败</b>"
                          + (f"：{esc(names)}" if names else ""))
-    if state.get("checked_at"):
-        parts.append(f"检查时间 {esc(str(state['checked_at'])[:16])}")
+    checked_at = str(state.get("checked_at") or "")
+    timing = state.get("check_before_release")
+    if timing is True:
+        # A later deploy does not inherit the previous build's verdict. Keep the recorded facts visible, but
+        # attach them to the earlier check instead of combining them with the currently running commit.
+        when = f"（上次检查 {esc(checked_at[:16])}，早于当前部署）" if checked_at else "（已有记录早于当前部署）"
+        parts.append("还没有本次部署后的检查记录" + when
+                     + ("：当时" + "；当时".join(facts) if facts else ""))
+    elif timing is False:
+        parts.extend(facts)
+        if checked_at:
+            parts.append(f"检查时间 {esc(checked_at[:16])}")
+    elif checked_at:
+        parts.append("无法核对检查记录与当前部署的先后，不能确认它属于当前版本：记录显示"
+                     + "；".join(facts)
+                     + f"；检查时间 {esc(checked_at[:16])}")
+    elif facts and facts != ["没有记录到与仓库的一致性检查"]:
+        parts.append("记录未带可核对的检查时间，不能确认属于当前版本：记录显示" + "；".join(facts))
+    else:
+        parts.append("还没有记录到与仓库的一致性检查")
     if state.get("unknown"):
         parts.append(esc(str(state["unknown"])))
     body = "；".join(parts) + "。"
