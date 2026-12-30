@@ -14,10 +14,17 @@ def _client(tmp_path, monkeypatch, token="test-beacon-token"):
     pytest.importorskip("fastapi")
     from fastapi.testclient import TestClient
     from medradar.product.api import create_app
+    from medradar.radar.alpha_gate import AlphaGate
 
     monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
     monkeypatch.setenv("MEDRADAR_BEACON_TOKEN", token)
-    return TestClient(create_app(radar_dir=tmp_path))
+    raw = create_app(radar_dir=tmp_path)
+    # Production has MEDRADAR_PUBLIC_ALPHA=1: a bare TestClient missed that the
+    # read-only gate returned405 for every POST before routing. Wrap the real gate
+    # with public-entry auth off, exactly like the deployed observer path.
+    gated = AlphaGate(raw, username="alpha", password_hash="test-hash-is-nonempty",
+                      public_entry=True, auth_required=False, public_per_minute=90)
+    return TestClient(gated)
 
 
 def test_public_beacon_get_and_authenticated_post_share_real_state(tmp_path, monkeypatch):
@@ -32,6 +39,10 @@ def test_public_beacon_get_and_authenticated_post_share_real_state(tmp_path, mon
                "streak": 0, "failing": None}
     unauth = client.post("/api/outside-beacon", json=payload)
     assert unauth.status_code == 403 and unauth.json()["detail"]["code"] == "bad_beacon_token"
+    # The exception is exact-path POST only: unlisted API paths stay invisible (404)
+    # and an allowed prefix without the exception still rejects writes at the gate (405).
+    assert client.post("/api/other-write", json=payload).status_code == 404
+    assert client.post("/api/radar/outside-beacon", json=payload).status_code == 405
 
     posted = client.post("/api/outside-beacon", json=payload, headers={"X-Medradar-Beacon": "test-beacon-token"})
     assert posted.status_code == 200, posted.text
