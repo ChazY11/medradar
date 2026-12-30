@@ -14391,7 +14391,8 @@ _INFLIGHT_LOCK = threading.Lock()
 FLIGHT_WAIT_SECONDS = 30.0
 
 
-def single_flight(cache: dict[str, Any], key: str, ttl: float, render: Any) -> str:
+def single_flight(cache: dict[str, Any], key: str, ttl: float, render: Any, *,
+                  cache_if: Any = None) -> str:
     """Render once per key; anyone who arrives mid-render waits for that result instead of building a second copy.
 
     Measured on a freshly restarted 2-vCPU box: the first /ops took 4.86 s alone and **8.18 s** when the warm-up thread was
@@ -14415,7 +14416,10 @@ def single_flight(cache: dict[str, Any], key: str, ttl: float, render: Any) -> s
         # The owner failed or timed out: build it here rather than hand the reader nothing.
     try:
         page = render()
-        cache[key] = (time.time(), page)
+        # A degraded busy page is a truthful answer for this request, not a fact
+        # worth freezing for PAGE_TTL: retries must be allowed to reach a free slot.
+        if cache_if is None or cache_if(page):
+            cache[key] = (time.time(), page)
         return page
     finally:
         if owner:
@@ -14566,12 +14570,12 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
     # Round 106: `basis_check` compares a rendered page against a **live** query. The page cache (300 s) made that comparison lie: after the
     # nightly wrote new observations, `/radar` reported 页面 61,690 · 库 61,797 - a mismatch that was the cache's age, not a page defect.
     # A request that declares itself the operator's checker now bypasses the cache, so it always sees a fresh render.
-    def cached(key: str, ttl: float, render) -> str:
+    def cached(key: str, ttl: float, render, *, cache_if: Any = None) -> str:
         from .cache_switch import CACHE_BYPASS
 
         if CACHE_BYPASS.get():
             return render()
-        return single_flight(cache, key, ttl, render)
+        return single_flight(cache, key, ttl, render, cache_if=cache_if)
 
     def _store():
         # Round 474. **The same connection per request, one layer down.**
@@ -16433,7 +16437,10 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 pass
             return html
 
-        return HTMLResponse(cached(f"paper:{id}", PAGE_TTL, render))
+        return HTMLResponse(cached(
+            f"paper:{id}", PAGE_TTL, render,
+            cache_if=lambda html: "外部查询正忙，请稍后重试" not in html,
+        ))
 
     @router.get("/areas", response_class=HTMLResponse)
     def areas_view(sort: str = Query("devices", max_length=16)) -> Any:
