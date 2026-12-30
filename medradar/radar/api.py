@@ -1101,7 +1101,7 @@ def build_router(service: RadarService | None = None) -> APIRouter:
                 age_minutes = (datetime.utcnow() - moment).total_seconds() / 60.0
             except ValueError:
                 age_minutes = None
-        from .pages import _outside_sentence
+        from .pages import _outside_issues, _outside_sentence
 
         sentence, passed, state_name, facts = _outside_sentence(record, age_minutes)
         return {
@@ -1116,7 +1116,12 @@ def build_router(service: RadarService | None = None) -> APIRouter:
             "facts": facts,
             "observer": record.get("observer"),
             "received_at": record.get("received_at"),
+            "checked_at": record.get("checked_at"),
             "failing": record.get("failing"),
+            # Reachable routes and soft-gate failures are separate evidence. Old beacons
+            # without these fields read as empty rather than inventing a reason.
+            "issues": _outside_issues(record),
+            "routes": record.get("routes") if isinstance(record.get("routes"), Mapping) else {},
             "age_minutes": None if age_minutes is None else round(age_minutes, 1),
         }
 

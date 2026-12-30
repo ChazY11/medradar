@@ -58,3 +58,28 @@ def test_public_beacon_get_and_authenticated_post_share_real_state(tmp_path, mon
     monkeypatch.delenv("MEDRADAR_BEACON_TOKEN", raising=False)
     refused = client.post("/api/outside-beacon", json=payload, headers={"X-Medradar-Beacon": "test-beacon-token"})
     assert refused.status_code == 503 and refused.json()["detail"]["code"] == "beacon_not_configured"
+
+
+def test_public_api_separates_reachable_routes_from_soft_gate_issues(tmp_path, monkeypatch):
+    client = _client(tmp_path, monkeypatch)
+    issues = ["/areas warm 1.43s > 1.0s", "/ops warm 1.12s > 1.0s"]
+    routes = {
+        "/": {"status": 200, "last_ms": 677, "median_ms": 677, "warm_ms": 401},
+        "/areas": {"status": 200, "last_ms": 388, "median_ms": 388, "warm_ms": 1428},
+        "/sources": {"status": 200, "last_ms": 778, "median_ms": 778, "warm_ms": 0},
+        "/ops": {"status": 200, "last_ms": 1240, "median_ms": 1240, "warm_ms": 1119},
+    }
+    payload = {"observer": "tc2 (Nanjing)", "checked_at": "2026-12-30T16:51:48Z",
+               "routes": routes, "streak": 4, "failing": None, "issues": issues}
+    posted = client.post("/api/outside-beacon", json=payload,
+                         headers={"X-Medradar-Beacon": "test-beacon-token"})
+    assert posted.status_code == 200, posted.text
+    state = client.get("/api/outside-beacon").json()
+    assert state["state"] == "failing" and state["failing"] is None
+    assert state["facts"] == {"total": 4, "ok": 4, "streak": 4, "minutes": 0}
+    assert state["sentence"] == "站外看：4 条路由本次都可达，但观测点已连续 4 次记录到未达标项。"
+    assert state["sentence_passed"] is True and "只有 4 条通过" not in state["sentence"]
+    assert state["issues"] == issues
+    assert state["checked_at"] == "2026-12-30T16:51:48Z"
+    assert state["routes"]["/areas"]["warm_ms"] == 1428
+    assert client.get("/api/radar/outside-beacon").json()["issues"] == issues
