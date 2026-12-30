@@ -729,12 +729,13 @@ def create_app(
     #: Round 23: the endpoints whose handler answers with a full scan. Measured 2026-12-04: `/device?query=DCTclock` runs
     #: `version_or_model LIKE '%DCTclock%'` -> `SCAN udi_device USING COVERING INDEX idx_udi_model_nocase`, **1.3-1.8 s of CPU** over 5,258,159
     #: entries. A reader typing one query never notices; two scrapers sending 42% of all requests made the whole site slow and every latency
-    #: probe came back `busy`. The budget is per client and generous (12 in a burst, one every 6 s after that).
-    _SCANNING_PREFIXES = ("/device", "/download")
+    #: probe came back `busy`. The budget is per client and generous (12 in a burst, one every 20 s after that).
+    # `/device?q=` is the canonical alias used by the page's own links. Both spellings are
+    # matched in is_scanning_request(); matching only `query` here let the alias bypass the budget.
 
     @app.middleware("http")
     async def timing(request: Request, call_next):  # type: ignore[no-untyped-def]
-        from ..radar.expensive import SEARCH_BUDGET, client_key
+        from ..radar.expensive import SEARCH_BUDGET, client_key, is_scanning_request
 
         started = time.perf_counter()
         # Round 106: the checker must see a **fresh** render, not a cached one. Scoped to this request via a contextvar, so normal readers
@@ -747,8 +748,7 @@ def create_app(
         # different intent, so it gets its own header, sent only by `basis_check`.
         bypass = CACHE_BYPASS.set(bool(request.headers.get("x-medradar-fresh")))
         path = request.url.path
-        if path.startswith(_SCANNING_PREFIXES) and "query" in request.query_params or (
-                path == "/download" and "q" in request.query_params):
+        if is_scanning_request(path, request.query_params):
             # Round 39: a request that says it is the operator's own checker is not budgeted - selfcheck was getting 429 from the site it was
             # checking, which turns "the site answers" into a false failure inside the report meant to catch failures.
             key = client_key(request.client.host if request.client else None,
