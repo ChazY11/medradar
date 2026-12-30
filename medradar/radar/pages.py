@@ -1911,8 +1911,10 @@ def _rejected_block(specs: Any) -> str:
     examples = specs.get("rejected_examples") or []
     excluded = specs.get("excluded_examples") or []
     excluded_n = int(specs.get("excluded_statistics_boilerplate") or 0)
+    unreadable = specs.get("unreadable_examples") or []
+    unreadable_n = int(specs.get("excluded_unreadable") or 0)
     note = ('<p class="muted small">这个数字<b>只覆盖两类</b>：物理上不可能的数值，以及没有限定语的裸百分比。'
-            '<b>样板文（页码、OMB 声明）与临床统计被排除时不计入此数</b>，单独计数并列在下面'
+            '<b>样板文（页码、OMB 声明）、临床统计与乱码/编码损坏条款被排除时不计入此数</b>，单独计数并列在下面'
             '——所以它是「因不可能而丢弃」的条数，不是「所有被排除」的条数。</p>')
     parts: list[str] = [note]
     head = '<table><thead><tr><th>值</th><th>为什么</th><th>原句</th></tr></thead><tbody>%s</tbody></table>'
@@ -1931,6 +1933,15 @@ def _rejected_block(specs: Any) -> str:
             for item in excluded[:8])
         parts.append(f'<div class="small muted">因临床统计 / 样板文被排除：<b>{excluded_n}</b> 条'
                      f'（样例 {min(len(excluded), 8)} 条）</div>' + (head % erows if erows else ""))
+    if unreadable_n or unreadable:
+        urows = "".join(
+            f'<tr><td class="nw"><code>{esc(str(item.get("value")))} {esc(str(item.get("unit")))}</code></td>'
+            f'<td class="small">{esc(str(item.get("why")))}</td>'
+            f'<td class="small muted">{esc(str(item.get("sentence")))[:180]}</td></tr>'
+            for item in unreadable[:8])
+        parts.append(f'<div class="small muted">因原句乱码 / 编码损坏被排除：<b>{unreadable_n}</b> 条'
+                     f'（样例 {min(len(unreadable), 8)} 条；这些不是已确认的规格）</div>'
+                     + (head % urows if urows else ""))
     return "".join(parts)
 
 
