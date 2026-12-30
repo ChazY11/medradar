@@ -119,6 +119,7 @@ def summary(db: str | Any, *, top_sources: int = 4) -> dict[str, Any]:
     per_source: dict[str, list[float]] = {}
     live_exact: list[float] = []
     live_date_only: list[float] = []
+    live_over_by_source: dict[str, list[float]] = {}
     for row in rows:
         # The disclosure clock: for a procurement award `event_date` is the contract start, which can be years
         # before the award was published (measured R29: three such rows produced a 35,250 h "latency").
@@ -164,6 +165,12 @@ def summary(db: str | Any, *, top_sources: int = 4) -> dict[str, Any]:
             raw_source_time = row["source_published_at"] or row["event_date"]
             has_time_of_day = isinstance(raw_source_time, str) and ("T" in raw_source_time or ":" in raw_source_time)
             (live_exact if has_time_of_day else live_date_only).append(rounded_hours)
+            if rounded_hours > 24.0:
+                # Attribute the misses, not only count them. The 95% target has a numerator and a
+                # denominator but no names; "15 rows over 24h" cannot be acted on, the same reason
+                # `fastest_sources` exists one line above. Taken from the same live bucket that fails the
+                # gate - date-only rows are included, never dropped to make the list look shorter.
+                live_over_by_source.setdefault(str(row["source_id"]), []).append(rounded_hours)
 
     ranked = sorted(((source, sorted(values)) for source, values in per_source.items()),
                     key=lambda item: median(item[1]))[:top_sources]
@@ -174,6 +181,11 @@ def summary(db: str | Any, *, top_sources: int = 4) -> dict[str, Any]:
     date_only_over = sum(1 for hours in live_date_only if hours > 24.0)
     best_within = within_24h + date_only_over
     best_pct = (100.0 * best_within / len(live)) if live else None
+    over_by_source = sorted(
+        ({"source": source, "rows": len(values), "worst_hours": round(max(values), 2)}
+         for source, values in live_over_by_source.items()),
+        key=lambda item: (-item["rows"], -item["worst_hours"], item["source"]),
+    )
     return {
         "available": True,
         "events": len(rows),
@@ -192,6 +204,9 @@ def summary(db: str | Any, *, top_sources: int = 4) -> dict[str, Any]:
         "live_date_only_over_24h_conservative": date_only_over,
         "live_within_24h_best_case": best_within,
         "live_within_24h_pct_bounds": [round(within_24h_raw, 2), round(best_pct, 2)] if live else None,
+        # Which sources the misses belong to, worst first. Empty when nothing missed (or no live rows).
+        "live_over_24h_by_source": over_by_source,
+        "live_over_24h_source_count": len(over_by_source),
         "backfill": len(backfill),
         "backfill_median_hours": round(median(backfill), 2) if backfill else None,
         "clock_disagreements": negatives,
@@ -290,6 +305,18 @@ def block(db: str | Any) -> str:
     if data.get("live_date_only_rows"):
         precision_note += (f" · 仅日期 {data.get('live_date_only_rows')} 条（按UTC零点保守计"
                            f"{data.get('live_date_only_over_24h_conservative')}条>24h，日内时刻未知）")
+    over_sources = data.get("live_over_24h_by_source") or []
+    if over_sources:
+        named = " · ".join(
+            f'{item["source"]} {item["rows"]}条（最差{item["worst_hours"]:.1f}h）' for item in over_sources[:4])
+        rest_rows = sum(int(item["rows"]) for item in over_sources[4:])
+        rest_sources = len(over_sources) - 4
+        if rest_rows:
+            named += f" · 其他 {rest_sources} 个来源共 {rest_rows} 条"
+        over_line = (f'<div style="margin-top:6px">超24h的 live 记录来自：{named}'
+                     '（与上面同一保守口径，仅日期行按UTC零点计入，未丢弃）</div>')
+    else:
+        over_line = ""
     backfill_median = data.get("backfill_median_hours")
     backfill_text = f"{backfill_median:,.0f} 小时" if backfill_median is not None else "—"
     fastest = " · ".join(f"{source} {hours:.2f}h" for source, hours in data.get("fastest_sources") or [])
@@ -327,6 +354,7 @@ def block(db: str | Any) -> str:
         f'<b>发现时延</b>：实时发现（live）中位 <b>{live_text}</b>（p90 {p90_text}，'
         f'{data.get("live")} 条{attainment}{precision_note}）· 补课（backfill）中位 {backfill_text}（{data.get("backfill")} 条）'
         f'{negative_note}'
+        f'{over_line}'
         f'{ingest_line}'
         f'<div class="small muted">最快的来源：{fastest or "—"}。'
         '第一行按<b>披露时刻</b>（source_published_at）算事件侧，衡量「读者多快看到一条变化」；'
