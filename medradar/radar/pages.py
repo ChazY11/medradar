@@ -7388,6 +7388,31 @@ def _outside_verdict(state: Mapping[str, Any], age_minutes: float | None) -> str
     where = f'（{esc(failing)}）' if failing and state_name == "failing" else ""
     return f'<p class="small"><b>{esc(sentence)}</b>{where}</p>'
 
+def _outside_probe_path(radar_dir: Any = None) -> Path | None:
+    """The beacon file, resolved identically for the reader and the ops cache key."""
+    base = str(radar_dir or "").strip()
+    if base in ("", "."):
+        base = str(os.environ.get("MEDRADAR_RADAR_DIR") or "").strip()
+    root = Path(base) if base and base != "." else None
+    return root / "outside_probe.json" if root is not None else None
+
+
+def _outside_file_stamp(radar_dir: Any = None) -> str:
+    """Last on-disk beacon identity for a page cache that must notice new readings at once.
+
+    The beacon is written atomically, so its mtime_ns and size change with every replacement.
+    Missing or unreadable is its own stable key: the first beacon then gets a new key and renders.
+    """
+    path = _outside_probe_path(radar_dir)
+    if path is None:
+        return "none"
+    try:
+        stat = path.stat()
+    except OSError:
+        return "none"
+    return f"{stat.st_mtime_ns}:{stat.st_size}"
+
+
 def _outside_block(radar_dir: Any = None) -> str:
     """What the observer outside this box last measured, and whether the reading is still current.
 
@@ -7401,21 +7426,15 @@ def _outside_block(radar_dir: Any = None) -> str:
     stale reading as a live one. Measured cadence is 5 minutes, so a reading older than 20 minutes
     means the observer stopped, and the block says that instead of showing yesterday's latency.
     """
-    from pathlib import Path as _P
-
     import json as _json
-    import os as _os
     from datetime import datetime as _dt
     from datetime import timezone as _tz
 
-    base = str(radar_dir or "").strip()
-    if base in ("", "."):
-        base = str(_os.environ.get("MEDRADAR_RADAR_DIR") or "").strip()
-    root = _P(base) if base and base != "." else None
+    path = _outside_probe_path(radar_dir)
     state: dict = {}
-    if root is not None:
+    if path is not None:
         try:
-            state = _json.loads((root / "outside_probe.json").read_text(encoding="utf-8"))
+            state = _json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             state = {}
     if not state:
@@ -15247,7 +15266,15 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                             radar_dir=getattr(service.paths, "radar", None),
                             precomputed=precomputed)
 
-        body = cached("ops", PAGE_TTL, render)
+        radar_dir = getattr(service.paths, "radar", None)
+        # A new beacon replaces outside_probe.json; its identity in the key makes /ops refresh
+        # at once instead of waiting up to PAGE_TTL for a cached page rendered before delivery.
+        ops_key = f"ops:outside={_outside_file_stamp(radar_dir)}"
+        # Do not keep one ~45KB render per five-minute beacon forever: replace the old identity.
+        for stale_key in tuple(cache):
+            if stale_key.startswith("ops:outside=") and stale_key != ops_key:
+                cache.pop(stale_key, None)
+        body = cached(ops_key, PAGE_TTL, render)
         # Round 741 (EVOLUTION-002 R31). The objective function, on the page.
         #
         # R29 made the number reproducible and R30 made its clock correct; until now both lived in a CLI tool and
