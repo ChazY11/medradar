@@ -10,6 +10,7 @@ import glob
 import json
 import os
 import sqlite3
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -22,6 +23,34 @@ DEFAULT_INDEX = os.environ.get("MEDRADAR_SCHOLAR_DB") or "/srv/medradar/data/rad
 DEFAULT_REFERENCE = os.environ.get("MEDRADAR_REFERENCE_DB") or "/srv/medradar/reference_slim.db"
 DEFAULT_PAPERS = os.environ.get("MEDRADAR_PAPERS") or "/srv/medradar/intel/papers"
 SCHEMA_VERSION = "scholar-001a-v1"
+#: Unknown /paper ids trigger synchronous external HTTPS calls. Under a rotating-IP
+#: crawl one worker's AnyIO pool was filled with 5-20s Crossref/PubMed waits. Keep
+#: only a small number of external resolutions in flight per process; excess traffic
+#: degrades immediately to a truthful busy page instead of occupying every worker.
+_DEFAULT_EXTERNAL_LOOKUP_CONCURRENCY = 2
+_DEFAULT_EXTERNAL_LOOKUP_BUSY_WAIT_SECONDS = 0.15
+
+
+def _env_positive_int(name: str, default: int) -> int:
+    try:
+        value = int(os.environ.get(name, str(default)))
+    except (TypeError, ValueError):
+        return default
+    return value if value > 0 else default
+
+
+def _env_nonnegative_float(name: str, default: float) -> float:
+    try:
+        value = float(os.environ.get(name, str(default)))
+    except (TypeError, ValueError):
+        return default
+    return value if value >= 0 else default
+
+
+_EXTERNAL_LOOKUP_SLOTS = threading.BoundedSemaphore(_env_positive_int(
+    "MEDRADAR_EXTERNAL_PAPER_CONCURRENCY", _DEFAULT_EXTERNAL_LOOKUP_CONCURRENCY))
+EXTERNAL_LOOKUP_BUSY_WAIT_SECONDS = _env_nonnegative_float(
+    "MEDRADAR_EXTERNAL_PAPER_BUSY_WAIT_SECONDS", _DEFAULT_EXTERNAL_LOOKUP_BUSY_WAIT_SECONDS)
 
 PAPER_COLUMNS = [
     "paper_id", "title", "title_zh", "abstract", "authors", "affiliations", "journal",
@@ -511,41 +540,52 @@ def external_paper(identifier: str, *, db_path: str | None = None) -> dict[str, 
     local = paper_detail(identifier, db_path=db_path)
     if local:
         local = dict(local); local["origin"] = "local"; local["lookup"] = "local"; return {"status": "ok", "paper": local, "sources": {"local": "ok"}}
-    exp = expand_query(identifier)
+    # Local hits never consume this scarce external capacity. Busy is deliberately
+    # not an error: callers render a retryable page, and the sources' own health /
+    # circuit breakers stay untouched because no upstream request was attempted.
+    if not _EXTERNAL_LOOKUP_SLOTS.acquire(timeout=EXTERNAL_LOOKUP_BUSY_WAIT_SECONDS):
+        return {
+            "status": "busy", "paper": None, "sources": {"external": "busy"},
+            "error": "external paper lookup capacity is busy; retry shortly",
+        }
     try:
-        ext = search_external(exp, limit=3, sources=("pubmed", "europepmc", "crossref"))
-    except Exception as exc:  # noqa: BLE001
-        return {"status": "error", "paper": None, "error": f"{type(exc).__name__}: {exc}"}
-    rows = _merge_external([], ext)
-    status = {k: v.get("status") for k, v in ext.items()}
-    if not rows:
-        ok_any = any(v == "ok" for v in status.values())
-        return {"status": "not_found" if ok_any else "error", "paper": None, "sources": status}
-    row = dict(rows[0])
-    pmid = str(row.get("pmid") or "").strip()
-    if not pmid and exp.get("identifier", {}).get("type") == "pmid":
-        pmid = exp["identifier"]["value"]
-    abstract = str(row.get("abstract") or "").strip()
-    abstract_source = "search_result" if abstract else ""
-    if not abstract and pmid:
+        exp = expand_query(identifier)
         try:
-            fetched = pubmed_fetch_abstracts([pmid])
-            if fetched.get(pmid):
-                abstract = fetched[pmid]; abstract_source = "pubmed_efetch"
+            ext = search_external(exp, limit=3, sources=("pubmed", "europepmc", "crossref"))
         except Exception as exc:  # noqa: BLE001
-            row["abstract_fetch_error"] = f"{type(exc).__name__}: {exc}"
-    paper = {
-        "paper_id": row.get("pmcid") or pmid or row.get("doi") or identifier,
-        "title": row.get("title") or "", "journal": row.get("journal") or "",
-        "published_at": row.get("published_at") or "", "authors": "; ".join(row.get("authors") or []) if isinstance(row.get("authors"), list) else str(row.get("authors") or ""),
-        "doi": row.get("doi") or "", "pmid": pmid or None, "pmcid": row.get("pmcid") or None,
-        "abstract": abstract[:4000], "abstract_available": bool(abstract), "abstract_source": abstract_source,
-        "fulltext_status": "external_unknown", "fulltext_available": False,
-        "open_access": bool(row.get("open_access") or False), "origin": row.get("origin") or "external",
-        "url": row.get("url") or "", "sources": [k for k, v in status.items() if v == "ok"],
-        "match_reasons": row.get("match_reasons") or ["external_identifier_lookup"],
-    }
-    return {"status": "ok", "paper": paper, "sources": status}
+            return {"status": "error", "paper": None, "error": f"{type(exc).__name__}: {exc}"}
+        rows = _merge_external([], ext)
+        status = {k: v.get("status") for k, v in ext.items()}
+        if not rows:
+            ok_any = any(v == "ok" for v in status.values())
+            return {"status": "not_found" if ok_any else "error", "paper": None, "sources": status}
+        row = dict(rows[0])
+        pmid = str(row.get("pmid") or "").strip()
+        if not pmid and exp.get("identifier", {}).get("type") == "pmid":
+            pmid = exp["identifier"]["value"]
+        abstract = str(row.get("abstract") or "").strip()
+        abstract_source = "search_result" if abstract else ""
+        if not abstract and pmid:
+            try:
+                fetched = pubmed_fetch_abstracts([pmid])
+                if fetched.get(pmid):
+                    abstract = fetched[pmid]; abstract_source = "pubmed_efetch"
+            except Exception as exc:  # noqa: BLE001
+                row["abstract_fetch_error"] = f"{type(exc).__name__}: {exc}"
+        paper = {
+            "paper_id": row.get("pmcid") or pmid or row.get("doi") or identifier,
+            "title": row.get("title") or "", "journal": row.get("journal") or "",
+            "published_at": row.get("published_at") or "", "authors": "; ".join(row.get("authors") or []) if isinstance(row.get("authors"), list) else str(row.get("authors") or ""),
+            "doi": row.get("doi") or "", "pmid": pmid or None, "pmcid": row.get("pmcid") or None,
+            "abstract": abstract[:4000], "abstract_available": bool(abstract), "abstract_source": abstract_source,
+            "fulltext_status": "external_unknown", "fulltext_available": False,
+            "open_access": bool(row.get("open_access") or False), "origin": row.get("origin") or "external",
+            "url": row.get("url") or "", "sources": [k for k, v in status.items() if v == "ok"],
+            "match_reasons": row.get("match_reasons") or ["external_identifier_lookup"],
+        }
+        return {"status": "ok", "paper": paper, "sources": status}
+    finally:
+        _EXTERNAL_LOOKUP_SLOTS.release()
 
 
 def resolve_paper_detail(identifier: str, db_path: str | None = None) -> dict[str, Any]:

@@ -261,8 +261,13 @@ def unified_paper_html(identifier: str) -> str:
             links.append(("PMC 入口", "https://pmc.ncbi.nlm.nih.gov/articles/" + ident["value"] + "/"))
         status = "尚未找到该论文" if source_error == "not_found" else "外部来源暂时不可用"
         link_html = "".join('<p><a href="' + _e(u) + '" target="_blank" rel="noopener noreferrer">' + _e(label) + ' ↗</a></p>' for label, u in links)
+        if source_error == "busy":
+            status = "外部查询正忙，请稍后重试"
+            detail = "本地索引未收录该标识；外部公开来源当前并发查询已满，尚未完成核对，请稍后重试。"
+        else:
+            detail = "本地索引与外部公开来源均未返回可展示记录。"
         body = ('<h1>论文详情</h1><div class="card"><p><b>' + _e(status) + '</b></p>'
-                + '<p class="small muted">查询标识：' + _e(identifier) + '；本地索引与外部公开来源均未返回可展示记录。' + ('来源状态：' + _e(source_error) if source_error else '') + '</p>'
+                + '<p class="small muted">查询标识：' + _e(identifier) + '；' + _e(detail) + ('来源状态：' + _e(source_error) if source_error else '') + '</p>'
                 + '<p class="small muted">仅缺少本地全文不代表没有论文；以下原始入口可直接核对。</p>' + link_html
                 + '<p><a href="/scholar">← 返回 Scholar</a></p></div>')
         return layout(title="论文详情 · MedRadar", body=body, active="device")
