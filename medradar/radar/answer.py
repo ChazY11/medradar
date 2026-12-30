@@ -188,15 +188,20 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
                 seen_company.update(str(r["title"]) for r in arows)
                 alias_notes.append(f"「{cn}」按企业别名表展开为「{search_as}」查询（来源：企业别名表）")
         id_titles = {str(x["title"]) for x in id_rows}
-        model_unique = [r for r in model_rows if str(r["title"]) not in id_titles]
-        rows = (id_rows + model_unique + rows)[:sample]
+        # Round 227: model_rows is explicitly LIMIT sample (default 5) for display. Those sampled
+        # rows are examples, not a count. Adding len(model_unique) to total made Biomet jump from
+        # the 14 company-name hits to 19, while udi_device actually had 1573 fuzzy brand/model
+        # matches; the number changed with the page size. Count company-name hits plus exact
+        # identifier hits only; keep fuzzy model/brand matches as examples in the rows.
+        model_examples = [r for r in model_rows if str(r["title"]) not in id_titles]
+        rows = (id_rows + model_examples + rows)[:sample]
         note_parts = []
         if id_rows:
             note_parts.append("按编号命中的排在前面（型号 / DI / DUNS / 批文号），其后是公司名匹配")
         if model_rows:
-            note_parts.append("包含 UDI 型号/品牌名模糊匹配")
+            note_parts.append("列表另含 UDI 型号/品牌名模糊匹配示例（展示样本，不计入公司名命中数）")
         note_parts.extend(alias_notes)
-        lane("devices", total + len(id_rows) + len(model_unique), rows,
+        lane("devices", total + len(id_rows), rows,
              href=f"/device?query={_q(text)}" if not alias_names else f"/device?query={_q(alias_names[0][1])}",
              note="；".join(note_parts))
     except Exception as error:  # noqa: BLE001 - one lane failing must not empty the page
