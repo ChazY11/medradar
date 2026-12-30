@@ -79,3 +79,26 @@ def test_refresh_reports_with_one_subject_only(tmp_path, monkeypatch):
     stats = research.refresh_reports(db, "unused.db", subject="K000001")
     assert stats["candidates"] == 1 and stats["regenerated"] == 1
     assert stats["items"][0]["subject"] == "K000001"
+
+
+def test_refresh_reports_keeps_going_and_retains_each_failure(tmp_path, monkeypatch):
+    db = tmp_path / "radar.db"
+    _seed(db)
+
+    def sometimes_fails(radar_db, reference_db, subject, *, title=""):
+        if subject == "K212301":
+            raise RuntimeError("simulated write failure")
+        return research.ResearchRecord(
+            subject=subject, title=title,
+            sections=[research.Section("specs", "技术参数", "present", ["ok"], [], "")])
+
+    monkeypatch.setattr(research, "research_subject", sometimes_fails)
+    stats = research.refresh_reports(db, "unused.db", limit=10, oldest_first=True)
+    assert stats["candidates"] == 2 and stats["regenerated"] == 1 and stats["failed"] == 1
+    failed = [item for item in stats["items"] if item.get("error")]
+    assert failed == [{"subject": "K212301", "error": "RuntimeError: simulated write failure"}]
+
+    conn = sqlite3.connect(db)
+    subjects = {row[0] for row in conn.execute("SELECT subject FROM research_report")}
+    conn.close()
+    assert subjects == {"K000001", "K212301"}, "成功项写入，失败项保留原始旧报告"

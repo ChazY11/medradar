@@ -45,5 +45,6 @@ def test_refresh_oldest_first_regenerates_the_oldest_subject(tmp_path, monkeypat
 
 def test_research_service_rotates_oldest_reports_after_each_pass():
     unit = (ROOT / "deploy" / "systemd" / "medradar-research.service").read_text(encoding="utf-8")
-    assert "ExecStartPost=" in unit
-    assert "research-refresh --limit 25 --oldest" in unit
+    post = next(line for line in unit.splitlines() if line.startswith("ExecStartPost="))
+    assert "research-refresh --limit 25 --oldest" in post
+    assert not post.startswith("ExecStartPost=-"), "refresh failures must fail the unit instead of being ignored"
