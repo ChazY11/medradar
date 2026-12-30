@@ -61,6 +61,21 @@ _FILER_ACQUIRED = re.compile(
     re.IGNORECASE,
 )
 
+#: Completed asset-rights purchase with an explicit seller phrase:
+#: "On July 3, 2024, the Company acquired from <seller> (alias) th e global rights to RM2, ..."
+#: The seller may have a parenthetical alias and source OCR may split "the" as "th e". Never make the
+#: seller the target: capture only the explicit rights-to-asset phrase after it. Measured on exact production
+#: SEC rows: only the two Lantheus RM2 summaries match; ordinary acquired-from sentences stay on the reject path.
+_FILER_ACQUIRED_FROM_RIGHTS = re.compile(
+    rf"{_DATE}[, ]*(?:we|the Company|our company)\s+acquired\s+from\s+"
+    r"(?P<seller>[A-Z][A-Za-z0-9&.'\- ]{1,80}?)"
+    r"(?:\s*\([^)]{0,100}\))?"
+    r"\s+(?:(?:th\s+e|the)\s+)?"
+    r"(?P<target>(?:(?:all|the|certain|exclusive|global|worldwide|intellectual|property)\s+)*"
+    r"rights?\s+to\s+[^,.;()]{2,90})",
+    re.IGNORECASE,
+)
+
 #: Third party as acquirer: "X acquired Y" / "X acquired 100 percent of Y". Fires for competitor deals reported in someone else's filing.
 _THIRD_PARTY = re.compile(
     rf"{_DATE}[, ]*(?P<acquirer>[A-Z][\w&.,'\- ]{{2,60}}?)\s+"
@@ -246,6 +261,7 @@ def extract_acquisitions(
             (_FILER_SIGNED, "signed"),
             (_FILER_COMPLETED, "completed"),
             (_FILER_ACQUIRED, "filer"),
+            (_FILER_ACQUIRED_FROM_RIGHTS, "filer"),
             (_THIRD_PARTY, "third"),
         ):
             for match in pattern.finditer(paragraph):
