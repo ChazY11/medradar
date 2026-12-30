@@ -349,6 +349,12 @@ DEFAULT_BUDGET = 2.5
 PAGE_BUDGET: dict[str, float] = {}
 
 
+#: Independent passes over every warm route. With two uvicorn workers and per-connection scheduling, the
+#: chance one route never reaches one worker is 2*(1/2)^passes; six turns the old two-pass coin flips
+#: (50% per route) into 3.125% per route while staying inside the outside-probe reserve.
+WARM_REPEAT_PASSES = 6
+
+
 def fetch(base: str, path: str, auth: str, timeout: float) -> tuple[int, float, int]:
     request = urllib.request.Request(base + path, headers={"X-Medradar-Selfcheck": "1"})
     if auth:
@@ -399,9 +405,12 @@ def main(argv: list[str] | None = None) -> int:
                         help="同时抓几个页面（给 warm 用；--check 永远串行，测量不能被自己污染）")
     # PHASE II (2026-12-23): the radar web runs --workers 2 and each worker keeps its own in-process PageCache.
     # Measured after a warm run: /daily/2026-12-23 0.004 s on one worker and 10.0 s on the other, because one
-    # pass only reached one worker. Two warm passes fill both; the second pass is a cache hit (0.01 s) on the
-    # already-warm worker and pays the cold render on the other. --check stays single-pass (serial, honest).
-    parser.add_argument("--repeat", type=int, default=2,
+    # pass only reached one worker. Two warm passes were assumed to fill both, but worker selection is per
+    # independent connection (SO_REUSEPORT); measured 2026-12-31: after a completed two-pass warm, tc2 probes
+    # still found one rotating cold route (/, /sources or /ops) on the other worker. Six passes make the
+    # chance a given route never reaches one of two workers 2*(1/2)^6 instead of 2*(1/2)^2, while six serial
+    # passes still fit the 180 s outside-probe reserve. --check stays single-pass (serial, honest).
+    parser.add_argument("--repeat", type=int, default=WARM_REPEAT_PASSES,
                         help="warm passes per run (default 2 for the two uvicorn workers; --check uses 1)")
     # 2026-12-30: during the rotating-IP crawl the periodic warm pushed the web
     # workers to memory.high and both were respawned mid-run. A warm tick that
