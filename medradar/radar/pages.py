@@ -7417,6 +7417,10 @@ def _outside_verdict(state: Mapping[str, Any], age_minutes: float | None) -> str
 #: observation is injected after the cache lookup, so a new beacon refreshes at once without
 #: forcing coverage/selfcheck/nightly/inventory blocks to be recomputed for every beacon.
 OPS_OUTSIDE_SLOT = "<!--MEDRADAR_OUTSIDE_OBSERVATION-->"
+#: Outside probes can start up to345s apart (5min + Accuracy30 + Random15). The guarded warm
+#: observes/refreshes the base after each beacon. 360s keeps that refreshed copy alive until the
+#: next probe while warm/selfcheck explicitly refresh it, so its operator data ages at most one cycle.
+OPS_BASE_TTL = 360.0
 
 
 def _outside_probe_path(radar_dir: Any = None) -> Path | None:
@@ -15205,7 +15209,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         return HTMLResponse(cached("sources", PAGE_TTL, render))
 
     @router.get("/ops", response_class=HTMLResponse)
-    def ops_view() -> Any:
+    def ops_view(request: Request) -> Any:
         """Operator state: deployed commit, self-check verdict, materialised tables, nightly run, dataset ages."""
 
         def render() -> str:
@@ -15292,10 +15296,14 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                             outside_html=OPS_OUTSIDE_SLOT)
 
         radar_dir = getattr(service.paths, "radar", None)
-        # Cache the expensive base page once per TTL. The outside observer updates every few minutes;
-        # keying the whole page on its file made every beacon recompute coverage/selfcheck/nightly and
-        # left /ops cold (7.2s real on 2026-12-31 02:02) even though only one small block changed.
-        body = cached("ops:base", PAGE_TTL, render)
+        # Cache the expensive base page once per observer cycle. The outside observer updates every
+        # few minutes; keying the whole page on its file made every beacon recompute coverage/selfcheck/
+        # nightly and left /ops cold (7.2s real on 2026-12-31 02:02) even though one small block changed.
+        # Warm and selfcheck requests (X-Medradar-Selfcheck) explicitly refresh this entry after each
+        # guarded beacon, so the 360s TTL spans the 321–345s probe gap without letting operator data age.
+        if str(request.headers.get("x-medradar-selfcheck") or "").strip():
+            cache.pop("ops:base", None)
+        body = cached("ops:base", OPS_BASE_TTL, render)
         # Refresh the small dynamic block on every request, immediately after a beacon is stored.
         body = _fill_ops_outside(body, radar_dir)
         # Round 741 (EVOLUTION-002 R31). The objective function, on the page.

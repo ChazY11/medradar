@@ -61,7 +61,7 @@ def test_cached_base_render_count_stays_one_while_real_readings_change_each_requ
             renders.append(1)
             return "<main>expensive base</main>" + pages.OPS_OUTSIDE_SLOT
 
-        base = pages.single_flight(cache, "ops:base", pages.PAGE_TTL, render_base)
+        base = pages.single_flight(cache, "ops:base", pages.OPS_BASE_TTL, render_base)
         return pages._fill_ops_outside(base, tmp_path)
 
     assert "还没有站外持续观测" in serve()
@@ -82,13 +82,25 @@ def test_cached_base_render_count_stays_one_while_real_readings_change_each_requ
 
 def test_ops_route_uses_stable_base_cache_and_injects_outside_after_lookup():
     source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
-    assert 'body = cached("ops:base", PAGE_TTL, render)' in source
+    assert 'body = cached("ops:base", OPS_BASE_TTL, render)' in source
     assert "body = _fill_ops_outside(body, radar_dir)" in source
     assert "outside_html=OPS_OUTSIDE_SLOT)" in source
     assert "_outside_file_stamp" not in source and "ops:outside=" not in source
-    lookup = source.index('body = cached("ops:base", PAGE_TTL, render)')
+    assert 'cache.pop("ops:base", None)' in source
+    lookup = source.index('body = cached("ops:base", OPS_BASE_TTL, render)')
     inject = source.index("body = _fill_ops_outside(body, radar_dir)")
     assert lookup < inject
+
+
+def test_base_ttl_spans_observer_gap_and_warm_selfcheck_refreshes_it():
+    # Probe starts can be 345s apart; a refreshed base must stay cached until the next one.
+    assert 345.0 < pages.OPS_BASE_TTL <= 360.0
+    source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert 'request.headers.get("x-medradar-selfcheck")' in source
+    warm = (ROOT / "tools" / "warm_pages.py").read_text(encoding="utf-8")
+    assert '"X-Medradar-Selfcheck": "1"' in warm
+    # The guarded warm service hits /ops after every beacon, so the explicit refresh bounds base age
+    # to roughly one observer cycle rather than retaining an arbitrarily old operator snapshot.
 
 
 def test_ops_page_leaves_slot_for_injection_when_called_by_the_cached_renderer(tmp_path):
