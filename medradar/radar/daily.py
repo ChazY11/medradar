@@ -64,6 +64,9 @@ SOURCE_LABEL_BY_KEY = {
     "recall": "FDA 召回",
     "cninfo": "巨潮资讯（中国）",
     "maude": "FDA MAUDE 不良事件",
+    # Round187 real Chrome: the fda_alerts lane was live but missing from this map, so
+    # "这一天的采集状态" printed the raw key plus 「未命名的源」 to readers.
+    "fda_alerts": "FDA 早期警示",
 }
 
 SOURCE_LABEL = dict(SOURCE_LABEL_BY_KEY)

@@ -52,3 +52,17 @@ def test_fda_early_alerts_backfill_does_not_leak_later_observations(tmp_path: Pa
     assert not any("ECLIPTIS" in i["title"] for i in before), before
     after = daily.source_fda_alerts("2026-12-15")
     assert any("ECLIPTIS" in i["title"] for i in after), after
+
+
+def test_fda_alerts_lane_has_a_reader_facing_label_and_never_prints_unnamed_source():
+    from medradar.radar import daily as rendered_daily
+
+    assert rendered_daily.SOURCE_LABEL["fda_alerts"] == "FDA 早期警示"
+    # Every collector lane must have a reader-facing label; a newly registered source may not leak
+    # its internal key into the daily brief.
+    assert set(daily.SOURCES) <= set(rendered_daily.SOURCE_LABEL)
+    html = rendered_daily._sources_block({"sources": [
+        {"source": "fda_alerts", "ok": True, "items": 4, "newest": "2026-12-29"}
+    ]}, "2026-12-30")
+    assert "FDA 早期警示" in html
+    assert "未命名的源" not in html and "<code>fda_alerts</code>" not in html
