@@ -19,15 +19,24 @@ def _extract(text: str):
     return extract_acquisitions(text, acquirer_name=ACQUIRER, source_url=URL, source_type="sec_10q")
 
 
-def test_dated_we_acquired_recovers_full_ownership_target_and_completed_state():
+def test_dated_we_acquired_recovers_both_transactions_in_the_same_paragraph():
     text = (
         "Year ended March 31, 2024 Acquisition We acquired 100% of the outstanding shares of GKE GmbH and SAL GmbH "
         "on October 16, 2023, and effective December 31, 2023, we acquired 100% of the outstanding shares of "
         "Beijing GKE Science & Technology Co."
     )
     events = _extract(text)
-    assert len(events) == 1
-    event = events[0]
+    assert len(events) == 2
+    first, event = events
+    assert first.title == f"{ACQUIRER} 收购 100% GKE GmbH and SAL GmbH"
+    assert first.event_date == "2023-10-16"
+    assert first.status == "completed"
+    assert first.confidence == 0.90
+    assert [(e.role, e.name) for e in first.entities] == [
+        ("acquirer", ACQUIRER), ("target", "GKE GmbH and SAL GmbH")]
+    assert first.entities[1].raw == "the outstanding shares of GKE GmbH and SAL GmbH"
+    assert first.extra["ownership_percent"] == 100
+    assert "We acquired 100% of the outstanding shares of GKE GmbH and SAL GmbH on October 16, 2023" in first.evidence[0].quote
     assert event.title == f"{ACQUIRER} 收购 100% Beijing GKE Science & Technology Co"
     assert event.event_date == "2023-12-31"
     assert event.status == "completed"
@@ -36,6 +45,18 @@ def test_dated_we_acquired_recovers_full_ownership_target_and_completed_state():
         ("acquirer", ACQUIRER), ("target", "Beijing GKE Science & Technology Co")]
     assert event.entities[1].raw == "the outstanding shares of Beijing GKE Science & Technology Co"
     assert event.extra["ownership_percent"] == 100
+
+
+def test_trailing_effective_date_also_recovers_the_first_transaction():
+    text = (
+        "We acquired 100 % of the outstanding shares of GKE GmbH and SAL GmbH effective October 16, 2023, "
+        "and effective December 31, 2023, we acquired 100 % of the outstanding shares of Beijing GKE Science & Technology Co."
+    )
+    events = _extract(text)
+    assert [(e.entities[1].name, e.event_date) for e in events] == [
+        ("GKE GmbH and SAL GmbH", "2023-10-16"),
+        ("Beijing GKE Science & Technology Co", "2023-12-31"),
+    ]
 
 
 def test_dated_we_acquired_keeps_named_product_line_from_assets_of_phrase():

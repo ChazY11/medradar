@@ -61,6 +61,21 @@ _FILER_ACQUIRED = re.compile(
     re.IGNORECASE,
 )
 
+#: First-person completed form with the transaction date *after* the object:
+#: "We acquired 100% of the outstanding shares of GKE GmbH and SAL GmbH on October 16, 2023".
+#: Measured production SEC paragraph also states a second acquisition ("effective December 31,
+#: 2023, we acquired ... Beijing GKE"). The leading-date path above recovers only the second one.
+#: Require an explicit filer subject and trailing on/effective date; accounting/asset/parcel guards
+#: still run on the cleaned target. Audit prose such as "which was acquired by the Company on ..."
+#: has a passive auxiliary and is not matched.
+_FILER_ACQUIRED_TRAILING_DATE = re.compile(
+    r"\b(?:we|the Company|our company)\s+acquired\s+"
+    r"(?:(?P<pct>\d{1,3})\s*(?:percent|%)\s+of\s+)?"
+    r"(?P<target>[A-Z\u4e00-\u9fff][^.,;()]{2,140}?)\s+(?:on|effective)\s+"
+    rf"(?P<date>(?:{_MONTHS})\s+\d{{1,2}},\s+\d{{4}})\b",
+    re.IGNORECASE,
+)
+
 #: Completed asset-rights purchase with an explicit seller phrase:
 #: "On July 3, 2024, the Company acquired from <seller> (alias) th e global rights to RM2, ..."
 #: The seller may have a parenthetical alias and source OCR may split "the" as "th e". Never make the
@@ -136,6 +151,14 @@ _REAL_ESTATE_TARGET = re.compile(
     r"(?:parcels?|acres?|hectares?|tracts?)\b",
     re.IGNORECASE,
 )
+# "We acquired FDA clearance / CE Mark approval ... on DATE" is a regulatory
+# milestone, not an acquisition.  This only rejects a target that starts with a
+# clearance/approval noun (optionally after a regulator/mark prefix); companies
+# whose names merely contain such words are untouched.
+_REGULATORY_CLEARANCE_TARGET = re.compile(
+    r"^(?:(?:fda|ce|pma|510\s*\(?k\)?)\s+)?(?:clearance|approval|authori[sz]ation|certification)\b",
+    re.IGNORECASE,
+)
 
 
 def _is_non_entity_target(value: str) -> bool:
@@ -143,6 +166,7 @@ def _is_non_entity_target(value: str) -> bool:
     return (text.casefold() in _GENERIC_TARGETS
             or bool(_ACCOUNTING_TARGET.search(text))
             or bool(_PREPOSITIONAL_TARGET.search(text))
+            or bool(_REGULATORY_CLEARANCE_TARGET.search(text))
             or bool(_REAL_ESTATE_TARGET.search(text)))
 
 
@@ -155,9 +179,13 @@ def _looks_like_prose(value: str) -> bool:
     text = str(value or "").strip()
     if not text or len(text) > 60:
         return True
-    # A lowercase sentence connector is not a company name.  "..., we" can be a real filer
-    # clause (kept for the later filer normalization); it is not this third-party path.
-    if text[0].islower() and not re.search(r"\bwe\b", text, re.IGNORECASE):
+    # A lowercase sentence connector is not a company name. Pure filer phrases
+    # ("we", "the company", "our company", "the registrant") are converted to
+    # the filer before this guard.  A lowercase fragment that merely contains
+    # "we" (e.g. "and effective December 31, 2023, we") is still prose, not a
+    # third-party acquirer; allowing it duplicated the second deal in a
+    # two-date paragraph with the first deal's date.
+    if text[0].islower():
         return True
     if _PROSE_WORDS.search(text) or _NARRATIVE_LEAD.search(text):
         return True
@@ -295,6 +323,7 @@ def extract_acquisitions(
         for pattern, kind in (
             (_FILER_SIGNED, "signed"),
             (_FILER_COMPLETED, "completed"),
+            (_FILER_ACQUIRED_TRAILING_DATE, "filer"),
             (_FILER_ACQUIRED, "filer"),
             (_FILER_ACQUIRED_FROM_RIGHTS, "filer"),
             (_THIRD_PARTY, "third"),
