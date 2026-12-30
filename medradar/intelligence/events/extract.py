@@ -84,11 +84,22 @@ _ACCOUNTING_TARGET = re.compile(
     re.IGNORECASE,
 )
 _GENERIC_TARGETS = frozenset({"technology", "contracts", "contract", "by the company", "the company"})
+# "acquired from Life Molecular Imaging ..." names the seller in a prepositional
+# phrase; without the asset/rights it is not an acquisition target.  Likewise
+# "by the Company" is a passive-voice actor fragment.  Reject only a leading whole
+# preposition.  Raw evidence and the original match remain untouched.
+_PREPOSITIONAL_TARGET = re.compile(r"^(?:from|by|of|to|for|with|at|in|on)\s+", re.IGNORECASE)
+# Narrative heading that leaked into the third-party acquirer capture:
+# "Year ended March 31, 2024 Acquisition We acquired ...".  A heading-led pronoun
+# is not a company name; skipping it is safer than emitting the period-end as date.
+_NARRATIVE_LEAD = re.compile(r"^(?:acquisitions?|purchases?|mergers?|dispositions?)\b", re.IGNORECASE)
 
 
 def _is_non_entity_target(value: str) -> bool:
     text = re.sub(r"\s+", " ", str(value or "")).strip(" ,.;:")
-    return text.casefold() in _GENERIC_TARGETS or bool(_ACCOUNTING_TARGET.search(text))
+    return (text.casefold() in _GENERIC_TARGETS
+            or bool(_ACCOUNTING_TARGET.search(text))
+            or bool(_PREPOSITIONAL_TARGET.search(text)))
 
 
 def _norm_for_filer(value: str) -> str:
@@ -104,7 +115,7 @@ def _looks_like_prose(value: str) -> bool:
     # clause (kept for the later filer normalization); it is not this third-party path.
     if text[0].islower() and not re.search(r"\bwe\b", text, re.IGNORECASE):
         return True
-    if _PROSE_WORDS.search(text):
+    if _PROSE_WORDS.search(text) or _NARRATIVE_LEAD.search(text):
         return True
     # 公司名一般不超过 6 个词
     return len(text.split()) > 6
