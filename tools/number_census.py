@@ -232,6 +232,36 @@ VOLATILE_CONTEXT = (
     (re.compile(r"p90\s+[\d.]+h，\s*[\d,]+\s*条"), "/ops 时延统计 live 样本数，随事件增长"),
     (re.compile(r"补课（backfill）中位\s+[\d,]+\s*小时（\s*[\d,]+\s*条）"), "/ops 时延统计 backfill 中位/样本数，随事件增长"),
     (re.compile(r"更早的旧记录（补课）中位\s+[\d,]+\s*小时（\s*[\d,]+\s*条）"), "/ops 时延统计旧记录中位/样本数，随事件增长"),
+    # --- Round 223 (2026-12-31): the pages refreshed after the nightly; the ratchet reported15 new readings of quantities already described in prose. Each shape below names the live quantity and its producing page block; these are moving counters/derived gaps, not new claims. Measured before: number_census rc1 with15 new values (sources6, preprints2, ops7). ---
+    # /sources: patent gap sentence and harvest plan arithmetic (pages.py patent gap card). Values move when the patent fetcher adds rows.
+    (re.compile(r"专利还差\s+[\d,]+\s+条申请人记录"), "/sources 专利缺口：3000 目标减已取证的申请人记录数，随抓取增长"),
+    (re.compile(r"条申请人记录、\s*[\d,]+\s*个受让人"), "/sources 受让人缺口：500 目标减已覆盖受让人数，随抓取增长"),
+    # /sources: bodyless status breakdown; the three counts move as the nightly retries records.
+    (re.compile(r"被限流（rate_limited_block）\s*[\d,]+"), "/sources 只有元数据记录中 rate_limited_block 的条数，随重试变化"),
+    (re.compile(r"抓取失败（failed）\s*[\d,]+"), "/sources 只有元数据记录中 failed 的条数，随重试变化"),
+    (re.compile(r"空记录（empty_record）\s*[\d,]+"), "/sources 只有元数据记录中 empty_record 的条数，随重试变化"),
+    (re.compile(r"×\s*[\d,]+\s*——\s*被限流"), "/preprints 状态图例：被限流记录的实时条数，随重试变化"),
+    # /sources: dataset scale table; patents-covered rows grow with the batched Google Patents fetch.
+    (re.compile(r"专利\s+[\d,]+\s+Google Patents"), "/sources 数据集规模：Google Patents 分批抓取已覆盖的专利数，随抓取增长"),
+    (re.compile(r"专利线：\s*[\d,]+\s*件专利"), "/sources 专利线规模：已跟踪的专利件数，随分批抓取增长"),
+    # /sources: nights derived from the gap and NIGHTLY_COMPANIES=3.
+    (re.compile(r"就是\s+[\d,]+\s*晚"), "/sources 按目标速率补齐缺口折算的夜晚数（待抓家数除以每晚3家）"),
+    (re.compile(r"约\s+[\d,]+\s*晚"), "/sources 按实测成功率补齐缺口折算的夜晚数（尝试数除以每晚3家）"),
+    (re.compile(r"再检索约\s+[\d,]+\s*家"), "/sources 按现有密度补齐记录/受让人分别还要再检索的家数（估算，随密度与缺口变化）"),
+    (re.compile(r"远超\s+[\d,]+\s*条缺口"), "/sources 批量导入对比：全量历史远超当前缺口条数，缺口随抓取变化"),
+    # /preprints: unseen count and its first-ten list tail; both recomputed from bodyless.json + TTL-aware abstract lookup.
+    (re.compile(r"\d+\s*条还没有查过"), "/preprints 未查记录数：TTL-aware 摘要重算后的 unseen，随夜间摘要抓取变化"),
+    (re.compile(r"没有摘要、也没有「源方没有」标记的有\s+[\d,]+\s*条"), "/preprints 下一夜排期：未查队列条数，随摘要抓取变化"),
+    (re.compile(r"另有\s+[\d,]+\s*条没列出"), "/preprints 未查清单超过前10条时的未列出余数，随 unseen 变化"),
+    # /ops: live row counts and latency windows, plus the previous selfcheck failure detail printed back on the page.
+    (re.compile(r"bulk_patent_assignee\s+[\d,]+"), "/ops 计数口径表：bulk_patent_assignee 行数，随抓取增长"),
+    (re.compile(r"——\s*[\d,]+\s*条\s*被挡不等于不存在"), "/ops 准入判定被挡原因：monitoring technology is not under study 的条数，随判定增长"),
+    (re.compile(r"/device\s*·\s*\d{10,}\s*·\s*规格条目"), "/ops 上一次自检失败明细回显：被检 device 标识符，是标识符不是统计量"),
+    (re.compile(r"规格条目：页面\s*[\d,]+\s*·\s*库\s*[\d,]+"), "/ops 上一次自检失败明细回显：页面端与库端规格条目读数，是自检结果不是站点统计"),
+    (re.compile(r"(?:&lt;|<)\s*[\d,]+\s*ms\s+[\d,]+\s*ms"), "/ops 路由时延表的最近/中位耗时（ms），随本次探测与预热变化"),
+    (re.compile(r"精确时间戳\s+[\d,]+\s*/\s*[\d,]+"), "/ops 发现时延分布：精确时间戳计数/可判定样本数，随事件增长"),
+    (re.compile(r"仅日期\s+[\d,]+\s*条"), "/ops 发现时延分布：只有日期的时间样本条数，随事件增长"),
+    (re.compile(r"CANCELLED\s+[\d,]+\s*,\s*DONE\s+[\d,]+"), "/ops L3 研究队列：CANCELLED 与 DONE 任务条数，随研究循环变化"),
 )
 
 
