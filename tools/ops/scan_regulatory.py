@@ -25,6 +25,77 @@ def _observed_update(counts: dict[str, int]) -> bool:
     """True only when a run produced new/updated events, not merely re-verified the same rows."""
     return bool(int(counts.get("inserted") or 0) + int(counts.get("updated") or 0))
 
+
+def _persist_maude_observations(store: str, windows) -> dict[str, int]:
+    """Persist the broad scanner's MAUDE reports as observations before any events are upserted.
+
+    The regular MAUDE collector is deliberately scoped to taxonomy product codes.
+    This regulatory scanner deliberately reads a wider safety window.  Writing its
+    events directly through EventStore without their raw reports created 199
+    evidence-less events (audited 2026-12-30).  Keep both write paths aligned:
+    every raw report in the broad window goes through the normal MaudeAdapter and
+    ObservationLedger first, at the real current observation time.  If any report
+    cannot be persisted, the caller stops before EventStore can publish events.
+    """
+    from medradar.radar.adapter import CollectContext
+    from medradar.radar.adapters.maude import MaudeAdapter
+    from medradar.radar.ledger import ObservationLedger
+    from medradar.radar.records import RUN_OK, RUN_PARTIAL
+    from medradar.radar.taxonomy import load_taxonomy
+
+    raw_rows = []
+    seen: set[str] = set()
+    for window in windows:
+        if str(window.endpoint) != "event":
+            continue
+        for raw in window.rows:
+            key = str(raw.get("mdr_report_key") or "").strip()
+            if key and key in seen:
+                continue
+            if key:
+                seen.add(key)
+            raw_rows.append(raw)
+    counters = {"records_seen": len(raw_rows), "records_new": 0, "records_updated": 0,
+                "records_unchanged": 0, "records_failed": 0}
+    if not raw_rows:
+        return counters
+
+    adapter = MaudeAdapter(load_taxonomy())
+    ledger = ObservationLedger(store)
+    try:
+        run_id = ledger.start_run(adapter.source_id, trigger="regulatory_scan",
+                                  adapter_version=adapter.adapter_version)
+        ctx = CollectContext(fetcher=None, ledger=ledger, run_id=run_id, trigger="regulatory_scan",
+                             adapter_version=adapter.adapter_version)
+        errors: list[dict[str, str]] = []
+        for raw in raw_rows:
+            key = str(raw.get("mdr_report_key") or "").strip()
+            try:
+                record = adapter._record(raw)
+                if record is None:
+                    raise ValueError("MAUDE report has no mdr_report_key")
+                mapping = adapter.map_record(record, ctx)
+                outcome = ledger.record_observation(record, mapping, run_id=run_id,
+                                                    adapter_version=adapter.adapter_version)
+                state = str(getattr(outcome, "state", ""))
+                if state == "NEW":
+                    counters["records_new"] += 1
+                elif state == "UPDATED":
+                    counters["records_updated"] += 1
+                else:
+                    counters["records_unchanged"] += 1
+            except Exception as error:  # noqa: BLE001 - one bad report must block event publication
+                counters["records_failed"] += 1
+                errors.append({"mdr_report_key": key, "error": f"{type(error).__name__}: {error}"[:300]})
+        if errors:
+            ledger.finish_run(run_id, status=RUN_PARTIAL, counters=counters, errors=errors[:50])
+            raise RuntimeError(f"persisting MAUDE observations failed for {len(errors)} report(s); no events were written")
+        ledger.finish_run(run_id, status=RUN_OK, counters=counters, errors=[])
+        return counters
+    finally:
+        ledger.close()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="scan_regulatory")
     parser.add_argument("--store", default="", help="写入 radar.db（幂等）")
@@ -59,6 +130,16 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.store and not args.dry:
         from medradar.intelligence.events.store import EventStore
+
+        # Evidence first.  In particular, the broad MAUDE event scan is wider
+        # than the regular product-code-scoped observation collector; persist
+        # those raw reports through the unified ledger before publishing any
+        # event that will cite them.  A persistence failure raises here, so
+        # EventStore.upsert is never reached with unbacked events.
+        maude_observations = _persist_maude_observations(args.store, windows)
+        print(f"  MAUDE 证据先行: seen {maude_observations['records_seen']} · "
+              f"new {maude_observations['records_new']} · updated {maude_observations['records_updated']} · "
+              f"unchanged {maude_observations['records_unchanged']} · failed {maude_observations['records_failed']}")
 
         with EventStore(args.store) as store:
             buckets: dict[str, dict[str, int]] = {}
