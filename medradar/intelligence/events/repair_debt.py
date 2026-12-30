@@ -14,6 +14,17 @@ Measured production state, 2026-12-30 06:49 CST:
 
 The 11 undated NIH events are not included: their source lacks a date, so a
 rescan cannot honestly fill it and would otherwise force every scan forever.
+
+Measured production follow-up, 2026-12-30 08:49 CST: after the first forced
+NIH rescan healed 185 legacy rows, 106 derivable canonical blanks remained.
+Their observations still exist, but the current full `research.collect` does
+not emit them (device-title filter or per-project dedup), so a rescan can
+never touch those rows.  "Derivable" alone therefore overstates what a rescan
+can repair.  NIH debt now counts only blanks whose ``observation_id`` is in
+the current full scan's emitted set; the unreachable remainder is reported
+separately as ``rescan_unreachable_derivable_rows`` and belongs to the
+explicit canonical backfill tool.  Counting them as rescan debt made cadence
+force the NIH gate on every round forever.
 """
 from __future__ import annotations
 
@@ -39,6 +50,27 @@ def _filled(value: Any) -> bool:
     return value is not None and bool(str(value).strip())
 
 
+def _nih_reachable_observation_ids(path: Path) -> set[str]:
+    """Observation ids the current full NIH scan actually emits.
+
+    This uses the scanner's own collection/filter/dedup rules rather than a
+    second approximation that could drift.  The scan is read-only.  A real
+    observation read failure is raised so the cadence gate fails open and runs
+    the scanner instead of silently declaring the debt unreachable.
+    """
+    from .research import SOURCE_ID, collect
+
+    events, failures = collect(str(path))
+    if SOURCE_ID in failures:
+        raise RuntimeError(failures[SOURCE_ID])
+    reachable: set[str] = set()
+    for event in events:
+        observation_id = str((event.extra or {}).get("observation_id") or "").strip()
+        if observation_id:
+            reachable.add(observation_id)
+    return reachable
+
+
 def inspect_repair_debt(store: str | Path, gate: str, *, timeout: float = 5.0) -> dict[str, Any]:
     """Return what a full-window rescan of ``gate`` can deterministically repair.
 
@@ -53,6 +85,7 @@ def inspect_repair_debt(store: str | Path, gate: str, *, timeout: float = 5.0) -
         "rules": {},
         "unreadable_evidence_rows": 0,
         "unreadable_extra_rows": 0,
+        "rescan_unreachable_derivable_rows": 0,
     }
     source_id = result["source_id"]
     if not source_id:
@@ -61,6 +94,7 @@ def inspect_repair_debt(store: str | Path, gate: str, *, timeout: float = 5.0) -
     path = Path(store).resolve()
     if not path.is_file():
         raise FileNotFoundError(path)
+    reachable_observations = _nih_reachable_observation_ids(path) if gate == "nih_grants" else set()
     connection = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True, timeout=timeout)
     rules: Counter[str] = Counter()
     affected: set[str] = set()
@@ -97,6 +131,11 @@ def inspect_repair_debt(store: str | Path, gate: str, *, timeout: float = 5.0) -
                     affected.add(str(event_id))
 
             if not _filled(stored_canonical) and canonical_event_id(extra):
+                if gate == "nih_grants":
+                    observation_id = str(extra.get("observation_id") or "").strip()
+                    if observation_id not in reachable_observations:
+                        result["rescan_unreachable_derivable_rows"] += 1
+                        continue
                 rules[CANONICAL_BLANK_BUT_DERIVABLE] += 1
                 affected.add(str(event_id))
     finally:

@@ -22,6 +22,11 @@ def _fixture(path: Path) -> None:
         "CREATE TABLE intel_event(event_id TEXT PRIMARY KEY, source_id TEXT, evidence_json TEXT, "
         "source_published_at TEXT, extra_json TEXT, canonical_event_id TEXT)"
     )
+    con.execute(
+        "CREATE TABLE observation(observation_id TEXT PRIMARY KEY, source TEXT, source_record_id TEXT, "
+        "record_type TEXT, title TEXT, source_url TEXT, first_observed_at TEXT)"
+    )
+    con.execute("CREATE TABLE observation_version(observation_id TEXT, version_seq INTEGER, payload TEXT)")
     patent_extra = {"date_basis": "patent_date"}
     rows = [
         ("p_repair", "uspto_patents", json.dumps([{"source_type": "patent_registry", "published_at": None}]),
@@ -31,13 +36,44 @@ def _fixture(path: Path) -> None:
         ("p_unknown_date", "uspto_patents", json.dumps([{"source_type": "patent_registry", "published_at": None}]),
          None, json.dumps(patent_extra), None),
         ("n_repair", "nih_reporter", json.dumps([{"source_type": "nih_reporter", "published_at": None}]),
-         None, json.dumps({"project_num": "1ZIANS009423-07"}), None),
+         None, json.dumps({"project_num": "1ZIANS009423-07", "observation_id": "obs_nih_repair"}), None),
         ("n_good", "nih_reporter", json.dumps([{"source_type": "nih_reporter", "published_at": None}]),
          None, json.dumps({"project_num": "1ZIANS009423-07"}), "cev_existing"),
         ("other", "sec_edgar", json.dumps([{"source_type": "sec_8k", "published_at": None}]),
          None, json.dumps({"project_num": "5R01MH132746-03"}), None),
     ]
     con.executemany("INSERT INTO intel_event VALUES (?,?,?,?,?,?)", rows)
+    payload = {
+        "organization": "Example Medical University", "project_num": "1ZIANS009423-07",
+        "award_notice_date": "2026-09-01", "project_start_date": "2026-09-01",
+        "award_amount": "123456", "agency": "National Institute of Neurological Disorders and Stroke",
+        "fiscal_year": 2026, "principal_investigators": ["Ada Example"],
+    }
+    con.execute(
+        "INSERT INTO observation VALUES (?,?,?,?,?,?,?)",
+        ("obs_nih_repair", "nih_reporter", "1ZIANS009423-07", "grant_award",
+         "Wearable ultrasound sensor for monitoring vascular access",
+         "https://reporter.nih.gov/project-details/example", "2026-12-09T15:21:54+00:00"),
+    )
+    con.execute("INSERT INTO observation_version VALUES (?,?,?)", ("obs_nih_repair", 1, json.dumps(payload)))
+    con.commit()
+    con.close()
+
+
+def _add_nih_observation(db: Path, observation_id: str, project_num: str, title: str, notice: str) -> None:
+    con = sqlite3.connect(db)
+    payload = {
+        "organization": "Example Medical University", "project_num": project_num,
+        "award_notice_date": notice, "project_start_date": notice,
+        "award_amount": "100000", "agency": "National Institute of Neurological Disorders and Stroke",
+        "fiscal_year": 2026, "principal_investigators": ["Ada Example"],
+    }
+    con.execute(
+        "INSERT INTO observation VALUES (?,?,?,?,?,?,?)",
+        (observation_id, "nih_reporter", project_num, "grant_award", title,
+         f"https://reporter.nih.gov/project-details/{observation_id}", "2026-12-09T15:21:54+00:00"),
+    )
+    con.execute("INSERT INTO observation_version VALUES (?,?,?)", (observation_id, 1, json.dumps(payload)))
     con.commit()
     con.close()
 
@@ -56,11 +92,43 @@ def test_patent_probe_counts_only_rows_with_known_grant_date(tmp_path):
 def test_nih_probe_counts_derivable_canonical_but_not_undated_unknowns(tmp_path):
     db = tmp_path / "radar.db"
     _fixture(db)
+    before = db.read_bytes()
     report = inspect_repair_debt(db, "nih_grants")
     assert report["rows_scanned"] == 2
     assert report["repairable_rows"] == 1
     assert report["rules"] == {CANONICAL_BLANK_BUT_DERIVABLE: 1}
+    assert report["rescan_unreachable_derivable_rows"] == 0
+    assert db.read_bytes() == before, "probe must stay read-only"
     assert inspect_repair_debt(db, "news_mdo")["repairable_rows"] == 0
+
+
+def test_nih_probe_excludes_derivable_rows_a_full_rescan_never_emits(tmp_path):
+    db = tmp_path / "radar.db"
+    _fixture(db)
+    con = sqlite3.connect(db)
+    extra_off_topic = {"project_num": "5R01HD000001-01", "observation_id": "obs_offtopic"}
+    extra_outranked = {"project_num": "1ZIANS009423-07", "observation_id": "obs_older_same_project"}
+    con.executemany(
+        "INSERT INTO intel_event VALUES (?,?,?,?,?,?)",
+        [
+            ("n_offtopic", "nih_reporter", "[]", None, json.dumps(extra_off_topic), None),
+            ("n_outranked", "nih_reporter", "[]", None, json.dumps(extra_outranked), None),
+        ],
+    )
+    con.commit()
+    con.close()
+    _add_nih_observation(db, "obs_offtopic", "5R01HD000001-01",
+                         "Community behavioral counseling for families", "2026-09-02")
+    # Older grant notice for the same project key loses per-project dedup to obs_nih_repair.
+    _add_nih_observation(db, "obs_older_same_project", "1ZIANS009423-07",
+                         "Wearable ultrasound sensor for monitoring vascular access", "2026-08-01")
+    before = db.read_bytes()
+    report = inspect_repair_debt(db, "nih_grants")
+    assert report["rows_scanned"] == 4
+    assert report["repairable_rows"] == 1
+    assert report["rules"] == {CANONICAL_BLANK_BUT_DERIVABLE: 1}
+    assert report["rescan_unreachable_derivable_rows"] == 2
+    assert db.read_bytes() == before
 
 
 def _gate_env(tmp_path):
@@ -110,6 +178,38 @@ def test_nih_canonical_debt_forces_full_rescan_before_scheduled_round(tmp_path, 
     entry = cadence.load(cadence.store_path(tmp_path))["nih_grants"]
     assert (entry["round"], entry["last_decision"]) == (11, "run")
     assert CANONICAL_BLANK_BUT_DERIVABLE in entry["forced_reason"]
+
+
+def test_nih_gate_skips_when_only_unreachable_derivable_blanks_remain(tmp_path, capsys):
+    db, config = _gate_env(tmp_path)
+    con = sqlite3.connect(db)
+    con.execute("UPDATE intel_event SET canonical_event_id='cev_existing' WHERE event_id='n_repair'")
+    con.execute(
+        "INSERT INTO intel_event VALUES (?,?,?,?,?,?)",
+        ("n_outranked", "nih_reporter", "[]", None,
+         json.dumps({"project_num": "1ZIANS009423-07", "observation_id": "obs_older_same_project"}), None),
+    )
+    con.commit()
+    con.close()
+    _add_nih_observation(db, "obs_older_same_project", "1ZIANS009423-07",
+                         "Wearable ultrasound sensor for monitoring vascular access", "2026-08-01")
+    assert main(["--base", str(tmp_path), "--gate", "nih_grants", "--config", str(config),
+                 "--store", str(db), "--repair-debt"]) == 3
+    entry = cadence.load(cadence.store_path(tmp_path))["nih_grants"]
+    assert (entry["round"], entry["last_decision"]) == (11, "skip")
+    assert "forced_reason" not in entry
+    assert "跳过" in capsys.readouterr().out
+
+
+def test_nih_probe_observation_read_failure_is_not_silently_zero(tmp_path):
+    db = tmp_path / "radar.db"
+    _fixture(db)
+    con = sqlite3.connect(db)
+    con.execute("DROP TABLE observation_version")
+    con.commit()
+    con.close()
+    with pytest.raises(RuntimeError, match="读不到观测表"):
+        inspect_repair_debt(db, "nih_grants")
 
 
 def test_broken_repair_probe_fails_open_and_is_visible(tmp_path, capsys):

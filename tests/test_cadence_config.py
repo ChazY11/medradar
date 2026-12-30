@@ -5,7 +5,7 @@
     cninfo_companies : 3    （第 194 轮实测：60 天窗口里公司名单几乎无净增）
     uspto_patents    : 24   （第 198 轮实测：91 天没有新数据）
     nih_grants       : 24   （83 天）
-    news_mdo         : 12   （89 天）
+    news_mdo         : 已删除（原 12；RSS 三路若降频会直接抬高发现延迟）
 
 `hkex / cninfo / sec_edgar` **不降频**——它们每周都有新增，降频会直接抬高发现延迟，
 而延迟是这个产品唯一的目标函数。
@@ -51,7 +51,7 @@ def test_peek_does_not_advance_the_counter():
 
 def test_the_config_names_only_sources_whose_rate_was_measured():
     config = read_config()
-    measured = {"cninfo_companies", "uspto_patents", "nih_grants", "news_mdo"}
+    measured = {"cninfo_companies", "uspto_patents", "nih_grants"}
     named = set(config)
     assert named == measured, f"配置里的源必须都有实测依据，多了：{named - measured}"
     for name, every in config.items():
