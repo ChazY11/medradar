@@ -175,7 +175,7 @@ _SUBJECT_PREDICATES = frozenset({
     "addresses", "adds", "advises", "announces", "appoints", "acquires", "begins", "brings",
     "builds", "celebrates", "celebrated", "closes", "collaborates", "completes", "expects", "expands", "files", "gets",
     "introduces", "joins", "launched", "launches", "names", "obtains", "offers", "opens",
-    "partners", "plans", "presents", "publishes", "raises", "receives", "reports",
+    "partners", "plans", "presents", "publishes", "raises", "receives", "reports", "reveals",
     "secures", "seeks", "selects", "signs", "starts", "submits", "unveils", "wins",
 })
 

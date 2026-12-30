@@ -35,6 +35,23 @@ GENERIC_NEWSWIRE_SOURCES = (
     "news_prnews_health", "news_prnews_business", "news_businesswire", "news_globenewswire",
 )
 
+#: These words can describe the subject of a device announcement, but in a summary they also
+#: occur in ordinary business, specialty or physiology prose.  Production examples (2026-12-30):
+#: a hospital revenue report mentioned an "orthopedic service line", a credentialing acquisition
+#: mentioned "continuous monitoring", an anesthesia physicians' settlement matched "anesthes",
+#: and a cycling/diabetes project mentioned "glucose".  For generic feeds they count in the
+#: headline (which states the announcement), not when they occur only in the summary.
+TITLE_ONLY_DEVICE_SIGNAL_TERMS = frozenset({
+    "anesthes", "anaesthes", "glucose", "monitor", "orthopedic", "orthopaedic",
+})
+
+#: A privacy/security notice is not a product or partnership announcement, even when the
+#: issuer's name contains a device word (e.g. an imaging-center data-privacy notice).
+_ADMINISTRATIVE_NOTICE = re.compile(
+    r"\bnotice of (?:a )?(?:(?:data|privacy|security)[ -]?){1,3}(?:event|incident|breach)\b",
+    re.IGNORECASE,
+)
+
 #: Corporate IR feeds whose releases mix medical devices with unrelated businesses.  Measured in
 #: production on 2026-12-30: ir_jnj had three automatic event-research tasks; two were oncology
 #: drug approvals (TALVEY/DARZALEX) that received device dossiers with unrelated J&J device PMA/MDR
@@ -97,6 +114,28 @@ def device_signal(text: str) -> str:
     return ""
 
 
+def contextual_device_signal(title: str, summary: str = "") -> str:
+    """Device signal for an announcement: headline terms first, then summary-only strong terms.
+
+    Ambiguous specialty/physiology words in ``TITLE_ONLY_DEVICE_SIGNAL_TERMS`` are evidence only
+    in the headline.  Strong device nouns and phrases (catheter, 510(k), x-ray, ...) still count
+    in the summary, so a terse headline with the device described in its first paragraph works.
+    """
+    headline = str(title or "").lower()
+    for term in DEVICE_SIGNAL_TERMS:
+        suffix = r"(?![a-z0-9])" if len(term) <= 4 else ""
+        if re.search(r"(?<![a-z0-9])" + re.escape(term) + suffix, headline):
+            return term
+    body = str(summary or "").lower()
+    for term in DEVICE_SIGNAL_TERMS:
+        if term in TITLE_ONLY_DEVICE_SIGNAL_TERMS:
+            continue
+        suffix = r"(?![a-z0-9])" if len(term) <= 4 else ""
+        if re.search(r"(?<![a-z0-9])" + re.escape(term) + suffix, body):
+            return term
+    return ""
+
+
 def is_sec_edgar_acquisition(event: dict[str, Any]) -> bool:
     """SEC acquisitions are curated theses, with explicit biopharma-only exceptions below."""
     source = str(event.get("source_id") or event.get("source") or "").strip().lower()
@@ -107,7 +146,8 @@ def classify_event(event: dict[str, Any]) -> dict[str, str]:
     """Return focus=core/off_topic and a short machine-readable reason.
 
     Generic newswires and mixed-topic corporate feeds need at least one device/technical signal in
-    title+summary; otherwise the item is off_topic and only lives in the secondary lane.  Other
+    the headline or a non-ambiguous term in the summary; otherwise the item is off_topic and only
+    lives in the secondary lane.  Administrative privacy/security notices are also off_topic.  Other
     curated sources (FDA/openFDA/MAUDE/CNINFO/MedTech Dive/MDO/health regulators and procurement)
     pass as core so a new or non-English source is not silently degraded by missing vocabulary.
     SEC acquisitions are the narrow exception: explicit biopharma-only descriptions or a malformed
@@ -127,7 +167,11 @@ def classify_event(event: dict[str, Any]) -> dict[str, str]:
                 return {"focus": FOCUS_OFF_TOPIC,
                         "reason": "sec_biopharma_only_acquisition_without_device_signal"}
         return {"focus": FOCUS_CORE, "reason": "curated_source"}
-    term = device_signal(text)
+    title = str(event.get("title") or "")
+    summary = str(event.get("summary") or "")
+    if _ADMINISTRATIVE_NOTICE.search(title):
+        return {"focus": FOCUS_OFF_TOPIC, "reason": "generic_newswire_administrative_notice"}
+    term = contextual_device_signal(title, summary)
     if term:
         return {"focus": FOCUS_CORE, "reason": f"device_signal:{term}"}
     reason = ("mixed_focus_source_without_device_signal" if is_mixed_focus_source(source)
