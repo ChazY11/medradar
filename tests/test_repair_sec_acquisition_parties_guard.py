@@ -109,6 +109,31 @@ def test_dry_run_finds_only_two_grounded_repairs_and_lists_noise_for_review(tmp_
     assert not (tmp_path / "backup.db").exists()
 
 
+def test_changed_target_grounded_while_unchanged_normalized_filer_anchor_is_not_required_verbatim(tmp_path):
+    db = tmp_path / "radar.db"
+    _db(db)
+    quote = ('Acquisition On April 17, 2026, the Company acquired the issued share capital of '
+             'LEX Diagnostics Limited ("LEX Diagnostics"), a privately held molecular diagnostics company.')
+    con = sqlite3.connect(str(db))
+    con.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+        "ev_quidel", "acquisition", "completed", "QuidelOrtho 收购 the issued share capital", quote,
+        "2026-04-17", "day", 0.8, 0.55, "sec_edgar",
+        json.dumps([_entity("QuidelOrtho", "acquirer"),
+                    _entity("the issued share capital", "target", "the issued share capital of LEX Diagnostics Limited")],
+                   ensure_ascii=False),
+        _evidence(quote), "2026-05-01", "2026-12-06T06:58:56+00:00",
+    ))
+    con.commit()
+    con.close()
+    result = repair.run(db)
+    assert result["candidates"] == 3 and result["excluded"]["ungrounded_party"] == 0
+    change = next(item for item in result["changes"] if item["event_id"] == "ev_quidel")
+    assert change["title_after"] == "QuidelOrtho 收购 LEX Diagnostics Limited"
+    assert ("QuidelOrtho" not in quote) and ("LEX Diagnostics Limited" in quote)
+    assert [(item["role"], item["name"]) for item in change["new_entities"]] == [
+        ("acquirer", "QuidelOrtho"), ("target", "LEX Diagnostics Limited")]
+
+
 def test_apply_updates_only_title_entities_timestamp_with_backup_and_is_idempotent(tmp_path):
     db = tmp_path / "radar.db"
     _db(db)

@@ -118,13 +118,26 @@ def _clean_target(raw: str) -> str:
     # 股份/权益短语：`the remaining shares of X`、`all outstanding shares of X`、`the remaining 50 % interest of X`、
     # `the stock of X`。抽出来的是短语不是公司名，所以取 of/in 之后的实体；取不出来就把整条丢掉（返回空），
     # 而不是把 "the stock" 当成一家公司——那是把噪声写进情报库。
-    shares = re.match(
-        r"(?:all\s+(?:of\s+the\s+)?)?(?:the\s+)?(?:remaining\s+|outstanding\s+)*(?:[\d.]+\s*%\s+)?"
-        r"(?:shares|stake|stock|equity interests?|(?:membership|ownership)\s+interests?|interest|equity)\s+(?:of|in)\s+(.+)$", text, re.IGNORECASE)
+    # Measured production SEC acquisitions 2026-12-30: issued share capital and
+    # noncontrolling/its remaining interests are also ownership descriptions,
+    # not target names.  Keep the entity after of/in and trim only explicit
+    # trailing legal prose or a cash amount, never ordinary words such as
+    # "of" / "for" inside a company name.
+    interest_prefix = (
+        r"(?:all\s+(?:of\s+(?:the\s+|its\s+)?)?)?(?:the\s+|its\s+)?(?:entire\s+)?"
+        r"(?:remaining\s+|outstanding\s+)*(?:noncontrolling\s+)?(?:[\d.]+\s*%\s+)?"
+    )
+    interest_kind = (
+        r"(?:shares|stake|stock|equity interests?|(?:membership|ownership)\s+interests?|"
+        r"(?:issued\s+)?share\s+capital|interest|equity)"
+    )
+    shares = re.match(interest_prefix + interest_kind + r"\s+(?:of|in)\s+(.+)$", text, re.IGNORECASE)
     if shares:
-        return shares.group(1).strip(" ,.;:")
-    if re.match(r"^(?:the\s+)?(?:remaining\s+|outstanding\s+)*(?:[\d.]+\s*%\s+)?"
-                r"(?:shares|stake|stock|equity interests?|(?:membership|ownership)\s+interests?|interest|equity)$", text, re.IGNORECASE):
+        name = shares.group(1).strip(" ,.;:")
+        name = re.split(r"\s+(?:pursuant|as part of|subject to|which|that)\b", name, maxsplit=1)[0]
+        name = re.split(r"\s+for\s+\$", name, maxsplit=1)[0]
+        return name.strip(" ,.;:")
+    if re.match(r"^" + interest_prefix + interest_kind + r"$", text, re.IGNORECASE):
         return ""
     head = _STOP.split(text, maxsplit=1)[0]
     # A trailing hedge ("pursuant to", "as part of") never belongs to a company name.
