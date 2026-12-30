@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+from types import SimpleNamespace
 
 import pytest
 
@@ -118,3 +119,28 @@ def test_apply_updates_only_subject_entities_with_backup_and_is_idempotent(tmp_p
     assert not second_backup.exists()
     with pytest.raises(FileExistsError):
         repair.run(db, apply=True, backup=backup)
+
+
+def test_low_disk_refuses_backup_before_creating_anything_while_dry_run_still_reports(tmp_path, monkeypatch):
+    db = tmp_path / "radar.db"
+    _db(db)
+    before = _sha(db)
+    estimate = db.stat().st_size
+    available = estimate + repair.MIN_FREE_RESERVE_BYTES - 1
+    monkeypatch.setattr(repair.shutil, "disk_usage", lambda _path: SimpleNamespace(free=available))
+
+    dry = repair.run(db)
+    assert dry["mode"] == "dry-run" and dry["candidates"] == 4 and dry["db_written"] is False
+    space = dry["space_preflight"]
+    assert space["estimated_backup_bytes"] == estimate
+    assert space["min_free_reserve_bytes"] == 2 * 1024 ** 3
+    assert space["available_bytes"] == available
+    assert space["required_free_bytes"] == estimate + repair.MIN_FREE_RESERVE_BYTES
+    assert space["sufficient"] is False
+
+    backup = tmp_path / "would-need-new-dir" / "backup.db"
+    with pytest.raises(RuntimeError, match="insufficient free space for complete backup plus reserve"):
+        repair.run(db, apply=True, backup=backup)
+    assert not backup.exists()
+    assert not backup.parent.exists()
+    assert _sha(db) == before
