@@ -442,7 +442,16 @@ def _unreadable_clause_reason(clause: str) -> str:
     * long runs of single letters separated by spaces (a broken glyph map);
     * font separators glued to several words (the +29-shift family before decoding, e.g. ``=WITH``);
     * two or more distinct common English words recalled by reversing +29 on clause tokens, catching
-      mixed clauses such as K260664 where a shifted fragment follows readable-looking values.
+      mixed clauses such as K260664 where a shifted fragment follows readable-looking values;
+    * substitution-coded word fragments: broken PDF maps can turn letters into digits and punctuation,
+      leaving very short alphabetic runs with few vowels. K262765's later pages show this family: only
+      ``2`` is a readable parameter-looking value, in clauses such as ``iBp2 `2bmHiX``. The guard needs
+      at least five alphabetic runs, >=55% of them at most two letters, and vowels (including y) at most
+      26% of letters. It then requires either a backtick/brace marker from the broken glyph map, or the
+      extreme fragment-only shape (at least six runs, longest at most two letters, no unknown symbols)
+      with at least two question marks standing in for letters. The second arm deliberately excludes
+      ordinary compact dimensions/model codes (``137mm x125mm x 94mm JN - 163B``) and unit tables such
+      as ``M -130, M -180A:3J/cm 2 M -300`` that otherwise have the same fragment shape.
 
     Returns a reason, or ``""`` for clauses that pass. This is a display/extraction guard, not OCR recovery;
     decoded text should be supplied to the extractor whenever the source can be recovered.
@@ -469,6 +478,21 @@ def _unreadable_clause_reason(clause: str) -> str:
         return "garbled text: font-encoded word separators"
     if len(_shifted_font_words(text)) >= 2:
         return "garbled text: shifted-font words"
+    alpha_runs = re.findall(r"[A-Za-z]+", text)
+    if len(alpha_runs) >= 5:
+        short_fraction = sum(len(word) <= 2 for word in alpha_runs) / len(alpha_runs)
+        letters = "".join(alpha_runs).lower()
+        vowel_fraction = sum(ch in "aeiouy" for ch in letters) / len(letters)
+        if short_fraction >= 0.55 and vowel_fraction <= 0.26:
+            rare_glyph = any(ch in "`{}" for ch in text)
+            fragment_only = (
+                len(alpha_runs) >= 6
+                and max(len(word) for word in alpha_runs) <= 2
+                and noise == 0
+                and text.count("?") >= 2
+            )
+            if rare_glyph or fragment_only:
+                return "garbled text: substitution-coded word fragments"
     return ""
 
 
