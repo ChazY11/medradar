@@ -9549,7 +9549,7 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
     head = (f'<p class="verdict">{render_sentence("total", total=total)}'
             f'（{breakdown}）。'
             '这些不是失败清单：每条都能追到出处，只是正文被源方限流或拒绝，'
-            '或该记录本身只有前置信息。新建的记录在 round 148 之后带标题与日期，更早的只有标识符——'
+            '或该记录本身只有前置信息。较新的记录带有标题与日期，更早的只有标识符——'
             '补标题需要重新抓取，而那正是被挡住的那一步。</p>')
     legend = ""
     if by_status:

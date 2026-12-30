@@ -15,6 +15,7 @@ company finds hundreds. Each lane therefore reports what it searched and how muc
 
 from __future__ import annotations
 
+import html as _html
 import json
 from typing import Any, Mapping
 
@@ -41,6 +42,16 @@ def _trial_status_label(status: Any) -> str:
     except Exception:  # noqa: BLE001 - 标签表读不到就原样显示
         label = None
     return f"{label}（{text}）" if label else text
+
+
+def _display_text(value: Any) -> str:
+    """Decode HTML entities in stored display labels once; pages.esc still escapes markup afterwards.
+
+    Real CUA found udi_device brand names carrying numeric/named entities (&#8482;, &#174;, &trade;);
+    escaping them again printed the entity source literally. Unicoding known entities yields the
+    intended ®/™ glyphs, while any resulting markup characters are escaped by the page layer.
+    """
+    return str(_html.unescape(str(value)))
 
 
 def _like(text: str) -> str:
@@ -88,7 +99,7 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
                 for di, brand, company in store.conn.execute(
                         "SELECT di, brand_name, company_name FROM udi_device WHERE version_or_model = ? COLLATE NOCASE "
                         "OR di = ? OR labeler_duns = ? LIMIT ?", (identifier, identifier, identifier, sample)):
-                    id_rows.append({"title": str(brand or "（无品牌名）"),
+                    id_rows.append({"title": _display_text(brand or "（无品牌名）"),
                                     "extra": f"{company or ''} · DI {di}",
                                     "href": f"/device?q={_q(brand or '')}"})
             except Exception as error:  # noqa: BLE001 - identifier lookup is a bonus, not a requirement
@@ -157,7 +168,7 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
                     "SELECT di, brand_name, version_or_model, company_name FROM udi_device"
                     " WHERE brand_name LIKE ? OR version_or_model LIKE ? LIMIT ?",
                     (pattern, pattern, sample)):
-                model_rows.append({"title": str(brand or model or "（无品牌名）"),
+                model_rows.append({"title": _display_text(brand or model or "（无品牌名）"),
                                    "extra": f"{company or ''} · 型号 {model or ''} · DI {di}",
                                    "href": f"/device?q={_q(model or brand or '')}"})
         except Exception as error:  # noqa: BLE001
@@ -165,7 +176,7 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
 
         total = int(store.conn.execute(
             "SELECT COUNT(*) FROM udi_company WHERE company_name LIKE ?", (pattern,)).fetchone()[0])
-        rows = [{"title": str(name), "extra": f"{int(count or 0):,} 件器械",
+        rows = [{"title": _display_text(name), "extra": f"{int(count or 0):,} 件器械",
                  "href": f"/company?q={_q(name)}"}
                 for name, count in store.conn.execute(
                     "SELECT company_name, device_count FROM udi_company"
