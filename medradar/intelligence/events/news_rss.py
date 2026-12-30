@@ -179,6 +179,16 @@ _SUBJECT_PREDICATES = frozenset({
     "secures", "seeks", "selects", "signs", "starts", "submits", "unveils", "wins",
 })
 
+#: Press-release titles sometimes begin with a descriptor rather than a name:
+#: "Powered by MRP Introduces ...".  The lowercase connector proves the first
+#: token is not a complete subject; returning that fragment would create a
+#: person/company-like lead out of an adjective.
+_DESCRIPTIVE_OPENERS = frozenset({
+    "backed", "brought", "built", "designed", "developed", "distributed", "featured",
+    "leading", "manufactured", "powered", "presented", "sponsored", "trusted",
+})
+_DESCRIPTIVE_CONNECTORS = frozenset({"by", "for", "from", "to", "with"})
+
 
 def _headline_subject(title: str) -> str:
     """Conservative headline prefix: stop before the action, keep ``&`` in names.
@@ -199,22 +209,27 @@ def _headline_subject(title: str) -> str:
     words = title.split()
     if not words:
         return ""
+    first_word = words[0]
     first = _SUBJECT_TOKEN.match(words[0])
     if not first:
         return ""
     first_token, first_possessive = clean_token(first.group(0))
-    if first_possessive:
+    if first_possessive or first_word.endswith(":"):
         return first_token
+    if (len(words) > 1 and first_token.lower() in _DESCRIPTIVE_OPENERS
+            and words[1].rstrip(",;:!?").lower() in _DESCRIPTIVE_CONNECTORS):
+        return ""
     parts = [first_token]
     for raw in words[1:4]:
         token, possessive = clean_token(raw)
+        colon_boundary = raw.endswith(":")
         if token == "&":
             parts.append("&")
             continue
         if not re.fullmatch(r"[A-Z][\w&.\-'’]*", token) or token.lower() in _SUBJECT_PREDICATES:
             break
         parts.append(token)
-        if possessive:
+        if possessive or colon_boundary:
             break
     while parts and parts[-1] == "&":
         parts.pop()

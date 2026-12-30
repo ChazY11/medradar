@@ -27,9 +27,20 @@ from medradar.intelligence.events.news_rss import _headline_subject, lead_events
     ("Perspecta Launches Care Concierge", "Perspecta"),
     ("Lupeng Pharmaceutical Announces Publication of Rocbrutinib Review", "Lupeng Pharmaceutical"),
     ("Karmanos Partnership Offers Free Classes for Cancer Survivors", "Karmanos Partnership"),
+    ("Organ Donor Justice: Ways & Means Report Alleges Corruption", "Organ Donor Justice"),
+    ("Acme Corporation: Announces Next Phase of Its Programme", "Acme Corporation"),
 ])
 def test_subject_is_name_prefix_not_action_phrase(title, expected):
     assert _headline_subject(title) == expected
+
+
+@pytest.mark.parametrize("title", [
+    "Powered by MRP Introduces DARWIN RFX for Skin Tightening",
+    "Designed for Health Introduces a New Monitoring Platform",
+    "Trusted with Care Launches a Connected Device",
+])
+def test_descriptive_opener_is_not_returned_as_a_truncated_subject(title):
+    assert _headline_subject(title) == ""
 
 
 def test_ampersand_is_part_of_company_name_and_launches_is_not():
