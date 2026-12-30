@@ -107,3 +107,39 @@ def test_the_plain_report_prints_a_never_run_source_without_crashing(tmp_path: P
     connection.commit()
     connection.close()
     assert main(["--db", db]) == 0
+
+
+def _real_shaped_masked_ledger(path: Path) -> str:
+    """Live-shaped ledger where louder unrelated conditions used to hide the WARN branches."""
+    _ledger(path)
+    connection = sqlite3.connect(path)
+    old = (NOW - timedelta(days=60)).isoformat()
+    recent = (NOW - timedelta(days=1)).isoformat()
+    # Undeclared silent source (real news_medcity shape): must be neutralised when proving other branches.
+    connection.execute("INSERT INTO observation VALUES (?,?)", ("news_medcity", old))
+    connection.execute("INSERT INTO source_state VALUES (?,?,?,?,?,?)",
+                       ("news_medcity", "ENABLED", 12, (NOW - timedelta(days=20)).isoformat(), old, 1))
+    # Untracked observer (real epo_publication_server shape): observation with no source_state row.
+    connection.execute("INSERT INTO observation VALUES (?,?)", ("epo_publication_server", recent))
+    # Accepted events-only source (real hkex_news shape): PASS must never mask declared-silent WARN.
+    connection.execute("INSERT INTO intel_event VALUES (?,?)", ("hkex_news", "ev_hkex"))
+    connection.execute("INSERT INTO source_state VALUES (?,?,?,?,?,?)",
+                       ("hkex_news", "ENABLED", 0, NOW.isoformat(), (NOW - timedelta(days=30)).isoformat(), 1))
+    connection.commit()
+    connection.close()
+    return str(path)
+
+
+def test_each_warn_branch_is_proved_alone_and_names_its_own_reason(tmp_path: Path):
+    results = prove_verdicts(_real_shaped_masked_ledger(tmp_path / "radar.db"))
+    branches = {item["branch"]: item for item in results}
+    assert all(item["ok"] for item in results), results
+    declared = branches["DECLARED->WARN"]
+    assert declared["got"] == "WARN" and "draeger_official" in declared["detail"]
+    assert "silent and declared" in declared["detail"]
+    parked = branches["PARKED->WARN"]
+    assert parked["got"] == "WARN" and "gehealthcare_official" in parked["detail"]
+    assert "are parked" in parked["detail"]
+    silent = branches["SILENT->FAIL"]
+    assert "went silent without a declared reason" in silent["detail"]
+    assert branches["QUIET-UPSTREAM->not FAIL"]["got"] in ("PASS", "WARN")

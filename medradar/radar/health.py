@@ -533,17 +533,21 @@ def _source_throughput(ledger: ObservationLedger, now: datetime) -> dict[str, An
         return _check("source_throughput", WARN, SEVERITY_MINOR,
                       "; ".join(parts), events_only=unexplained_only, untracked=untracked,
                       sources=data["sources"])
+    # Round 218: a declared silence is a WARN and must outrank the informational PASS below.
+    # Measured 2026-12-31: with draeger_official declared-but-silent and real accepted events-only sources
+    # present, putting PASS first would say all sources supply while hiding the exemption. Severity wins:
+    # FAIL cases above, then WARN (parked/gaps/declared), then PASS.
+    if exempt:
+        detail = "; ".join(f"{source} ({KNOWN_SILENT[source]['reason']})" for source in exempt)
+        return _check("source_throughput", WARN, SEVERITY_MINOR,
+                      f"{data['sources']} source(s) checked; {len(exempt)} silent and declared: {detail}",
+                      exempt=exempt, sources=data["sources"])
     if accepted_only:
         # Reported, not warned: the doc states which sources these are and what the missing history costs.
         return _check("source_throughput", PASS, SEVERITY_MINOR,
                       f"{data['sources']} source(s) checked; {len(accepted_only)} write events only by design"
                       f" (immutable facts: {accepted_only})",
                       events_only_accepted=accepted_only, sources=data["sources"])
-    if exempt:
-        detail = "; ".join(f"{source} ({KNOWN_SILENT[source]['reason']})" for source in exempt)
-        return _check("source_throughput", WARN, SEVERITY_MINOR,
-                      f"{data['sources']} source(s) checked; {len(exempt)} silent and declared: {detail}",
-                      exempt=exempt, sources=data["sources"])
     return _check("source_throughput", PASS, SEVERITY_MAJOR,
                   f"All {data['sources']} source(s) are supplying within their own rhythm.",
                   sources=data["sources"])

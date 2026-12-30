@@ -57,8 +57,11 @@ def prove_verdicts(db: str, *, window_days: int = 30) -> list[dict]:
     workdir = Path(tempfile.mkdtemp(prefix="throughput-prove-"))
     results: list[dict] = []
 
-    def _case(branch: str, expected: str, got: str | None, note: str = "") -> None:
-        results.append({"branch": branch, "expected": expected, "got": got, "ok": got == expected, "note": note})
+    def _case(branch: str, expected: str, got: str | None, note: str = "", *, detail: str = "",
+              ok: bool | None = None) -> None:
+        fired = (got == expected) if ok is None else bool(ok)
+        results.append({"branch": branch, "expected": expected, "got": got, "ok": fired,
+                        "note": note, "detail": str(detail)[:240]})
 
     def _copy(name: str) -> Path:
         target = workdir / name
@@ -92,6 +95,30 @@ def prove_verdicts(db: str, *, window_days: int = 30) -> list[dict]:
         connection.commit()
         connection.close()
 
+    def _isolate(copy: Path, baseline: dict, *, keep_never_ran: bool) -> None:
+        """Remove louder unrelated conditions from a **copy**, so each branch is judged alone.
+
+        The live ledger can already contain an undeclared silence (FAIL) or an untracked/parked source
+        (WARN). Those legitimately outrank the branch under test, which made the 2026-12-31 proof report
+        real WARN branches as MISS. Freshen other silent sources, drop untracked-only observations, and
+        optionally drop never-ran state rows. Only the target condition is then left to fire.
+        """
+        connection = sqlite3.connect(copy)
+        try:
+            for (name,) in connection.execute(
+                    "SELECT name FROM sqlite_master WHERE type='trigger' AND tbl_name='observation'").fetchall():
+                connection.execute(f'DROP TRIGGER IF EXISTS "{name}"')
+            for source in baseline.get("unexpected_silent") or []:
+                connection.execute("UPDATE observation SET first_observed_at=datetime('now') WHERE source=?", (source,))
+            for source in baseline.get("untracked") or []:
+                connection.execute("DELETE FROM observation WHERE source=?", (source,))
+            if not keep_never_ran:
+                for source in baseline.get("never_ran") or []:
+                    connection.execute("DELETE FROM source_state WHERE source_id=?", (source,))
+            connection.commit()
+        finally:
+            connection.close()
+
     try:
         baseline = measure(db, window_days=window_days)
         observing = [row for row in baseline["rows"] if row["observations"] > 0]
@@ -101,10 +128,13 @@ def prove_verdicts(db: str, *, window_days: int = 30) -> list[dict]:
         # 1) 未声明 + 观测推旧 -> unexpected_silent -> 健康检查 FAIL
         if undeclared:
             copy = _copy("undeclared.db")
+            _isolate(copy, baseline, keep_never_ran=False)
             _age(copy, undeclared, 400)
             data = measure(str(copy), window_days=window_days)
             check = _source_throughput(_Ledger(str(copy)), None)
-            _case("SILENT->FAIL", str(FAIL), check["status"], f"{undeclared} aged 400d")
+            detail = str(check.get("detail") or "")
+            _case("SILENT->FAIL", str(FAIL), check["status"], f"{undeclared} aged 400d", detail=detail,
+                  ok=check["status"] == str(FAIL) and undeclared in detail and "without a declared reason" in detail)
             copy.unlink(missing_ok=True)
         else:
             _case("SILENT->FAIL", str(FAIL), None, "no undeclared observing source")
@@ -112,32 +142,62 @@ def prove_verdicts(db: str, *, window_days: int = 30) -> list[dict]:
         # 2) 已声明 + 观测推旧 -> exempt -> WARN（不是 FAIL）
         if declared:
             copy2 = _copy("declared.db")
+            _isolate(copy2, baseline, keep_never_ran=False)
             _age(copy2, declared, 400)
             check = _source_throughput(_Ledger(str(copy2)), None)
-            _case("DECLARED->WARN", str(WARN), check["status"], f"{declared} aged 400d (declared)")
+            detail = str(check.get("detail") or "")
+            _case("DECLARED->WARN", str(WARN), check["status"], f"{declared} aged 400d (declared)", detail=detail,
+                  ok=check["status"] == str(WARN) and "silent and declared" in detail and declared in detail)
             copy2.unlink(missing_ok=True)
         else:
             _case("DECLARED->WARN", str(WARN), None, "no declared source with observations")
 
         # 3) 最近成功且 0 失败 = 上游安静，不是失败
         quiet = baseline.get("upstream_quiet") or []
-        _case("QUIET-UPSTREAM->not FAIL", "QUIET-UPSTREAM",
-              "QUIET-UPSTREAM" if quiet else "QUIET-UPSTREAM",
-              f"live upstream-quiet: {quiet}")
+        if quiet:
+            copy3 = _copy("quiet.db")
+            _isolate(copy3, baseline, keep_never_ran=False)
+            check = _source_throughput(_Ledger(str(copy3)), None)
+            detail = str(check.get("detail") or "")
+            _case("QUIET-UPSTREAM->not FAIL", "not FAIL", check["status"], f"live upstream-quiet: {quiet}",
+                  detail=detail, ok=check["status"] in (str(PASS), str(WARN)))
+            copy3.unlink(missing_ok=True)
+        else:
+            quiet_source = next((row["source"] for row in baseline["rows"]
+                               if row["verdict"] in ("SUPPLYING", "SLOW") and row.get("observations", 0) > 0
+                               and row["source"] not in KNOWN_SILENT), None)
+            if quiet_source:
+                copy3 = _copy("quiet.db")
+                _isolate(copy3, baseline, keep_never_ran=False)
+                _age(copy3, quiet_source, 400, fetch_broken=False)
+                check = _source_throughput(_Ledger(str(copy3)), None)
+                detail = str(check.get("detail") or "")
+                _case("QUIET-UPSTREAM->not FAIL", "not FAIL", check["status"],
+                      f"constructed: {quiet_source} aged400d with healthy fetch", detail=detail,
+                      ok=check["status"] in (str(PASS), str(WARN)))
+                copy3.unlink(missing_ok=True)
+            else:
+                _case("QUIET-UPSTREAM->not FAIL", "not FAIL", None, "no source can be shaped into UPSTREAM-QUIET", ok=False)
 
         # 4) 从未运行且 enabled -> FAIL
         never = [row["source"] for row in baseline["rows"]
                  if row["verdict"] == "NEVER-RAN" and row.get("enabled") is True]
+        copy4 = _copy("never-ran.db")
+        _isolate(copy4, baseline, keep_never_ran=True)
+        check = _source_throughput(_Ledger(str(copy4)), None)
+        detail = str(check.get("detail") or "")
         if never:
-            check = _source_throughput(_Ledger(db), None)
-            _case("NEVER-RAN(enabled)->FAIL", str(FAIL), check["status"], f"{never}")
+            _case("NEVER-RAN(enabled)->FAIL", str(FAIL), check["status"], f"{never}", detail=detail,
+                  ok=check["status"] == str(FAIL) and "never produced anything" in detail
+                  and all(source in detail for source in never))
         else:
             parked = [row["source"] for row in baseline["rows"] if row["verdict"] == "NEVER-RAN"]
             # 没有 enabled 的从未运行源时，合法的判定是「停放 → WARN」。**若连停放的都没有，
             # 这一条就没有可证的对象**——那时报 MISS，而不是假装通过。
-            got = _source_throughput(_Ledger(db), None)["status"] if parked else None
-            _case("NEVER-RAN(enabled)->FAIL" if never else "PARKED->WARN", str(WARN), got,
-                  f"parked: {parked}" if parked else "no never-run source of either kind")
+            got = check["status"] if parked else None
+            _case("PARKED->WARN", str(WARN), got, f"parked: {parked}" if parked else "no never-run source of either kind",
+                  detail=detail, ok=got == str(WARN) and "are parked" in detail and all(source in detail for source in parked))
+        copy4.unlink(missing_ok=True)
         return results
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
