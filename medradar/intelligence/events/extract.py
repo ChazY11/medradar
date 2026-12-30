@@ -84,11 +84,31 @@ _ACCOUNTING_TARGET = re.compile(
     re.IGNORECASE,
 )
 _GENERIC_TARGETS = frozenset({"technology", "contracts", "contract", "by the company", "the company"})
+# "acquired from Life Molecular Imaging ..." names the seller in a prepositional phrase;
+# without the asset/rights it is not an acquisition target.  Likewise "by the Company"
+# is a passive-voice actor fragment.  Only reject a leading whole preposition.
+_PREPOSITIONAL_TARGET = re.compile(r"^(?:from|by|of|to|for|with|at|in|on)\s+", re.IGNORECASE)
+# Narrative heading that leaked into the third-party acquirer capture:
+# "Year ended March 31, 2024 Acquisition We acquired ...".  No real company starts
+# with these section labels in the measured corpus.
+_NARRATIVE_LEAD = re.compile(r"^(?:acquisitions?|purchases?|mergers?|dispositions?)\b", re.IGNORECASE)
+# Cash consideration following a stock/equity target: "the stock of Intelerad for
+# approximately $ 2,293 million".  Only trim a for-consideration clause that leads
+# into a currency amount, never an ordinary "for" inside a company name.
+_CONSIDERATION_TAIL = re.compile(
+    r"\s+for\s+(?:(?:approximately|about|up\s+to|total)\s+)*"
+    r"(?:(?:cash\s+)?consideration(?:\s+of)?\s+)?"
+    r"(?:(?:approximately|about|up\s+to|total)\s+)*"
+    r"(?:US\s*)?[$€£¥]\s*\d",
+    re.IGNORECASE,
+)
 
 
 def _is_non_entity_target(value: str) -> bool:
     text = re.sub(r"\s+", " ", str(value or "")).strip(" ,.;:")
-    return text.casefold() in _GENERIC_TARGETS or bool(_ACCOUNTING_TARGET.search(text))
+    return (text.casefold() in _GENERIC_TARGETS
+            or bool(_ACCOUNTING_TARGET.search(text))
+            or bool(_PREPOSITIONAL_TARGET.search(text)))
 
 
 def _norm_for_filer(value: str) -> str:
@@ -104,7 +124,7 @@ def _looks_like_prose(value: str) -> bool:
     # clause (kept for the later filer normalization); it is not this third-party path.
     if text[0].islower() and not re.search(r"\bwe\b", text, re.IGNORECASE):
         return True
-    if _PROSE_WORDS.search(text):
+    if _PROSE_WORDS.search(text) or _NARRATIVE_LEAD.search(text):
         return True
     # 公司名一般不超过 6 个词
     return len(text.split()) > 6
@@ -135,7 +155,7 @@ def _clean_target(raw: str) -> str:
     if shares:
         name = shares.group(1).strip(" ,.;:")
         name = re.split(r"\s+(?:pursuant|as part of|subject to|which|that)\b", name, maxsplit=1)[0]
-        name = re.split(r"\s+for\s+\$", name, maxsplit=1)[0]
+        name = _CONSIDERATION_TAIL.split(name, maxsplit=1)[0]
         return name.strip(" ,.;:")
     if re.match(r"^" + interest_prefix + interest_kind + r"$", text, re.IGNORECASE):
         return ""
