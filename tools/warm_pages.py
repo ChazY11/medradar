@@ -516,7 +516,15 @@ def main(argv: list[str] | None = None) -> int:
                         if outside_stop:
                             break
                     if pass_no == 0 or args.check:
-                        status, seconds, size = _safe_fetch(args.base, path, auth, args.timeout)
+                        # Round 225: --check verifies that the warm base is already there. Sending the
+                        # refresh header made it evict ops:base and time a fresh ~5-8s rebuild, so a
+                        # warm page was reported cold on every run. Opt out in check mode as later
+                        # warm passes do; if the cache is truly absent the reader still renders cold.
+                        if args.check:
+                            status, seconds, size = _safe_fetch(args.base, path, auth, args.timeout,
+                                                                ops_refresh=False)
+                        else:
+                            status, seconds, size = _safe_fetch(args.base, path, auth, args.timeout)
                     else:
                         # Later warm passes keep the throttle exemption but must hit the fresh base instead of
                         # forcing /ops to re-render again on every one of the six passes.
@@ -570,7 +578,8 @@ def main(argv: list[str] | None = None) -> int:
             time.sleep(1.5)
             still = []
             for row in slow:
-                status, seconds, size = fetch(args.base, row["path"], auth, args.timeout)
+                # The check re-measure must also read the warm base, never evict it for a second cold build.
+                status, seconds, size = fetch(args.base, row["path"], auth, args.timeout, ops_refresh=False)
                 row.update({"status": status, "seconds": round(seconds, 2), "bytes": size})
                 if seconds > PAGE_BUDGET.get(row["page"], args.budget):
                     still.append(row)
