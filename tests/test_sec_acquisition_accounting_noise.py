@@ -39,8 +39,11 @@ def test_financial_sentence_fragments_do_not_become_third_party_acquirers(text):
     assert _extract(text) == []
 
 
-def test_filer_clause_with_we_is_not_dropped_by_lowercase_guard():
-    assert _looks_like_prose("and effective December 31, 2023, we") is False
+def test_dated_lowercase_fragment_with_we_is_not_a_third_party_acquirer():
+    # Regression: this fragment used to pass the third-party guard merely
+    # because it contained "we", duplicating the second deal with the first
+    # deal's date. Pure first-person clauses are normalized before this guard.
+    assert _looks_like_prose("and effective December 31, 2023, we") is True
     keep = _extract("On October 16, 2023, Acme Holdings acquired 100 percent of Harbor Robotics Ltd.")[0]
     assert keep.entities[0].name == "Acme Holdings"
     assert keep.entities[1].name == "Harbor Robotics Ltd"

@@ -66,15 +66,20 @@ def test_narrative_heading_and_pronoun_do_not_become_an_acquirer_as_real_clause_
         "we acquired 100% of the outstanding shares of Beijing GKE Science & Technology Co."
     )
     events = _extract(summary, "GKE")
-    assert len(events) == 1
-    event = events[0]
+    assert len(events) == 2
+    first, event = events
+    assert first.title == "GKE 收购 100% GKE GmbH and SAL GmbH"
+    assert first.event_date == "2023-10-16"
+    assert first.status == "completed"
+    assert first.entities[0].name == "GKE"
+    assert first.entities[1].name == "GKE GmbH and SAL GmbH"
     assert event.title == "GKE 收购 100% Beijing GKE Science & Technology Co"
     assert event.event_date == "2023-12-31"
     assert event.status == "completed"
     assert event.entities[0].name == "GKE"
     assert event.entities[1].name == "Beijing GKE Science & Technology Co"
-    assert "Acquisition We" not in event.title
-    assert event.event_date not in {"2024-03-31", "2023-10-16"}
+    assert all("Acquisition We" not in item.title for item in events)
+    assert [item.event_date for item in events] == ["2023-10-16", "2023-12-31"]
     assert _looks_like_prose("Acquisition We") is True
     assert _looks_like_prose("Purchase We") is True
     assert _looks_like_prose("AbbVie Inc") is False
