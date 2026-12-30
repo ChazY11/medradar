@@ -1,11 +1,10 @@
-r"""A delivered outside reading must appear on /ops at once, not after the 300 s page cache.
+r"""A new outside reading must appear at once without invalidating the expensive /ops base page.
 
-Round 202. Production accepted real tc2 beacons and the public API returned `answering` immediately,
-while the cached /ops HTML still said no outside observation existed. `/ops` used a fixed `"ops"` key,
-so only a TTL expiry or process restart could show a newly written `outside_probe.json`. The beacon
-file identity (mtime_ns and size) now belongs in the key, exactly as a new daily brief does for `/`.
+Round 202 keyed the whole /ops render on outside_probe.json identity. That made fresh beacons visible
+but invalidated coverage/selfcheck/nightly/inventory work on every five-minute update, leaving /ops
+cold (real 7.2s). Round 206 caches the expensive base with a unique placeholder and injects only the
+small outside block after the cache lookup on every request.
 """
-
 from __future__ import annotations
 
 import json
@@ -35,66 +34,74 @@ def _write_beacon(directory: Path, observer: str, last_ms: int) -> Path:
     return path
 
 
-def test_missing_beacon_is_a_stable_key_and_a_present_one_carries_file_identity(tmp_path):
-    assert pages._outside_file_stamp(tmp_path) == "none"
-    assert pages._outside_file_stamp(tmp_path) == "none"
-    path = _write_beacon(tmp_path, "tc2-shaper", 321)
-    stat = path.stat()
-    stamp = pages._outside_file_stamp(tmp_path)
-    assert stamp == f"{stat.st_mtime_ns}:{stat.st_size}"
-    assert pages._outside_file_stamp(tmp_path) == stamp
-
-
-def test_env_fallback_resolves_the_same_beacon_for_the_key_and_the_reader(tmp_path, monkeypatch):
-    _write_beacon(tmp_path, "tc2-env", 777)
-    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
-    stamp = pages._outside_file_stamp()
-    assert stamp != "none"
-    assert pages._outside_file_stamp(".") == stamp
-    assert pages._outside_file_stamp(tmp_path) == stamp
-    html = pages._outside_block(".")
-    assert "tc2-env" in html and "777" in html
-
-
-def test_first_and_replaced_beacon_are_visible_without_waiting_for_ttl(tmp_path):
-    cache: dict = {}
-
-    def serve() -> str:
-        key = f"ops:outside={pages._outside_file_stamp(tmp_path)}"
-        return pages.single_flight(cache, key, pages.PAGE_TTL, lambda: pages._outside_block(tmp_path))
-
-    # The old defect: an unmeasured page is cached first, then the first beacon arrives.
-    assert "还没有站外持续观测" in serve()
+def test_injector_refreshes_first_and_replaced_beacon_on_the_same_base(tmp_path):
+    base = "<main>expensive</main>" + pages.OPS_OUTSIDE_SLOT + "<footer>end</footer>"
+    empty = pages._fill_ops_outside(base, tmp_path)
+    assert pages.OPS_OUTSIDE_SLOT not in empty and "还没有站外持续观测" in empty
     path = _write_beacon(tmp_path, "tc2-first", 111)
     first_stat = path.stat()
-    first_key = f"ops:outside={pages._outside_file_stamp(tmp_path)}"
-    first = serve()
-    assert "tc2-first" in first and "111" in first
-    assert len(cache) == 2  # none, then the first file identity
-
-    # Unchanged file still hits its own cache entry.
-    assert serve() == first
-    assert len(cache) == 2
-
-    # Atomic beacon replacements normally change mtime_ns. Pin a change even when the new JSON has
-    # exactly the same byte length, so size alone cannot be what refreshes the page.
+    first = pages._fill_ops_outside(base, tmp_path)
+    assert "tc2-first" in first and "111" in first and "<footer>end</footer>" in first
     path = _write_beacon(tmp_path, "tc2-other", 222)
     second_stat = path.stat()
     assert second_stat.st_size == first_stat.st_size
     bumped = first_stat.st_mtime_ns + 1_250_000
     os.utime(path, ns=(first_stat.st_atime_ns, bumped))
-    assert path.stat().st_mtime_ns == bumped
-    second_key = f"ops:outside={pages._outside_file_stamp(tmp_path)}"
-    assert second_key != first_key
-    second = serve()
-    assert "tc2-other" in second and "222" in second
-    assert len(cache) == 3  # new identity, without waiting for PAGE_TTL
+    second = pages._fill_ops_outside(base, tmp_path)
+    assert "tc2-other" in second and "tc2-first" not in second
+    assert pages.OPS_OUTSIDE_SLOT not in second and second.count("<footer>end</footer>") == 1
 
 
-def test_ops_route_no_longer_uses_a_fixed_cache_key():
+def test_cached_base_render_count_stays_one_while_real_readings_change_each_request(tmp_path):
+    cache: dict = {}
+    renders: list[int] = []
+
+    def serve() -> str:
+        def render_base() -> str:
+            renders.append(1)
+            return "<main>expensive base</main>" + pages.OPS_OUTSIDE_SLOT
+
+        base = pages.single_flight(cache, "ops:base", pages.PAGE_TTL, render_base)
+        return pages._fill_ops_outside(base, tmp_path)
+
+    assert "还没有站外持续观测" in serve()
+    assert len(renders) == 1 and list(cache) == ["ops:base"]
+    path = _write_beacon(tmp_path, "tc2-first", 123)
+    first_stat = path.stat()
+    assert "tc2-first" in serve()
+    assert "tc2-first" in serve()  # unchanged file / unchanged base still a cache hit
+    assert len(renders) == 1 and len(cache) == 1
+    _write_beacon(tmp_path, "tc2-other", 456)
+    assert path.stat().st_size == first_stat.st_size
+    os.utime(path, ns=(first_stat.st_atime_ns, first_stat.st_mtime_ns + 1_250_000))
+    latest = serve()
+    assert "tc2-other" in latest and "tc2-first" not in latest
+    # The expensive base was rendered once; only the small outside block changed for the new beacon.
+    assert len(renders) == 1 and len(cache) == 1
+
+
+def test_ops_route_uses_stable_base_cache_and_injects_outside_after_lookup():
     source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
-    assert 'cached("ops", PAGE_TTL' not in source
-    assert 'ops_key = f"ops:outside={_outside_file_stamp(radar_dir)}"' in source
-    assert "body = cached(ops_key, PAGE_TTL, render)" in source
-    # Each replacement drops older ops identities instead of retaining one rendered page per beacon.
-    assert 'stale_key.startswith("ops:outside=") and stale_key != ops_key' in source
+    assert 'body = cached("ops:base", PAGE_TTL, render)' in source
+    assert "body = _fill_ops_outside(body, radar_dir)" in source
+    assert "outside_html=OPS_OUTSIDE_SLOT)" in source
+    assert "_outside_file_stamp" not in source and "ops:outside=" not in source
+    lookup = source.index('body = cached("ops:base", PAGE_TTL, render)')
+    inject = source.index("body = _fill_ops_outside(body, radar_dir)")
+    assert lookup < inject
+
+
+def test_ops_page_leaves_slot_for_injection_when_called_by_the_cached_renderer(tmp_path):
+    rendered = pages.ops_page(data={}, outside_html=pages.OPS_OUTSIDE_SLOT)
+    assert rendered.count(pages.OPS_OUTSIDE_SLOT) == 1
+    assert "还没有站外持续观测" not in rendered
+    _write_beacon(tmp_path, "tc2-injected", 333)
+    filled = pages._fill_ops_outside(rendered, tmp_path)
+    assert pages.OPS_OUTSIDE_SLOT not in filled and "tc2-injected" in filled
+
+
+def test_ops_page_default_still_renders_outside_directly_from_environment(tmp_path, monkeypatch):
+    _write_beacon(tmp_path, "tc2-direct-default", 444)
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    rendered = pages.ops_page(data={})
+    assert "tc2-direct-default" in rendered and pages.OPS_OUTSIDE_SLOT not in rendered
