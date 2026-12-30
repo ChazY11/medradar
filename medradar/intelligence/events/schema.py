@@ -306,24 +306,40 @@ def link_deal_states(events: Iterable[Event]) -> list[Event]:
 
 
 def dedupe(events: Iterable[Event]) -> list[Event]:
-    """One event per identity, keeping the best-evidenced copy and merging its evidence.
+    """One event per identity, keeping the representative and merging unique evidence.
 
-    "Best" means: most evidence items, then highest confidence, then earliest `first_detected_at` - so a wire report of a deal does not replace the
-    filing that proves it, and the record still shows the first time we saw the thing.
+    Evidence identity is (url, location, quote): a repeated copy of the same proof
+    adds no information, while another paragraph/quote or another source URL is a
+    distinct proof and is retained. The first-seen timestamp is always the minimum
+    across duplicates. On equal confidence the earlier candidate stays as the
+    representative; a higher-confidence duplicate may supply the title/fields.
     """
+    def unique_evidence(items: Iterable[Evidence]) -> list[Evidence]:
+        unique: list[Evidence] = []
+        seen: set[tuple[str, str, str]] = set()
+        for item in items:
+            marker = (str(item.url or ""), str(item.location or ""), str(item.quote or ""))
+            if marker in seen:
+                continue
+            seen.add(marker)
+            unique.append(item)
+        return unique
+
     best: dict[str, Event] = {}
     for event in events:
         key = event.event_id
         current = best.get(key)
         if current is None:
+            event.evidence = unique_evidence(event.evidence)
             best[key] = event
             continue
-        current.evidence.extend(event.evidence)
-        if len(event.evidence) > len(current.evidence) or event.confidence > current.confidence:
-            merged = event
-            merged.evidence = current.evidence if len(current.evidence) >= len(event.evidence) else event.evidence
-            merged.first_detected_at = min(current.first_detected_at, event.first_detected_at)
-            best[key] = merged
+        merged_evidence = unique_evidence([*current.evidence, *event.evidence])
+        first_seen = min(current.first_detected_at, event.first_detected_at)
+        if event.confidence > current.confidence:
+            event.evidence = merged_evidence
+            event.first_detected_at = first_seen
+            best[key] = event
         else:
-            current.first_detected_at = min(current.first_detected_at, event.first_detected_at)
+            current.evidence = merged_evidence
+            current.first_detected_at = first_seen
     return list(best.values())
