@@ -1165,10 +1165,16 @@ def _run_research_task_with_retry(paths: Any, args: Any, task: dict[str, Any]) -
 
 
 def cmd_research_run(args) -> int:
-    """Claim and execute. One record per task, written whether or not the evidence was there."""
+    """Claim and execute. One record per task, written whether or not the evidence was there.
+
+    Return nonzero when a task fails and the batch stops early, so systemd and operators do not
+    mistake a partial pass for a completed one.  The queue report and final backlog are still
+    emitted before returning, in both text and JSON modes.  An empty queue is a successful pass.
+    """
     paths = radar_paths(args.data_dir)
     ensure_research_tables(paths.ledger)
     reports = []
+    failed = False
     for _ in range(max(0, int(args.limit))):
         claimed = research_queue.claim(str(paths.ledger), node_id=args.node)
         if not claimed.ok or not claimed.task:
@@ -1180,6 +1186,7 @@ def cmd_research_run(args) -> int:
             research_queue.report(str(paths.ledger), task_id=task["task_id"], node_id=args.node,
                                   ok=False, error=f"{type(error).__name__}: {error}"[:400])
             reports.append({"subject": task["subject"], "error": f"{type(error).__name__}: {error}"[:200]})
+            failed = True
             # Round 725. **Stop the batch on a failure.** `report(ok=False)` returns the task to PENDING, so the
             # next `claim()` hands back the same row - measured on production: one broken task consumed all three
             # attempts of a `--limit 3` batch and the other 19 tasks never ran. The failure is the batch's
@@ -1200,7 +1207,7 @@ def cmd_research_run(args) -> int:
                       f"证据 {row['evidence']} → {row['report_id']}")
         backlog = research_queue.backlog(str(paths.ledger))
         print(f"队列：{backlog.get('by_state', {})} · 活跃节点 {backlog.get('live_nodes')}")
-    return 0
+    return 1 if failed else 0
 
 
 def cmd_research_audit(args) -> int:

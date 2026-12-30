@@ -1,6 +1,7 @@
-"""A transient SQLite open/lock error must not park the rest of a research batch for 30 minutes."""
+"""SQLite retry boundaries and honest process exit status for a failed research batch."""
 from __future__ import annotations
 
+import json
 import sqlite3
 from types import SimpleNamespace
 
@@ -76,7 +77,7 @@ def test_non_transient_sqlite_error_keeps_fail_fast_and_is_not_retried(tmp_path,
 
     monkeypatch.setattr(cli, "event_research", broken_schema)
     monkeypatch.setattr(cli, "_RESEARCH_RETRY_DELAYS", (0.0, 0.0, 0.0))
-    assert cli.cmd_research_run(_args(tmp_path)) == 0
+    assert cli.cmd_research_run(_args(tmp_path)) == 1
     assert calls["n"] == 1
     task = _task(db)
     assert task["state"] == "PENDING" and task["attempts"] == 1
@@ -95,7 +96,7 @@ def test_persistent_transient_error_exhausts_only_short_retries_then_reports_pen
 
     monkeypatch.setattr(cli, "event_research", always_closed)
     monkeypatch.setattr(cli, "_RESEARCH_RETRY_DELAYS", (0.0, 0.0, 0.0))
-    assert cli.cmd_research_run(_args(tmp_path)) == 0
+    assert cli.cmd_research_run(_args(tmp_path)) == 1
     assert calls["n"] == 4, "one claimed attempt plus three short retries"
     task = _task(db)
     assert task["state"] == "PENDING" and task["attempts"] == 1
@@ -103,3 +104,24 @@ def test_persistent_transient_error_exhausts_only_short_retries_then_reports_pen
     out = capsys.readouterr().out
     assert out.count("SQLite瞬时错误，原任务退避重试") == 3
     assert "失败即停" in out
+
+
+def test_failed_research_run_json_still_emits_structured_result_and_nonzero_exit(tmp_path, monkeypatch, capsys):
+    db = _queued(tmp_path)
+
+    def broken_schema(*args, **kwargs):
+        raise sqlite3.OperationalError("no such column: definitely_missing")
+
+    monkeypatch.setattr(cli, "event_research", broken_schema)
+    monkeypatch.setattr(cli, "_RESEARCH_RETRY_DELAYS", (0.0, 0.0, 0.0))
+    args = _args(tmp_path)
+    args.json = True
+    assert cli.cmd_research_run(args) == 1
+    out = capsys.readouterr().out
+    assert "失败即停" in out
+    payload = json.loads(out[out.index("{"):])
+    assert payload["reports"] == [{"subject": "ev_retry",
+                                   "error": "OperationalError: no such column: definitely_missing"}]
+    assert payload["backlog"]["by_state"] == {"PENDING": 1}
+    task = _task(db)
+    assert task["state"] == "PENDING" and task["attempts"] == 1 and task["last_error"]
