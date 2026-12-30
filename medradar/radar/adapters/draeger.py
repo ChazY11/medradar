@@ -14,13 +14,13 @@ The adapter re-fetches only new or lastmod-changed pages, capped at ``max_new_pa
 
 from __future__ import annotations
 
-import html as html_module
 import re
 import xml.etree.ElementTree as ET
 from typing import Any
 
 from ..adapter import CollectContext
 from ..records import MappingResult, Page, RawRecord, Scope, normalize_moment
+from ._text import plain_text
 
 SITEMAP_URL = "https://www.draeger.com/en_uk/sitemap/NewsroomArticle.xml"
 TITLE_PATTERN = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
@@ -188,10 +188,5 @@ def _record_from_entry(entry: dict[str, Any], html: str) -> RawRecord:
 
 
 def _clean(value: str) -> str:
-    import html as html_module
-    import re
-
-    text = html_module.unescape(value or "")
-    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
-    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
-    return " ".join(text.split())
+    """Reader-facing text via the shared rule: entities decoded, inline markup kept whole."""
+    return plain_text(value)

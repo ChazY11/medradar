@@ -44,6 +44,7 @@ from ..records import (
     Scope,
     normalize_moment,
 )
+from ._text import plain_text
 
 DEFAULT_BASE = "https://api.fda.gov"
 #: openFDA refuses limit=1000 from an unidentified client (measured 2026-11-21:
@@ -78,14 +79,8 @@ _FIELDS_PMA = (
 
 
 def _plain(value: Any) -> str:
-    """Unescape entities, strip real HTML tags, remove zero-width and collapse spaces."""
-    import html
-    import re
-
-    text = html.unescape(str(value or ""))
-    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
-    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
-    return " ".join(text.split())
+    """Reader-facing text via the shared rule: entities decoded, inline markup kept whole."""
+    return plain_text(value)
 
 
 def _plain_payload(raw: Mapping[str, Any], fields: Sequence[str]) -> dict[str, Any]:
