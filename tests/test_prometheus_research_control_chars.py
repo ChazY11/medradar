@@ -43,3 +43,26 @@ def test_research_subject_title_and_ledger_identity_clean(tmp_path):
     assert "身份取自事件台账的 FDA 记录" in " ".join(by_id["identity"].facts)
     assert "\ufffd" not in " ".join(by_id["identity"].facts)
     assert "\x0e" not in " ".join(by_id["identity"].facts)
+
+
+def test_event_research_title_collapses_multiline_recall_layout_whitespace(tmp_path):
+    radar = tmp_path / "radar.db"
+    con = sqlite3.connect(radar)
+    con.execute(
+        "CREATE TABLE intel_event(event_id TEXT,event_type TEXT,status TEXT,title TEXT,summary TEXT,"
+        "event_date TEXT,first_detected_at TEXT,source_id TEXT,importance REAL,entities_json TEXT,"
+        "evidence_json TEXT,extra_json TEXT)"
+    )
+    title = "Boston Scientific 召回 Vercise DBS\r\nModel DB-7164\n  Neural Navigator"
+    con.execute(
+        "INSERT INTO intel_event VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+        ("ev_1", "safety_event", "active", title, "", "2026-12-01",
+         "2026-12-01T00:00:00+00:00", "openfda_recall", 0.8, "[]", "[]", "{}"),
+    )
+    con.commit()
+    con.close()
+    ref = tmp_path / "reference.db"
+    ref.touch()
+    record = event_research(radar, ref, "ev_1", title=title)
+    assert record.title == "Boston Scientific 召回 Vercise DBS Model DB-7164 Neural Navigator"
+    assert "\n" not in record.title and "\r" not in record.title

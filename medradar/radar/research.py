@@ -149,6 +149,16 @@ def _clean_control(value: Any) -> str:
     return "".join(out)
 
 
+def _clean_title(value: Any) -> str:
+    """Report titles are one display line; keep source wording but collapse layout whitespace.
+
+    Production 2026-12-31: 3,216 stored report titles contained raw LF/CR characters copied from
+    multiline FDA recall product names; 8 of the latest 25 were affected. Facts keep their structured
+    text; the report list title should not inherit source layout controls.
+    """
+    return " ".join(_clean_control(html.unescape(str(value or ""))).split())
+
+
 @dataclass
 class Section:
     """One section of a research record. `status` is the whole point: present/absent/unknown."""
@@ -900,7 +910,7 @@ def research_subject(radar_db: str | Path, reference_db: str | Path, subject: st
         if resolved_brand and (generic_title or "（人工重排）" in title):
             manual_suffix = "（人工重排）" if "（人工重排）" in title else ""
             report_title = f"{subject}：{resolved_brand}{manual_suffix}"
-        return ResearchRecord(subject=subject, title=_clean_control(report_title), sections=sections)
+        return ResearchRecord(subject=subject, title=_clean_title(report_title), sections=sections)
     finally:
         store.close()
         radar.close()
@@ -1055,7 +1065,7 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
         if row is None:
             sections = [_section("event", "事件事实", UNKNOWN, gap=f"事件台账里没有事件号 {event_id}")]
             sections.append(_open_questions(sections))
-            return ResearchRecord(subject=event_id, title=title or f"{event_id} 事件记录", sections=sections)
+            return ResearchRecord(subject=event_id, title=_clean_title(title or f"{event_id} 事件记录"), sections=sections)
         entities = _event_entities(row["entities_json"])
         entities = [entity for entity in entities
                     if not _looks_like_placeholder_entity(entity.get("name"))]
@@ -1280,7 +1290,7 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
         papers = _papers_section(store, None, company)
         sections = [event_section, entity_section, regulatory, safety, patents, papers]
         sections.append(_open_questions(sections))
-        return ResearchRecord(subject=event_id, title=_clean_control(html.unescape(title) if title else display_title), sections=sections)
+        return ResearchRecord(subject=event_id, title=_clean_title(title or display_title), sections=sections)
     finally:
         store.close()
         radar.close()
