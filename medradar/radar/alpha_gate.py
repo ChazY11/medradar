@@ -574,22 +574,22 @@ class AlphaGate:
             await self._plain(send, 404, b"Not Found\n", scope)
             return
         self_authenticated_post = method == "POST" and path in SELF_AUTHENTICATED_POSTS
-        if method not in SAFE_METHODS and not self_authenticated_post:
-            await self._plain(send, 405, b"Method Not Allowed\n", scope,
-                              extra_headers=((b"allow", b"GET, HEAD"),))
-            return
         if self_authenticated_post:
             # The beacon endpoint itself requires X-Medradar-Beacon == the shared
             # secret (503 when unset, 403 when wrong). Do not require a human
             # Basic login for a machine observer, but keep one global rate gate.
-            wait = self.request_limiter.check(address)
-            if wait > 0:
+            beacon_delay = self.request_limiter.check(address)
+            if beacon_delay > 0:
                 LOGGER.warning("public entry rate limited address=%s path=%s retry_after=%.0fs",
-                               address, path, wait)
+                               address, path, beacon_delay)
                 await self._plain(send, 429, b"Too Many Requests\n", scope,
-                                  extra_headers=((b"retry-after", str(int(wait) + 1).encode()),))
+                                  extra_headers=((b"retry-after", str(int(beacon_delay) + 1).encode()),))
                 return
             await self.app(scope, receive, self._secured(send, scope))
+            return
+        if method not in SAFE_METHODS:
+            await self._plain(send, 405, b"Method Not Allowed\n", scope,
+                              extra_headers=((b"allow", b"GET, HEAD"),))
             return
 
         remaining = self.limiter.locked(address)
