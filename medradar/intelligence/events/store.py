@@ -123,9 +123,10 @@ class EventStore:
         if not allow_title_mismatch:
             require_title_names_subject(event.event_id, event.title, event.entities)
         payload = event.to_dict()
+        incoming_entities = json.dumps(payload["entities"], ensure_ascii=False)
         canonical = canonical_event_id(payload.get("extra") or {})
         select_existing = (
-            "SELECT event_id, first_detected_at, evidence_json, confidence, importance, "
+            "SELECT event_id, first_detected_at, entities_json, evidence_json, confidence, importance, "
             "content_signature, canonical_event_id, extra_json FROM intel_event WHERE "
         )
         existing = self.connection.execute(
@@ -220,6 +221,23 @@ class EventStore:
             confidence=max(float(existing["confidence"] or 0), float(payload["confidence"] or 0)),
             importance=max(float(existing["importance"] or 0), float(payload["importance"] or 0)))
         if signature_now == existing["content_signature"]:
+            try:
+                stored_entities = json.loads(existing["entities_json"] or "[]")
+            except (TypeError, ValueError):
+                stored_entities = None
+            # The content signature predates entity syncing.  If only the entity
+            # payload changed (e.g. an identifier/raw spelling was corrected for
+            # the same normalized party), this is still a real content update.
+            # Never report "verified" while retaining the old subject metadata.
+            if stored_entities != json.loads(incoming_entities):
+                corrected_canonical = canonical or str(existing["canonical_event_id"] or "")
+                self.connection.execute(
+                    "UPDATE intel_event SET entities_json=?, canonical_event_id=?, last_verified_at=?, updated_at=?"
+                    " WHERE event_id=?",
+                    (incoming_entities, corrected_canonical, now, now, payload["event_id"]),
+                )
+                self.connection.commit()
+                return "updated"
             if canonical and not str(existing["canonical_event_id"] or "").strip():
                 self.connection.execute(
                     "UPDATE intel_event SET last_verified_at=?, canonical_event_id=? WHERE event_id=?",
@@ -238,12 +256,12 @@ class EventStore:
             # 日期永远改不掉**。实测 TREO 召回（Z-0611-2027）被写成 2026-12-04（FDA 发布日），
             # 修好构造逻辑后重跑仍留旧值。与 round 160 对 source_published_at 的规则一致：
             # 本次读到的就是本事实，直接覆盖。
-            "UPDATE intel_event SET status=?, title=?, summary=?, event_date=?,"
+            "UPDATE intel_event SET status=?, title=?, summary=?, entities_json=?, event_date=?,"
             " source_published_at=CASE WHEN ? IS NULL THEN NULL ELSE ? END,"
             " discovery_phase=?, last_verified_at=?, confidence=?, importance=?, evidence_json=?, related_events_json=?,"
             " extra_json=?, updated_at=?, content_signature=?, canonical_event_id=? WHERE event_id=?",
             (
-                payload["status"], payload["title"], payload["summary"], payload["event_date"],
+                payload["status"], payload["title"], payload["summary"], incoming_entities, payload["event_date"],
                 payload["source_published_at"], payload["source_published_at"],
                 payload["discovery_phase"], now,
                 max(float(existing["confidence"] or 0), float(payload["confidence"] or 0)),
