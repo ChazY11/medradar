@@ -412,6 +412,12 @@ _SHIFTED_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9])[A-Za-z0-9\\]{2,}(?![A-Za-z0-9]
 #: scientific signs (``± × ° µ %``) are not treated as a stream unless they dominate the whole clause.
 _ENCODED_OPERATOR_CHARS = frozenset("=$%!&+@?><[]{}|~^`\\")
 _CAESAR3_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9])[A-Z]{3,}(?![A-Za-z0-9])")
+#: Non-ASCII glyphs that are normal in scientific specs, dimensions, fractions, names or typesetting.
+#: These are excluded when measuring a *local* corruption island.  In particular ``Ö`` is the broken-font
+#: multiplication surrogate in K260616's dimensions, ``Ø/½/¼`` are real wheel dimensions in K262556, and
+#: superscripts/ordinals/middle dots are normal units and brand names.  They remain counted by the older
+#: whole-clause noise rule exactly as before; this set only governs the localized detector below.
+_LOCAL_LEGIT_NONASCII = frozenset(_TECH_SYMBOLS) | frozenset("ØøÖ½¼¾²³¹ºª·’‘“”–—…¸")
 
 
 def _shifted_font_words(clause: str) -> set[str]:
@@ -450,6 +456,46 @@ def _caesar3_font_words(clause: str) -> list[str]:
         if len(decoded) >= 3 and decoded.isalpha() and decoded != token.lower() and decoded in _SHIFTED_FONT_WORDS:
             found.append(decoded)
     return found
+
+
+def _localized_symbol_noise_reason(text: str) -> str:
+    """Find a dense corrupt island inside an otherwise readable clause.
+
+    K253508 mixes readable tensile-strength rows with ``^ƚ v P Z Ĩ P ] v P H í ð DW``; K261293 appends
+    garbage contact/control glyphs after valid battery and operating-condition statements; K261740's
+    LED table contains the symbol stream ``# $ %&'(!&) "*``; K260356 prefixes its frequency with
+    ``î ô Ŭ, Ì``.  Whole-clause noise ratios are diluted by the readable parts and some islands have
+    fewer than eight bad glyphs.
+
+    A window is contiguous whitespace tokens with 20..220 non-space characters.  At least four hard
+    glyphs and a hard-glyph share of at least 8% identify the islands above.  Scientific signs,
+    dimension/fraction glyphs and typographic punctuation listed in ``_LOCAL_LEGIT_NONASCII`` are not
+    hard noise, so the legal symbols in K260616/K262556/K263313 stay readable.
+    """
+    tokens = str(text or "").split()
+    metrics: list[tuple[int, int]] = []
+    for token in tokens:
+        hard = 0
+        for ch in token:
+            if ch.isspace():
+                continue
+            if ord(ch) < 128:
+                if not ch.isalnum() and ch not in _CLAUSE_PUNCTUATION:
+                    hard += 1
+            elif ch not in _LOCAL_LEGIT_NONASCII:
+                hard += 1
+        metrics.append((len(token), hard))
+    for start in range(len(metrics)):
+        length = 0
+        hard_total = 0
+        for width, hard in metrics[start:]:
+            length += width
+            hard_total += hard
+            if length > 220:
+                break
+            if length >= 20 and hard_total >= 4 and hard_total / length >= 0.08:
+                return "garbled text: localized symbol corruption"
+    return ""
 
 
 def _unreadable_clause_reason(clause: str) -> str:
@@ -499,6 +545,12 @@ def _unreadable_clause_reason(clause: str) -> str:
       diluted by the prefix, but ten ``}`` glyphs identify the corrupt suffix. Single opening braces
       in ordinary punctuation (K260354) remain readable; no other accepted effective clause has five
       closing braces.
+    * dense local corruption islands inside mixed readable clauses: K253508's encoded tensile rows,
+      K261293's garbage footer after battery/operating values, K261740's LED symbol stream
+      ``# $ %&'(!&) "*`` and K260356's ``î ô Ŭ, Ì`` prefix. A whitespace-token window of 20..220
+      non-space chars needs at least four hard glyphs and an 8% hard-glyph share. Normal scientific
+      signs, dimensions/fractions (``Ø Ö ½ ¼ ² ³ º``), brand middle dots and curly punctuation are
+      excluded from hard noise, so legitimate symbol-heavy tables do not trigger.
 
     Returns a reason, or ``""`` for clauses that pass. This is a display/extraction guard, not OCR recovery;
     decoded text should be supplied to the extractor whenever the source can be recovered.
@@ -566,6 +618,9 @@ def _unreadable_clause_reason(clause: str) -> str:
         return "garbled text: +3 shifted-font words"
     if text.count("}") >= 5:
         return "garbled text: encoded brace fragments"
+    local = _localized_symbol_noise_reason(text)
+    if local:
+        return local
     return ""
 
 
