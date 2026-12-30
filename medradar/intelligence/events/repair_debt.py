@@ -17,14 +17,24 @@ rescan cannot honestly fill it and would otherwise force every scan forever.
 
 Measured production follow-up, 2026-12-30 08:49 CST: after the first forced
 NIH rescan healed 185 legacy rows, 106 derivable canonical blanks remained.
-Their observations still exist, but the current full `research.collect` does
-not emit them (device-title filter or per-project dedup), so a rescan can
-never touch those rows.  "Derivable" alone therefore overstates what a rescan
-can repair.  NIH debt now counts only blanks whose ``observation_id`` is in
-the current full scan's emitted set; the unreachable remainder is reported
-separately as ``rescan_unreachable_derivable_rows`` and belongs to the
-explicit canonical backfill tool.  Counting them as rescan debt made cadence
-force the NIH gate on every round forever.
+Reading them again on 2026-12-30 09:10 CST after PR2319 deployed showed two
+distinct reasons a rescan still cannot heal them:
+
+* 105 blanks already have a same-source stored winner with the *same*
+  canonical and the same observation id.  ``EventStore.upsert`` matches the
+  winner first, so the legacy duplicate is never visited; these belong to the
+  versioned dedupe/merge path, not to a discovery rescan;
+* 1 blank's observation is not emitted by the current full
+  ``research.collect`` at all (its project was superseded by another award
+  version with a different canonical).  It belongs to explicit canonical
+  backfill and must be retained as a distinct historical version.
+
+Counting either class as rescan debt makes cadence force the NIH gate every
+round forever.  A derivable blank is rescan-repairable only when it has no
+same-source stored canonical owner AND (for NIH) its observation is in the
+current full scan's emitted set.  The two non-rescan classes are disclosed as
+``canonical_duplicate_of_stored_winner_rows`` and
+``rescan_unreachable_derivable_rows`` respectively.
 """
 from __future__ import annotations
 
@@ -86,6 +96,7 @@ def inspect_repair_debt(store: str | Path, gate: str, *, timeout: float = 5.0) -
         "unreadable_evidence_rows": 0,
         "unreadable_extra_rows": 0,
         "rescan_unreachable_derivable_rows": 0,
+        "canonical_duplicate_of_stored_winner_rows": 0,
     }
     source_id = result["source_id"]
     if not source_id:
@@ -99,6 +110,14 @@ def inspect_repair_debt(store: str | Path, gate: str, *, timeout: float = 5.0) -
     rules: Counter[str] = Counter()
     affected: set[str] = set()
     try:
+        stored_canonical_owners = {
+            str(row[0]).strip()
+            for row in connection.execute(
+                "SELECT canonical_event_id FROM intel_event "
+                "WHERE source_id = ? AND canonical_event_id IS NOT NULL AND trim(canonical_event_id) <> ''",
+                (source_id,),
+            )
+        }
         rows = connection.execute(
             "SELECT event_id, evidence_json, source_published_at, extra_json, canonical_event_id "
             "FROM intel_event WHERE source_id = ? ORDER BY event_id",
@@ -130,7 +149,15 @@ def inspect_repair_debt(store: str | Path, gate: str, *, timeout: float = 5.0) -
                     rules[PATENT_MISSING_GRANT_DATE] += 1
                     affected.add(str(event_id))
 
-            if not _filled(stored_canonical) and canonical_event_id(extra):
+            derived_canonical = canonical_event_id(extra)
+            if not _filled(stored_canonical) and derived_canonical:
+                # The incoming event matches an existing nonblank canonical
+                # owner before any blank legacy duplicate.  A rescan verifies
+                # that winner and leaves this row alone: merging is the
+                # repair, not another scan.
+                if derived_canonical in stored_canonical_owners:
+                    result["canonical_duplicate_of_stored_winner_rows"] += 1
+                    continue
                 if gate == "nih_grants":
                     observation_id = str(extra.get("observation_id") or "").strip()
                     if observation_id not in reachable_observations:

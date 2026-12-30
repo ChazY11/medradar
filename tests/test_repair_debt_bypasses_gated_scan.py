@@ -13,6 +13,7 @@ from medradar.intelligence.events.repair_debt import (
     PATENT_MISSING_GRANT_DATE,
     inspect_repair_debt,
 )
+from medradar.intelligence.events.schema import canonical_event_id
 from tools.ops.source_cadence import main
 
 
@@ -98,6 +99,7 @@ def test_nih_probe_counts_derivable_canonical_but_not_undated_unknowns(tmp_path)
     assert report["repairable_rows"] == 1
     assert report["rules"] == {CANONICAL_BLANK_BUT_DERIVABLE: 1}
     assert report["rescan_unreachable_derivable_rows"] == 0
+    assert report["canonical_duplicate_of_stored_winner_rows"] == 0
     assert db.read_bytes() == before, "probe must stay read-only"
     assert inspect_repair_debt(db, "news_mdo")["repairable_rows"] == 0
 
@@ -128,7 +130,41 @@ def test_nih_probe_excludes_derivable_rows_a_full_rescan_never_emits(tmp_path):
     assert report["repairable_rows"] == 1
     assert report["rules"] == {CANONICAL_BLANK_BUT_DERIVABLE: 1}
     assert report["rescan_unreachable_derivable_rows"] == 2
+    assert report["canonical_duplicate_of_stored_winner_rows"] == 0
     assert db.read_bytes() == before
+
+
+def test_nih_probe_separates_blank_shadowed_by_same_canonical_stored_winner(tmp_path):
+    db = tmp_path / "radar.db"
+    _fixture(db)
+    derived = canonical_event_id({"project_num": "1ZIANS009423-07"})
+    con = sqlite3.connect(db)
+    con.execute("UPDATE intel_event SET canonical_event_id=? WHERE event_id='n_good'", (derived,))
+    con.commit()
+    con.close()
+    before = db.read_bytes()
+    report = inspect_repair_debt(db, "nih_grants")
+    assert report["rows_scanned"] == 2
+    assert report["repairable_rows"] == 0
+    assert report["rules"] == {}
+    assert report["rescan_unreachable_derivable_rows"] == 0
+    assert report["canonical_duplicate_of_stored_winner_rows"] == 1
+    assert db.read_bytes() == before
+
+
+def test_nih_gate_skips_when_only_blank_shadowed_by_stored_winner_remains(tmp_path, capsys):
+    db, config = _gate_env(tmp_path)
+    derived = canonical_event_id({"project_num": "1ZIANS009423-07"})
+    con = sqlite3.connect(db)
+    con.execute("UPDATE intel_event SET canonical_event_id=? WHERE event_id='n_good'", (derived,))
+    con.commit()
+    con.close()
+    assert main(["--base", str(tmp_path), "--gate", "nih_grants", "--config", str(config),
+                 "--store", str(db), "--repair-debt"]) == 3
+    entry = cadence.load(cadence.store_path(tmp_path))["nih_grants"]
+    assert (entry["round"], entry["last_decision"]) == (11, "skip")
+    assert "forced_reason" not in entry
+    assert "跳过" in capsys.readouterr().out
 
 
 def _gate_env(tmp_path):
