@@ -283,7 +283,10 @@ def extract_acquisitions(
                     # Recover that explicit subject before the generic prose guard; never invent one.
                     if (re.match(r"^(?:compared|versus|relative)\b", raw_acquirer.strip(), re.IGNORECASE)
                             and re.search(r"(?:^|[.,]\s*)(?:we|the company|our company|the registrant)\s*$",
-                                          raw_acquirer.strip(" ,"), re.IGNORECASE)):
+                                          raw_acquirer.strip(" ,"), re.IGNORECASE)
+                            and not re.search(
+                                r"\bin\s+connection\s+with\s+(?:our|the\s+company['’]s?)\s+(?:prior\s+)?acquisition\b",
+                                str(match.group("target") or ""), re.IGNORECASE)):
                         kind = "filer"
                         acquirer = acquirer_name
                         status = status_from_phrase(phrase)
