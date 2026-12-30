@@ -166,7 +166,43 @@ def _status(verb: str) -> str:
     return "announced"
 
 
-_SUBJECT = re.compile(r"^(?P<subject>[A-Za-z][\w&.\-]{1,}(?:\s+[A-Z][\w&.\-]*){0,3})")
+_SUBJECT_TOKEN = re.compile(r"[A-Za-z][\w&.\-]*")
+# Headline predicates are not part of the subject.  The old regex took the first
+# one to four capitalised words, so production leads such as
+# "Kelun-Biotech Announces NMPA Approval" and "Viatris Receives FDA Approval"
+# became subjects containing Announces/Receives and the following words.
+_SUBJECT_PREDICATES = frozenset({
+    "addresses", "adds", "announces", "appoints", "acquires", "begins", "brings",
+    "closes", "collaborates", "completes", "expects", "expands", "files", "gets",
+    "introduces", "joins", "launches", "names", "obtains", "offers", "opens",
+    "partners", "plans", "presents", "publishes", "raises", "receives", "reports",
+    "secures", "seeks", "selects", "signs", "starts", "submits", "unveils", "wins",
+})
+
+
+def _headline_subject(title: str) -> str:
+    """Conservative headline prefix: stop before the action, keep ``&`` in names.
+
+    This is deliberately only a lexical clue, not entity resolution.  Single
+    product/brand names and people can still look alike; the stored role stays
+    a media-lead subject with confidence0.30 and no identifier.
+    """
+    words = title.split()
+    if not words:
+        return ""
+    first = _SUBJECT_TOKEN.match(words[0])
+    if not first:
+        return ""
+    parts = [first.group(0)]
+    for raw in words[1:4]:
+        token = raw.rstrip(",;:!?")
+        if token == "&":
+            parts.append("&")
+            continue
+        if not re.fullmatch(r"[A-Z][\w&.\-]*", token) or token.lower() in _SUBJECT_PREDICATES:
+            break
+        parts.append(token)
+    return " ".join(parts).strip()
 
 #: 目标名后面的目的状语不属于公司名：「Lucid to expand medtech engineering」的 Lucid 才是标的。
 _TARGET_TAIL = re.compile(r"\s+(?:to|for|in|from|with|and|as|that|which)\s+.*$", re.IGNORECASE)
@@ -229,8 +265,7 @@ def lead_events(items: Iterable[dict], *, min_confidence: float = 0.0) -> list[E
             kind = "product_launch"
         if kind is None:
             continue
-        subject = _SUBJECT.match(title)
-        subject_name = subject.group("subject") if subject else ""
+        subject_name = _headline_subject(title)
         out.append(Event(
             event_type=kind,
             title=title[:180],
