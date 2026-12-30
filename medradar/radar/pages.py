@@ -4397,7 +4397,8 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
              radar_dir: Any = None,
              history: Mapping[str, Any] | None = None,
              precomputed: Sequence[Mapping[str, Any]] | None = None,
-             count_units: str = "") -> str:
+             count_units: str = "",
+             outside_html: str | None = None) -> str:
     """The state a maintainer needs, kept off the page a reader uses.
 
     `/sources` answers "what does this tool know, and what does it not" for a reader. Everything about whether the
@@ -4449,7 +4450,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_materialised_block(materialised)}
 {_source_line("reference_slim.db 的 materialised_at / <表名>")}
 {_probe_block(probe)}
-{_outside_block()}
+{_outside_block() if outside_html is None else outside_html}
 {_source_line("tools/store_probe.py 的最近一次运行（release 内的 probe 摘要）")}
 {_inventory_block(inventory or [])}
 {_source_line("对每份数据的 stat()，不打开任何文件")}
@@ -7412,29 +7413,19 @@ def _outside_verdict(state: Mapping[str, Any], age_minutes: float | None) -> str
     where = f'（{esc(failing)}）' if failing and state_name == "failing" else ""
     return f'<p class="small"><b>{esc(sentence)}</b>{where}</p>'
 
+#: Placeholder cached inside the expensive /ops base page. The small, per-request outside
+#: observation is injected after the cache lookup, so a new beacon refreshes at once without
+#: forcing coverage/selfcheck/nightly/inventory blocks to be recomputed for every beacon.
+OPS_OUTSIDE_SLOT = "<!--MEDRADAR_OUTSIDE_OBSERVATION-->"
+
+
 def _outside_probe_path(radar_dir: Any = None) -> Path | None:
-    """The beacon file, resolved identically for the reader and the ops cache key."""
+    """The beacon file, resolved identically for the reader and the per-request injector."""
     base = str(radar_dir or "").strip()
     if base in ("", "."):
         base = str(os.environ.get("MEDRADAR_RADAR_DIR") or "").strip()
     root = Path(base) if base and base != "." else None
     return root / "outside_probe.json" if root is not None else None
-
-
-def _outside_file_stamp(radar_dir: Any = None) -> str:
-    """Last on-disk beacon identity for a page cache that must notice new readings at once.
-
-    The beacon is written atomically, so its mtime_ns and size change with every replacement.
-    Missing or unreadable is its own stable key: the first beacon then gets a new key and renders.
-    """
-    path = _outside_probe_path(radar_dir)
-    if path is None:
-        return "none"
-    try:
-        stat = path.stat()
-    except OSError:
-        return "none"
-    return f"{stat.st_mtime_ns}:{stat.st_size}"
 
 
 def _outside_block(radar_dir: Any = None) -> str:
@@ -7519,6 +7510,11 @@ def _outside_block(radar_dir: Any = None) -> str:
         verdict += ('<p class="small">最近一轮未达标项：</p><ul class="small">'
                     + "".join(f'<li>{esc(item)}</li>' for item in issues) + '</ul>')
     return head + verdict + table
+
+
+def _fill_ops_outside(body: str, radar_dir: Any = None) -> str:
+    """Put the current outside reading into the cached base page, only once."""
+    return body.replace(OPS_OUTSIDE_SLOT, _outside_block(radar_dir), 1)
 
 
 def _entry_block(probe: Any = None, radar_dir: Any = None) -> str:
@@ -15292,17 +15288,16 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                             tunnel_history=_tunnel_rows(),
                             history=_ops_history_summary(),
                             radar_dir=getattr(service.paths, "radar", None),
-                            precomputed=precomputed)
+                            precomputed=precomputed,
+                            outside_html=OPS_OUTSIDE_SLOT)
 
         radar_dir = getattr(service.paths, "radar", None)
-        # A new beacon replaces outside_probe.json; its identity in the key makes /ops refresh
-        # at once instead of waiting up to PAGE_TTL for a cached page rendered before delivery.
-        ops_key = f"ops:outside={_outside_file_stamp(radar_dir)}"
-        # Do not keep one ~45KB render per five-minute beacon forever: replace the old identity.
-        for stale_key in tuple(cache):
-            if stale_key.startswith("ops:outside=") and stale_key != ops_key:
-                cache.pop(stale_key, None)
-        body = cached(ops_key, PAGE_TTL, render)
+        # Cache the expensive base page once per TTL. The outside observer updates every few minutes;
+        # keying the whole page on its file made every beacon recompute coverage/selfcheck/nightly and
+        # left /ops cold (7.2s real on 2026-12-31 02:02) even though only one small block changed.
+        body = cached("ops:base", PAGE_TTL, render)
+        # Refresh the small dynamic block on every request, immediately after a beacon is stored.
+        body = _fill_ops_outside(body, radar_dir)
         # Round 741 (EVOLUTION-002 R31). The objective function, on the page.
         #
         # R29 made the number reproducible and R30 made its clock correct; until now both lived in a CLI tool and
