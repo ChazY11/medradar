@@ -15,6 +15,14 @@ def _beacon(tmp_path, ns=BASE_NS):
     return path
 
 
+def test_default_wait_covers_full_observer_timer_phase_with_margin():
+    # 5min cadence +30s accuracy +15s random delay =345s max; from age>60 remainder <=285s.
+    assert warm_pages.WARM_OUTSIDE_WAIT_SECONDS == 330.0
+    assert warm_pages.WARM_OUTSIDE_START_MAX_AGE == 60.0
+    assert warm_pages.WARM_OUTSIDE_RUN_SECONDS == 180.0
+    assert warm_pages.WARM_OUTSIDE_WAIT_SECONDS > 345.0 - warm_pages.WARM_OUTSIDE_START_MAX_AGE
+
+
 def test_fresh_beacon_opens_the_warm_window_without_waiting(tmp_path):
     path = _beacon(tmp_path)
     baseline, reason = warm_pages.outside_window_wait(
