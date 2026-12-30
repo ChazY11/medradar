@@ -1,0 +1,140 @@
+"""Round111: historical off-topic dossiers are quarantined only with backup + explicit apply."""
+from __future__ import annotations
+
+import json
+import sqlite3
+
+import pytest
+
+from tools.ops import retire_offtopic_event_research as tool
+
+
+def _db(tmp_path):
+    path = tmp_path / "radar.db"
+    con = sqlite3.connect(path)
+    con.executescript("""
+    CREATE TABLE intel_event(event_id TEXT,source_id TEXT,event_type TEXT,title TEXT,summary TEXT);
+    CREATE TABLE research_task(task_id TEXT,kind TEXT,subject TEXT,state TEXT,label TEXT,result TEXT,
+      last_error TEXT,lease_owner TEXT,lease_until TEXT,updated_at TEXT);
+    CREATE TABLE research_report(report_id TEXT,kind TEXT,subject TEXT,task_id TEXT);
+    """)
+    events = [
+        ("ev_pharma", "ir_jnj", "product_launch",
+         "Johnson & Johnson receives FDA approval for TALVEY plus DARZALEX FASPRO",
+         "Phase 3 myeloma drug trial results; progression-free survival compared to standard of care"),
+        ("ev_noise", "news_prnews_health", "product_launch",
+         "Mutual of America Foundation Announces Winners of the 2026 Community Partnership Award", ""),
+        ("ev_orphan", "news_prnews_health", "licensing",
+         "Lifepro Expands Wellness Lineup With Lymphatic Drainage Drops", ""),
+        ("ev_monarch", "ir_jnj", "product_launch",
+         "Johnson & Johnson Launches MONARCH Platform for Urology",
+         "Integrated flexible robotic platform for endourology; endoscopic and percutaneous access"),
+        ("ev_contego", "news_prnews_health", "acquisition",
+         "Medtronic completes acquisition of Contego Medical, expanding leadership in carotid therapies", ""),
+        ("ev_recall", "openfda_recall", "safety_event", "Acme recalls a ventilator", ""),
+    ]
+    con.executemany("INSERT INTO intel_event VALUES(?,?,?,?,?)", events)
+    tasks = [
+        ("event_research:ev_pharma:live", "event_research", "ev_pharma", "DONE", "J&J drug", '{"report_id":"old"}', None, None, None, "old"),
+        ("event_research:ev_noise:live", "event_research", "ev_noise", "DONE", "partnership award", '{"report_id":"old"}', None, None, None, "old"),
+        ("event_research:ev_monarch:live", "event_research", "ev_monarch", "DONE", "MONARCH", '{"report_id":"keep"}', None, None, None, "old"),
+        ("event_research:ev_contego:live", "event_research", "ev_contego", "DONE", "Contego", '{"report_id":"keep"}', None, None, None, "old"),
+        ("event_research:ev_recall:live", "event_research", "ev_recall", "DONE", "recall", '{"report_id":"keep"}', None, None, None, "old"),
+        ("device_research:K260821:live", "device_research", "K260821", "DONE", "device", '{"report_id":"keep"}', None, None, None, "old"),
+    ]
+    con.executemany("INSERT INTO research_task VALUES(?,?,?,?,?,?,?,?,?,?)", tasks)
+    reports = [
+        ("event:ev_pharma:1", "event", "ev_pharma", "event_research:ev_pharma:live"),
+        ("event:ev_pharma:2", "event", "ev_pharma", None),
+        ("event:ev_noise:1", "event", "ev_noise", "event_research:ev_noise:live"),
+        ("event:ev_noise:2", "event", "ev_noise", None),
+        ("event:ev_orphan:1", "event", "ev_orphan", None),
+        ("event:ev_monarch:1", "event", "ev_monarch", "event_research:ev_monarch:live"),
+        ("event:ev_contego:1", "event", "ev_contego", "event_research:ev_contego:live"),
+        ("event:ev_recall:1", "event", "ev_recall", "event_research:ev_recall:live"),
+        ("device:K260821:1", "device", "K260821", "device_research:K260821:live"),
+        ("event:ev_monarch:1", "event", "ev_monarch", None),
+    ]
+    con.executemany("INSERT INTO research_report VALUES(?,?,?,?)", reports)
+    con.commit()
+    con.close()
+    return path
+
+
+def _counts(db):
+    con = sqlite3.connect(db)
+    try:
+        return {
+            "tasks": dict(con.execute("SELECT state,COUNT(*) FROM research_task GROUP BY state").fetchall()),
+            "reports": con.execute("SELECT COUNT(*) FROM research_report").fetchone()[0],
+            "remaining_subjects": [r[0] for r in con.execute("SELECT DISTINCT subject FROM research_report ORDER BY subject")],
+            "task_rows": con.execute("SELECT task_id,state,result,last_error FROM research_task ORDER BY task_id").fetchall(),
+        }
+    finally:
+        con.close()
+
+
+def test_default_plan_is_read_only_and_counts_tasks_and_all_event_report_snapshots(tmp_path):
+    db = _db(tmp_path)
+    before = _counts(db)
+    plan = tool.run(db)
+    assert plan["mode"] == "dry-run" and plan["db_written"] is False
+    assert plan["off_topic_events_detected"] == 3
+    assert plan["pending_tasks"] == 2 and plan["reports_to_delete"] == 5
+    assert plan["work_remaining"] is True
+    assert {x["event_id"] for x in plan["off_topic_events"]} == {"ev_pharma", "ev_noise", "ev_orphan"}
+    assert plan["reports_by_subject"] == {"ev_noise": 2, "ev_orphan": 1, "ev_pharma": 2}
+    assert _counts(db) == before
+    assert list(tmp_path.glob("*.db.bak")) == []
+
+
+def test_apply_requires_new_backup_path(tmp_path):
+    db = _db(tmp_path)
+    before = _counts(db)
+    with pytest.raises(ValueError, match="requires a new --backup"):
+        tool.run(db, apply=True)
+    with pytest.raises(ValueError, match="--backup requires --apply"):
+        tool.run(db, backup=tmp_path / "unused.db")
+    assert _counts(db) == before
+
+
+def test_apply_cancels_only_offtopic_tasks_and_preserves_device_controls(tmp_path):
+    db = _db(tmp_path)
+    before = _counts(db)
+    backup = tmp_path / "radar.before-retire.db"
+    result = tool.run(db, apply=True, backup=backup)
+    assert result["db_written"] is True and result["idempotent"] is True
+    assert (result["cancelled_tasks"], result["deleted_reports"]) == (2, 5)
+    assert result["backup_quick_check"] == result["db_quick_check"] == "ok"
+    after = _counts(db)
+    assert after["tasks"] == {"CANCELLED": 2, "DONE": 4}
+    assert after["reports"] == 5
+    assert after["remaining_subjects"] == ["K260821", "ev_contego", "ev_monarch", "ev_recall"]
+    rows = {r[0]: r[1:] for r in after["task_rows"]}
+    for task_id in ("event_research:ev_pharma:live", "event_research:ev_noise:live"):
+        assert rows[task_id] == ("CANCELLED", None, tool.REASON)
+    for task_id in ("event_research:ev_monarch:live", "event_research:ev_contego:live",
+                    "event_research:ev_recall:live", "device_research:K260821:live"):
+        assert rows[task_id] == ("DONE", '{"report_id":"keep"}', None)
+    # Backup is the immutable pre-apply version and contains every original task/report.
+    con = sqlite3.connect(backup)
+    try:
+        assert con.execute("SELECT COUNT(*) FROM research_report").fetchone()[0] == before["reports"]
+        assert dict(con.execute("SELECT state,COUNT(*) FROM research_task GROUP BY state").fetchall()) == {"DONE": 6}
+    finally:
+        con.close()
+
+
+def test_second_apply_is_noop_and_existing_backup_rejected(tmp_path):
+    db = _db(tmp_path)
+    used = tmp_path / "used.db"
+    tool.run(db, apply=True, backup=used)
+    with pytest.raises(FileExistsError, match="already exists"):
+        tool.run(db, apply=True, backup=used)
+    fresh = tmp_path / "should-not-exist.db"
+    second = tool.run(db, apply=True, backup=fresh)
+    assert second["db_written"] is False and second["work_remaining"] is False
+    assert second["pending_tasks"] == second["reports_to_delete"] == 0
+    assert not fresh.exists()
+    assert second["off_topic_events_detected"] == 3
+    assert second["cancelled_tasks_already"] == 2
