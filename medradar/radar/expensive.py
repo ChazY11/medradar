@@ -105,17 +105,27 @@ class Budget:
 SEARCH_BUDGET = Budget()
 
 
-def is_scanning_request(path: str, params: Mapping[str, str]) -> bool:
-    """Return whether a public request can run the full-registry device scan.
+def is_device_scan_request(path: str, params: Mapping[str, object]) -> bool:
+    """Whether this request names the full-registry device scan.
 
-    The /device page accepts both its documented ``query`` parameter and the
-    ``q`` alias that its own canonical links use.  Budget only the spelling
-    with ``query`` and a scraper can switch one character to avoid the tighter
-    scan budget.  Both spellings name the same scan and spend the same token.
-    Other pages (including /healthz) and an empty /device landing stay free.
+    Both spellings of the device page's query are the same scan: the
+    documented ``query`` and the ``q`` alias used by its canonical links.
+    The JSON router exposes the same synchronous work under
+    ``/api/radar/device`` (and its plain ``/view`` projection), so those
+    paths count too. Other routes and an empty /device landing stay free.
     """
-    if path.startswith("/device"):
-        return "q" in params or "query" in params
+    return path.startswith(("/device", "/api/radar/device")) and ("q" in params or "query" in params)
+
+
+def is_scanning_request(path: str, params: Mapping[str, object]) -> bool:
+    """Return whether a public request must spend a SEARCH_BUDGET token.
+
+    Device scans use either spelling above; the export route keeps its own
+    ``q`` budget.  This is the per-client token decision, not the per-worker
+    concurrency gate: /download belongs to ExportBudget and is not a device scan.
+    """
+    if is_device_scan_request(path, params):
+        return True
     return path == "/download" and "q" in params
 
 

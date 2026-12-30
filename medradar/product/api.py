@@ -628,6 +628,12 @@ def create_app(
     from .paper_lookup_budget import PaperLookupBudget, configured_paper_lookup_limit
 
     app.add_middleware(PaperLookupBudget, limit=configured_paper_lookup_limit())
+    # Round 163: distributed source addresses can each stay under the per-client scan budget
+    # and still occupy every blocking token with synchronous /device scans. Cap admitted scans
+    # per worker on the event loop; /healthz, exports and unrelated pages pass straight through.
+    from .device_scan_budget import DeviceScanBudget, configured_device_scan_limit
+
+    app.add_middleware(DeviceScanBudget, limit=configured_device_scan_limit())
     app.state.holder = holder
     # Round 449. **The masthead cache started empty, so it helped the second reader and not the first.**
     #
