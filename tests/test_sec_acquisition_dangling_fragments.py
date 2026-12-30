@@ -6,8 +6,9 @@ tails such as Intelerad "for approximately $ 2"):
 * Lantheus' acquired-from sentences named the seller in a leading "from ..." phrase;
   that phrase is not the asset or company acquired.
 * A GKE paragraph captured the section heading + pronoun as an acquirer
-  ("Acquisition We") and the fiscal period-end as the deal date. No event is better
-  than publishing that malformed event; genuine third-party deals must still extract.
+  ("Acquisition We") and the fiscal period-end as the deal date. That malformed event
+  must not be published; the later explicitly dated "effective ..., we acquired ..."
+  clause is a real acquisition and is recovered by the separate filer path.
 
 Measured production summaries are kept verbatim below. These are precision guards only;
 the raw evidence/quote is retained and no historical rows are mutated by extraction.
@@ -46,7 +47,7 @@ def test_prepositional_seller_phrase_is_not_an_acquisition_target():
     assert _is_non_entity_target("Fromage Medical Ltd") is False
 
 
-def test_narrative_heading_and_pronoun_do_not_become_an_acquirer_or_invented_deal_date():
+def test_narrative_heading_and_pronoun_do_not_become_an_acquirer_as_real_clause_is_recovered():
     summary = (
         "We generate Calibration Solutions sales through our direct sales personnel and through independent distributors. "
         "Corporate and Other Corporate and other consists of unallocated corporate expenses and other business activities. "
@@ -54,7 +55,16 @@ def test_narrative_heading_and_pronoun_do_not_become_an_acquirer_or_invented_dea
         "100% of the outstanding shares of GKE GmbH and SAL GmbH on October 16, 2023, and effective December 31, 2023, "
         "we acquired 100% of the outstanding shares of Beijing GKE Science & Technology Co."
     )
-    assert _extract(summary, "GKE") == []
+    events = _extract(summary, "GKE")
+    assert len(events) == 1
+    event = events[0]
+    assert event.title == "GKE 收购 100% Beijing GKE Science & Technology Co"
+    assert event.event_date == "2023-12-31"
+    assert event.status == "completed"
+    assert event.entities[0].name == "GKE"
+    assert event.entities[1].name == "Beijing GKE Science & Technology Co"
+    assert "Acquisition We" not in event.title
+    assert event.event_date not in {"2024-03-31", "2023-10-16"}
     assert _looks_like_prose("Acquisition We") is True
     assert _looks_like_prose("Purchase We") is True
     assert _looks_like_prose("AbbVie Inc") is False
