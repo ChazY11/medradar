@@ -1293,7 +1293,7 @@ def refresh_reports(radar_db: str | Path, reference_db: str | Path, *,
     """
     ensure_research_tables(radar_db)
     from .event_focus import (FOCUS_OFF_TOPIC, GENERIC_NEWSWIRE_SOURCES, MIXED_FOCUS_SOURCES,
-                              classify_event, device_signal, requires_device_signal)
+                              classify_event, requires_device_signal)
 
     connection = sqlite3.connect(str(radar_db), timeout=30)
     connection.row_factory = sqlite3.Row
@@ -1314,8 +1314,7 @@ def refresh_reports(radar_db: str | Path, reference_db: str | Path, *,
             for item in gated:
                 if not requires_device_signal(item["source_id"]):
                     continue
-                text = f"{item['title'] or ''} {item['summary'] or ''}".lower()
-                if not device_signal(text):
+                if classify_event(dict(item))["focus"] == FOCUS_OFF_TOPIC:
                     off_topic.add(str(item["event_id"]))
             # SEC EDGAR acquisitions are normally curated, but explicit biopharma-only wording
             # (J&J/Halda, Ambrx, ...) and malformed "by the Company" targets must not consume
