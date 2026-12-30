@@ -15,7 +15,7 @@ from typing import Any
 #: strategy/M&A.  Terms are deliberately device/technical signals, not generic "health"/"medical" words.
 DEVICE_SIGNAL_TERMS = (
     "medical device", "medtech", "med-tech", "510(k)", "ce mark", "fda clearance", "fda cleared",
-    "pma approval", "catheter", "stent", "implant", "embolic", "atherectomy",
+    "pma approval", "catheter", "stent", "implant", "embolic", "atherectomy", "carotid",
     "robotic", "endoscop", "imaging", "ultrasound", "monitor", "ventilator", "anaesthes", "anesthes",
     "respirat", "dialysis", "infusion", "pacemaker", "defibrillator", "electrophysiolog", "ablation",
     "orthopedic", "orthopaedic", "prosthes", "biopsy", "glucose", "coagulation", "diagnostic test",
@@ -34,6 +34,13 @@ GENERIC_NEWSWIRE_SOURCES = (
     "news_prnews_health", "news_prnews_business", "news_businesswire", "news_globenewswire",
 )
 
+#: Corporate IR feeds whose releases mix medical devices with unrelated businesses.  Measured in
+#: production on 2026-12-30: ir_jnj had three automatic event-research tasks; two were oncology
+#: drug approvals (TALVEY/DARZALEX) that received device dossiers with unrelated J&J device PMA/MDR
+#: background.  The third, MONARCH urology, names a robotic/endoscopic platform and must pass.
+#: Pure device feeds (ir_abbott/ir_boston*/ir_medtronic current records) stay on the curated path.
+MIXED_FOCUS_SOURCES = ("ir_jnj",)
+
 FOCUS_CORE = "core"
 FOCUS_OFF_TOPIC = "off_topic"
 
@@ -47,27 +54,49 @@ def is_generic_newswire(source_id: str) -> bool:
     return source in GENERIC_NEWSWIRE_SOURCES or source.startswith("news_prnews")
 
 
-def classify_event(event: dict[str, Any]) -> dict[str, str]:
-    """Return focus=core/off_topic and a short machine-readable reason.
+def is_mixed_focus_source(source_id: str) -> bool:
+    """A corporate feed that publishes both device news and unrelated healthcare/business news."""
+    return str(source_id or "").strip().lower() in MIXED_FOCUS_SOURCES
 
-    Only generic newswires are gated.  Curated sources (FDA/openFDA/MAUDE/SEC/CNINFO/MedTech Dive/
-MDO/health regulators and procurement) pass as core so a new or non-English source is not silently
-degraded by missing vocabulary.  A generic newswire item needs at least one device/technical signal
-in title+summary; otherwise it is off_topic and only lives in the secondary lane.
-    """
-    source = str(event.get("source_id") or event.get("source") or "")
-    text = " ".join(str(event.get(key) or "") for key in ("title", "summary")).lower()
-    if not is_generic_newswire(source):
-        return {"focus": FOCUS_CORE, "reason": "curated_source"}
+
+def requires_device_signal(source_id: str) -> bool:
+    """Whether title+summary must carry a device signal before this source counts as core."""
+    return is_generic_newswire(source_id) or is_mixed_focus_source(source_id)
+
+
+def device_signal(text: str) -> str:
+    """Return the device/technical term found in text, or an empty string."""
     import re as _re
+
+    haystack = str(text or "").lower()
     for term in DEVICE_SIGNAL_TERMS:
         # Word-start boundary: prevents short signals such as "hip" matching "partnership" and
         # "ct" matching arbitrary substrings. Longer stems intentionally allow suffixes
         # (catheter -> catheters, anesthes -> anesthesia/anesthesiology).
         suffix = r"(?![a-z0-9])" if len(term) <= 4 else ""
-        if _re.search(r"(?<![a-z0-9])" + _re.escape(term) + suffix, text):
-            return {"focus": FOCUS_CORE, "reason": f"device_signal:{term}"}
-    return {"focus": FOCUS_OFF_TOPIC, "reason": "generic_newswire_without_device_signal"}
+        if _re.search(r"(?<![a-z0-9])" + _re.escape(term) + suffix, haystack):
+            return term
+    return ""
+
+
+def classify_event(event: dict[str, Any]) -> dict[str, str]:
+    """Return focus=core/off_topic and a short machine-readable reason.
+
+    Generic newswires and mixed-topic corporate feeds need at least one device/technical signal in
+    title+summary; otherwise the item is off_topic and only lives in the secondary lane.  Curated
+    sources (FDA/openFDA/MAUDE/SEC/CNINFO/MedTech Dive/MDO/health regulators and procurement) pass
+    as core so a new or non-English source is not silently degraded by missing vocabulary.
+    """
+    source = str(event.get("source_id") or event.get("source") or "")
+    text = " ".join(str(event.get(key) or "") for key in ("title", "summary")).lower()
+    if not requires_device_signal(source):
+        return {"focus": FOCUS_CORE, "reason": "curated_source"}
+    term = device_signal(text)
+    if term:
+        return {"focus": FOCUS_CORE, "reason": f"device_signal:{term}"}
+    reason = ("mixed_focus_source_without_device_signal" if is_mixed_focus_source(source)
+              else "generic_newswire_without_device_signal")
+    return {"focus": FOCUS_OFF_TOPIC, "reason": reason}
 
 
 def sort_rank(event: dict[str, Any]) -> int:

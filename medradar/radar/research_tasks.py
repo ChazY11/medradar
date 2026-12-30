@@ -30,9 +30,10 @@ _SUBMISSION = re.compile(r"\b([KP]\d{6})\b")
 
 #: Generic health/business newswire events are only strategic-research candidates when they name a medical-device
 #: signal. Measured 2026-12-17: 60/80 strategic event reports came from news_prnews_health and about 49 of them
-#: were non-device noise (Ford/Red Cross, Tampa Bay Buccaneers, fertility financing, pharma licences). Other
-#: sources (SEC, HKEX, MedTech Dive, CNINFO) are curated enough to pass without a keyword test.
-from .event_focus import DEVICE_SIGNAL_TERMS
+#: were non-device noise (Ford/Red Cross, Tampa Bay Buccaneers, fertility financing, pharma licences).
+#: Mixed corporate feeds are gated too (ir_jnj retains device launches such as MONARCH but its drug
+#: approvals are off-topic).  Device/regulatory sources remain curated enough to pass without the test.
+from .event_focus import DEVICE_SIGNAL_TERMS, device_signal, requires_device_signal
 
 MEDTECH_DEVICE_TERMS = DEVICE_SIGNAL_TERMS
 
@@ -40,8 +41,10 @@ MEDTECH_DEVICE_TERMS = DEVICE_SIGNAL_TERMS
 def is_medtech_strategic_event(event: dict[str, Any]) -> bool:
     """Whether a strategic event is a medical-device signal worth an event_research task.
 
-    Only generic newswire events (news_prnews_health) need a keyword gate; other strategic sources are
-    accepted. The gate is a precision filter on candidates, never a claim that the event is about a device.
+    Generic newswires and mixed-topic corporate feeds (for example ir_jnj, which publishes both
+    oncology drug and device news) need a device keyword in title+summary.  Curated device/regulatory
+    sources remain accepted.  The gate is a precision filter on candidates, never a claim that every
+    accepted item is itself a device event.
     """
     # corporate_change is dominated by routine 8-K filings (importance 0.45); only material changes
     # (importance >= 0.5, measured 3/101 in 90 days on 2026-12-17) deserve a research record.
@@ -63,10 +66,10 @@ def is_medtech_strategic_event(event: dict[str, Any]) -> bool:
         project_num = str(extra.get("project_num") or "") if isinstance(extra, dict) else ""
         if re.match(r"^\d+ZI", project_num.strip(), re.I):
             return False
-    if source != "news_prnews_health":
+    if not requires_device_signal(source):
         return True
     text = f"{event.get('title') or ''} {event.get('summary') or ''}".lower()
-    return any(term in text for term in MEDTECH_DEVICE_TERMS)
+    return bool(device_signal(text))
 
 
 def _ro(path: str | Path) -> sqlite3.Connection:

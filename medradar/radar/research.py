@@ -1292,19 +1292,58 @@ def refresh_reports(radar_db: str | Path, reference_db: str | Path, *,
     save_report 写入新的 report_id，页面取最新一条，旧行保留可追溯。
     """
     ensure_research_tables(radar_db)
+    from .event_focus import (GENERIC_NEWSWIRE_SOURCES, MIXED_FOCUS_SOURCES, device_signal,
+                              requires_device_signal)
+
     connection = sqlite3.connect(str(radar_db), timeout=30)
     connection.row_factory = sqlite3.Row
     try:
+        # research-refresh predates the reader-facing focus gate and regenerated every stored
+        # subject.  A mixed-topic feed can therefore keep minting off-topic device dossiers after
+        # enqueue is fixed (production ir_jnj drug releases, measured 2026-12-30).  Exclude those
+        # event subjects before applying the rotation limit so they cannot consume refresh slots.
+        # Device subjects and curated device/regulatory sources are unaffected.
+        off_topic: set[str] = set()
+        try:
+            gated_sources = tuple(dict.fromkeys((*GENERIC_NEWSWIRE_SOURCES, *MIXED_FOCUS_SOURCES)))
+            marks = ",".join("?" for _ in gated_sources)
+            gated = connection.execute(
+                "SELECT event_id, source_id, title, summary FROM intel_event"
+                f" WHERE source_id LIKE 'news_prnews%' OR source_id IN ({marks})",
+                gated_sources).fetchall()
+            for item in gated:
+                if not requires_device_signal(item["source_id"]):
+                    continue
+                text = f"{item['title'] or ''} {item['summary'] or ''}".lower()
+                if not device_signal(text):
+                    off_topic.add(str(item["event_id"]))
+        except sqlite3.OperationalError as error:
+            # Older/offline fixtures may contain only research_* tables; there is nothing to gate.
+            # Any other SQLite failure must stay visible instead of silently disabling the gate.
+            if "no such table: intel_event" not in str(error).lower():
+                raise
+            off_topic = set()
         if subject:
-            rows = connection.execute(
-                "SELECT subject, title, kind FROM research_report WHERE subject = ? "
-                "ORDER BY generated_at DESC LIMIT 1", (subject,)).fetchall()
+            if subject in off_topic:
+                rows = []
+            else:
+                rows = connection.execute(
+                    "SELECT subject, title, kind FROM research_report WHERE subject = ? "
+                    "ORDER BY generated_at DESC LIMIT 1", (subject,)).fetchall()
         else:
+            exclude_sql = ""
+            params: list[Any] = []
+            if off_topic:
+                # Only event reports are gated; an identical string used as a device subject is not.
+                marks2 = ",".join("?" for _ in off_topic)
+                exclude_sql = f" AND NOT (r.kind = 'event' AND r.subject IN ({marks2}))"
+                params.extend(sorted(off_topic))
             order = "ASC" if oldest_first else "DESC"
+            params.append(int(limit))
             rows = connection.execute(
                 "SELECT subject, title, kind FROM research_report r WHERE generated_at = ("
                 " SELECT max(generated_at) FROM research_report s WHERE s.subject = r.subject)"
-                f" ORDER BY generated_at {order} LIMIT ?", (int(limit),)).fetchall()
+                + exclude_sql + f" ORDER BY generated_at {order} LIMIT ?", tuple(params)).fetchall()
     finally:
         connection.close()
     stats: dict[str, Any] = {"candidates": len(rows), "regenerated": 0, "failed": 0,
