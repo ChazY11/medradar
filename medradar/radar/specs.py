@@ -230,7 +230,21 @@ STATISTICS_MARKERS = (
     "confidence interval", "p =", "p<", "p <", "ci ", "odds ratio", "hazard ratio",
     "compared with", "versus", "vs.", "enrolled", "randomised", "randomized",
     "statistically", "mean", "median", "standard deviation", "follow-up", "adverse event",
+    # Clinical response/agreement tables and post-market outcome rates. These phrases describe
+    # study results, not physical device settings: K261143's response categories / concordance /
+    # weighted kappa, K254255's clinical-performance outputs, and K261444's readmission, reoperation,
+    # recurrence, transfusion and mortality rates.
+    "concordance", "kappa", "response category", "response criteria", "clinical performance",
+    "readmission", "reoperation", "recurrence", "mortality", "transfusion",
+    # Statistical association / model-evaluation tables: K262147 correlation/ICC and longitudinal
+    # matching rate, K261750 AUC change. "ci:" catches the unhyphenated table form already missed by "ci ".
+    "correlation", "matching rate", "auc change", "ci:",
 )
+
+#: A demographic table's ``mean ± SD`` is not an engineering tolerance. The ``±`` strong-spec bypass
+#: exists for accuracy/tolerance claims; it must not re-admit K262719's Sex/Age/Race/BMI percentages,
+#: which the ordinary "mean" statistics marker already identifies.
+_MEAN_SD_RE = re.compile(r"\bmean\s*(?:±|\+/-)\s*(?:sd|standard\s+deviation)\b", re.I)
 
 
 #: 第 359 轮。目录号/部件号标记：子句里出现它，说明这句话在念产品清单，
@@ -720,7 +734,10 @@ def extract_parameters(text: str, *, document: str = "",
         # "± 2 %" is a tolerance whether or not the same clause also says "accuracy". Without this
         # precedence a tolerance line is thrown away by the statistics filter, which lists
         # "accuracy" because diagnostic-accuracy studies quote it as an outcome.
-        strong_spec = any(mark in clause for mark in ("±", "+/-", "tolerance"))
+        strong_spec = (
+            any(mark in clause for mark in ("±", "+/-", "tolerance"))
+            and not _MEAN_SD_RE.search(clause)
+        )
         catalogue = bool(CATALOGUE_RE.search(clause))
         if not strong_spec and not catalogue and _is_clinical_statistics(clause):
             # A percentage with a p-value beside it is a result, not a specification.
