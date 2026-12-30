@@ -85,6 +85,36 @@ def test_an_opaque_record_id_still_pairs_through_the_url(tmp_path):
     assert "能对上底层观测 <b>1</b> 条" in html
 
 
+def test_every_unique_evidence_url_is_searched_not_only_first_200(tmp_path):
+    """2026-12-30: 202 unique bases existed; truncating to200 dropped two MHRA alerts.
+
+    The complete pool must be searched in bounded SQL batches, so URL number
+    201, 202, ... can pair just like URL number1.
+    """
+    connection = sqlite3.connect(tmp_path / "radar.db")
+    connection.executescript(
+        """
+        CREATE TABLE observation (source_record_id TEXT, source_url TEXT);
+        CREATE TABLE intel_event (event_type TEXT, evidence_json TEXT, title TEXT, source_id TEXT);
+        """
+    )
+    observations = []
+    events = []
+    for index in range(205):
+        url = f"https://www.gov.uk/drug-device-alerts/opaque-notice-{index:03d}"
+        observations.append((f"opaque-id-{index:03d}", url))
+        events.append(("safety_event", f'[{{"url": "{url}"}}]', f"Notice {index}", "mhra_alerts"))
+    connection.executemany("INSERT INTO observation VALUES (?,?)", observations)
+    connection.executemany("INSERT INTO intel_event VALUES (?,?,?,?)", events)
+    connection.commit()
+    connection.close()
+
+    html = _backing_block(tmp_path)
+    assert "安全事件 <b>205</b> 条" in html
+    assert "能对上底层观测 <b>205</b> 条" in html
+    assert "对不上 0 条" in html
+
+
 def test_the_block_counts_paired_and_unkeyed_separately(tmp_path):
     _ledger(tmp_path)
     html = _backing_block(tmp_path)
