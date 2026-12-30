@@ -134,6 +134,32 @@ def test_changed_target_grounded_while_unchanged_normalized_filer_anchor_is_not_
         ("acquirer", "QuidelOrtho"), ("target", "LEX Diagnostics Limited")]
 
 
+def test_zero_width_formatting_does_not_reject_grounded_rights_target(tmp_path):
+    db = tmp_path / "radar.db"
+    _db(db)
+    quote = ("Through the acquisition of QBT on October 4, 2023, Zomedica acquired all rights to the "
+             "TRUFORMA product line for both human and animal applications.")
+    summary = "\u200b We market diagnostic products for: \u200b - TSH \u200b " + quote
+    con = sqlite3.connect(str(db))
+    con.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+        "ev_zomedica_rights", "acquisition", "completed", "Zomedica 收购 all rights", summary,
+        "2023-10-04", "day", 0.8, 0.55, "sec_edgar",
+        json.dumps([_entity("Zomedica", "acquirer"),
+                    _entity("all rights", "target", "all rights to the TRUFORMA product line for both human and animal applications")],
+                   ensure_ascii=False),
+        _evidence(quote), "2026-03-16", "2026-12-06T06:58:56+00:00",
+    ))
+    con.commit()
+    con.close()
+    result = repair.run(db)
+    assert result["candidates"] == 3 and result["excluded"]["evidence_mismatch"] == 0
+    change = next(item for item in result["changes"] if item["event_id"] == "ev_zomedica_rights")
+    assert change["title_after"] == "Zomedica 收购 TRUFORMA product line"
+    assert [(item["role"], item["name"]) for item in change["new_entities"]] == [
+        ("acquirer", "Zomedica"), ("target", "TRUFORMA product line")]
+    assert "\u200b" in summary and "\u200b" not in quote
+
+
 def test_apply_updates_only_title_entities_timestamp_with_backup_and_is_idempotent(tmp_path):
     db = tmp_path / "radar.db"
     _db(db)

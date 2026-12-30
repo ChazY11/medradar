@@ -124,6 +124,28 @@ def _looks_like_prose(value: str) -> bool:
 def _clean_target(raw: str) -> str:
     """Trim trailing clauses a regex cannot tell apart from the name."""
     text = re.sub(r"\s+", " ", raw).strip(" ,.;:()")
+    # A right/licence grant names the asset or product line being acquired,
+    # not the generic words "all rights".  Keep the object after "to" and stop
+    # at ordinary scope/explanatory connectors (for/in/of/...) or a trailing
+    # legal hedge.  Measured production example: Zomedica acquired all rights
+    # to the TRUFORMA product line for both human and animal applications.
+    rights = re.match(
+        r"^(?:(?:all|the|certain|exclusive|global|worldwide|intellectual|property)\s+)*rights?\s+to\s+(.+)$",
+        text, re.IGNORECASE)
+    if rights:
+        asset = rights.group(1)
+        # Only explicit scope/use clauses are trailing metadata.  Do not split
+        # on ordinary of/in/for words inside a named product or platform.
+        asset = re.split(
+            r"\s+for\s+(?:both\b|use\b|human\b|animal\b|clinical\b|diagnostic\b|research\b|"
+            r"commercial\b|internal\b|educational\b|domestic\b)", asset, maxsplit=1, flags=re.IGNORECASE)[0]
+        asset = re.split(
+            r"\s+for\s+(?:(?:approximately|about|around|up\s+to|at\s+least|consideration|cash|total|of)\s+)*\$",
+            asset, maxsplit=1, flags=re.IGNORECASE)[0]
+        asset = re.split(r"\s+(?:pursuant|as part of|subject to|which|that)\b", asset, maxsplit=1)[0]
+        asset = re.sub(r"^the\s+", "", asset.strip(" ,.;:"), flags=re.IGNORECASE)
+        if len(asset) >= 3:
+            return asset
     # 「acquisition of the remaining shares of Bolt Medical」抽到的目标是 "the remaining shares"——那是个短语，不是公司。
     # 见到这种股份描述就取 of 之后的真实实体名；整句语义（买下剩余股份）仍记在 extra 里。
     # 股份/权益短语：`the remaining shares of X`、`all outstanding shares of X`、`the remaining 50 % interest of X`、
