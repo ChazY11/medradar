@@ -621,6 +621,13 @@ def create_app(
     from ..radar.export_budget import ExportBudget
 
     app.add_middleware(ExportBudget)
+    # Round96: /paper is synchronous and may wait on outbound enrichment. Keep
+    # its admitted requests from occupying every AnyIO blocking-thread token;
+    # excess paper lookups are refused on the event loop before sync dispatch.
+    # Other pages, including synchronous /ops, bypass this gate.
+    from .paper_lookup_budget import PaperLookupBudget, configured_paper_lookup_limit
+
+    app.add_middleware(PaperLookupBudget, limit=configured_paper_lookup_limit())
     app.state.holder = holder
     # Round 449. **The masthead cache started empty, so it helped the second reader and not the first.**
     #
