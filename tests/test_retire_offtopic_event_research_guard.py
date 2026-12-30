@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from types import SimpleNamespace
 
 import pytest
 
@@ -95,6 +96,15 @@ def test_apply_requires_new_backup_path(tmp_path):
         tool.run(db, apply=True)
     with pytest.raises(ValueError, match="--backup requires --apply"):
         tool.run(db, backup=tmp_path / "unused.db")
+    plan = tool.run(db)["plan_sha256"]
+    with pytest.raises(ValueError, match="expected-plan-sha256"):
+        tool.run(db, apply=True, backup=tmp_path / "unused.db")
+    with pytest.raises(ValueError, match="--expected-plan-sha256 requires --apply"):
+        tool.run(db, expected_plan_sha256=plan)
+    with pytest.raises(ValueError, match="must differ"):
+        tool.run(db, apply=True, backup=db, expected_plan_sha256=plan, reserve_bytes=0)
+    with pytest.raises(ValueError, match="non-negative"):
+        tool.run(db, reserve_bytes=-1)
     assert _counts(db) == before
 
 
@@ -102,10 +112,20 @@ def test_apply_cancels_only_offtopic_tasks_and_preserves_device_controls(tmp_pat
     db = _db(tmp_path)
     before = _counts(db)
     backup = tmp_path / "radar.before-retire.db"
-    result = tool.run(db, apply=True, backup=backup)
+    review = tool.run(db)
+    result = tool.run(
+        db, apply=True, backup=backup, expected_plan_sha256=review["plan_sha256"], reserve_bytes=0
+    )
     assert result["db_written"] is True and result["idempotent"] is True
     assert (result["cancelled_tasks"], result["deleted_reports"]) == (2, 5)
     assert result["backup_quick_check"] == result["db_quick_check"] == "ok"
+    assert result["plan_sha256"] == review["plan_sha256"]
+    assert result["second_pass_plan_sha256"] == tool.run(db)["plan_sha256"]
+    assert result["remaining_pending_tasks"] == result["remaining_reports"] == 0
+    assert result["work_remaining"] is False
+    assert result["space_required_bytes"] >= tool._database_bytes(db)
+    assert result["available_bytes"] >= result["space_required_bytes"]
+    assert result["space_sufficient"] is True
     after = _counts(db)
     assert after["tasks"] == {"CANCELLED": 2, "DONE": 4}
     assert after["reports"] == 5
@@ -128,16 +148,47 @@ def test_apply_cancels_only_offtopic_tasks_and_preserves_device_controls(tmp_pat
 def test_second_apply_is_noop_and_existing_backup_rejected(tmp_path):
     db = _db(tmp_path)
     used = tmp_path / "used.db"
-    tool.run(db, apply=True, backup=used)
+    reviewed = tool.run(db)["plan_sha256"]
+    tool.run(db, apply=True, backup=used, expected_plan_sha256=reviewed, reserve_bytes=0)
     with pytest.raises(FileExistsError, match="already exists"):
-        tool.run(db, apply=True, backup=used)
+        tool.run(db, apply=True, backup=used, expected_plan_sha256=reviewed, reserve_bytes=0)
     fresh = tmp_path / "should-not-exist.db"
-    second = tool.run(db, apply=True, backup=fresh)
+    after_plan = tool.run(db)["plan_sha256"]
+    assert after_plan != reviewed
+    second = tool.run(db, apply=True, backup=fresh, expected_plan_sha256=after_plan, reserve_bytes=0)
     assert second["db_written"] is False and second["work_remaining"] is False
     assert second["pending_tasks"] == second["reports_to_delete"] == 0
     assert not fresh.exists()
     assert second["off_topic_events_detected"] == 3
     assert second["cancelled_tasks_already"] == 2
+    assert second["idempotent"] is True
+    assert second["second_pass_plan_sha256"] == after_plan
+    assert second["db_quick_check"] == "ok"
+    clean_review = tool.run(db, reserve_bytes=10 ** 30)
+    assert clean_review["space_required_bytes"] == 0
+    assert clean_review["space_sufficient"] is True
+
+
+def test_apply_under_wal_still_backs_up_pre_apply_rows(tmp_path):
+    db = _db(tmp_path)
+    con = sqlite3.connect(db)
+    assert con.execute("PRAGMA journal_mode=WAL").fetchone()[0] == "wal"
+    con.commit()
+    con.close()
+    before = _counts(db)
+    reviewed = tool.run(db)["plan_sha256"]
+    backup = tmp_path / "wal-before-retire.db"
+
+    result = tool.run(
+        db, apply=True, backup=backup, expected_plan_sha256=reviewed, reserve_bytes=0
+    )
+
+    assert result["db_written"] is True and result["idempotent"] is True
+    assert result["work_remaining"] is False
+    assert result["backup_quick_check"] == result["db_quick_check"] == "ok"
+    backup_counts = _counts(backup)
+    assert backup_counts["tasks"] == before["tasks"] == {"DONE": 6}
+    assert backup_counts["reports"] == before["reports"]
 
 
 def test_sec_explicit_biopharma_and_malformed_target_are_retired_but_device_and_sparse_controls_kept(tmp_path):
@@ -177,7 +228,10 @@ def test_sec_explicit_biopharma_and_malformed_target_are_retired_but_device_and_
     con.commit()
     con.close()
     backup = tmp_path / "radar.before-sec-retire.db"
-    result = tool.run(db, apply=True, backup=backup)
+    reviewed = tool.run(db)["plan_sha256"]
+    result = tool.run(
+        db, apply=True, backup=backup, expected_plan_sha256=reviewed, reserve_bytes=0
+    )
     assert result["db_written"] is True and result["idempotent"] is True
     assert result["off_topic_events_detected"] == 5  # old generic/mixed3 + new explicit-SEC2
     assert (result["cancelled_tasks"], result["deleted_reports"]) == (4, 9)
@@ -190,3 +244,108 @@ def test_sec_explicit_biopharma_and_malformed_target_are_retired_but_device_and_
         assert rows[f"event_research:{subject}:live"] == ("DONE", '{"report_id":"keep"}', None)
         assert subject in after["remaining_subjects"]
     assert "ev_monarch" in after["remaining_subjects"] and "K260821" in after["remaining_subjects"]
+
+
+def test_plan_digest_is_deterministic_and_changes_with_actionable_work(tmp_path):
+    db = _db(tmp_path)
+    first = tool.run(db)
+    second = tool.run(db)
+    assert len(first["plan_sha256"]) == 64
+    assert first["plan_sha256"] == second["plan_sha256"]
+
+    con = sqlite3.connect(db)
+    con.execute(
+        "UPDATE research_task SET label=? WHERE task_id=?",
+        ("changed after review", "event_research:ev_noise:live"),
+    )
+    con.commit()
+    con.close()
+    changed = tool.run(db)
+    assert changed["pending_tasks"] == first["pending_tasks"]
+    assert changed["plan_sha256"] != first["plan_sha256"]
+
+
+def test_stale_plan_refuses_before_backup_or_update(tmp_path):
+    db = _db(tmp_path)
+    stale = tool.run(db)["plan_sha256"]
+    con = sqlite3.connect(db)
+    con.execute(
+        "INSERT INTO research_report VALUES(?,?,?,?)",
+        ("event:ev_orphan:late", "event", "ev_orphan", None),
+    )
+    con.commit()
+    con.close()
+    before = _counts(db)
+    backup = tmp_path / "must-not-exist.db"
+
+    with pytest.raises(ValueError, match="plan SHA-256 mismatch"):
+        tool.run(db, apply=True, backup=backup, expected_plan_sha256=stale, reserve_bytes=0)
+
+    assert _counts(db) == before
+    assert not backup.exists()
+
+
+def test_plan_change_between_dry_run_and_write_lock_refuses_before_backup(tmp_path, monkeypatch):
+    db = _db(tmp_path)
+    stale = tool.build_plan(db)
+    con = sqlite3.connect(db)
+    con.execute(
+        "INSERT INTO research_report VALUES(?,?,?,?)",
+        ("event:ev_orphan:race", "event", "ev_orphan", None),
+    )
+    con.commit()
+    con.close()
+    before = _counts(db)
+    backup = tmp_path / "race-must-not-exist.db"
+    # The already-reviewed read is stale, so only the in-transaction recomputation can catch the race.
+    monkeypatch.setattr(tool, "build_plan", lambda _db: stale)
+
+    with pytest.raises(ValueError, match="under write lock"):
+        tool.run(db, apply=True, backup=backup, expected_plan_sha256=stale["plan_sha256"], reserve_bytes=0)
+
+    assert _counts(db) == before
+    assert not backup.exists()
+
+
+def test_insufficient_backup_space_refuses_before_backup_or_update(tmp_path, monkeypatch):
+    db = _db(tmp_path)
+    reviewed = tool.run(db)["plan_sha256"]
+    before = _counts(db)
+    backup = tmp_path / "no-space.db"
+    monkeypatch.setattr(tool.shutil, "disk_usage", lambda _path: SimpleNamespace(free=0, total=1, used=1))
+
+    with pytest.raises(RuntimeError, match="insufficient backup space"):
+        tool.run(db, apply=True, backup=backup, expected_plan_sha256=reviewed, reserve_bytes=1024)
+
+    assert _counts(db) == before
+    assert not backup.exists()
+
+
+def test_dry_run_reports_insufficient_space_without_writing_or_raising(tmp_path):
+    db = _db(tmp_path)
+    before = _counts(db)
+    review = tool.run(db, reserve_bytes=10 ** 30)
+    assert review["db_written"] is False
+    assert review["space_sufficient"] is False
+    assert review["space_required_bytes"] == tool._database_bytes(db) + 10 ** 30
+    assert _counts(db) == before
+    assert list(tmp_path.glob("*.bak")) == []
+
+
+def test_cli_json_dry_run_exposes_plan_digest_and_apply_requires_it(tmp_path, capsys):
+    db = _db(tmp_path)
+    assert tool.main(["--radar-db", str(db), "--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["mode"] == "dry-run"
+    assert payload["pending_tasks"] == 2 and payload["reports_to_delete"] == 5
+    assert len(payload["plan_sha256"]) == 64
+    assert payload["space_required_bytes"] >= tool._database_bytes(db)
+    assert payload["available_bytes"] >= payload["space_required_bytes"]
+    assert payload["space_sufficient"] is True
+    assert payload["space_check_path"] == str(db.parent)
+    assert payload["idempotent"] is None
+
+    with pytest.raises(SystemExit) as error:
+        tool.main(["--radar-db", str(db), "--apply", "--backup", str(tmp_path / "missing-plan.db")])
+    assert error.value.code == 2
+    assert not (tmp_path / "missing-plan.db").exists()
