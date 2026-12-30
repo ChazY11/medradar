@@ -55,7 +55,10 @@ _ZH = re.compile(
 _LICENSING = re.compile(r"\b(licen[cs]e|licensing|partnership|collaborat|joint venture|distribution agreement)\b", re.I)
 _LAUNCH = re.compile(r"\b(launch(es|ed)?|clearance|approval|approved|510\(k\)|CE mark|FDA clears?)\b", re.I)
 _REGULATORY_MILESTONE = re.compile(
-    r"\b(?:clearance|cleared|approval|approved|510\(k\)|CE mark|FDA approves?|FDA clears?)\b", re.I
+    r"\b(?:clearance|approval|510\(k\)|CE mark)\b"
+    r"|\b(?:FDA|MHRA|EMA|Health Canada|CDSCO|TGA|PMDA)\s+(?:approves?|approved|clears?|cleared)\b"
+    r"|\b(?:approved|cleared)\s+by\s+(?:the\s+)?(?:FDA|MHRA|EMA|Health Canada|CDSCO|TGA|PMDA)\b",
+    re.I,
 )
 
 _COMPLETED = re.compile(r"completes?|closes?|completed|完成|交割", re.I)

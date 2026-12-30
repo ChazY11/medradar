@@ -76,3 +76,22 @@ def test_transaction_story_without_product_milestone_stays_licensing():
         "XtalPi and JW Holdings Launch Exclusive Commercial Partnership to Roll Out Physical AI Laboratories"
     )])[0]
     assert launch_partnership.event_type == "licensing"
+
+
+def test_editorial_about_already_cleared_devices_is_not_a_new_approval_lead():
+    # Natural news_mdo row inserted on 2026-12-31 02:50 CST. "cleared device" is an adjective in
+    # an adoption analysis, not a company receiving a new clearance. It must not mint an event.
+    assert lead_events([_item(
+        "The three tests that decide whether a cleared device gets used",
+        "While every medical device company celebrates clearances, some cleared devices never get used.",
+    )]) == []
+
+
+def test_explicit_regulator_or_passive_clearance_still_labels_a_product_milestone():
+    for title in (
+        "Acme Medical wins FDA approval for its next-generation catheter",
+        "Acme Medical announces its device cleared by the FDA for intracranial use",
+        "Health Canada clears Acme Medical's portable monitor",
+    ):
+        event = lead_events([_item(title)])[0]
+        assert event.event_type == "product_launch"
