@@ -112,7 +112,10 @@ _ACCOUNTING_TARGET = re.compile(
 )
 _GENERIC_TARGETS = frozenset({
     "technology", "contracts", "contract", "by the company", "the company",
-    "asset", "assets", "the asset", "the assets", "an asset", "certain assets",
+    "company", "asset", "assets", "the asset", "the assets", "an asset", "certain assets",
+    "assets related", "assets related to", "assets associated", "assets associated with",
+    "the assets related", "the assets related to", "the assets associated", "the assets associated with",
+    "certain assets related", "certain assets related to", "certain assets associated", "certain assets associated with",
 })
 # "acquired from Life Molecular Imaging ..." names the seller in a prepositional
 # phrase; without the asset/rights it is not an acquisition target.  Likewise
@@ -200,6 +203,27 @@ def _clean_target(raw: str) -> str:
             asset, maxsplit=1, flags=re.IGNORECASE)[0]
         asset = re.sub(r"^the\s+", "", asset.strip(" ,.;:"), flags=re.IGNORECASE)
         if len(asset) >= 3:
+            return asset
+    # Asset purchases often describe the acquired technology/product line as
+    # "certain assets related to <name> from <seller>" or "certain assets associated with <portfolio>".
+    # Recover that named subject, not the accounting fragment "certain assets related".  A literal
+    # 91-character capture that ends in a one-letter token was cut mid-word by the target regex; drop
+    # only that dangling fragment (measured: "... portfolio o").
+    named_assets = re.match(
+        r"^(?:(?:all|the|certain|selected|specified)\s+)?assets\s+"
+        r"(?:related\s+to|associated\s+with)\s+(.+)$",
+        text, re.IGNORECASE)
+    if named_assets:
+        asset = named_assets.group(1)
+        asset = re.split(r"\s+from\s+(?=[A-Z])", asset, maxsplit=1, flags=re.IGNORECASE)[0]
+        asset = re.split(r"\s+(?:pursuant|as part of|subject to|which|that)\b", asset, maxsplit=1)[0]
+        asset = re.split(
+            r"\s+for\s+(?:(?:approximately|about|around|up\s+to|at\s+least|consideration|cash|total|of)\s+)*\$",
+            asset, maxsplit=1, flags=re.IGNORECASE)[0]
+        asset = re.sub(r"^the\s+", "", asset.strip(" ,.;:"), flags=re.IGNORECASE)
+        if len(str(raw).strip()) >= 90:
+            asset = re.sub(r"\s+[A-Za-z]$", "", asset).strip(" ,.;:")
+        if len(asset) >= 3 and asset.casefold() not in _GENERIC_TARGETS:
             return asset
     # 「acquisition of the remaining shares of Bolt Medical」抽到的目标是 "the remaining shares"——那是个短语，不是公司。
     # 见到这种股份描述就取 of 之后的真实实体名；整句语义（买下剩余股份）仍记在 extra 里。
