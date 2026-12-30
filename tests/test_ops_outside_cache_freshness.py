@@ -117,3 +117,22 @@ def test_ops_page_default_still_renders_outside_directly_from_environment(tmp_pa
     monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
     rendered = pages.ops_page(data={})
     assert "tc2-direct-default" in rendered and pages.OPS_OUTSIDE_SLOT not in rendered
+
+
+def test_real_fastapi_ops_route_accepts_dependency_injected_request(tmp_path, monkeypatch):
+    """Regression: unresolved postponed Request annotation made /ops answer HTTP422 in production."""
+    import pytest
+
+    pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+
+    from medradar.product.api import create_app
+
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    _write_beacon(tmp_path, "tc2-http-route", 555)
+    client = TestClient(create_app(radar_dir=tmp_path))
+    for headers in ({}, {"X-Medradar-Selfcheck": "1"}):
+        response = client.get("/ops", headers=headers)
+        assert response.status_code == 200, response.text[:300]
+        assert "运维状态" in response.text and "tc2-http-route" in response.text
+        assert pages.OPS_OUTSIDE_SLOT not in response.text
