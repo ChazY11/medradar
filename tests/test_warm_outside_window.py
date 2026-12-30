@@ -112,7 +112,7 @@ def test_check_mode_never_waits_or_stops_on_outside_window(monkeypatch):
     monkeypatch.setattr(warm_pages, "outside_window_wait", boom)
     monkeypatch.setattr(warm_pages, "outside_window_stop_reason", boom)
     monkeypatch.setattr(warm_pages, "_safe_fetch",
-                        lambda base, path, auth, timeout: (calls.append(path) or (200, 0.01, 100)))
+                        lambda base, path, auth, timeout, **kwargs: (calls.append(path) or (200, 0.01, 100)))
     code = warm_pages.main(["--check", "--auth-file", ""])
     assert code in (0, 3)
     assert len(calls) == len(warm_pages.DEFAULT_PAGES) + len(warm_pages.daily_pages())
