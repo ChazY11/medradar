@@ -1665,6 +1665,22 @@ def create_app(
             radar_service = RadarService(resolved_radar)
             radar_router = build_router(radar_service)
             app.include_router(radar_router)
+            # R201 measured: the observer on tc2 and /ops both use the public
+            # /api/outside-beacon promise, but build_router's /api/radar prefix
+            # mounted it only at /api/radar/outside-beacon. GET was404 and POST
+            # hit the GET-only unknown-api catch-all as405, so no outside reading
+            # was ever stored. Expose the promised compatibility path using the
+            # same authenticated endpoint functions, before the catch-all.
+            for _beacon_route in radar_router.routes:
+                if getattr(_beacon_route, "path", "") != "/api/radar/outside-beacon":
+                    continue
+                app.add_api_route(
+                    "/api/outside-beacon",
+                    _beacon_route.endpoint,
+                    methods=sorted(getattr(_beacon_route, "methods", None) or ()),
+                    name=f"{_beacon_route.name}_public_alias",
+                    include_in_schema=False,
+                )
             # PROACTIVE-001 研究节点接口：令牌缺失时一律 503，挂上不改变现有行为。
             from ..radar.api import build_research_router
 
