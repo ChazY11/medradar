@@ -223,10 +223,13 @@ _SUBJECT_DEVICE_RE = re.compile(r"\bsubject\s+devices?\b", re.I)
 #: 第 366 轮。**单词标记必须整词匹配，不能当子串**。实测（300 份样本被统计过滤的 830 处里）：
 #: "trial" 命中 Industrial（`In-dus-trial`），」Probe length 60.9 mm … Probe diameter」整句被丢；
 #: "mean" 命中 "is meant to allow … 7 mm maximum advancement"。934 份里误伤 ~2%。
-_WORD_MARKERS = tuple(sorted((m for m in STATISTICS_MARKERS if m.isalpha()), key=len, reverse=True))
+#: 第 367 轮：`"ci "` 带一个尾空格，`isalpha()` 为 False，落进了子串匹配——于是 `"da vinci "` 命中。
+#: 先 strip 再分类；`ci` 作整词（置信区间 `(95% CI)` 仍命中 472/545，放行 73 条 vinci 类误伤）。
+_WORD_MARKERS = tuple(sorted({m.strip() for m in STATISTICS_MARKERS if m.strip().isalpha()},
+                             key=len, reverse=True))
 _WORD_MARKER_RE = re.compile(
     r"(?<![a-z])(?:" + "|".join(re.escape(m) for m in _WORD_MARKERS) + r")(?![a-z])")
-_OTHER_MARKERS = tuple(m for m in STATISTICS_MARKERS if not m.isalpha())
+_OTHER_MARKERS = tuple(m for m in STATISTICS_MARKERS if not m.strip().isalpha())
 
 
 def _is_clinical_statistics(clause: str) -> bool:
