@@ -115,3 +115,26 @@ def test_trademark_in_lead_event_is_cleaned_without_truncating_the_company():
     assert event.entities[0].role == "subject"
     assert event.entities[0].name == "New England Biolabs"
     assert event.entities[0].raw == "New England Biolabs"
+
+
+@pytest.mark.parametrize(("title", "expected"), [
+    ("This Fall, Summit Care Management Celebrates Their Partnership with The Tampa Bay Buccaneers", "Summit Care Management"),
+    ("This Spring, Vertex Medical Announces a Connected Monitoring Platform", "Vertex Medical"),
+    ("Earlier this year, Acme Robotics Launched a Surgical Navigation System", "Acme Robotics"),
+    # Controls: no comma-terminated calendar introduction; these are name prefixes.
+    ("Next Winter Labs Launches a New Catheter Platform", "Next Winter Labs"),
+    ("This Moment Health Introduces a Remote Monitoring Kit", "This Moment Health"),
+])
+def test_comma_terminated_temporal_intro_is_skipped_before_subject_extraction(title, expected):
+    assert _headline_subject(title) == expected
+
+
+def test_temporal_intro_with_celebrates_does_not_leak_into_lead_event_subject():
+    event = lead_events([{
+        "source_id": "news_prnews_health",
+        "title": "This Fall, Summit Care Management Celebrates Their Partnership with The Tampa Bay Buccaneers",
+        "link": "https://example.invalid/summit", "published": "2026-12-30T00:00:00+00:00", "summary": "",
+    }])[0]
+    assert event.entities[0].role == "subject"
+    assert event.entities[0].name == "Summit Care Management"
+    assert event.entities[0].raw == "Summit Care Management"

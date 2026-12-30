@@ -173,8 +173,8 @@ _SUBJECT_TOKEN = re.compile(r"[A-Za-z][\w&.\-'’™®©℠]*")
 # became subjects containing Announces/Receives and the following words.
 _SUBJECT_PREDICATES = frozenset({
     "addresses", "adds", "advises", "announces", "appoints", "acquires", "begins", "brings",
-    "builds", "closes", "collaborates", "completes", "expects", "expands", "files", "gets",
-    "introduces", "joins", "launches", "names", "obtains", "offers", "opens",
+    "builds", "celebrates", "celebrated", "closes", "collaborates", "completes", "expects", "expands", "files", "gets",
+    "introduces", "joins", "launched", "launches", "names", "obtains", "offers", "opens",
     "partners", "plans", "presents", "publishes", "raises", "receives", "reports",
     "secures", "seeks", "selects", "signs", "starts", "submits", "unveils", "wins",
 })
@@ -202,6 +202,15 @@ _DESCRIPTIVE_OPENERS = frozenset({
 })
 _DESCRIPTIVE_CONNECTORS = frozenset({"by", "for", "from", "to", "with"})
 
+#: A comma-terminated calendar introduction can precede the actual name:
+#: "This Fall, Summit Care Management Celebrates ...".  The comma is required
+#: so a company literally named e.g. "Next Winter Labs" is not stripped.
+#: Only the introduction is skipped; the remaining prefix rules still apply.
+_TEMPORAL_HEADLINE_INTRO = re.compile(
+    r"^(?:(?:this|next|earlier this)\s+(?:spring|summer|fall|autumn|winter|year|month|week|quarter))\s*,\s*",
+    re.IGNORECASE,
+)
+
 
 def _headline_subject(title: str) -> str:
     """Conservative headline prefix: stop before the action, keep ``&`` in names.
@@ -219,6 +228,7 @@ def _headline_subject(title: str) -> str:
         possessive = re.search(r"(?:['’][sS]|['’])$", token)
         return (token[:possessive.start()], True) if possessive else (token, False)
 
+    title = _TEMPORAL_HEADLINE_INTRO.sub("", title.strip())
     words = title.split()
     if not words:
         return ""
