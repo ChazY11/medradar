@@ -41,13 +41,34 @@ def test_transient_sqlite_error_recovers_same_refresh_item_with_bounded_delays(t
     stats = research.refresh_reports(db, "unused.db", limit=10, oldest_first=True)
     assert stats["candidates"] == 1 and stats["regenerated"] == 1 and stats["failed"] == 0
     assert stats["transient_retries"] == 2 and len(calls) == 3
-    assert sleeps == [0.1, 0.5]
+    assert sleeps == [0.25, 0.75]
     con = sqlite3.connect(db)
     assert con.execute("SELECT count(*) FROM research_report WHERE subject='K260821'").fetchone()[0] == 2
     con.close()
 
 
-def test_persistent_transient_error_exhausts_three_retries_then_is_reported(tmp_path, monkeypatch):
+def test_transient_error_after_old_budget_recovers_with_extended_schedule(tmp_path, monkeypatch):
+    db = _seed(tmp_path)
+    calls, sleeps = [], []
+
+    def briefly_unavailable(radar_db, reference_db, subject, *, title=""):
+        calls.append(subject)
+        if len(calls) <= 4:  # old schedule gave up after 2.1 s / four attempts
+            raise sqlite3.OperationalError("unable to open database file")
+        return _record(subject, title)
+
+    monkeypatch.setattr(research, "research_subject", briefly_unavailable)
+    monkeypatch.setattr(research.time, "sleep", lambda delay: sleeps.append(delay))
+    stats = research.refresh_reports(db, "unused.db", limit=10, oldest_first=True)
+    assert stats["regenerated"] == 1 and stats["failed"] == 0
+    assert stats["transient_retries"] == 4 and len(calls) == 5
+    assert sleeps == [0.25, 0.75, 1.5, 3.0]
+    con = sqlite3.connect(db)
+    assert con.execute("SELECT count(*) FROM research_report WHERE subject='K260821'").fetchone()[0] == 2
+    con.close()
+
+
+def test_persistent_transient_error_exhausts_five_retries_then_is_reported(tmp_path, monkeypatch):
     db = _seed(tmp_path)
     calls, sleeps = [], []
 
@@ -59,8 +80,8 @@ def test_persistent_transient_error_exhausts_three_retries_then_is_reported(tmp_
     monkeypatch.setattr(research.time, "sleep", lambda delay: sleeps.append(delay))
     stats = research.refresh_reports(db, "unused.db", limit=10, oldest_first=True)
     assert stats["regenerated"] == 0 and stats["failed"] == 1
-    assert stats["transient_retries"] == 3 and len(calls) == 4
-    assert sleeps == [0.1, 0.5, 1.5]
+    assert stats["transient_retries"] == 5 and len(calls) == 6
+    assert sleeps == [0.25, 0.75, 1.5, 3.0, 6.0]
     assert stats["items"] == [{"subject": "K260821",
                                "error": "OperationalError: database is locked"}]
     con = sqlite3.connect(db)
