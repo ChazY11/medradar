@@ -405,8 +405,12 @@ _SHIFTED_FONT_WORDS = frozenset("""
     plasma samples size specifies specification stability stepping stored study subject support
     temperature term the therapy this through time to tolerance tomography type use used using verified
     was we weight width with within
+    com contact director gmail mail manager north person primary road secondary suite tech technology tel title
 """.split())
 _SHIFTED_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9])[A-Za-z0-9\\]{2,}(?![A-Za-z0-9])")
+#: Operator-like printable glyphs used as letter substitutes by encoded symbol streams.  Ordinary
+#: scientific signs (``± × ° µ %``) are not treated as a stream unless they dominate the whole clause.
+_ENCODED_OPERATOR_CHARS = frozenset("=$%!&+@?><[]{}|~^`\\")
 
 
 def _shifted_font_words(clause: str) -> set[str]:
@@ -439,10 +443,16 @@ def _unreadable_clause_reason(clause: str) -> str:
     The rules below deliberately target gross corruption, not unusual scientific notation:
 
     * dense unrecognised symbols (mojibake and broken tables);
+    * encoded symbol streams: glyph maps can replace most letters with operators such as ``=<>?@$%!&+``.
+      K261816's Office footer (71 operator glyphs in 267 non-space chars) still published ``1 W``;
+      K252918's corrupted breast-size line (9 in 35) published ``65 mm``. Require at least 20 non-space
+      characters, at least 8 operator glyphs, and an operator share >=24%. The next-highest accepted
+      clause in the effective 175-report corpus was 15.4%, leaving a wide separation;
     * long runs of single letters separated by spaces (a broken glyph map);
     * font separators glued to several words (the +29-shift family before decoding, e.g. ``=WITH``);
     * two or more distinct common English words recalled by reversing +29 on clause tokens, catching
-      mixed clauses such as K260664 where a shifted fragment follows readable-looking values;
+      mixed clauses such as K260664 where a shifted fragment follows readable-looking values, and
+      administrative/contact vocabulary such as the K263063 block ``%DQQRFN 6XLWH ... &RQWDFW``;
     * substitution-coded word fragments: broken PDF maps can turn letters into digits and punctuation,
       leaving very short alphabetic runs with few vowels. K262765's later pages show this family: only
       ``2`` is a readable parameter-looking value, in clauses such as ``iBp2 `2bmHiX``. The guard needs
@@ -475,6 +485,9 @@ def _unreadable_clause_reason(clause: str) -> str:
             noise += 1
     if noise >= 8 and noise / len(chars) >= 0.08:
         return "garbled text: unrecognised symbol noise"
+    operator_count = sum(ch in _ENCODED_OPERATOR_CHARS for ch in chars)
+    if len(chars) >= 20 and operator_count >= 8 and operator_count / len(chars) >= 0.24:
+        return "garbled text: encoded symbol stream"
     # Unit suffixes such as ``10s`` / ``24VDC`` are part of a numeric token, not spaced letters.
     words = re.findall(r"(?<![A-Za-z0-9])[A-Za-z]+(?![A-Za-z0-9])", text)
     if len(words) >= 5 and sum(len(word) == 1 for word in words) / len(words) >= 0.85:
