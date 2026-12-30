@@ -166,18 +166,31 @@ def _status(verb: str) -> str:
     return "announced"
 
 
-_SUBJECT_TOKEN = re.compile(r"[A-Za-z][\w&.\-'’]*")
+_SUBJECT_TOKEN = re.compile(r"[A-Za-z][\w&.\-'’™®©℠]*")
 # Headline predicates are not part of the subject.  The old regex took the first
 # one to four capitalised words, so production leads such as
 # "Kelun-Biotech Announces NMPA Approval" and "Viatris Receives FDA Approval"
 # became subjects containing Announces/Receives and the following words.
 _SUBJECT_PREDICATES = frozenset({
-    "addresses", "adds", "announces", "appoints", "acquires", "begins", "brings",
-    "closes", "collaborates", "completes", "expects", "expands", "files", "gets",
+    "addresses", "adds", "advises", "announces", "appoints", "acquires", "begins", "brings",
+    "builds", "closes", "collaborates", "completes", "expects", "expands", "files", "gets",
     "introduces", "joins", "launches", "names", "obtains", "offers", "opens",
     "partners", "plans", "presents", "publishes", "raises", "receives", "reports",
     "secures", "seeks", "selects", "signs", "starts", "submits", "unveils", "wins",
 })
+
+#: Short adverbs between a company and its headline verb are not part of the
+#: name: "Asymchem Successfully Completes ..." names Asymchem.  This is a
+#: deliberately short list rather than a blanket "-ly" rule (Rally, Reply etc.
+#: can be real brand tokens).
+_SUBJECT_INTERVENING_MODIFIERS = frozenset({"successfully"})
+
+#: "Partners" can be a verb ("Acme Partners with Beta") or a noun inside the
+#: company name ("Provident Healthcare Partners Advises ...").  Keep it only
+#: when the next capitalized token is itself a headline predicate; otherwise
+#: stop as before.  This uses two adjacent tokens from the same title and
+#: does not infer ownership or resolve the company.
+_NOUN_VERB_SUBJECT_TOKENS = frozenset({"partners"})
 
 #: Press-release titles sometimes begin with a descriptor rather than a name:
 #: "Powered by MRP Introduces ...".  The lowercase connector proves the first
@@ -202,7 +215,7 @@ def _headline_subject(title: str) -> str:
     a media-lead subject with confidence0.30 and no identifier.
     """
     def clean_token(raw: str) -> tuple[str, bool]:
-        token = raw.rstrip(",;:!?")
+        token = raw.strip("™®©℠").rstrip(",;:!?™®©℠")
         possessive = re.search(r"(?:['’][sS]|['’])$", token)
         return (token[:possessive.start()], True) if possessive else (token, False)
 
@@ -220,13 +233,22 @@ def _headline_subject(title: str) -> str:
             and words[1].rstrip(",;:!?").lower() in _DESCRIPTIVE_CONNECTORS):
         return ""
     parts = [first_token]
-    for raw in words[1:4]:
+    for position, raw in enumerate(words[1:4], start=1):
         token, possessive = clean_token(raw)
         colon_boundary = raw.endswith(":")
         if token == "&":
             parts.append("&")
             continue
-        if not re.fullmatch(r"[A-Z][\w&.\-'’]*", token) or token.lower() in _SUBJECT_PREDICATES:
+        lower = token.lower()
+        if not re.fullmatch(r"[A-Z][\w&.\-'’]*", token) or lower in _SUBJECT_INTERVENING_MODIFIERS:
+            break
+        if lower in _SUBJECT_PREDICATES:
+            if lower in _NOUN_VERB_SUBJECT_TOKENS and not possessive and not colon_boundary:
+                following = words[position + 1:position + 2]
+                next_token, _ = clean_token(following[0]) if following else ("", False)
+                if next_token.lower() in _SUBJECT_PREDICATES:
+                    parts.append(token)
+                    continue
             break
         parts.append(token)
         if possessive or colon_boundary:

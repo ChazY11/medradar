@@ -85,3 +85,33 @@ def test_curly_possessive_in_lead_event_keeps_full_company_subject():
     assert event.entities[0].role == "subject"
     assert event.entities[0].name == "Johnson & Johnson"
     assert event.confidence == 0.30
+
+
+@pytest.mark.parametrize(("title", "expected"), [
+    # Registered/trademark glyphs are typography, not a word boundary.
+    ("CatsOnly™ Builds on Strong Launch Year With Denver Growth", "CatsOnly"),
+    ("New England Biolabs® launches Monarch dsRNA Removal Kit", "New England Biolabs"),
+    ("Narrative Performance Lab™ Launches Cost of Care Labs", "Narrative Performance Lab"),
+    ("Subcutaneous Leqembi® launched in China for initiation treatment", "Subcutaneous Leqembi"),
+    # "Partners" belongs to the company name when the next token is the verb.
+    ("Advanced MedAesthetic Partners Signs Ignite Partnership with Heyday", "Advanced MedAesthetic Partners"),
+    ("Provident Healthcare Partners Advises Solomon Family Dentistry", "Provident Healthcare Partners"),
+    # Control: here "Partners" is the verb and "with" is not a following headline predicate.
+    ("Acme Partners with Beta on a Connected Device", "Acme"),
+    # A short intervening adverb is not part of the company name.
+    ("Asymchem Successfully Completes Its First EMA-Coordinated Inspection", "Asymchem"),
+    ("Acme Builds a Next-Generation Monitoring Platform", "Acme"),
+])
+def test_trademark_glyphs_adverbs_and_partners_boundary_do_not_leak_into_subject(title, expected):
+    assert _headline_subject(title) == expected
+
+
+def test_trademark_in_lead_event_is_cleaned_without_truncating_the_company():
+    event = lead_events([{
+        "source_id": "news_prnews_health",
+        "title": "New England Biolabs® launches Monarch® dsRNA Removal Kit",
+        "link": "https://example.invalid/neb", "published": "2026-12-30T00:00:00+00:00", "summary": "",
+    }])[0]
+    assert event.entities[0].role == "subject"
+    assert event.entities[0].name == "New England Biolabs"
+    assert event.entities[0].raw == "New England Biolabs"
