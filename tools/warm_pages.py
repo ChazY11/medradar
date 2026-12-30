@@ -230,6 +230,69 @@ def pressure_reason(memory_cgroup: str | Path = DEFAULT_WEB_MEMORY_CGROUP,
             + "; skipping warm-up so readers keep the machine")
 
 
+#: The outside observer's last claim, written atomically into the radar data directory.
+#: Warm-up is optional; an outside probe hitting a reader-facing page during a cold warm is not.
+OUTSIDE_BEACON_FILENAME = "outside_probe.json"
+#: Start comfortably after a beacon and stop launching new pages before the next 300 s cadence.
+#: Measured on this box: single-flight cold warm took177 s on 2026-12-31 01:36:02→01:38:59.
+WARM_OUTSIDE_START_MAX_AGE = 60.0
+WARM_OUTSIDE_WAIT_SECONDS = 120.0
+WARM_OUTSIDE_RUN_SECONDS = 180.0
+
+
+def outside_window_wait(path: str | Path, *,
+                        max_start_age: float = WARM_OUTSIDE_START_MAX_AGE,
+                        max_wait: float = WARM_OUTSIDE_WAIT_SECONDS,
+                        poll: float = 2.0,
+                        wall=time.time, monotonic=time.monotonic, sleep=time.sleep) -> tuple[int | None, str]:
+    """Return (beacon mtime_ns baseline, reason) before starting a warm run.
+
+    If the last outside beacon is older than max_start_age, the next five-minute probe is close.
+    Wait briefly for a *new* beacon identity and start right after that probe finishes. Missing
+    observer or silent timeout fails open: warming must still work on a host without the observer.
+    """
+    beacon = Path(path)
+    try:
+        first = beacon.stat()
+    except OSError:
+        return None, "no-beacon"
+    baseline = first.st_mtime_ns
+    age = max(0.0, float(wall()) - first.st_mtime)
+    if age <= max_start_age:
+        return baseline, "fresh"
+    deadline = monotonic() + max_wait
+    while True:
+        remaining = deadline - monotonic()
+        if remaining <= 0:
+            return baseline, "wait-timeout"
+        sleep(min(poll, remaining))
+        try:
+            changed = beacon.stat().st_mtime_ns
+        except OSError:
+            changed = None
+        if changed is not None and changed != baseline:
+            return changed, "after-beacon"
+
+
+def outside_window_stop_reason(path: str | Path, baseline_mtime_ns: int | None,
+                               started_monotonic: float, *,
+                               max_run_seconds: float = WARM_OUTSIDE_RUN_SECONDS,
+                               monotonic=time.monotonic) -> str | None:
+    """Stop launching warm requests when the observer's quiet slot is over or a new probe arrived."""
+    elapsed = monotonic() - started_monotonic
+    if elapsed >= max_run_seconds:
+        return (f"warm run {elapsed:.0f}s reached the {max_run_seconds:.0f}s outside-probe reserve; "
+                "leaving the remaining pages cold is safer than crowding the observer")
+    if baseline_mtime_ns is not None:
+        try:
+            current = Path(path).stat().st_mtime_ns
+        except OSError:
+            current = None
+        if current is not None and current != baseline_mtime_ns:
+            return "a new outside beacon arrived mid-run; stopping further warm requests"
+    return None
+
+
 def daily_pages() -> tuple[tuple[str, str], ...]:
     """The brief is the most-read page: measured cold /daily 15.1 s, /daily/<date> 11.8 s on 2 vCPU.
 
@@ -345,6 +408,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="skip warm when memory.current reaches this fraction of memory.high; 0 disables")
     parser.add_argument("--ignore-pressure", action="store_true",
                         help="warm even when the memory guard would skip")
+    parser.add_argument("--outside-beacon", default=os.environ.get("MEDRADAR_WARM_OUTSIDE_BEACON") or "",
+                        help="outside observer JSON; default <MEDRADAR_RADAR_DIR>/outside_probe.json; --check ignores it")
     args = parser.parse_args(argv)
 
     if not args.check and not args.ignore_pressure:
@@ -357,6 +422,19 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  [skip] {reason}")
             return 0
 
+    outside_beacon = ""
+    outside_baseline = None
+    outside_started = time.monotonic()
+    outside_wait_reason = ""
+    if not args.check:
+        outside_beacon = args.outside_beacon or str(
+            Path(os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar")
+            / OUTSIDE_BEACON_FILENAME)
+        outside_baseline, outside_wait_reason = outside_window_wait(outside_beacon)
+        outside_started = time.monotonic()
+        if outside_wait_reason in {"after-beacon", "wait-timeout"} and not args.json:
+            print(f"  [note] outside probe window: {outside_wait_reason}")
+
     auth = ""
     if args.auth_file:
         try:
@@ -365,6 +443,7 @@ def main(argv: list[str] | None = None) -> int:
             auth = ""      # a deployment without the file still gets its pages warmed
 
     rows = []
+    outside_stop = ""
     try:
         # Round 22: the twenty-one specialty pages are generated rather than listed, because the list is the database's, not mine.
         # Round 411. **The area pages are no longer warmed.** Measured 2026-12-07 on production, the same two pages
@@ -387,6 +466,11 @@ def main(argv: list[str] | None = None) -> int:
         jobs = 1 if args.check else max(1, int(args.jobs or 1))
         passes = 1 if args.check else max(1, int(args.repeat or 2))
         for pass_no in range(passes):
+            if not args.check:
+                outside_stop = outside_window_stop_reason(
+                    outside_beacon, outside_baseline, outside_started) or ""
+                if outside_stop:
+                    break
             if jobs > 1:
                 # 并行只缩短"全部变热"的墙钟时间；每个页面的耗时数字在并行下不再可比，所以 --check 永远走串行。
                 from concurrent.futures import ThreadPoolExecutor
@@ -400,6 +484,11 @@ def main(argv: list[str] | None = None) -> int:
                                      "seconds": round(seconds, 2), "bytes": size})
             else:
                 for name, path in pages:
+                    if not args.check:
+                        outside_stop = outside_window_stop_reason(
+                            outside_beacon, outside_baseline, outside_started) or ""
+                        if outside_stop:
+                            break
                     status, seconds, size = _safe_fetch(args.base, path, auth, args.timeout)
                     if pass_no == 0:
                         rows.append({"page": name, "path": path, "status": status,
@@ -409,8 +498,13 @@ def main(argv: list[str] | None = None) -> int:
         return 3
 
     if args.json:
-        print(json.dumps({"pages": rows, "budget": args.budget}, ensure_ascii=False, indent=2))
+        payload = {"pages": rows, "budget": args.budget}
+        if outside_stop:
+            payload["outside_stop"] = outside_stop
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
+        if outside_stop:
+            print(f"  [stop] {outside_stop}")
         for row in rows:
             mark = "ok  " if row["status"] == 200 else "FAIL"
             print(f"  [{mark}] {row['page']:<8} {row['seconds']:>5.2f}s  {row['bytes'] // 1024:>5}KB  {row['path']}")
