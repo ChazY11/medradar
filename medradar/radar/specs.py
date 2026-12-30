@@ -331,6 +331,10 @@ class DeviceSpecs:
     #: rejected 只覆盖「物理上不可能 / 无限定语的裸百分比」，页面的措辞一直如此说明）。
     excluded: int = 0
     excluded_examples: list[dict[str, str]] = field(default_factory=list)
+    #: Hits whose surrounding source text is visibly garbled by a broken PDF encoding / OCR layer.
+    #: Kept separate from plausible-value rejections and from clinical-statistics / boilerplate exclusions.
+    unreadable: int = 0
+    unreadable_examples: list[dict[str, str]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {"identifier": self.identifier, "count": len(self.parameters),
@@ -338,6 +342,8 @@ class DeviceSpecs:
                 "rejected_examples": self.rejected_examples[:5],
                 "excluded_statistics_boilerplate": self.excluded,
                 "excluded_examples": self.excluded_examples[:5],
+                "excluded_unreadable": self.unreadable,
+                "unreadable_examples": self.unreadable_examples[:5],
                 "by_quantity": self.by_quantity,
                 "parameters": [p.to_dict() for p in self.parameters[:60]],
                 "document_sections": self.document_sections,
@@ -359,6 +365,47 @@ def _clause(text: str, start: int, end: int) -> str:
     clause = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]", " ", clause)
     clause = " ".join(clause.split())
     return clause[:400]
+
+
+_CLAUSE_PUNCTUATION = frozenset(".,;:+-_/()[]%<>=*#~?")
+_TECH_SYMBOLS = frozenset("µ°±×÷≤≥≈∞√ΩωαβγδθλπσΔ™®")
+
+
+def _unreadable_clause_reason(clause: str) -> str:
+    """Name visibly garbled source clauses so numeric hits in them are not published as specs.
+
+    Production 2026-12-31: K253095's "3 L", K260641's "4 %" and K261565's "6 ms" came from clauses made of
+    broken font/OCR characters. A PDF can poison the text around a number while leaving its digits readable.
+    The rules below deliberately target gross corruption, not unusual scientific notation:
+
+    * dense unrecognised symbols (mojibake and broken tables);
+    * long runs of single letters separated by spaces (a broken glyph map);
+    * font separators glued to several words (the +29-shift family before decoding, e.g. ``=WITH``).
+
+    Returns a reason, or ``""`` for clauses that pass. This is a display/extraction guard, not OCR recovery;
+    decoded text should be supplied to the extractor whenever the source can be recovered.
+    """
+    text = " ".join(str(clause or "").split())
+    chars = [ch for ch in text if not ch.isspace()]
+    noise = 0
+    for ch in chars:
+        if ord(ch) < 128:
+            if ch.isalnum() or ch in _CLAUSE_PUNCTUATION:
+                continue
+            noise += 1
+        elif ch not in _TECH_SYMBOLS:
+            noise += 1
+    if noise >= 8 and noise / len(chars) >= 0.08:
+        return "garbled text: unrecognised symbol noise"
+    # Unit suffixes such as ``10s`` / ``24VDC`` are part of a numeric token, not spaced letters.
+    words = re.findall(r"(?<![A-Za-z0-9])[A-Za-z]+(?![A-Za-z0-9])", text)
+    if len(words) >= 5 and sum(len(word) == 1 for word in words) / len(words) >= 0.85:
+        return "garbled text: spaced-letter glyph encoding"
+    glued = re.findall(r"[A-Za-z]+=|=[A-Za-z]+", text)
+    alpha_words = re.findall(r"[A-Za-z]+", text)
+    if len(glued) >= 3 and alpha_words and len(glued) / len(alpha_words) >= 0.18:
+        return "garbled text: font-encoded word separators"
+    return ""
 
 
 #: 子句里出现这些词时，mm/cm 这类长度单位说的是**直径**（管径、外径），不是长度。
@@ -397,6 +444,8 @@ def extract_parameters(text: str, *, document: str = "",
     excluded_statistics = 0
     excluded_boilerplate = 0
     excluded_examples: list[dict[str, str]] = []
+    unreadable = 0
+    unreadable_examples: list[dict[str, str]] = []
     for match in PATTERN.finditer(text):
         mapped = normalise_unit(match.group("unit"))
         if mapped is None:
@@ -451,6 +500,13 @@ def extract_parameters(text: str, *, document: str = "",
         if key in seen:
             continue
         seen.add(key)
+        garbled_reason = _unreadable_clause_reason(clause)
+        if garbled_reason:
+            unreadable += 1
+            if len(unreadable_examples) < 8:
+                unreadable_examples.append({"value": value, "unit": unit,
+                                            "why": garbled_reason, "sentence": clause[:200]})
+            continue
         found.append(Parameter(value=value, unit=unit, quantity=quantity,
                                sentence=clause, document=document,
                                offset=match.start(),
@@ -463,6 +519,8 @@ def extract_parameters(text: str, *, document: str = "",
         diagnostics["excluded_statistics"] = excluded_statistics
         diagnostics["excluded_boilerplate"] = excluded_boilerplate
         diagnostics["excluded_examples"] = excluded_examples
+        diagnostics["excluded_unreadable"] = unreadable
+        diagnostics["unreadable_examples"] = unreadable_examples
     return found
 
 
@@ -532,6 +590,8 @@ def specs_from_sections(identifier: str, sections: Mapping[str, str]) -> DeviceS
         result.excluded += (int(diagnostics.get("excluded_statistics") or 0)
                             + int(diagnostics.get("excluded_boilerplate") or 0))
         result.excluded_examples.extend(diagnostics.get("excluded_examples") or [])
+        result.unreadable += int(diagnostics.get("excluded_unreadable") or 0)
+        result.unreadable_examples.extend(diagnostics.get("unreadable_examples") or [])
     grouped: dict[str, list[dict[str, Any]]] = {}
     for parameter in result.parameters:
         grouped.setdefault(parameter.quantity, []).append(parameter.to_dict())
@@ -543,6 +603,7 @@ def specs_from_sections(identifier: str, sections: Mapping[str, str]) -> DeviceS
     result.by_quantity = {key: value[:600] for key, value in grouped.items()}
     result.rejected_examples = result.rejected_examples[:8]
     result.excluded_examples = result.excluded_examples[:8]
+    result.unreadable_examples = result.unreadable_examples[:8]
     return result
 
 

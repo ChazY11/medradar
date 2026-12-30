@@ -503,18 +503,19 @@ def _display_quote(value: object) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def _spec_values(subject: str) -> tuple[list[str], str, str, int, list[dict[str, Any]]]:
+def _spec_values(subject: str) -> tuple[list[str], str, str, int, list[dict[str, Any]], int, list[dict[str, Any]], int]:
     """(值+单位+章节 的示例, 第一条原句, 状态)。
 
     状态：`values` 取到值 · `no_sidecar` 本机没有这份 510(k) 归档正文 ·
-    `empty_extract` 正文在盘上但当前提取器取到 0 条 · `unreadable` 文件读不了。
+    `empty_extract` 正文在盘上但当前提取器取到 0 条 · `garbled_text` 命中来自乱码/编码损坏原句 ·
+    `unreadable` 文件读不了。返回值还带临床统计/样板文排除数、乱码排除数，以及当前可读参数数。
     第 358 轮：上一版只返回空列表，调用方于是对 PMA 记录也说「510(k) 的归档正文」、
     对正文在盘上的 K 号也说「本机没有」——两处都是错话。
     """
     root = Path(os.environ.get("MEDRADAR_CORPUS_DIR") or "/srv/medradar/intel/corpus510k")
     side = root / f"510k_summary_{subject}.json"
     if not side.is_file():
-        return [], "", "no_sidecar", 0, []
+        return [], "", "no_sidecar", 0, [], 0, [], 0
     try:
         data = json.loads(side.read_text(encoding="utf-8"))
         sections = data.get("sections") or {}
@@ -525,11 +526,15 @@ def _spec_values(subject: str) -> tuple[list[str], str, str, int, list[dict[str,
         first_sentence = result.parameters[0].sentence if result.parameters else ""
         # 第 361 轮：把被「临床统计 / 样板文」排除的条数与样例也带出来（第 360 轮设备页已有，
         # 研究报告此前看不到——K262971 的 2/10/6 mL 就是这样悄悄丢过）。
-        return (shown, first_sentence, ("values" if shown else "empty_extract"),
+        state = "values" if shown else ("garbled_text" if int(getattr(result, "unreadable", 0) or 0) else "empty_extract")
+        return (shown, first_sentence, state,
                 int(getattr(result, "excluded", 0) or 0),
-                list(getattr(result, "excluded_examples", None) or []))
+                list(getattr(result, "excluded_examples", None) or []),
+                int(getattr(result, "unreadable", 0) or 0),
+                list(getattr(result, "unreadable_examples", None) or []),
+                len(result.parameters))
     except Exception:  # noqa: BLE001 - a broken sidecar is "we cannot read now", not a crash
-        return [], "", "unreadable", 0, []
+        return [], "", "unreadable", 0, [], 0, [], 0
 
 
 def _specs_section(radar: sqlite3.Connection, subject: str) -> Section:
@@ -573,7 +578,7 @@ def _specs_section(radar: sqlite3.Connection, subject: str) -> Section:
                         evidence=[{"table": "spec_counts", "key": subject}])
     # 第 356 轮（创始人指令 CONVERGENCE-001 §五.C）：**不能只显示「提取到 N 条参数」**。
     # 有参数时把值读出来（值+单位+章节），并给出第一条原句——与 /device 的规格区同一份 sidecar。
-    shown, sentence, state, excluded_n, excluded_examples = _spec_values(subject)
+    shown, sentence, state, excluded_n, excluded_examples, unreadable_n, _unreadable_examples, usable_n = _spec_values(subject)
     facts = [f"分段 {row['sections']} 段 · 提取到 {row['specs']} 条规格 · "
              f"丢弃 {row['rejected']} 条（算于 {row['computed_at']}）"]
     if excluded_n:
@@ -582,12 +587,22 @@ def _specs_section(radar: sqlite3.Connection, subject: str) -> Section:
             for e in excluded_examples[:3] if isinstance(e, dict))
         facts.append(f"另排除 {excluded_n} 条（临床统计 / 样板文，未计入上面的丢弃数）"
                      + (f"；样例：{_sample}" if _sample else ""))
+    if unreadable_n:
+        facts.append(f"可读性检查：当前提取器保留未命中乱码规则的候选 {usable_n} 条；另有 {unreadable_n} 条数字命中"
+                     "来自乱码或编码损坏的原句，已排除，不作为规格事实")
     if shown:
         facts.append("示例值：" + "；".join(_display_quote(x) for x in shown))
     if sentence:
         facts.append("第一条原句：「" + _display_quote(sentence)[:240] + "」")
     if not shown:
         # P 开头的主体在上面已经单独返回（PMA / SSED），这里只剩 K 号。
+        if state == "garbled_text":
+            facts.append("归档正文存在，但当前提取器得到的候选值全部来自不可读乱码或编码损坏；"
+                         "只保留历史计数，不把它们展示为规格")
+            return _section("specs", "技术参数", UNKNOWN, facts=facts,
+                            gap="归档正文的命中条款不可读（乱码或编码损坏），无法核对厂家参数",
+                            evidence=[{"table": "spec_counts", "key": subject, "rows": int(row["specs"]),
+                                       "usable": 0, "unreadable_candidates": unreadable_n}])
         if state == "no_sidecar":
             facts.append("本机没有这份 510(k) 的归档正文，只能报计数（不是没有参数）")
         elif state == "empty_extract":
@@ -595,8 +610,10 @@ def _specs_section(radar: sqlite3.Connection, subject: str) -> Section:
                          "（spec_counts 是更早一次提取的计数）；只能报计数（不是没有参数）")
         else:
             facts.append("归档正文读不出来（文件损坏或格式变了），只能报计数（不是没有参数）")
-    return _section("specs", "技术参数", PRESENT, facts=facts,
-                    evidence=[{"table": "spec_counts", "key": subject, "rows": int(row["specs"])}])
+    evidence_item: dict[str, Any] = {"table": "spec_counts", "key": subject, "rows": int(row["specs"])}
+    if unreadable_n:
+        evidence_item.update({"usable": usable_n, "unreadable_candidates": unreadable_n})
+    return _section("specs", "技术参数", PRESENT, facts=facts, evidence=[evidence_item])
 
 
 def _corpus_lineage_numbers(subject: str) -> list[str]:
