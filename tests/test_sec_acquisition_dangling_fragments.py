@@ -4,7 +4,8 @@ Two grammar defects remained after PR2367 (which separately fixed cash considera
 tails such as Intelerad "for approximately $ 2"):
 
 * Lantheus' acquired-from sentences named the seller in a leading "from ..." phrase;
-  that phrase is not the asset or company acquired.
+  that phrase is not the asset or company acquired. A separate narrow path now recovers
+  the explicit "global rights to RM2" asset while the seller phrase remains rejected.
 * A GKE paragraph captured the section heading + pronoun as an acquirer
   ("Acquisition We") and the fiscal period-end as the deal date. That malformed event
   must not be published; the later explicitly dated "effective ..., we acquired ..."
@@ -30,7 +31,7 @@ def _extract(text, acquirer="GE HealthCare"):
     )
 
 
-def test_prepositional_seller_phrase_is_not_an_acquisition_target():
+def test_prepositional_seller_phrase_is_not_a_target_but_explicit_rights_asset_is_recovered():
     first = (
         "RM2 Asset Purchase On July 3, 2024, the Company acquired from Life Molecular Imaging "
         "(now known as Lantheus Biosciences) th e global rights to RM2, a gastrin-releasing "
@@ -40,8 +41,17 @@ def test_prepositional_seller_phrase_is_not_an_acquisition_target():
         "RM2 Asset Purchase On July 3, 2024, the Company acquired from Lantheus Biosciences "
         "th e global rights to RM2, a gastrin-releasing peptide receptor-targeting agent."
     )
-    assert _extract(first, "Lantheus") == []
-    assert _extract(second, "Lantheus") == []
+    for summary in (first, second):
+        events = _extract(summary, "Lantheus")
+        assert len(events) == 1
+        event = events[0]
+        assert event.title == "Lantheus 收购 RM2"
+        assert event.event_date == "2024-07-03"
+        assert event.status == "completed"
+        assert [(e.role, e.name) for e in event.entities] == [("acquirer", "Lantheus"), ("target", "RM2")]
+        assert event.entities[1].raw == "global rights to RM2"
+        assert all("Life Molecular Imaging" not in e.name and "Lantheus Biosciences" not in e.name
+                   for e in event.entities)
     assert _is_non_entity_target("from Life Molecular Imaging") is True
     assert _is_non_entity_target("by the Company") is True
     assert _is_non_entity_target("Fromage Medical Ltd") is False
