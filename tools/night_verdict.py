@@ -139,9 +139,17 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
-        print(f"  {result['reason']}")
-        if result["failed"]:
+        # selfcheck keeps only the last non-empty CLI line for an exit-3 verdict.
+        # For an invalid run, reason explains WHY it cannot be judged ("crossed a
+        # deploy"); the failed-step list alone reads like an acquisition failure
+        # and hid that reason on /ops/selfcheck. Keep both, but put the reason last.
+        if result["verdict"] == "invalid" and result["failed"]:
             print(f"  不是 ok 的步骤：{', '.join(result['failed'][:8])}")
+            print(f"  {result['reason']}")
+        else:
+            print(f"  {result['reason']}")
+            if result["failed"]:
+                print(f"  不是 ok 的步骤：{', '.join(result['failed'][:8])}")
     # 3 = cannot say, and never 2: argparse uses 2 for a bad invocation.
     # A rehearsal is NOT a pass: it says nothing about acquisition. Exit 3 so the self-check prints 「说不了」 instead of
     # a green tick that would claim evidence this run does not have.
