@@ -42,7 +42,12 @@ RESEARCH_TRANSIENT_SQLITE_MARKERS = (
     "database schema is locked",
     "disk i/o error",
 )
-RESEARCH_RETRY_DELAYS = (0.1, 0.5, 1.5)
+# Production natural refresh 2026-12-31 02:10 CST: 24 subjects regenerated, but one exhausted the
+# old 2.1 s budget (0.1 + 0.5 + 1.5) on "unable to open database file"; read-only replay immediately
+# afterwards succeeded in 29 ms with no descriptor growth. Keep retries bounded, but span 11.5 s so
+# a short WAL/checkpoint or process-start overlap has time to clear. Worst case 25 refresh subjects
+# waiting the full schedule is 287.5 s, still below the service's 600 s TimeoutStartSec.
+RESEARCH_RETRY_DELAYS = (0.25, 0.75, 1.5, 3.0, 6.0)
 
 RESEARCH_SCHEMA = """
 CREATE TABLE IF NOT EXISTS research_report (
