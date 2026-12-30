@@ -84,6 +84,29 @@ UNITS: dict[str, tuple[str, str]] = {
     "mas": ("mAs", "dose"), "ct": ("ct", "other"),
 }
 
+#: Compound units whose denominator changes the meaning of the numerator.  The base pattern first
+#: sees ``mg`` in ``mg/dL``, ``g`` in ``g/L``, ``µg`` in ``µg/mL``, ``m`` in ``m/z``, ``mW`` in
+#: ``mW/cm 2`` and ``µg`` in ``µg/cm²``; publishing those as mass/length/power silently discards the
+#: denominator.  Keys are the raw numerator+denominator spelling, lowercased with whitespace removed
+#: and Greek mu folded to the micro sign.  Values use the same (canonical unit, quantity) shape as
+#: ``UNITS``.  ``extract_parameters`` joins the matched base unit with the immediately following
+#: slash-denominator before calling :func:`normalise_unit`.
+COMPOUND_UNITS: dict[str, tuple[str, str]] = {
+    "mg/dl": ("mg/dL", "concentration"),
+    "g/l": ("g/L", "concentration"),
+    "µg/ml": ("µg/mL", "concentration"),
+    "ug/ml": ("µg/mL", "concentration"),
+    "mg/glove": ("mg/glove", "mass_per_glove"),
+    "ml/h/site": ("mL/h/site", "flow_per_site"),
+    "µg/cm²": ("µg/cm²", "areal_density"),
+    "ug/cm²": ("µg/cm²", "areal_density"),
+    "µg/cm2": ("µg/cm²", "areal_density"),
+    "ug/cm2": ("µg/cm²", "areal_density"),
+    "m/z": ("m/z", "mass_to_charge"),
+    "mw/cm²": ("mW/cm²", "power_density"),
+    "mw/cm2": ("mW/cm²", "power_density"),
+}
+
 #: Units whose names collide with ordinary English words are only accepted when a digit directly
 #: precedes them, which the pattern already requires. ``g``, ``m``, ``l``, ``s``, ``in`` and ``ct``
 #: are the ambiguous ones and are listed here so a change to the pattern cannot silently loosen them.
@@ -139,6 +162,10 @@ PLAUSIBLE: dict[str, tuple[float, float]] = {
     "mg": (0.0001, 100000.0), "g": (0.0001, 10000.0), "kg": (0.0001, 1000.0),
     "µg": (0.0001, 10000000.0),
     "mg/mL": (0.00001, 2000.0), "mg/L": (0.00001, 100000.0),
+    "mg/dL": (0.00001, 100000.0), "g/L": (0.00001, 5000.0),
+    "µg/mL": (0.000001, 1000000.0), "mg/glove": (0.000001, 100000.0),
+    "mL/h/site": (0.0001, 20000.0), "µg/cm²": (0.0000001, 1000000.0),
+    "m/z": (0.000001, 1000000000.0), "mW/cm²": (0.0000001, 1000000.0),
     "mmol/L": (0.00001, 5000.0), "mEq/L": (0.00001, 1000.0),
     "%": (0.0, 100.0), "ppm": (0.0, 1000000.0),
     # time
@@ -367,12 +394,21 @@ class DeviceSpecs:
 
 def normalise_unit(raw: str) -> tuple[str, str] | None:
     token = raw.strip().rstrip(".,")
+    compound_key = "".join(token.split()).lower().replace("μ", "µ")
+    compound = COMPOUND_UNITS.get(compound_key)
+    if compound is not None:
+        return compound
     # SI grams are lowercase ``g``. A bare uppercase ``G`` immediately after a number in a
     # 510(k) summary is a needle/catheter gauge (21G, 23G, 25G). Lowercasing first erased
     # that distinction and made 21G display as "21 g" in the mass quantity.
     if token == "G":
         return "ga", "gauge"
     return UNITS.get(token.lower())
+
+
+#: Immediately following slash denominator for compound units.  It is read from the original text
+#: after the base-unit regex match; the exponent in ``mW/cm 2`` may be separated by pdftotext.
+_COMPOUND_DENOMINATOR = re.compile(r"/\s*[A-Za-zµμ°º]+(?:\s*[23²³])?")
 
 
 def _clause(text: str, start: int, end: int) -> str:
@@ -663,7 +699,14 @@ def extract_parameters(text: str, *, document: str = "",
     unreadable = 0
     unreadable_examples: list[dict[str, str]] = []
     for match in PATTERN.finditer(text):
-        mapped = normalise_unit(match.group("unit"))
+        raw_unit = match.group("unit")
+        suffix = _COMPOUND_DENOMINATOR.match(text, match.end())
+        mapped = normalise_unit(raw_unit + suffix.group(0)) if suffix else normalise_unit(raw_unit)
+        if mapped is None and suffix:
+            # Only the measured compound spellings above are reclassified in this change. Unknown
+            # slash forms keep their previous base-unit path rather than silently changing the
+            # rejected/statistics/unreadable accounting of unrelated clauses.
+            mapped = normalise_unit(raw_unit)
         if mapped is None:
             continue
         unit, quantity = mapped
