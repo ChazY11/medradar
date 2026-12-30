@@ -49,6 +49,33 @@ from .my_radar_domains import EXTRA_TECH_DOMAINS
 DATA_SCHEMA = "medradar.myradar.data.v1"
 PREFS_SCHEMA_VERSION = 1
 
+_UUID_SHAPE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
+_READER_ID_SHAPE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,62}[A-Za-z0-9])?$")
+_LOWER_SLUG_SHAPE = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$")
+
+
+def _display_identifier(value: Any) -> str:
+    """A compact, reader-meaningful record key for the safety badge (None: no badge).
+
+    The payload's identifier is a namespaced source field; for some channels it is a
+    surrogate key (random UUID) or a search descriptor (manufacturer:product). Printing
+    those in the same monospace badge as Z-0739-2027 makes internal plumbing look like an
+    official number. Keep the raw identifier for data/debug use, but render only a
+    record-like ref: no whitespace, no nested namespace, bounded length, and either a
+    digit (recall numbers, MDR keys, BfArM numbers) or a lowercase agency slug.
+    """
+    raw = str(value or "").strip()
+    if not raw:
+        return ""
+    ref = raw.split(":", 1)[1].strip() if ":" in raw else raw
+    if not ref or ":" in ref or len(ref) > 64 or _UUID_SHAPE.fullmatch(ref):
+        return ""
+    if not _READER_ID_SHAPE.fullmatch(ref):
+        return ""
+    if not (re.search(r"\d", ref) or _LOWER_SLUG_SHAPE.fullmatch(ref)):
+        return ""
+    return ref
+
 # Curated user-facing company aliases. Only explicit names/aliases of the same legal brand are listed;
 # subsidiaries are never merged automatically. Unknown daily companies are added as day entities.
 COMPANY_CATALOG: list[dict[str, Any]] = [
@@ -478,6 +505,7 @@ def build_payload(*, date: str, shown: Sequence[Mapping[str, Any]], day_total: i
             "published_raw": str(item.get("published_raw") or ""), "url": url, "sources": sources,
             # PHASE III (2026-12-29): the safety list must show the recall / event identifier (Z-0739-2027).
             "identifier": str(item.get("identifier") or ""),
+            "display_identifier": _display_identifier(item.get("identifier")),
             "domain_ids": domain_ids, "tech_ids": tech_ids, "tech_labels": tech_labels,
             "technology_ids_001a": tech_a_ids, "technology_labels_001a": tech_a_labels,
             "product_ids": product_ids_for_text(text),
@@ -732,6 +760,7 @@ def build_history_payload(*, days: int = 7, end: str | None = None, root: Path |
             "event_type_label": EVENT_LABEL.get(event_type, "其他行业新闻"),
             "importance": importance, "fresh": not is_repeat, "url": url, "published_raw": str(raw.get("published_raw") or ""),
             "identifier": str(raw.get("identifier") or ""),
+            "display_identifier": _display_identifier(raw.get("identifier")),
             "search_text": _norm(" ".join(str(x) for x in meta if str(x).strip())),
         })
     out.sort(key=lambda x: (str(x.get("date") or ""), int(x.get("importance") or 0)), reverse=True)

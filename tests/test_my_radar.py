@@ -1003,3 +1003,58 @@ def test_payload_carries_identifier_for_safety_list():
     it = {'event_id': 'e1', 'kind': 'regulatory', 'title': 'FDA 召回：Mindray DS USA — BeneVision', 'summary': '软件设计', 'company': 'Mindray DS USA', 'importance': 5, 'identifier': 'recall:Z-0739-2027'}
     p = mr.build_payload(date='2026-12-29', shown=[it], day_total=1, visible_total=1, only='', dates=['2026-12-29'])
     assert p['items'][0]['identifier'] == 'recall:Z-0739-2027'
+
+
+def test_safety_badge_keeps_record_keys_but_hides_surrogates_and_descriptors():
+    """R192: the safety badge is for a recognizable record key, not internal plumbing."""
+    assert mr._display_identifier('recall:Z-0739-2027') == 'Z-0739-2027'
+    assert mr._display_identifier('maude:50086458') == '50086458'
+    assert mr._display_identifier('bfarm_fsn:54286-26') == '54286-26'
+    assert mr._display_identifier('mhra_alerts:nova-biomedical-statstrip') == 'nova-biomedical-statstrip'
+    assert mr._display_identifier('health_canada:counterfeit-laser-hair') == 'counterfeit-laser-hair'
+    # The four FDA early alerts on 2026-12-30 carry random surrogate UUIDs.
+    assert mr._display_identifier('fda-alert:e75b452b-3dc1-4868-b89b-5f0431b04bbe') == ''
+    assert mr._display_identifier('E75B452B-3DC1-4868-B89B-5F0431B04BBE') == ''
+    # MAUDE channel identifiers are manufacturer:product search descriptors here.
+    assert mr._display_identifier('maude:CAREFUSION 303, INC.:ALARIS SYSTEM') == ''
+    assert mr._display_identifier('maude:PHILIPS MEDIZIN SYSTEME BÖBLINGEN GMBH:INTELLIVUE') == ''
+    assert mr._display_identifier('recall:') == ''
+    assert mr._display_identifier('') == ''
+    assert mr._display_identifier(None) == ''
+
+
+def test_safety_payload_keeps_raw_id_but_only_exposes_reader_identifier_for_display():
+    from medradar.radar import my_radar_assets as assets
+    uuid = 'e75b452b-3dc1-4868-b89b-5f0431b04bbe'
+    shown = [
+        {'event_id': 'alert1', 'kind': 'regulatory', 'title': 'FDA 早期警示：Boston Scientific Removes WATCHMAN FLX',
+         'summary': '早期警示', 'company': 'Boston Scientific', 'importance': 5, 'identifier': 'fda-alert:' + uuid},
+        {'event_id': 'm1', 'kind': 'regulatory', 'title': 'MAUDE 不良事件：CAREFUSION 303, INC. — Alaris System',
+         'summary': '报告 5 例', 'company': 'CareFusion', 'importance': 3,
+         'identifier': 'maude:CAREFUSION 303, INC.:ALARIS SYSTEM'},
+        {'event_id': 'recall1', 'kind': 'regulatory', 'title': 'FDA 召回：Mindray DS USA — BeneVision',
+         'summary': '软件设计', 'company': 'Mindray DS USA', 'importance': 5, 'identifier': 'recall:Z-0739-2027'},
+    ]
+    p = mr.build_payload(date='2026-12-30', shown=shown, day_total=3, visible_total=3, only='', dates=['2026-12-30'])
+    rows = {row['id']: row for row in p['items']}
+    assert rows['alert1']['identifier'] == 'fda-alert:' + uuid  # raw value still available to data consumers
+    assert rows['alert1']['display_identifier'] == ''
+    assert 'WATCHMAN FLX' in rows['alert1']['title']
+    assert rows['m1']['identifier'] == 'maude:CAREFUSION 303, INC.:ALARIS SYSTEM'
+    assert rows['m1']['display_identifier'] == ''
+    assert rows['recall1']['identifier'] == 'recall:Z-0739-2027'
+    assert rows['recall1']['display_identifier'] == 'Z-0739-2027'
+    assert "var _ref=String(it.display_identifier||'')" in assets.SCRIPT
+    assert "String(it.identifier||'')" not in assets.SCRIPT
+
+
+def test_history_payload_filters_display_identifier_without_mutating_raw(tmp_path):
+    import json
+    d = {'items': [{'event_id': 'hist-alert', 'title': 'FDA 早期警示：ICU Medical Updates Instructions',
+                    'summary': '使用说明更新', 'company': 'ICU Medical', 'kind': 'regulatory', 'importance': 4,
+                    'identifier': 'fda-alert:c7cec1af-d993-47f8-b309-c9ed220c1670', 'sources': []}]}
+    (tmp_path / '2026-12-30.json').write_text(json.dumps(d), encoding='utf-8')
+    h = mr.build_history_payload(days=1, end='2026-12-30', root=tmp_path)
+    row = h['items'][0]
+    assert row['identifier'] == 'fda-alert:c7cec1af-d993-47f8-b309-c9ed220c1670'
+    assert row['display_identifier'] == ''
