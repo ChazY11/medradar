@@ -74,7 +74,7 @@ def test_ordinary_english_technical_clauses_and_codes_remain_readable():
     for text, expected in (
         ("The catheter has a tip diameter of 0.035 in and is rated to 1200 psi.", ("1200", "psi")),
         ("Charger DC24V/2.0A 29.4V /2.0A 24 VDC / 2 A.", ("29.4", "V")),
-        ("Product Code JKA; needle gauges 21G, 23G, 25G; ISO 13485 applies.", ("23", "g")),
+        ("Product Code JKA; needle gauges 21G, 23G, 25G; ISO 13485 applies.", ("23", "ga")),
         ("The subject device measures SpO2 from 70 % to 100 % and pulse rate 30 bpm to 250 bpm.",
          ("70", "%")),
     ):

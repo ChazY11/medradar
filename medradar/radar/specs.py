@@ -42,7 +42,10 @@ UNITS: dict[str, tuple[str, str]] = {
     "rpm": ("rpm", "speed"), "rpm.": ("rpm", "speed"),
     # catheter and needle gauges
     "fr": ("Fr", "gauge"), "french": ("Fr", "gauge"),
-    "g": ("ga", "gauge"), "ga": ("ga", "gauge"), "gauge": ("ga", "gauge"),
+    # Uppercase ``G`` (needle gauge, e.g. 21G) is handled before lowercasing in normalise_unit();
+    # the lowercase key below is the SI mass unit gram. Keeping an earlier lowercase "g" here
+    # was dead because the mass entry overwrote it.
+    "ga": ("ga", "gauge"), "gauge": ("ga", "gauge"),
     # volume and flow
     "ml": ("mL", "volume"), "mℓ": ("mL", "volume"), "μl": ("µL", "volume"),
     "ul": ("µL", "volume"), "l": ("L", "volume"),
@@ -363,7 +366,13 @@ class DeviceSpecs:
 
 
 def normalise_unit(raw: str) -> tuple[str, str] | None:
-    return UNITS.get(raw.strip().lower().rstrip(".,"))
+    token = raw.strip().rstrip(".,")
+    # SI grams are lowercase ``g``. A bare uppercase ``G`` immediately after a number in a
+    # 510(k) summary is a needle/catheter gauge (21G, 23G, 25G). Lowercasing first erased
+    # that distinction and made 21G display as "21 g" in the mass quantity.
+    if token == "G":
+        return "ga", "gauge"
+    return UNITS.get(token.lower())
 
 
 def _clause(text: str, start: int, end: int) -> str:
