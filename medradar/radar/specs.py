@@ -217,7 +217,17 @@ CATALOGUE_RE = re.compile(
 #: 实测 K262933：「The subject device's bench-tested pulse width range of 108–208 µs falls within both
 #: predicate ranges」被标记 "subject" 当成临床统计丢掉——那是真实规格。300 份样本里被统计过滤的 883 处中
 #: 80 处（14 份文档）是这种写法。
-_SUBJECT_DEVICE_RE = re.compile(r"\bsubject\s+devices?\b", re.I)
+#:
+#: 2026-12-31：同样的措辞也写成「the subject of this 510(k) / submission / application / premarket
+#: notification」。真实 K263459 的原文是「The SWICS configuration subject of this 510(k) is designed to be
+#: compatible with 10 mm laparoscopes and 12 mm trocars」，两条兼容性规格因 regulatory subject 被误丢，
+#: 使仅有这两条数值的整份报告变成 0。只去掉明确指向本份监管文书的受审主语；study/trial 的
+#: 「subject(s) of ...」和「subjects were enrolled」不匹配，仍按临床统计过滤。
+_SUBJECT_DEVICE_RE = re.compile(
+    r"\bsubject\s+(?:of\s+(?:this|the)\s+"
+    r"(?:510\(k\)|premarket\s+notification|submission|application)|devices?\b)",
+    re.I,
+)
 
 
 #: 第 366 轮。**单词标记必须整词匹配，不能当子串**。实测（300 份样本被统计过滤的 830 处里）：
