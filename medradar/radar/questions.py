@@ -103,6 +103,8 @@ def question_rows(timeline: Any, failures: Any, trials: Any, patents: Any, paper
             return 0
 
     spec_count = sum(_count_of(v) for v in specs.values())
+    unreadable_spec_count = sum(
+        int(v.get("excluded_unreadable") or 0) for v in specs.values() if isinstance(v, dict))
     material_count = sum(_mentions_of(v) for v in materials.values())
     has_text = _clearance_text(timeline)
     decision_codes = {getattr(s, "decision_code", None) for s in clearances.values()}
@@ -180,6 +182,11 @@ def question_rows(timeline: Any, failures: Any, trials: Any, patents: Any, paper
         _chars = max(_chars, int(getattr(_s, "text_chars", 0) or 0))
     if spec_count:
         _spec_why = f"{spec_count} 条"
+        if unreadable_spec_count:
+            _spec_why += f"；另有 {unreadable_spec_count} 条来自乱码 / 编码损坏原句的命中已扣留，不计入"
+    elif unreadable_spec_count:
+        _spec_why = (f"提取到 {unreadable_spec_count} 条数字命中来自乱码 / 编码损坏的原句，"
+                     "全部扣留，不作为已确认的规格事实")
     elif _sec_names or has_text:
         _sec_text = "、".join(dict.fromkeys({"ocr_full_text": "OCR 全文（未分段）"}.get(n, n) for n in _sec_names)) or "无章节"
         _spec_why = (f"读到正文 {_chars:,} 字符，章节 {_sec_text}——正文里没有带单位的数值"

@@ -114,6 +114,13 @@ def device_markdown(timeline: Any, *, query: str,
                 shown = "、".join(f"{item['value']} {item['unit']}" for item in items[:6])
                 lines.append(f"| {quantity} | {shown} |")
             lines.append("")
+        elif block and int(block.get("excluded_unreadable") or 0):
+            unreadable = int(block.get("excluded_unreadable") or 0)
+            lines.append(
+                f"**技术参数核查**：本次提取没有可展示为已确认规格的参数；"
+                f"{unreadable} 条数字命中来自乱码 / 编码损坏的原句，已全部扣留，"
+                "不作为已确认的规格事实。这一栏为空不代表厂家没有写明技术参数。")
+            lines.append("")
 
     def section(title: str, key: str, count_label: str, method_note: str = "") -> None:
         lines.append(f"## {title}")
