@@ -7345,6 +7345,24 @@ def _outside_state(state: Mapping[str, Any],
     return facts, name
 
 
+def _outside_issues(state: Mapping[str, Any], limit: int = 8) -> list[str]:
+    """The observer's bounded, escaped-later failure details (old beacons simply have none)."""
+    raw = state.get("issues")
+    if not isinstance(raw, (list, tuple)):
+        return []
+    out: list[str] = []
+    for item in raw:
+        if not isinstance(item, str):
+            continue
+        text = item.strip()
+        if not text:
+            continue
+        out.append(text[:240])
+        if len(out) >= limit:
+            break
+    return out
+
+
 def _outside_sentence(state: Mapping[str, Any],
                       age_minutes: float | None) -> tuple[str, bool, str, dict[str, Any]]:
     """The same judgement the page prints, as plain text a monitor can read.
@@ -7365,6 +7383,12 @@ def _outside_sentence(state: Mapping[str, Any],
     if state_name == "stale":
         template = ("站外读数停在 {minutes} 分钟前——观测点自己停了，"
                     "这不等于站点挂了，也不等于它正常。")
+    elif streak > 0 and total > 0 and ok == total:
+        # Reachability and quality are separate facts. Four healthy route responses with a
+        # non-zero streak mean a soft gate (for example warm latency) failed, not that 4/4 failed.
+        template = "站外看：{total} 条路由本次都可达，但观测点已连续 {streak} 次记录到未达标项。"
+    elif streak > 0 and total == 0:
+        template = "站外看：这一轮没有读到路由结果，观测点已连续 {streak} 次记录到未达标项。"
     elif streak > 0:
         template = "站外看：{total} 条路由里只有 {ok} 条通过，已经连续 {streak} 次没通过。"
     elif ok == total:
@@ -7490,6 +7514,10 @@ def _outside_block(radar_dir: Any = None) -> str:
         verdict = (f'<p class="small"><b>连续失败 {streak} 次</b>'
                    f'{("（" + esc(str(failing)) + "）") if failing else ""}——'
                    f'观测点已经会写 ALERT 文件，但还没有推送渠道。</p>')
+    issues = _outside_issues(state)
+    if issues:
+        verdict += ('<p class="small">最近一轮未达标项：</p><ul class="small">'
+                    + "".join(f'<li>{esc(item)}</li>' for item in issues) + '</ul>')
     return head + verdict + table
 
 
