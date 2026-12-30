@@ -2150,6 +2150,13 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
                 '<table><thead><tr><th>量</th><th>条数</th><th>占比</th><th>数值（至多 12 条）</th></tr></thead>'
                 f"<tbody>{spec_rows}</tbody></table>"
                 + _rejected_block(specs))
+        elif int(specs.get("excluded_unreadable") or 0):
+            spec_html = (
+                '<h3 id="s1-specs">技术参数核查</h3>'
+                '<p class="muted small">本次提取<b>没有</b>保留可展示为已确认规格的参数。'
+                '下面列出被扣留的数字命中和原因；<b>这些不是已确认的规格</b>，'
+                '也不代表厂家没有写明技术参数。</p>'
+                + _rejected_block(specs))
     return f"""
 <div class="card">
   <h4>{esc(number)} <span class="muted small">· {esc(summary.text_source or '文本')}
@@ -6253,6 +6260,8 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     patents = (timeline.patents or {}).get(first_key)
     failures = (timeline.failures or {}).get(first_key)
     spec_count = sum(int((b or {}).get("count") or 0) for b in (timeline.specs or {}).values())
+    unreadable_spec_count = sum(
+        int((b or {}).get("excluded_unreadable") or 0) for b in (timeline.specs or {}).values())
 
     # The summary must not say more than the sections below it. Measured on X1209255: the cards read
     # "200 在研试验" and "2 相关论文" while the sections said 按集团名匹配 and 公司级匹配（不等于这台设备）.
@@ -6332,6 +6341,10 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
                 "规格 0：规格是从 510(k) 摘要正文里读出来的（40,731 份语料）；"
                 "这台器械没有关联批文，所以没有可读的摘要——"
                 "<b>这一栏为 0 不等于厂家没写规格</b>，是这条链断了。")
+        elif unreadable_spec_count:
+            zero_notes.append(
+                f"规格 0：本次提取的 <b>{n(unreadable_spec_count)}</b> 条数字命中来自乱码或编码损坏的原句，"
+                "已全部扣留，不计作已确认规格——<b>这一栏为 0 不等于厂家没写规格</b>。")
         else:
             zero_notes.append(
                 "规格 0：这台器械<b>有</b>批文，摘要正文也读到了，但从里面没有抽出可量化的参数"

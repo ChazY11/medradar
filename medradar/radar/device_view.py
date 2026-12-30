@@ -2141,7 +2141,8 @@ def build(reference, query: str, *, corpus_root: str | Path | None = None,
                 if not summary.sections:
                     continue
                 found = specs_from_sections(number, summary.sections).to_dict()
-                if found.get("count") or found.get("rejected_implausible"):
+                if (found.get("count") or found.get("rejected_implausible")
+                        or found.get("excluded_unreadable")):
                     timeline.specs[number] = found
 
         # Round 661. Same shape as specs: quoted per clearance, only when the summary states something. A summary
@@ -2441,6 +2442,10 @@ def render(timeline: DeviceTimeline, *, section_chars: int = 900,
         for number, block in list(timeline.specs.items())[:3]:
             lines.append(f"  {number}  提取 {block['count']} 条"
                          f"（丢弃不合理 {block['rejected_implausible']} 条）")
+            unreadable = int(block.get("excluded_unreadable") or 0)
+            if unreadable:
+                lines.append(f"      另有 {unreadable} 条数字命中来自乱码 / 编码损坏的原句，"
+                             "已扣留，不作为规格事实")
             for quantity, items in list((block.get("by_quantity") or {}).items())[:4]:
                 shown = "、".join(f"{item['value']} {item['unit']}" for item in items[:4])
                 lines.append(f"      {quantity:12} {shown}")
