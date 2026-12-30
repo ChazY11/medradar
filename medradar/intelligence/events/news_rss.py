@@ -54,6 +54,9 @@ _ZH = re.compile(
 
 _LICENSING = re.compile(r"\b(licen[cs]e|licensing|partnership|collaborat|joint venture|distribution agreement)\b", re.I)
 _LAUNCH = re.compile(r"\b(launch(es|ed)?|clearance|approval|approved|510\(k\)|CE mark|FDA clears?)\b", re.I)
+_REGULATORY_MILESTONE = re.compile(
+    r"\b(?:clearance|cleared|approval|approved|510\(k\)|CE mark|FDA approves?|FDA clears?)\b", re.I
+)
 
 _COMPLETED = re.compile(r"completes?|closes?|completed|完成|交割", re.I)
 _SIGNED = re.compile(r"signs?|agrees?|signed|签署|协议", re.I)
@@ -321,8 +324,14 @@ def lead_events(items: Iterable[dict], *, min_confidence: float = 0.0) -> list[E
             continue
 
         # 不是收购，但可能是授权/合作/上市——同样只有标题，置信度更低。
+        # 标题同时提到 Joint Venture/partnership 和明确的监管获批/许可里程碑时，事件本身是
+        # product_launch；例如真实标题 "Co-Diagnostics' Joint Venture ... Receives CDSCO
+        # Clearance ... Launching ..." 不是授权交易。只让明确的监管里程碑优先于交易词；
+        # "Launch Exclusive Commercial Partnership" 仍是交易，不能被 generic 的 launch 抢走。
         kind = None
-        if _LICENSING.search(title):
+        if _REGULATORY_MILESTONE.search(title):
+            kind = "product_launch"
+        elif _LICENSING.search(title):
             kind = "licensing"
         elif _LAUNCH.search(title):
             kind = "product_launch"
