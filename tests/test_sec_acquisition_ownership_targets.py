@@ -94,6 +94,21 @@ def test_share_purchase_strips_disclosed_cash_consideration_but_keeps_the_compan
     assert event.entities[1].raw.endswith("$ 25")
 
 
+def test_asset_rights_grant_names_the_product_line_not_generic_all_rights():
+    event = _extract(
+        "Through the acquisition of QBT on October 4, 2023, Zomedica acquired all rights to the "
+        "TRUFORMA product line for both human and animal applications.", "Zomedica")[0]
+    assert event.entities[0].name == "Zomedica"
+    assert event.entities[1].name == "TRUFORMA product line"
+    assert event.entities[1].raw == "all rights to the TRUFORMA product line for both human and animal applications"
+
+
+def test_future_worldwide_rights_grant_keeps_asset_name_words_intact():
+    event = _extract(
+        "On May 1, 2026, Example Holdings Inc. acquired worldwide rights to Ready for Life platform.")[0]
+    assert event.entities[1].name == "Ready for Life platform"
+
+
 @pytest.mark.parametrize("target", [
     "the remaining noncontrolling interest",
     "its remaining interest",

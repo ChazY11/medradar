@@ -66,7 +66,11 @@ def _json_list(text: Any) -> list[Any]:
 
 
 def _norm(text: Any) -> str:
-    return re.sub(r"\s+", " ", str(text or "")).strip().casefold()
+    # PDF/HTML extraction may preserve zero-width format characters in the
+    # stored summary while the evidence quote omits them. They carry no visible
+    # text; strip only format controls, then apply ordinary whitespace folding.
+    cleaned = re.sub(r"[\u200b\u200c\u200d\u2060\ufeff]", "", str(text or ""))
+    return re.sub(r"\s+", " ", cleaned).strip().casefold()
 
 
 def _extractor():
