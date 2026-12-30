@@ -39,6 +39,16 @@ ENV_PIPELINE_DB = "MEDRADAR_PIPELINE_DB"
 ENV_RADAR_DIR = "MEDRADAR_RADAR_DIR"
 
 
+def _blocking_thread_cap() -> int:
+    """Maximum concurrent blocking route handlers per uvicorn worker."""
+    raw = os.environ.get("MEDRADAR_BLOCKING_THREADS", "8")
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        return 8
+    return value if value > 0 else 8
+
+
 def make_app():
     """The application, built from the environment. uvicorn's `factory` entry point.
 
@@ -47,11 +57,30 @@ def make_app():
     """
     from .api import create_app
 
-    return create_app(
+    app = create_app(
         data_dir=os.environ.get(ENV_DATA_DIR) or None,
         pipeline_db=os.environ.get(ENV_PIPELINE_DB) or None,
         radar_dir=os.environ.get(ENV_RADAR_DIR) or None,
     )
+    # 2026-12-30: AnyIO's default is 40 blocking threads per worker. Two
+    # uvicorn workers under a burst of heavy synchronous page renders grew to
+    # 33/40 threads, saturated both CPUs and made /healthz time out for 8-15 s.
+    # Cap the blocking pool per worker at startup; async /healthz never uses it.
+    limit = _blocking_thread_cap()
+
+    async def _cap_blocking_threads() -> None:
+        import anyio.to_thread
+
+        anyio.to_thread.current_default_thread_limiter().total_tokens = limit
+
+    # create_app may return AlphaGate(FastAPI) or FastAPI itself. FastAPI 0.163
+    # has no add_event_handler; the router startup list is the stable hook.
+    inner = getattr(app, "app", app)
+    on_startup = getattr(getattr(inner, "router", None), "on_startup", None)
+    if not isinstance(on_startup, list):
+        raise RuntimeError("web app does not expose a router startup hook for the blocking-thread cap")
+    on_startup.append(_cap_blocking_threads)
+    return app
 
 
 def main(argv: list[str] | None = None) -> int:
