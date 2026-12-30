@@ -25,6 +25,27 @@ from datetime import datetime as _datetime, timedelta as _timedelta, timezone as
 _CST = _timezone(_timedelta(hours=8))
 
 
+def _earliest_utc(rows: list[Any], key: str) -> _datetime | None:
+    """Earliest timezone-aware timestamp in a trace column; naive values are treated as UTC."""
+    values: list[_datetime] = []
+    for row in rows:
+        try:
+            raw = row[key]
+        except (KeyError, IndexError, TypeError):
+            continue
+        text = str(raw or "").strip()
+        if not text:
+            continue
+        try:
+            value = _datetime.fromisoformat(text.replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=_timezone.utc)
+        values.append(value)
+    return min(values) if values else None
+
+
 def _when(value: Any, *, zone: bool = False) -> str:
     """A timestamp a reader can compare with the rest of the page: Beijing time, minute precision.
 
@@ -458,6 +479,22 @@ def trace_page(q: str = "") -> str:
     for day, hits in daily:
         steps.append((f"    {day}", True, "；".join(hits[:3])))
     badge = "已进入每日精选" if daily else ("已入库但未进每日精选" if (obs or events) else "库内未发现")
+    # Naming the pipeline layers does not make them a strict causal chain. Measured production R189:
+    # Z-0739-2027 intel_event.first_detected_at=2026-12-25T08:36:39Z (evidence retrieved_at the same
+    # second) predates the matching observation's first_observed_at=11:43:50Z. The event extractor's
+    # openFDA API lane wrote intel_event first; ObservationLedger registered the same recall later.
+    # Explain that mixed-clock case instead of rewriting either historical timestamp.
+    obs_first = _earliest_utc(obs, "first_observed_at")
+    event_first = _earliest_utc(events, "first_detected_at")
+    timing_note = ""
+    if obs_first is not None and event_first is not None and event_first < obs_first:
+        timing_note = (
+            '<div class="gap" role="note"><b>时间口径说明：</b>'
+            f'事件记录「首次发现」{_e(_when(event_first.isoformat(), zone=True))}'
+            f'早于匹配观察的「首次观察」{_e(_when(obs_first.isoformat(), zone=True))}。'
+            '本库允许事件抽取通道先于观察账本落库；两条记录按编号对应，步骤编号表示核验层次，不代表严格因果先后。'
+            '</div>'
+        )
     rows = "".join(f'<div class="card" style="margin:8px 0;padding:10px 12px"><b>{_e(title)}</b> <span class="small muted">{_e(detail)}</span></div>'
                    for title, ok, detail in steps)
     ev_links = ""
@@ -470,7 +507,7 @@ def trace_page(q: str = "") -> str:
             '<form class="card" method="get" action="/event-library/trace" role="search" style="padding:12px">'
             f'<input type="search" name="q" value="{_e(token)}" aria-label="编号"><button type="submit">追踪</button>'
             ' <a class="chip" href="/event-library">回完整事件库</a></form>'
-            + rows + ev_links)
+            + timing_note + rows + ev_links)
     return layout(title=f"编号追踪 {token} · MedRadar", body=body, active="daily")
 
 def event_detail_page(event_id: str) -> str | None:

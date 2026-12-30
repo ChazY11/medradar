@@ -110,6 +110,29 @@ def test_trace_times_are_beijing_and_have_no_raw_offset(tmp_path, monkeypatch):
     assert "+00:00" not in html
 
 
+def test_trace_explains_event_first_seen_before_matched_observation_without_rewriting_time(tmp_path, monkeypatch):
+    """R189 real Chrome follow-up: API discovery wrote the event at16:36 before ObservationLedger
+    registered the same recall at19:43. The numbered layers are verification levels, not a false
+    chronological promise. Both original timestamps stay intact and the mixed-clock case is named."""
+    _seed(tmp_path); monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    html = EL.trace_page(q="Z-0739-2027")
+    assert 'role="note"' in html and "时间口径说明" in html
+    assert "事件记录「首次发现」2026-12-25 16:36（北京时间）" in html
+    assert "早于匹配观察的「首次观察」2026-12-25 19:43（北京时间）" in html
+    assert "步骤编号表示核验层次，不代表严格因果先后" in html
+    assert "首次发现 2026-12-25 16:36（北京时间）" in html
+    assert "首次观察 2026-12-25 19:43（北京时间）" in html
+
+    # Control: a normal observation-first trace needs no caveat.
+    con = sqlite3.connect(tmp_path / "radar.db")
+    con.execute("UPDATE intel_event SET first_detected_at='2026-12-25T12:30:00+00:00'"
+                " WHERE event_id='ev_eafbccc4d0e4f7f8364abbc4'")
+    con.commit(); con.close()
+    normal = EL.trace_page(q="Z-0739-2027")
+    assert "时间口径说明" not in normal
+    assert "首次发现 2026-12-25 20:30（北京时间）" in normal
+
+
 def test_trace_marks_truncated_titles_with_an_ellipsis(tmp_path, monkeypatch):
     _seed(tmp_path); monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
     long_obs = ("BeneVision Central Monitoring System (CMS) / Distributed Monitoring System (DMS); "
