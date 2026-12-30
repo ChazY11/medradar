@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import sqlite3
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +27,21 @@ from .research_tasks import statistics as research_statistics
 from . import research_queue
 from .scheduler import RadarScheduler, build_fetcher
 from .taxonomy import TaxonomyError, load_taxonomy
+
+
+# A research pass runs as a long-lived local worker while other radar writers may be rotating WAL files,
+# checkpointing or briefly holding a schema lock.  These SQLite errors were observed as transient on tc
+# (2026-12-30 09:39 CST: one task hit ``unable to open database file`` after 111 successes; the same
+# event then built its record normally as user medradar).  Retry only the original task in-process;
+# queue.attempts is not consumed by these short retries, and a persistent error still fails the batch.
+_RESEARCH_TRANSIENT_SQLITE_MARKERS = (
+    "unable to open database file",
+    "database is locked",
+    "database table is locked",
+    "database schema is locked",
+    "disk i/o error",
+)
+_RESEARCH_RETRY_DELAYS = (0.1, 0.5, 1.5)
 
 
 def _print_json(value: Any) -> None:
@@ -1109,6 +1126,44 @@ def cmd_research_refresh(args) -> int:
     return 0
 
 
+def _run_research_task_with_retry(paths: Any, args: Any, task: dict[str, Any]) -> dict[str, Any]:
+    """Run one claimed task, retrying only transient SQLite open/lock errors.
+
+    Building a record is read-only and saving uses ``INSERT OR REPLACE``, so repeating the original
+    task is safe.  The queue claim already counted one attempt; these short infrastructure retries
+    deliberately do not consume the task's failure budget.  Non-transient and persistent errors
+    propagate to the existing fail-fast handler.
+    """
+    is_event = task.get("kind") == "event_research"
+    report_kind = "event" if is_event else "device"
+    retries = len(_RESEARCH_RETRY_DELAYS)
+    for attempt in range(retries + 1):
+        try:
+            if is_event:
+                record = event_research(paths.ledger, args.reference, task["subject"],
+                                        title=task.get("label") or "")
+            else:
+                record = research_subject(paths.ledger, args.reference, task["subject"],
+                                          title=task.get("label") or "")
+            report_id = save_report(paths.ledger, record, task_id=task["task_id"], kind=report_kind)
+            result = {"report_id": report_id, "facts": record.facts_count,
+                      "gaps": record.gaps_count, "evidence": record.evidence_count}
+            research_queue.report(str(paths.ledger), task_id=task["task_id"], node_id=args.node,
+                                  ok=True, result=result)
+            return {"subject": task["subject"], **result}
+        except sqlite3.OperationalError as error:
+            text = str(error).lower()
+            transient = any(marker in text for marker in _RESEARCH_TRANSIENT_SQLITE_MARKERS)
+            if not transient or attempt >= retries:
+                raise
+            delay = float(_RESEARCH_RETRY_DELAYS[attempt])
+            print(f"  SQLite瞬时错误，原任务退避重试 {attempt + 1}/{retries}："
+                  f"{task['subject']} · {error}"[:300])
+            if delay > 0:
+                time.sleep(delay)
+    raise AssertionError("unreachable")
+
+
 def cmd_research_run(args) -> int:
     """Claim and execute. One record per task, written whether or not the evidence was there."""
     paths = radar_paths(args.data_dir)
@@ -1120,23 +1175,7 @@ def cmd_research_run(args) -> int:
             break
         task = claimed.task
         try:
-            if task.get("kind") == "event_research":
-                record = event_research(paths.ledger, args.reference, task["subject"],
-                                        title=task.get("label") or "")
-                report_kind = "event"
-            else:
-                record = research_subject(paths.ledger, args.reference, task["subject"],
-                                          title=task.get("label") or "")
-                report_kind = "device"
-            report_id = save_report(paths.ledger, record, task_id=task["task_id"], kind=report_kind)
-            research_queue.report(str(paths.ledger), task_id=task["task_id"], node_id=args.node,
-                                  ok=True, result={"report_id": report_id,
-                                                   "facts": record.facts_count,
-                                                   "gaps": record.gaps_count,
-                                                   "evidence": record.evidence_count})
-            reports.append({"subject": task["subject"], "report_id": report_id,
-                            "facts": record.facts_count, "gaps": record.gaps_count,
-                            "evidence": record.evidence_count})
+            reports.append(_run_research_task_with_retry(paths, args, task))
         except Exception as error:  # noqa: BLE001 - a failed task must not stop the batch
             research_queue.report(str(paths.ledger), task_id=task["task_id"], node_id=args.node,
                                   ok=False, error=f"{type(error).__name__}: {error}"[:400])
