@@ -26,6 +26,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Iterable, Mapping
 
+from .pdf_shift import _shift_chars
+
 #: Unit -> (canonical unit, quantity). Only units that appear in device summaries are listed;
 #: anything else is deliberately dropped rather than guessed at.
 UNITS: dict[str, tuple[str, str]] = {
@@ -380,6 +382,43 @@ def _clause(text: str, start: int, end: int) -> str:
 _CLAUSE_PUNCTUATION = frozenset(".,;:+-_/()[]%<>=*#~?")
 _TECH_SYMBOLS = frozenset("µ°±×÷≤≥≈∞√ΩωαβγδθλπσΔ™®")
 
+#: Common words that show up after undoing the +29 printable-ASCII font shift used by broken 510(k)
+#: ToUnicode maps.  A clause is checked only for **distinct recalled words**, never for numbers: a normal
+#: numeric token such as ``127`` can shift to ``NOT`` by coincidence.  Two independent English words in
+#: the same clause are strong evidence that the clause contains a shifted-font stretch.
+_SHIFTED_FONT_WORDS = frozenset("""
+    accordance adjustable air and are as at beam been braking brightness but by
+    can class component computed configuration continuous control cooling current
+    depth device devices diode family foot for format front has have height
+    image in is laser length level loads made medical modality name net non
+    not number of on operating or output over performance power predicate pressure
+    product pulse rate reference regulation safety same seat security single
+    size specifies specification stability stepping subject support temperature the
+    therapy this through time to tolerance tomography type use used using verified
+    was we weight width with within
+""".split())
+_SHIFTED_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9])[A-Za-z0-9]{2,}(?![A-Za-z0-9])")
+
+
+def _shifted_font_words(clause: str) -> set[str]:
+    """Distinct common English words recovered by reversing a +29 shift on alphabetic tokens.
+
+    This is a *withholding* detector, not OCR recovery: it never edits the displayed source sentence or
+    adds a decoded value. Pure numeric tokens are ignored. One accidental short-code hit is possible, so
+    callers require at least two distinct words before treating the clause as mixed shifted-font text.
+    """
+    found: set[str] = set()
+    for token in _SHIFTED_TOKEN_RE.findall(str(clause or "")):
+        if not any(ch.isalpha() for ch in token):
+            continue
+        decoded = _shift_chars(token)
+        if not (len(decoded) >= 3 and decoded.isalpha()):
+            continue
+        word = decoded.lower()
+        if word in _SHIFTED_FONT_WORDS and word != token.lower():
+            found.add(word)
+    return found
+
 
 def _unreadable_clause_reason(clause: str) -> str:
     """Name visibly garbled source clauses so numeric hits in them are not published as specs.
@@ -390,7 +429,9 @@ def _unreadable_clause_reason(clause: str) -> str:
 
     * dense unrecognised symbols (mojibake and broken tables);
     * long runs of single letters separated by spaces (a broken glyph map);
-    * font separators glued to several words (the +29-shift family before decoding, e.g. ``=WITH``).
+    * font separators glued to several words (the +29-shift family before decoding, e.g. ``=WITH``);
+    * two or more distinct common English words recalled by reversing +29 on clause tokens, catching
+      mixed clauses such as K260664 where a shifted fragment follows readable-looking values.
 
     Returns a reason, or ``""`` for clauses that pass. This is a display/extraction guard, not OCR recovery;
     decoded text should be supplied to the extractor whenever the source can be recovered.
@@ -415,6 +456,8 @@ def _unreadable_clause_reason(clause: str) -> str:
     alpha_words = re.findall(r"[A-Za-z]+", text)
     if len(glued) >= 3 and alpha_words and len(glued) / len(alpha_words) >= 0.18:
         return "garbled text: font-encoded word separators"
+    if len(_shifted_font_words(text)) >= 2:
+        return "garbled text: shifted-font words"
     return ""
 
 
