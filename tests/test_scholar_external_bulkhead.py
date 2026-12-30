@@ -124,3 +124,26 @@ def test_unified_paper_html_reports_busy_without_claiming_not_found(monkeypatch)
     assert "尚未找到该论文" not in html
     assert "pubmed.ncbi.nlm.nih.gov/40412875" in html
 
+
+def test_single_flight_does_not_cache_busy_page_but_caches_success(monkeypatch):
+    from medradar.radar import pages
+
+    cache: dict = {}
+    calls: list[str] = []
+    answers = iter(["<p>外部查询正忙，请稍后重试</p>", "<h1>real paper</h1>", "unused"])
+
+    def render() -> str:
+        value = next(answers)
+        calls.append(value)
+        return value
+
+    cache_if = lambda html: "外部查询正忙，请稍后重试" not in html
+    key = "paper:test-busy-not-cached"
+    first = pages.single_flight(cache, key, 300.0, render, cache_if=cache_if)
+    assert "外部查询正忙" in first
+    assert key not in cache, "busy degradation page must not occupy the page cache"
+
+    second = pages.single_flight(cache, key, 300.0, render, cache_if=cache_if)
+    assert "real paper" in second and key in cache
+    third = pages.single_flight(cache, key, 300.0, render, cache_if=cache_if)
+    assert third == second and len(calls) == 2, "successful render should still be cached"
