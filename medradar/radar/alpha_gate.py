@@ -1,4 +1,4 @@
-﻿"""Access gate for the public Radar alpha.
+"""Access gate for the public Radar alpha.
 
 This is the only thing standing between the internet and a read-only intelligence database, so
 it is deliberately small, explicit and testable:
@@ -196,6 +196,9 @@ PUBLIC_PREFIXES = ("/api/radar/", "/api/scholar/", "/intel/", "/daily/", "/event
 #: Vite emits a flat build: index-<hash>.js / index-<hash>.css next to index.html.
 PUBLIC_ASSET = re.compile(r"^/index-[A-Za-z0-9_-]+\.(?:js|css)$")
 SAFE_METHODS = frozenset({"GET", "HEAD"})
+#: Machine observer POST with its own shared token (checked inside the endpoint).
+#: Exact path+method only; the gate's general read-only rule stays for every other POST.
+SELF_AUTHENTICATED_POSTS = frozenset({"/api/outside-beacon"})
 
 SECURITY_HEADERS = (
     (b"x-content-type-options", b"nosniff"),
@@ -569,6 +572,20 @@ class AlphaGate:
                 except Exception as error:  # noqa: BLE001 - a 404 page must never become a 500
                     LOGGER.warning("branded 404 failed path=%s error=%s", path, error)
             await self._plain(send, 404, b"Not Found\n", scope)
+            return
+        self_authenticated_post = method == "POST" and path in SELF_AUTHENTICATED_POSTS
+        if self_authenticated_post:
+            # The beacon endpoint itself requires X-Medradar-Beacon == the shared
+            # secret (503 when unset, 403 when wrong). Do not require a human
+            # Basic login for a machine observer, but keep one global rate gate.
+            beacon_delay = self.request_limiter.check(address)
+            if beacon_delay > 0:
+                LOGGER.warning("public entry rate limited address=%s path=%s retry_after=%.0fs",
+                               address, path, beacon_delay)
+                await self._plain(send, 429, b"Too Many Requests\n", scope,
+                                  extra_headers=((b"retry-after", str(int(beacon_delay) + 1).encode()),))
+                return
+            await self.app(scope, receive, self._secured(send, scope))
             return
         if method not in SAFE_METHODS:
             await self._plain(send, 405, b"Method Not Allowed\n", scope,
