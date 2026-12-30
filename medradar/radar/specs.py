@@ -411,6 +411,7 @@ _SHIFTED_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9])[A-Za-z0-9\\]{2,}(?![A-Za-z0-9]
 #: Operator-like printable glyphs used as letter substitutes by encoded symbol streams.  Ordinary
 #: scientific signs (``± × ° µ %``) are not treated as a stream unless they dominate the whole clause.
 _ENCODED_OPERATOR_CHARS = frozenset("=$%!&+@?><[]{}|~^`\\")
+_CAESAR3_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9])[A-Z]{3,}(?![A-Za-z0-9])")
 
 
 def _shifted_font_words(clause: str) -> set[str]:
@@ -432,6 +433,22 @@ def _shifted_font_words(clause: str) -> set[str]:
         word = decoded.lower()
         if word in _SHIFTED_FONT_WORDS and word != token.lower():
             found.add(word)
+    return found
+
+
+def _caesar3_font_words(clause: str) -> list[str]:
+    """Common words recalled by reversing the +3 uppercase font shift, preserving repeats.
+
+    This is another broken-ToUnicode family, distinct from the +29 shift above.  A single recalled
+    token can be an ordinary model code or acronym (``DQG``, one ``ZLWK``), so callers require at
+    least two recalled occurrences before withholding.  K262080's mixed table/paragraph clause
+    contains two ``ZLWK`` tokens, both decoding to ``with``; the rest of that sentence looks readable.
+    """
+    found: list[str] = []
+    for token in _CAESAR3_TOKEN_RE.findall(str(clause or "")):
+        decoded = "".join(chr(ord(ch) - 3) if "A" <= ch <= "Z" else ch for ch in token).lower()
+        if len(decoded) >= 3 and decoded.isalpha() and decoded != token.lower() and decoded in _SHIFTED_FONT_WORDS:
+            found.append(decoded)
     return found
 
 
@@ -469,6 +486,19 @@ def _unreadable_clause_reason(clause: str) -> str:
       uppercase letters, >=55% single-letter runs, >=80% runs at most two letters, mean run length
       <=2, vowels (including y) <=22%, and at least one unrecognised glyph. These thresholds leave all
       other 1,970 accepted parameters in the frozen 175-report replay unchanged.
+    * inverted punctuation (``¡``/``¿``) in the official English summary text: K260230's short bench
+      fragments such as ``1.067mA @500 ¡ Interrupted:`` still published five current values. The
+      inverted glyph is font/OCR mojibake here, not sentence punctuation; no accepted clause in the
+      effective 175-report corpus contains either glyph;
+    * repeated +3 Caesar-shifted common words: K262080's long, partly readable performance clause
+      contains ``ZLWK`` twice (``with``). Reversing +3 on uppercase tokens recovers words already in
+      ``_SHIFTED_FONT_WORDS``; require at least two recalled occurrences, leaving the single-token
+      clauses in K260547/K261143 untouched;
+    * substitution streams that use five or more closing braces as letter separators: K263602 puts a
+      long readable plate-length prefix before ``} Z o } l ] v ...``. Whole-clause noise ratios are
+      diluted by the prefix, but ten ``}`` glyphs identify the corrupt suffix. Single opening braces
+      in ordinary punctuation (K260354) remain readable; no other accepted effective clause has five
+      closing braces.
 
     Returns a reason, or ``""`` for clauses that pass. This is a display/extraction guard, not OCR recovery;
     decoded text should be supplied to the extractor whenever the source can be recovered.
@@ -530,6 +560,12 @@ def _unreadable_clause_reason(clause: str) -> str:
             and vowel_fraction <= 0.22
         ):
             return "garbled text: fragmented spaced-letter cipher"
+    if "¡" in text or "¿" in text:
+        return "garbled text: inverted punctuation mojibake"
+    if len(_caesar3_font_words(text)) >= 2:
+        return "garbled text: +3 shifted-font words"
+    if text.count("}") >= 5:
+        return "garbled text: encoded brace fragments"
     return ""
 
 
