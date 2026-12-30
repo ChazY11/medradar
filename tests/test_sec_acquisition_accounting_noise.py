@@ -89,7 +89,7 @@ def test_membership_interest_purchase_recovers_the_real_company():
 
 @pytest.mark.parametrize(("text", "expected"), [
     ("On August 2, 2023, we completed our acquisition of certain assets related to lung perfusion technology from Bright Labs Ltd.",
-     "certain assets related"),
+     "lung perfusion technology"),
     ("On May 1, 2026, we completed our acquisition of technology platform from Bright Labs Ltd.",
      "technology platform"),
     ("On May 1, 2026, we completed our acquisition of contract manufacturing business from Bright Labs Ltd.",
