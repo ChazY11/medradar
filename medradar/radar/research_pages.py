@@ -266,8 +266,10 @@ def quality_summary(ledger_path: str | Path, *, kind: str = "") -> dict[str, Any
     """Section coverage across the latest research records (optionally only one kind).
 
     Reads the stored sections JSON: per section id/title how many records are present/absent/unknown,
-    plus facts/gaps/evidence totals. The list page shows it so a reader can see what the records
-    cover and what they do not; it is a summary of stored statuses, not a new judgement."""
+    plus facts/gaps/evidence totals. The derived `open_questions` section is excluded: it restates
+    gaps from the evidence sections and by construction carries no evidence of its own, so counting
+    its `present` status as evidence coverage would turn missing answers into apparent coverage.
+    The list page shows this summary so a reader can see what the records cover and what they do not."""
     kind = kind if kind in ("device", "event") else ""
     empty = {"records": 0, "sections": [], "facts_total": 0, "gaps_total": 0, "evidence_total": 0}
     connection = _connect(ledger_path)
@@ -305,7 +307,7 @@ def quality_summary(ledger_path: str | Path, *, kind: str = "") -> dict[str, Any
             if not isinstance(section, dict):
                 continue
             sid = str(section.get("id") or "")
-            if not sid:
+            if not sid or sid == "open_questions":
                 continue
             if sid not in stats:
                 order.append(sid)
@@ -576,8 +578,9 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
              f'{back_links} · {subject_link}</p>']
     for section in payload.get("sections") or []:
         status = str(section.get("status") or UNKNOWN)
+        status_label = "仍需回答" if section.get("id") == "open_questions" else STATUS_LABEL.get(status, status)
         parts.append(f'<h2>{_esc(section.get("title"))} '
-                     f'<span class="tag">{_esc(STATUS_LABEL.get(status, status))}</span></h2>')
+                     f'<span class="tag">{_esc(status_label)}</span></h2>')
         if section.get("facts"):
             parts.append("<ul>" + "".join(
                 f"<li>{_emphasize(_link_event_refs(_public_research_text(_gloss_tables(_localise_state(fact)))))}</li>"
@@ -718,4 +721,3 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
     parts.append('<p class="small muted">这份记录不含推断性结论：它列出能指到行的事实，'
                  '以及查不到的原因。技术原理、结构与工艺需要读原件，见「监管依据」一节。</p>')
     return "".join(parts)
-
