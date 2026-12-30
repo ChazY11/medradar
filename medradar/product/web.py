@@ -25,6 +25,7 @@ service ran one process on a two-core host, and nothing in the unit file could c
 from __future__ import annotations
 
 import argparse
+import faulthandler
 import os
 import sys
 import threading
@@ -37,6 +38,23 @@ from pathlib import Path
 ENV_DATA_DIR = "MEDRADAR_DATA_DIR"
 ENV_PIPELINE_DB = "MEDRADAR_PIPELINE_DB"
 ENV_RADAR_DIR = "MEDRADAR_RADAR_DIR"
+
+
+def _enable_worker_faulthandler() -> bool:
+    """Enable fatal-stack capture once in each web worker process.
+
+    2026-12-30: on a 2-core host under sustained scan pressure, uvicorn's parent
+    logged only ``Child process [pid] died`` for three workers; no Python
+    traceback or kernel line survived to say whether a native extension faulted
+    or a signal arrived. faulthandler writes the active Python stacks to stderr
+    (journald here) on fatal signals, without changing request handling. It is
+    diagnostic evidence for the next exit, not a claim to have found the cause.
+    """
+    if faulthandler.is_enabled():
+        return False
+    faulthandler.enable(all_threads=True)
+    print(f"medradar worker diagnostics: faulthandler enabled pid={os.getpid()}", file=sys.stderr, flush=True)
+    return True
 
 
 def _blocking_thread_cap() -> int:
@@ -55,6 +73,8 @@ def make_app():
     Round 558. uvicorn re-imports this callable in every worker process, so it must take no arguments and must read
     its configuration from somewhere that survives a fork — that is what the three variables are.
     """
+    _enable_worker_faulthandler()
+
     from .api import create_app
 
     app = create_app(
