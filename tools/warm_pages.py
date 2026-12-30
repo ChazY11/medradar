@@ -235,8 +235,13 @@ def pressure_reason(memory_cgroup: str | Path = DEFAULT_WEB_MEMORY_CGROUP,
 OUTSIDE_BEACON_FILENAME = "outside_probe.json"
 #: Start comfortably after a beacon and stop launching new pages before the next 300 s cadence.
 #: Measured on this box: single-flight cold warm took177 s on 2026-12-31 01:36:02→01:38:59.
+#: The observer timer is OnUnitActiveSec=5min plus AccuracySec=30s plus RandomizedDelaySec=15s:
+#: consecutive starts can be up to345s apart. Real run: warm started01:54:03 after beacon01:51:51,
+#: next probe arrived01:57:01 (178s later); an earlier120s wait timed out at01:56:04 and overlapped.
+#: From age>60 the remainder is at most285s;330 leaves45s margin. The unit's TimeoutStartSec=900
+#: covers both this wait and the warm run.
 WARM_OUTSIDE_START_MAX_AGE = 60.0
-WARM_OUTSIDE_WAIT_SECONDS = 120.0
+WARM_OUTSIDE_WAIT_SECONDS = 330.0
 WARM_OUTSIDE_RUN_SECONDS = 180.0
 
 
@@ -248,7 +253,8 @@ def outside_window_wait(path: str | Path, *,
     """Return (beacon mtime_ns baseline, reason) before starting a warm run.
 
     If the last outside beacon is older than max_start_age, the next five-minute probe is close.
-    Wait briefly for a *new* beacon identity and start right after that probe finishes. Missing
+    Wait up to330s by default for a *new* beacon identity and start right after that probe finishes
+    (the observer timer can be up to345s between starts because of accuracy/random delay). Missing
     observer or silent timeout fails open: warming must still work on a host without the observer.
     """
     beacon = Path(path)
