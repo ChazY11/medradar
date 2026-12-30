@@ -1292,8 +1292,8 @@ def refresh_reports(radar_db: str | Path, reference_db: str | Path, *,
     save_report 写入新的 report_id，页面取最新一条，旧行保留可追溯。
     """
     ensure_research_tables(radar_db)
-    from .event_focus import (GENERIC_NEWSWIRE_SOURCES, MIXED_FOCUS_SOURCES, device_signal,
-                              requires_device_signal)
+    from .event_focus import (FOCUS_OFF_TOPIC, GENERIC_NEWSWIRE_SOURCES, MIXED_FOCUS_SOURCES,
+                              classify_event, device_signal, requires_device_signal)
 
     connection = sqlite3.connect(str(radar_db), timeout=30)
     connection.row_factory = sqlite3.Row
@@ -1317,12 +1317,23 @@ def refresh_reports(radar_db: str | Path, reference_db: str | Path, *,
                 text = f"{item['title'] or ''} {item['summary'] or ''}".lower()
                 if not device_signal(text):
                     off_topic.add(str(item["event_id"]))
+            # SEC EDGAR acquisitions are normally curated, but explicit biopharma-only wording
+            # (J&J/Halda, Ambrx, ...) and malformed "by the Company" targets must not consume
+            # refresh slots or mint device dossiers. Device deals/sparse records stay core.
+            sec_rows = connection.execute(
+                "SELECT event_id, source_id, event_type, title, summary FROM intel_event"
+                " WHERE source_id = 'sec_edgar' AND event_type = 'acquisition'").fetchall()
+            for item in sec_rows:
+                if classify_event(dict(item))["focus"] == FOCUS_OFF_TOPIC:
+                    off_topic.add(str(item["event_id"]))
         except sqlite3.OperationalError as error:
-            # Older/offline fixtures may contain only research_* tables; there is nothing to gate.
-            # Any other SQLite failure must stay visible instead of silently disabling the gate.
-            if "no such table: intel_event" not in str(error).lower():
+            # Older/offline fixtures may contain only research_* tables, or the old minimal
+            # intel_event schema without event_type; retain generic/mixed findings and skip SEC.
+            message = str(error).lower()
+            if "no such table: intel_event" in message:
+                off_topic = set()
+            elif "no such column: event_type" not in message:
                 raise
-            off_topic = set()
         if subject:
             if subject in off_topic:
                 rows = []

@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Guarded cleanup of off-topic automatic event-research dossiers.
 
-The focus classifier already blocks future enqueue/refresh (PR #2351).  This
-operator tool addresses rows created before that gate: it cancels affected
-event_research tasks and removes all event reports for the same off-topic
-subjects, including task_id-null refresh snapshots.
+The focus classifier already blocks future enqueue/refresh (PR #2351 and the
+SEC explicit-biopharma rule).  This operator tool addresses rows created before
+those gates: it cancels affected event_research tasks and removes all event
+reports for the same off-topic subjects, including task_id-null refresh snapshots.
 
 The default is a read-only plan.  A real write requires both --apply and a new
 --backup path.  The complete SQLite backup must pass quick_check before the
-transaction starts.  Curated/device sources and mixed-feed device stories are
-not touched.  The backup is the versioned rollback/audit artifact.
+transaction starts.  Device/regulatory sources, device signals and sparse SEC
+records are not touched; only explicit biopharma-only or malformed-target SEC
+acquisitions join the generic/mixed-feed selection.  The backup is the versioned
+rollback/audit artifact.
 """
 from __future__ import annotations
 
@@ -64,7 +66,8 @@ def build_plan(db: Path) -> dict[str, Any]:
         marks = ",".join("?" for _ in sources)
         rows = con.execute(
             "SELECT event_id,source_id,event_type,title,summary FROM intel_event"
-            " WHERE source_id LIKE 'news_prnews%' OR source_id IN (" + marks + ")",
+            " WHERE source_id LIKE 'news_prnews%' OR source_id IN (" + marks + ")"
+            " OR (source_id='sec_edgar' AND event_type='acquisition')",
             sources).fetchall()
         off = []
         for row in rows:

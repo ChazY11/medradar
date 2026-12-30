@@ -8,6 +8,7 @@ newswire rows stay in the ledger and API, but readers should see them below core
 """
 from __future__ import annotations
 
+import re
 from typing import Any
 
 #: Ten focus areas: patient monitoring; respiratory/anaesthesia; imaging/ultrasound; cardiovascular
@@ -41,6 +42,25 @@ GENERIC_NEWSWIRE_SOURCES = (
 #: Pure device feeds (ir_abbott/ir_boston*/ir_medtronic current records) stay on the curated path.
 MIXED_FOCUS_SOURCES = ("ir_jnj",)
 
+#: SEC EDGAR is curated for filings, but its acquisition extractor also emits historical
+#: pharma/biotech deals. Measured on production 2026-12-30: J&J/Halda, Yellow Jersey,
+#: Intra-Cellular, Ambrx and Proteologix were stored as device-research events even though
+#: their own summaries explicitly describe clinical-stage biotech/bispecific-antibody assets;
+#: the Ambrx dossier then attached unrelated J&J Surgical Vision PMAs and an Ethicon stapler
+#: recall by parent name. Only explicit biopharma-only wording is rejected here. Device deals
+#: (Medtronic/SPR Therapeutics, Shockwave, V-Wave) and sparse records (Firefly Bio) stay core,
+#: and financial-note fragments remain a separate extraction defect rather than a topic guess.
+SEC_EDGAR_SOURCE = "sec_edgar"
+BIOPHARMA_ONLY_MARKERS = (
+    "clinical-stage biotechnology",
+    "biotechnology company",
+    "biopharmaceutical company",
+    "antibody drug conjugate",
+    "bispecific antibody",
+    "bispecific antibodies",
+)
+_MALFORMED_SEC_TARGET = re.compile(r"(?:收购|acquisition of|acquires?)\s+by the company\b")
+
 FOCUS_CORE = "core"
 FOCUS_OFF_TOPIC = "off_topic"
 
@@ -66,30 +86,46 @@ def requires_device_signal(source_id: str) -> bool:
 
 def device_signal(text: str) -> str:
     """Return the device/technical term found in text, or an empty string."""
-    import re as _re
-
     haystack = str(text or "").lower()
     for term in DEVICE_SIGNAL_TERMS:
         # Word-start boundary: prevents short signals such as "hip" matching "partnership" and
         # "ct" matching arbitrary substrings. Longer stems intentionally allow suffixes
         # (catheter -> catheters, anesthes -> anesthesia/anesthesiology).
         suffix = r"(?![a-z0-9])" if len(term) <= 4 else ""
-        if _re.search(r"(?<![a-z0-9])" + _re.escape(term) + suffix, haystack):
+        if re.search(r"(?<![a-z0-9])" + re.escape(term) + suffix, haystack):
             return term
     return ""
+
+
+def is_sec_edgar_acquisition(event: dict[str, Any]) -> bool:
+    """SEC acquisitions are curated theses, with explicit biopharma-only exceptions below."""
+    source = str(event.get("source_id") or event.get("source") or "").strip().lower()
+    return source == SEC_EDGAR_SOURCE and str(event.get("event_type") or "").strip().lower() == "acquisition"
 
 
 def classify_event(event: dict[str, Any]) -> dict[str, str]:
     """Return focus=core/off_topic and a short machine-readable reason.
 
     Generic newswires and mixed-topic corporate feeds need at least one device/technical signal in
-    title+summary; otherwise the item is off_topic and only lives in the secondary lane.  Curated
-    sources (FDA/openFDA/MAUDE/SEC/CNINFO/MedTech Dive/MDO/health regulators and procurement) pass
-    as core so a new or non-English source is not silently degraded by missing vocabulary.
+    title+summary; otherwise the item is off_topic and only lives in the secondary lane.  Other
+    curated sources (FDA/openFDA/MAUDE/CNINFO/MedTech Dive/MDO/health regulators and procurement)
+    pass as core so a new or non-English source is not silently degraded by missing vocabulary.
+    SEC acquisitions are the narrow exception: explicit biopharma-only descriptions or a malformed
+    "by the Company" target are off_topic; device signals and sparse records stay core.
     """
     source = str(event.get("source_id") or event.get("source") or "")
     text = " ".join(str(event.get(key) or "") for key in ("title", "summary")).lower()
     if not requires_device_signal(source):
+        if is_sec_edgar_acquisition(event):
+            term = device_signal(text)
+            if term:
+                return {"focus": FOCUS_CORE, "reason": f"device_signal:{term}"}
+            title = str(event.get("title") or "").lower()
+            if _MALFORMED_SEC_TARGET.search(title):
+                return {"focus": FOCUS_OFF_TOPIC, "reason": "malformed_sec_acquisition_target"}
+            if any(marker in text for marker in BIOPHARMA_ONLY_MARKERS):
+                return {"focus": FOCUS_OFF_TOPIC,
+                        "reason": "sec_biopharma_only_acquisition_without_device_signal"}
         return {"focus": FOCUS_CORE, "reason": "curated_source"}
     term = device_signal(text)
     if term:
