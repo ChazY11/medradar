@@ -107,6 +107,19 @@ COMPOUND_UNITS: dict[str, tuple[str, str]] = {
     "mw/cm2": ("mW/cm²", "power_density"),
 }
 
+#: Case-sensitive molar concentration units. The general table is matched with re.IGNORECASE for
+#: ordinary spelling variants (MMHG, ml, KG, ...), but that made ``mM`` (millimolar) look like ``mm``
+#: (millimetre), with analogous collisions for micro/nanomolar against micro/nanometre. K261143's
+#: formulation buffer says ``1 mM EDTA`` and was published as ``1 mm`` length. Preserve the exact
+#: symbols before lowercasing; both micro-sign and Greek-mu spellings are included.
+_CASE_SENSITIVE_UNITS: dict[str, tuple[str, str]] = {
+    "mM": ("mM", "concentration"),
+    "uM": ("µM", "concentration"),
+    "µM": ("µM", "concentration"),
+    "μM": ("µM", "concentration"),
+    "nM": ("nM", "concentration"),
+}
+
 #: Units whose names collide with ordinary English words are only accepted when a digit directly
 #: precedes them, which the pattern already requires. ``g``, ``m``, ``l``, ``s``, ``in`` and ``ct``
 #: are the ambiguous ones and are listed here so a change to the pattern cannot silently loosen them.
@@ -166,6 +179,8 @@ PLAUSIBLE: dict[str, tuple[float, float]] = {
     "µg/mL": (0.000001, 1000000.0), "mg/glove": (0.000001, 100000.0),
     "mL/h/site": (0.0001, 20000.0), "µg/cm²": (0.0000001, 1000000.0),
     "m/z": (0.000001, 1000000000.0), "mW/cm²": (0.0000001, 1000000.0),
+    "mM": (0.000000001, 1000000000.0), "µM": (0.000000001, 1000000000.0),
+    "nM": (0.000000001, 1000000000.0),
     "mmol/L": (0.00001, 5000.0), "mEq/L": (0.00001, 1000.0),
     "%": (0.0, 100.0), "ppm": (0.0, 1000000.0),
     # time
@@ -412,6 +427,9 @@ def normalise_unit(raw: str) -> tuple[str, str] | None:
     compound = COMPOUND_UNITS.get(compound_key)
     if compound is not None:
         return compound
+    case_sensitive = _CASE_SENSITIVE_UNITS.get(token)
+    if case_sensitive is not None:
+        return case_sensitive
     # SI grams are lowercase ``g``. A bare uppercase ``G`` immediately after a number in a
     # 510(k) summary is a needle/catheter gauge (21G, 23G, 25G). Lowercasing first erased
     # that distinction and made 21G display as "21 g" in the mass quantity.
