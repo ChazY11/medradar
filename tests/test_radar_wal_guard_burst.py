@@ -10,6 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "deploy" / "ops" / "wal_guard.py"
 DROPIN = ROOT / "deploy" / "systemd" / "medradar-wal-guard.timer.d" / "10-burst-cadence.conf"
+DESCRIPTION = ROOT / "deploy" / "systemd" / "medradar-wal-guard.service.d" / "10-threshold-description.conf"
 
 
 def _module():
@@ -125,3 +126,10 @@ def test_timer_dropin_is_ascii_lf_and_restores_one_minute_cadence():
     assert not raw.startswith(b"\xef\xbb\xbf") and b"\r\n" not in raw
     lines = [line.strip() for line in raw.decode("ascii").splitlines() if line.strip() and not line.startswith("#")]
     assert lines == ["[Timer]", "OnUnitActiveSec=", "OnUnitActiveSec=1min", "AccuracySec=10s"]
+
+
+def test_service_description_matches_active_threshold_and_cadence():
+    raw = DESCRIPTION.read_bytes()
+    assert not raw.startswith(b"\xef\xbb\xbf") and b"\r\n" not in raw
+    lines = [line.strip() for line in raw.decode("ascii").splitlines() if line.strip() and not line.startswith("#")]
+    assert lines == ["[Unit]", "Description=MedRadar WAL guard (checkpoint radar.db WAL at or above 128 MiB; one-minute burst cadence)"]
