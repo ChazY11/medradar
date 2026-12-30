@@ -42,13 +42,17 @@ def test_measured_lemaitre_asset_purchase_names_vascular_products_portfolio():
         "treatment products portfolio of B."
     )
     events = _extract(text, "LeMaitre Vascular")
-    assert len(events) == 2  # completed-acquisition and third-party spellings of the same measured sentence
     expected = "vascular graft and vessel treatment products portfolio"
-    assert all(e.entities[1].name == expected for e in events)
-    assert all(e.event_date == "2026-10-14" and e.status == "completed" for e in events)
-    assert any(e.title == f"LeMaitre Vascular 完成收购 {expected}" for e in events)
+    # The completed-acquisition rule and the third-party fallback used to emit
+    # two objects with the same event_id for this one sentence. Keep the
+    # specific filer event only, including the recovered named asset.
+    assert len(events) == 1
+    event = events[0]
+    assert event.entities[1].name == expected
+    assert event.event_date == "2026-10-14" and event.status == "completed"
+    assert event.title == f"LeMaitre Vascular 完成收购 {expected}"
     # Raw evidence is verbatim, including the source's capture-cut trailing fragment; only target name is cleaned.
-    assert all(e.entities[1].raw == f"certain assets associated with the {expected} o" for e in events)
+    assert event.entities[1].raw == f"certain assets associated with the {expected} o"
 
 
 def test_truncation_cleanup_only_drops_dangling_fragment_for_full_length_capture():
