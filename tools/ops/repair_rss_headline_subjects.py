@@ -13,6 +13,11 @@ quick_check on the backup, then updates only entities_json and updated_at for
 each planned row in one transaction with optimistic rowcount matching.
 Titles, event ids, evidence, first_detected_at, status and content_signature
 are not changed.  The backup is the versioned rollback/audit artifact.
+
+Apply also refuses to create a backup unless the target volume can hold the
+conservative main-database+WAL estimate while retaining a 2 GiB free-space
+reserve.  Dry-run remains available under disk pressure and reports the
+preflight numbers without creating the backup or its parent directory.
 """
 from __future__ import annotations
 
@@ -20,6 +25,7 @@ import argparse
 import datetime as dt
 import json
 import re
+import shutil
 import sqlite3
 import sys
 from pathlib import Path
@@ -33,6 +39,7 @@ if REPO is not None and str(REPO) not in sys.path:
 SOURCE = "news_prnews_health"
 MEDIA_CONFIDENCE = 0.30
 TOKEN_RE = re.compile(r"[A-Za-z][\w&.\-'’]*")
+MIN_FREE_RESERVE_BYTES = 2 * 1024 ** 3
 
 
 def _now() -> str:
@@ -175,6 +182,29 @@ def _backup(db: Path, target: Path) -> None:
         src.close()
 
 
+def _disk_preflight(db: Path, target_parent: Path) -> dict[str, Any]:
+    """Conservative capacity check before creating the rollback backup."""
+    main_bytes = db.stat().st_size
+    wal = Path(str(db) + "-wal")
+    wal_bytes = wal.stat().st_size if wal.is_file() else 0
+    estimated = main_bytes + wal_bytes
+    probe = target_parent
+    while not probe.exists() and probe != probe.parent:
+        probe = probe.parent
+    available = int(shutil.disk_usage(probe).free)
+    required = estimated + MIN_FREE_RESERVE_BYTES
+    return {
+        "target_volume_probe": str(probe),
+        "source_main_bytes": main_bytes,
+        "source_wal_bytes": wal_bytes,
+        "estimated_backup_bytes": estimated,
+        "min_free_reserve_bytes": MIN_FREE_RESERVE_BYTES,
+        "available_bytes": available,
+        "required_free_bytes": required,
+        "sufficient": available >= required,
+    }
+
+
 def run(db_path: str | Path, *, apply: bool = False, backup: str | Path | None = None) -> dict[str, Any]:
     db = Path(db_path)
     if apply and backup is None:
@@ -185,6 +215,7 @@ def run(db_path: str | Path, *, apply: bool = False, backup: str | Path | None =
     if apply and target is not None and target.exists():
         raise FileExistsError(f"backup path already exists: {target}")
     plan = build_plan(db)
+    space = _disk_preflight(db, target.parent if target is not None else db.parent)
     result: dict[str, Any] = {
         "mode": "apply" if apply else "dry-run",
         "db": str(db.resolve()),
@@ -192,6 +223,7 @@ def run(db_path: str | Path, *, apply: bool = False, backup: str | Path | None =
         "backup_path": None,
         "backup_quick_check": None,
         "updated_rows": 0,
+        "space_preflight": space,
         **plan,
     }
     if not apply:
@@ -201,6 +233,12 @@ def run(db_path: str | Path, *, apply: bool = False, backup: str | Path | None =
         result["idempotent"] = True
         return result
     assert target is not None
+    if not space["sufficient"]:
+        raise RuntimeError(
+            "insufficient free space for complete backup plus reserve: "
+            f"available={space['available_bytes']} required={space['required_free_bytes']} "
+            f"estimated_backup={space['estimated_backup_bytes']} reserve={space['min_free_reserve_bytes']}"
+        )
     _backup(db, target)
     check = _quick_check(target)
     if check != "ok":
