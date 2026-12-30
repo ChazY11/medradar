@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import os
 import time
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -45,12 +46,30 @@ def _newest_source_mtime(release: Path) -> float | None:
     return newest
 
 
+def _checked_epoch(value: object) -> float | None:
+    """Parse an absolute recorded check time; an unqualified clock cannot be compared with deployment files."""
+    text = str(value or "").strip()
+    if not text:
+        return None
+    if text[-1:] in {"Z", "z"}:
+        text = text[:-1] + "+00:00"
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        return None
+    return parsed.timestamp()
+
+
 def read(*, root: Path | None = None, now: float | None = None) -> dict[str, Any]:
     """The stamp, the release age, and the last recorded consistency check."""
     base = root or _radar_root()
     stamp = time.time() if now is None else float(now)
     out: dict[str, Any] = {"sha": "", "short": "", "release": "", "age_seconds": None,
-                           "drift": None, "selfcheck": None, "checked_at": "", "unknown": ""}
+                           "drift": None, "selfcheck": None, "checked_at": "", "unknown": "",
+                           "check_before_release": None}
+    released_at: float | None = None
     try:
         out["sha"] = (base / "DEPLOYED_SHA").read_text(encoding="utf-8").strip()
         out["short"] = out["sha"][:7]
@@ -64,7 +83,8 @@ def read(*, root: Path | None = None, now: float | None = None) -> dict[str, Any
         # minutes ago. deploy_stamp.py --check already measures the newest source mtime; the footer now uses the
         # same subject. No readable .py falls back to the directory mtime.
         newest = _newest_source_mtime(target)
-        out["age_seconds"] = stamp - (newest if newest is not None else target.stat().st_mtime)
+        released_at = newest if newest is not None else target.stat().st_mtime
+        out["age_seconds"] = stamp - released_at
     except OSError:
         pass
     state_file = Path(os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar") / "deploy_state.json"
@@ -76,6 +96,13 @@ def read(*, root: Path | None = None, now: float | None = None) -> dict[str, Any
         if state.get("drift") is not None:
             out["drift"] = int(state["drift"])
         out["checked_at"] = str(state.get("checked_at") or "")
+        checked_at = _checked_epoch(out["checked_at"])
+        if checked_at is not None and released_at is not None:
+            if checked_at < released_at:
+                out["check_before_release"] = True
+            elif checked_at > released_at:
+                out["check_before_release"] = False
+            # Same recorded instant cannot establish order; leave None (unknown).
         report = state.get("selfcheck")
         if isinstance(report, dict):
             out["selfcheck"] = {
@@ -96,6 +123,12 @@ def footer_text(state: dict[str, Any]) -> str:
     if age is not None:
         days = float(age) / 86400
         parts.append(f"部署 {days:.0f} 天前" if days >= 1 else "今天部署")
-    if state.get("drift"):
-        parts.append(f"与仓库有 {state['drift']} 处差异")
+    drift = state.get("drift")
+    if drift:
+        if state.get("check_before_release") is True:
+            parts.append(f"上次检查（早于当前部署）曾见与仓库有 {drift} 处差异")
+        elif state.get("check_before_release") is not False:
+            parts.append(f"检查记录有 {drift} 处差异（尚未确认属于当前部署）")
+        else:
+            parts.append(f"与仓库有 {drift} 处差异")
     return " · ".join(parts)
