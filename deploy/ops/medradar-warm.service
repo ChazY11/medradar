@@ -38,11 +38,15 @@ ExecStartPre=-/bin/sh -c 'for i in $(seq 1 30); do curl -sf -o /dev/null http://
 Nice=10
 IOSchedulingClass=idle
 IOSchedulingPriority=7
-ExecStart=/srv/medradar/radar-venv/bin/python /srv/medradar/radar/releases/intel-v4-202611231850/tools/warm_pages.py --jobs 2
-# Round 132：4 路并行。串行 18 页在冷态下要 3–6 分钟，而每次 web 重启都会杀掉重来——于是永远热不了。
-# 2026-12-29 (Round 29): the live unit was throttled to --jobs 2 on 2026-12-23 on this 2-vCPU box (web pages must stay
-# responsive while warm runs). That edit lived only in /etc; it is recorded here so deploy_drift sees live == repo.
-TimeoutStartSec=300
+# Round 132/29 thinned warm jobs from 4 to 2. Round 205: --jobs 2 still sends two heavy renders into the
+# two uvicorn workers at once. In a real 01:22–01:24 cold-warm window tc2 saw / cold read timeout while
+# /areas 3.99s, /sources 6.12s and /ops warm 1.91s breached budgets; the same probe was healthy once warm
+# ended. One warm HTTP request at a time leaves the second web worker for readers. CPUQuota/nice on this
+# client does not prioritise work done inside medradar-radar-web, so the client concurrency is the control.
+ExecStart=/srv/medradar/radar-venv/bin/python /srv/medradar/radar/releases/intel-v4-202611231850/tools/warm_pages.py --jobs 1
+# Serial single-flight can take longer than the old parallel pass. Keep the original 900 s ceiling (the
+# old later TimeoutStartSec=300 overrode it and would turn a slow legitimate warm into a kill).
+TimeoutStartSec=900
 Nice=10
 IOSchedulingClass=idle
 # Round 21, measured: while the warm-up ran, a brand-new `/compare` pair rendered in **2999 ms**; on an idle box the same pair took **75 ms**.
