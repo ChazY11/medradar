@@ -35,8 +35,21 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 DEFAULT_DB = "/srv/medradar/reference_slim.db"
-#: `<h3>devices · <b>14</b> 条</h3>` - the number, not the label, is what must match.
-LANE = re.compile(r"<h3>([a-z]+)[^<]*·\s*(?:<b>)?([\d,]+)(?:</b>)?\s*条", re.S)
+#: Lane cards used to be titled with their machine keys (`devices`, `trials`, `papers`, `patents`).
+#: The reader-facing page now localises those titles (器械与公司、临床试验、论文、专利), and
+#: the old ASCII-only capture parsed zero cards from the live page. Match any short text title
+#: and map both the localised names and the legacy keys to the canonical lane keys below.
+LANE = re.compile(r"<h3>([^<·]+?)\s*·\s*(?:<b>)?([\d,]+)(?:</b>)?\s*条", re.S)
+LANE_NAME_KEYS = {"器械与公司": "devices", "临床试验": "trials", "论文": "papers", "专利": "patents"}
+
+
+def lane_key(label: str) -> str:
+    """Canonical lane key for a displayed card title; legacy English fixtures keep working."""
+    text = str(label or "").strip()
+    if text in LANE_NAME_KEYS:
+        return LANE_NAME_KEYS[text]
+    ascii_word = re.match(r"[a-z]+", text, re.I)
+    return ascii_word.group(0).lower() if ascii_word else text
 
 
 class CannotSay(RuntimeError):
@@ -69,7 +82,7 @@ def page_counts(base: str, auth: str | None, query: str, *, timeout: float = 120
 
 def parse_lanes(body: str) -> dict[str, int]:
     """The four numbers as a reader sees them. Split out so it can be tested without a server."""
-    return {key: int(value.replace(",", "")) for key, value in LANE.findall(body)}
+    return {lane_key(label): int(value.replace(",", "")) for label, value in LANE.findall(body)}
 
 
 def compare(page: dict[str, int], code: dict[str, int], sql: dict[str, int]) -> list[dict[str, Any]]:
@@ -99,17 +112,48 @@ def code_counts(db_path: str, query: str) -> dict[str, int]:
 
 
 def sql_counts(db_path: str, query: str) -> dict[str, int]:
-    """Independent counts for the two lanes whose rule is a plain predicate."""
+    """Independent database counts for the two lanes with explicit SQL predicates.
+
+    Devices: company-name hits (matches answer.search's company total; fuzzy model rows are examples only).
+    Patents: distinct non-query_matched patents under the same documented Scholar expansion groups
+    used by the page. Round 227 measured Biomet: expansion corporate group Zimmer/Zimmer Biomet/Biomet
+    gives 4 distinct patents, while the old bare-Biomet SQL counted only 1 and falsely accused the code.
+    """
     connection = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=60)
     try:
         like = f"%{query}%"
         devices = connection.execute(
             "SELECT COUNT(*) FROM udi_company WHERE company_name LIKE ?", (like,)).fetchone()[0]
-        # The patent lane counts distinct patents whose applicant name contains the word, and never the search-hit rows.
-        patents = connection.execute(
-            "SELECT COUNT(DISTINCT patent_id) FROM bulk_patent_assignee"
-            " WHERE organization_norm LIKE ? AND COALESCE(assignee_type,'applicant') <> 'query_matched'",
-            (like.upper(),)).fetchone()[0]
+        from medradar.radar.scholar_terms import expand_query
+
+        expanded = expand_query(query) or {}
+        groups = expanded.get("groups") or [] if expanded.get("concepts") else []
+        if groups:
+            clauses: list[str] = []
+            params: list[Any] = []
+            for group in groups:
+                terms = [str(term) for term in group if str(term or "").strip()]
+                if not terms:
+                    continue
+                alternatives = []
+                for term in terms:
+                    pattern = f"%{term.upper()}%"
+                    alternatives.append("(a.organization_norm LIKE ? OR UPPER(p.title) LIKE ?)")
+                    params.extend([pattern, pattern])
+                clauses.append("(" + " OR ".join(alternatives) + ")")
+            where = " AND ".join(clauses) + " AND COALESCE(a.assignee_type,'applicant') <> 'query_matched'"
+            patents = connection.execute(
+                "SELECT COUNT(DISTINCT a.patent_id) FROM bulk_patent_assignee a"
+                " JOIN bulk_patent p ON p.patent_id = a.patent_id WHERE " + where,
+                tuple(params)).fetchone()[0]
+        else:
+            pattern = like.upper()
+            patents = connection.execute(
+                "SELECT COUNT(DISTINCT a.patent_id) FROM bulk_patent_assignee a"
+                " JOIN bulk_patent p ON p.patent_id = a.patent_id"
+                " WHERE (a.organization_norm LIKE ? OR UPPER(p.title) LIKE ?)"
+                " AND COALESCE(a.assignee_type,'applicant') <> 'query_matched'",
+                (pattern, pattern)).fetchone()[0]
     except sqlite3.OperationalError as error:
         raise CannotSay(f"数据库读不出来：{error}") from error
     finally:
