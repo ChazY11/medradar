@@ -5,12 +5,16 @@ the route existed only under /api/radar/outside-beacon, so /ops always said unme
 """
 from __future__ import annotations
 
-from fastapi.testclient import TestClient
-
-from medradar.product.api import create_app
+import pytest
 
 
 def _client(tmp_path, monkeypatch, token="test-beacon-token"):
+    # The lightweight offline CI suite intentionally lacks FastAPI. Skip there;
+    # the FastAPI/workbench environments execute the real integration test.
+    pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+    from medradar.product.api import create_app
+
     monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
     monkeypatch.setenv("MEDRADAR_BEACON_TOKEN", token)
     return TestClient(create_app(radar_dir=tmp_path))
