@@ -320,6 +320,15 @@ def extract_acquisitions(
     """
     events: list[Event] = []
     for index, paragraph in enumerate(_paragraphs(text)):
+        # Within one paragraph the specific filer patterns run before the
+        # third-party fallback.  A sentence such as "the Company completed the
+        # acquisition of X" matches both: the filer rule emits "完成收购", then
+        # the fallback normalizes "the Company" back to the filer and emits a
+        # second, generic "收购" object with the same event_id.  Keep the first
+        # (more specific) event for this paragraph.  Cross-paragraph repeats
+        # deliberately remain separate candidates so schema.dedupe() can merge
+        # their evidence without losing the second quotation here.
+        emitted_in_paragraph: set[str] = set()
         for pattern, kind in (
             (_FILER_SIGNED, "signed"),
             (_FILER_COMPLETED, "completed"),
@@ -395,39 +404,41 @@ def extract_acquisitions(
 
                 title_state = {"signed": "签署协议收购", "completed": "完成收购", "third": "收购", "filer": "收购"}.get(kind, "收购")
                 share = f"{pct}% " if pct else ""
-                events.append(
-                    Event(
-                        event_type="acquisition",
-                        title=f"{acquirer} {title_state} {share}{target}",
-                        summary=_sentence(paragraph, match.start(), match.end()),
-                        entities=[
-                            Entity(name=acquirer, role="acquirer", raw=acquirer),
-                            Entity(name=target, role="target", raw=match.group("target").strip()),
-                        ],
-                        evidence=[
-                            Evidence(
-                                url=source_url,
-                                source_type=source_type,
-                                published_at=published_at,
-                                quote=_sentence(paragraph, match.start(), match.end()),
-                                location=f"paragraph {index + 1}",
-                            )
-                        ],
-                        event_date=event_date,
-                        event_date_precision=precision,
-                        source_published_at=published_at,
-                        status=status,
-                        technology_tags=list(technology_tags),
-                        regions=list(regions),
-                        confidence=confidence,
-                        importance=importance,
-                        extra={
-                    "ownership_percent": int(pct) if pct else None,
-                    "stake_purchase": bool(re.search(r"remaining shares|remaining stake", phrase, re.IGNORECASE)),
-                    "matched_pattern": pattern.pattern[:60],
-                },
-                    )
+                candidate = Event(
+                    event_type="acquisition",
+                    title=f"{acquirer} {title_state} {share}{target}",
+                    summary=_sentence(paragraph, match.start(), match.end()),
+                    entities=[
+                        Entity(name=acquirer, role="acquirer", raw=acquirer),
+                        Entity(name=target, role="target", raw=match.group("target").strip()),
+                    ],
+                    evidence=[
+                        Evidence(
+                            url=source_url,
+                            source_type=source_type,
+                            published_at=published_at,
+                            quote=_sentence(paragraph, match.start(), match.end()),
+                            location=f"paragraph {index + 1}",
+                        )
+                    ],
+                    event_date=event_date,
+                    event_date_precision=precision,
+                    source_published_at=published_at,
+                    status=status,
+                    technology_tags=list(technology_tags),
+                    regions=list(regions),
+                    confidence=confidence,
+                    importance=importance,
+                    extra={
+                        "ownership_percent": int(pct) if pct else None,
+                        "stake_purchase": bool(re.search(r"remaining shares|remaining stake", phrase, re.IGNORECASE)),
+                        "matched_pattern": pattern.pattern[:60],
+                    },
                 )
+                if candidate.event_id in emitted_in_paragraph:
+                    continue
+                emitted_in_paragraph.add(candidate.event_id)
+                events.append(candidate)
     return events
 
 
