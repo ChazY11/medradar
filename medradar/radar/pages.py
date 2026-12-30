@@ -9533,7 +9533,7 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
                          # Round 114: the list itself, capped at ten - enough to check by hand, short enough to read.
                          + (('<br><b>还没有查过的，前 %d 条：</b>' % min(10, len(unseen_rows))
                              + '；'.join(
-                                 f'{esc(str(row.get("identifier")))}（{esc(str(row.get("status") or "?"))}）'
+                                 f'{_paper_link(str(row.get("identifier") or ""))}（{esc(str(row.get("status") or "?"))}）'
                                  for row in unseen_rows[:10])
                              + (f'；另有 {n(len(unseen_rows) - 10)} 条没列出' if len(unseen_rows) > 10 else ''))
                             if unseen_rows else '')
