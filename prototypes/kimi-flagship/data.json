@@ -1,0 +1,112 @@
+{
+  "schemaVersion": "medradar.flagship.prototype.v1",
+  "productId": "FLAGSHIP-001-01",
+  "asOf": "2026-12-19",
+  "product": {
+    "manufacturer": "Boston Scientific", "applicant": "Farapulse, Inc. (Boston Scientific)", "brand": "FARAWAVE 1.0",
+    "nameZh": "脉冲电场消融导管", "nameEn": "Pulsed Field Ablation Catheter", "model": "31 mm",
+    "ref": "M004PF41M401", "udi": "00191506043148", "pma": "P230030", "productCode": "QZI", "recall": "Z-2278-2025",
+    "officialUrl": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+    "lead": "把一台导管拆成可追问的工程证据：形态、组件、系统接口、临床终点、验证记录与上市后风险，都能回到原始来源。",
+    "leadEn": "One catheter. Every claim traced to its evidence."
+  },
+  "anatomy": [
+    {"id":"splines","index":"01","nameZh":"五条支撑臂","nameEn":"Five splines","summary":"5 条 spline 构成远端阵列，每条承载 4 个电极。","detail":"IFU 明确披露五臂结构，以及部分展开 basket、完全展开 flower 两种形态。示意图只表达公开拓扑，不表示材料、厚度、内部骨架或制造公差。","facts":["5 splines","basket / flower","具体合金与厚度未公开"],"sources":["S05"]},
+    {"id":"electrodes","index":"02","nameZh":"二十个电极带","nameEn":"20 electrode bands","summary":"5 × 4 的电极布局，是结构识别与质量风险定位的交点。","detail":"公开 IFU 支持 20 电极总数。Z-2278-2025 召回指向特定设备制造可能造成的远端电极带裂纹；公开资料未披露具体电极合金配比、厚度或内部制造参数。","facts":["20 electrodes","4 per spline","召回关联部位： distal electrode bands"],"sources":["S05","S07"]},
+    {"id":"shaft","index":"03","nameZh":"12F 导管轴","nameEn":"12F catheter shaft","summary":"标称轴径 12F（4 mm），可用长度 115 cm。","detail":"12F 为 IFU 器件标称口径；SSED bench 使用条件另写有可通过 13.1 Fr sheath。两者保留为不同口径，不在页面中互相替换。","facts":["12F / 4 mm","115 cm usable length（厂商规格）","bench：13.1 Fr sheath use condition"],"sources":["S05","S01","S26"]},
+    {"id":"tip","index":"04","nameZh":"不透射线头端","nameEn":"Radiopaque tip","summary":"IFU 披露 radiopaque tip 与 radiopaque marker。","detail":"图中仅标记其公开存在与大致远/近端关系，不表达真实尺寸、材料或在透视影像中的实际亮度。","facts":["radiopaque tip","radiopaque marker","材料牌号未公开"],"sources":["S05"]},
+    {"id":"guidewire","index":"05","nameZh":"导丝路径","nameEn":"Over-the-wire path","summary":"OTW 结构；厂商规格列出 0.035 英寸导丝兼容，最小长度 180 cm。","detail":"导丝直线仅用于说明 over-the-wire 公开拓扑，不代表内部管腔剖面、涂层、摩擦系数或操作力学。","facts":["over-the-wire","0.035 in","minimum 180 cm"],"sources":["S01","S05"]},
+    {"id":"flush","index":"06","nameZh":"冲洗接口","nameEn":"Flush port","summary":"IFU 器件分解图列出 flush port；本图仅作近端接口符号标记。","detail":"精确 UDI 的 21 条 MAUDE 记录中，唯一 crack 叙述为 flush port 开裂/分离，并非召回所述远端电极带裂纹。两个部位必须区分。","facts":["flush port disclosed","MDR 20217874：flush port，不是电极带","内部结构未公开"],"sources":["S05","S18"]}
+  ],
+  "specifications": [
+    {"id":"ref","labelZh":"型号 / REF","labelEn":"Reference","value":"M004PF41M401","unit":"31 mm target","scope":"M004PF41M401","grade":"A","sources":["S03","S05","S07"]},
+    {"id":"udi","labelZh":"器械唯一标识","labelEn":"UDI-DI","value":"00191506043148","unit":"GS1 Primary","scope":"目标型号精确匹配","grade":"A","sources":["S03","S07"]},
+    {"id":"diameter","labelZh":"完全展开直径","labelEn":"Deployed diameter","value":"31 mm","unit":"flower / fully deployed","scope":"本页目标规格；另有 35 mm 型号","grade":"A","sources":["S05","S01"]},
+    {"id":"shaft","labelZh":"导管轴外径","labelEn":"Shaft OD","value":"12F","unit":"4 mm nominal","scope":"31 / 35 mm FARAWAVE","grade":"A","sources":["S05","S01"]},
+    {"id":"length","labelZh":"可用长度","labelEn":"Usable length","value":"115","unit":"cm","scope":"厂商产品页规格","grade":"C","sources":["S01"]},
+    {"id":"electrodes","labelZh":"电极数量","labelEn":"Electrodes","value":"20","unit":"5 splines × 4","scope":"FARAWAVE catheter","grade":"A","sources":["S05","S01"]},
+    {"id":"deployment","labelZh":"部署形态","labelEn":"Deployment","value":"2","unit":"basket / flower","scope":"部分展开 / 完全展开","grade":"A","sources":["S05"]},
+    {"id":"guidewire","labelZh":"导丝兼容","labelEn":"Guidewire","value":"0.035 in","unit":"minimum 180 cm","scope":"over-the-wire；厂商规格","grade":"C","sources":["S01"]},
+    {"id":"sheath","labelZh":"可调弯鞘","labelEn":"Steerable sheath","value":"FARADRIVE 74 cm","unit":"REF M004PF21M402","scope":"兼容组件","grade":"B/C","sources":["S01","S05"]},
+    {"id":"sterile","labelZh":"灭菌与使用","labelEn":"Sterilization","value":"EO / single use","unit":"ethylene oxide","scope":"IFU / UDI","grade":"A","sources":["S05","S03"]},
+    {"id":"storage","labelZh":"储存温度","labelEn":"Storage","value":"−29 to 60","unit":"°C","scope":"IFU Handling and Storage","grade":"A","sources":["S05"]},
+    {"id":"electrical","labelZh":"电气安全分类","labelEn":"Applied part","value":"CF","unit":"defibrillation-proof","scope":"IFU","grade":"A","sources":["S05"]},
+    {"id":"material","labelZh":"材料披露","labelEn":"Material disclosure","value":"Contains cobalt","unit":"CAS 7440-48-4","scope":"不代表电极合金成分","grade":"A","sources":["S05"]},
+    {"id":"mri","labelZh":"MRI 安全信息","labelEn":"MRI safety","value":"Not in label","unit":"UDI field","scope":"标签未包含 MRI Safety 信息，不等于 MR Unsafe 的推断","grade":"A","sources":["S03"]}
+  ],
+  "system": [
+    {"name":"FARADRIVE","labelZh":"可调弯鞘","detail":"74 cm · M004PF21M402","role":"进入与支撑","sources":["S01","S05"]},
+    {"name":"FARAWAVE 1.0","labelZh":"31 mm 消融导管","detail":"12F · 20 electrodes · OTW","role":"目标产品","sources":["S05"]},
+    {"name":"Connection Cable","labelZh":"FARASTAR 连接线","detail":"one-way key fit / continuity","role":"能量与信号连接","sources":["S04","S26"]},
+    {"name":"FARASTAR","labelZh":"PFA 发生器","detail":"IEC 60601-1 / EMC","role":"脉冲电场能量输出","sources":["S04","S26"]},
+    {"name":"Recording Module","labelZh":"记录 / 刺激模块","detail":"system-level integration","role":"系统级配套；非本导管独立机制","sources":["S04","S06"]}
+  ],
+  "principle": {"titleZh":"不可逆电穿孔","titleEn":"Irreversible electroporation","summary":"PFA 以高压脉冲电场使目标心肌细胞膜发生不可逆电穿孔。QZI 的 FDA 通用名称明确包含 with Irreversible Electroporation。","boundary":"此处仅表达通用物理原理。FARASTAR 的电压、脉宽、脉冲间隔、相位顺序、总能量及软件算法未在已审阅公开资料中披露。","sources":["S14","S04","S05"]},
+  "timeline": [
+    {"date":"2021-03-01","titleZh":"ADVENT 启动","titleEn":"ADVENT starts","detail":"前瞻性、多中心、随机、单盲、贝叶斯自适应非劣效研究。","type":"clinical","sources":["S08"]},
+    {"date":"2023-05-15","titleZh":"ADVENT 主要完成","titleEn":"Primary completion","detail":"706 例入组；80 roll-in + 626 randomized。","type":"clinical","sources":["S08"]},
+    {"date":"2024-01-30","titleZh":"原始 PMA 批准","titleEn":"Original PMA approval","detail":"P230030；原始适应证为阵发性房颤肺静脉隔离。","type":"regulatory","sources":["S06","S27"]},
+    {"date":"2024-10-18","titleZh":"S003 组件更新","titleEn":"Components supplement","detail":"涉及 FARAWAVE、FARASTAR Mapping / Generator、Recording System Module 等。","type":"regulatory","sources":["S06"]},
+    {"date":"2025-06-25","titleZh":"召回发起","titleEn":"Recall initiated","detail":"Z-2278-2025；特定设备制造可能造成远端电极带裂纹。","type":"safety","component":"electrodes","sources":["S07"]},
+    {"date":"2025-07-03","titleZh":"S007 标签扩展","titleEn":"Indication expansion","detail":"增加症状性持续性 AF（发作 <1 年）的 PVI + 后壁隔离；依据 ADVANTAGE AF Phase 1。","type":"regulatory","sources":["S15","S16","S17"]},
+    {"date":"2026-01-12","titleZh":"S012 标签补充","titleEn":"Labeling supplement","detail":"openFDA 记录的最新标签补充之一；本原型不推断其未提取正文的具体变化。","type":"regulatory","sources":["S06"]}
+  ],
+  "trials": [
+    {"id":"advent","acronym":"ADVENT","nct":"NCT04612244","title":"FARAPULSE PFA vs thermal ablation","population":"Paroxysmal atrial fibrillation","design":"前瞻性、多中心、随机、单盲；贝叶斯自适应非劣效","enrollment":"706","allocation":"80 roll-in + 626 randomized · MITT 305 / 302","primaryValue":"73.3% vs 71.3%","primaryLabel":"12 个月 Treatment Success · Bayesian posterior mean","credible":"95% CrI 68.1–78.1 vs 66.0–76.3","raw":"粗计数 204/305 vs 194/302 · 非劣效界值 15%","safety":"CSE 6/305 vs 4/302 · 非劣效界值 8% · posterior probability >0.999","bars":[{"label":"FARAPULSE PFA","value":73.3},{"label":"Thermal control","value":71.3}],"limits":["FARAPULSE 系统级证据，不是 31 mm 单一型号独立结果","不能与 ADVANTAGE AF 或竞争产品的不同研究设计直接横比"],"sources":["S04","S08"]},
+    {"id":"advantage","acronym":"ADVANTAGE AF","nct":"NCT05443594","title":"Phase 1 · Persistent AF label expansion","population":"Symptomatic persistent AF · episode duration <1 year","design":"前瞻性、单臂、开放标签、多中心；无活性对照","enrollment":"355","allocation":"79 roll-in · 260 Treatment · 16 no index procedure","primaryValue":"63.5%","primaryLabel":"Treatment Success through Day 360","credible":"单侧 97.5% LCL 57.3% > performance goal 40%","raw":"急性程序成功 259/260（99.6%）· 94 例主要有效性失败","safety":"CSAE 6/260（2.3%）· 单侧 97.5% UCL 5.1% < goal 12%","bars":[{"label":"Treatment success","value":63.5},{"label":"Performance goal","value":40}],"limits":["单臂开放研究，不能与 ADVENT 随机对照结果混用","标签 wording 不覆盖 episode duration ≥1 年；>75 岁亚组结果未在 SSED 报告"],"sources":["S15","S16"]}
+  ],
+  "engineering": {
+    "summary":"SSED 记录的是监管审评摘要中的验证结论，不是完整原始测试报告。所有 PASS 不能外推为临床零风险。",
+    "tests":[{"name":"Visual inspection","result":"PASS"},{"name":"Dimensional analysis","result":"PASS"},{"name":"Use conditions","result":"PASS","note":"13.1 Fr sheath · deployment · no kink / torsional damage"},{"name":"Electrical","result":"PASS","note":"electrode-to-connector continuity"},{"name":"Buckling","result":"PASS"},{"name":"Pressure drop","result":"PASS"},{"name":"Tensile","result":"PASS","note":"ISO 10555-1:2013"},{"name":"Corrosion","result":"PASS","note":"ISO 10555-1:2013"}],
+    "metrics":[{"value":"8 / 8","label":"FARAWAVE bench categories","note":"Table 1 · all PASS"},{"value":"12 / 49","label":"Porcine studies / subjects","note":"all protocol acceptance criteria met"},{"value":"12","label":"Biocompatibility tests","note":"blood contact <24 h · all PASS"},{"value":"10⁻⁶","label":"Sterility assurance level","note":"EO · ISO 11135:2014"}],
+    "conflict":"IFU 标称 12F（4 mm）；SSED bench 使用条件写 13.1 Fr sheath。页面并列保留，不把 13.1 Fr 改写成导管外径。","sources":["S26","S04","S05"]
+  },
+  "postmarket": {
+    "retrieved":"2026-12-19","brandQuery":"FARAWAVE PULSED FIELD ABLATION CATHETER, 31MM","brandTotal":862,
+    "eventTypes":[{"label":"Malfunction","value":602},{"label":"Injury","value":248},{"label":"Death reports","value":12}],
+    "exactUdiTotal":21,"exactUdiTypes":[{"label":"Injury","value":10},{"label":"Malfunction","value":8},{"label":"Death reports","value":3}],"anyUdi":28,
+    "problems":[{"label":"Adverse event without identified device / use problem","value":473},{"label":"Entrapment of device","value":469},{"label":"Off-label use","value":187},{"label":"Detachment of device or component","value":172},{"label":"Improper flow or infusion","value":128}],
+    "caveats":["报告数 ≠ 故障数、发生率或风险率；没有适用暴露分母","product_problem 可重叠，不能相加为独立事件","Death 为报告类型，不等于器械因果死亡","31 mm 品牌级与精确 UDI 是两套不同口径"],"sources":["S18"]
+  },
+  "recall": {"number":"Z-2278-2025","status":"Open, Classified","initiated":"2025-06-25","posted":"2025-08-08","cfres":"214843","event":"97207","reason":"部分受影响单元使用特定设备制造，该设备可能造成导管远端电极带裂纹。","rootCause":"Nonconforming Material / Component","action":"Urgent Medical Device Removal：立即隔离并退回受影响单元。","component":"electrodes","batches":["36543581","36543644","36543646","36568553","36572565","36572568","36572571","36572576","36578308","36578314","36579110","36598352","36598809","36599402","36600406","36600543","36600544","36600545","36600578"],"limits":"公开根因只到上述层级；未披露内部设备参数、实际发生率或现场失效率。","sources":["S07"]},
+  "competitors": {
+    "products":[{"name":"FARAWAVE 1.0","maker":"Boston Scientific","sources":["S05","S04","S08"]},{"name":"PulseSelect","maker":"Medtronic","sources":["S19","S20","S21","S22"]},{"name":"Volt","maker":"Abbott","sources":["S23","S24","S25"]}],
+    "rows":[{"label":"公开技术形态","values":["5 splines × 4 electrodes · basket / flower","25 mm loop · 9 electrodes · fixed spacing","balloon-in-basket · 8 splines · 3 magnetic sensors"]},{"label":"身份","values":["M004PF41M401\n00191506043148","PSCC100\n00763000617554","P250022\nUDI / REF 待锁定"]},{"label":"导管规格","values":["12F · 115 cm · 31 mm target","9F shaft · 145 cm · bond 9.8F","12.5F OTW · spline ~17.7 mm"]},{"label":"关键研究","values":["ADVENT · randomized · 706","PULSED AF · non-randomized · 421","VOLT-AF IDE · single-arm · 392"]},{"label":"主要有效性","values":["PAF 73.3% posterior mean","PAF 66.7% · PsAF 55.3%","PAF 81.1% · PeAF 63.3%"]},{"label":"主要安全","values":["CSE 6/305 vs 4/302","1/150 each arm（0.7%）","overall 1.9% · PAF 0/165"]}],
+    "warning":"研究设计、入组人群、终点定义与分析集不同。以上数字用于理解证据结构，不用于跨试验排名或优越性声明。PulseSelect 部分厂商规格来自搜索片段；Volt 的 UDI / REF 尚未锁定。"
+  },
+  "implications": [
+    {"title":"按系统定义产品，而非只定义一根导管","detail":"把双形态、可调弯鞘、连接线与发生器接口作为同一验证对象；兼容性、能量递送和临床流程需要共同闭环。","sources":["S01","S04","S05"]},
+    {"title":"把电极带裂纹转成可执行验证矩阵","detail":"以来料、成型、装配、运输与展开循环后的裂纹检测为独立验证层；公开召回没有给出内部工艺答案，企业需自行建立试验。","sources":["S07","S26"]},
+    {"title":"区分标称规格与 bench 使用条件","detail":"12F 与 13.1 Fr sheath 不能合并成一个数字。规格、治具、公差和验收条件应在数据模型中分别保存。","sources":["S05","S26"]},
+    {"title":"临床扩展要有时间与人群边界","detail":"ADVENT 支持原始 PAF；ADVANTAGE AF 支持后续 <1 年持续性 AF 标签。系统级结果不能直接改写成 31 mm 单规格表现。","sources":["S04","S08","S15","S16"]},
+    {"title":"把未知项变成研发问题清单","detail":"波形、相位、材料、绝缘层、内部公差与算法均未公开。专利是检索线索，不是 BOM 或自由实施结论。","sources":["S10","S29","S05"]}
+  ],
+  "unknowns":["完整 BOM、电极合金比例与厚度、绝缘材料与层叠结构","FARASTAR 输出电压、脉宽、脉冲序列、相位、总能量及控制算法","制程公差、良率、供应商细节与内部质量记录","31 mm 单一型号的独立临床结果","召回实际暴露数量、发生率及未披露的工程根因","竞争产品完全同口径的参数与临床结局"],
+  "sources": [
+    {"id":"S01","category":"vendor","type":"OFFICIAL PRODUCT","title":"FARAWAVE Pulsed Field Ablation Catheter — product page","publisher":"Boston Scientific","grade":"C","url":"https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html","note":"厂商产品定位与 12F、31/35 mm、115 cm、20 电极、0.035 英寸导丝、FARADRIVE 74 cm 等规格。厂商自述，不等同监管适应证。"},
+    {"id":"S03","category":"fda","type":"UDI REGISTRY","title":"openFDA Device UDI — 00191506043148","publisher":"FDA openFDA","grade":"A","url":"https://api.fda.gov/device/udi.json?search=identifiers.id:00191506043148&limit=5","note":"返回目标 UDI 唯一记录，交叉确认 FARAWAVE、M004PF41M401、QZI、single use、sterile 与 MRI safety 字段。"},
+    {"id":"S04","category":"fda","type":"FDA PDF · SSED","title":"P230030B — Summary of Safety and Effectiveness Data","publisher":"FDA","grade":"A","pdf":true,"url":"https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf","note":"40 页原始 SSED：适应证、非临床、ADVENT 设计、终点与批准结论。页脚 PMA 编号异常已保留为来源冲突。"},
+    {"id":"S05","category":"fda","type":"FDA PDF · IFU","title":"P230030C — FARAWAVE Instructions for Use","publisher":"FDA / Boston Scientific","grade":"A","pdf":true,"url":"https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf","note":"器件描述、REF、12F、31/35 mm、5×4 电极、basket/flower、EO 灭菌、储存温度、CF 除颤防护与材料披露。"},
+    {"id":"S06","category":"fda","type":"PMA REGISTRY","title":"openFDA PMA P230030 — original + supplements","publisher":"FDA openFDA","grade":"A","url":"https://api.fda.gov/device/pma.json?search=pma_number:P230030&limit=100","note":"查询时点 27 条记录。用于原始批准、S003、S007、S012 等监管时间线；补充记录不自动等同临床证据。"},
+    {"id":"S07","category":"postmarket","type":"FDA RECALL","title":"Recall Z-2278-2025 — FARAWAVE 1.0","publisher":"FDA openFDA","grade":"A","url":"https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-2278-2025%22&limit=1","note":"精确绑定 M004PF41M401 与 UDI 00191506043148；Open, Classified；远端电极带潜在裂纹；19 个批次。"},
+    {"id":"S08","category":"clinical","type":"TRIAL REGISTRY","title":"NCT04612244 — ADVENT","publisher":"ClinicalTrials.gov / NLM","grade":"A","url":"https://clinicaltrials.gov/study/NCT04612244","note":"COMPLETED；706 入组；随机、平行、单盲；结果表含安全事件与治疗成功粗计数。"},
+    {"id":"S09","category":"literature","type":"PUBMED","title":"Catheters and Tools with Pulsed Field Ablation: Pentaspline Farawave","publisher":"Card Electrophysiol Clin · PMID 40412875","grade":"B","url":"https://pubmed.ncbi.nlm.nih.gov/40412875/","note":"Oates CP, Turagam MK；2025 Jun;17(2):267–272。直接产品/技术综述，不是 ADVENT 主试验报告或 31 mm 独立临床证据。"},
+    {"id":"S10","category":"patent","type":"PATENT CANDIDATE","title":"WO2018201037A1 — pulsed electric field ablative energy","publisher":"Google Patents / WIPO · Farapulse Inc","grade":"B","url":"https://patents.google.com/patent/WO2018201037A1","note":"优先权 2017-04-28；公开 2018-11-01；权利要求 1 涉及 splines、电极与构型转换。结构相似性候选，不是 FARAWAVE 采用或 FTO 结论。"},
+    {"id":"S11","category":"postmarket","type":"MAUDE · BROAD","title":"openFDA MAUDE — brand FARAWAVE","publisher":"FDA openFDA","grade":"B/C","url":"https://api.fda.gov/device/event.json?search=device.brand_name:FARAWAVE&limit=5","note":"宽口径品牌检索，包含 FARAWAVE 各型号/变体。不得把总数当作目标型号记录数或故障率。"},
+    {"id":"S14","category":"fda","type":"CLASSIFICATION","title":"Product code QZI — irreversible electroporation","publisher":"FDA openFDA","grade":"A","url":"https://api.fda.gov/device/classification.json?search=product_code:QZI&limit=5","note":"通用名称明确为用于房颤治疗、采用不可逆电穿孔的经皮心脏消融导管。"},
+    {"id":"S15","category":"fda","type":"FDA PDF · APPROVAL","title":"P230030S007A — approval letter","publisher":"FDA","grade":"A","pdf":true,"url":"https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030S007A.pdf","note":"2024-11-25 提交，2025-04-04 修订，2025-07-03 批准；确认持续性 AF <1 年 PVI + 后壁扩展。"},
+    {"id":"S16","category":"fda","type":"FDA PDF · SSED","title":"P230030S007B — ADVANTAGE AF SSED","publisher":"FDA","grade":"A","pdf":true,"url":"https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030S007B.pdf","note":"32 页；355 入组、260 Treatment；有效性 63.5%，安全 2.3%；单臂开放研究及年龄边界。"},
+    {"id":"S17","category":"fda","type":"FDA PDF · IFU","title":"P230030S007D — updated FARAWAVE IFU","publisher":"FDA / Boston Scientific","grade":"A","pdf":true,"url":"https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030S007D.pdf","note":"S007 更新标签；新增 LAPW 部署与 ADVANTAGE AF 内容。原始 PAF IFU 与后续标签不得混用。"},
+    {"id":"S18","category":"postmarket","type":"MAUDE · 31 MM","title":"FARAWAVE 31MM brand analysis — 862 records","publisher":"FDA openFDA · retrieved 2026-12-19","grade":"B","url":"https://api.fda.gov/device/event.json?search=device.brand_name:%22FARAWAVE%20PULSED%20FIELD%20ABLATION%20CATHETER%2C%2031MM%22","note":"Malfunction 602、Injury 248、Death reports 12；其中 21 条精确目标 UDI。报告数不是发生率，死亡报告不等于器械因果。"},
+    {"id":"S19","category":"fda","type":"FDA PDF · COMPETITOR","title":"P230017B — PulseSelect SSED","publisher":"FDA","grade":"A","pdf":true,"url":"https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230017B.pdf","note":"原始批准 2023-12-13；PULSED AF 非随机研究；PAF / persistent AF 主要分析与安全结果。"},
+    {"id":"S20","category":"fda","type":"PMA / UDI · COMPETITOR","title":"PulseSelect P230017 and PSCC100 UDI","publisher":"FDA openFDA","grade":"A","url":"https://api.fda.gov/device/pma.json?search=pma_number:P230017&limit=50","note":"P230017 监管记录与 PSCC100 / 00763000617554 身份交叉核验。"},
+    {"id":"S21","category":"clinical","type":"TRIAL · COMPETITOR","title":"NCT04198701 — PULSED AF","publisher":"ClinicalTrials.gov / NLM","grade":"A","url":"https://clinicaltrials.gov/study/NCT04198701","note":"421 入组；150 PAF + 150 persistent 主要分析；非随机、非盲。不可与 ADVENT 直接排名。"},
+    {"id":"S22","category":"vendor","type":"VENDOR SPEC · PARTIAL","title":"PulseSelect official specification snippets","publisher":"Medtronic","grade":"C","url":"https://www.medtronic.com/en-ie/l/e/emea/cardiac-rhythm/pulsed-field-ablation.html","note":"9 电极、25 mm loop、9F、145 cm、bond 9.8F 来自官方规格搜索片段；完整 PDF 获取受限，保留 partial 状态。"},
+    {"id":"S23","category":"literature","type":"PEER REVIEWED","title":"VOLT-AF IDE 1-Year Outcomes — PMID 41649432","publisher":"JACC Clin Electrophysiol / PubMed","grade":"B","url":"https://pubmed.ncbi.nlm.nih.gov/41649432/","note":"392 入组、335 main cohort、320 treated；PAF 81.1%、PeAF 63.3%；主要安全总体 1.9%。"},
+    {"id":"S24","category":"vendor","type":"VENDOR CLINICAL · PARTIAL","title":"Volt PFA System clinical evidence","publisher":"Abbott","grade":"C","url":"https://www.cardiovascular.abbott/content/cv/cardiovascular/us/en/electrophysiology-clinical-evidence/volt-clinical-evidence.html","note":"balloon-filled basket、8 active splines 与 EnSite X 兼容信息；部分字段来自官方页搜索片段。"},
+    {"id":"S25","category":"literature","type":"PEER REVIEWED · PARTIAL","title":"Balloon-in-basket PFA — VOLT CE feasibility","publisher":"Europace / Oxford Academic","grade":"B/C","url":"https://academic.oup.com/europace/article/26/5/euae118/7664303","note":"12.5F OTW、8 nitinol splines、约 17.7 mm、3 个磁传感器；片段级信息保留核验边界。"},
+    {"id":"S26","category":"fda","type":"BENCH EXTRACTION","title":"P230030B — full bench / animal extraction","publisher":"FDA SSED · MedRadar extraction","grade":"A","pdf":true,"url":"https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf","note":"导管 8 类 bench、连接电缆、发生器 IEC/EMC、生物相容性、12 项猪研究/49 头、EO SAL 10⁻⁶。"},
+    {"id":"S27","category":"fda","type":"FDA PDF · APPROVAL","title":"P230030A — original approval letter","publisher":"FDA","grade":"A","pdf":true,"url":"https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030A.pdf","note":"2024-01-30；确认 P230030、Boston Scientific、QZI 与 FARAPULSE 系统批准身份。"},
+    {"id":"S29","category":"patent","type":"PATENT CANDIDATE","title":"US10172673B2 — spline / loop apparatus","publisher":"Google Patents / USPTO text · Farapulse","grade":"B","url":"https://patents.google.com/patent/US10172673B2/en","note":"优先权 2016-01-05；授权 2019-01-08；29 claims；Google 状态 Active。为相关专利族候选，非产品采用或法律结论。"}
+  ]
+}
