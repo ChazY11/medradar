@@ -25,11 +25,24 @@ import json
 import os
 import re
 import sqlite3
+import time
 import unicodedata
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Sequence
+
+# A research pass runs while other radar writers may rotate WAL files, checkpoint or briefly hold a
+# schema lock. Retry only these known transient SQLite failures in-process; schema errors and
+# persistent failures still reach the caller.
+RESEARCH_TRANSIENT_SQLITE_MARKERS = (
+    "unable to open database file",
+    "database is locked",
+    "database table is locked",
+    "database schema is locked",
+    "disk i/o error",
+)
+RESEARCH_RETRY_DELAYS = (0.1, 0.5, 1.5)
 
 RESEARCH_SCHEMA = """
 CREATE TABLE IF NOT EXISTS research_report (
@@ -1295,22 +1308,36 @@ def refresh_reports(radar_db: str | Path, reference_db: str | Path, *,
     finally:
         connection.close()
     stats: dict[str, Any] = {"candidates": len(rows), "regenerated": 0, "failed": 0,
-                             "items": []}
+                             "transient_retries": 0, "items": []}
     for row in rows:
-        try:
-            report_kind = (row["kind"] if "kind" in row.keys() else "device") or "device"
-            if report_kind == "event":
-                record = event_research(radar_db, reference_db, row["subject"], title=row["title"] or "")
-            else:
-                record = research_subject(radar_db, reference_db, row["subject"],
-                                          title=row["title"] or "")
-            report_id = save_report(radar_db, record, kind=report_kind)
-            stats["regenerated"] += 1
-            stats["items"].append({"subject": row["subject"], "report_id": report_id})
-        except Exception as error:  # noqa: BLE001 - one broken subject must not stop the batch
-            stats["failed"] += 1
-            stats["items"].append({"subject": row["subject"],
-                                   "error": f"{type(error).__name__}: {error}"[:200]})
+        retry = 0
+        while True:
+            try:
+                report_kind = (row["kind"] if "kind" in row.keys() else "device") or "device"
+                if report_kind == "event":
+                    record = event_research(radar_db, reference_db, row["subject"], title=row["title"] or "")
+                else:
+                    record = research_subject(radar_db, reference_db, row["subject"],
+                                              title=row["title"] or "")
+                report_id = save_report(radar_db, record, kind=report_kind)
+                stats["regenerated"] += 1
+                stats["items"].append({"subject": row["subject"], "report_id": report_id})
+                break
+            except sqlite3.OperationalError as error:
+                transient = any(marker in str(error).lower() for marker in RESEARCH_TRANSIENT_SQLITE_MARKERS)
+                if not transient or retry >= len(RESEARCH_RETRY_DELAYS):
+                    stats["failed"] += 1
+                    stats["items"].append({"subject": row["subject"],
+                                           "error": f"{type(error).__name__}: {error}"[:200]})
+                    break
+                time.sleep(float(RESEARCH_RETRY_DELAYS[retry]))
+                retry += 1
+                stats["transient_retries"] += 1
+            except Exception as error:  # noqa: BLE001 - one broken subject must not stop the batch
+                stats["failed"] += 1
+                stats["items"].append({"subject": row["subject"],
+                                       "error": f"{type(error).__name__}: {error}"[:200]})
+                break
     return stats
 
 
