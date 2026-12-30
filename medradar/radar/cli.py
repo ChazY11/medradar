@@ -1120,10 +1120,10 @@ def cmd_research_refresh(args) -> int:
     else:
         print(f"候选 {result['candidates']} 条 → 重生成 {result['regenerated']} · "
               f"失败 {result['failed']}")
-        for item in result["items"][:5]:
+        for item in result["items"]:
             if item.get("error"):
-                print("  失败:", item["subject"], item["error"][:120])
-    return 0
+                print("  失败:", item["subject"], item["error"][:200])
+    return 1 if result["failed"] else 0
 
 
 def _run_research_task_with_retry(paths: Any, args: Any, task: dict[str, Any]) -> dict[str, Any]:
