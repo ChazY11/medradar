@@ -3578,16 +3578,23 @@ def _backing_block(radar_dir: Any) -> str:
             # 而用编号配对时这 56 条会被算成「对不上」，读者据此以为这些结论没有底层证据。
             # 所以 ID 落空时再按 URL 配一次（去掉 fragment 与 query，gov.uk 的锚点存在 source_url 里）。
             url_found: set[str] = set()
-            pool = list(dict.fromkeys(url_pool))[:200]
+            # Every unique evidence URL gets a chance to pair.  An earlier
+            # `[:200]` guard silently dropped two MHRA alerts on 2026-12-30
+            # (202 unique bases at the time), undercounting the page by two.
+            # Batch instead of truncating: 128 bases * two predicates = 256
+            # bound parameters per query, below legacy SQLite's 999 limit.
+            pool = list(dict.fromkeys(url_pool))
             if pool:
-                conditions = " OR ".join(["source_url = ?", "source_url LIKE ?"] * len(pool))
-                params: list[Any] = []
-                for candidate in pool:
-                    params.extend([candidate, candidate + "#%"])
                 try:
-                    for (record,) in connection.execute(
-                            f"SELECT source_url FROM observation WHERE {conditions}", tuple(params)):
-                        url_found.add(_plain_url(str(record)))
+                    for start in range(0, len(pool), 128):
+                        chunk = pool[start:start + 128]
+                        conditions = " OR ".join(["source_url = ?", "source_url LIKE ?"] * len(chunk))
+                        params: list[Any] = []
+                        for candidate in chunk:
+                            params.extend([candidate, candidate + "#%"])
+                        for (record,) in connection.execute(
+                                f"SELECT source_url FROM observation WHERE {conditions}", tuple(params)):
+                            url_found.add(_plain_url(str(record)))
                 except sqlite3.Error:
                     # 账本里没有 source_url 这一列时，URL 配对不可用 —— 退回到只看编号，而不是让整块消失。
                     url_found = set()
