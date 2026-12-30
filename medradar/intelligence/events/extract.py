@@ -49,6 +49,18 @@ _FILER_COMPLETED = re.compile(
     re.IGNORECASE,
 )
 
+#: First-person completed form: "..., we acquired 100% of the outstanding shares of X."
+#: The third-party matcher expects a longer proper-name-shaped subject and misses the two-letter
+#: subject "we" at this boundary. Keep this separate filer path to the measured grammar, not every
+#: occurrence of "acquired": an explicit On/effective date is still required and the accounting
+#: guards below still run. Production SEC examples: Beijing GKE Science & Technology Co and AffloVest.
+_FILER_ACQUIRED = re.compile(
+    rf"\b(?:On|effective)\s+(?P<date>(?:{_MONTHS})\s+\d{{1,2}},\s+\d{{4}})[, ]*we\s+acquired\s+"
+    r"(?:(?P<pct>\d{1,3})\s*(?:percent|%)\s+of\s+)?"
+    r"(?P<target>[A-Z\u4e00-\u9fff][^.,;()]{2,90})",
+    re.IGNORECASE,
+)
+
 #: Third party as acquirer: "X acquired Y" / "X acquired 100 percent of Y". Fires for competitor deals reported in someone else's filing.
 _THIRD_PARTY = re.compile(
     rf"{_DATE}[, ]*(?P<acquirer>[A-Z][\w&.,'\- ]{{2,60}}?)\s+"
@@ -83,7 +95,10 @@ _ACCOUNTING_TARGET = re.compile(
     r"ipr&d|in-process\s+research(?:\s+and\s+development)?|goodwill|inventory|liabilities)\b",
     re.IGNORECASE,
 )
-_GENERIC_TARGETS = frozenset({"technology", "contracts", "contract", "by the company", "the company"})
+_GENERIC_TARGETS = frozenset({
+    "technology", "contracts", "contract", "by the company", "the company",
+    "asset", "assets", "the asset", "the assets", "an asset", "certain assets",
+})
 # "acquired from Life Molecular Imaging ..." names the seller in a prepositional
 # phrase; without the asset/rights it is not an acquisition target.  Likewise
 # "by the Company" is a passive-voice actor fragment.  Reject only a leading whole
@@ -143,6 +158,20 @@ def _clean_target(raw: str) -> str:
             r"\s+for\s+(?:(?:approximately|about|around|up\s+to|at\s+least|consideration|cash|total|of)\s+)*\$",
             asset, maxsplit=1, flags=re.IGNORECASE)[0]
         asset = re.split(r"\s+(?:pursuant|as part of|subject to|which|that)\b", asset, maxsplit=1)[0]
+        asset = re.sub(r"^the\s+", "", asset.strip(" ,.;:"), flags=re.IGNORECASE)
+        if len(asset) >= 3:
+            return asset
+    # An asset purchase can name a concrete product line after "the/certain assets of".
+    # Keep the named asset (not the accounting noun "assets").  Only the prepositional "assets of ..."
+    # form is rewritten here; "certain assets related to ..." remains on the ordinary path below.
+    assets = re.match(
+        r"^(?:(?:all|the|certain|selected|specified)\s+)?assets\s+of\s+(.+)$",
+        text, re.IGNORECASE)
+    if assets:
+        asset = re.split(r"\s+(?:pursuant|as part of|subject to|which|that)\b", assets.group(1), maxsplit=1)[0]
+        asset = re.split(
+            r"\s+for\s+(?:(?:approximately|about|around|up\s+to|at\s+least|consideration|cash|total|of)\s+)*\$",
+            asset, maxsplit=1, flags=re.IGNORECASE)[0]
         asset = re.sub(r"^the\s+", "", asset.strip(" ,.;:"), flags=re.IGNORECASE)
         if len(asset) >= 3:
             return asset
@@ -213,7 +242,12 @@ def extract_acquisitions(
     """
     events: list[Event] = []
     for index, paragraph in enumerate(_paragraphs(text)):
-        for pattern, kind in ((_FILER_SIGNED, "signed"), (_FILER_COMPLETED, "completed"), (_THIRD_PARTY, "third")):
+        for pattern, kind in (
+            (_FILER_SIGNED, "signed"),
+            (_FILER_COMPLETED, "completed"),
+            (_FILER_ACQUIRED, "filer"),
+            (_THIRD_PARTY, "third"),
+        ):
             for match in pattern.finditer(paragraph):
                 target = _clean_target(match.group("target"))
                 if len(target) < 3 or _is_non_entity_target(target):
