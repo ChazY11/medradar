@@ -68,7 +68,27 @@ _FILER_WORDS = {"the company", "we", "our company", "the registrant", "company",
 #: 叙述句的特征词：出现这些词说明抓到的是句子片段，不是公司名。
 _PROSE_WORDS = re.compile(
     r"\b(?:reflects|reflect|primarily|including|includes|in the|of the|related to|as part of|amount|amounts|"
-    r"securities|shares|million|billion|net|total|approximately)\b", re.IGNORECASE)
+    r"securities|shares|million|billion|net|total|approximately|excluding|amortization|amortized|"
+    r"depreciation|respectively|activities|step-up|assumed|obligations|goodwill|intangible|inventory)\b",
+    re.IGNORECASE)
+
+#: Accounting line items and dangling references are not acquisition targets.  Measured on
+#: production SEC acquisitions 2026-12-30: phrases such as "an intangible asset", "contracts",
+#: "IPR&D", "and liabilities assumed is not yet finalized" and "by the Company" became company
+#: names.  Keep this narrow: real targets beginning with Technology/Contracts followed by a
+#: proper name, and real asset purchases such as "certain assets related ..." must still pass.
+_ACCOUNTING_TARGET = re.compile(
+    r"^(?:(?:and|or)\s+)?(?:(?:an?|the|certain|such|these|those|all|any|two|three|four|\d+)\s+)?"
+    r"(?:intangible\s+assets?|tangible\s+assets?|intellectual\s+property(?:\s+assets?)?|"
+    r"ipr&d|in-process\s+research(?:\s+and\s+development)?|goodwill|inventory|liabilities)\b",
+    re.IGNORECASE,
+)
+_GENERIC_TARGETS = frozenset({"technology", "contracts", "contract", "by the company", "the company"})
+
+
+def _is_non_entity_target(value: str) -> bool:
+    text = re.sub(r"\s+", " ", str(value or "")).strip(" ,.;:")
+    return text.casefold() in _GENERIC_TARGETS or bool(_ACCOUNTING_TARGET.search(text))
 
 
 def _norm_for_filer(value: str) -> str:
@@ -79,6 +99,10 @@ def _looks_like_prose(value: str) -> bool:
     """第三方收购方候选是否其实是句子片段：过长、含抽象词、或不像专名。"""
     text = str(value or "").strip()
     if not text or len(text) > 60:
+        return True
+    # A lowercase sentence connector is not a company name.  "..., we" can be a real filer
+    # clause (kept for the later filer normalization); it is not this third-party path.
+    if text[0].islower() and not re.search(r"\bwe\b", text, re.IGNORECASE):
         return True
     if _PROSE_WORDS.search(text):
         return True
@@ -96,11 +120,11 @@ def _clean_target(raw: str) -> str:
     # 而不是把 "the stock" 当成一家公司——那是把噪声写进情报库。
     shares = re.match(
         r"(?:all\s+(?:of\s+the\s+)?)?(?:the\s+)?(?:remaining\s+|outstanding\s+)*(?:[\d.]+\s*%\s+)?"
-        r"(?:shares|stake|stock|equity interests?|interest|equity)\s+(?:of|in)\s+(.+)$", text, re.IGNORECASE)
+        r"(?:shares|stake|stock|equity interests?|(?:membership|ownership)\s+interests?|interest|equity)\s+(?:of|in)\s+(.+)$", text, re.IGNORECASE)
     if shares:
         return shares.group(1).strip(" ,.;:")
     if re.match(r"^(?:the\s+)?(?:remaining\s+|outstanding\s+)*(?:[\d.]+\s*%\s+)?"
-                r"(?:shares|stake|stock|equity interests?|interest|equity)$", text, re.IGNORECASE):
+                r"(?:shares|stake|stock|equity interests?|(?:membership|ownership)\s+interests?|interest|equity)$", text, re.IGNORECASE):
         return ""
     head = _STOP.split(text, maxsplit=1)[0]
     # A trailing hedge ("pursuant to", "as part of") never belongs to a company name.
@@ -142,24 +166,40 @@ def extract_acquisitions(
         for pattern, kind in ((_FILER_SIGNED, "signed"), (_FILER_COMPLETED, "completed"), (_THIRD_PARTY, "third")):
             for match in pattern.finditer(paragraph):
                 target = _clean_target(match.group("target"))
-                if len(target) < 3:
-                    continue  # 只剩 "the stock" 这类短语时不报
+                if len(target) < 3 or _is_non_entity_target(target):
+                    continue  # 只剩 "the stock" / 会计科目这类假目标时不报
                 # `phrase` 必须在使用之前定义：round 112 把它留在下面，导致 third 分支引用未定义变量，
                 # 美敦力整家公司的扫描直接崩掉（UnboundLocalError）。
                 phrase = match.group(0)
                 date_text = match.group("date") if "date" in match.groupdict() else ""
                 event_date, precision = _iso(date_text) if date_text else (None, "unknown")
                 pct = match.groupdict().get("pct")
-                acquirer = acquirer_name if kind != "third" else _clean_target(match.group("acquirer"))
+                raw_acquirer = str(match.group("acquirer") or "") if kind == "third" else ""
+                acquirer = acquirer_name if kind != "third" else _clean_target(raw_acquirer)
                 if kind == "third":
-                    # 实测（round 112，强生/BD 的申报）："the Company acquired X" 是申报人自己，不是第三方；
-                    # 而 "primarily reflects non-marketable securities acquired in the Exact Sciences acquisition" 这种叙述句
-                    # 会被当成一家叫 "primarily reflects non-marketable securities" 的公司。两条都得挡。
-                    if _norm_for_filer(acquirer) in _FILER_WORDS:
+                    # A subordinate clause can precede the real actor:
+                    # "On February 12, 2021, pursuant to which Longview acquired Butterfly Network"
+                    # and "... compared to the same period in 2025. We acquired the product".
+                    # Recover that explicit subject before the generic prose guard; never invent one.
+                    if (re.match(r"^(?:compared|versus|relative)\b", raw_acquirer.strip(), re.IGNORECASE)
+                            and re.search(r"(?:^|[.,]\s*)(?:we|the company|our company|the registrant)\s*$",
+                                          raw_acquirer.strip(" ,"), re.IGNORECASE)):
                         kind = "filer"
                         acquirer = acquirer_name
                         status = status_from_phrase(phrase)
-                    elif _looks_like_prose(acquirer):
+                    elif re.match(r"^(?:pursuant|according)\b", acquirer, re.IGNORECASE):
+                        resolved = re.split(r"\b(?:which|whom)\s+", raw_acquirer, maxsplit=1, flags=re.IGNORECASE)
+                        candidate = _clean_target(resolved[1]) if len(resolved) == 2 else ""
+                        if candidate and not _looks_like_prose(candidate):
+                            acquirer = candidate
+                    # 实测（round 112，强生/BD 的申报）："the Company acquired X" 是申报人自己，不是第三方；
+                    # 而 "primarily reflects non-marketable securities acquired in the Exact Sciences acquisition" 这种叙述句
+                    # 会被当成一家叫 "primarily reflects non-marketable securities" 的公司。两条都得挡。
+                    if kind == "third" and _norm_for_filer(acquirer) in _FILER_WORDS:
+                        kind = "filer"
+                        acquirer = acquirer_name
+                        status = status_from_phrase(phrase)
+                    elif kind == "third" and _looks_like_prose(acquirer):
                         continue
 
                 status = status_from_phrase(phrase)
