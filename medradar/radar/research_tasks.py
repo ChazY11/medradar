@@ -33,7 +33,8 @@ _SUBMISSION = re.compile(r"\b([KP]\d{6})\b")
 #: were non-device noise (Ford/Red Cross, Tampa Bay Buccaneers, fertility financing, pharma licences).
 #: Mixed corporate feeds are gated too (ir_jnj retains device launches such as MONARCH but its drug
 #: approvals are off-topic).  Device/regulatory sources remain curated enough to pass without the test.
-from .event_focus import DEVICE_SIGNAL_TERMS, device_signal, requires_device_signal
+from .event_focus import (DEVICE_SIGNAL_TERMS, FOCUS_OFF_TOPIC, classify_event, device_signal,
+                          requires_device_signal)
 
 MEDTECH_DEVICE_TERMS = DEVICE_SIGNAL_TERMS
 
@@ -66,10 +67,9 @@ def is_medtech_strategic_event(event: dict[str, Any]) -> bool:
         project_num = str(extra.get("project_num") or "") if isinstance(extra, dict) else ""
         if re.match(r"^\d+ZI", project_num.strip(), re.I):
             return False
-    if not requires_device_signal(source):
-        return True
-    text = f"{event.get('title') or ''} {event.get('summary') or ''}".lower()
-    return bool(device_signal(text))
+    # Generic/mixed feeds and SEC explicit-biopharma acquisitions share one classifier; device
+    # deals (including sparse or device-worded SEC filings) remain accepted.
+    return classify_event(event)["focus"] != FOCUS_OFF_TOPIC
 
 
 def _ro(path: str | Path) -> sqlite3.Connection:

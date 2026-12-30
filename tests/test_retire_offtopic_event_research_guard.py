@@ -138,3 +138,55 @@ def test_second_apply_is_noop_and_existing_backup_rejected(tmp_path):
     assert not fresh.exists()
     assert second["off_topic_events_detected"] == 3
     assert second["cancelled_tasks_already"] == 2
+
+
+def test_sec_explicit_biopharma_and_malformed_target_are_retired_but_device_and_sparse_controls_kept(tmp_path):
+    db = _db(tmp_path)
+    con = sqlite3.connect(db)
+    events = [
+        ("ev_sec_ambrx", "sec_edgar", "acquisition",
+         "Johnson & Johnson 完成收购 Ambrx Biopharma",
+         "Ambrx, a clinical-stage biopharmaceutical company developing antibody drug conjugates."),
+        ("ev_sec_malformed", "sec_edgar", "acquisition",
+         "Johnson & Johnson 收购 by the Company", "acquired by the Company in a business combination"),
+        ("ev_sec_lantheus", "sec_edgar", "acquisition",
+         "Lantheus 收购 from Life Molecular Imaging",
+         "The asset is a clinical-stage radiotherapeutic and radiodiagnostic pair."),
+        ("ev_sec_spr", "sec_edgar", "acquisition",
+         "Medtronic 收购 SPR Therapeutics", "acquired all outstanding equity"),
+        ("ev_sec_shockwave", "sec_edgar", "acquisition",
+         "Johnson & Johnson 收购 Shockwave Medical Inc", "acquired all outstanding shares"),
+        ("ev_sec_firefly", "sec_edgar", "acquisition",
+         "Johnson & Johnson 完成收购 Firefly Bio", "completed acquisition of Firefly Bio, Inc."),
+    ]
+    con.executemany("INSERT INTO intel_event VALUES(?,?,?,?,?)", events)
+    for subject in ("ev_sec_ambrx", "ev_sec_malformed"):
+        con.execute("INSERT INTO research_task VALUES(?,?,?,?,?,?,?,?,?,?)",
+                    (f"event_research:{subject}:live", "event_research", subject, "DONE", subject,
+                     '{"report_id":"old"}', None, None, None, "old"))
+        con.executemany("INSERT INTO research_report VALUES(?,?,?,?)", [
+            (f"event:{subject}:live", "event", subject, f"event_research:{subject}:live"),
+            (f"event:{subject}:refresh", "event", subject, None),
+        ])
+    for subject in ("ev_sec_lantheus", "ev_sec_spr", "ev_sec_shockwave", "ev_sec_firefly"):
+        con.execute("INSERT INTO research_task VALUES(?,?,?,?,?,?,?,?,?,?)",
+                    (f"event_research:{subject}:live", "event_research", subject, "DONE", subject,
+                     '{"report_id":"keep"}', None, None, None, "old"))
+        con.execute("INSERT INTO research_report VALUES(?,?,?,?)",
+                    (f"event:{subject}:live", "event", subject, f"event_research:{subject}:live"))
+    con.commit()
+    con.close()
+    backup = tmp_path / "radar.before-sec-retire.db"
+    result = tool.run(db, apply=True, backup=backup)
+    assert result["db_written"] is True and result["idempotent"] is True
+    assert result["off_topic_events_detected"] == 5  # old generic/mixed3 + new explicit-SEC2
+    assert (result["cancelled_tasks"], result["deleted_reports"]) == (4, 9)
+    after = _counts(db)
+    rows = {r[0]: r[1:] for r in after["task_rows"]}
+    for subject in ("ev_sec_ambrx", "ev_sec_malformed"):
+        assert rows[f"event_research:{subject}:live"] == ("CANCELLED", None, tool.REASON)
+        assert subject not in after["remaining_subjects"]
+    for subject in ("ev_sec_lantheus", "ev_sec_spr", "ev_sec_shockwave", "ev_sec_firefly"):
+        assert rows[f"event_research:{subject}:live"] == ("DONE", '{"report_id":"keep"}', None)
+        assert subject in after["remaining_subjects"]
+    assert "ev_monarch" in after["remaining_subjects"] and "K260821" in after["remaining_subjects"]
