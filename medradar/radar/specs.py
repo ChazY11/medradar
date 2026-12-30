@@ -225,7 +225,7 @@ CATALOGUE_RE = re.compile(
 #: 「subject(s) of ...」和「subjects were enrolled」不匹配，仍按临床统计过滤。
 _SUBJECT_DEVICE_RE = re.compile(
     r"\bsubject\s+(?:of\s+(?:this|the)\s+"
-    r"(?:510\(k\)|premarket\s+notification|submission|application)|devices?\b)",
+    r"(?:510\(k\)|(?:premarket\s+)?(?:notification|submission|application))|devices?\b)",
     re.I,
 )
 
