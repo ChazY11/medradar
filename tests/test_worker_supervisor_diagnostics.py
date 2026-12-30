@@ -126,3 +126,22 @@ def test_install_replaces_uvicorn_process_class_once(monkeypatch):
     assert issubclass(replacement, WorkerDiagnosticsMixin)
     assert issubclass(replacement, original)
     assert install_worker_supervisor_diagnostics() is replacement
+
+
+def test_dynamic_process_class_is_importable_by_spawn_pickler():
+    import pickle
+    from medradar.product import worker_supervisor
+
+    original = getattr(worker_supervisor, "DiagnosticWorkerProcess", None)
+    try:
+        replacement = install_worker_supervisor_diagnostics()
+        # Spawn pickles Process objects by looking up cls.__module__ + cls.__qualname__.
+        assert replacement.__module__ == worker_supervisor.__name__
+        assert replacement.__qualname__ == "DiagnosticWorkerProcess"
+        assert getattr(worker_supervisor, replacement.__qualname__) is replacement
+        assert pickle.loads(pickle.dumps(replacement)) is replacement
+    finally:
+        if original is None:
+            delattr(worker_supervisor, "DiagnosticWorkerProcess")
+        else:
+            worker_supervisor.DiagnosticWorkerProcess = original

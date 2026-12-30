@@ -17,6 +17,12 @@ import math
 import os
 from typing import Any
 
+try:  # optional in offline environments; production always ships uvicorn
+    from uvicorn.supervisors.multiprocess import Process as _UvicornProcess
+    _BASE_PROCESS: Any = _UvicornProcess
+except ImportError:  # pragma: no cover - exercised only without web stack
+    _BASE_PROCESS = object
+
 ENV_WORKER_HEALTHCHECK_TIMEOUT = "MEDRADAR_WORKER_HEALTHCHECK_TIMEOUT"
 DEFAULT_WORKER_HEALTHCHECK_TIMEOUT = 30.0
 MIN_WORKER_HEALTHCHECK_TIMEOUT = 1.0
@@ -82,16 +88,26 @@ class WorkerDiagnosticsMixin:
         super().kill()
 
 
+class DiagnosticWorkerProcess(WorkerDiagnosticsMixin, _BASE_PROCESS):  # type: ignore[misc,valid-type]
+    """Stable module-level subclass so multiprocessing spawn can unpickle it.
+
+    The first implementation created this class dynamically only inside
+    install_worker_supervisor_diagnostics().  The parent could spawn-pickle the
+    instance but the child, importing a fresh module, had no attribute with that
+    name and failed before startup.  Keep the class at module scope: both parent
+    and child now resolve medradar.product.worker_supervisor.DiagnosticWorkerProcess.
+    """
+
+
 def install_worker_supervisor_diagnostics() -> type:
-    """Make uvicorn's multiprocess parent use the diagnostic Process subclass."""
+    """Make uvicorn's multiprocess parent use the stable diagnostic subclass."""
     from uvicorn.supervisors import multiprocess as supervisor_module
 
     current = supervisor_module.Process
     if issubclass(current, WorkerDiagnosticsMixin):
         return current
-    replacement = type("DiagnosticWorkerProcess", (WorkerDiagnosticsMixin, current), {"__module__": __name__})
-    supervisor_module.Process = replacement
-    return replacement
+    supervisor_module.Process = DiagnosticWorkerProcess
+    return DiagnosticWorkerProcess
 
 
 def worker_run_options(uvicorn_config: Any | None = None) -> dict[str, Any]:
