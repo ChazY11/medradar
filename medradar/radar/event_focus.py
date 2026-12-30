@@ -52,6 +52,16 @@ _ADMINISTRATIVE_NOTICE = re.compile(
     re.IGNORECASE,
 )
 
+#: A consumer fitness/strength-training wearable is not a medical device merely because the word
+#: "wearable" also names patient devices. Measured production 2026-12-29 (PR Newswire Health):
+#: Velocity AI was described as a "strength-training wearable" and "fitness tracker" for gym
+#: coaching and classified core on the single signal "wearable". Only exclude when that is the
+#: matched signal and explicit consumer-fitness context appears; a medical wearable with its own
+#: clinical signal (monitor, sensor, defibrillator, rehabilitation, ...) stays core.
+_CONSUMER_FITNESS_CONTEXT = re.compile(
+    r"\b(?:fitness trackers?|strength[- ]training|gym(?: sessions?)?|workouts?)\b", re.IGNORECASE
+)
+
 #: Corporate IR feeds whose releases mix medical devices with unrelated businesses.  Measured in
 #: production on 2026-12-30: ir_jnj had three automatic event-research tasks; two were oncology
 #: drug approvals (TALVEY/DARZALEX) that received device dossiers with unrelated J&J device PMA/MDR
@@ -147,7 +157,8 @@ def classify_event(event: dict[str, Any]) -> dict[str, str]:
 
     Generic newswires and mixed-topic corporate feeds need at least one device/technical signal in
     the headline or a non-ambiguous term in the summary; otherwise the item is off_topic and only
-    lives in the secondary lane.  Administrative privacy/security notices are also off_topic.  Other
+    lives in the secondary lane. Administrative privacy/security notices and consumer-fitness
+    trackers whose only signal is "wearable" are also off_topic. Other
     curated sources (FDA/openFDA/MAUDE/CNINFO/MedTech Dive/MDO/health regulators and procurement)
     pass as core so a new or non-English source is not silently degraded by missing vocabulary.
     SEC acquisitions are the narrow exception: explicit biopharma-only descriptions or a malformed
@@ -173,6 +184,8 @@ def classify_event(event: dict[str, Any]) -> dict[str, str]:
         return {"focus": FOCUS_OFF_TOPIC, "reason": "generic_newswire_administrative_notice"}
     term = contextual_device_signal(title, summary)
     if term:
+        if term == "wearable" and _CONSUMER_FITNESS_CONTEXT.search(f"{title} {summary}"):
+            return {"focus": FOCUS_OFF_TOPIC, "reason": "generic_newswire_consumer_fitness_wearable"}
         return {"focus": FOCUS_CORE, "reason": f"device_signal:{term}"}
     reason = ("mixed_focus_source_without_device_signal" if is_mixed_focus_source(source)
               else "generic_newswire_without_device_signal")
