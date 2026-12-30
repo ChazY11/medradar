@@ -166,7 +166,7 @@ def _status(verb: str) -> str:
     return "announced"
 
 
-_SUBJECT_TOKEN = re.compile(r"[A-Za-z][\w&.\-]*")
+_SUBJECT_TOKEN = re.compile(r"[A-Za-z][\w&.\-'’]*")
 # Headline predicates are not part of the subject.  The old regex took the first
 # one to four capitalised words, so production leads such as
 # "Kelun-Biotech Announces NMPA Approval" and "Viatris Receives FDA Approval"
@@ -183,25 +183,41 @@ _SUBJECT_PREDICATES = frozenset({
 def _headline_subject(title: str) -> str:
     """Conservative headline prefix: stop before the action, keep ``&`` in names.
 
+    Straight/curly possessives are stripped from name tokens so a headline such
+    as ``Johnson & Johnson’s ... launches`` keeps the company name instead of
+    ending on a dangling ``&``. Internal apostrophes (O'Reilly) stay intact.
+
     This is deliberately only a lexical clue, not entity resolution.  Single
     product/brand names and people can still look alike; the stored role stays
     a media-lead subject with confidence0.30 and no identifier.
     """
+    def clean_token(raw: str) -> tuple[str, bool]:
+        token = raw.rstrip(",;:!?")
+        possessive = re.search(r"(?:['’][sS]|['’])$", token)
+        return (token[:possessive.start()], True) if possessive else (token, False)
+
     words = title.split()
     if not words:
         return ""
     first = _SUBJECT_TOKEN.match(words[0])
     if not first:
         return ""
-    parts = [first.group(0)]
+    first_token, first_possessive = clean_token(first.group(0))
+    if first_possessive:
+        return first_token
+    parts = [first_token]
     for raw in words[1:4]:
-        token = raw.rstrip(",;:!?")
+        token, possessive = clean_token(raw)
         if token == "&":
             parts.append("&")
             continue
-        if not re.fullmatch(r"[A-Z][\w&.\-]*", token) or token.lower() in _SUBJECT_PREDICATES:
+        if not re.fullmatch(r"[A-Z][\w&.\-'’]*", token) or token.lower() in _SUBJECT_PREDICATES:
             break
         parts.append(token)
+        if possessive:
+            break
+    while parts and parts[-1] == "&":
+        parts.pop()
     return " ".join(parts).strip()
 
 #: 目标名后面的目的状语不属于公司名：「Lucid to expand medtech engineering」的 Lucid 才是标的。
