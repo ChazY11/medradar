@@ -353,10 +353,21 @@ PAGE_BUDGET: dict[str, float] = {}
 #: chance one route never reaches one worker is 2*(1/2)^passes; six turns the old two-pass coin flips
 #: (50% per route) into 3.125% per route while staying inside the outside-probe reserve.
 WARM_REPEAT_PASSES = 6
+#: Round 216: six warm passes must not force the expensive /ops base to re-render six times. Pass 0 keeps
+#: the existing selfcheck refresh; later passes send this opt-out (with selfcheck still present for the
+#: throttle exemption) and read the freshly cached base. Selfcheck and other tools never send the opt-out.
+WARM_OPS_REFRESH_HEADER = "X-Medradar-Ops-Refresh"
 
 
-def fetch(base: str, path: str, auth: str, timeout: float) -> tuple[int, float, int]:
-    request = urllib.request.Request(base + path, headers={"X-Medradar-Selfcheck": "1"})
+def warm_headers(ops_refresh: bool = True) -> dict[str, str]:
+    headers = {"X-Medradar-Selfcheck": "1"}
+    if not ops_refresh:
+        headers[WARM_OPS_REFRESH_HEADER] = "0"
+    return headers
+
+
+def fetch(base: str, path: str, auth: str, timeout: float, *, ops_refresh: bool = True) -> tuple[int, float, int]:
+    request = urllib.request.Request(base + path, headers=warm_headers(ops_refresh))
     if auth:
         request.add_header("Authorization", "Basic " + base64.b64encode(auth.encode()).decode())
     started = time.perf_counter()
@@ -370,7 +381,7 @@ def fetch(base: str, path: str, auth: str, timeout: float) -> tuple[int, float, 
         raise RuntimeError(f"服务不可达：{type(error).__name__}: {error}") from error
 
 
-def _safe_fetch(base: str, path: str, auth: str, timeout: float) -> tuple[int | str, float, int]:
+def _safe_fetch(base: str, path: str, auth: str, timeout: float, **kwargs) -> tuple[int | str, float, int]:
     """单页失败**不中止整轮**。
 
     Round 132 实测：`fetch` 抛出的 RuntimeError 会一路冒到 `main` 的 except 里，打印「说不了」后 `return 3`——
@@ -378,7 +389,7 @@ def _safe_fetch(base: str, path: str, auth: str, timeout: float) -> tuple[int | 
     "能热的都热上，热的慢的记下来"，不是"一页不顺就全放弃"。
     """
     try:
-        return fetch(base, path, auth, timeout)
+        return fetch(base, path, auth, timeout, **kwargs)
     except Exception as problem:  # noqa: BLE001 - 任何一页的错误都不该终止整轮
         return f"error:{type(problem).__name__}", 0.0, 0
 
@@ -491,7 +502,7 @@ def main(argv: list[str] | None = None) -> int:
                 from concurrent.futures import ThreadPoolExecutor
 
                 with ThreadPoolExecutor(max_workers=jobs) as pool:
-                    results = list(pool.map(lambda item: (item[0], item[1]) + _safe_fetch(args.base, item[1], auth, args.timeout),
+                    results = list(pool.map(lambda item: (item[0], item[1]) + _safe_fetch(args.base, item[1], auth, args.timeout, ops_refresh=(pass_no == 0)),
                                             pages))
                 if pass_no == 0:
                     for name, path, status, seconds, size in results:
@@ -504,7 +515,12 @@ def main(argv: list[str] | None = None) -> int:
                             outside_beacon, outside_baseline, outside_started) or ""
                         if outside_stop:
                             break
-                    status, seconds, size = _safe_fetch(args.base, path, auth, args.timeout)
+                    if pass_no == 0 or args.check:
+                        status, seconds, size = _safe_fetch(args.base, path, auth, args.timeout)
+                    else:
+                        # Later warm passes keep the throttle exemption but must hit the fresh base instead of
+                        # forcing /ops to re-render again on every one of the six passes.
+                        status, seconds, size = _safe_fetch(args.base, path, auth, args.timeout, ops_refresh=False)
                     if pass_no == 0:
                         rows.append({"page": name, "path": path, "status": status,
                                      "seconds": round(seconds, 2), "bytes": size})

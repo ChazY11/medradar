@@ -15320,7 +15320,13 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         # nightly and left /ops cold (7.2s real on 2026-12-31 02:02) even though one small block changed.
         # Warm and selfcheck requests (X-Medradar-Selfcheck) explicitly refresh this entry after each
         # guarded beacon, so the 360s TTL spans the 321–345s probe gap without letting operator data age.
-        if str(request.headers.get("x-medradar-selfcheck") or "").strip():
+        # Round 216: warm_pages sends six passes. Every pass still carries selfcheck for the throttle exemption,
+        # but only pass 0 forces a refresh. Later passes opt out with X-Medradar-Ops-Refresh:0 and hit the freshly
+        # rendered base instead of paying its 4.4–8.6s cost again. Other selfcheck users send no opt-out header
+        # and keep the original forced-refresh contract; --check is single-pass and also keeps it.
+        selfcheck_header = str(request.headers.get("x-medradar-selfcheck") or "").strip()
+        ops_refresh_opt_out = str(request.headers.get("x-medradar-ops-refresh") or "").strip().lower()
+        if selfcheck_header and ops_refresh_opt_out not in {"0", "false", "no", "off"}:
             cache.pop("ops:base", None)
         body = cached("ops:base", OPS_BASE_TTL, render)
         # Refresh the small dynamic block on every request, immediately after a beacon is stored.
