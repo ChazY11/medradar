@@ -11,6 +11,7 @@ from medradar.radar import specs
     (
         ("Class 1M Same Similar; no optical safety precautions required.", ("1", "m", "length")),
         ("for model DC07, DC07M, DC09F, DC10M DC0 8M has 2 pcs of battery", ("8", "m", "length")),
+        ("M -130, M -180A:3J/cm 2 M -300: 7.5J/cm 2 F21151~5", ("2", "m", "length")),
         ("different*1 MG-012FA:405mm AL-012Q:450mm", ("1", "mg", "mass")),
         ("Different*1 MG -012 F:10.15kg", ("1", "mg", "mass")),
         ("Height MG-012F:1040*650*940mm Different*1 MG-012FA:1020*640*930mm", ("1", "mg", "mass")),
@@ -40,6 +41,15 @@ def test_neighbouring_real_dimensions_and_mass_in_the_same_clauses_survive():
     assert ("405", "mm", "length") in found
     assert ("450", "mm", "length") in found
     assert ("10.15", "kg", "mass") in found
+
+
+def test_98_m_laser_model_suffix_is_not_counted_as_even_a_rejected_length():
+    diagnostics: dict = {}
+    assert specs.extract_parameters("98 M -130:", diagnostics=diagnostics) == []
+    assert diagnostics["rejected"] == 0
+    assert diagnostics["excluded_unreadable"] == 0
+    assert diagnostics["excluded_statistics"] == 0
+    assert diagnostics["excluded_boilerplate"] == 0
 
 
 @pytest.mark.parametrize(

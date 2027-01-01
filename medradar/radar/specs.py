@@ -742,10 +742,10 @@ def _catalog_after(text: str, end: int) -> str:
 #: Returning ``None`` from ``normalise_unit()`` for every bare M/S/H broke the existing garbled-text
 #: and compact-unit diagnostics, so recognition stays in normalise_unit; this guard instead uses the
 #: original match context before a candidate enters accounting. Measured accepted false positives
-#: on installed PR2425 fixed here: ``Class 1M``, model ``DC0 8M``, ``MG-012`` rows,
+#: on installed PR2425 fixed here: ``Class 1M``, model ``DC0 8M``, ``M -300`` after the compact
+#: ``J/cm 2`` exponent, ``MG-012`` rows,
 #: ``ASTM D6319 -19 S`` / ``-10 S``, split words ``S ame`` / ``S UBSTANTIAL``, ``RTM 780 H``,
 #: model ``CR6-45NM``, ``Classification Number Sec 870.2700`` and ``40 CT scans``.
-#: ``cm 2 M -300`` stays mapped as length because the existing compact-unit contract requires it.
 def _is_model_or_label_token(text: str, match: re.Match[str], raw_unit: str) -> bool:
     attached = match.end("value") == match.start("unit")
     after = text[match.end("unit"):match.end("unit") + 40]
@@ -757,7 +757,7 @@ def _is_model_or_label_token(text: str, match: re.Match[str], raw_unit: str) -> 
             return True
         if attached and re.fullmatch(r"[A-Z]{1,}\d+", prev_word):
             return True
-        return False
+        return bool(re.match(r"\s*-\s*\d", after))
     if raw_unit == "MG":
         return bool(re.match(r"\s*-\s*\d", after))
     if raw_unit == "H":
