@@ -17648,7 +17648,7 @@ def test_no_page_cache_survives_longer_than_its_data():
     root = _P(__file__).resolve().parents[1]
     pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
 
-    page_ttl = re.search(r"PAGE_TTL\s*=\s*([0-9.]+)", pages)
+    page_ttl = re.search(r"(?m)^PAGE_TTL\s*=\s*([0-9.]+)", pages)
     assert page_ttl, "找不到 PAGE_TTL"
     limit = float(page_ttl.group(1))
     assert limit <= 300.0, f"PAGE_TTL 本身被放大了：{limit}"
@@ -17658,6 +17658,25 @@ def test_no_page_cache_survives_longer_than_its_data():
     numeric = [(key, float(ttl)) for key, ttl in sites if re.fullmatch(r"[0-9.]+", ttl)]
     for key, ttl in numeric:
         assert ttl <= limit, f"{key} 的 TTL {ttl} 超过 PAGE_TTL {limit}"
+
+    # Symbolic lifetimes are an explicit, reviewed allowlist rather than an accidental bypass. Daily
+    # briefs carry their file-mtime generation. /sources and the /ops base were measured live on
+    # 2027-01-02: the warm timer is 9min with AccuracySec=2min, so a shorter cache expires before the
+    # next warm reaches both workers and probe requests pay multi-second renders. Outside readings on
+    # /ops are still injected per request after lookup; generic pages stay at PAGE_TTL.
+    expected_ttls = {
+        "PAGE_TTL": 300.0,
+        "DAILY_PAGE_TTL": 1800.0,
+        "SOURCES_PAGE_TTL": 900.0,
+        "OPS_BASE_TTL": 900.0,
+    }
+    used_symbols = {ttl for _, ttl in sites if re.fullmatch(r"[A-Z_]+", ttl)}
+    assert used_symbols == set(expected_ttls), f"未评审的页面 TTL 符号：{sorted(used_symbols)}"
+    for symbol, expected in expected_ttls.items():
+        found = re.search(rf"(?m)^{re.escape(symbol)}\s*=\s*([0-9.]+)", pages)
+        assert found and float(found.group(1)) == expected, f"{symbol} 必须为 {expected}"
+    assert expected_ttls["SOURCES_PAGE_TTL"] > 9 * 60 + 2 * 60
+    assert expected_ttls["OPS_BASE_TTL"] > 9 * 60 + 2 * 60
 
     # The nightly-dependent page keeps its generation in the key.
     preprints = [key for key, _ in sites if "preprints" in key]
