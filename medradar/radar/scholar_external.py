@@ -17,6 +17,15 @@ from .scholar_terms import eutils_query, pubmed_query
 UA = "MedRadar-Scholar/1.0 (academic metadata research; contact@medradar.icu)"
 CACHE_DIR = Path(os.environ.get("MEDRADAR_SCHOLAR_CACHE") or "/srv/medradar/data/radar/cache/scholar")
 CACHE_TTL = 3600
+# The response cache is disposable but each distinct upstream URL gets its own file.  Without
+# eviction the directory grows without bound (527,106 files / 4.4 GB observed live on 2027-01-01),
+# eventually starving SQLite and the nightly preprint pass of disk.  Keep eviction off the hot path:
+# at most one bounded batch per interval, only for entries already past TTL plus a grace period.
+CACHE_PRUNE_INTERVAL_SECONDS = 300
+CACHE_PRUNE_GRACE_SECONDS = 300
+CACHE_PRUNE_BATCH = 4096
+CACHE_PRUNE_LOCK = threading.Lock()
+_cache_last_prune_at = 0.0
 TIMEOUT = 12.0
 HEALTH_FILE = CACHE_DIR / "health.json"
 FAILURE_COOLDOWN_SECONDS = 600
@@ -28,7 +37,74 @@ def _cache_path(url: str) -> Path:
     return CACHE_DIR / (hashlib.sha256(url.encode("utf-8")).hexdigest() + ".json")
 
 
+def _prune_expired_cache(
+    directory: str | Path | None = None,
+    *,
+    now: float | None = None,
+    max_remove: int | None = None,
+) -> int:
+    """Best-effort bounded eviction of expired, disposable Scholar response files.
+
+    Only regular ``*.json`` files strictly older than TTL + grace are candidates.  Health metadata,
+    other file types, directories, symlinks and fresh responses are never touched.  Files vanish
+    while another request may be reading them: unlink is atomic on POSIX and the reader either
+    already has the old inode or fetches again, so a missing/racing entry is harmless.
+    """
+    root = Path(directory) if directory is not None else CACHE_DIR
+    current = time.time() if now is None else now
+    batch = CACHE_PRUNE_BATCH if max_remove is None else max(0, int(max_remove))
+    if batch == 0:
+        return 0
+    expired_before = current - CACHE_TTL - CACHE_PRUNE_GRACE_SECONDS
+    removed = 0
+    try:
+        entries = os.scandir(root)
+    except OSError:
+        return 0
+    with entries:
+        for entry in entries:
+            if removed >= batch:
+                break
+            if entry.name == "health.json" or not entry.name.endswith(".json"):
+                continue
+            try:
+                if not entry.is_file(follow_symlinks=False):
+                    continue
+                if entry.stat(follow_symlinks=False).st_mtime >= expired_before:
+                    continue
+                os.unlink(entry.path)
+                removed += 1
+            except OSError:
+                # Race with a concurrent writer/unlink, permissions, or a transient filesystem error:
+                # leave that entry for a later pass and never disturb the upstream lookup.
+                continue
+    return removed
+
+
+def _maybe_prune_cache() -> int:
+    """Run one bounded prune pass at most every interval; non-blocking for concurrent callers."""
+    global _cache_last_prune_at
+    now = time.monotonic()
+    if _cache_last_prune_at and now - _cache_last_prune_at < CACHE_PRUNE_INTERVAL_SECONDS:
+        return 0
+    if not CACHE_PRUNE_LOCK.acquire(blocking=False):
+        return 0
+    try:
+        now = time.monotonic()
+        if _cache_last_prune_at and now - _cache_last_prune_at < CACHE_PRUNE_INTERVAL_SECONDS:
+            return 0
+        removed = _prune_expired_cache()
+        _cache_last_prune_at = now
+        return removed
+    finally:
+        CACHE_PRUNE_LOCK.release()
+
+
 def _get_json(url: str, *, timeout: float = TIMEOUT, attempts: int = 2) -> Any:
+    try:
+        _maybe_prune_cache()
+    except Exception:
+        pass  # cache housekeeping is best effort and must never break retrieval
     path = _cache_path(url)
     try:
         if path.exists() and time.time() - path.stat().st_mtime < CACHE_TTL:
