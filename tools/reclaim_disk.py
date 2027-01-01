@@ -24,8 +24,12 @@ again, and only abort if the answer is still no.
 What it never touches
 ---------------------
 `radar.db` itself, `graph.db`, the corpus, the newest backup of each kind, and anything outside the
-three directories named below. Deletion is limited to files whose *newer sibling exists* and whose
-name carries a timestamp, so a hand-made file without a timestamp is never the one removed.
+three directories named below. Deletion is limited to files whose *newer siblings exist* and whose
+name carries a timestamp, so a hand-made file without a timestamp is never the one removed. At least
+two timestamped radar snapshots are kept: the night of 2027-01-01 proved that emergency reclamation
+which first sacrificed the second copy could still abort for lack of space, leaving production with
+no backup redundancy and no completed nightly. Refusing to trade redundancy for a partial cleanup is
+the safer failure mode.
 """
 
 from __future__ import annotations
@@ -40,8 +44,11 @@ import sys
 from pathlib import Path
 
 DEFAULT_RADAR = "/srv/medradar/data/radar"
-#: 每类备份保留几份。`radar-*` 与 `var/backup/reference` 里各有一份完整历史，这里只是当晚的周转。
-KEEP_PER_KIND = 1
+#: Emergency reclamation must not destroy the second radar snapshot. The normal retention policy in
+#: tools/prune_backups.py keeps 2 radar daily backups; this fallback previously kept only 1 and was
+#: observed deleting the older copy at 2027-01-01T04:22:58+08:00 before the nightly still aborted.
+#: Freeing a backup is not a safe last resort when an independent copy is the thing being protected.
+KEEP_PER_KIND = 2
 
 
 def _stamped(directory: Path, pattern: str) -> list[Path]:
@@ -57,8 +64,9 @@ def prune_backups(radar: Path, *, keep: int = KEEP_PER_KIND) -> tuple[int, int]:
         return 0, 0
     removed = freed = 0
     for stale in _stamped(directory, "radar-*.db")[keep:]:
-        # 只有当更新的同类还在时才删——否则宁可留着一份，也不要一个都剩不下。
-        if not _stamped(directory, "radar-*.db")[:keep]:
+        # 只有两份更新的同类仍在时才删。默认 keep=2 时必须先确认最新的两份都在，
+        # 否则宁可让预检报红，也不把备份冗余降成单点。
+        if len(_stamped(directory, "radar-*.db")[:keep]) < min(keep, 2):
             break
         try:
             size = stale.stat().st_size

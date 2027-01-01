@@ -88,3 +88,28 @@ def test_a_missing_radar_directory_is_not_a_crash(tmp_path):
     result = reclaim_disk.reclaim(tmp_path / "nothing-here")
     assert result["backups_removed"] == 0
     assert result["drills_removed"] == 0
+
+def test_default_reclamation_never_reduces_radar_to_one_copy(tmp_path):
+    """Two copies are the floor: freeing the second snapshot is not safe emergency cleanup."""
+    names = [
+        "radar-20261230T194055354.db",
+        "radar-20261231T194200077.db",
+        "radar-20270101T162257000.db",
+    ]
+    _fake_backups(tmp_path, names)
+    removed, freed = reclaim_disk.prune_backups(tmp_path)
+    remaining = sorted(p.name for p in (tmp_path / "backups").glob("radar-*.db"))
+    assert reclaim_disk.KEEP_PER_KIND == 2
+    assert removed == 1 and freed == 1024
+    assert remaining == names[-2:]
+
+
+def test_default_reclamation_leaves_both_newest_snapshots_untouched(tmp_path):
+    names = ["radar-20261231T194200077.db", "radar-20270101T162257000.db"]
+    _fake_backups(tmp_path, names)
+    removed, freed = reclaim_disk.prune_backups(tmp_path)
+    assert (removed, freed) == (0, 0)
+    assert sorted(p.name for p in (tmp_path / "backups").glob("radar-*.db")) == names
+    result = reclaim_disk.reclaim(tmp_path)
+    assert result["backups_removed"] == 0
+    assert sorted(p.name for p in (tmp_path / "backups").glob("radar-*.db")) == names
