@@ -88,7 +88,10 @@ def test_sources_cache_ttl_spans_measured_probe_gap():
     from medradar.radar import pages
 
     assert pages.PAGE_TTL == 300.0, "other pages keep their existing freshness policy"
-    assert 345.0 < pages.SOURCES_PAGE_TTL <= 420.0
+    # The live warm timer is 9min with up to2min accuracy; the cache must survive until the next run reaches both workers.
+    assert pages.SOURCES_PAGE_TTL == 900.0
+    assert pages.OPS_BASE_TTL == 900.0
+    assert pages.SOURCES_PAGE_TTL > 9 * 60 + 2 * 60
     source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
     assert 'cached("sources", SOURCES_PAGE_TTL, render)' in source
     assert 'cached("ops:base", OPS_BASE_TTL, render)' in source

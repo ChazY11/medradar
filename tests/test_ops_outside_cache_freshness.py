@@ -93,8 +93,11 @@ def test_ops_route_uses_stable_base_cache_and_injects_outside_after_lookup():
 
 
 def test_base_ttl_spans_observer_gap_and_warm_selfcheck_refreshes_it():
-    # Probe starts can be 345s apart; a refreshed base must stay cached until the next one.
-    assert 345.0 < pages.OPS_BASE_TTL <= 360.0
+    # Live warm cadence is 9min plus up to2min accuracy; 360s expired before the next warm reached
+    # both workers on 2027-01-02 03:06.  Fifteen minutes covers cadence plus reach time; the outside
+    # reading itself is injected fresh after the cached base lookup.
+    assert pages.OPS_BASE_TTL == 900.0
+    assert pages.OPS_BASE_TTL > 9 * 60 + 2 * 60
     source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
     assert 'request.headers.get("x-medradar-selfcheck")' in source
     warm = (ROOT / "tools" / "warm_pages.py").read_text(encoding="utf-8")

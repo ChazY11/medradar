@@ -7452,7 +7452,11 @@ OPS_OUTSIDE_SLOT = "<!--MEDRADAR_OUTSIDE_OBSERVATION-->"
 #: Outside probes can start up to345s apart (5min + Accuracy30 + Random15). The guarded warm
 #: observes/refreshes the base after each beacon. 360s keeps that refreshed copy alive until the
 #: next probe while warm/selfcheck explicitly refresh it, so its operator data ages at most one cycle.
-OPS_BASE_TTL = 360.0
+# A 9min warm cadence (+2min timer accuracy and pass distribution across two workers) outlives a
+# 360 s cache: measured 2027-01-02 03:06, both workers' ops:base had expired before the next warm
+# could run, so official cold/warm probes paid ~10.6/11.1 s rebuilds.  Fifteen minutes covers the
+# cadence; the live outside-probe block is inserted outside this cache and never ages here.
+OPS_BASE_TTL = 900.0
 
 
 def _outside_probe_path(radar_dir: Any = None) -> Path | None:
@@ -8839,10 +8843,12 @@ TREND_SMALL_WINDOW = _TREND_MIN_PAPERS  # one source: paper_passes.TREND_MIN_PAP
 #: would then rank fields that the field page refuses to rank.
 RISING_MIN_RECENT = _TREND_MIN_PAPERS
 
-# `/sources` is a read-only coverage report (cold ~3.4 s, warm ~2 ms). Observer starts can be up to345 s
-# apart, longer than PAGE_TTL=300 s, so a probe can arrive just after an otherwise warm entry expires.
-# This read-only page alone spans that measured gap; no trading or user action depends on its sub-minute age.
-SOURCES_PAGE_TTL = 420.0
+# `/sources` is a read-only coverage report (cold ~3.4 s, warm ~2 ms).  The live warm timer is
+# OnUnitActiveSec=9min with AccuracySec=2min, so its next refresh can be ~11min away and only reaches
+# both workers after the outside probe that releases it.  A 420 s TTL expired before that next warm
+# on 2027-01-02 03:06 and the probe paid a 3.1 s render.  Keep this page and the ops base below for the
+# full cadence with margin; dynamic outside readings on /ops are still injected fresh on every request.
+SOURCES_PAGE_TTL = 900.0
 #: How long a rendered page is reused. Every page uses the scheduler's own cycle, because no answer can change
 #: between two cycles - audit 13 counted the same 300.0 written at nine call sites, which is the audit-12 defect
 #: (a policy value typed many times) one round later.
