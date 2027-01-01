@@ -261,6 +261,20 @@ STATISTICS_MARKERS = (
 #: which the ordinary "mean" statistics marker already identifies.
 _MEAN_SD_RE = re.compile(r"\bmean\s*(?:±|\+/-)\s*(?:sd|standard\s+deviation)\b", re.I)
 
+#: Analytical positivity/detection-rate result tables report study outcomes, not device settings.
+#: Measured on installed PR2425: K262942 publishes 15 accepted values from LoD positivity tables
+#: (e.g. ``Positive Rate``, ``Positive Agreement``, ``100% Detection`` and ``Diluted with positive
+#: sample`` interference rows), and K261347 publishes one ``95% positivity`` LoD result. The
+#: patterns stay narrow: plain "positive samples" stability storage times, time-to-result, and
+#: extraction-buffer volumes are not result percentages and remain available as specifications.
+_POSITIVITY_RESULT_RE = re.compile(
+    r"positivi\s*ty\b"
+    r"|\bpositive\s+(?:rate|agreement|detection)\b"
+    r"|\b\d+(?:\.\d+)?\s*%\s*detection\b"
+    r"|\bdiluted\s+with\s+(?:positive|negative)\s+sample\b",
+    re.I,
+)
+
 
 #: 第 359 轮。目录号/部件号标记：子句里出现它，说明这句话在念产品清单，
 #: 即使同句有 patients（「采血管 2 mL…从患者采集标本」）也不能当临床统计丢掉。
@@ -305,6 +319,8 @@ def _is_clinical_statistics(clause: str) -> bool:
     # 先把「subject device(s)」拿掉再查标记；真正的受试者（"30 subjects were enrolled"）照旧命中 subject。
     lowered = _SUBJECT_DEVICE_RE.sub(" ", lowered)
     if _WORD_MARKER_RE.search(lowered):
+        return True
+    if _POSITIVITY_RESULT_RE.search(lowered):
         return True
     return any(marker in lowered for marker in _OTHER_MARKERS)
 

@@ -332,8 +332,11 @@ def test_a_dated_view_that_matches_the_present_is_reproducible(tmp_path: Path):
     graph.materialize(ledger, limit=50, log=lambda m: None)
     try:
         present = graph.technology_map()
+        # A far-future cut stays after the materialisation clock on every calendar date. The old
+        # 2026-12-31 cut equalled "now" when written and silently became a historical cut once the
+        # suite ran in 2027, returning 0 topics while the undated view returned 2.
         dated = graph.technology_map(
-            known_at="2026-12-31T00:00:00Z", valid_at="2026-12-31T00:00:00Z"
+            known_at="2099-12-31T00:00:00Z", valid_at="2099-12-31T00:00:00Z"
         )
         assert len(dated["topics"]) == len(present["topics"])
         assert dated["reconstructed"] is True
