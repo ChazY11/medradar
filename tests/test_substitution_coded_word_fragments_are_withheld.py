@@ -42,10 +42,20 @@ def test_compact_numeric_units_and_dosage_schedule_are_not_withheld():
         ("Red 660nm +laser 6 60 nm RB -011 :", ("660", "nm")),
         ("6×10s, 2×30s, 6×60s, 5×120s, 4×180s, 6×300s Case #2:", ("10", "s")),
         ("137mm x125mm x 94mm JN - 163B:", ("137", "mm")),
-        ("M -130, M -180A:3J/cm 2 M -300:", ("2", "m")),
         ("The catheter has a tip diameter of 0.035 in and is rated to 1200 psi.", ("1200", "psi")),
     ):
         diagnostics: dict = {}
         found = specs.extract_parameters(text, diagnostics=diagnostics)
         assert expected in [(item.value, item.unit) for item in found]
         assert diagnostics["excluded_unreadable"] == 0
+
+
+def test_compact_cm_exponent_followed_by_an_m_model_code_is_not_a_length_spec():
+    # K263313's row lists laser models M -130, M -180A and M -300 after J/cm 2. The old fixture
+    # expected ("2", "m") here, which encoded the very false positive fixed by PR2429's context guard.
+    diagnostics: dict = {}
+    found = specs.extract_parameters("M -130, M -180A:3J/cm 2 M -300:", diagnostics=diagnostics)
+    assert found == []
+    assert diagnostics["excluded_unreadable"] == 0
+    assert diagnostics["rejected"] == 0
+    assert diagnostics["excluded_statistics"] == 0
