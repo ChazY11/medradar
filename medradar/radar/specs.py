@@ -496,6 +496,12 @@ _SHIFTED_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9])[A-Za-z0-9\\]{2,}(?![A-Za-z0-9]
 #: scientific signs (``± × ° µ %``) are not treated as a stream unless they dominate the whole clause.
 _ENCODED_OPERATOR_CHARS = frozenset("=$%!&+@?><[]{}|~^`\\")
 _CAESAR3_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9])[A-Z]{3,}(?![A-Za-z0-9])")
+#: Additional common English words measured in +3 shifted-font clauses but not yet in the shared
+#: +29 lexicon. K261143's measurand table contains ``ZLWK ... VHSDUDWLRQ RI`` ("with ...
+#: separation of") around a readable ``19.6-44.5 m/z`` value. With only ``with`` recalled, the
+#: two-word threshold was missed and the m/z value was published; reversing ``VHSDUDWLRQ`` recalls
+#: ``separation`` and makes the mixed clause recognisable without touching the +29 detector.
+_CAESAR3_EXTRA_WORDS = frozenset({"separation"})
 #: Non-ASCII glyphs that are normal in scientific specs, dimensions, fractions, names or typesetting.
 #: These are excluded when measuring a *local* corruption island.  In particular ``Ö`` is the broken-font
 #: multiplication surrogate in K260616's dimensions, ``Ø/½/¼`` are real wheel dimensions in K262556, and
@@ -537,7 +543,12 @@ def _caesar3_font_words(clause: str) -> list[str]:
     found: list[str] = []
     for token in _CAESAR3_TOKEN_RE.findall(str(clause or "")):
         decoded = "".join(chr(ord(ch) - 3) if "A" <= ch <= "Z" else ch for ch in token).lower()
-        if len(decoded) >= 3 and decoded.isalpha() and decoded != token.lower() and decoded in _SHIFTED_FONT_WORDS:
+        if (
+            len(decoded) >= 3
+            and decoded.isalpha()
+            and decoded != token.lower()
+            and decoded in (_SHIFTED_FONT_WORDS | _CAESAR3_EXTRA_WORDS)
+        ):
             found.append(decoded)
     return found
 
