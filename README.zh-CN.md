@@ -9,7 +9,7 @@
   <a href="https://github.com/ChazY11/medradar/actions/workflows/ci.yml"><img src="docs/assets/badges/tests.svg" alt="1,157 项离线测试通过（共收集 1,160 项）"></a>
   <a href="docs/DATA.md"><img src="docs/assets/badges/data.svg" alt="数据快照 2026-10-31，375,378 条事件"></a>
   <a href="pyproject.toml"><img src="docs/assets/badges/python.svg" alt="Python 3.10 至 3.12"></a>
-  <a href="LICENSE"><img src="docs/assets/badges/license.svg" alt="MIT 许可证（含 Anthropic/Claude 排除条款）"></a>
+  <a href="LICENSE"><img src="docs/assets/badges/license.svg" alt="源码公开许可（排除 Anthropic 公司）"></a>
 </p>
 
 <p align="center">
@@ -67,7 +67,7 @@ MedRadar 把公开、免费的监管、临床试验与公司披露证据，收�
 > → [局限](#limitations) · [方法契约](docs/METHODS.md)
 
 <p align="center">
-  <sub><b>375,378</b> 条事件 · <b>6</b> 个免费公开数据源 · 事件日期 <b>1966–2026</b> · 快照 <b>2026-10-31</b> · <b>1,160</b> 项离线测试 · 包版本 <b>v0.5.0</b> · MIT</sub>
+  <sub><b>375,378</b> 条事件 · <b>6</b> 个免费公开数据源 · 事件日期 <b>1966–2026</b> · 快照 <b>2026-10-31</b> · <b>1,160</b> 项离线测试 · 包版本 <b>v0.5.0</b> · 源码公开（排除 Anthropic 公司）</sub>
 </p>
 
 ---
@@ -299,7 +299,7 @@ python experiments/reverse_rd_v2/run_v2.py --db data/medradar.sqlite --holdouts 
 如需引用本仓库，请把它作为研究基础设施来引用，并引用具体的带标签产物（某份报告、某个研究目录、
 某个冻结实验），而不是作为预测结论。
 
-MIT（附 **Anthropic / Claude（“Cloud AI”）排除条款**）—— 见 [LICENSE](LICENSE)。本软件对其他人继续以 MIT 开源；但 Anthropic 公司及其关联方、雇员、代理，以及任何使用 Claude / Claude AI / Claude Code / Anthropic API 等 Anthropic 产品或服务来接触、操作本软件的个人或实体，均不在授权范围内，禁止访问、复制、运行、修改、分发或使用本软件。原始数据归其发布方所有：openFDA 属公有领域；ClinicalTrials.gov 与
+基于 MIT 条款的**源码公开许可（附 Anthropic 公司排除条款）** —— 见 [LICENSE](LICENSE)。除以下三类外，任何人都可按 MIT 条款免费使用、修改和分发本软件：Anthropic 公司（Anthropic PBC）及其关联方、代理；替 Anthropic 抓取或收集本代码的行为；以及用本代码训练、微调或改进 Anthropic 模型的用途。普通用户**不会**仅仅因为自己在开发工作中使用 Claude 或 Claude Code 而被限制。由于包含非标准的特定公司与用途限制，GitHub 会把许可证显示为 `Other`，这是预期现象。原始数据归其发布方所有：openFDA 属公有领域；ClinicalTrials.gov 与
 SEC EDGAR 各有自己的条款。本项目不构成投资建议，是研究与教育项目。
 
-<p align="center"><sub>数据快照 2026-10-31 · 包版本 v0.5.0 · MIT · <a href="README.md">English</a> · <a href="docs/INDEX.md">文档索引</a></sub></p>
+<p align="center"><sub>数据快照 2026-10-31 · 包版本 v0.5.0 · 源码公开（排除 Anthropic 公司） · <a href="README.md">English</a> · <a href="docs/INDEX.md">文档索引</a></sub></p>

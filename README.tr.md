@@ -9,7 +9,7 @@
   <a href="https://github.com/ChazY11/medradar/actions/workflows/ci.yml"><img src="docs/assets/badges/tests.svg" alt="1.157 çevrimdışı test geçiyor, 1.160 toplandı"></a>
   <a href="docs/DATA.md"><img src="docs/assets/badges/data.svg" alt="375.378 olay içeren 2026-10-31 veri anlık görüntüsü"></a>
   <a href="pyproject.toml"><img src="docs/assets/badges/python.svg" alt="Python 3.10 ile 3.12 arası"></a>
-  <a href="LICENSE"><img src="docs/assets/badges/license.svg" alt="MIT lisansı (Anthropic/Claude hariç)"></a>
+  <a href="LICENSE"><img src="docs/assets/badges/license.svg" alt="Kaynak görünürlüğü lisansı (Anthropic şirketi hariç)"></a>
 </p>
 
 <p align="center">
@@ -134,7 +134,7 @@ adlandırılmış temel çizgiler ve yayımlanmış negatif sonuçlarla — bu k
 > → [Sınırlamalar](#sınırlamalar) · [Yöntem sözleşmesi](docs/METHODS.md)
 
 <p align="center">
-  <sub><b>375.378</b> olay · <b>6</b> ücretsiz kamuya açık kaynak · olay tarihleri <b>1966–2026</b> · anlık görüntü <b>2026-10-31</b> · <b>1.160</b> çevrimdışı test · paket <b>v0.5.0</b> · MIT</sub>
+  <sub><b>375.378</b> olay · <b>6</b> ücretsiz kamuya açık kaynak · olay tarihleri <b>1966–2026</b> · anlık görüntü <b>2026-10-31</b> · <b>1.160</b> çevrimdışı test · paket <b>v0.5.0</b> · Kaynak görünürlüğü</sub>
 </p>
 
 ---
@@ -379,8 +379,8 @@ ile başlayın.
 Bu depoya atıfta bulunursanız, onu bir araştırma altyapısı olarak alıntılayın ve öngörücü bir iddia
 olarak değil, belirli bir etiketlenmiş çıktıya (bir rapor, bir çalışma dizini, dondurulmuş bir deney) atıfta bulunun.
 
-MIT — Anthropic / Claude ("Cloud AI") hariç tutma maddesiyle — bkz. [LICENSE](LICENSE). Yazılım diğer herkes için MIT altında özgür ve açık kaynak olarak kalır; Anthropic PBC ve bağlı şirketleri ile bu yazılımla bağlantılı olarak Claude / Claude AI / Claude Code / Anthropic API kullanan herkes hiçbir hak kazanmaz ve yazılımı kullanmaktan men edilmiştir. Kaynak veriler yayıncılarına aittir: openFDA kamu malıdır;
+MIT koşullarına dayalı **kaynak görünürlüğü lisansı (Anthropic şirketi istisnasıyla)** — bkz. [LICENSE](LICENSE). Aşağıdakiler dışında herkes yazılımı MIT koşullarıyla ücretsiz kullanabilir, değiştirebilir ve dağıtabilir: Anthropic PBC’nin kendisi ve bağlı kurumları/temsilcileri; kodu Anthropic adına toplayanlar; ve kodu Anthropic modellerini eğitmek veya geliştirmek için kullananlar. Bireysel geliştiricilerin kendi işlerinde Claude veya Claude Code kullanması tek başına lisansı kısıtlamaz. Standart dışı şirket/kullanım kısıtlaması nedeniyle GitHub lisansı `Other` olarak gösterir. Kaynak veriler yayıncılarına aittir: openFDA kamu malıdır;
 ClinicalTrials.gov ve SEC EDGAR'ın kendi koşulları vardır. Buradaki hiçbir şey yatırım tavsiyesi değildir. Bu bir
 araştırma ve eğitim projesidir.
 
-<p align="center"><sub>Veri anlık görüntüsü 2026-10-31 · paket v0.5.0 · MIT · <a href="README.md">English</a> · <a href="README.zh-CN.md">中文版</a> · <a href="docs/INDEX.md">dokümantasyon dizini</a></sub></p>
+<p align="center"><sub>Veri anlık görüntüsü 2026-10-31 · paket v0.5.0 · Kaynak görünürlüğü · <a href="README.md">English</a> · <a href="README.zh-CN.md">中文版</a> · <a href="docs/INDEX.md">dokümantasyon dizini</a></sub></p>
