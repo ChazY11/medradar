@@ -107,6 +107,27 @@ COMPOUND_UNITS: dict[str, tuple[str, str]] = {
     "mw/cm2": ("mW/cm²", "power_density"),
 }
 
+#: Length units raised to a separated ASCII exponent by pdftotext.  ``19 cm 2 (500 mg)`` in
+#: K260058 is 19 cm² of dressing, not a 19 cm length; ``0.78 ft 3 (22 liters)`` in K260354 is a
+#: chamber volume, not a diameter in feet.  Only explicit caret powers or a standalone 2/3 at a
+#: punctuation boundary qualify — a range tail such as ``10 mm 3.5`` or ``2-10mm`` is not a power.
+_POWERED_UNITS: dict[tuple[str, str], tuple[str, str]] = {
+    ("mm", "2"): ("mm²", "area"), ("cm", "2"): ("cm²", "area"), ("m", "2"): ("m²", "area"),
+    ("in", "2"): ("in²", "area"), ("ft", "2"): ("ft²", "area"), ("µm", "2"): ("µm²", "area"),
+    ("nm", "2"): ("nm²", "area"),
+    ("mm", "3"): ("mm³", "volume"), ("cm", "3"): ("cm³", "volume"), ("m", "3"): ("m³", "volume"),
+    ("in", "3"): ("in³", "volume"), ("ft", "3"): ("ft³", "volume"), ("µm", "3"): ("µm³", "volume"),
+    ("nm", "3"): ("nm³", "volume"),
+}
+#: ``cm^2`` is unambiguous; a plain separated digit must not be the start of another number
+#: (``3.5``, ``2,560``, a range ``2-10``) or of the next measurement (``2 years``).
+_TRAILING_POWER = re.compile(
+    r"(?:\s*\^\s*(?P<caret>[23])(?![\w,\-/])(?!\.\d)"
+    r"|\s+(?P<plain>[23])(?![\w,\-/])(?!\.\d)(?=\s*(?:[()\[\];:/.]|\r?\n|$)))"
+)
+#: pdftotext can leave a space or line break inside the millimetre symbol (``20m m``, ``3m m``).
+_SPLIT_MILLIMETRE = re.compile(r"\s*m(?![\w])")
+
 #: Case-sensitive molar concentration units. The general table is matched with re.IGNORECASE for
 #: ordinary spelling variants (MMHG, ml, KG, ...), but that made ``mM`` (millimolar) look like ``mm``
 #: (millimetre), with analogous collisions for micro/nanomolar against micro/nanometre. K261143's
@@ -153,6 +174,11 @@ PLAUSIBLE: dict[str, tuple[float, float]] = {
     "mm": (0.001, 5000.0), "cm": (0.001, 500.0), "m": (0.0001, 50.0),
     "in": (0.0001, 500.0), "ft": (0.001, 100.0),
     "µm": (0.0001, 5000.0), "nm": (0.0001, 100000.0),
+    # two- and three-dimensional length units separated by pdftotext (generous physical bounds)
+    "mm²": (1e-6, 1e8), "cm²": (1e-8, 1e6), "m²": (1e-10, 1e5),
+    "in²": (1e-8, 1e6), "ft²": (1e-8, 1e5), "µm²": (1e-10, 1e10), "nm²": (1e-12, 1e12),
+    "mm³": (1e-9, 1e12), "cm³": (1e-12, 1e8), "m³": (1e-15, 1e4),
+    "in³": (1e-12, 1e8), "ft³": (1e-12, 1e6), "µm³": (1e-15, 1e12), "nm³": (1e-18, 1e15),
     # rotational speed
     "rpm": (0.1, 200000.0),
     # gauges: French and Birmingham wire gauge both live in the low tens
@@ -812,6 +838,13 @@ def extract_parameters(text: str, *, document: str = "",
             # slash forms keep their previous base-unit path rather than silently changing the
             # rejected/statistics/unreadable accounting of unrelated clauses.
             mapped = normalise_unit(raw_unit)
+        if not suffix and mapped is not None and mapped[1] == "length":
+            power = _TRAILING_POWER.match(text, match.end())
+            exponent = (power.group("caret") or power.group("plain")) if power else None
+            if exponent is not None:
+                mapped = _POWERED_UNITS.get((mapped[0], exponent), mapped)
+            elif mapped[0] == "m" and _SPLIT_MILLIMETRE.match(text, match.end()):
+                mapped = ("mm", "length")
         if mapped is None:
             continue
         unit, quantity = mapped
