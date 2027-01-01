@@ -727,6 +727,50 @@ def _catalog_after(text: str, end: int) -> str:
     return hit.group(1) if hit else ""
 
 
+#: Uppercase tokens that are only labels/model fragments in the measured summaries, never units.
+#: Returning ``None`` from ``normalise_unit()`` for every bare M/S/H broke the existing garbled-text
+#: and compact-unit diagnostics, so recognition stays in normalise_unit; this guard instead uses the
+#: original match context before a candidate enters accounting. Measured accepted false positives
+#: on installed PR2425 fixed here: ``Class 1M``, model ``DC0 8M``, ``MG-012`` rows,
+#: ``ASTM D6319 -19 S`` / ``-10 S``, split words ``S ame`` / ``S UBSTANTIAL``, ``RTM 780 H``,
+#: model ``CR6-45NM``, ``Classification Number Sec 870.2700`` and ``40 CT scans``.
+#: ``cm 2 M -300`` stays mapped as length because the existing compact-unit contract requires it.
+def _is_model_or_label_token(text: str, match: re.Match[str], raw_unit: str) -> bool:
+    attached = match.end("value") == match.start("unit")
+    after = text[match.end("unit"):match.end("unit") + 40]
+    before = text[max(0, match.start() - 100):match.start()]
+    prev = re.search(r"([A-Za-z0-9]+)\s*$", before)
+    prev_word = prev.group(1) if prev else ""
+    if raw_unit == "M":
+        if attached and re.search(r"\bclass\s*$", before, re.I):
+            return True
+        if attached and re.fullmatch(r"[A-Z]{1,}\d+", prev_word):
+            return True
+        return False
+    if raw_unit == "MG":
+        return bool(re.match(r"\s*-\s*\d", after))
+    if raw_unit == "H":
+        return bool(
+            prev_word.isupper() and prev_word.isalpha() and len(prev_word) >= 2
+            and re.match(r"\s*(?:-[^-]|[A-Z]{2,}\b)", after)
+        )
+    if raw_unit == "S":
+        if "ASTM" in before[-55:]:
+            return True
+        following = after.lstrip()
+        return bool(re.match(r"ame(?:\s|$)", following) or following.startswith("UBSTANTIAL"))
+    if raw_unit == "NM":
+        return bool(attached and before.endswith("-") and len(before) >= 2 and before[-2].isalnum())
+    if raw_unit == "Sec":
+        return bool(
+            re.match(r"\s*\d", after)
+            and any(cue in before.lower() for cue in ("classification", "cfr", "regulation"))
+        )
+    if raw_unit == "CT":
+        return bool(re.match(r"\s*scans?\b", after, re.I))
+    return False
+
+
 def extract_parameters(text: str, *, document: str = "",
                        diagnostics: dict[str, Any] | None = None) -> list[Parameter]:
     """Every *plausible* number-with-unit in the text, each carrying the clause it came from.
@@ -748,6 +792,8 @@ def extract_parameters(text: str, *, document: str = "",
     unreadable_examples: list[dict[str, str]] = []
     for match in PATTERN.finditer(text):
         raw_unit = match.group("unit")
+        if _is_model_or_label_token(text, match, raw_unit):
+            continue
         suffix = _COMPOUND_DENOMINATOR.match(text, match.end())
         mapped = normalise_unit(raw_unit + suffix.group(0)) if suffix else normalise_unit(raw_unit)
         if mapped is None and suffix:
