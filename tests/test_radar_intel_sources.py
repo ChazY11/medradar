@@ -4315,7 +4315,7 @@ def test_a_paper_page_marks_a_pre_filled_date_instead_of_printing_it_as_publishe
     """14 of 3,366 records carry a date after today; the page printed 2027-01-01 as the publication."""
     from medradar.radar.pages import paper_page
 
-    future = paper_page(record={"title": "Next January", "year": "2027-01-01"},
+    future = paper_page(record={"title": "Next January", "year": "2099-01-01"},
                         terms=[], brands=[], paper_id="PMC1")
     assert "期刊预填，尚未出版" in future
     past = paper_page(record={"title": "Older", "year": "2024-03-01"},
