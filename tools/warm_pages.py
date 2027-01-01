@@ -357,17 +357,23 @@ WARM_REPEAT_PASSES = 6
 #: the existing selfcheck refresh; later passes send this opt-out (with selfcheck still present for the
 #: throttle exemption) and read the freshly cached base. Selfcheck and other tools never send the opt-out.
 WARM_OPS_REFRESH_HEADER = "X-Medradar-Ops-Refresh"
+#: One identity per warm run. Each worker rebuilds ops:base once when it first sees this token, so a
+#: run refreshes both worker caches without forcing six rebuilds in whichever worker gets all passes.
+WARM_GENERATION_HEADER = "X-Medradar-Warm-Generation"
 
 
-def warm_headers(ops_refresh: bool = True) -> dict[str, str]:
+def warm_headers(ops_refresh: bool = True, warm_generation: str = "") -> dict[str, str]:
     headers = {"X-Medradar-Selfcheck": "1"}
     if not ops_refresh:
         headers[WARM_OPS_REFRESH_HEADER] = "0"
+    if warm_generation:
+        headers[WARM_GENERATION_HEADER] = warm_generation
     return headers
 
 
-def fetch(base: str, path: str, auth: str, timeout: float, *, ops_refresh: bool = True) -> tuple[int, float, int]:
-    request = urllib.request.Request(base + path, headers=warm_headers(ops_refresh))
+def fetch(base: str, path: str, auth: str, timeout: float, *, ops_refresh: bool = True,
+          warm_generation: str = "") -> tuple[int, float, int]:
+    request = urllib.request.Request(base + path, headers=warm_headers(ops_refresh, warm_generation))
     if auth:
         request.add_header("Authorization", "Basic " + base64.b64encode(auth.encode()).decode())
     started = time.perf_counter()
@@ -469,6 +475,8 @@ def main(argv: list[str] | None = None) -> int:
             auth = ""      # a deployment without the file still gets its pages warmed
 
     rows = []
+    # Unique per run, inherited by both worker caches. Check mode never refreshes and sends no token.
+    warm_generation = "" if args.check else f"{os.getpid()}-{time.time_ns()}"
     outside_stop = ""
     try:
         # Round 22: the twenty-one specialty pages are generated rather than listed, because the list is the database's, not mine.
@@ -502,7 +510,7 @@ def main(argv: list[str] | None = None) -> int:
                 from concurrent.futures import ThreadPoolExecutor
 
                 with ThreadPoolExecutor(max_workers=jobs) as pool:
-                    results = list(pool.map(lambda item: (item[0], item[1]) + _safe_fetch(args.base, item[1], auth, args.timeout, ops_refresh=(pass_no == 0)),
+                    results = list(pool.map(lambda item: (item[0], item[1]) + _safe_fetch(args.base, item[1], auth, args.timeout, ops_refresh=(pass_no == 0), warm_generation=warm_generation),
                                             pages))
                 if pass_no == 0:
                     for name, path, status, seconds, size in results:
@@ -524,11 +532,14 @@ def main(argv: list[str] | None = None) -> int:
                             status, seconds, size = _safe_fetch(args.base, path, auth, args.timeout,
                                                                 ops_refresh=False)
                         else:
-                            status, seconds, size = _safe_fetch(args.base, path, auth, args.timeout)
+                            status, seconds, size = _safe_fetch(args.base, path, auth, args.timeout,
+                                                                warm_generation=warm_generation)
                     else:
-                        # Later warm passes keep the throttle exemption but must hit the fresh base instead of
-                        # forcing /ops to re-render again on every one of the six passes.
-                        status, seconds, size = _safe_fetch(args.base, path, auth, args.timeout, ops_refresh=False)
+                        # Later warm passes carry the same run generation. The worker that already rebuilt
+                        # ignores it; a worker first reached by this pass rebuilds ops:base once, which is
+                        # what the previous opt-out-only protocol missed when pass 0 hit the other worker.
+                        status, seconds, size = _safe_fetch(args.base, path, auth, args.timeout, ops_refresh=False,
+                                                            warm_generation=warm_generation)
                     if pass_no == 0:
                         rows.append({"page": name, "path": path, "status": status,
                                      "seconds": round(seconds, 2), "bytes": size})

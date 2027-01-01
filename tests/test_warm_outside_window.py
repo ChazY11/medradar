@@ -97,7 +97,7 @@ def test_main_stops_launching_pages_after_new_beacon_and_exits_success(tmp_path,
     monkeypatch.setattr(warm_pages, "outside_window_wait", lambda path: (123, "fresh"))
     monkeypatch.setattr(warm_pages, "outside_window_stop_reason", lambda *a, **k: next(decisions))
     monkeypatch.setattr(warm_pages, "_safe_fetch",
-                        lambda base, path, auth, timeout: (calls.append(path) or (200, 0.01, 100)))
+                        lambda base, path, auth, timeout, **kwargs: (calls.append(path) or (200, 0.01, 100)))
     code = warm_pages.main(["--ignore-pressure", "--repeat", "1", "--auth-file", "",
                             "--outside-beacon", str(tmp_path / "outside_probe.json")])
     # Checks occur before pass, before first page, before second page: only the first page was launched.

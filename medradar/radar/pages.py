@@ -8839,6 +8839,10 @@ TREND_SMALL_WINDOW = _TREND_MIN_PAPERS  # one source: paper_passes.TREND_MIN_PAP
 #: would then rank fields that the field page refuses to rank.
 RISING_MIN_RECENT = _TREND_MIN_PAPERS
 
+# `/sources` is a read-only coverage report (cold ~3.4 s, warm ~2 ms). Observer starts can be up to345 s
+# apart, longer than PAGE_TTL=300 s, so a probe can arrive just after an otherwise warm entry expires.
+# This read-only page alone spans that measured gap; no trading or user action depends on its sub-minute age.
+SOURCES_PAGE_TTL = 420.0
 #: How long a rendered page is reused. Every page uses the scheduler's own cycle, because no answer can change
 #: between two cycles - audit 13 counted the same 300.0 written at nine call sites, which is the audit-12 defect
 #: (a policy value typed many times) one round later.
@@ -14556,6 +14560,10 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
     # reader who waits twelve seconds decides the tool is broken. Small in-process TTL cache, one
     # entry per key.
     cache: dict[str, tuple[float, str]] = {}
+    # Per-worker warm generation already materialised into this worker's ops:base cache.  Each uvicorn
+    # worker has its own closure and cache; a warm run (one generation) must rebuild this expensive base
+    # at most once in each worker, while still reaching every worker that receives a pass (Round293).
+    _OPS_REFRESH_GENERATION: dict[str, str] = {}
 
     # Round 107: bypassing the page cache (round 106) made `basis_check` honest but slow - 41 s, of which `/radar` alone is ~6 s because
     # `recent_publications()` opens the 3.5 GB reference database. That data cannot change between nightlies, so a **fresh render** may still
@@ -15238,7 +15246,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                                 inventory=stock, build=build_state,
                                 night=summary_for_page(getattr(service.paths, "radar", None)))
 
-        return HTMLResponse(cached("sources", PAGE_TTL, render))
+        return HTMLResponse(cached("sources", SOURCES_PAGE_TTL, render))
 
     @router.get("/ops", response_class=HTMLResponse)
     def ops_view(request: _FastApiRequest) -> Any:
@@ -15339,7 +15347,15 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         # and keep the original forced-refresh contract; --check is single-pass and also keeps it.
         selfcheck_header = str(request.headers.get("x-medradar-selfcheck") or "").strip()
         ops_refresh_opt_out = str(request.headers.get("x-medradar-ops-refresh") or "").strip().lower()
-        if selfcheck_header and ops_refresh_opt_out not in {"0", "false", "no", "off"}:
+        warm_generation = str(request.headers.get("x-medradar-warm-generation") or "").strip()[:128]
+        if selfcheck_header and warm_generation:
+            # Later warm passes still carry the run generation.  Already-refreshed worker ignores them;
+            # a worker seeing this generation for the first time rebuilds exactly once, regardless of
+            # whether SO_REUSEPORT happened to send pass 0 here.
+            if _OPS_REFRESH_GENERATION.get("token") != warm_generation:
+                cache.pop("ops:base", None)
+                _OPS_REFRESH_GENERATION["token"] = warm_generation
+        elif selfcheck_header and ops_refresh_opt_out not in {"0", "false", "no", "off"}:
             cache.pop("ops:base", None)
         body = cached("ops:base", OPS_BASE_TTL, render)
         # Refresh the small dynamic block on every request, immediately after a beacon is stored.
