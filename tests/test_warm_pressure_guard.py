@@ -84,7 +84,7 @@ def test_ignore_pressure_lets_warm_run(tmp_path, monkeypatch, capsys):
     cg = _cg(tmp_path, 1012 * MIB, 1000 * MIB)
     calls = []
 
-    def _fake_fetch(base, path, auth, timeout):
+    def _fake_fetch(base, path, auth, timeout, **kwargs):
         calls.append(path)
         return 200, 0.01, 128
 
@@ -147,7 +147,7 @@ def test_main_warms_when_file_cache_is_high_but_psi_is_low(tmp_path, monkeypatch
                    avg10=0.14, avg60=2.04)
     calls = []
 
-    def _fake_fetch(base, path, auth, timeout):
+    def _fake_fetch(base, path, auth, timeout, **kwargs):
         calls.append(path)
         return 200, 0.01, 128
 
